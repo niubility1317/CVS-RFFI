@@ -5,6 +5,8 @@ import torch
 
 ARMS = ('split_control', 'split_balanced', 'split_private')
 OBJECTIVE = 'r31_lifted_split_chirp_direction_v1'
+PAIR_ARMS = ('redraw_single', 'redraw_pair')
+PAIR_OBJECTIVE = 'r31_lifted_fixed_action_paired_private_direction_v1'
 COMPONENT_WEIGHTS = {'split_balanced': (.175, .175), 'split_private': (0., .35)}
 
 

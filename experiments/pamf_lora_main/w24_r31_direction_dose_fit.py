@@ -29,7 +29,8 @@ from .w24_r31_context_prior_fit import source_batches
 from .w24_r31_native_evidence import ARMS as NATIVE_ARMS, CHANNELS, SIGNED_CHANNELS, NativeEvidence, inputs_for_arm
 from .w24_r31_packet_direction import ARMS as PACKET_ARMS, CONTEXT_CHANNELS, PacketContext
 from .w24_r31_private_direction import (
-    ARMS as SPLIT_ARMS, COMPONENT_WEIGHTS, OBJECTIVE as SPLIT_OBJECTIVE, chirp_components, split_request,
+    ARMS as SPLIT_ARMS, COMPONENT_WEIGHTS, OBJECTIVE as SPLIT_OBJECTIVE, PAIR_ARMS, PAIR_OBJECTIVE,
+    chirp_components, split_request,
 )
 
 
@@ -90,7 +91,9 @@ class DirectionDose(nn.Module):
         return scale_chirps(maximum, dose), maximum, dose
 
 
-def recipe(*, native, packet, pooled, split):
+def recipe(*, native, packet, pooled, split, paired=False):
+    if paired:
+        return PAIR_ARMS, PAIR_OBJECTIVE
     if split:
         return SPLIT_ARMS, SPLIT_OBJECTIVE
     if pooled:
@@ -101,9 +104,9 @@ def recipe(*, native, packet, pooled, split):
 
 
 class Heads(nn.ModuleDict):
-    def __init__(self, *, native=False, packet=False, pooled=False, split=False):
+    def __init__(self, *, native=False, packet=False, pooled=False, split=False, paired=False):
         original = DirectionDose(native=native, packet=packet, pooled=pooled, split=split)
-        arms, _ = recipe(native=native, packet=packet, pooled=pooled, split=split)
+        arms, _ = recipe(native=native, packet=packet, pooled=pooled, split=split, paired=paired)
         super().__init__({arm: deepcopy(original) for arm in arms})
         if packet and not split:
             self[arms[-1]].context.cross_chirp = True
@@ -322,7 +325,8 @@ def frozen_direction_dose(rt, contract):
     packet = rt.get('r31_packet_direction', False)
     pooled = rt.get('r31_native_budget', False)
     split = rt.get('r31_split_direction', False)
-    arms, loss_name = recipe(native=native, packet=packet, pooled=pooled, split=split)
+    paired = rt.get('r31_paired_private', False)
+    arms, loss_name = recipe(native=native, packet=packet, pooled=pooled, split=split, paired=paired)
     expected = ('SOURCE_FROZEN', 'U_s', loss_name,
                 contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(arms))
     if (tuple(stamp[key] for key in fields) != expected or smoke['status'] != 'PASS'
@@ -331,11 +335,13 @@ def frozen_direction_dose(rt, contract):
             or smoke.get('packet_direction', False) != packet
             or smoke.get('native_budget', False) != pooled
             or smoke.get('split_direction', False) != split
+            or smoke.get('paired_private', False) != paired
+            or (paired and stamp.get('views_per_packet') != 2)
             or any(stamp[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Incomplete or incompatible W24 direction/dose fit')
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
-    heads = Heads(native=native, packet=packet, pooled=pooled, split=split).to(DEVICE)
+    heads = Heads(native=native, packet=packet, pooled=pooled, split=split, paired=paired).to(DEVICE)
     heads.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     evidence = NativeEvidence(frontend).to(DEVICE) if native else None
     return FrozenDirectionDose(parent, aperture, heads, evidence, start_at_r31=packet).eval().requires_grad_(False)
