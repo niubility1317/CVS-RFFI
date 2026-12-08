@@ -168,11 +168,11 @@
         "support": null,
         "evaluation": 2026120761
       },
-      "seed_notes": "两组同样从冻结 R79 初始化。主读出对同一个源包双独立信道精确参考和同接收机异包的判别方向使用有符号剂量监督，对照组只用同预算波形损失。无识别器参与拟合。",
+      "seed_notes": "两组使用同一新初始化参数、同一源 U 小批次和同一预算，冻结 R31。模拟器提供同信道无新增噪声参考，不读取 F、TX、V 或目标。",
       "k": null,
       "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
       "optimizer": "AdamW, fixed per arm",
-      "lr": 5e-05,
+      "lr": 0.0001,
       "epochs": null,
       "fl_rounds": null,
       "budget_ref": "两组各 2,560 步；七景各 480 源 U 包；300 源 V 和 480 目标物理包匹配矩阵",
