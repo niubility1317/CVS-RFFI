@@ -21,6 +21,10 @@ from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS, PEER_LEGACY_A
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_dual_band import DUAL_BAND_ARM, DualBandTransfer
 from .w24_r31_edge_context_fit import load_parent
+from .w24_r31_joint import (
+    JOINT_ARMS, JOINT_METRICS, JOINT_OBJECTIVE, PRECISION_METRICS,
+    NativeJointRestoration, source_joint_cost, source_joint_metrics,
+)
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
 from .w24_r31_native_unroll import UNROLL_ARMS, NativeDuraUnroll
 from .w24_r31_noise_cross import (
@@ -147,6 +151,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in JOINT_ARMS:
+        return NativeJointRestoration(calibrated=JOINT_ARMS[arm]).to(DEVICE)
     if arm in WAVELET_ARMS:
         return NativeWaveletTransfer().to(DEVICE)
     if arm in NOISE_LAW_ARMS:
@@ -193,6 +199,8 @@ def fit_objective(arm):
         return RF_TANGENT_OBJECTIVE
     if arm in NOISE_LAW_ARMS:
         return NOISE_LAW_OBJECTIVE
+    if arm in JOINT_ARMS:
+        return JOINT_OBJECTIVE
     if arm in WAVELET_ARMS:
         return WAVELET_OBJECTIVE
     if arm in SCALE_ARMS:
@@ -318,7 +326,8 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     inputs, target, teacher = on_device(tuple(column[:, view:view + 1] for column in columns))
     unrolled = isinstance(head, NativeDuraUnroll)
     stages = head.stages(*inputs) if unrolled else ()
-    actual = stages[-1].edit if unrolled else head(*inputs)
+    joint = head.details(*inputs) if isinstance(head, NativeJointRestoration) else None
+    actual = stages[-1].edit if unrolled else joint.edit if joint is not None else head(*inputs)
     start, update, ideal = (aperture.aperture(wave) for wave in (target, actual, teacher))
     alignment = (actual.conj() * teacher).real.sum(-1) / (actual.norm(dim=-1) * teacher.norm(dim=-1)).clamp_min(1e-10)
     center, edges = update[..., :CENTER], update[..., CENTER:]
@@ -358,6 +367,11 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         exact = base + target
         for wave in (base, base + actual, base + teacher):
             result += tuple(scale_detail_errors(wave, exact, frame, sigma).unbind(-1))
+    if joint is not None:
+        exact = inputs[2] + target
+        for wave in (inputs[2], inputs[2] + actual, inputs[2] + teacher):
+            result += tuple(scale_detail_errors(wave, exact, joint.frame, joint.sigma).unbind(-1))
+        result += source_joint_metrics(joint, target)
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -387,6 +401,18 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
                         head.context.output.weight))
         valid_grad = all(gradient.isfinite().all() and gradient.abs().any()
                          for gradient in (grad, *branch_gradients))
+    elif isinstance(head, NativeJointRestoration):
+        output = head.details(*inputs)
+        criterion = loss(aperture, output.edit, target, teacher, active, base=base, structure=structure)
+        criterion = criterion + source_joint_cost(output, target, active)
+        weights = (head.prior.weight, head.context[0].time.in_proj_weight, head.context[-1].chirp.in_proj_weight)
+        if head.variances is not None:
+            weights += (head.variances.weight,)
+        grad, *shared_gradients = torch.autograd.grad(criterion, weights)
+        valid_grad = all(g.isfinite().all() and g.abs().any() for g in (grad, *shared_gradients))
+        if head.variances is not None:
+            valid_grad = valid_grad and shared_gradients[-1].abs().sum(dim=-1).gt(0).all()
+        stage_edits = (output.edit,)
     else:
         update = head(*inputs)
         criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
@@ -492,6 +518,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           rf_tangent_probe=rf_mode,
           noise_law_probe=law_mode,
           wavelet_probe=WAVELET_LEVELS if wavelet_probe else None,
+          joint_precision_probe=JOINT_ARMS.get(arm),
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -638,6 +665,10 @@ def fit(rt):
             waveform = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2], structure=structure)
             law = selected[-1].flatten(0, 1).to(DEVICE)
             risk = waveform + NOISE_LAW_WEIGHT * noise_covariance_loss(prediction, law, mode=law_mode)
+        elif isinstance(head, NativeJointRestoration):
+            output = head.details(*inputs)
+            risk = loss(parent.aperture, output.edit, target, teacher, inputs[-1], base=inputs[2], structure=structure)
+            risk = risk + source_joint_cost(output, target, inputs[-1])
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -736,6 +767,10 @@ def fit(rt):
         metrics = (*metrics, *RF_TANGENT_METRICS)
     if arm in WAVELET_ARMS:
         metrics = (*metrics, *WAVELET_METRICS)
+    if arm in JOINT_ARMS:
+        metrics = (*metrics, *WAVELET_METRICS, *JOINT_METRICS)
+        if JOINT_ARMS[arm]:
+            metrics = (*metrics, *PRECISION_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -758,7 +793,8 @@ def fit(rt):
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
           noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode,
-          wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM))
+          wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM,
+          joint_precision=JOINT_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -798,6 +834,8 @@ def frozen_transfer(rt, contract):
             or stamp.get('wavelet_detail_supervision') != WAVELET_ARMS.get(arm)
             or stamp.get('wavelet_reliability', False) != (arm == WAVELET_RELIABILITY_ARM)
             or smoke.get('wavelet_probe') != (WAVELET_LEVELS if arm in WAVELET_ARMS else None)
+            or stamp.get('joint_precision') != JOINT_ARMS.get(arm)
+            or smoke.get('joint_precision_probe') != JOINT_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')
