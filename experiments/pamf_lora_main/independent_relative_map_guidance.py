@@ -12,9 +12,9 @@ from experiments.pamf_lora_main.independent_relative_map import EDIT_LIMIT, rms
 from experiments.pamf_lora_main.shared_practical_urban_run import exact_forward_surrogate, source_teacher
 
 
-def training_reader(rt, side):
+def training_reader(rt, side, *, return_features=False):
     if side == 'wisig':
-        return source_teacher(rt, side)
+        return source_teacher(rt, side, return_features=return_features)
 
     # Activate the registered LoRa archive through fit_pools before importing
     # this reader. Only its own classifier weights and stateless tracker are used.
@@ -36,13 +36,23 @@ def training_reader(rt, side):
         if wave.requires_grad:
             surrogate, _ = joint.normalize_aperture(tracker.aperture(wave))
             exact = exact_forward_surrogate(exact, surrogate)
-        return reader(exact)[0]
+        result = reader(exact)
+        return result if return_features else result[0]
 
     return classify
 
 
 def distribution_error(logits, target):
     return F.kl_div(logits.log_softmax(-1), target, reduction='none').sum(-1)
+
+
+def clean_feature_loss(features, clean_features):
+    """Match each of two source views and the quiet replay to its own Clean embedding."""
+    batch = len(clean_features)
+    targets = torch.cat((clean_features.repeat(2, 1), clean_features[::4]))
+    errors = 1. - F.cosine_similarity(features, targets, dim=-1, eps=1.e-6)
+    paired = errors[:2 * batch].reshape(2, batch)
+    return .65 * paired.mean() + .35 * paired.amax(0).mean() + errors[2 * batch:].mean()
 
 
 def fingerprint_loss(reader, result, targets, batch):
@@ -144,7 +154,7 @@ def closest_source_reference(reader, clean, observed, signal, targets, *, resolv
 
 
 def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None,
-                     canonical_parameters=None, source_reference=None):
+                     canonical_parameters=None, source_reference=None, clean_features=None):
     reference = clean[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -153,11 +163,16 @@ def anchor_objective(model, reader, clean, views, targets, rows, *, receive_sign
     normalized, _, scale, coarse, spectral, action, variance = prepared
     coarse = torch.complex(coarse[:, 0], coarse[:, 1]) * scale
     noisy_iq, quiet_iq = coarse.split((len(observed), len(quiet)))
-    noisy_scores, quiet_scores = reader(coarse).split((len(observed), len(quiet)))
+    scores = reader(coarse)
+    feature_error = 0.
+    if clean_features is not None:
+        scores, features = scores
+        feature_error = clean_feature_loss(features, clean_features[rows])
+    noisy_scores, quiet_scores = scores.split((len(observed), len(quiet)))
     clean_targets = targets[rows]
     logits_error = distribution_error(noisy_scores, clean_targets.repeat(2, 1)).reshape(2, -1)
     preserve = distribution_error(quiet_scores, clean_targets[::4]).mean()
-    fingerprint = .65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
+    fingerprint = .65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve + feature_error
     identity = (quiet_iq - quiet).abs().square().mean()
     if canonical_parameters is not None:
         target = (native_clean_target(reference, observed) if source_reference is None
@@ -235,11 +250,15 @@ def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=Fals
     return output, waveform_edit_loss(output, target, anchor, count) + 2. * identity
 
 
-def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None):
+def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None,
+                        reader=None, clean_features=None, parameters=None):
     """Teach the temporal priors to remove observed noise before fitting spectral gains."""
-    _, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical,
-                                 source_reference=source_reference)
-    return waveform
+    output, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical,
+                                      source_reference=source_reference)
+    if clean_features is None:
+        return waveform
+    _, features = reader(output.restored)
+    return projected_waveform_objective(waveform, clean_feature_loss(features, clean_features[rows]), parameters)
 
 
 def decision_gap(logits, labels):
@@ -291,13 +310,21 @@ def fingerprint_repair_objective(model, reader, clean, views, receive_signal, la
 
 
 def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,
-                         supervise_edit=False, receive_signal=None):
+                         supervise_edit=False, receive_signal=None, clean_features=None):
     reference, probabilities = clean[rows], targets[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
     output = model.restore(torch.cat((observed, quiet)))
     stages = len(output.restored)
-    final, first = reader(torch.cat((output.restored, output.first))).split(stages)
+    scores = reader(torch.cat((output.restored, output.first)))
+    feature_error = 0.
+    if clean_features is not None:
+        scores, features = scores
+        late_features, early_features = features.split(stages)
+        reference_features = clean_features[rows]
+        feature_error = (clean_feature_loss(late_features, reference_features) +
+                         .35 * clean_feature_loss(early_features, reference_features))
+    final, first = scores.split(stages)
     base = anchor_scores[:, rows].flatten(0, 1)
     confidence, label = probabilities.max(-1)
     repeated = label.repeat(2)
@@ -318,7 +345,7 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
         return repair + .35 * degrade + .25 * match + quiet_match
 
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
-    objective = update_loss(final) + .35 * update_loss(first) + 2. * identity
+    objective = update_loss(final) + .35 * update_loss(first) + 2. * identity + feature_error
     if supervise_edit:
         count = len(observed)
         anchor = output.coarse[:count].detach()

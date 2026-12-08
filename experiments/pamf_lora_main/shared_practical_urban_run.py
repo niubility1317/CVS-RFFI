@@ -38,7 +38,7 @@ def teacher_kl(clean_logits, restored_logits):
     return (clean_logp.exp()*(clean_logp-F.log_softmax(restored_logits, dim=-1))).sum(-1).mean()
 
 
-def source_teacher(rt, dataset, *, differentiable=True):
+def source_teacher(rt, dataset, *, differentiable=True, return_features=False):
     project = Path(rt['project'])
     if dataset == 'lora':
         release = project / 'releases' / f'{LORA_GAIN}-release'
@@ -68,13 +68,17 @@ def source_teacher(rt, dataset, *, differentiable=True):
                 aperture = exact_forward_surrogate(exact, surrogate)
             else:
                 aperture = exact
-            return reader(aperture)[0]
+            result = reader(aperture)
+            return result if return_features else result[0]
     else:
         original = importlib.import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
         config = read(project / 'releases' / REFERENCE / 'runtime.json')
         reader = original.tri.reader_factory(config).eval().requires_grad_(False)
 
         def teacher(z):
+            if return_features:
+                features = reader.features(original.as_iq(z))
+                return reader.classify_features(features), features
             return original.classify(reader, z)
     return teacher
 
