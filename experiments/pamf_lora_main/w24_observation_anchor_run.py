@@ -125,6 +125,7 @@ R31_EDGE_RUNS = {
 R31_TRANSFER_RUNS = {
     'native_local': '20261208-phase1-lora-dura-r31-native-local-transfer-s2026120773-r01',
     'native_peer': '20261208-phase1-lora-dura-r31-native-peer-transfer-s2026120773-r01',
+    'native_open': '20261208-phase1-lora-dura-r31-native-open-transfer-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1356,6 +1357,7 @@ def main():
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
                       allowed_gpus=[3, 6] if args.r31_native_transfer == 'native_local' else
                       [1, 2] if args.r31_native_transfer == 'native_peer' else
+                      [4, 7, 0] if args.r31_native_transfer == 'native_open' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else

@@ -18,7 +18,7 @@ from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_r31_aperture_complement import CENTER, packet_norm
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_edge_context_fit import load_parent
-from .w24_r31_native_transfer import NativeTransfer, native_budget, realize_edit
+from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_residual_split_fit import r31_terms
 
@@ -72,6 +72,10 @@ def power(wave):
     return wave.abs().square().flatten(1).mean(-1)
 
 
+def transfer_head(arm):
+    return NativeTransfer(with_peer=arm == 'native_peer', free_residual=arm == 'native_open').to(DEVICE)
+
+
 def loss(aperture, update, target, teacher, active):
     visible_update = aperture.aperture(update)
     visible_target = aperture.aperture(target)
@@ -97,10 +101,11 @@ def smoke(rt, parent, head, inputs, target, teacher, removed):
     observed, anchor, base, old, radius, active = inputs
     update = head(*inputs)
     grad, = torch.autograd.grad(loss(aperture, update, target, teacher, active), head.gain.output.weight)
+    direct_grad = grad[2 * PROPOSALS:] if head.free_residual else grad
     probe = realize_edit(target, base, old, radius, active)
     bypass = head(*inputs[:-1], torch.zeros_like(active))
     budget_excess = (packet_norm(base + probe - anchor) - .5 * packet_norm(removed)).max()
-    if (bypass.any() or not probe.abs().any() or not grad.isfinite().all() or not grad.abs().any()
+    if (bypass.any() or not probe.abs().any() or not grad.isfinite().all() or not direct_grad.abs().any()
             or not budget_excess.isfinite() or budget_excess > 2e-5):
         raise ValueError('Native transfer failed feasible teacher, real gradient, budget, or bypass')
     write(Path(rt['run_root']) / 'smoke.json', dict(status='PASS', source_role='U_s',
@@ -127,7 +132,7 @@ def fit(rt):
     if not np.array_equal(primary, raw) or not np.array_equal(reference, exact) or np.array_equal(raw, redraw):
         raise ValueError('The fixed-action redraw must preserve the primary observation and reference')
     torch.manual_seed(SEED)
-    head = NativeTransfer(with_peer=arm == 'native_peer').to(DEVICE)
+    head = transfer_head(arm)
     with ThreadPoolExecutor(max_workers=6) as pool:
         smoke_rows = ((ids[i], receivers[i], data[i]) for i in panels[-1, :BATCH])
         probes = list(pool.map(partial(draw_pair, VIEWS[-1]), smoke_rows))
@@ -182,6 +187,6 @@ def frozen_transfer(rt, contract):
     if any(stamp[key] != value for key, value in expected.items()) or (smoke['status'], smoke['transfer_arm']) != ('PASS', arm):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)
-    head = NativeTransfer(with_peer=arm == 'native_peer').to(DEVICE)
+    head = transfer_head(arm)
     head.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     return FrozenNativeTransfer(parent, head).eval().requires_grad_(False)

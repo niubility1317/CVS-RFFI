@@ -46,10 +46,11 @@ def realize_edit(delta, base, old, radius, active):
 class NativeTransfer(nn.Module):
     """Learn signed complex gains on narrow, broad, and cross-fitted evidence."""
 
-    def __init__(self, *, with_peer):
+    def __init__(self, *, with_peer, free_residual=False):
         super().__init__()
         self.with_peer = with_peer
-        self.gain = PhaseField(2 * PROPOSALS + 4, 2 * PROPOSALS)
+        self.free_residual = free_residual
+        self.gain = PhaseField(2 * PROPOSALS + 4, 2 * PROPOSALS + 2 * free_residual)
         self.register_buffer('chirp', nominal_chirp(), persistent=False)
         self.register_buffer('even', torch.arange(CHIRP_POINTS) % 2 == 0, persistent=False)
         self.register_buffer('boundary_distance', torch.linspace(-1., 1., CHIRP_POINTS).abs(), persistent=False)
@@ -79,6 +80,10 @@ class NativeTransfer(nn.Module):
         cues = torch.stack(((level / sigma).log1p(), sigma.log().expand_as(level), coherence,
                             self.boundary_distance.expand_as(level)), dim=2).flatten(0, 1)
         inputs = torch.cat((aligned.real.asinh(), aligned.imag.asinh(), cues), dim=1)
-        real, imag = self.gain(inputs).tanh().unflatten(0, (len(base), -1)).chunk(2, dim=2)
-        proposal = (features * torch.complex(real, imag)).sum(dim=2) * self.chirp
-        return realize_edit(proposal.flatten(-2), base, old, radius, active)
+        field = self.gain(inputs).tanh().unflatten(0, (len(base), -1))
+        real, imag = field[:, :, :2 * PROPOSALS].chunk(2, dim=2)
+        proposal = (features * torch.complex(real, imag)).sum(dim=2)
+        if self.free_residual:
+            residual = torch.complex(*field[:, :, 2 * PROPOSALS:].unbind(2))
+            proposal = proposal + residual * sigma * axis
+        return realize_edit((proposal * self.chirp).flatten(-2), base, old, radius, active)
