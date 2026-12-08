@@ -218,6 +218,47 @@ def bounded_edit_target(anchor, difference):
     return anchor + difference * (limit / rms(difference)).clamp_max(1.)
 
 
+TEACHER_EDIT_STEPS = 8
+TEACHER_EDIT_RADII = (0., .0001, .001, .005)
+
+
+@torch.no_grad()
+def teacher_repair_target(reader, anchor, input_scale, probabilities, fallback):
+    """Use the small, verified same-packet Clean repair of a mismatched source anchor."""
+    label = probabilities.argmax(-1)
+    mismatched = reader(anchor).argmax(-1) != label
+    if not bool(mismatched.any()):
+        return fallback, mismatched
+
+    scale = input_scale[mismatched]
+    origin = anchor[mismatched] / scale
+    current = origin
+    target = probabilities[mismatched]
+    radii = origin.real.new_tensor(TEACHER_EDIT_RADII)[:, None, None]
+    repeated = target.repeat(len(radii), 1)
+    index = torch.arange(len(current), device=current.device)
+    for _ in range(TEACHER_EDIT_STEPS):
+        with torch.enable_grad():
+            current = current.detach().requires_grad_(True)
+            error = distribution_error(reader(current * scale), target)
+            gradient, = torch.autograd.grad(error.sum(), current)
+        if not bool(gradient.isfinite().all()):
+            raise FloatingPointError('Nonfinite source-only teacher repair direction')
+        displacement = current.detach() - origin - radii * gradient / rms(gradient)
+        bank = bounded_edit_target(origin, displacement)
+        logits = reader((bank * scale).flatten(0, 1))
+        error = distribution_error(logits, repeated).reshape(len(radii), len(current))
+        best = error.argmin(0)
+        current = bank[best, index]
+    restored = current * scale
+    accepted = reader(restored).argmax(-1) == label[mismatched]
+    result = fallback.clone()
+    chosen = mismatched.clone()
+    chosen[mismatched] = accepted
+    result[chosen] = restored[accepted]
+    return result, chosen
+
+
 def projected_clean_target(anchor, reference):
     """Fit the phase-aligned source waveform inside the actual edit budget."""
     cross = (anchor * reference.conj()).mean(-1, keepdim=True)
@@ -226,14 +267,21 @@ def projected_clean_target(anchor, reference):
     return bounded_edit_target(anchor, rotation * reference - anchor)
 
 
-def waveform_edit_loss(output, target, anchor, count):
+def waveform_edit_loss(output, target, anchor, count, repaired=None, *, repair_only=False):
     scale = rms(anchor)
-    late_error = ((output.restored[:count] - target) / scale).abs().square().mean()
-    early_error = ((output.first[:count] - target) / scale).abs().square().mean()
-    return late_error + .35 * early_error
+    if repaired is not None:
+        edit_scale = torch.maximum(rms(target - anchor), .1 * scale)
+        scale = torch.where(repaired[:, None], edit_scale, scale)
+    late_error = ((output.restored[:count] - target) / scale).abs().square()
+    early_error = ((output.first[:count] - target) / scale).abs().square()
+    if repair_only:
+        item_error = late_error.mean(-1) + .35 * early_error.mean(-1)
+        return (item_error * repaired).sum() / repaired.sum().clamp_min(1.)
+    return late_error.mean() + .35 * early_error.mean()
 
 
-def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None):
+def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None,
+                    repairs=None):
     observed = views[:, rows].flatten(0, 1)
     quiet = clean[rows][::4]
     output = model.restore(torch.cat((observed, quiet)))
@@ -247,14 +295,15 @@ def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=Fals
         correction = receive_signal[:, rows].flatten(0, 1) - observed
     target = bounded_edit_target(anchor, correction)
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
-    return output, waveform_edit_loss(output, target, anchor, count) + 2. * identity
+    repaired = repairs[:, rows].flatten() if repairs is not None else None
+    return output, waveform_edit_loss(output, target, anchor, count, repaired) + 2. * identity
 
 
 def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None,
-                        reader=None, clean_features=None, parameters=None):
+                        reader=None, clean_features=None, parameters=None, repairs=None):
     """Teach the temporal priors to remove observed noise before fitting spectral gains."""
     output, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical,
-                                      source_reference=source_reference)
+                                      source_reference=source_reference, repairs=repairs)
     if clean_features is None:
         return waveform
     _, features = reader(output.restored)
@@ -310,7 +359,8 @@ def fingerprint_repair_objective(model, reader, clean, views, receive_signal, la
 
 
 def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,
-                         supervise_edit=False, receive_signal=None, clean_features=None):
+                         supervise_edit=False, receive_signal=None, clean_features=None,
+                         source_reference=None, repairs=None):
     reference, probabilities = clean[rows], targets[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -331,14 +381,14 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
     correct = base.argmax(-1) == repeated
     weight = confidence.repeat(2)
     base_margin = clean_class_margin(base, repeated)
-    repairs, safe = weight * ~correct, weight * correct
-    repair_denominator = repairs.sum().clamp_min(1.)
+    repair_weight, safe = weight * ~correct, weight * correct
+    repair_denominator = repair_weight.sum().clamp_min(1.)
     safe_denominator = safe.sum().clamp_min(1.)
 
     def update_loss(scores):
         noisy, quiet_scores = scores.split((len(observed), len(quiet)))
         margin = clean_class_margin(noisy, repeated)
-        repair = (F.softplus(.5 - margin) * repairs).sum() / repair_denominator
+        repair = (F.softplus(.5 - margin) * repair_weight).sum() / repair_denominator
         degrade = (F.relu(base_margin - .05 - margin).square() * safe).sum() / safe_denominator
         match = distribution_error(noisy, probabilities.repeat(2, 1)).mean()
         quiet_match = distribution_error(quiet_scores, probabilities[::4]).mean()
@@ -346,6 +396,12 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
 
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
     objective = update_loss(final) + .35 * update_loss(first) + 2. * identity + feature_error
+    if repairs is not None:
+        repaired = repairs[:, rows].flatten()
+        anchor = output.coarse[:len(observed)].detach()
+        correction = source_reference[:, rows].flatten(0, 1) - anchor
+        target = bounded_edit_target(anchor, correction)
+        objective = objective + waveform_edit_loss(output, target, anchor, len(observed), repaired, repair_only=True)
     if supervise_edit:
         count = len(observed)
         anchor = output.coarse[:count].detach()
