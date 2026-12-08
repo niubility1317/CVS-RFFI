@@ -3,7 +3,7 @@
 - run_id：`20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01`
 - group_id：`phase1-independent-relative-map-restoration`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：RUNNING（双侧权重已冻结，源 V 已评分，正式目标预测已启动）
+- 当前登记状态：PARTIAL（两侧权重和源 V 已完成，原 WiSig 目标已冻结，LoRa 由 r03 续接）
 
 ## 目的与对照
 
@@ -60,6 +60,6 @@ LoRa 与 WiSig 各自从零运行同配方。3200 步训练共享架构锚点和
 
 两侧正式预测进程的命令、工作目录和 GPU 已从 N607 独立读回。目标真值仍关闭。
 
-## LoRa 正式续接
+## WiSig 正式预测已冻结
 
-仅首个 LoRa Clean 已固定。原 LoRa 进程在启动 Practical 渲染子进程时失败，验证归属后单独停止，原 WiSig 进程保持。后续以同一冻结权重和已生成向量继续：[正式续接 r03](../20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03/report.md)。
+**VERIFIED。** 原 WiSig 预测进程健康完成，168,000 个物理包的七个 int16 预测向量均已校验。物理 ID 与既有 DURA v1.0 对照完全一致。真值尚未读取，等待 LoRa 的同契约全量预测冻结。
