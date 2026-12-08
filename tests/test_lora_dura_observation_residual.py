@@ -174,7 +174,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
-                                       'solver-amplitude', 'multiscale-phase'])
+                                       'solver-amplitude', 'multiscale-phase', 'signature-phase'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -185,7 +185,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
-        MULTISCALE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
+        MULTISCALE_PHASE_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -193,7 +193,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
            'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
            'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
-           'multiscale-phase': MULTISCALE_PHASE_RUN}[candidate]
+           'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -1824,6 +1824,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
 @pytest.mark.parametrize(('flag', 'run_name', 'budget'), (
     ('solver_amplitude_gate', 'SOLVER_AMPLITUDE_RUN', 2560),
     ('multiscale_phase', 'MULTISCALE_PHASE_RUN', 4096),
+    ('signature_phase', 'SIGNATURE_PHASE_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1841,6 +1842,8 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
     assert runtime['run_root'] == runtime['fit_root']
+    if flag == 'signature_phase':
+        assert runtime['multiscale_phase']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 
@@ -1871,3 +1874,22 @@ def test_multiscale_phase_trains_both_fields_without_changing_chirp_gain():
     assert overlap.real.abs().max() < 2e-7
     assert overlap.reshape(1, 8, -1).mean(-1).abs().max() < 1e-7
     assert (edit.reshape(1, 8, -1).norm(dim=-1) <= (.15 * raw).reshape(1, 8, -1).norm(dim=-1) + 2e-6).all()
+
+
+def test_source_signature_removes_carrier_trend_and_provides_frozen_input_gradient():
+    from experiments.pamf_lora_main.w24_source_signature import SourceSignature, pair_loss, signature_alignment
+
+    torch.manual_seed(68)
+    iq = torch.randn(3, 8, 64, dtype=torch.complex64)
+    shift = torch.exp(1j * (.13 * torch.arange(64) + torch.arange(8)[:, None]))
+    teacher = SourceSignature().eval().requires_grad_(False)
+    left = teacher(iq)
+    unchanged = teacher(iq * shift * torch.linspace(.6, 2., 8)[:, None])
+    torch.testing.assert_close(left, unchanged, atol=2e-6, rtol=0)
+    assert pair_loss(left, left) < pair_loss(left, left.roll(1, dims=0))
+
+    offset = torch.randn(iq.shape) * .2
+    estimate = (iq * torch.exp(1j * offset)).requires_grad_()
+    signature_alignment(teacher, estimate, iq).backward()
+    assert torch.isfinite(estimate.grad).all() and estimate.grad.abs().sum() > 0
+    assert all(p.grad is None and not p.requires_grad for p in teacher.parameters())

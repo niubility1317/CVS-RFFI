@@ -16,15 +16,18 @@ from .w24_observation_anchor_run import (
     as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, source_contract,
     source_tools, update_budget, variants,
 )
-from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels
+from .w24_observation_exact_fit import PER_RX_VIEW, PRIVATE_PANEL_SEED, batch_views, exact_panels
 from .w24_observation_private_fit import independent_views
 from .w24_observation_residual import observation_context, offband_power
+from .w24_source_signature import SIGNATURE_BATCH, SIGNATURE_STEPS, SourceSignature, pair_loss, signature_alignment
 
 
 NOISE_AMPLITUDES = (.45, .65, .82, 1.)
 LAGS = (1, 4, 16)
 METRICS = ('parent_phase_error', 'restored_phase_error', 'phase_direction_cosine',
            'learned_phase_power', 'exact_phase_power', 'chirp_gain_leakage', 'measurement_error', 'restored_error')
+SIGNATURE_METRICS = ('parent_signature_error', 'restored_signature_error', 'matched_signature_similarity',
+                     'other_packet_signature_similarity')
 
 
 def training_views(scene, packet):
@@ -71,7 +74,7 @@ def phase_increment_error(measured, restored, oracle):
     return torch.stack(errors).mean()
 
 
-def loss(head, frontend, examples):
+def loss(head, frontend, examples, signature=None):
     measured, edit, desired = phase_update(head, examples)
     native_target = desired.abs().square().mean(-1)
     native_error = (edit - desired).abs().square().mean(-1) / (native_target + 1e-4)
@@ -79,13 +82,45 @@ def loss(head, frontend, examples):
     target_power = (baseline - oracle).abs().square().mean((-2, -1))
     visible = (proposed - oracle).abs().square().mean((-2, -1)) / (target_power + 1e-5)
     increments = phase_increment_error(baseline, proposed, oracle)
-    return .25 * native_error.mean() + .55 * visible.mean() + .20 * increments
+    physical = .25 * native_error.mean() + .55 * visible.mean() + .20 * increments
+    if signature is None:
+        return physical
+    return .55 * physical + .45 * signature_alignment(signature, proposed, oracle)
+
+
+def pretrain_signature(root, frontend, pools, width):
+    """Use the original fit subset and leave comparison holdouts untouched."""
+    torch.manual_seed(SEED + 25)
+    signature = SourceSignature().to(DEVICE)
+    optimizer = torch.optim.AdamW(signature.parameters(), lr=3e-4, weight_decay=1e-4)
+    rng = np.random.default_rng(PRIVATE_PANEL_SEED + 25)
+    # Exact-fit expansion interleaves the old and additional examples within each receiver.
+    original = np.arange(width).reshape(-1, 2 * PER_RX_VIEW)[:, :PER_RX_VIEW].ravel()
+    for step in range(1, SIGNATURE_STEPS + 1):
+        scene = 1 + (step - 1) % (len(VIEWS) - 1)
+        selected = rng.choice(original, SIGNATURE_BATCH, replace=False) + width * scene
+        indices = torch.tensor(selected.tolist(), dtype=torch.long)
+        raw_a, quiet_a = (pools[0][i][indices].to(DEVICE) for i in (0, -1))
+        raw_b, quiet_b = (pools[1][i][indices].to(DEVICE) for i in (0, -1))
+        clean = signature(center_window(frontend, quiet_a))
+        a = signature(center_window(frontend, quiet_a + .55 * (raw_a - quiet_a)))
+        b = signature(center_window(frontend, quiet_b + .55 * (raw_b - quiet_b)))
+        objective = .5 * (pair_loss(a, clean) + pair_loss(b, clean))
+        optimizer.zero_grad(set_to_none=True)
+        objective.backward()
+        torch.nn.utils.clip_grad_norm_(signature.parameters(), 1., error_if_nonfinite=True)
+        optimizer.step()
+        if step == 1 or step % 384 == 0:
+            print('OBSERVATION_SOURCE_SIGNATURE_UPDATE', step, float(objective.detach()), flush=True)
+    with (root / 'source-signature.pt').open('xb') as stream:
+        torch.save(signature.state_dict(), stream)
+    return signature.eval().requires_grad_(False)
 
 
 @torch.no_grad()
-def holdout(head, dura, threshold, frontend, views):
+def holdout(head, dura, threshold, frontend, views, signature=None):
     rows = []
-    for raw, _, exact in views:
+    for raw, other, exact in views:
         example = phase_examples(head, dura, raw, exact)
         baseline, proposed, desired = phase_update(head, example)
         active = (offband_power(example[0]) > threshold)[:, None]
@@ -97,9 +132,21 @@ def holdout(head, dura, threshold, frontend, views):
         gain = (proposed * baseline.conj()).unflatten(-1, (8, -1)).mean(-1).abs().square().mean(-1)
         wave_errors = [center_window(frontend, wave).abs().square().mean((-2, -1))
                        for wave in (desired, desired - proposed, baseline - example[-1], baseline - proposed - example[-1])]
-        rows.extend(torch.stack((*wave_errors[:2], cosine, x, y, gain, *wave_errors[2:]), dim=-1).tolist())
+        values = (*wave_errors[:2], cosine, x, y, gain, *wave_errors[2:])
+        if signature is not None:
+            base, result, oracle = (signature(center_window(frontend, z))
+                                    for z in (baseline, baseline - proposed, baseline - desired))
+            base_error = 1 - (base * oracle).sum(-1)
+            result_error = 1 - (result * oracle).sum(-1)
+            a, b = (signature(center_window(frontend, exact + .55 * (wave - exact))) for wave in (raw, other))
+            similarities = a @ b.T
+            matched = similarities.diagonal()
+            others = (similarities.sum(-1) - matched) / max(len(matched) - 1, 1)
+            values += (base_error, result_error, matched, others)
+        rows.extend(torch.stack(values, dim=-1).tolist())
     metrics = np.asarray(rows)
-    if metrics.shape[1:] != (len(METRICS),) or not np.isfinite(metrics).all():
+    metric_count = len(METRICS) + (len(SIGNATURE_METRICS) if signature is not None else 0)
+    if metrics.shape[1:] != (metric_count,) or not np.isfinite(metrics).all():
         raise ValueError('Expected finite full-band phase holdout metrics')
     return dict(n=len(metrics), mean_center_power=metrics.mean(0).tolist(),
                 median_center_power=np.median(metrics, axis=0).tolist())
@@ -116,6 +163,7 @@ def fit(rt):
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
     panels, excluded, calibration = exact_panels(rx, private=True, expand_private=True)
+    signature_phase = rt.get('signature_phase', False)
 
     row = panels[-1, 0]
     packet = ids[row], rx[row], data[row]
@@ -136,7 +184,8 @@ def fit(rt):
                 or not all(torch.equal(a, b) for a, b in zip(actual, original, strict=True))):
             raise ValueError('Real phase smoke must reproduce R31 at zero initial edit')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0,
-                                   r31_initial_parity=True, multiscale_phase=True, independent_student_noise=True))
+                                   r31_initial_parity=True, multiscale_phase=True, signature_phase=signature_phase,
+                                   independent_student_noise=True))
     print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
 
     caches = ([], [])
@@ -149,12 +198,13 @@ def fit(rt):
     pools = tuple(tuple(torch.cat(column) for column in zip(*cache, strict=True)) for cache in caches)
     del caches
     steps, width = update_budget(rt), panels.shape[1]
+    signature = pretrain_signature(root, frontend, pools, width) if signature_phase else None
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 11)
     optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         rows = torch.tensor((rng.choice(width, BATCH, replace=False) + width * scene).tolist(), dtype=torch.long)
-        first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool)) for pool in pools)
+        first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool), signature) for pool in pools)
         risk = .6 * first + .4 * second
         optimizer.zero_grad(set_to_none=True)
         risk.backward()
@@ -170,8 +220,9 @@ def fit(rt):
     with ThreadPoolExecutor(max_workers=6) as workers:
         evidence = {scene: holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, excluded, scene, workers, view_builder=training_views,
-        )) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
-    write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(METRICS), by_scene=evidence))
+        ), signature) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
+    metric_names = (*METRICS, *SIGNATURE_METRICS) if signature_phase else METRICS
+    write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metric_names), by_scene=evidence))
     write(root / 'fit.json', dict(
         status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold, source_role='U_s',
         physical_packets=int(panels.size), heldout_packets=len(excluded), clean_calibration=calibration, calibration_reused=True,
@@ -181,4 +232,5 @@ def fit(rt):
         target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,
         paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
         wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, multiscale_phase=True,
+        signature_phase=signature_phase, signature_steps=SIGNATURE_STEPS if signature_phase else 0,
     ))
