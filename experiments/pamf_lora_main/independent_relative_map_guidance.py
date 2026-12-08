@@ -8,6 +8,7 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_GAIN
+from experiments.pamf_lora_main.independent_relative_map import EDIT_LIMIT, rms
 from experiments.pamf_lora_main.shared_practical_urban_run import exact_forward_surrogate, source_teacher
 
 
@@ -97,7 +98,17 @@ def clean_class_margin(logits, labels):
     return reference - rivals.logsumexp(dim=-1)
 
 
-def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows):
+def projected_clean_target(anchor, reference):
+    """Fit the phase-aligned source waveform inside the actual edit budget."""
+    cross = (anchor * reference.conj()).mean(-1, keepdim=True)
+    magnitude = cross.abs()
+    rotation = torch.where(magnitude > 1.e-8, cross / magnitude.clamp_min(1.e-8), 1.)
+    difference = rotation * reference - anchor
+    limit = EDIT_LIMIT * rms(anchor)
+    return anchor + difference * (limit / rms(difference)).clamp_max(1.)
+
+
+def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *, supervise_edit=False):
     reference, probabilities = clean[rows], targets[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -124,4 +135,13 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
         return repair + .35 * degrade + .25 * match + quiet_match
 
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
-    return update_loss(final) + .35 * update_loss(first) + 2. * identity
+    objective = update_loss(final) + .35 * update_loss(first) + 2. * identity
+    if supervise_edit:
+        count = len(observed)
+        anchor = output.coarse[:count].detach()
+        waveform_target = projected_clean_target(anchor, reference.repeat(len(views), 1))
+        scale = rms(anchor)
+        late_error = ((output.restored[:count] - waveform_target) / scale).abs().square().mean()
+        early_error = ((output.first[:count] - waveform_target) / scale).abs().square().mean()
+        objective = objective + late_error + .35 * early_error
+    return objective

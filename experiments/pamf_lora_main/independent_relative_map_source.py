@@ -28,6 +28,7 @@ GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s202612
 STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01'
 WIDE_SOURCE_RUN = '20261208-phase1-independent-relative-map-wide-source-lora-wisig-s2026120801-r01'
 COMPONENT_SOURCE_RUN = '20261208-phase1-independent-relative-map-source-components-lora-wisig-s2026120801-r01'
+EDIT_SOURCE_RUN = '20261208-phase1-independent-relative-map-projected-edit-lora-wisig-s2026120801-r01'
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
@@ -51,7 +52,7 @@ read, write = archived.read, archived.write
 def source_recipe(run):
     if run == WIDE_SOURCE_RUN:
         return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
-    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN):
+    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN):
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
 
@@ -64,7 +65,8 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, *TARGET_REPAIR_RUNS)
+    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN,
+               *TARGET_REPAIR_RUNS)
     if run not in allowed or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
@@ -207,16 +209,42 @@ def proof(side, commit, run):
                    refinement_steps=REFINEMENT_STEPS, repair_against_frozen_anchor=True)
     if run == COMPONENT_SOURCE_RUN:
         fit['source_signal_and_added_noise_supervision'] = True
+    if run == EDIT_SOURCE_RUN:
+        fit.update(restoration_ancestors=[STAGED_RUN], source_anchor_side=side,
+                   new_training_steps=REFINEMENT_STEPS, projected_source_edit_supervision=True)
     return fit
 
 
-def train_staged(model, reader, clean, received, targets, side, *, receive_signal=None):
+def load_own_source_anchor(model, project, side, u_rows, l_rows, sim_ids, views):
+    """Reuse only the original same-domain 3,200-step anchor and action."""
+    parent = project/'runs'/STAGED_RUN/side
+    runtime = read(project/'releases'/(STAGED_RUN+'-release')/'runtime.json')
+    fit = read(parent/'fit.json')
+    expected = proof(side, runtime['code_commit'], STAGED_RUN)
+    if runtime['run_id'] != STAGED_RUN or any(fit.get(k) != v for k, v in expected.items()):
+        raise ValueError('Expected the original same-domain staged fit')
+    selection = dict(u_rows=u_rows, l_rows=l_rows, sim_ids=sim_ids, views=views)
+    with np.load(parent/'source-selection.npz', allow_pickle=False) as original:
+        if any(not np.array_equal(original[k], v) for k, v in selection.items()):
+            raise ValueError('Anchor source physical IDs or simulated views differ')
+    checkpoint = torch.load(parent/'model.pt', map_location='cpu', weights_only=True)
+    if checkpoint['proof'] != fit:
+        raise ValueError('Anchor checkpoint and fit evidence differ')
+    anchor = torch.nn.ModuleDict(dict(coarse=model.coarse, estimator=model.estimator))
+    initial = {k: v for k, v in checkpoint['state_dict'].items()
+               if k.startswith(('coarse.', 'estimator.'))}
+    anchor.load_state_dict(initial, strict=True)
+    print('INDEPENDENT_RELATIVE_MAP_OWN_ANCHOR_MATCH', side, 'PASS', flush=True)
+
+
+def train_staged(model, reader, clean, received, targets, side, *, receive_signal=None, supervise_edit=False):
     train = route.joint.optimizer.train_steps
     anchor = torch.nn.ModuleList((model.coarse, model.estimator))
-    train(anchor, lambda rows: anchor_objective(
-        model, reader, clean, received, targets, rows, receive_signal=receive_signal),
-          clean.device, size=len(clean), batch=BATCH, steps=ANCHOR_STEPS, seed=SEED+3, lr=LR,
-          label='relative-map-anchor', dataset=side)
+    if not supervise_edit:
+        train(anchor, lambda rows: anchor_objective(
+            model, reader, clean, received, targets, rows, receive_signal=receive_signal),
+              clean.device, size=len(clean), batch=BATCH, steps=ANCHOR_STEPS, seed=SEED+3, lr=LR,
+              label='relative-map-anchor', dataset=side)
     anchor.eval().requires_grad_(False)
     with torch.no_grad():
         anchors = torch.stack(tuple(torch.cat([
@@ -224,7 +252,8 @@ def train_staged(model, reader, clean, received, targets, side, *, receive_signa
             for chunk in views.split(stage.BATCH[side])
         ]) for views in received))
     refiners = torch.nn.ModuleList((model.priors, model.gains))
-    train(refiners, lambda rows: refinement_objective(model, reader, clean, received, targets, anchors, rows),
+    train(refiners, lambda rows: refinement_objective(
+        model, reader, clean, received, targets, anchors, rows, supervise_edit=supervise_edit),
           clean.device, size=len(clean), batch=BATCH, steps=REFINEMENT_STEPS, seed=SEED+4, lr=REFINEMENT_LR,
           label='relative-map-anchor-repair', dataset=side)
 
@@ -239,6 +268,7 @@ def worker(runtime, side):
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
     with_components = rt['run_id'] == COMPONENT_SOURCE_RUN
+    supervise_edit = rt['run_id'] == EDIT_SOURCE_RUN
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
     guided = staged or rt['run_id'] == GUIDED_RUN
@@ -257,6 +287,8 @@ def worker(runtime, side):
         source_component_smoke(packets[:2], ids[:2], side)
         print('INDEPENDENT_RELATIVE_MAP_SOURCE_COMPONENT_SMOKE', side, 'PASS', flush=True)
     assignment = views_for_fit(ids)
+    if supervise_edit:
+        load_own_source_anchor(model, project, side, u_rows, l_rows, ids, assignment)
     folder = root/side
     with (folder/'source-selection.npz').open('xb') as stream:
         np.savez(stream, u_rows=u_rows, l_rows=l_rows, sim_ids=ids, views=assignment)
@@ -270,7 +302,8 @@ def worker(runtime, side):
     torch.cuda.synchronize()
     prepared = monotonic() - start
     if staged:
-        train_staged(model, reader, clean, received, targets, side, receive_signal=receive_signal)
+        train_staged(model, reader, clean, received, targets, side,
+                     receive_signal=receive_signal, supervise_edit=supervise_edit)
     else:
         route.joint.optimizer.train_steps(
             model, lambda rows: objective(model, clean, received, rows,
