@@ -18,6 +18,8 @@ SCALE_ARMS = {
     'native_noise_cross_dual_band': (4, True),
     'native_trajectory_rollout': (4, True),
     'native_trajectory_replay': (4, True),
+    'native_tangent_preserve': (4, True),
+    'native_tangent_estimate': (4, True),
 }
 
 

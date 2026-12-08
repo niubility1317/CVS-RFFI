@@ -33,6 +33,10 @@ from .w24_r31_recurrent_bridge import (
     REPLAY_WEIGHT, TRAJECTORY_ARMS, TRAJECTORY_FRACTIONS, TRAJECTORY_METRICS, RecurrentBandTransfer, replay_start,
 )
 from .w24_r31_residual_split_fit import r31_terms
+from .w24_r31_rf_tangent import (
+    RF_TANGENT_ARMS, RF_TANGENT_METRICS, RF_WEIGHT, RFTangentTransfer,
+    observation_sigma, preserve_tangents, tangent_axes, tangent_coefficients, tangent_loss,
+)
 from .w24_r31_scale_training import SCALE_ARMS, noise_offset_db, scale_settings, strength_views
 from .w24_r31_signal_response import SIGNAL_ARMS, SIGNAL_METRICS, SIGNAL_VIEWS, response_metrics, signal_views
 from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
@@ -51,6 +55,7 @@ SCALE_OBJECTIVE = 'r104_native_training_scale_v1'
 PEER_OBJECTIVE = 'r104_native_validated_peer_transfer_v1'
 NOISE_CROSS_OBJECTIVE = 'r104_native_bandwise_noise_response_v1'
 TRAJECTORY_OBJECTIVE = 'r104_native_constrained_recovery_trajectory_v1'
+RF_TANGENT_OBJECTIVE = 'r104_native_rf_tangent_fidelity_v1'
 PEER_METRICS = ('peer_support', 'peer_w24_mse', 'peer_alignment')
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
@@ -75,14 +80,14 @@ class FrozenNativeTransfer(nn.Module):
 
 
 @torch.no_grad()
-def example(observer, dura, threshold, parent, raw, exact):
+def example(observer, dura, threshold, parent, raw, exact, *, project_teacher=realize_edit):
     terms, scale = r31_terms(dura, observer, threshold, raw)
     observed, _, anchor, removed, active = terms
     base = parent(*terms)[-2]
     old, radius = native_budget(base, anchor, removed)
     inputs = (observed, anchor, base, old, radius, active)
     target = exact / scale - base
-    teacher = realize_edit(target, base, old, radius, active)
+    teacher = project_teacher(target, base, old, radius, active)
     return inputs, target, teacher, removed, scale
 
 
@@ -122,6 +127,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in RF_TANGENT_ARMS:
+        return RFTangentTransfer(RF_TANGENT_ARMS[arm]).to(DEVICE)
     if arm in TRAJECTORY_ARMS:
         return RecurrentBandTransfer().to(DEVICE)
     if arm == DUAL_BAND_ARM:
@@ -158,6 +165,8 @@ def fit_objective(arm):
         return NOISE_CROSS_OBJECTIVE
     if arm in TRAJECTORY_ARMS:
         return TRAJECTORY_OBJECTIVE
+    if arm in RF_TANGENT_ARMS:
+        return RF_TANGENT_OBJECTIVE
     if arm in SCALE_ARMS:
         return SCALE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
@@ -287,6 +296,18 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         exact = inputs[2] + target
         result += (power(start - aperture.aperture(stages[0].edit)),
                    power(stages[-1].observation - exact), power(stages[-1].prior - exact))
+    if isinstance(head, RFTangentTransfer):
+        observed, _, base, old, radius, active = inputs
+        axes = tangent_axes(base)
+        full = realize_edit(target, base, old, radius, active)
+        protected = preserve_tangents(target, base, old, radius, active, axes=axes)
+        exact_components = tangent_coefficients(full, axes)
+        retained = exact_components.square().sum(dim=(-2, -1)) / packet_norm(full).square().clamp_min(1e-12)
+        norm = observation_sigma(observed)
+        before = (exact_components / norm).square().mean(1)
+        after = (tangent_coefficients(actual - full, axes) / norm).square().mean(1)
+        result += (power(start - aperture.aperture(full)), power(start - aperture.aperture(protected)), retained,
+                   *before.unbind(-1), *after.unbind(-1))
     return torch.stack(result, dim=-1).cpu()
 
 
@@ -326,6 +347,16 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
         direct_grad = grad[2 * PROPOSALS:] if head.free_residual else grad
         valid_grad = direct_grad.abs().any()
         stage_edits = (update,)
+    rf_mode = RF_TANGENT_ARMS.get(arm)
+    if rf_mode == 'preserve':
+        axes = tangent_axes(base)
+        if any(tangent_coefficients(edit, axes).abs().amax() > 2e-5 for edit in (stage_edits[0], teacher)):
+            raise ValueError('Protected RF coordinates changed during native recovery')
+    elif rf_mode == 'estimate':
+        supervised = tangent_loss(observed, base, head(*inputs), teacher, active)
+        moment_grad, = torch.autograd.grad(supervised, head.moments[-1].weight)
+        if not moment_grad.isfinite().all() or not moment_grad.abs().any():
+            raise ValueError('The supervised RF branch has no finite nonzero source gradient')
     if signal_group is not None:
         *columns, scale = signal_group
         views = scale.shape[1]
@@ -382,6 +413,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           signal_response_probe=signal_group is not None,
           noise_cross_probe=cross_group is not None,
           trajectory_replay_probe=trajectory_group is not None,
+          rf_tangent_probe=rf_mode,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -396,6 +428,7 @@ def fit(rt):
     signal = recorded or arm in SIGNAL_ARMS
     cross = NOISE_CROSS_ARMS.get(arm)
     trajectory = arm in TRAJECTORY_ARMS
+    rf_mode = RF_TANGENT_ARMS.get(arm)
     use_scales = bool(signal or cross or trajectory)
     signal_weight = .35 if RECORDED_ARMS.get(arm) else SIGNAL_ARMS.get(arm)
     if recorded and not RECORDED_ARMS[arm]:
@@ -473,6 +506,8 @@ def fit(rt):
     torch.manual_seed(SEED)
     head = transfer_head(arm)
     example_fn = partial(example, observer, dura, threshold, parent)
+    if rf_mode == 'preserve':
+        example_fn = partial(example_fn, project_teacher=preserve_tangents)
     build = partial(noise_cross_examples if cross else signal_examples if signal else examples, example_fn)
     if trajectory:
         build = partial(build, include_scale=True)
@@ -521,6 +556,8 @@ def fit(rt):
                 response = response_loss(parent.aperture.aperture, inputs[0], update - teacher, inputs[-1],
                                          scale, head.chirp, untouched=cross == 'untouched')
                 risk = risk + NOISE_CROSS_WEIGHT * response
+            if rf_mode == 'estimate':
+                risk = risk + RF_WEIGHT * tangent_loss(inputs[0], inputs[2], update, teacher, inputs[-1])
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -588,6 +625,8 @@ def fit(rt):
         metrics = (*metrics, *UNROLL_METRICS)
     if arm in PEER_FIT_ARMS:
         metrics = (*metrics, *PEER_METRICS)
+    if rf_mode:
+        metrics = (*metrics, *RF_TANGENT_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -607,7 +646,7 @@ def fit(rt):
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
-          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm)))
+          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode))
 
 
 def frozen_transfer(rt, contract):
@@ -640,6 +679,8 @@ def frozen_transfer(rt, contract):
             or smoke.get('noise_cross_probe', False) != bool(cross)
             or stamp.get('trajectory_replay') != TRAJECTORY_ARMS.get(arm)
             or smoke.get('trajectory_replay_probe', False) != trajectory
+            or stamp.get('rf_tangent_mode') != RF_TANGENT_ARMS.get(arm)
+            or smoke.get('rf_tangent_probe') != RF_TANGENT_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

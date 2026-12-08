@@ -151,6 +151,8 @@ R31_TRANSFER_RUNS = {
     'native_noise_cross_dual_band': '20261209-phase1-lora-dura-r31-native-noise-cross-dual-band-s2026120773-r01',
     'native_trajectory_rollout': '20261209-phase1-lora-dura-r31-native-trajectory-rollout-s2026120773-r01',
     'native_trajectory_replay': '20261209-phase1-lora-dura-r31-native-trajectory-replay-s2026120773-r01',
+    'native_tangent_preserve': '20261209-phase1-lora-dura-r31-native-tangent-preserve-s2026120773-r01',
+    'native_tangent_estimate': '20261209-phase1-lora-dura-r31-native-tangent-estimate-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1413,6 +1415,8 @@ def main():
                       [7] if args.r31_native_transfer == 'native_noise_cross_dual_band' else
                       [2, 6] if args.r31_native_transfer == 'native_trajectory_rollout' else
                       [7, 4] if args.r31_native_transfer == 'native_trajectory_replay' else
+                      [1, 4] if args.r31_native_transfer == 'native_tangent_preserve' else
+                      [2, 7] if args.r31_native_transfer == 'native_tangent_estimate' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
