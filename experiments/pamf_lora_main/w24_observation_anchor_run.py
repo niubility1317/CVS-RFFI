@@ -128,6 +128,7 @@ R31_TRANSFER_RUNS = {
     'native_open': '20261208-phase1-lora-dura-r31-native-open-transfer-s2026120773-r01',
     'native_phase_closure': '20261208-phase1-lora-dura-r31-native-phase-closure-s2026120773-r01',
     'native_relative_envelope': '20261208-phase1-lora-dura-r31-native-relative-envelope-s2026120773-r01',
+    'native_exact_endpoint': '20261208-phase1-lora-dura-r31-native-exact-endpoint-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1362,6 +1363,7 @@ def main():
                       [4, 7, 0] if args.r31_native_transfer == 'native_open' else
                       [3, 6] if args.r31_native_transfer == 'native_phase_closure' else
                       [1, 2] if args.r31_native_transfer == 'native_relative_envelope' else
+                      [4, 7, 0] if args.r31_native_transfer == 'native_exact_endpoint' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else

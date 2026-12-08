@@ -26,6 +26,8 @@ from .w24_r31_structure import STRUCTURE_ARMS, STRUCTURE_METRICS, relative_struc
 
 OBJECTIVE = 'r104_native_signed_innovation_transfer_v1'
 STRUCTURE_OBJECTIVE = 'r104_native_structure_transfer_v1'
+ENDPOINT_ARM = 'native_exact_endpoint'
+ENDPOINT_OBJECTIVE = 'r104_native_exact_endpoint_v1'
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
            'native_update_rms', 'teacher_update_rms', 'w24_center_change_rms', 'w24_edge_change_rms')
 
@@ -75,19 +77,28 @@ def power(wave):
 
 
 def transfer_head(arm):
-    return NativeTransfer(with_peer=arm == 'native_peer', free_residual=arm == 'native_open' or arm in STRUCTURE_ARMS).to(DEVICE)
+    open_head = arm in ('native_open', ENDPOINT_ARM) or arm in STRUCTURE_ARMS
+    return NativeTransfer(with_peer=arm == 'native_peer', free_residual=open_head).to(DEVICE)
 
 
-def loss(aperture, update, target, teacher, active, *, base=None, structure=None):
-    visible_update = aperture.aperture(update)
-    visible_target = aperture.aperture(target)
-    visible_error = torch.log1p(power(visible_update - visible_target) / power(visible_target).clamp_min(1e-4))
+def fit_objective(arm):
+    if arm == ENDPOINT_ARM:
+        return ENDPOINT_OBJECTIVE
+    return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
+
+
+def loss(aperture, update, target, teacher, active, *, base=None, structure=None, endpoint=False):
     teacher_error = torch.log1p(power(update - teacher) / power(teacher).clamp_min(1e-4))
-    combined = visible_error + .5 * teacher_error
-    if structure:
-        parent = aperture.aperture(base)
-        feasible = parent + aperture.aperture(teacher)
-        combined = combined + .35 * relative_structure_loss(parent + visible_update, parent, feasible, structure)
+    combined = .5 * teacher_error
+    if not endpoint:
+        visible_update = aperture.aperture(update)
+        visible_target = aperture.aperture(target)
+        visible_error = torch.log1p(power(visible_update - visible_target) / power(visible_target).clamp_min(1e-4))
+        combined = visible_error + combined
+        if structure:
+            parent = aperture.aperture(base)
+            feasible = parent + aperture.aperture(teacher)
+            combined = combined + .35 * relative_structure_loss(parent + visible_update, parent, feasible, structure)
     return (combined * active).sum() / active.sum().clamp_min(1)
 
 
@@ -112,8 +123,9 @@ def smoke(rt, parent, head, inputs, target, teacher, removed):
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
     update = head(*inputs)
-    structure = STRUCTURE_ARMS.get(rt['r31_native_transfer'])
-    criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure)
+    arm = rt['r31_native_transfer']
+    structure = STRUCTURE_ARMS.get(arm)
+    criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
     grad, = torch.autograd.grad(criterion, head.gain.output.weight, retain_graph=bool(structure))
     if structure:
         parent_readout = aperture.aperture(base)
@@ -176,7 +188,8 @@ def fit(rt):
         inputs, target, teacher = on_device(tuple(column[index] for column in columns))
         optimizer.zero_grad(set_to_none=True)
         update = head(*inputs)
-        risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2], structure=structure)
+        risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
+                    structure=structure, endpoint=arm == ENDPOINT_ARM)
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -196,7 +209,7 @@ def fit(rt):
             evidence[scene] = dict(n=len(rows), mean=rows.mean(0).tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     write(root / 'source-u-holdout.json', dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0))
-    write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=STRUCTURE_OBJECTIVE if structure else OBJECTIVE, transfer_arm=arm,
+    write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
           seed=SEED, steps=STEPS, physical_packets=panels.size, heldout_packets=len(heldout), views_per_packet=2,
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0))
@@ -207,7 +220,7 @@ def frozen_transfer(rt, contract):
     arm = rt['r31_native_transfer']
     stamp, smoke = (read(root / name) for name in ('fit.json', 'smoke.json'))
     structure = arm in STRUCTURE_ARMS
-    expected = dict(status='SOURCE_FROZEN', objective=STRUCTURE_OBJECTIVE if structure else OBJECTIVE,
+    expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
                     source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN, views_per_packet=2,
                     steps=STEPS, seed=SEED, F_reads=0, TX_reads=0, V_reads=0, target_reads=0)
