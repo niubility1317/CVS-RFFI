@@ -20,10 +20,10 @@ WIDTHS = (16, 32, 48, 64)
 
 
 class CompactTimeFrequencyCoarse(ComplexTFUNet):
-    def __init__(self):
+    def __init__(self, widths=WIDTHS):
         nn.Module.__init__(self)
-        self.spectral = Core(incoming=4, outgoing=4, widths=WIDTHS)
-        self.temporal = Core(incoming=4, widths=WIDTHS)
+        self.spectral = Core(incoming=4, outgoing=4, widths=widths)
+        self.temporal = Core(incoming=4, widths=widths)
 
     def forward(self, received):
         spectral = self.spectral_observation(received)

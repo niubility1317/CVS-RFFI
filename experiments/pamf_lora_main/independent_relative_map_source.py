@@ -23,6 +23,7 @@ from experiments.pamf_lora_main.independent_relative_map_guidance import (
     training_reader,
 )
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
+from experiments.pamf_lora_main.unified_practical_independent_dura import CompactTimeFrequencyCoarse
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
 
@@ -41,7 +42,9 @@ SOURCE_REFERENCE_RUN = '20261208-phase1-independent-relative-map-source-referenc
 TIMING_REFERENCE_RUN = '20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01'
 FEATURE_REFERENCE_RUN = '20261208-phase1-independent-relative-map-feature-reference-lora-wisig-s2026120801-r01'
 TEACHER_REPAIR_RUN = '20261208-phase1-independent-relative-map-teacher-repair-lora-wisig-s2026120801-r01'
-FEATURE_GUIDED_RUNS = (FEATURE_REFERENCE_RUN, TEACHER_REPAIR_RUN)
+WIDE_ANCHOR_RUN = '20261208-phase1-independent-relative-map-wide-anchor-lora-wisig-s2026120801-r01'
+WIDE_ANCHOR_WIDTHS = (32, 64, 96, 128)
+FEATURE_GUIDED_RUNS = (FEATURE_REFERENCE_RUN, TEACHER_REPAIR_RUN, WIDE_ANCHOR_RUN)
 DELAY_REFERENCE_RUNS = (TIMING_REFERENCE_RUN, *FEATURE_GUIDED_RUNS)
 SOURCE_REFERENCE_RUNS = (SOURCE_REFERENCE_RUN, *DELAY_REFERENCE_RUNS)
 REUSED_ANCHOR_RUNS = (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN, FINGERPRINT_SOURCE_RUN)
@@ -75,6 +78,14 @@ def source_recipe(run):
 
 def source_gpus(run):
     return WIDE_SOURCE_GPUS if run == WIDE_SOURCE_RUN else GPUS
+
+
+def source_model(run):
+    model = IndependentRelativeMap()
+    if run == WIDE_ANCHOR_RUN:
+        # Replace the anchor after initialization so shared modules keep the control's initial weights.
+        model.coarse = CompactTimeFrequencyCoarse(WIDE_ANCHOR_WIDTHS)
+    return model
 
 
 def spec(runtime):
@@ -256,6 +267,8 @@ def proof(side, commit, run):
                            native_delay_min_coherence=NATIVE_DELAY_MIN_COHERENCE)
     if run in FEATURE_GUIDED_RUNS:
         fit.update(clean_teacher_feature_cosine_weight=1., temporal_fingerprint_gradient_cap_relative_to_waveform=.5)
+    if run == WIDE_ANCHOR_RUN:
+        fit['anchor_widths'] = list(WIDE_ANCHOR_WIDTHS)
     if run == TEACHER_REPAIR_RUN:
         fit.update(restoration_ancestors=[FEATURE_REFERENCE_RUN], source_anchor_side=side,
                    new_training_steps=2 * REFINEMENT_STEPS, projected_edit_target='verified_teacher_repair_or_source_iq',
@@ -421,7 +434,7 @@ def worker(runtime, side):
                                       FINGERPRINT_SOURCE_RUN, CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS)
     supervise_edit = teacher_repairs or rt['run_id'] in REUSED_ANCHOR_RUNS
     clean = route.joint.source_io.unit_iq(packets)
-    model = IndependentRelativeMap().cuda()
+    model = source_model(rt['run_id']).cuda()
     guided = staged or rt['run_id'] == GUIDED_RUN
     feature_reader = None
     if rt['run_id'] in FEATURE_GUIDED_RUNS:
