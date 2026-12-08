@@ -135,13 +135,13 @@ class ApertureHeads(nn.Module):
 
 
 @torch.no_grad()
-def shape_inputs(aperture, terms, controls, *, start_at_r31=False):
+def shape_inputs(aperture, terms, controls, *, start_at_r31=False, compact=None):
     observed, measured, anchor, _, active = terms
     received, denoised, r31, *old = (aperture.aperture(wave) for wave in (observed, measured, anchor, *controls))
     r89 = old[-1]
     base, auxiliary = (r31, r89) if start_at_r31 else (r89, r31)
     original = torch.stack([old[i] - r31 for i in range(3)], dim=2)
-    span = complement_basis(original, compact=start_at_r31)
+    span = complement_basis(original, compact=start_at_r31 if compact is None else compact)
     level = base.abs()
     axis = torch.where(level > 1e-8, base / level.clamp_min(1e-8), 1.)
     sigma = (offband_power(observed) / math.log(2.)).clamp_min(1e-6).sqrt()[:, None, None]
