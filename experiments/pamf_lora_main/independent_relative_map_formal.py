@@ -38,7 +38,12 @@ def archive_paths(project):
 
 
 def lora_renderer_init(project):
-    archive = archive_paths(project)
+    from experiments import pamf_lora_main
+
+    archive = project / 'releases' / (FORMAL_ARCHIVE + '-release')
+    # The fresh spawned interpreter may expose a namespace _NamespacePath,
+    # before any of the source archive activation helpers normalize __path__.
+    pamf_lora_main.__path__ = [*pamf_lora_main.__path__, str(archive / 'experiments' / 'pamf_lora_main')]
     sys.path.insert(0, str(archive / 'code'))
     from leo_practical import channel
 
@@ -114,7 +119,7 @@ def predict(runtime, side):
     from experiments.pamf_r46_cuda_graph.graph import GraphCache
 
     rt, project, root = source_run.spec(runtime)
-    repaired = rt['run_id'] == source_run.TARGET_REPAIR_RUN and side == 'lora'
+    repaired = rt['run_id'] in source_run.TARGET_REPAIR_RUNS and side == 'lora'
     if (rt['run_id'] != source_run.STAGED_RUN and not repaired
             or os.environ.get('CUDA_VISIBLE_DEVICES') != str(source_run.GPUS[side])):
         raise ValueError('Expected the registered staged target worker')

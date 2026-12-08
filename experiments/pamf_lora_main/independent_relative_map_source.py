@@ -23,7 +23,10 @@ from experiments.pamf_restoration.models import complex_iq, pair
 RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
 GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s2026120801-r01'
 STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01'
-TARGET_REPAIR_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02'
+TARGET_REPAIR_RUNS = (
+    '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
+    '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
+)
 MODULE = 'experiments.pamf_lora_main.independent_relative_map_source'
 STATUS = 'SOURCE_INDEPENDENT_RELATIVE_MAP'
 SEED, STEPS, BATCH, LR = 2026120801, 1800, 8, .00065
@@ -43,7 +46,7 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    if run not in (RUN, GUIDED_RUN, STAGED_RUN, TARGET_REPAIR_RUN) or rt['runner'] != MODULE or root != project/'runs'/run:
+    if run not in (RUN, GUIDED_RUN, STAGED_RUN, *TARGET_REPAIR_RUNS) or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
 
@@ -280,7 +283,7 @@ def score(runtime):
 
 def dispatch(runtime):
     rt, project, root = spec(runtime)
-    if rt['run_id'] == TARGET_REPAIR_RUN:
+    if rt['run_id'] in TARGET_REPAIR_RUNS:
         from experiments.pamf_lora_main import independent_relative_map_formal as formal
 
         return formal.repair_lora(runtime, rt, project, root, MODULE, GPUS['lora'], STAGED_RUN)
@@ -301,7 +304,7 @@ def score_target_wisig(runtime):
     from experiments.pamf_lora_main import independent_relative_map_formal as formal
 
     rt, project, root = spec(runtime)
-    training_run = STAGED_RUN if rt['run_id'] == TARGET_REPAIR_RUN else rt['run_id']
+    training_run = STAGED_RUN if rt['run_id'] in TARGET_REPAIR_RUNS else rt['run_id']
     formal.require_target_freeze(root, training_run=training_run)
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('Independent target truth scorer must be CPU-only')
