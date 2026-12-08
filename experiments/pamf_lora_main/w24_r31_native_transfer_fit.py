@@ -16,6 +16,7 @@ from .w24_observation_anchor_run import (
 )
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_r31_aperture_complement import CENTER, packet_norm
+from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
@@ -38,6 +39,8 @@ UNROLL_OBJECTIVE = 'r104_native_prior_likelihood_unroll_v1'
 SIGNAL_OBJECTIVE = 'r104_native_fixed_noise_signal_response_v1'
 RECORDED_OBJECTIVE = 'r104_native_recorded_crossed_signal_response_v1'
 SCALE_OBJECTIVE = 'r104_native_training_scale_v1'
+PEER_OBJECTIVE = 'r104_native_validated_peer_transfer_v1'
+PEER_METRICS = ('peer_support', 'peer_w24_mse', 'peer_alignment')
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
            'native_update_rms', 'teacher_update_rms', 'w24_center_change_rms', 'w24_edge_change_rms')
@@ -106,6 +109,8 @@ def power(wave):
 def transfer_head(arm):
     if arm in UNROLL_ARMS:
         return NativeDuraUnroll(coupled=UNROLL_ARMS[arm]).to(DEVICE)
+    if arm in PEER_FIT_ARMS:
+        return NativeTransfer(with_peer=True, free_residual=True, peer_model=CrossFittedPeer(PEER_FIT_ARMS[arm])).to(DEVICE)
     open_head = arm in ('native_open', ENDPOINT_ARM) or transfer_structure(arm) is not None
     return NativeTransfer(with_peer=arm == 'native_peer', free_residual=open_head).to(DEVICE)
 
@@ -127,6 +132,8 @@ def fit_objective(arm):
         return SIGNAL_OBJECTIVE
     if arm in RECORDED_ARMS:
         return RECORDED_OBJECTIVE
+    if arm in PEER_FIT_ARMS:
+        return PEER_OBJECTIVE
     if arm in SCALE_ARMS:
         return SCALE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
@@ -205,6 +212,13 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         feasible = parent + ideal
         result += tuple(structure_error(output, feasible, kind)
                         for kind in ('phase', 'envelope') for output in (parent, parent + update))
+    if isinstance(head, NativeTransfer) and head.peer_model is not None:
+        observed, anchor, base, old, radius, active = inputs
+        innovations, _, confidence = head.innovations(observed, anchor, base)
+        proposed = (innovations[:, :, -1] * head.chirp).flatten(-2)
+        peer_edit = realize_edit(proposed, base, old, radius, active)
+        peer_alignment = (peer_edit.conj() * teacher).real.sum(-1) / (peer_edit.norm(dim=-1) * teacher.norm(dim=-1)).clamp_min(1e-10)
+        result += (confidence.flatten(1).mean(-1), power(start - aperture.aperture(peer_edit)), peer_alignment)
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -425,6 +439,8 @@ def fit(rt):
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     if arm in UNROLL_ARMS:
         metrics = (*metrics, *UNROLL_METRICS)
+    if arm in PEER_FIT_ARMS:
+        metrics = (*metrics, *PEER_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -439,7 +455,7 @@ def fit(rt):
           views_per_packet=views,
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
           source_coverage=coverage, signal_response_weight=signal_weight,
-          recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale))
+          recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -465,6 +481,7 @@ def frozen_transfer(rt, contract):
             or stamp.get('signal_response_weight') != response_weight
             or stamp.get('recorded_response_pairs') != recorded_pairs
             or stamp.get('source_scale') != source_scale
+            or stamp.get('peer_taps') != PEER_FIT_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

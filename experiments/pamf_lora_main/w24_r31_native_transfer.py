@@ -46,10 +46,11 @@ def realize_edit(delta, base, old, radius, active):
 class NativeTransfer(nn.Module):
     """Learn signed complex gains on narrow, broad, and cross-fitted evidence."""
 
-    def __init__(self, *, with_peer, free_residual=False):
+    def __init__(self, *, with_peer, free_residual=False, peer_model=None):
         super().__init__()
         self.with_peer = with_peer
         self.free_residual = free_residual
+        self.peer_model = peer_model
         self.gain = PhaseField(2 * PROPOSALS + 4, 2 * PROPOSALS + 2 * free_residual)
         self.register_buffer('chirp', nominal_chirp(), persistent=False)
         self.register_buffer('even', torch.arange(CHIRP_POINTS) % 2 == 0, persistent=False)
@@ -62,7 +63,8 @@ class NativeTransfer(nn.Module):
         narrow = smooth(missed, 33)
         local = crossfit_local(current, self.even) - baseline
         if self.with_peer:
-            peer, coherence = peer_reference(current)
+            estimate = peer_reference if self.peer_model is None else self.peer_model
+            peer, coherence = estimate(current)
             peer_delta = (peer - baseline) * coherence.sqrt()
         else:
             peer_delta, coherence = torch.zeros_like(current), torch.zeros_like(current.real)

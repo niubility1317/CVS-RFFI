@@ -9,6 +9,8 @@ SCALE_ARMS = {
     'native_long_training': (1, False),
     'native_large_panel': (4, False),
     'native_large_noise_levels': (4, True),
+    'native_peer_scalar': (4, True),
+    'native_peer_fir': (4, True),
 }
 
 
