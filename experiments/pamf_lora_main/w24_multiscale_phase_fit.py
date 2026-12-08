@@ -10,6 +10,7 @@ import torch
 from experiments.cric_dura_comparison.io import read, write
 
 from .full_packet_views import source_role
+from .w24_factor_audit import trace_components
 from .w24_multiscale_phase import MultiscalePhaseResidual
 from .w24_observation_anchor_run import (
     BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, SIGNATURE_PHASE_RUN, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
@@ -30,12 +31,30 @@ METRICS = ('parent_phase_error', 'restored_phase_error', 'phase_direction_cosine
            'learned_phase_power', 'exact_phase_power', 'chirp_gain_leakage', 'measurement_error', 'restored_error')
 SIGNATURE_METRICS = ('parent_signature_error', 'restored_signature_error', 'matched_signature_similarity',
                      'other_packet_signature_similarity')
+SIGNATURE_NOISE_DOSE = .55
 
 
 def training_views(scene, packet):
     primary, second, exact = independent_views(scene, packet)
-    amplitude = NOISE_AMPLITUDES[crc32(str(packet[0]).encode('utf-8')) % len(NOISE_AMPLITUDES)]
-    return primary, (exact + amplitude * (second - exact)).astype(second.dtype, copy=False), exact
+    return primary, (exact + student_noise_amplitude(packet[0]) * (second - exact)).astype(second.dtype, copy=False), exact
+
+
+def student_noise_amplitude(identity):
+    return NOISE_AMPLITUDES[crc32(str(identity).encode('utf-8')) % len(NOISE_AMPLITUDES)]
+
+
+def signature_peer(scene, packet, realization):
+    identity, receiver, waveform = packet
+    observed, quiet, _ = trace_components(
+        waveform, scene, receiver, identity, TRAIN_NAMESPACE, realization=realization,
+    )
+    noisy = quiet + SIGNATURE_NOISE_DOSE * student_noise_amplitude(identity) * (observed - quiet)
+    return noisy.astype(np.complex64), quiet.astype(np.complex64)
+
+
+def signature_original_rows(width):
+    # Exact-fit expansion interleaves the original and additional rows within each receiver.
+    return np.arange(width).reshape(-1, 2 * PER_RX_VIEW)[:, :PER_RX_VIEW].ravel()
 
 
 @torch.no_grad()
@@ -91,14 +110,13 @@ def loss(head, frontend, examples, signature=None, *, distill=False):
     return .55 * physical + .45 * align(signature, proposed, oracle)
 
 
-def pretrain_signature(root, frontend, pools, width):
+def pretrain_signature(root, frontend, pools, width, peers=None):
     """Use the original fit subset and leave comparison holdouts untouched."""
     torch.manual_seed(SEED + 25)
     signature = SourceSignature().to(DEVICE)
     optimizer = torch.optim.AdamW(signature.parameters(), lr=3e-4, weight_decay=1e-4)
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 25)
-    # Exact-fit expansion interleaves the old and additional examples within each receiver.
-    original = np.arange(width).reshape(-1, 2 * PER_RX_VIEW)[:, :PER_RX_VIEW].ravel()
+    original = signature_original_rows(width)
     for step in range(1, SIGNATURE_STEPS + 1):
         scene = 1 + (step - 1) % (len(VIEWS) - 1)
         selected = rng.choice(original, SIGNATURE_BATCH, replace=False) + width * scene
@@ -106,8 +124,13 @@ def pretrain_signature(root, frontend, pools, width):
         raw_a, quiet_a = (pools[0][i][indices].to(DEVICE) for i in (0, -1))
         raw_b, quiet_b = (pools[1][i][indices].to(DEVICE) for i in (0, -1))
         clean = signature(center_window(frontend, quiet_a))
-        a = signature(center_window(frontend, quiet_a + .55 * (raw_a - quiet_a)))
-        b = signature(center_window(frontend, quiet_b + .55 * (raw_b - quiet_b)))
+        a = signature(center_window(frontend, quiet_a + SIGNATURE_NOISE_DOSE * (raw_a - quiet_a)))
+        if peers is None:
+            peer = center_window(frontend, quiet_b + SIGNATURE_NOISE_DOSE * (raw_b - quiet_b))
+        else:
+            peer_indices = torch.tensor(np.searchsorted(original, selected - width * scene).tolist(), dtype=torch.long)
+            peer = peers[scene][peer_indices].to(DEVICE)
+        b = signature(peer)
         objective = .5 * (pair_loss(a, clean) + pair_loss(b, clean))
         optimizer.zero_grad(set_to_none=True)
         objective.backward()
@@ -135,6 +158,56 @@ def load_signature(root, contract):
 
 
 @torch.no_grad()
+def signature_peer_cache(data, ids, rx, panels, frontend, workers):
+    original = signature_original_rows(panels.shape[1])
+    result = {}
+    for index, scene in enumerate(VIEWS[1:], 1):
+        batches = batch_views(
+            data, ids, rx, panels[index, original], scene, workers,
+            view_builder=lambda name, packet: signature_peer(name, packet, 'signature-train-peer'),
+        )
+        result[index] = torch.cat([center_window(frontend, peer).cpu() for peer, _ in batches])
+        print('OBSERVATION_SIGNATURE_CHANNEL_CACHE', scene, len(result[index]), flush=True)
+    return result
+
+
+def signature_retrieval(first, second, same_receiver):
+    similarities = first @ second.T
+    positives = similarities.diagonal()
+    different_packets = ~torch.eye(len(first), dtype=torch.bool, device=first.device)
+    negatives = similarities[same_receiver & different_packets]
+    allowed = similarities.masked_fill(~same_receiver, -torch.inf)
+    rows = torch.arange(len(first), device=first.device)
+    top1 = .5 * ((allowed.argmax(-1) == rows).float().mean() + (allowed.argmax(0) == rows).float().mean())
+    return dict(same_packet_cosine=float(positives.mean()), same_receiver_other_packet_cosine=float(negatives.mean()),
+                same_receiver_top1=float(top1))
+
+
+@torch.no_grad()
+def signature_channel_holdout(data, ids, rx, excluded, frontend, workers, current, baseline):
+    receivers = rx[excluded]
+    same_receiver = torch.tensor((receivers[:, None] == receivers).tolist(), dtype=torch.bool, device=DEVICE)
+    by_scene = {}
+
+    def held_views(name, packet):
+        raw, other, exact = training_views(name, packet)
+        peer, _ = signature_peer(name, packet, 'signature-holdout-peer')
+        return (exact + SIGNATURE_NOISE_DOSE * (raw - exact),
+                exact + SIGNATURE_NOISE_DOSE * (other - exact), peer)
+
+    for scene in VIEWS[1:]:
+        views = batch_views(data, ids, rx, excluded, scene, workers, view_builder=held_views)
+        windows = [tuple(center_window(frontend, iq) for iq in batch) for batch in views]
+        primary, redraw, independent = (torch.cat(column) for column in zip(*windows, strict=True))
+        by_scene[scene] = {}
+        for name, encoder in (('R68', baseline), ('cross_channel', current)):
+            a, b, peer = map(encoder, (primary, redraw, independent))
+            by_scene[scene][name] = dict(same_channel=signature_retrieval(a, b, same_receiver),
+                                        cross_channel=signature_retrieval(a, peer, same_receiver))
+    return dict(source_role='U_s', target_reads=0, n=len(excluded), by_scene=by_scene)
+
+
+@torch.no_grad()
 def holdout(head, dura, threshold, frontend, views, signature=None):
     rows = []
     for raw, other, exact in views:
@@ -155,7 +228,8 @@ def holdout(head, dura, threshold, frontend, views, signature=None):
                                     for z in (baseline, baseline - proposed, baseline - desired))
             base_error = 1 - (base * oracle).sum(-1)
             result_error = 1 - (result * oracle).sum(-1)
-            a, b = (signature(center_window(frontend, exact + .55 * (wave - exact))) for wave in (raw, other))
+            a, b = (signature(center_window(frontend, exact + SIGNATURE_NOISE_DOSE * (wave - exact)))
+                    for wave in (raw, other))
             similarities = a @ b.T
             matched = similarities.diagonal()
             others = (similarities.sum(-1) - matched) / max(len(matched) - 1, 1)
@@ -182,7 +256,10 @@ def fit(rt):
     panels, excluded, calibration = exact_panels(rx, private=True, expand_private=True)
     signature_phase = rt.get('signature_phase', False)
     signature_distill = rt.get('signature_distill', False)
-    signature = load_signature(Path(rt['signature_source_root']), contract) if signature_distill else None
+    signature_cross_channel = rt.get('signature_cross_channel', False)
+    baseline = (load_signature(Path(rt['signature_source_root']), contract)
+                if signature_distill or signature_cross_channel else None)
+    signature = baseline if signature_distill else None
 
     row = panels[-1, 0]
     packet = ids[row], rx[row], data[row]
@@ -192,6 +269,11 @@ def fit(rt):
     if not (np.array_equal(raw, primary) and np.array_equal(exact, truth)
             and not np.array_equal(raw, second) and not np.array_equal(exact, second)):
         raise ValueError('Multiscale phase requires an independent noisy view on the original source replay')
+    if signature_cross_channel:
+        peer, quiet = signature_peer(VIEWS[-1], packet, 'signature-train-peer')
+        if (not (np.isfinite(peer).all() and np.isfinite(quiet).all()) or np.array_equal(quiet, exact)
+                or np.array_equal(peer, quiet) or np.array_equal(peer, raw)):
+            raise ValueError('Cross-channel signature needs genuinely different signal and noise for the source packet')
     raw, other, exact = (as_iq(x[None]) for x in (raw, second, exact))
     with torch.no_grad():
         example = phase_examples(head, dura, raw, exact)
@@ -205,6 +287,7 @@ def fit(rt):
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0,
                                    r31_initial_parity=True, multiscale_phase=True, signature_phase=signature_phase,
                                    signature_distill=signature_distill,
+                                   signature_cross_channel=signature_cross_channel,
                                    independent_student_noise=True))
     print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
 
@@ -219,14 +302,23 @@ def fit(rt):
     del caches
     steps, width = update_budget(rt), panels.shape[1]
     if signature_phase and signature is None:
-        signature = pretrain_signature(root, frontend, pools, width)
+        peers = None
+        if signature_cross_channel:
+            with ThreadPoolExecutor(max_workers=6) as workers:
+                peers = signature_peer_cache(data, ids, rx, panels, frontend, workers)
+        signature = pretrain_signature(root, frontend, pools, width, peers)
+        del peers
+    if signature_cross_channel:
+        with ThreadPoolExecutor(max_workers=6) as workers:
+            evidence = signature_channel_holdout(data, ids, rx, excluded, frontend, workers, signature, baseline)
+        write(root / 'source-signature-channel-holdout.json', evidence)
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 11)
     optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         rows = torch.tensor((rng.choice(width, BATCH, replace=False) + width * scene).tolist(), dtype=torch.long)
         first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool),
-                              signature, distill=signature_distill) for pool in pools)
+                              signature, distill=signature_distill or signature_cross_channel) for pool in pools)
         risk = .6 * first + .4 * second
         optimizer.zero_grad(set_to_none=True)
         risk.backward()
@@ -257,4 +349,6 @@ def fit(rt):
         signature_phase=signature_phase, signature_distill=signature_distill,
         signature_steps=SIGNATURE_STEPS if signature_phase and not signature_distill else 0,
         signature_parent=SIGNATURE_PHASE_RUN if signature_distill else None,
+        signature_cross_channel=signature_cross_channel,
+        signature_holdout_control=SIGNATURE_PHASE_RUN if signature_cross_channel else None,
     ))

@@ -174,7 +174,8 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
-                                       'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill'])
+                                       'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill',
+                                       'signature-channel'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -185,7 +186,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
-        MULTISCALE_PHASE_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
+        MULTISCALE_PHASE_RUN, SIGNATURE_CHANNEL_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -194,7 +195,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
            'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
            'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN,
-           'signature-distill': SIGNATURE_DISTILL_RUN}[candidate]
+           'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -1827,6 +1828,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('multiscale_phase', 'MULTISCALE_PHASE_RUN', 4096),
     ('signature_phase', 'SIGNATURE_PHASE_RUN', 4096),
     ('signature_distill', 'SIGNATURE_DISTILL_RUN', 4096),
+    ('signature_cross_channel', 'SIGNATURE_CHANNEL_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1846,7 +1848,7 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_root'] == runtime['fit_root']
     if flag.startswith('signature'):
         assert runtime['multiscale_phase'] and runtime['signature_phase']
-    if flag == 'signature_distill':
+    if flag in ('signature_distill', 'signature_cross_channel'):
         teacher = str(project / 'runs' / runner.SIGNATURE_PHASE_RUN)
         assert runtime['signature_source_root'] == teacher
         assert f'{teacher}/fit.json' in runtime['external_releases']
@@ -1916,3 +1918,17 @@ def test_source_signature_geometry_is_stationary_at_simulator_reference():
     mismatch = signature_geometry(teacher, changed, reference)
     gradient, = torch.autograd.grad(mismatch, changed)
     assert mismatch > value and gradient.abs().sum() > 0
+
+
+def test_signature_holdout_retrieves_only_among_same_receiver_packets():
+    from experiments.pamf_lora_main.w24_multiscale_phase_fit import signature_retrieval
+
+    first = torch.eye(4)
+    # Out-of-group examples score higher than each match and must be ignored.
+    second = .6 * first + .8 * first.roll(2, dims=0)
+    receiver = torch.tensor([0, 0, 1, 1])
+    allowed = receiver[:, None] == receiver
+    recorded = signature_retrieval(first, second, allowed)
+    assert recorded['same_receiver_top1'] == 1.
+    assert recorded['same_receiver_other_packet_cosine'] == 0.
+    assert recorded['same_packet_cosine'] == pytest.approx(.6)

@@ -68,14 +68,17 @@ def fit_chirp_gains(signal, reference):
     return np.where((np.abs(gain) >= 1e-6) & (signal_energy > 1e-12), gain, 1.)
 
 
-def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False):
+def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False, realization=None):
     """Keep the physical replay identical to the registered native Full view."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
     normalized, _ = normalize_input(packet)
     cfg = channel(scene)
     delay = cfg.fractional_delay_half_length
-    seed = stable_seed(2026112207, namespace, scene, receiver, str(physical_id))
+    parts = (namespace, scene, receiver, str(physical_id))
+    if realization is not None:
+        parts = (*parts, 'draw', realization)
+    seed = stable_seed(2026112207, *parts)
     stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{receiver}'))
     operator_options = {'return_operator': True} if redraw else {}
     y, meta, traces = stream.process(np.pad(normalized, (0, delay)),
@@ -94,7 +97,7 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
     if redraw:
         from .fixed_action_noise import replace_noise
 
-        noise_seed = stable_seed(2026120774, namespace, scene, receiver, str(physical_id), 'independent-noise')
+        noise_seed = stable_seed(2026120774, *parts, 'independent-noise')
         rng = np.random.default_rng(noise_seed)
         replacements = tuple(replace_noise(y, meta, traces, rng)[0][window] for _ in range(redraw))
         return received, signal, noise, *replacements
