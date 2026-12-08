@@ -10,7 +10,8 @@ from .w24_observation_residual import CHIRP_POINTS, offband_power
 from .w24_r31_native_transfer import NativeTransfer, realize_edit, smooth
 
 
-WAVELET_ARMS = {'native_wavelet_shape': False, 'native_wavelet_detail': True}
+WAVELET_RELIABILITY_ARM = 'native_wavelet_reliability'
+WAVELET_ARMS = {'native_wavelet_shape': False, 'native_wavelet_detail': True, WAVELET_RELIABILITY_ARM: True}
 WAVELET_LEVELS = 5
 WAVELET_WEIGHT = .35
 WAVELET_METRICS = tuple(f'{family}_detail_{level}' for family in ('parent', 'restored', 'feasible')
@@ -54,6 +55,28 @@ def scale_detail_errors(waveform, reference, frame, sigma):
 
 def wavelet_loss(waveform, reference, frame, sigma, active):
     detail_error = scale_detail_errors(waveform, reference, frame, sigma).log1p().mean(-1)
+    return (detail_error * active).sum() / active.sum().clamp_min(1)
+
+
+def reliability_band_errors(waveform, reference, frame, sigma):
+    """Give reproducible signal detail more weight while retaining all six bands."""
+    def powers(wave):
+        aligned = wave.unflatten(-1, (-1, CHIRP_POINTS)) * frame.conj()
+        coarse, detail = haar_analysis(aligned)
+        coarse = coarse - coarse.mean(-1, keepdim=True)
+        return torch.stack(tuple(band.abs().square().mean(dim=(-2, -1)) for band in (*detail, coarse)), dim=-1)
+
+    clean_power = powers(reference)
+    noise = sigma.square().flatten(1)
+    confidence = clean_power / (clean_power + noise)
+    weights = confidence / confidence.sum(-1, keepdim=True).clamp_min(1e-8)
+    error = powers(waveform - reference) / clean_power.maximum(.25 * noise)
+    return error, weights
+
+
+def reliability_wavelet_loss(waveform, reference, frame, sigma, active):
+    error, weights = reliability_band_errors(waveform, reference, frame, sigma)
+    detail_error = (error.log1p() * weights).sum(-1)
     return (detail_error * active).sum() / active.sum().clamp_min(1)
 
 

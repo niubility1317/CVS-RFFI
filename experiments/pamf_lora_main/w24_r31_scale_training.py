@@ -24,6 +24,7 @@ SCALE_ARMS = {
     'native_noise_law_improper': (4, True),
     'native_wavelet_shape': (4, True),
     'native_wavelet_detail': (4, True),
+    'native_wavelet_reliability': (4, True),
 }
 
 

@@ -46,8 +46,8 @@ from .w24_r31_signal_response import SIGNAL_ARMS, SIGNAL_METRICS, SIGNAL_VIEWS, 
 from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
 from .w24_r31_structure import STRUCTURE_ARMS, STRUCTURE_METRICS, relative_structure_loss, structure_error
 from .w24_r31_wavelet import (
-    WAVELET_ARMS, WAVELET_LEVELS, WAVELET_METRICS, WAVELET_WEIGHT,
-    NativeWaveletTransfer, scale_detail_errors, wavelet_loss,
+    WAVELET_ARMS, WAVELET_LEVELS, WAVELET_METRICS, WAVELET_RELIABILITY_ARM, WAVELET_WEIGHT,
+    NativeWaveletTransfer, reliability_wavelet_loss, scale_detail_errors, wavelet_loss,
 )
 
 
@@ -225,6 +225,13 @@ def unroll_loss(aperture, stages, base, target, teacher, active):
         fidelity = sum(torch.log1p(power(wave - exact) / scale) for wave in (stage.observation, stage.prior))
         losses.append(weight * (joint + .10 * (fidelity * active).sum() / active.sum().clamp_min(1)))
     return torch.stack(losses).sum()
+
+
+def wavelet_supervision(arm, head, inputs, edit, target):
+    observed, _, base, _, _, active = inputs
+    frame, sigma = head.readout_frame(observed, base)
+    detail_objective = reliability_wavelet_loss if arm == WAVELET_RELIABILITY_ARM else wavelet_loss
+    return WAVELET_WEIGHT * detail_objective(base + edit, base + target, frame, sigma, active)
 
 
 def trajectory_loss(aperture, stages, base, target, teacher, active):
@@ -457,8 +464,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
         edit = head(*inputs)
         criterion = loss(aperture, edit, target, teacher, active, base=base, structure=structure)
         if WAVELET_ARMS[arm]:
-            frame, sigma = head.readout_frame(observed, base)
-            criterion = criterion + WAVELET_WEIGHT * wavelet_loss(base + edit, base + target, frame, sigma, active)
+            criterion = criterion + wavelet_supervision(arm, head, inputs, edit, target)
         branches = (head.wavelet.coarse, *head.wavelet.details)
         gradients = torch.autograd.grad(criterion, tuple(branch.output.weight for branch in branches))
         if any(not gradient.isfinite().all() or not gradient.abs().any() for gradient in gradients):
@@ -649,9 +655,7 @@ def fit(rt):
             if rf_mode == 'estimate':
                 risk = risk + RF_WEIGHT * tangent_loss(inputs[0], inputs[2], update, teacher, inputs[-1])
             if WAVELET_ARMS.get(arm, False):
-                frame, sigma = head.readout_frame(inputs[0], inputs[2])
-                risk = risk + WAVELET_WEIGHT * wavelet_loss(inputs[2] + update, inputs[2] + target,
-                                                            frame, sigma, inputs[-1])
+                risk = risk + wavelet_supervision(arm, head, inputs, update, target)
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -754,7 +758,7 @@ def fit(rt):
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
           noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode,
-          wavelet_detail_supervision=WAVELET_ARMS.get(arm)))
+          wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM))
 
 
 def frozen_transfer(rt, contract):
@@ -792,6 +796,7 @@ def frozen_transfer(rt, contract):
             or stamp.get('noise_law_mode') != NOISE_LAW_ARMS.get(arm)
             or smoke.get('noise_law_probe') != NOISE_LAW_ARMS.get(arm)
             or stamp.get('wavelet_detail_supervision') != WAVELET_ARMS.get(arm)
+            or stamp.get('wavelet_reliability', False) != (arm == WAVELET_RELIABILITY_ARM)
             or smoke.get('wavelet_probe') != (WAVELET_LEVELS if arm in WAVELET_ARMS else None)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
