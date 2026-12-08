@@ -175,7 +175,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
                                        'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill',
-                                       'signature-channel'])
+                                       'signature-channel', 'recovery-channel'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -187,6 +187,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
         MULTISCALE_PHASE_RUN, SIGNATURE_CHANNEL_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
+        RECOVERY_CHANNEL_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -195,7 +196,8 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
            'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
            'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN,
-           'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN}[candidate]
+           'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN,
+           'recovery-channel': RECOVERY_CHANNEL_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -1829,6 +1831,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('signature_phase', 'SIGNATURE_PHASE_RUN', 4096),
     ('signature_distill', 'SIGNATURE_DISTILL_RUN', 4096),
     ('signature_cross_channel', 'SIGNATURE_CHANNEL_RUN', 4096),
+    ('recovery_cross_channel', 'RECOVERY_CHANNEL_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1848,10 +1851,12 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_root'] == runtime['fit_root']
     if flag.startswith('signature'):
         assert runtime['multiscale_phase'] and runtime['signature_phase']
-    if flag in ('signature_distill', 'signature_cross_channel'):
+    if flag in ('signature_distill', 'signature_cross_channel', 'recovery_cross_channel'):
         teacher = str(project / 'runs' / runner.SIGNATURE_PHASE_RUN)
         assert runtime['signature_source_root'] == teacher
         assert f'{teacher}/fit.json' in runtime['external_releases']
+    if flag == 'recovery_cross_channel':
+        assert runtime['signature_distill'] and not runtime['signature_cross_channel']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 
@@ -1932,3 +1937,42 @@ def test_signature_holdout_retrieves_only_among_same_receiver_packets():
     assert recorded['same_receiver_top1'] == 1.
     assert recorded['same_receiver_other_packet_cosine'] == 0.
     assert recorded['same_packet_cosine'] == pytest.approx(.6)
+
+
+def test_recovery_channel_view_uses_its_own_exact_waveform_and_preserves_clean(monkeypatch):
+    import numpy as np
+    from experiments.pamf_lora_main import w24_multiscale_phase_fit as fit
+
+    source = np.full(4, .5j, dtype=np.complex64)
+    exact_a = np.full_like(source, 1j)
+    exact_b = np.full_like(source, 2j)
+    noise = np.full_like(source, .25)
+    packet = ('same-source-id', 'same-receiver', source)
+
+    def components(namespace, scene, record):
+        assert namespace == fit.TRAIN_NAMESPACE and record is packet and scene == 'practical_low_urban'
+        return exact_a + noise, exact_a
+
+    def trace(z, scene, receiver, identity, namespace, *, realization):
+        assert z is source and scene == 'practical_low_urban'
+        assert (receiver, identity, namespace, realization) == (
+            packet[1], packet[0], fit.TRAIN_NAMESPACE, 'recovery-train-peer',
+        )
+        return exact_b + noise, exact_b, noise
+
+    monkeypatch.setattr(fit, 'components', components)
+    monkeypatch.setattr(fit, 'trace_components', trace)
+    monkeypatch.setattr(fit, 'student_noise_amplitude', lambda _: .65)
+    a, b, target_a, target_b = fit.recovery_views('practical_low_urban', packet, cross_channel=True)
+    np.testing.assert_array_equal(a, exact_a + noise)
+    np.testing.assert_allclose(b - target_b, .65 * noise)
+    np.testing.assert_array_equal(target_a, exact_a)
+    np.testing.assert_array_equal(target_b, exact_b)
+
+    def independent_views(scene, record):
+        assert scene == 'clean' and record is packet
+        return source, source, source
+
+    monkeypatch.setattr(fit, 'independent_views', independent_views)
+    clean = fit.recovery_views('clean', packet, cross_channel=True)
+    assert all(np.array_equal(value, source) for value in clean)

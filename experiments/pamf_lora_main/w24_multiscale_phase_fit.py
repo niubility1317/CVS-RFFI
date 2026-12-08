@@ -1,6 +1,7 @@
 """Fit full-band phase residuals on two source noise views per packet."""
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from zlib import crc32
 
@@ -43,13 +44,32 @@ def student_noise_amplitude(identity):
     return NOISE_AMPLITUDES[crc32(str(identity).encode('utf-8')) % len(NOISE_AMPLITUDES)]
 
 
-def signature_peer(scene, packet, realization):
+def channel_peer(scene, packet, realization, *, dose):
     identity, receiver, waveform = packet
     observed, quiet, _ = trace_components(
         waveform, scene, receiver, identity, TRAIN_NAMESPACE, realization=realization,
     )
-    noisy = quiet + SIGNATURE_NOISE_DOSE * student_noise_amplitude(identity) * (observed - quiet)
+    noisy = quiet + dose * student_noise_amplitude(identity) * (observed - quiet)
     return noisy.astype(np.complex64), quiet.astype(np.complex64)
+
+
+def signature_peer(scene, packet, realization):
+    return channel_peer(scene, packet, realization, dose=SIGNATURE_NOISE_DOSE)
+
+
+def recovery_views(scene, packet, *, cross_channel, realization='recovery-train-peer'):
+    if cross_channel and scene != 'clean':
+        raw, exact = components(TRAIN_NAMESPACE, scene, packet)
+        peer, peer_exact = channel_peer(scene, packet, realization, dose=1.)
+        return raw, peer, exact, peer_exact
+    raw, peer, exact = training_views(scene, packet)
+    return raw, peer, exact, exact
+
+
+def recovery_peer_holdout_views(scene, packet):
+    peer, exact = channel_peer(scene, packet, 'recovery-holdout-peer', dose=1.)
+    # The waveform-only holdout uses just the first view and its reference.
+    return peer, peer, exact
 
 
 def signature_original_rows(width):
@@ -257,6 +277,7 @@ def fit(rt):
     signature_phase = rt.get('signature_phase', False)
     signature_distill = rt.get('signature_distill', False)
     signature_cross_channel = rt.get('signature_cross_channel', False)
+    recovery_cross_channel = rt.get('recovery_cross_channel', False)
     baseline = (load_signature(Path(rt['signature_source_root']), contract)
                 if signature_distill or signature_cross_channel else None)
     signature = baseline if signature_distill else None
@@ -269,16 +290,23 @@ def fit(rt):
     if not (np.array_equal(raw, primary) and np.array_equal(exact, truth)
             and not np.array_equal(raw, second) and not np.array_equal(exact, second)):
         raise ValueError('Multiscale phase requires an independent noisy view on the original source replay')
-    if signature_cross_channel:
-        peer, quiet = signature_peer(VIEWS[-1], packet, 'signature-train-peer')
+    second_exact = exact
+    if signature_cross_channel or recovery_cross_channel:
+        if recovery_cross_channel:
+            first, peer, first_exact, quiet = recovery_views(VIEWS[-1], packet, cross_channel=True)
+            if not (np.array_equal(first, raw) and np.array_equal(first_exact, exact)):
+                raise ValueError('Cross-channel recovery changed the registered primary source replay')
+            second, second_exact = peer, quiet
+        else:
+            peer, quiet = signature_peer(VIEWS[-1], packet, 'signature-train-peer')
         if (not (np.isfinite(peer).all() and np.isfinite(quiet).all()) or np.array_equal(quiet, exact)
                 or np.array_equal(peer, quiet) or np.array_equal(peer, raw)):
-            raise ValueError('Cross-channel signature needs genuinely different signal and noise for the source packet')
-    raw, other, exact = (as_iq(x[None]) for x in (raw, second, exact))
+            raise ValueError('Independent channel needs genuinely different signal and noise for the source packet')
+    raw, other, exact, other_exact = (as_iq(x[None]) for x in (raw, second, exact, second_exact))
     with torch.no_grad():
         example = phase_examples(head, dura, raw, exact)
         _, edit, target = phase_update(head, example)
-        risk = loss(head, frontend, phase_examples(head, dura, other, exact), signature, distill=signature_distill)
+        risk = loss(head, frontend, phase_examples(head, dura, other, other_exact), signature, distill=signature_distill)
         actual, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         original, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
         if (torch.count_nonzero(edit) or not torch.count_nonzero(target) or not risk.isfinite()
@@ -288,15 +316,18 @@ def fit(rt):
                                    r31_initial_parity=True, multiscale_phase=True, signature_phase=signature_phase,
                                    signature_distill=signature_distill,
                                    signature_cross_channel=signature_cross_channel,
+                                   recovery_cross_channel=recovery_cross_channel,
                                    independent_student_noise=True))
     print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
 
     caches = ([], [])
+    view_builder = partial(recovery_views, cross_channel=recovery_cross_channel)
     with ThreadPoolExecutor(max_workers=6) as workers:
         for scene, rows in zip(VIEWS, panels, strict=True):
-            for a, b, truth in batch_views(data, ids, rx, rows, scene, workers, view_builder=training_views):
-                for cache, observed in zip(caches, (a, b), strict=True):
-                    cache.append(tuple(x.cpu() for x in phase_examples(head, dura, observed, truth)))
+            for raw_a, raw_b, exact_a, exact_b in batch_views(data, ids, rx, rows, scene, workers,
+                                                           view_builder=view_builder):
+                for cache, observed, exact in zip(caches, (raw_a, raw_b), (exact_a, exact_b), strict=True):
+                    cache.append(tuple(x.cpu() for x in phase_examples(head, dura, observed, exact)))
             print('OBSERVATION_MULTISCALE_PHASE_CACHE', scene, len(rows), flush=True)
     pools = tuple(tuple(torch.cat(column) for column in zip(*cache, strict=True)) for cache in caches)
     del caches
@@ -335,6 +366,13 @@ def fit(rt):
         evidence = {scene: holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, excluded, scene, workers, view_builder=training_views,
         ), signature) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
+        if recovery_cross_channel:
+            independent = {scene: holdout(head, dura, threshold, frontend, batch_views(
+                data, ids, rx, excluded, scene, workers, view_builder=recovery_peer_holdout_views,
+            )) for scene in (VIEWS[1], VIEWS[-1])}
+            write(root / 'source-u-channel-holdout.json', dict(
+                source_role='U_s', target_reads=0, metrics=list(METRICS), by_scene=independent,
+            ))
     metric_names = (*METRICS, *SIGNATURE_METRICS) if signature_phase else METRICS
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metric_names), by_scene=evidence))
     write(root / 'fit.json', dict(
@@ -350,5 +388,6 @@ def fit(rt):
         signature_steps=SIGNATURE_STEPS if signature_phase and not signature_distill else 0,
         signature_parent=SIGNATURE_PHASE_RUN if signature_distill else None,
         signature_cross_channel=signature_cross_channel,
+        recovery_cross_channel=recovery_cross_channel,
         signature_holdout_control=SIGNATURE_PHASE_RUN if signature_cross_channel else None,
     ))
