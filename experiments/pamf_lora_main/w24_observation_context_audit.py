@@ -97,7 +97,7 @@ def predict(rt):
           modes=list(MODES), views=list(SCENES), source_truth_reads=0, target_reads=0))
 
 
-def score(rt, *, scenes=SCENES, modes=MODES, reference='exact_noise_anchored'):
+def score(rt, *, scenes=SCENES, modes=MODES, reference='exact_noise_anchored', menus=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('Independent source scoring requires a CPU-only process')
     root, source = (Path(rt[k]) for k in ('run_root', 'source_root'))
@@ -126,7 +126,11 @@ def score(rt, *, scenes=SCENES, modes=MODES, reference='exact_noise_anchored'):
     change_key = 'net_vs_frozen_anchor' if reference == 'exact_noise_anchored' else 'net_vs_reference'
     for scene, row in zip(scenes, hit, strict=True):
         result[scene] = {}
-        for mode, selected in zip(modes, row, strict=True):
+        readouts = dict(zip(modes, row, strict=True))
+        if menus:
+            readouts.update((name, np.any(row[[modes.index(option) for option in options]], axis=0))
+                            for name, options in menus.items())
+        for mode, selected in readouts.items():
             delta = selected.astype(np.int16) - row[reference_index]
             result[scene][mode] = dict(correct=int(selected.sum()), improved=int((delta > 0).sum()), harmed=int((delta < 0).sum()),
                 interval=np.quantile(delta[samples].sum(1), [.025, .975]).tolist(),
