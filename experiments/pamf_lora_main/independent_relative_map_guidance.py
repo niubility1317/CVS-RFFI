@@ -57,7 +57,13 @@ def fingerprint_loss(reader, result, targets, batch):
     return .65 * identity.mean() + .35 * identity.amax(0).mean() + .25 * anchor_error.mean() + protect.mean()
 
 
-def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None):
+def native_clean_target(clean, observed):
+    """Match the receive scale while keeping the recorded source phase and sample grid."""
+    reference = clean.repeat(len(observed) // len(clean), 1)
+    return reference * rms(observed) / rms(reference)
+
+
+def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None, canonical_parameters=None):
     reference = clean[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -70,11 +76,24 @@ def anchor_objective(model, reader, clean, views, targets, rows, *, receive_sign
     clean_targets = targets[rows]
     logits_error = distribution_error(noisy_scores, clean_targets.repeat(2, 1)).reshape(2, -1)
     preserve = distribution_error(quiet_scores, clean_targets[::4]).mean()
+    fingerprint = .65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
+    identity = (quiet_iq - quiet).abs().square().mean()
+    if canonical_parameters is not None:
+        target = native_clean_target(reference, observed)
+        waveform = ((noisy_iq - target) / scale[:len(observed)]).abs().square().mean()
+        signal = receive_signal[:, rows].flatten(0, 1)
+        measured = torch.cat((signal, quiet)) / scale
+        modeled = action(torch.cat((target, quiet)) / scale)
+        mapping_error = (measured - modeled).abs().square().mean()
+        noise = (normalized - measured).abs().square().mean(-1, keepdim=True)
+        noise_fit = F.smooth_l1_loss(variance.log(), noise.clamp_min(1.e-8).log())
+        physical = waveform + 2. * identity + .10 * mapping_error + .01 * noise_fit
+        return projected_waveform_objective(physical, fingerprint, canonical_parameters)
+
     paired_clean = reference.repeat(2, 1)
     cross = (noisy_iq * paired_clean.conj()).mean(-1, keepdim=True)
     rotation = (cross / cross.abs().clamp_min(1.e-8)).detach()
     wave = (noisy_iq - rotation * paired_clean).abs().square().mean()
-    identity = (quiet_iq - quiet).abs().square().mean()
     measured = normalized
     spectral_fit = 0.
     if receive_signal is not None:
@@ -88,8 +107,7 @@ def anchor_objective(model, reader, clean, views, targets, rows, *, receive_sign
     match = (measured - action(torch.cat((paired_clean, quiet)) / scale)).abs().square().mean(-1, keepdim=True)
     residual_power = (normalized - measured).abs().square().mean(-1, keepdim=True) if receive_signal is not None else match.detach()
     noise_fit = F.smooth_l1_loss(variance.log(), residual_power.clamp_min(1.e-8).log())
-    return (.65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
-            + .10 * wave + 2. * identity + .10 * match.mean() + .01 * noise_fit + .25 * spectral_fit)
+    return fingerprint + .10 * wave + 2. * identity + .10 * match.mean() + .01 * noise_fit + .25 * spectral_fit
 
 
 def clean_class_margin(logits, labels):
@@ -118,21 +136,24 @@ def waveform_edit_loss(output, target, anchor, count):
     return late_error + .35 * early_error
 
 
-def denoising_terms(model, clean, views, receive_signal, rows):
+def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=False):
     observed = views[:, rows].flatten(0, 1)
     quiet = clean[rows][::4]
     output = model.restore(torch.cat((observed, quiet)))
     count = len(observed)
     anchor = output.coarse[:count].detach()
-    correction = receive_signal[:, rows].flatten(0, 1) - observed
+    if canonical:
+        correction = native_clean_target(clean[rows], observed) - anchor
+    else:
+        correction = receive_signal[:, rows].flatten(0, 1) - observed
     target = bounded_edit_target(anchor, correction)
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
     return output, waveform_edit_loss(output, target, anchor, count) + 2. * identity
 
 
-def denoising_objective(model, clean, views, receive_signal, rows):
+def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False):
     """Teach the temporal priors to remove observed noise before fitting spectral gains."""
-    _, waveform = denoising_terms(model, clean, views, receive_signal, rows)
+    _, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical)
     return waveform
 
 
@@ -158,6 +179,19 @@ def merge_refinement_gradients(waveform, fingerprint):
     return tuple(a + scale * b for a, b in zip(waveform, aligned, strict=True))
 
 
+def projected_waveform_objective(waveform, fingerprint, parameters):
+    physical_grad = torch.autograd.grad(waveform, parameters, retain_graph=True)
+    # The anchor's fingerprint readout does not consume the receive-action estimator.
+    task_grad = torch.autograd.grad(fingerprint, parameters, allow_unused=True)
+    task_grad = tuple(t if t is not None else torch.zeros_like(w)
+                      for w, t in zip(physical_grad, task_grad, strict=True))
+    combined = merge_refinement_gradients(physical_grad, task_grad)
+    # Retain the objective's scalar value and supply the mixed gradient to the standard trainer.
+    surrogate = torch.stack([(p.sub(p.detach()) * grad).sum()
+                             for p, grad in zip(parameters, combined, strict=True)]).sum()
+    return waveform.detach() + fingerprint.detach() + surrogate
+
+
 def fingerprint_repair_objective(model, reader, clean, views, receive_signal, labels, floors,
                                  quiet_floors, rows, parameters):
     output, waveform = denoising_terms(model, clean, views, receive_signal, rows)
@@ -168,13 +202,7 @@ def fingerprint_repair_objective(model, reader, clean, views, receive_signal, la
     violations = (floor - gap).relu().square() * (floor > 0.)
     fingerprint = violations.sum() / (floor > 0.).sum().clamp_min(1)
 
-    physical_grad = torch.autograd.grad(waveform, parameters, retain_graph=True)
-    task_grad = torch.autograd.grad(fingerprint, parameters)
-    combined = merge_refinement_gradients(physical_grad, task_grad)
-    # Retain the objective's scalar value and supply the mixed gradient to the standard trainer.
-    surrogate = torch.stack([(p.sub(p.detach()) * grad).sum()
-                             for p, grad in zip(parameters, combined, strict=True)]).sum()
-    return waveform.detach() + fingerprint.detach() + surrogate
+    return projected_waveform_objective(waveform, fingerprint, parameters)
 
 
 def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,

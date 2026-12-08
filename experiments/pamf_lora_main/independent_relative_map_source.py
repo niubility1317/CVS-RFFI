@@ -33,6 +33,7 @@ EDIT_SOURCE_RUN = '20261208-phase1-independent-relative-map-projected-edit-lora-
 DENOISE_SOURCE_RUN = '20261208-phase1-independent-relative-map-observed-denoise-lora-wisig-s2026120801-r01'
 DENOISE_GAIN_SOURCE_RUN = '20261208-phase1-independent-relative-map-denoise-then-gain-lora-wisig-s2026120801-r01'
 FINGERPRINT_SOURCE_RUN = '20261208-phase1-independent-relative-map-feasible-fingerprint-lora-wisig-s2026120801-r01'
+CANONICAL_SOURCE_RUN = '20261208-phase1-independent-relative-map-canonical-anchor-lora-wisig-s2026120801-r01'
 REUSED_ANCHOR_RUNS = (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN, FINGERPRINT_SOURCE_RUN)
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
@@ -57,7 +58,7 @@ read, write = archived.read, archived.write
 def source_recipe(run):
     if run == WIDE_SOURCE_RUN:
         return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
-    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, *REUSED_ANCHOR_RUNS):
+    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, CANONICAL_SOURCE_RUN, *REUSED_ANCHOR_RUNS):
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
 
@@ -70,7 +71,8 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, *REUSED_ANCHOR_RUNS,
+    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, CANONICAL_SOURCE_RUN,
+               *REUSED_ANCHOR_RUNS,
                *TARGET_REPAIR_RUNS)
     if run not in allowed or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
@@ -230,6 +232,11 @@ def proof(side, commit, run):
         fit.update(steps=ANCHOR_STEPS + 3 * REFINEMENT_STEPS, refinement_steps=3 * REFINEMENT_STEPS,
                    restoration_ancestors=[STAGED_RUN, DENOISE_GAIN_SOURCE_RUN],
                    feasible_fingerprint_steps=REFINEMENT_STEPS, fingerprint_gradient_cap_relative_to_waveform=.5)
+    if run == CANONICAL_SOURCE_RUN:
+        fit.update(steps=ANCHOR_STEPS + 2 * REFINEMENT_STEPS, refinement_steps=2 * REFINEMENT_STEPS,
+                   new_training_steps=ANCHOR_STEPS + 2 * REFINEMENT_STEPS, native_clean_anchor=True,
+                   projected_edit_target='native_clean_iq', temporal_denoising_steps=REFINEMENT_STEPS,
+                   identity_gain_steps=REFINEMENT_STEPS, anchor_fingerprint_gradient_cap_relative_to_waveform=.5)
     return fit
 
 
@@ -260,24 +267,27 @@ def load_own_source_initialization(model, project, side, u_rows, l_rows, sim_ids
 
 
 def train_staged(model, reader, clean, received, targets, side, *, receive_signal=None,
-                 supervise_edit=False, denoise_then_gain=False):
-    if denoise_then_gain and (receive_signal is None or not supervise_edit):
-        raise ValueError('Separated training requires the frozen anchor and matched source noise traces')
+                 supervise_edit=False, denoise_then_gain=False, canonical=False):
+    if denoise_then_gain and (receive_signal is None or not (supervise_edit or canonical)):
+        raise ValueError('Separated training requires a registered anchor plan and matched source noise traces')
     train = route.joint.optimizer.train_steps
     anchor = torch.nn.ModuleList((model.coarse, model.estimator))
     if not supervise_edit:
+        anchor_parameters = tuple(anchor.parameters()) if canonical else None
         train(anchor, lambda rows: anchor_objective(
-            model, reader, clean, received, targets, rows, receive_signal=receive_signal),
+            model, reader, clean, received, targets, rows, receive_signal=receive_signal,
+            canonical_parameters=anchor_parameters),
               clean.device, size=len(clean), batch=BATCH, steps=ANCHOR_STEPS, seed=SEED+3, lr=LR,
-              label='relative-map-anchor', dataset=side)
+              label='relative-map-canonical-anchor' if canonical else 'relative-map-anchor', dataset=side)
     anchor.eval().requires_grad_(False)
     refiners = torch.nn.ModuleList((model.priors, model.gains))
     label = 'relative-map-anchor-repair'
     if denoise_then_gain:
         model.gains.requires_grad_(False)
-        train(model.priors, lambda rows: denoising_objective(model, clean, received, receive_signal, rows),
+        train(model.priors, lambda rows: denoising_objective(model, clean, received, receive_signal, rows,
+                                                            canonical=canonical),
               clean.device, size=len(clean), batch=BATCH, steps=REFINEMENT_STEPS, seed=SEED+4, lr=REFINEMENT_LR,
-              label='relative-map-observed-waveform', dataset=side)
+              label='relative-map-canonical-waveform' if canonical else 'relative-map-observed-waveform', dataset=side)
         model.priors.eval().requires_grad_(False)
         model.gains.requires_grad_(True)
         refiners, label = model.gains, 'relative-map-real-gain'
@@ -332,10 +342,11 @@ def worker(runtime, side):
     start = monotonic()
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
-    denoise_then_gain = rt['run_id'] == DENOISE_GAIN_SOURCE_RUN
+    canonical = rt['run_id'] == CANONICAL_SOURCE_RUN
+    denoise_then_gain = rt['run_id'] in (DENOISE_GAIN_SOURCE_RUN, CANONICAL_SOURCE_RUN)
     repair_fingerprints = rt['run_id'] == FINGERPRINT_SOURCE_RUN
     with_components = rt['run_id'] in (COMPONENT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN,
-                                        FINGERPRINT_SOURCE_RUN)
+                                      FINGERPRINT_SOURCE_RUN, CANONICAL_SOURCE_RUN)
     supervise_edit = rt['run_id'] in REUSED_ANCHOR_RUNS
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
@@ -375,7 +386,8 @@ def worker(runtime, side):
         train_fingerprint_repair(model, reader, clean, received, receive_signal, targets, side)
     elif staged:
         train_staged(model, reader, clean, received, targets, side,
-                     receive_signal=receive_signal, supervise_edit=supervise_edit, denoise_then_gain=denoise_then_gain)
+                    receive_signal=receive_signal, supervise_edit=supervise_edit, denoise_then_gain=denoise_then_gain,
+                    canonical=canonical)
     else:
         route.joint.optimizer.train_steps(
             model, lambda rows: objective(model, clean, received, rows,
