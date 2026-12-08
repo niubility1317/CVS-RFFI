@@ -288,10 +288,6 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         peer_edit = realize_edit(proposed, base, old, radius, active)
         peer_alignment = (peer_edit.conj() * teacher).real.sum(-1) / (peer_edit.norm(dim=-1) * teacher.norm(dim=-1)).clamp_min(1e-10)
         result += (confidence.flatten(1).mean(-1), power(start - aperture.aperture(peer_edit)), peer_alignment)
-    if coverage:
-        exact = inputs[2] + target
-        input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
-        result += (input_snr,)
     if unrolled:
         exact = inputs[2] + target
         result += (power(start - aperture.aperture(stages[0].edit)),
@@ -308,6 +304,10 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         after = (tangent_coefficients(actual - full, axes) / norm).square().mean(1)
         result += (power(start - aperture.aperture(full)), power(start - aperture.aperture(protected)), retained,
                    *before.unbind(-1), *after.unbind(-1))
+    if coverage:
+        exact = inputs[2] + target
+        input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
+        result += (input_snr,)
     return torch.stack(result, dim=-1).cpu()
 
 
