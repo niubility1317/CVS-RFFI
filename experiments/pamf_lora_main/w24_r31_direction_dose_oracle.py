@@ -21,7 +21,9 @@ from .full_packet_views import native
 from .publish import release, release_commit
 from .runner import activate
 from .w24_factor_audit import panel
-from .w24_observation_anchor_run import PHASE_ANCHOR_MODE, R31_DIRECTION_DOSE_MODES, R31_DIRECTION_DOSE_RUN, TRAIN_RUN, frozen
+from .w24_observation_anchor_run import (
+    PHASE_ANCHOR_MODE, R31_DIRECTION_DOSE_MODES, R31_DIRECTION_DOSE_RUN, TRAIN_RUN, bind_redraw_simulator, frozen,
+)
 from .w24_observation_aperture_audit import native_aperture, native_numpy, readout
 from .w24_observation_context_audit import score
 from .w24_observation_residual import keep_low_noise
@@ -69,37 +71,47 @@ def evaluate(head, dura, reader, threshold, learned, raw, reference):
 
 
 @torch.no_grad()
-def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidence, label):
+def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidence, label,
+                   case_generator=components, control_views=VIEWS):
     activate(rt)
     root, source, prior = (Path(rt[key]) for key in ('run_root', 'source_root', 'direction_dose_root'))
     head, dura, reader, threshold, contract = frozen(rt)
     learned = frozen_direction_dose(dict(rt, run_root=str(prior), r31_native_evidence=native_evidence), contract)
 
     def run(batch):
-        raw, exact = (as_iq(np.stack(items)) for items in zip(*batch, strict=True))
-        return evaluate_case(head, dura, reader, threshold, learned, raw, exact)
+        waves = (as_iq(np.stack(items)) for items in zip(*batch, strict=True))
+        return evaluate_case(head, dura, reader, threshold, learned, *waves)
 
-    packet = native(source, 'U_s', contract['counts']['U_s'])[0]
-    result, _ = run([components(WAVEFORM_NAMESPACE, VIEWS[-1], (0, SOURCE[0], packet))])
+    smoke_case = (0, SOURCE[0], native(source, 'U_s', contract['counts']['U_s'])[0])
+    redraw = rt.get('fixed_noise_redraw', False)
+    if redraw:
+        legacy = components(WAVEFORM_NAMESPACE, VIEWS[-1], smoke_case)
+        bind_redraw_simulator(rt['release_root'])
+    sample = case_generator(WAVEFORM_NAMESPACE, VIEWS[-1], smoke_case)
+    if redraw and (len(sample) < 4 or not all(np.array_equal(a, b) for a, b in zip(legacy, sample[:2], strict=True))
+                   or any(np.array_equal(sample[0], draw) for draw in sample[2:])):
+        raise ValueError('Fixed-action redraw must reproduce the primary observation and exact reference')
+    result, _ = run([sample])
     if result.shape != (len(modes), 1):
         raise ValueError('Real U smoke did not produce all source counterfactual readouts')
-    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0))
+    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', fixed_noise_redraw=redraw, target_reads=0))
     print(f'{label}_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
-    stamp = read(prior / 'source-predictions.json')
+    control_root = Path(rt.get('source_controls_root', prior))
+    stamp = read(control_root / 'source-predictions.json')
     if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['source_truth_reads'], stamp['target_reads']) != (
-        'PREDICTIONS_FROZEN', ids, list(VIEWS), 0, 0,
+        'PREDICTIONS_FROZEN', ids, list(control_views), 0, 0,
     ):
         raise ValueError('Complete frozen parent source panel is required')
     selected = [stamp['modes'].index(mode) for mode in controls]
-    with np.load(prior / 'predictions.npz', allow_pickle=False) as archive:
+    with np.load(control_root / 'predictions.npz', allow_pickle=False) as archive:
         old = {scene: archive[scene][selected] for scene in scenes}
     data = native(source, 'V', contract['counts']['V'])
     packets = [(int(i), SOURCE[int(j)], data[i]) for i, j in zip(rows, rx, strict=True)]
     predictions, wave_error = {}, {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in scenes:
-            stream = pool.map(partial(components, WAVEFORM_NAMESPACE, scene), packets)
+            stream = pool.map(partial(case_generator, WAVEFORM_NAMESPACE, scene), packets)
             slices = [run([next(stream) for _ in range(min(BATCH, len(rows) - start))])
                       for start in range(0, len(rows), BATCH)]
             guesses, errors = zip(*slices, strict=True)
