@@ -175,7 +175,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
                                        'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill',
-                                       'signature-channel', 'recovery-channel', 'multiscale-complex'])
+                                       'signature-channel', 'recovery-channel', 'multiscale-complex', 'solver-received'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -187,7 +187,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
         MULTISCALE_PHASE_RUN, SIGNATURE_CHANNEL_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
-        RECOVERY_CHANNEL_RUN, MULTISCALE_COMPLEX_RUN,
+        RECOVERY_CHANNEL_RUN, MULTISCALE_COMPLEX_RUN, SOLVER_RECEIVED_RUN, RECEIVED_MODES,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -197,8 +197,11 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
            'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN,
            'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN,
-           'recovery-channel': RECOVERY_CHANNEL_RUN, 'multiscale-complex': MULTISCALE_COMPLEX_RUN}[candidate]
+           'recovery-channel': RECOVERY_CHANNEL_RUN, 'multiscale-complex': MULTISCALE_COMPLEX_RUN,
+           'solver-received': SOLVER_RECEIVED_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
+    if candidate == 'solver-received':
+        modes += RECEIVED_MODES
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
     write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=run,
@@ -1833,6 +1836,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('signature_cross_channel', 'SIGNATURE_CHANNEL_RUN', 4096),
     ('recovery_cross_channel', 'RECOVERY_CHANNEL_RUN', 4096),
     ('complex_shape', 'MULTISCALE_COMPLEX_RUN', 4096),
+    ('solver_received_gate', 'SOLVER_RECEIVED_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1849,7 +1853,13 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_id'] == getattr(runner, run_name)
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
-    assert runtime['run_root'] == runtime['fit_root']
+    if flag == 'solver_received_gate':
+        frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
+        assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
+        assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
+        assert 'signature_source_root' not in runtime
+    else:
+        assert runtime['run_root'] == runtime['fit_root']
     if flag.startswith('signature'):
         assert runtime['multiscale_phase'] and runtime['signature_phase']
     if flag in ('signature_distill', 'signature_cross_channel', 'recovery_cross_channel', 'complex_shape'):
@@ -2033,3 +2043,27 @@ def test_multiscale_complex_uses_signed_feasible_amplitude_and_phase():
     parts = split_local_quadrature(edit, measured)
     assert all(part.abs().max() > .001 for part in parts)
     assert (edit * measured.conj()).reshape(1, 8, -1).mean(-1).abs().max() < 2e-7
+
+
+def test_solver_received_projection_uses_action_and_enforces_bounds_after_mixing():
+    from experiments.pamf_lora_main.w24_solver_amplitude import mix_received_update, project_received_update, windows
+
+    def action(latent):
+        return 2j * latent
+
+    torch.manual_seed(74)
+    measured = torch.randn(2, 2048, dtype=torch.complex64)
+    removed = .2 * torch.randn_like(measured)
+    latent = measured / 2j
+    assert torch.equal(project_received_update(action, latent, measured, removed), measured)
+
+    altered = latent + .4 * torch.randn_like(latent)
+    proposal = project_received_update(action, altered, measured, removed)
+    weights = torch.linspace(0, 1, 16).expand_as(windows(measured)[..., 0])
+    assert torch.equal(mix_received_update(measured, proposal, removed, torch.zeros_like(weights)), measured)
+    output = mix_received_update(measured, proposal, removed, weights)
+    edit = (output - measured).unflatten(-1, (2, 1024))
+    assert torch.count_nonzero(edit)
+    overlap = (edit * measured.unflatten(-1, (2, 1024)).conj()).mean(-1)
+    assert overlap.abs().max() < 2e-7
+    assert (edit.norm(dim=-1) <= .25 * removed.unflatten(-1, (2, 1024)).norm(dim=-1) + 1e-6).all()

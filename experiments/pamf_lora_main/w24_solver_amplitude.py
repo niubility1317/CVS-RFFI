@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .w24_observation_residual import CHIRP_POINTS
+from .w24_observation_residual import CHIRP_POINTS, anchor_projection
 
 
 BLOCK = 64
@@ -74,3 +74,14 @@ def amplitude_gate_loss(weight, measured, solved, exact):
     optimal, power = optimal_amplitude_weight(measured, solved, exact)
     emphasis = (power / power.mean((-2, -1), keepdim=True).clamp_min(1e-10)).clamp_max(4)
     return (emphasis * F.smooth_l1_loss(weight, optimal, beta=.15, reduction='none')).mean()
+
+
+def project_received_update(action, latent, measured, removed):
+    """Compare observations after mapping the latent solution back through the action."""
+    return anchor_projection(measured, removed, action(latent))
+
+
+def mix_received_update(measured, proposal, removed, weight):
+    mixed = amplitude_mix(measured, proposal, weight)
+    # Window-wise acceptance can reintroduce a chirp-wide complex gain.
+    return anchor_projection(measured, removed, mixed)
