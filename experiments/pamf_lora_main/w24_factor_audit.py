@@ -68,7 +68,8 @@ def fit_chirp_gains(signal, reference):
     return np.where((np.abs(gain) >= 1e-6) & (signal_energy > 1e-12), gain, 1.)
 
 
-def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False, realization=None):
+def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False, realization=None,
+                     receiver_session=None, propagation_seed=None):
     """Keep the physical replay identical to the registered native Full view."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
@@ -79,7 +80,9 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
     if realization is not None:
         parts = (*parts, 'draw', realization)
     seed = stable_seed(2026112207, *parts)
-    stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{receiver}'))
+    session = f'{namespace}/{receiver}' if receiver_session is None else receiver_session
+    stream_options = {} if propagation_seed is None else {'propagation_seed': propagation_seed}
+    stream = ChannelStream(cfg, seed, hardware(scene, session), **stream_options)
     operator_options = {'return_operator': True} if redraw else {}
     y, meta, traces = stream.process(np.pad(normalized, (0, delay)),
                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype),

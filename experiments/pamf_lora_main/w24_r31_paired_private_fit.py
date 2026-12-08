@@ -48,8 +48,8 @@ def examples(dura, observer, threshold, aperture, parent, primary, exact, paired
     return *grouped, (scale_b / scale_a)[..., None]
 
 
-def pair_batches(build, data, ids, receivers, scene, rows, workers):
-    stream = workers.map(partial(draw_pair, scene), ((ids[i], receivers[i], data[i]) for i in rows))
+def pair_batches(build, data, ids, receivers, scene, rows, workers, *, view_builder=draw_pair):
+    stream = workers.map(partial(view_builder, scene), ((ids[i], receivers[i], data[i]) for i in rows))
     for start in range(0, len(rows), BATCH):
         raw = [next(stream) for _ in range(min(BATCH, len(rows) - start))]
         yield build(*(as_iq(np.stack(column)) for column in zip(*raw, strict=True)))

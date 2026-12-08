@@ -21,6 +21,7 @@ from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_residual_split_fit import r31_terms
+from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
 from .w24_r31_structure import STRUCTURE_ARMS, STRUCTURE_METRICS, relative_structure_loss, structure_error
 
 
@@ -28,6 +29,7 @@ OBJECTIVE = 'r104_native_signed_innovation_transfer_v1'
 STRUCTURE_OBJECTIVE = 'r104_native_structure_transfer_v1'
 ENDPOINT_ARM = 'native_exact_endpoint'
 ENDPOINT_OBJECTIVE = 'r104_native_exact_endpoint_v1'
+COVERAGE_OBJECTIVE = 'r104_native_envelope_coverage_v1'
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
            'native_update_rms', 'teacher_update_rms', 'w24_center_change_rms', 'w24_edge_change_rms')
 
@@ -59,10 +61,11 @@ def example(observer, dura, threshold, parent, raw, exact):
 
 
 @torch.no_grad()
-def examples(observer, dura, threshold, parent, primary, exact, redraw):
+def examples(observer, dura, threshold, parent, primary, exact, redraw, redraw_exact=None):
+    paired_reference = exact if redraw_exact is None else redraw_exact
     split = []
-    for raw in (primary, redraw):
-        inputs, target, teacher, _ = example(observer, dura, threshold, parent, raw, exact)
+    for raw, reference in ((primary, exact), (redraw, paired_reference)):
+        inputs, target, teacher, _ = example(observer, dura, threshold, parent, raw, reference)
         split.append(tuple(value.cpu() for value in (*inputs, target, teacher)))
     return tuple(torch.stack((first, second), dim=1) for first, second in zip(*split, strict=True))
 
@@ -77,13 +80,19 @@ def power(wave):
 
 
 def transfer_head(arm):
-    open_head = arm in ('native_open', ENDPOINT_ARM) or arm in STRUCTURE_ARMS
+    open_head = arm in ('native_open', ENDPOINT_ARM) or transfer_structure(arm) is not None
     return NativeTransfer(with_peer=arm == 'native_peer', free_residual=open_head).to(DEVICE)
+
+
+def transfer_structure(arm):
+    return 'envelope' if arm in COVERAGE_ARMS else STRUCTURE_ARMS.get(arm)
 
 
 def fit_objective(arm):
     if arm == ENDPOINT_ARM:
         return ENDPOINT_OBJECTIVE
+    if arm in COVERAGE_ARMS:
+        return COVERAGE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
 
 
@@ -103,8 +112,8 @@ def loss(aperture, update, target, teacher, active, *, base=None, structure=None
 
 
 @torch.no_grad()
-def diagnostic(aperture, head, columns, *, structure=False):
-    inputs, target, teacher = on_device(tuple(column[:, :1] for column in columns))
+def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view=0):
+    inputs, target, teacher = on_device(tuple(column[:, view:view + 1] for column in columns))
     actual = head(*inputs)
     start, update, ideal = (aperture.aperture(wave) for wave in (target, actual, teacher))
     alignment = (actual.conj() * teacher).real.sum(-1) / (actual.norm(dim=-1) * teacher.norm(dim=-1)).clamp_min(1e-10)
@@ -116,6 +125,10 @@ def diagnostic(aperture, head, columns, *, structure=False):
         feasible = parent + ideal
         result += tuple(structure_error(output, feasible, kind)
                         for kind in ('phase', 'envelope') for output in (parent, parent + update))
+    if coverage:
+        exact = inputs[2] + target
+        input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
+        result += (input_snr,)
     return torch.stack(result, dim=-1).cpu()
 
 
@@ -124,7 +137,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed):
     observed, anchor, base, old, radius, active = inputs
     update = head(*inputs)
     arm = rt['r31_native_transfer']
-    structure = STRUCTURE_ARMS.get(arm)
+    structure = transfer_structure(arm)
     criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
     grad, = torch.autograd.grad(criterion, head.gain.output.weight, retain_graph=bool(structure))
     if structure:
@@ -144,14 +157,15 @@ def smoke(rt, parent, head, inputs, target, teacher, removed):
     write(Path(rt['run_root']) / 'smoke.json', dict(status='PASS', source_role='U_s',
           transfer_arm=rt['r31_native_transfer'], native_budget=True, bypass=True, gradient=True,
           fixed_noise_redraw=True, budget_excess=float(budget_excess), target_reads=0, F_reads=0,
-          structural_gradient=bool(structure)))
+          structural_gradient=bool(structure), source_coverage=COVERAGE_ARMS.get(arm)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
 
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     arm = rt['r31_native_transfer']
-    structure = STRUCTURE_ARMS.get(arm)
+    structure = transfer_structure(arm)
+    coverage = COVERAGE_ARMS.get(arm)
     contract = source_contract(source)
     data, receivers, ids, _ = source_role(source, contract, 'U_s')
     observer, threshold = exact_shape_parent(rt, contract)
@@ -166,15 +180,24 @@ def fit(rt):
     raw, exact, redraw = draw_pair(VIEWS[-1], item)
     if not np.array_equal(primary, raw) or not np.array_equal(reference, exact) or np.array_equal(raw, redraw):
         raise ValueError('The fixed-action redraw must preserve the primary observation and reference')
+    view_builder = draw_pair
+    if coverage:
+        view_builder = partial(coverage_views, coverage=coverage)
+        factual, factual_reference, augmented, augmented_reference = view_builder(VIEWS[-1], item)
+        if (not np.array_equal(factual, primary) or not np.array_equal(factual_reference, reference)
+                or np.array_equal(augmented_reference, reference) or np.array_equal(augmented, redraw)
+                or not np.isfinite(augmented_reference).all() or not np.isfinite(augmented).all()):
+            raise ValueError('Coverage replay must keep the registered primary and a changed valid auxiliary operator')
     torch.manual_seed(SEED)
     head = transfer_head(arm)
     with ThreadPoolExecutor(max_workers=6) as pool:
         smoke_rows = ((ids[i], receivers[i], data[i]) for i in panels[-1, :BATCH])
-        probes = list(pool.map(partial(draw_pair, VIEWS[-1]), smoke_rows))
-        primary_probe, reference_probe, _ = (as_iq(np.stack(column)) for column in zip(*probes, strict=True))
-        smoke(rt, parent, head, *example(observer, dura, threshold, parent, primary_probe, reference_probe))
+        probes = list(pool.map(partial(view_builder, VIEWS[-1]), smoke_rows))
+        smoke_pairs = [group[2:] if coverage else group[:2] for group in probes]
+        probe, probe_reference = (as_iq(np.stack(column)) for column in zip(*smoke_pairs, strict=True))
+        smoke(rt, parent, head, *example(observer, dura, threshold, parent, probe, probe_reference))
         build = partial(examples, observer, dura, threshold, parent)
-        batches = partial(pair_batches, build, data, ids, receivers)
+        batches = partial(pair_batches, build, data, ids, receivers, view_builder=view_builder)
         cache = []
         for scene, rows in zip(VIEWS, panels, strict=True):
             cache.append(tuple(torch.cat(column) for column in zip(*batches(scene, rows, pool), strict=True)))
@@ -200,32 +223,45 @@ def fit(rt):
         torch.save(head.state_dict(), stream)
     head.eval().requires_grad_(False)
     evidence = {}
+    varied_evidence = {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
-            rows = torch.cat([diagnostic(parent.aperture, head, column, structure=bool(structure))
-                              for column in batches(scene, heldout, pool)])
+            slices = []
+            for column in batches(scene, heldout, pool):
+                measures = tuple(diagnostic(parent.aperture, head, column, structure=bool(structure),
+                                            coverage=bool(coverage), view=view) for view in range(2 if coverage else 1))
+                slices.append(torch.stack(measures, dim=1))
+            rows = torch.cat(slices)
             if not rows.isfinite().all():
                 raise ValueError('Nonfinite source-U native transfer diagnostics')
-            evidence[scene] = dict(n=len(rows), mean=rows.mean(0).tolist())
+            evidence[scene] = dict(n=len(rows), mean=rows[:, 0].mean(0).tolist())
+            if coverage:
+                varied_evidence[scene] = dict(n=len(rows), mean=rows[:, 1].mean(0).tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
-    write(root / 'source-u-holdout.json', dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0))
+    holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
+    if coverage:
+        holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
+    write(root / 'source-u-holdout.json', holdout)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
           seed=SEED, steps=STEPS, physical_packets=panels.size, heldout_packets=len(heldout), views_per_packet=2,
-          parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0))
+          parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
+          source_coverage=coverage))
 
 
 def frozen_transfer(rt, contract):
     root = Path(rt['run_root'])
     arm = rt['r31_native_transfer']
     stamp, smoke = (read(root / name) for name in ('fit.json', 'smoke.json'))
-    structure = arm in STRUCTURE_ARMS
+    structure = transfer_structure(arm) is not None
     expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
                     source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN, views_per_packet=2,
                     steps=STEPS, seed=SEED, F_reads=0, TX_reads=0, V_reads=0, target_reads=0)
     if (any(stamp[key] != value for key, value in expected.items()) or (smoke['status'], smoke['transfer_arm']) != ('PASS', arm)
-            or smoke.get('structural_gradient', False) != structure):
+            or smoke.get('structural_gradient', False) != structure
+            or stamp.get('source_coverage') != COVERAGE_ARMS.get(arm)
+            or smoke.get('source_coverage') != COVERAGE_ARMS.get(arm)):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)
     head = transfer_head(arm)

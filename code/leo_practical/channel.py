@@ -319,12 +319,14 @@ class ChannelStream:
     AGC and receiver-quality decisions are blockwise and depend on boundaries.
     Input is in shared reference units: do not renormalize consecutive blocks.
     """
-    def __init__(self, cfg, seed, receiver, geometry=None, receiver_processor=None):
+    def __init__(self, cfg, seed, receiver, geometry=None, receiver_processor=None, *, propagation_seed=None):
         self.cfg, self.seed, self.receiver = cfg, int(seed), receiver
         self.receiver_processor = receiver_processor
         if receiver_processor is not None:
             raise ValueError("RFF-safe policy: external receiver transforms/equalizers are disabled")
-        self.rngs = {k: np.random.default_rng(stable_seed(seed, k)) for k in
+        propagation_streams = {'geometry', 'states', 'shadow', 'scatter'}
+        path_seed = seed if propagation_seed is None else propagation_seed
+        self.rngs = {k: np.random.default_rng(stable_seed(path_seed if k in propagation_streams else seed, k)) for k in
                      ("geometry", "states", "shadow", "scatter", "phase", "noise", "sync", "tracking", "equalizer")}
         self.geometry = geometry or sample_geometry(cfg, self.rngs["geometry"])
         g = self.geometry
