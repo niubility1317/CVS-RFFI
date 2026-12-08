@@ -33,7 +33,9 @@ METRICS = ('parent_feasible_error_power', 'corrected_feasible_error_power',
            'parent_center_error_power', 'corrected_center_error_power', 'oracle_center_error_power')
 
 
-def exact_panels(rx, *, calibrated=False, factorized=False, private=False, expand_private=False):
+def exact_panels(rx, *, calibrated=False, factorized=False, private=False, expand_private=False, private_copies=2):
+    if private_copies != 2 and (not expand_private or private_copies < 2):
+        raise ValueError('A custom number of source copies requires private expansion')
     old_fit = training_panel(rx, expanded=True)
     calibration = calibration_rows(rx, old_fit)
     available = np.ones(len(rx), dtype=bool)
@@ -72,9 +74,11 @@ def exact_panels(rx, *, calibrated=False, factorized=False, private=False, expan
         # contribute training IQ, while their reserved holdouts stay excluded.
         expansion_pool[rows.ravel()] = False
         extra_rng = np.random.default_rng(PRIVATE_PANEL_SEED + 9)
-        extra = np.stack([extra_rng.choice(np.flatnonzero((rx == name) & expansion_pool), count, replace=False)
+        extra_per_view = (private_copies - 1) * PER_RX_VIEW
+        extra_count = len(VIEWS) * extra_per_view
+        extra = np.stack([extra_rng.choice(np.flatnonzero((rx == name) & expansion_pool), extra_count, replace=False)
                           for name in SOURCE])
-        extra = extra.reshape(len(SOURCE), len(VIEWS), PER_RX_VIEW).transpose(1, 0, 2)
+        extra = extra.reshape(len(SOURCE), len(VIEWS), extra_per_view).transpose(1, 0, 2)
         fit = np.concatenate((fit, extra), axis=-1)
     return fit.reshape(len(VIEWS), -1), holdout, len(calibration)
 
