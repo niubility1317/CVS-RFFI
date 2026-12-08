@@ -97,6 +97,7 @@ WIENER_NEAR_LADDER_RUN = '20261208-phase1-lora-dura-observation-wiener-near-nois
 WIENER_PEER_SIGNAL_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-peer-signal-prior-s2026120773-r01'
 SOLVER_AMPLITUDE_RUN = '20261208-phase1-lora-dura-solver-amplitude-gate-s2026120773-r01'
 SOLVER_RECEIVED_RUN = '20261208-phase1-lora-dura-solver-received-gate-s2026120773-r01'
+RECEIVED_UNROLL_RUN = '20261208-phase1-lora-dura-received-unroll-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -114,6 +115,8 @@ EXACT_PHASE_ANCHOR_MODE = 'exact_noise_phase_anchored'
 SOLVER_SOURCE_MODES = ('amplitude_oracle', 'exact_noise_amplitude_gated')
 RECEIVED_MODES = ('received_projected', 'received_gated')
 RECEIVED_SOURCE_MODES = (*RECEIVED_MODES, 'exact_noise_received_gated')
+RECEIVED_UNROLL_MODES = ('received_stage1', 'received_stage2')
+RECEIVED_UNROLL_SOURCE_MODES = (*RECEIVED_UNROLL_MODES, 'exact_noise_received_stage2')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -428,6 +431,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('received_unroll', False):
+        from .w24_received_unroll_fit import fit as fit_received_unroll
+
+        return fit_received_unroll(rt)
     if rt.get('solver_received_gate', False):
         from .w24_solver_received_fit import fit as fit_solver_received
 
@@ -781,6 +788,14 @@ def load_received_gate(rt, contract, threshold):
     return frozen_received_gate(rt, contract, threshold)
 
 
+def load_received_unroll(rt, contract, threshold):
+    if not rt.get('received_unroll', False):
+        return None
+    from .w24_received_unroll_fit import frozen_received_unroll
+
+    return frozen_received_unroll(rt, contract, threshold)
+
+
 def received_solver_readouts(gate, action, observed, predicted, variance, latent, measured, removed):
     projected = project_received_update(action, latent, measured, removed)
     features = amplitude_features(observed, measured, projected, predicted, variance.log().clamp(-16, 4))
@@ -789,7 +804,7 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False,
-             reestimate_phase=False, solver_gate=None, received_gate=None):
+             reestimate_phase=False, solver_gate=None, received_gate=None, received_unroll=None):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
     active = offband_power(y) > threshold
     estimate = head(y, predicted)
@@ -816,6 +831,9 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
         projected, gated = received_solver_readouts(received_gate, action, y, predicted, variance,
                                                     latent, corrected, estimate)
         received_paths = tuple(keep_low_noise(raw, item * scale, active) for item in (projected, gated))
+    if received_unroll is not None:
+        received_paths = tuple(keep_low_noise(raw, item * scale, active)
+                               for item in received_unroll(y, corrected, estimate))
     if exact is None:
         return (raw, noise_only, protected, *extra, *received_paths), active
     unbounded = (latent if received_gate is not None else
@@ -839,6 +857,9 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
         _, exact_gated = received_solver_readouts(received_gate, action, y, predicted, variance,
                                                   exact_latent, reference, true_noise)
         extra += (*received_paths, keep_low_noise(exact, exact_gated * scale, active))
+    if received_unroll is not None:
+        _, exact_refined = received_unroll(y, reference, true_noise)
+        extra += (*received_paths, keep_low_noise(exact, exact_refined * scale, active))
     unguided = keep_low_noise(raw, unbounded * scale, active)
     effective = torch.where(active[:, None], corrected, y)
     energy = torch.stack((true_noise.abs().square().mean(-1),
@@ -853,6 +874,7 @@ def predict_source(rt):
     head, parent, reader, threshold, contract = frozen(rt)
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
+    received_unroll = load_received_unroll(rt, contract, threshold)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -861,10 +883,10 @@ def predict_source(rt):
         packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
         probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate,
                             phase_anchor=phase_anchor, reestimate_phase=reestimate_phase, solver_gate=solver_gate,
-                            received_gate=received_gate)
+                            received_gate=received_gate, received_unroll=received_unroll)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
-        if received_gate is None:
+        if received_gate is None and received_unroll is None:
             write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
         print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
@@ -885,7 +907,8 @@ def predict_source(rt):
                                    zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
                 outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate,
                                                    phase_anchor=phase_anchor, reestimate_phase=reestimate_phase,
-                                                   solver_gate=solver_gate, received_gate=received_gate)
+                                                   solver_gate=solver_gate, received_gate=received_gate,
+                                                   received_unroll=received_unroll)
                 chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
@@ -903,6 +926,8 @@ def predict_source(rt):
         modes += SOLVER_SOURCE_MODES
     if received_gate is not None:
         modes += RECEIVED_SOURCE_MODES
+    if received_unroll is not None:
+        modes += RECEIVED_UNROLL_SOURCE_MODES
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
@@ -917,6 +942,7 @@ def predict_target(rt):
     head, parent, reader, threshold, contract = frozen(rt)
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
+    received_unroll = load_received_unroll(rt, contract, threshold)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -934,7 +960,7 @@ def predict_target(rt):
                 outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold,
                                            reestimate=reestimate, phase_anchor=phase_anchor,
                                            reestimate_phase=reestimate_phase, solver_gate=solver_gate,
-                                           received_gate=received_gate)
+                                           received_gate=received_gate, received_unroll=received_unroll)
                 guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 active_count += int(active.sum())
             by_view.append(np.concatenate(guesses, axis=1))
@@ -949,6 +975,8 @@ def predict_target(rt):
         modes += (PHASE_ANCHOR_MODE,)
     if received_gate is not None:
         modes += RECEIVED_MODES
+    if received_unroll is not None:
+        modes += RECEIVED_UNROLL_MODES
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
@@ -1011,6 +1039,7 @@ def main():
     candidate.add_argument('--recovery-cross-channel', action='store_true')
     candidate.add_argument('--complex-shape', action='store_true')
     candidate.add_argument('--solver-received-gate', action='store_true')
+    candidate.add_argument('--received-unroll', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1030,7 +1059,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        complex_shape = args.complex_shape or args.solver_received_gate
+        frozen_receive_head = args.solver_received_gate or args.received_unroll
+        complex_shape = args.complex_shape or frozen_receive_head
         recovery_cross_channel = args.recovery_cross_channel or complex_shape
         signature_distill = args.signature_distill or recovery_cross_channel
         signature_phase = args.signature_phase or signature_distill or args.signature_cross_channel
@@ -1079,13 +1109,14 @@ def main():
                    (args.wiener_peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                    (args.solver_amplitude_gate, SOLVER_AMPLITUDE_RUN),
                    (args.solver_received_gate, SOLVER_RECEIVED_RUN),
+                   (args.received_unroll, RECEIVED_UNROLL_RUN),
                    (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
                    (args.signature_phase, SIGNATURE_PHASE_RUN),
                    (args.multiscale_phase, MULTISCALE_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
-        fit_run = next(name for active, name in ((args.solver_received_gate, MULTISCALE_COMPLEX_RUN),
+        fit_run = next(name for active, name in ((frozen_receive_head, MULTISCALE_COMPLEX_RUN),
                        (train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
                        (args.wiener_reestimate, WIENER_PHASE_RUN), (True, FIT_RUN)) if active)
@@ -1123,10 +1154,11 @@ def main():
                   peer_signal_prior=args.wiener_peer_signal_prior,
                   solver_amplitude_gate=args.solver_amplitude_gate,
                   solver_received_gate=args.solver_received_gate,
+                  received_unroll=args.received_unroll,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
                   recovery_cross_channel=recovery_cross_channel, complex_shape=complex_shape,
-                  allowed_gpus=([3, 7, 0, 2, 6] if args.solver_received_gate else
+                  allowed_gpus=([3, 7, 0, 2, 6] if frozen_receive_head else
                                 [7, 0, 2, 6, 3] if signature_distill else
                                 [3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 or args.solver_amplitude_gate or multiscale_phase
@@ -1135,7 +1167,7 @@ def main():
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
-        if args.solver_received_gate:
+        if frozen_receive_head:
             rt['external_releases'].append(rt['fit_root'])
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
@@ -1173,7 +1205,7 @@ def main():
         if outer_phase:
             rt['wiener_middle_phase_fit_root'] = str(runs / WIENER_MIDDLE_PHASE_RUN)
             rt['external_releases'].append(rt['wiener_middle_phase_fit_root'])
-        if (signature_distill or args.signature_cross_channel) and not args.solver_received_gate:
+        if (signature_distill or args.signature_cross_channel) and not frozen_receive_head:
             teacher = runs / SIGNATURE_PHASE_RUN
             rt['signature_source_root'] = str(teacher)
             rt['external_releases'].extend(str(teacher / name)
@@ -1204,6 +1236,10 @@ def main():
             modes += RECEIVED_SOURCE_MODES
             contrasts += (('received_projected', 'chirp_noise_only'), ('received_gated', 'chirp_noise_only'),
                           ('received_gated', 'received_projected'), ('exact_noise_received_gated', 'exact_noise'))
+        if rt.get('received_unroll', False):
+            modes += RECEIVED_UNROLL_SOURCE_MODES
+            contrasts += (('received_stage1', 'chirp_noise_only'), ('received_stage2', 'chirp_noise_only'),
+                          ('received_stage2', 'received_stage1'), ('exact_noise_received_stage2', 'exact_noise'))
         score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)
