@@ -61,7 +61,7 @@ class EdgeGeometry(nn.Module):
         if preserve_center:
             basis = center_null_basis(frontend)
         else:
-            # The source-only oracle control writes directly to the raw edge samples.
+            # Direct edge edits write only to raw edge samples and may affect FIR readouts.
             basis = torch.eye(EDGE, WINDOW, dtype=torch.complex64).expand(len(frontend.indices), 2, -1, -1).contiguous()
         self.register_buffer('basis', basis, persistent=False)
 
