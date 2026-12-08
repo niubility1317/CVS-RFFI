@@ -1,0 +1,202 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA R31 局部有符号相位与相位增量监督",
+  "description": "冻结 R31，以相同结构和源 U 训练批次比较波形、局部有符号相位及相位加增量监督。相同 24 点窗定义覆盖 W24 的中心和原生边缘。全部读出冻结后同包评估。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "R31",
+    "signed-phase",
+    "phase-increments",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-context-fusion-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "1a2e7b007ea6f978e2b7a4a5eddb9d08df5043f9",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "七景每景 480 个互斥源 U 训练物理包，源 U 留出 100 包。匹配固定 300 源 V 和 480 目标包。",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3360,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "沿用 R86 源 U 配对仿真和冻结目标先导实收场景，Clean 及六个 practical。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "只以源 U IQ 和模拟器同信道参考拟合，零 F、TX、V、目标拟合读取。源 V 及目标预测冻结后独立 truth-last。"
+  },
+  "checkpoint": {
+    "initialization": "仅继承合规冻结 R31。匹配控制和两种方向组共享同一份新随机初始骨干，每组末层全零。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "源数据和 R31 祖先同源合同。末层及其他新增权重全新初始化，E104 仅在训练冻结后的预测取用。",
+    "selection_rule": "预先冻结三组各 2,560 次更新的终版。全部运行同一源 V 和目标七景，结果不回流。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "GPU 3、7、6、1 依次使用，至少 6 GiB，现有任务计入容量。单本 run worker 内同批训练三臂。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/release --r31-direction",
+    "stop_rule": "真实源冒烟、协议、完整预测和独立真值后置评分佐证失败时停止。收益不触发技术停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/state.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/r31-local-direction.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/source-u-holdout.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/target-predictions.npz",
+    "local_artifacts/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/readback/target-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数、改对/改错与区间",
+      "源 U 加权复数误差、W24 复数方向余弦、分窗相位与增量方向"
+    ],
+    "dimensions": [
+      "七景",
+      "五台源接收机与 15 台目标接收机",
+      "固定 300 源 V 与 480 目标物理包"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "w24-r31-local-direction-s2026120773",
+      "method": "LoRa DURA R31 局部有符号相位与相位增量监督",
+      "purpose": "直接学习可观测的复数修正方向与局部相位变化",
+      "config_ref": "experiments.pamf_lora_main.w24_r31_direction_fit",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "三臂初始化和每一步随机批次匹配。只用源 U 与模拟器精确 IQ；无其他恢复头或识别器预训练。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, lr=0.0001, weight_decay=0.0001",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "每组固定 2,560 次更新。3,360 个源 U 训练包和 100 个源 U 留出；300 源 V 加 480 目标，全部七景。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01/release --r31-direction",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "fit.json",
+        "r31-local-direction.pt",
+        "source-u-holdout.json",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "target-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "波形对照、局部一阶相位方向、局部一阶相位方向与相邻采样增量三组共用 R31 和两尺度局部残差结构。",
+    "逐 24 点窗按 R31 接收轴计算线性化相位切向量，源目标由精准同信道 IQ 参考得到。相位组加 .25 角度损失，增量组将同权重在相位和增量各分一半。位置对齐在 W24 中心窗、起始和结束原生边缘分别进行。",
+    "独立评分同时核对 R31 四条基线逐包复现、现有模型和精准扣噪。预登记接近线为 Clean 457、六景 2575、低城区 392。"
+  ],
+  "registered_at": "2026-12-08T08:43:07+00:00"
+}
