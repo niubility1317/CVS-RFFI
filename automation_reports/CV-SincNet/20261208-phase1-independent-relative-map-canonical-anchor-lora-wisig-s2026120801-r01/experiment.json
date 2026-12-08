@@ -1,0 +1,301 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-independent-relative-map-canonical-anchor-lora-wisig-s2026120801-r01",
+  "group_id": "phase1-independent-relative-map-restoration",
+  "display_name": "独立逐包归一化恢复：原生 Clean 坐标锚点",
+  "description": "两侧从零以同样配方训练原生 Clean 采样和相位参考锚点，保留原逐包作用能量求解，分训限幅时域先验与实谱增益。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "2026-12-08 用户 /goal 指定同结构、同配方、数据集独立并以 WiSig DURA 和 LoRa 实增益验收。",
+  "code": {
+    "commit": "f85b6cf8e1206edd304d92b6cd65fb5c15a74169",
+    "environment": "N607 普通账号 CVS-RFFI Conda, FP32, TF32 off, CPU truth-last",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "experiments/pamf_lora_main/independent_relative_map_guidance.py"
+    ]
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa native Full / WiSig ManySig Main",
+    "version": "lora_rx5_main_v1 / ManySig Main F0",
+    "representation": "原生 [B,8192] complex64 或 [B,2,256] float32，内部均为复数 IQ。",
+    "contract_ref": "既有 lora_rx5_main_v1 物理源角色与 ManySig Main F0 7/63/30 固定源划分，split seed 392005。",
+    "physical_ids_ref": "完全匹配原 4800 步分阶段小池。冻结后的源 V 保留同一物理顺序和七景。",
+    "label_map_ref": "LoRa 原同域 W24 E104 10 类；WiSig 原同域 Tri-SIG-TIME SSL F0 默认头 6 类。仅独立 V scorer 读 V 标签。",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      "LoRa 单采集批次",
+      "WiSig 原 Main 缓存的采集日期"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "同各侧冻结源识别头原类别映射",
+    "roles": {
+      "L_s": "每侧960个本域源标注角色 IQ，不使用 TX 标签",
+      "U_s": "每侧5120个本域源无标签角色 IQ，TX隐藏",
+      "V": "LoRa 1200包，WiSig 1800包。两侧七景全冻结后独立评分。"
+    },
+    "train_ratio": "既有7/63/30合同，五台源接收机各192 L、1024 U",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1 与 ManySig Main F0 392005",
+    "validation_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "support_query_ref": null,
+    "leo_config_ref": "沿用原小池的实际模拟输入、两份视图及种子。以模拟 trace 分离同种子同次模拟的无加性噪声接收信号。",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ]
+  },
+  "permissions": {
+    "regime": "自身源 L/U IQ、各自本域冻结识别器，以及同域训练仿真的接收信号与噪声分解。源 U 不读 TX，拟合不读源 V 或目标。",
+    "query_use": "目标 IQ、统计及真值均不访问。源 V 权重冻结后才预测，全部源 V 预测冻结后独立评分。",
+    "external_method_exception": null,
+    "claim_scope": "固定小池单种子、相同源 V 物理包的 clean 和六景，比较原小池、指纹微调及本域强源对照。"
+  },
+  "checkpoint": {
+    "initialization": "原生恢复器全部随机初始化，两侧无恢复权重继承。分类教师为各自此前授权的同域冻结识别器。",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "仅 LoRa 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0",
+        "role": "仅 WiSig 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      }
+    ],
+    "contract_check_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的 V 预测合同，检测原基线的真实分类读回。",
+    "provenance_verdict": "恢复权重从零训练，分阶段冻结来自同一运行和本域源数据。分类教师与既有已核实同域源契约一致。",
+    "selection_rule": "固定 3200/1600/1600 步冻结。原生 Clean 锚点、归一化末级及名义方差对照全部进入双侧源 V truth-last。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前独立逐包作用能量归一化目标",
+    "gpu_policy": "本次固定 LoRa GPU3、WiSig GPU7。启动预检分别至少 7168/4096 MiB 空闲，尊重既有任务，每卡每个 run 一 worker。",
+    "stop_rule": "真实源 IQ/分类教师烟测、仿真噪声闭合、任一实际阶段有限数值或梯度失败即停止本 run。双侧 V 预测全冻结后才能读取源 V 标签。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/model.pt",
+    "lora/source-selection.npz",
+    "lora/source-predictions.npz",
+    "lora/predictions-frozen.json",
+    "lora/source-scores.json",
+    "wisig/fit.json",
+    "wisig/model.pt",
+    "wisig/source-selection.npz",
+    "wisig/source-predictions.npz",
+    "wisig/predictions-frozen.json",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "源 V 七景准确率和同包改对、改错、净变化及配对区间",
+      "逐 RX/TX/日期分组",
+      "训练时间、参数和峰值显存"
+    ],
+    "dimensions": [
+      "源 V 七景",
+      "完整归一化、粗恢复、同权重原方差、三条原源对照"
+    ],
+    "prediction_ref": "lora/source-predictions.npz 与 wisig/source-predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.independent_relative_map_source score，双侧冻结后独立 CPU 评分"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "native_clean_coordinate_anchor_and_relative_map",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "steps": 6400,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1200,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点在原生 Clean 相位和采样坐标，以接收 RMS 正实放缩。作用估计在归一化观测下匹配同一仿真信号，并估计噪声。分类梯度投影后至多物理梯度的 50%。时域阶段冻结锚点并匹配 45% 限幅的原生 Clean 差量。固定前两阶段后，以本域教师训练实谱增益。",
+        "anchor_steps": 3200,
+        "refinement_steps": 3200,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 6400,
+        "projected_edit_limit": 0.45,
+        "temporal_denoising_steps": 1600,
+        "identity_gain_steps": 1600,
+        "projected_edit_target": "native_clean_iq",
+        "native_clean_anchor": true
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 canonical anchor/receive action + 1600 native Clean temporal + 1600 gain, batch 8, cosine AdamW",
+      "expected_artifacts": [
+        "lora/fit.json",
+        "lora/model.pt",
+        "lora/source-selection.npz",
+        "lora/source-predictions.npz",
+        "lora/predictions-frozen.json",
+        "lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "native_clean_coordinate_anchor_and_relative_map",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 6400,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1800,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点在原生 Clean 相位和采样坐标，以接收 RMS 正实放缩。作用估计在归一化观测下匹配同一仿真信号，并估计噪声。分类梯度投影后至多物理梯度的 50%。时域阶段冻结锚点并匹配 45% 限幅的原生 Clean 差量。固定前两阶段后，以本域教师训练实谱增益。",
+        "anchor_steps": 3200,
+        "refinement_steps": 3200,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 6400,
+        "projected_edit_limit": 0.45,
+        "temporal_denoising_steps": 1600,
+        "identity_gain_steps": 1600,
+        "projected_edit_target": "native_clean_iq",
+        "native_clean_anchor": true
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 canonical anchor/receive action + 1600 native Clean temporal + 1600 gain, batch 8, cosine AdamW",
+      "expected_artifacts": [
+        "wisig/fit.json",
+        "wisig/model.pt",
+        "wisig/source-selection.npz",
+        "wisig/source-predictions.npz",
+        "wisig/predictions-frozen.json",
+        "wisig/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "independent_cpu_truth_last",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "读取已冻结预测，无训练或数据生成。源配对重抽样 seed 由复用评估器固定。",
+      "k": null,
+      "scenario": null,
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "expected_artifacts": [
+        "lora/source-scores.json",
+        "wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "两侧从零训练，结构、三段日程与训练规则相同，各自只用自己的源 L/U。",
+    "Clean 参考保留相位和采样位置；接收幅度采用正实 RMS 比例。原 IQ 接口、逐包能量、四步 CG 与 45% 时域锚点限幅不变。",
+    "对每侧 60 个留出源 U 的精确回放中，低城区同时处理接收系数、多径与时延时，LoRa/WiSig 的完整 oracle 匹配为 60/59 个；对应放回旧锚点 45% 限幅后为 24/31 个。回放诊断使用仿真分量，在训练与推理中不提供目标或真实 TX。",
+    "两种原生长度以及三阶段参数边界的本地定向验证与一次独立 P0/P1 已通过。"
+  ],
+  "registered_at": "2026-12-08T07:41:17+00:00"
+}
