@@ -6,7 +6,8 @@ from torch import nn
 from .w24_observation_residual import CHIRP_POINTS
 
 
-PEER_FIT_ARMS = {'native_peer_scalar': 1, 'native_peer_fir': 5}
+PEER_LEGACY_ARM = 'native_peer_legacy'
+PEER_FIT_ARMS = {PEER_LEGACY_ARM: 1, 'native_peer_scalar': 1, 'native_peer_fir': 5}
 
 
 class CrossFittedPeer(nn.Module):

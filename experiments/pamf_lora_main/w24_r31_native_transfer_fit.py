@@ -16,7 +16,8 @@ from .w24_observation_anchor_run import (
 )
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_r31_aperture_complement import CENTER, packet_norm
-from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS
+from .w24_observation_residual import peer_reference
+from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS, PEER_LEGACY_ARM
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
@@ -110,7 +111,8 @@ def transfer_head(arm):
     if arm in UNROLL_ARMS:
         return NativeDuraUnroll(coupled=UNROLL_ARMS[arm]).to(DEVICE)
     if arm in PEER_FIT_ARMS:
-        return NativeTransfer(with_peer=True, free_residual=True, peer_model=CrossFittedPeer(PEER_FIT_ARMS[arm])).to(DEVICE)
+        peer = peer_reference if arm == PEER_LEGACY_ARM else CrossFittedPeer(PEER_FIT_ARMS[arm])
+        return NativeTransfer(with_peer=True, free_residual=True, peer_model=peer).to(DEVICE)
     open_head = arm in ('native_open', ENDPOINT_ARM) or transfer_structure(arm) is not None
     return NativeTransfer(with_peer=arm == 'native_peer', free_residual=open_head).to(DEVICE)
 

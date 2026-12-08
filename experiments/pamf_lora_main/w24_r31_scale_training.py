@@ -11,6 +11,7 @@ SCALE_ARMS = {
     'native_large_noise_levels': (4, True),
     'native_peer_scalar': (4, True),
     'native_peer_fir': (4, True),
+    'native_peer_legacy': (4, True),
 }
 
 
