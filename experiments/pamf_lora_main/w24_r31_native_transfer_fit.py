@@ -897,3 +897,13 @@ def frozen_transfer(rt, contract):
     head = transfer_head(arm)
     head.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     return FrozenNativeTransfer(parent, head).eval().requires_grad_(False)
+
+
+def frozen_regional_head(rt, contract):
+    from .w24_observation_anchor_run import R31_TRANSFER_RUNS
+
+    arm = 'native_regional_direction'
+    root = Path(rt['boundary_parent_root'])
+    if root.name != R31_TRANSFER_RUNS[arm]:
+        raise ValueError('Unexpected regional boundary parent')
+    return frozen_transfer(dict(rt, run_root=str(root), r31_native_transfer=arm), contract).head
