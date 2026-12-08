@@ -12,7 +12,9 @@ from torch.nn import functional as F
 
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map import IndependentRelativeMap, rms
-from experiments.pamf_lora_main.independent_relative_map_guidance import fingerprint_loss, training_reader
+from experiments.pamf_lora_main.independent_relative_map_guidance import (
+    anchor_objective, fingerprint_loss, refinement_objective, training_reader,
+)
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
@@ -20,10 +22,14 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
 GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s2026120801-r01'
+STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01'
 MODULE = 'experiments.pamf_lora_main.independent_relative_map_source'
 STATUS = 'SOURCE_INDEPENDENT_RELATIVE_MAP'
 SEED, STEPS, BATCH, LR = 2026120801, 1800, 8, .00065
 L_PER_RX, U_PER_RX = 96, 512
+STAGED_L_PER_RX, STAGED_U_PER_RX = 192, 1024
+ANCHOR_STEPS, REFINEMENT_STEPS = 3200, 1600
+REFINEMENT_LR = .0004
 GPUS = {'lora': 3, 'wisig': 7}
 REUSED = ('full', 'other', 'half_strength_merge')
 READOUTS = ('relative_map', 'coarse', 'nominal')
@@ -36,12 +42,12 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    if run not in (RUN, GUIDED_RUN) or rt['runner'] != MODULE or root != project/'runs'/run:
+    if run not in (RUN, GUIDED_RUN, STAGED_RUN) or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
 
 
-def fit_pools(rt, project, side):
+def fit_pools(rt, project, side, *, l_per_rx=L_PER_RX, u_per_rx=U_PER_RX):
     unlabeled, u_ids, spawn = window.source_with_spawn_path(rt, side)
     u_ids = np.asarray(u_ids)
     u_rx = archived.source_receivers(project, side, u_ids)
@@ -68,8 +74,8 @@ def fit_pools(rt, project, side):
     if any(tuple(np.unique(groups)) != expected for groups in (l_rx, u_rx)):
         raise ValueError('Source L/U must contain the five registered receiver groups')
     rng = np.random.default_rng(SEED + 1)
-    u_rows = np.concatenate([rng.choice(u_ids[u_rx == rx], U_PER_RX, replace=False) for rx in expected])
-    l_rows = np.concatenate([rng.choice(l_ids[l_rx == rx], L_PER_RX, replace=False) for rx in expected])
+    u_rows = np.concatenate([rng.choice(u_ids[u_rx == rx], u_per_rx, replace=False) for rx in expected])
+    l_rows = np.concatenate([rng.choice(l_ids[l_rx == rx], l_per_rx, replace=False) for rx in expected])
     sim_ids = np.concatenate((u_rows, l_rows + l_seed_offset))
     if len(np.unique(sim_ids)) != len(sim_ids):
         raise ValueError('L and U simulation identities must be disjoint')
@@ -154,13 +160,36 @@ def smoke(model, teacher, packets, side):
     print('INDEPENDENT_RELATIVE_MAP_NO_QUERY_SMOKE', side, 'PASS', flush=True)
 
 
-def proof(side, commit, *, guided):
+def proof(side, commit, *, guided, staged=False):
     reader_name = {'lora': 'LoRa W24 E104', 'wisig': 'WiSig Tri-SIG-TIME SSL F0'}[side]
-    return dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=commit, steps=STEPS,
-                seed=SEED, batch=BATCH, source_roles=['L_s', 'U_s'], source_tx_reads=0,
-                source_v_reads=0, target_reads=0, restoration_ancestors=[],
-                training_readers=[reader_name] if guided else [],
-                l_packets=5*L_PER_RX, u_packets=5*U_PER_RX)
+    fit = dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=commit, steps=STEPS,
+               seed=SEED, batch=BATCH, source_roles=['L_s', 'U_s'], source_tx_reads=0,
+               source_v_reads=0, target_reads=0, restoration_ancestors=[],
+               training_readers=[reader_name] if guided else [],
+               l_packets=5*L_PER_RX, u_packets=5*U_PER_RX)
+    if staged:
+        fit.update(steps=ANCHOR_STEPS + REFINEMENT_STEPS, l_packets=5*STAGED_L_PER_RX,
+                   u_packets=5*STAGED_U_PER_RX, anchor_steps=ANCHOR_STEPS,
+                   refinement_steps=REFINEMENT_STEPS, repair_against_frozen_anchor=True)
+    return fit
+
+
+def train_staged(model, reader, clean, received, targets, side):
+    train = route.joint.optimizer.train_steps
+    anchor = torch.nn.ModuleList((model.coarse, model.estimator))
+    train(anchor, lambda rows: anchor_objective(model, reader, clean, received, targets, rows),
+          clean.device, size=len(clean), batch=BATCH, steps=ANCHOR_STEPS, seed=SEED+3, lr=LR,
+          label='relative-map-anchor', dataset=side)
+    anchor.eval().requires_grad_(False)
+    with torch.no_grad():
+        anchors = torch.stack(tuple(torch.cat([
+            reader(complex_iq(model.coarse(pair(chunk / rms(chunk)))[0]) * rms(chunk))
+            for chunk in views.split(stage.BATCH[side])
+        ]) for views in received))
+    refiners = torch.nn.ModuleList((model.priors, model.gains))
+    train(refiners, lambda rows: refinement_objective(model, reader, clean, received, targets, anchors, rows),
+          clean.device, size=len(clean), batch=BATCH, steps=REFINEMENT_STEPS, seed=SEED+4, lr=REFINEMENT_LR,
+          label='relative-map-anchor-repair', dataset=side)
 
 
 def worker(runtime, side):
@@ -170,10 +199,12 @@ def worker(runtime, side):
     base.numerical_policy()
     torch.manual_seed(SEED)
     start = monotonic()
-    packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side)
+    staged = rt['run_id'] == STAGED_RUN
+    l_per_rx, u_per_rx = (STAGED_L_PER_RX, STAGED_U_PER_RX) if staged else (L_PER_RX, U_PER_RX)
+    packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
-    guided = rt['run_id'] == GUIDED_RUN
+    guided = staged or rt['run_id'] == GUIDED_RUN
     reader = training_reader(rt, side) if guided else source_teacher(rt, side, differentiable=False)
     smoke(model, reader, clean[:2], side)
     if guided:
@@ -196,13 +227,17 @@ def worker(runtime, side):
             targets = torch.cat([reader(waves).softmax(-1) for waves in clean.split(stage.BATCH[side])])
     torch.cuda.synchronize()
     prepared = monotonic() - start
-    route.joint.optimizer.train_steps(
-        model, lambda rows: objective(model, clean, received, rows,
-                                     reader=reader if guided else None, targets=targets), clean.device,
-        size=len(ids), batch=BATCH, steps=STEPS, seed=SEED+3, lr=LR, label='standalone-relative-map', dataset=side,
-    )
+    if staged:
+        train_staged(model, reader, clean, received, targets, side)
+    else:
+        route.joint.optimizer.train_steps(
+            model, lambda rows: objective(model, clean, received, rows,
+                                         reader=reader if guided else None, targets=targets), clean.device,
+            size=len(ids), batch=BATCH, steps=STEPS, seed=SEED+3, lr=LR,
+            label='standalone-relative-map', dataset=side,
+        )
     torch.cuda.synchronize()
-    frozen = dict(proof(side, rt['code_commit'], guided=guided), native_smoke=True,
+    frozen = dict(proof(side, rt['code_commit'], guided=guided, staged=staged), native_smoke=True,
                   parameters=sum(p.numel() for p in model.parameters()),
                   preparation_seconds=prepared, training_seconds=monotonic()-start-prepared,
                   peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -229,9 +264,12 @@ def worker(runtime, side):
 
 def frozen(root, side, commit):
     fit = read(root/side/'fit.json')
-    if any(fit.get(k) != v for k, v in proof(side, commit, guided=root.name == GUIDED_RUN).items()):
+    staged = root.name == STAGED_RUN
+    expected = proof(side, commit, guided=staged or root.name == GUIDED_RUN, staged=staged)
+    if any(fit.get(k) != v for k, v in expected.items()):
         raise ValueError('Expected the complete, source-only relative MAP fit')
-    return stage.matched.frozen(root, side, commit, modes=MODES, steps=STEPS, cases=stage.VIEWS, count=stage.COUNT)
+    return stage.matched.frozen(root, side, commit, modes=MODES, steps=expected['steps'],
+                                cases=stage.VIEWS, count=stage.COUNT)
 
 
 def score(runtime):
@@ -240,21 +278,45 @@ def score(runtime):
 
 
 def dispatch(runtime):
-    rt, _, _ = spec(runtime)
+    rt, _, root = spec(runtime)
     base.dispatch_run(runtime, spec, rt['run_id'], MODULE, STATUS, frozen, READOUTS, gpus=GPUS)
+    if rt['run_id'] == STAGED_RUN:
+        from experiments.pamf_lora_main import independent_relative_map_formal as formal
+
+        formal.dispatch(runtime, rt, root, MODULE, GPUS, STATUS)
+
+
+def target(runtime, side):
+    from experiments.pamf_lora_main import independent_relative_map_formal as formal
+
+    formal.predict(runtime, side)
+
+
+def score_target_wisig(runtime):
+    from experiments.pamf_lora_main import independent_relative_map_formal as formal
+
+    _, project, root = spec(runtime)
+    formal.require_target_freeze(root)
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
+        raise ValueError('Independent target truth scorer must be CPU-only')
+    formal.archive_paths(project)
+    from experiments.pamf_lora_main.dura_real_gain_formal_score import score_wisig
+
+    score_wisig(project, root / 'wisig-target-scores.json', candidate_run=f'{root.name}/formal/wisig')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
-    for command in ('dispatch', 'worker', 'score'):
+    for command in ('dispatch', 'worker', 'score', 'target', 'score-target-wisig'):
         action = sub.add_parser(command)
         action.add_argument('runtime', type=Path)
-        if command == 'worker':
+        if command in ('worker', 'target'):
             action.add_argument('side', choices=tuple(GPUS))
     args = parser.parse_args()
-    {'dispatch': dispatch, 'worker': worker, 'score': score}[args.command](
-        args.runtime, *([args.side] if args.command == 'worker' else []))
+    {'dispatch': dispatch, 'worker': worker, 'score': score, 'target': target,
+     'score-target-wisig': score_target_wisig}[args.command](
+        args.runtime, *([args.side] if args.command in ('worker', 'target') else []))
 
 
 if __name__ == '__main__':

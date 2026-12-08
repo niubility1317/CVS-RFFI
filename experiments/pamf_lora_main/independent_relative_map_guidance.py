@@ -54,3 +54,63 @@ def fingerprint_loss(reader, result, targets, batch):
     protect = distribution_error(output[n_view:], targets[::4])
     anchor_error = distribution_error(coarse, paired_target)
     return .65 * identity.mean() + .35 * identity.amax(0).mean() + .25 * anchor_error.mean() + protect.mean()
+
+
+def anchor_objective(model, reader, clean, views, targets, rows):
+    reference = clean[rows]
+    observed = views[:, rows].flatten(0, 1)
+    quiet = reference[::4]
+    raw = torch.cat((observed, quiet))
+    prepared = model.prepare(raw)
+    normalized, _, scale, coarse, _, action, variance = prepared
+    coarse = torch.complex(coarse[:, 0], coarse[:, 1]) * scale
+    noisy_iq, quiet_iq = coarse.split((len(observed), len(quiet)))
+    noisy_scores, quiet_scores = reader(coarse).split((len(observed), len(quiet)))
+    clean_targets = targets[rows]
+    logits_error = distribution_error(noisy_scores, clean_targets.repeat(2, 1)).reshape(2, -1)
+    preserve = distribution_error(quiet_scores, clean_targets[::4]).mean()
+    paired_clean = reference.repeat(2, 1)
+    cross = (noisy_iq * paired_clean.conj()).mean(-1, keepdim=True)
+    rotation = (cross / cross.abs().clamp_min(1.e-8)).detach()
+    wave = (noisy_iq - rotation * paired_clean).abs().square().mean()
+    identity = (quiet_iq - quiet).abs().square().mean()
+    match = (normalized - action(torch.cat((paired_clean, quiet)) / scale)).abs().square().mean(-1, keepdim=True)
+    noise_fit = F.smooth_l1_loss(variance.log(), match.detach().clamp_min(1.e-8).log())
+    return (.65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
+            + .10 * wave + 2. * identity + .10 * match.mean() + .01 * noise_fit)
+
+
+def clean_class_margin(logits, labels):
+    reference = logits.gather(-1, labels[..., None]).squeeze(-1)
+    rivals = logits.scatter(-1, labels[..., None], -torch.inf)
+    return reference - rivals.logsumexp(dim=-1)
+
+
+def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows):
+    reference, probabilities = clean[rows], targets[rows]
+    observed = views[:, rows].flatten(0, 1)
+    quiet = reference[::4]
+    output = model.restore(torch.cat((observed, quiet)))
+    stages = len(output.restored)
+    final, first = reader(torch.cat((output.restored, output.first))).split(stages)
+    base = anchor_scores[:, rows].flatten(0, 1)
+    confidence, label = probabilities.max(-1)
+    repeated = label.repeat(2)
+    correct = base.argmax(-1) == repeated
+    weight = confidence.repeat(2)
+    base_margin = clean_class_margin(base, repeated)
+    repairs, safe = weight * ~correct, weight * correct
+    repair_denominator = repairs.sum().clamp_min(1.)
+    safe_denominator = safe.sum().clamp_min(1.)
+
+    def update_loss(scores):
+        noisy, quiet_scores = scores.split((len(observed), len(quiet)))
+        margin = clean_class_margin(noisy, repeated)
+        repair = (F.softplus(.5 - margin) * repairs).sum() / repair_denominator
+        degrade = (F.relu(base_margin - .05 - margin).square() * safe).sum() / safe_denominator
+        match = distribution_error(noisy, probabilities.repeat(2, 1)).mean()
+        quiet_match = distribution_error(quiet_scores, probabilities[::4]).mean()
+        return repair + .35 * degrade + .25 * match + quiet_match
+
+    identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
+    return update_loss(final) + .35 * update_loss(first) + 2. * identity
