@@ -6,7 +6,6 @@ import math
 from pathlib import Path, PurePosixPath
 
 import torch
-from torch.nn import functional as F
 
 if not __package__:
     from experiments import pamf_lora_main
@@ -24,7 +23,7 @@ from .w24_r31_aperture_complement import packet_norm
 from .w24_r31_aperture_oracle import classify_edits
 from .w24_r31_center_null_oracle import CONTROLS, REFERENCE
 from .w24_r31_direction_dose_oracle import SCENES, predict_frozen
-from .w24_r31_joint import BAND_WIDTHS, coefficient_tiles, signal_tiles
+from .w24_r31_joint import BAND_WIDTHS, coefficient_tiles, innovation_fields, signal_tiles
 from .w24_r31_joint_oracle import frozen_joint, runtime_config as fusion_runtime
 from .w24_r31_native_transfer import native_budget, realize_edit
 from .w24_r31_residual_split_fit import r31_terms
@@ -36,11 +35,6 @@ MODES = (*CONTROLS, 'joint_current', 'joint_packet_phase', 'joint_chirp_phase', 
          'joint_exact_full', 'matched_current', 'matched_chirp_lag', 'matched_exact_full')
 NATIVE_WEIGHT = .10
 RIDGE = .015
-
-
-def innovation_fields(wave):
-    # Each zero-padded shift is confined to its own chirp.
-    return wave, wave.conj(), F.pad(wave[..., 1:], (0, 1)), F.pad(wave[..., :-1], (1, 0))
 
 
 def band_masks(wave):

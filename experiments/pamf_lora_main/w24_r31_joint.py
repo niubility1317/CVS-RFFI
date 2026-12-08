@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 from .w24_observation_residual import CHIRP_POINTS, nominal_chirp
 from .w24_r31_native_transfer import realize_edit
@@ -16,6 +17,11 @@ TILE_POINTS = 2 ** WAVELET_LEVELS
 BAND_WIDTHS = (1, 1, 2, 4, 8, 16)
 JOINT_METRICS = ('joint_prior_coeff_mse',)
 PRECISION_METRICS = ('joint_observed_weight', 'joint_noise_log_power_mse')
+
+
+def innovation_fields(wave):
+    # Each zero-padded shift is confined to its own chirp.
+    return wave, wave.conj(), F.pad(wave[..., 1:], (0, 1)), F.pad(wave[..., :-1], (1, 0))
 
 
 def coefficient_tiles(wave):

@@ -27,6 +27,8 @@ SCALE_ARMS = {
     'native_wavelet_reliability': (4, True),
     'native_joint_direct': (4, True),
     'native_joint_precision': (4, True),
+    'native_local_direction_bank': (4, True),
+    'native_local_direction_free': (4, True),
 }
 
 

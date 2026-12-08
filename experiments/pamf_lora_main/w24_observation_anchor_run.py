@@ -160,6 +160,8 @@ R31_TRANSFER_RUNS = {
     'native_wavelet_reliability': '20261209-phase1-lora-dura-r31-native-wavelet-reliability-s2026120773-r01',
     'native_joint_direct': '20261209-phase1-lora-dura-r31-native-joint-direct-s2026120773-r01',
     'native_joint_precision': '20261209-phase1-lora-dura-r31-native-joint-precision-s2026120773-r01',
+    'native_local_direction_bank': '20261209-phase1-lora-dura-r31-native-local-direction-bank-s2026120773-r01',
+    'native_local_direction_free': '20261209-phase1-lora-dura-r31-native-local-direction-free-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1431,6 +1433,8 @@ def main():
                       [4, 3] if args.r31_native_transfer == 'native_wavelet_reliability' else
                       [2, 3] if args.r31_native_transfer == 'native_joint_direct' else
                       [4, 7] if args.r31_native_transfer == 'native_joint_precision' else
+                      [2, 3] if args.r31_native_transfer == 'native_local_direction_bank' else
+                      [4, 7] if args.r31_native_transfer == 'native_local_direction_free' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1457,6 +1461,9 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
+            if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free'):
+                rt['local_direction_parent'] = str(runs / R31_TRANSFER_RUNS['native_joint_precision'])
+                rt['external_releases'].append(rt['local_direction_parent'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
