@@ -57,6 +57,15 @@ def wavelet_loss(waveform, reference, frame, sigma, active):
     return (detail_error * active).sum() / active.sum().clamp_min(1)
 
 
+def carrier_frame(observed, base, chirp):
+    baseline = base.unflatten(-1, (-1, CHIRP_POINTS)) * chirp.conj()
+    carrier = smooth(baseline, 33)
+    magnitude = carrier.abs()
+    axis = torch.where(magnitude > 1e-7, carrier / magnitude.clamp_min(1e-7), 1.)
+    sigma = (offband_power(observed) / math.log(2.)).clamp_min(1e-5).sqrt()[:, None, None]
+    return axis * chirp, sigma
+
+
 class SubbandField(nn.Module):
     def __init__(self, channels, width=24):
         super().__init__()
@@ -103,12 +112,7 @@ class NativeWaveletTransfer(NativeTransfer):
         self.wavelet = PacketWaveletField()
 
     def readout_frame(self, observed, base):
-        baseline = base.unflatten(-1, (-1, CHIRP_POINTS)) * self.chirp.conj()
-        carrier = smooth(baseline, 33)
-        magnitude = carrier.abs()
-        axis = torch.where(magnitude > 1e-7, carrier / magnitude.clamp_min(1e-7), 1.)
-        sigma = (offband_power(observed) / math.log(2.)).clamp_min(1e-5).sqrt()[:, None, None]
-        return axis * self.chirp, sigma
+        return carrier_frame(observed, base, self.chirp)
 
     def forward(self, observed, anchor, base, old, radius, active):
         proposal = self.proposal(observed, anchor, base)
