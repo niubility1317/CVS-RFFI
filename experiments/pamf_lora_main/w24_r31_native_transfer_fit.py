@@ -21,6 +21,7 @@ from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
 from .w24_r31_native_unroll import UNROLL_ARMS, NativeDuraUnroll
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
+from .w24_r31_recorded_response import RECORDED_ARMS, RECORDED_PAIRS, RECORDED_VIEWS, donor_rows, recorded_views
 from .w24_r31_residual_split_fit import r31_terms
 from .w24_r31_signal_response import SIGNAL_ARMS, SIGNAL_METRICS, SIGNAL_VIEWS, response_metrics, signal_views
 from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
@@ -34,6 +35,7 @@ ENDPOINT_OBJECTIVE = 'r104_native_exact_endpoint_v1'
 COVERAGE_OBJECTIVE = 'r104_native_envelope_coverage_v1'
 UNROLL_OBJECTIVE = 'r104_native_prior_likelihood_unroll_v1'
 SIGNAL_OBJECTIVE = 'r104_native_fixed_noise_signal_response_v1'
+RECORDED_OBJECTIVE = 'r104_native_recorded_crossed_signal_response_v1'
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
            'native_update_rms', 'teacher_update_rms', 'w24_center_change_rms', 'w24_edge_change_rms')
@@ -83,8 +85,11 @@ def examples(example_fn, primary, exact, redraw, redraw_exact=None):
     return pack_examples(example_fn, ((primary, exact), (redraw, paired_reference)))
 
 
-def signal_examples(example_fn, primary, exact, redraw, varied, varied_exact):
-    return pack_examples(example_fn, ((primary, exact), (redraw, exact), (varied, varied_exact)), include_scale=True)
+def signal_examples(example_fn, primary, exact, redraw, varied, varied_exact, varied_redraw=None):
+    views = ((primary, exact), (redraw, exact), (varied, varied_exact))
+    if varied_redraw is not None:
+        views = (*views, (varied_redraw, varied_exact))
+    return pack_examples(example_fn, views, include_scale=True)
 
 
 def on_device(columns):
@@ -104,7 +109,7 @@ def transfer_head(arm):
 
 
 def transfer_structure(arm):
-    return 'envelope' if arm in COVERAGE_ARMS or arm in SIGNAL_ARMS else STRUCTURE_ARMS.get(arm)
+    return 'envelope' if arm in COVERAGE_ARMS or arm in SIGNAL_ARMS or arm in RECORDED_ARMS else STRUCTURE_ARMS.get(arm)
 
 
 def fit_objective(arm):
@@ -116,6 +121,8 @@ def fit_objective(arm):
         return COVERAGE_OBJECTIVE
     if arm in SIGNAL_ARMS:
         return SIGNAL_OBJECTIVE
+    if arm in RECORDED_ARMS:
+        return RECORDED_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
 
 
@@ -146,24 +153,34 @@ def unroll_loss(aperture, stages, base, target, teacher, active):
     return torch.stack(losses).sum()
 
 
-def signal_objective(aperture, base, target, update, active, scale):
-    error, _ = response_metrics(aperture, base + update, base + target, scale)
-    first, _, varied = active.unflatten(0, (-1, SIGNAL_VIEWS)).unbind(1)
-    valid = first & varied
-    return (torch.log1p(error) * valid).sum() / valid.sum().clamp_min(1)
+def signal_objective(aperture, base, target, update, active, scale, *, views, pairs):
+    masks = active.unflatten(0, (-1, views))
+    totals = []
+    counts = []
+    for first, varied in pairs:
+        error, _ = response_metrics(aperture, base + update, base + target, scale, views=views, pair=(first, varied))
+        valid = masks[:, first] & masks[:, varied]
+        totals.append((torch.log1p(error) * valid).sum())
+        counts.append(valid.sum())
+    return torch.stack(totals).sum() / torch.stack(counts).sum().clamp_min(1)
 
 
 @torch.no_grad()
-def signal_diagnostic(aperture, head, grouped):
+def signal_diagnostic(aperture, head, grouped, pairs):
     *columns, scale = grouped
+    views = scale.shape[1]
     inputs, target, teacher = on_device(columns)
     scale = scale.flatten(0, 1).to(DEVICE)
     base = inputs[2]
     expected = base + target
-    parent, _ = response_metrics(aperture, base, expected, scale)
-    restored, gain = response_metrics(aperture, base + head(*inputs), expected, scale)
-    feasible, _ = response_metrics(aperture, base + teacher, expected, scale)
-    return torch.stack((parent, restored, feasible, gain), dim=-1).cpu()
+    restored = base + head(*inputs)
+    evidence = []
+    for pair in pairs:
+        parent, _ = response_metrics(aperture, base, expected, scale, views=views, pair=pair)
+        response, gain = response_metrics(aperture, restored, expected, scale, views=views, pair=pair)
+        feasible, _ = response_metrics(aperture, base + teacher, expected, scale, views=views, pair=pair)
+        evidence.append(torch.stack((parent, response, feasible, gain), dim=-1))
+    return torch.stack(evidence, dim=1).cpu()
 
 
 @torch.no_grad()
@@ -193,7 +210,7 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     return torch.stack(result, dim=-1).cpu()
 
 
-def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=None):
+def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=None, signal_pairs=((0, 2),)):
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
     arm = rt['r31_native_transfer']
@@ -222,9 +239,11 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
         stage_edits = (update,)
     if signal_group is not None:
         *columns, scale = signal_group
+        views = scale.shape[1]
         paired, paired_target, _ = on_device(columns)
         scale = scale.flatten(0, 1).to(DEVICE)
-        response = signal_objective(aperture.aperture, paired[2], paired_target, head(*paired), paired[-1], scale)
+        response = signal_objective(aperture.aperture, paired[2], paired_target, head(*paired), paired[-1], scale,
+                                    views=views, pairs=signal_pairs)
         response_grad, = torch.autograd.grad(response, head.gain.output.weight)
         if not response_grad.isfinite().all() or not response_grad.abs().any():
             raise ValueError('Fixed-noise source signal response has no finite nonzero source gradient')
@@ -253,8 +272,14 @@ def fit(rt):
     arm = rt['r31_native_transfer']
     structure = transfer_structure(arm)
     coverage = COVERAGE_ARMS.get(arm)
-    signal_weight = SIGNAL_ARMS.get(arm)
-    signal = signal_weight is not None
+    recorded = arm in RECORDED_ARMS
+    signal = recorded or arm in SIGNAL_ARMS
+    signal_weight = .35 if RECORDED_ARMS.get(arm) else SIGNAL_ARMS.get(arm)
+    if recorded and not RECORDED_ARMS[arm]:
+        signal_weight = 0.
+    signal_pairs = RECORDED_ARMS[arm] if recorded else ((0, 2),)
+    signal_probe_pairs = RECORDED_PAIRS if recorded else ((0, 2),)
+    views = RECORDED_VIEWS if recorded else SIGNAL_VIEWS if signal else 2
     contract = source_contract(source)
     data, receivers, ids, _ = source_role(source, contract, 'U_s')
     observer, threshold = exact_shape_parent(rt, contract)
@@ -277,14 +302,25 @@ def fit(rt):
                 or np.array_equal(augmented_reference, reference) or np.array_equal(augmented, redraw)
                 or not np.isfinite(augmented_reference).all() or not np.isfinite(augmented).all()):
             raise ValueError('Coverage replay must keep the registered primary and a changed valid auxiliary operator')
-    if signal:
+    if recorded:
+        donor_by_id = {}
+        for rows, donor_seed in ((panels.ravel(), SEED + 125), (heldout, SEED + 126)):
+            donors = donor_rows(rows, receivers, donor_seed)
+            donor_by_id.update(zip(ids[rows], donors, strict=True))
+
+        def view_builder(scene, packet):
+            return recorded_views(scene, packet, donor=data[donor_by_id[packet[0]]])
+    elif signal:
         view_builder = partial(signal_views, draw=draw_pair)
-        first, known, second, varied, varied_exact = view_builder(VIEWS[-1], item)
+    if signal:
+        first, known, second, varied, varied_exact, *crossed = view_builder(VIEWS[-1], item)
         if (not np.array_equal(first, primary) or not np.array_equal(known, reference)
                 or not np.array_equal(second, redraw) or np.array_equal(varied_exact, known)
                 or not np.isfinite(varied).all() or not np.isfinite(varied_exact).all()
                 or not np.allclose(varied - varied_exact, first - known, rtol=2e-5, atol=2e-6)):
             raise ValueError('Signal intervention must preserve the primary additive noise and both standard exposures')
+        if recorded and not np.allclose(crossed[0] - varied_exact, second - known, rtol=2e-5, atol=2e-6):
+            raise ValueError('Recorded signal intervention must also preserve the independent noise realization')
     torch.manual_seed(SEED)
     head = transfer_head(arm)
     example_fn = partial(example, observer, dura, threshold, parent)
@@ -295,7 +331,8 @@ def fit(rt):
         smoke_pairs = [group[2:] if coverage else group[:2] for group in probes]
         probe, probe_reference = (as_iq(np.stack(column)) for column in zip(*smoke_pairs, strict=True))
         group = build(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True))) if signal else None
-        smoke(rt, parent, head, *example_fn(probe, probe_reference)[:4], signal_group=group)
+        smoke(rt, parent, head, *example_fn(probe, probe_reference)[:4], signal_group=group,
+              signal_pairs=signal_probe_pairs)
         batches = partial(pair_batches, build, data, ids, receivers, view_builder=view_builder)
         cache = []
         for scene, rows in zip(VIEWS, panels, strict=True):
@@ -318,7 +355,8 @@ def fit(rt):
                         structure=structure, endpoint=arm == ENDPOINT_ARM)
             if signal_weight:
                 scale = selected[-1].flatten(0, 1).to(DEVICE)
-                response = signal_objective(parent.aperture.aperture, inputs[2], target, update, inputs[-1], scale)
+                response = signal_objective(parent.aperture.aperture, inputs[2], target, update, inputs[-1], scale,
+                                            views=views, pairs=signal_pairs)
                 risk = risk + signal_weight * response
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
@@ -332,13 +370,14 @@ def fit(rt):
     evidence = {}
     varied_evidence = {}
     signal_evidence = {}
+    response_by_noise = {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
             slices = []
             responses = []
             for column in batches(scene, heldout, pool):
                 if signal and scene != VIEWS[0]:
-                    responses.append(signal_diagnostic(parent.aperture.aperture, head, column))
+                    responses.append(signal_diagnostic(parent.aperture.aperture, head, column, signal_probe_pairs))
                 measures = tuple(diagnostic(parent.aperture, head, column[:-1] if signal else column,
                                             structure=bool(structure),
                                             coverage=bool(coverage), view=view) for view in range(2 if coverage else 1))
@@ -353,7 +392,10 @@ def fit(rt):
                 differences = torch.cat(responses)
                 if not differences.isfinite().all():
                     raise ValueError('Nonfinite source-U fixed-noise signal response')
-                signal_evidence[scene] = dict(n=len(differences), mean=differences.mean(0).tolist())
+                by_noise = differences.mean(0)
+                signal_evidence[scene] = dict(n=len(differences), mean=by_noise.mean(0).tolist())
+                if recorded:
+                    response_by_noise[scene] = dict(n=len(differences), means=by_noise.tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     if arm in UNROLL_ARMS:
         metrics = (*metrics, *UNROLL_METRICS)
@@ -362,13 +404,16 @@ def fit(rt):
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
     if signal:
         holdout.update(signal_metrics=list(SIGNAL_METRICS), signal_by_scene=signal_evidence)
+    if recorded:
+        holdout['signal_by_noise'] = response_by_noise
     write(root / 'source-u-holdout.json', holdout)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
           seed=SEED, steps=STEPS, physical_packets=panels.size, heldout_packets=len(heldout),
-          views_per_packet=SIGNAL_VIEWS if signal else 2,
+          views_per_packet=views,
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
-          source_coverage=coverage, signal_response_weight=signal_weight))
+          source_coverage=coverage, signal_response_weight=signal_weight,
+          recorded_response_pairs=RECORDED_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -376,17 +421,22 @@ def frozen_transfer(rt, contract):
     arm = rt['r31_native_transfer']
     stamp, smoke = (read(root / name) for name in ('fit.json', 'smoke.json'))
     structure = transfer_structure(arm) is not None
+    recorded = arm in RECORDED_ARMS
+    views = RECORDED_VIEWS if recorded else SIGNAL_VIEWS if arm in SIGNAL_ARMS else 2
+    response_weight = (.35 if RECORDED_ARMS[arm] else 0.) if recorded else SIGNAL_ARMS.get(arm)
+    recorded_pairs = [list(pair) for pair in RECORDED_ARMS[arm]] if recorded else None
     expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
                     source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
-                    views_per_packet=SIGNAL_VIEWS if arm in SIGNAL_ARMS else 2,
+                    views_per_packet=views,
                     steps=STEPS, seed=SEED, F_reads=0, TX_reads=0, V_reads=0, target_reads=0)
     if (any(stamp[key] != value for key, value in expected.items()) or (smoke['status'], smoke['transfer_arm']) != ('PASS', arm)
             or smoke.get('structural_gradient', False) != structure
             or stamp.get('source_coverage') != COVERAGE_ARMS.get(arm)
             or smoke.get('source_coverage') != COVERAGE_ARMS.get(arm)
-            or stamp.get('signal_response_weight') != SIGNAL_ARMS.get(arm)
-            or smoke.get('signal_response_probe', False) != (arm in SIGNAL_ARMS)
+            or stamp.get('signal_response_weight') != response_weight
+            or stamp.get('recorded_response_pairs') != recorded_pairs
+            or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)

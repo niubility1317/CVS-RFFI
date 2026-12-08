@@ -40,14 +40,15 @@ def signal_views(scene, packet, *, draw):
     return primary, reference, redraw, primary + delta, reference + delta
 
 
-def response_metrics(aperture, restored, reference, scale):
+def response_metrics(aperture, restored, reference, scale, *, views=SIGNAL_VIEWS, pair=(0, 2)):
     """Compare output and true IQ differences in the primary observation's units."""
-    primary, _, varied = scale.unflatten(0, (-1, SIGNAL_VIEWS)).unbind(1)
-    ratio = varied / primary
+    first, second = pair
+    normalizers = scale.unflatten(0, (-1, views))
+    ratio = normalizers[:, second] / normalizers[:, first]
 
     def contrast(wave):
-        first, _, third = wave.unflatten(0, (-1, SIGNAL_VIEWS)).unbind(1)
-        return aperture(third * ratio - first).flatten(1)
+        group = wave.unflatten(0, (-1, views))
+        return aperture(group[:, second] * ratio - group[:, first]).flatten(1)
 
     expected = contrast(reference)
     actual = contrast(restored)

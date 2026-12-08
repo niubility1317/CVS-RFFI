@@ -69,11 +69,11 @@ def fit_chirp_gains(signal, reference):
 
 
 def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False, realization=None,
-                     receiver_session=None, propagation_seed=None):
+                     receiver_session=None, propagation_seed=None, source_delta=None):
     """Keep the physical replay identical to the registered native Full view."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
-    normalized, _ = normalize_input(packet)
+    normalized, input_rms = normalize_input(packet)
     cfg = channel(scene)
     delay = cfg.fractional_delay_half_length
     parts = (namespace, scene, receiver, str(physical_id))
@@ -83,7 +83,7 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
     session = f'{namespace}/{receiver}' if receiver_session is None else receiver_session
     stream_options = {} if propagation_seed is None else {'propagation_seed': propagation_seed}
     stream = ChannelStream(cfg, seed, hardware(scene, session), **stream_options)
-    operator_options = {'return_operator': True} if redraw else {}
+    operator_options = {'return_operator': True} if redraw or source_delta is not None else {}
     y, meta, traces = stream.process(np.pad(normalized, (0, delay)),
                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype),
                                      return_traces=True, **operator_options)
@@ -97,14 +97,23 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
     noise = traces['pre_agc_noise'][window] * scale
     if not np.allclose(received, signal + noise, rtol=2e-6, atol=1e-7):
         raise ValueError('Noiseless and additive components fail to close the received waveform')
+    parts_out = (received, signal, noise)
     if redraw:
         from .fixed_action_noise import replace_noise
 
         noise_seed = stable_seed(2026120774, *parts, 'independent-noise')
         rng = np.random.default_rng(noise_seed)
         replacements = tuple(replace_noise(y, meta, traces, rng)[0][window] for _ in range(redraw))
-        return received, signal, noise, *replacements
-    return received, signal, noise
+        parts_out = (*parts_out, *replacements)
+    if source_delta is not None:
+        from .physical_inverse import convolution, full_kernels
+
+        kernels = full_kernels(meta, traces)
+        propagation = convolution(np.arange(len(y)), kernels, len(normalized))
+        propagated = propagation @ (source_delta / input_rms)
+        change = traces['operator_main'] * propagated + traces['operator_image'] * propagated.conj()
+        parts_out = (*parts_out, (change[window] * scale).astype(np.complex64))
+    return parts_out
 
 
 def waveforms(scene, namespace, item, *, verify=False):

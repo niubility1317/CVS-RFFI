@@ -136,6 +136,9 @@ R31_TRANSFER_RUNS = {
     'native_unroll_coupled': '20261208-phase1-lora-dura-r31-native-unroll-coupled-s2026120773-r01',
     'native_signal_augmentation': '20261208-phase1-lora-dura-r31-native-signal-augmentation-s2026120773-r01',
     'native_signal_response': '20261208-phase1-lora-dura-r31-native-signal-response-s2026120773-r01',
+    'native_recorded_augmentation': '20261208-phase1-lora-dura-r31-native-recorded-augmentation-s2026120773-r01',
+    'native_recorded_response': '20261208-phase1-lora-dura-r31-native-recorded-response-s2026120773-r01',
+    'native_recorded_crossed': '20261208-phase1-lora-dura-r31-native-recorded-crossed-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1383,6 +1386,9 @@ def main():
                       [7, 2] if args.r31_native_transfer == 'native_unroll_coupled' else
                       [1, 3, 6] if args.r31_native_transfer == 'native_signal_augmentation' else
                       [7, 2, 4] if args.r31_native_transfer == 'native_signal_response' else
+                      [1, 4] if args.r31_native_transfer == 'native_recorded_augmentation' else
+                      [2, 6] if args.r31_native_transfer == 'native_recorded_response' else
+                      [3, 7] if args.r31_native_transfer == 'native_recorded_crossed' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
