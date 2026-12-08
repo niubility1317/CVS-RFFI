@@ -1,0 +1,193 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA R31 分窗凸组合与自由方向上限",
+  "description": "冻结 R31、R88 和 R89。在 W24 空间用模拟器真值计算整包和逐窗凸风险最优、逐窗自由方向以及 R89 同剂量精确方向。匹配源预测冻结后独立评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "R31",
+    "convex-oracle",
+    "source-V",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "631d6044ba9e70cd5a7b16a77616ea86aa4e7095",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI；预测采用冻结 W24 环境，FP32/TF32 off；精确方向求解用 FP64；独立 CPU 源评分。",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "固定五台源接收机各 60 包，共 300 源 V 物理包，七场景同包；另用真实源 U 冒烟。",
+    "label_map_ref": "只在全部源预测固定后由独立 CPU 评分器打开源 V 标签。",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "同一冻结 R89 源 V 仿真命名空间，原生 Full 的 Clean 与六景 practical。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "纯源域反事实。没有训练、目标访问和可部署读出。模拟器参考用于 W24 投影；源标签仅独立后置。"
+  },
+  "checkpoint": {
+    "initialization": "零训练，完整加载 R31、R88 和 R89。E104 仅用于冻结预测。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+        "role": "完整 R88 三条冻结源 U 方向，均作为输入，且保持全部评测对照",
+        "commit": "1a2e7b007ea6f978e2b7a4a5eddb9d08df5043f9"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01",
+        "role": "冻结合法 R89 两路混合器及完整父链（源 U 拟合）",
+        "commit": "6860bb856c85f9d4dfcfbe72e801e9cfa1e47ec0"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "冻结源训练契约、步数、源角色及原父链经 loader 验证，八路原读出与 R89 按源物理包逐景复现。",
+    "selection_rule": "所有反事实系数只由精确模拟参考在单包 W24 空间得到。源标签仅用于后置评分与读出菜单覆盖。"
+  },
+  "execution": {
+    "host": "N607 GPU predictor and independent CPU source scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "GPU 7、3、1、6 优先，至少 6144 MiB，现有任务计入容量。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_r31_risk_span publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/release",
+    "stop_rule": "真实源冒烟、现有八路冻结复现、七景记录完整性、波形投影嵌套或独立评分失败时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/waveform.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/predict-audit.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数、改对/改错、配对区间",
+      "归一化 W24 波形平方误差",
+      "固定菜单的同包正确并集"
+    ],
+    "dimensions": [
+      "七景",
+      "固定 300 个源 V 包",
+      "五台源接收机",
+      "十二个读出"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_context_audit:score"
+  },
+  "rows": [
+    {
+      "row_id": "w24-r31-risk-span-s2026112559",
+      "method": "LoRa DURA R31 分窗凸组合与自由方向上限",
+      "purpose": "隔离空间权重估计误差与已学方向空间不足",
+      "config_ref": "experiments.pamf_lora_main.w24_r31_risk_span",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026112559,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "复用原 R89 源 V physical panel 和模拟实现，所有模型状态冻结。",
+      "k": null,
+      "scenario": "固定源 V 300 包 × Clean 与六景",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "零训练；固定 300 源 V 物理包×七景×十二读出。",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_r31_risk_span publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-r31-risk-span-s2026120773-r01/release",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "waveform.json",
+        "source-scores.json",
+        "predict-audit.log"
+      ]
+    }
+  ],
+  "notes": [
+    "整包和逐窗凸组合都含零修正及原 R88 三条方向，最小化同信道 W24 复波形误差。",
+    "逐窗凸组合按不跨 W24 中心及边缘边界的 24 点分段求解。与 R89 原生域 32 点插值属于不同可行族。",
+    "自由方向允许真实系数和任意符号。同剂量精确方向用 R89 分窗更新在各 W24 窗的范数匹配到真实剩余方向。",
+    "波形误差投影不会给出识别正确率上界。菜单覆盖是预先登记读出的后置正确并集。"
+  ],
+  "registered_at": "2026-12-08T09:33:42+00:00"
+}
