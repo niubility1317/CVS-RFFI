@@ -103,6 +103,7 @@ RECEIVED_CONTINUATION_RUN = '20261208-phase1-lora-dura-received-continuation-s20
 RECEIVED_BAND_MIXER_RUN = '20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01'
 RECEIVED_COMPLEMENT_RUN = '20261208-phase1-lora-dura-received-complement-s2026120773-r01'
 RECEIVED_PROXY_MARGIN_RUN = '20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01'
+R31_SPLIT_RUN = '20261208-phase1-lora-dura-r31-residual-split-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -132,6 +133,7 @@ COMPLEMENT_MODES = ('complement_outside', 'complement_full')
 COMPLEMENT_SOURCE_MODES = (*COMPLEMENT_MODES, 'exact_noise_complement_full')
 PROXY_MARGIN_MODES = ('proxy_margin_waveform', 'proxy_margin_signed')
 PROXY_MARGIN_SOURCE_MODES = (*PROXY_MARGIN_MODES, 'exact_noise_proxy_margin_signed')
+R31_SPLIT_MODES = ('r31_split_control', 'r31_repeatable_only', 'r31_split_total')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -446,6 +448,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_residual_split', False):
+        from .w24_r31_residual_split_fit import fit as fit_residual_split
+
+        return fit_residual_split(rt)
     if rt.get('received_proxy_margin', False):
         from .w24_received_proxy_margin_fit import fit as fit_proxy_margin
 
@@ -861,8 +867,16 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
     return projected, gated
 
 
+def load_r31_split(rt, contract):
+    if rt.get('r31_residual_split', False):
+        from .w24_r31_residual_split_fit import frozen_split
+
+        return frozen_split(rt, contract)
+    return None
+
+
 def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False,
-             reestimate_phase=False, solver_gate=None, received_gate=None, received_unroll=None):
+             reestimate_phase=False, solver_gate=None, received_gate=None, received_unroll=None, r31_split=None):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
     active = offband_power(y) > threshold
     estimate = head(y, predicted)
@@ -871,6 +885,7 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
     noise_only = keep_low_noise(raw, corrected * scale, active)
     protected = keep_low_noise(raw, anchored * scale, active)
     extra = ()
+    split_paths = ()
     if reestimate:
         projection = phase_preserving_projection if reestimate_phase else anchor_projection
         restored = reestimated_restore(dura, corrected, estimate, projection=projection)
@@ -883,6 +898,9 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
             weight = solver_gate(amplitude_features(y, corrected, restored, predicted, variance))
             phase = amplitude_mix(corrected, restored, weight)
         extra = (keep_low_noise(raw, phase * scale, active),)
+        if r31_split is not None:
+            split_paths = tuple(keep_low_noise(raw, wave * scale, active)
+                                for wave in r31_split(y, corrected, phase, estimate, active))
     received_paths = ()
     if received_gate is not None:
         latent = complex_iq(dura.unroll(input_iq, coarse, action, variance, measurement=corrected))
@@ -893,7 +911,7 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
         received_paths = tuple(keep_low_noise(raw, item * scale, active)
                                for item in received_unroll(y, corrected, estimate, predicted))
     if exact is None:
-        return (raw, noise_only, protected, *extra, *received_paths), active
+        return (raw, noise_only, protected, *extra, *received_paths, *split_paths), active
     unbounded = (latent if received_gate is not None else
                  complex_iq(dura.unroll(input_iq, coarse, action, variance, measurement=corrected)))
     reference = exact / scale
@@ -923,7 +941,7 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
     energy = torch.stack((true_noise.abs().square().mean(-1),
                           (effective - reference).abs().square().mean(-1),
                           ((protected - noise_only) / scale).abs().square().mean(-1)), dim=1)
-    return (noise_only, unguided, protected, oracle * scale, *extra), active, energy
+    return (noise_only, unguided, protected, oracle * scale, *extra, *split_paths), active, energy
 
 
 @torch.no_grad()
@@ -933,6 +951,7 @@ def predict_source(rt):
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
     received_unroll = load_received_unroll(rt, contract, threshold, head)
+    r31_split = load_r31_split(rt, contract)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -941,10 +960,10 @@ def predict_source(rt):
         packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
         probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate,
                             phase_anchor=phase_anchor, reestimate_phase=reestimate_phase, solver_gate=solver_gate,
-                            received_gate=received_gate, received_unroll=received_unroll)
+                            received_gate=received_gate, received_unroll=received_unroll, r31_split=r31_split)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
-        if received_gate is None and received_unroll is None:
+        if received_gate is None and received_unroll is None and r31_split is None:
             write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
         print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
@@ -955,6 +974,11 @@ def predict_source(rt):
             previous['source_truth_reads'], previous['target_reads']) != (
             'PREDICTIONS_FROZEN', list(OLD_MODES), list(VIEWS), ids, 0, 0):
         raise ValueError('Expected same blind source panel and v1 frozen controls')
+    r31_controls = None
+    if r31_split is not None:
+        from .w24_dura_margin_audit import archived_controls
+
+        r31_controls = archived_controls(Path(rt['fit_root']), ids, ('chirp_noise_only', PHASE_ANCHOR_MODE))
     decisions, stats = {}, {}
     with np.load(old / 'predictions.npz', allow_pickle=False) as archive, ThreadPoolExecutor(max_workers=6) as pool:
         for scene in VIEWS:
@@ -967,7 +991,7 @@ def predict_source(rt):
                 outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate,
                                                    phase_anchor=phase_anchor, reestimate_phase=reestimate_phase,
                                                    solver_gate=solver_gate, received_gate=received_gate,
-                                                   received_unroll=received_unroll)
+                                                   received_unroll=received_unroll, r31_split=r31_split)
                 chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
@@ -981,6 +1005,10 @@ def predict_source(rt):
             if not np.array_equal(np.concatenate(direct), archive[scene][0]):
                 raise ValueError(f'Observation replay did not match the frozen direct source decisions at {scene}')
             decisions[scene] = np.concatenate((archive[scene], np.concatenate(chunks, axis=1)), axis=0)
+            if r31_controls is not None:
+                indexes = (MODES.index('chirp_noise_only'), len(MODES))
+                if not np.array_equal(decisions[scene][list(indexes)], r31_controls[scene]):
+                    raise ValueError(f'Dual residual source replay did not reproduce R31 at {scene}')
             stats[scene] = dict(active=count, power_median=np.median(energies, axis=0).tolist())
             if margin_rows:
                 coefficients = np.asarray(margin_rows)
@@ -1005,6 +1033,8 @@ def predict_source(rt):
         modes += RECEIVED_SOURCE_MODES
     if received_unroll is not None:
         modes += received_readout_modes(rt)
+    if r31_split is not None:
+        modes += R31_SPLIT_MODES
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
@@ -1020,6 +1050,7 @@ def predict_target(rt):
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
     received_unroll = load_received_unroll(rt, contract, threshold, head)
+    r31_split = load_r31_split(rt, contract)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -1037,7 +1068,8 @@ def predict_target(rt):
                 outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold,
                                            reestimate=reestimate, phase_anchor=phase_anchor,
                                            reestimate_phase=reestimate_phase, solver_gate=solver_gate,
-                                           received_gate=received_gate, received_unroll=received_unroll)
+                                           received_gate=received_gate, received_unroll=received_unroll,
+                                           r31_split=r31_split)
                 guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 active_count += int(active.sum())
             by_view.append(np.concatenate(guesses, axis=1))
@@ -1054,6 +1086,8 @@ def predict_target(rt):
         modes += RECEIVED_MODES
     if received_unroll is not None:
         modes += received_readout_modes(rt)[:2]
+    if r31_split is not None:
+        modes += R31_SPLIT_MODES
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
@@ -1122,6 +1156,7 @@ def main():
     candidate.add_argument('--received-band-mixer', action='store_true')
     candidate.add_argument('--received-complement', action='store_true')
     candidate.add_argument('--received-proxy-margin', action='store_true')
+    candidate.add_argument('--r31-residual-split', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1129,6 +1164,27 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
+        if args.r31_residual_split:
+            rt.update(run_id=R31_SPLIT_RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                      run_root=str(runs / R31_SPLIT_RUN), release_root=str(releases / f'{R31_SPLIT_RUN}-release'),
+                      source_root=str(data / 'source'), target_root=str(data / 'target'),
+                      classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
+                      w24_release_root=str(releases / f'{W24_RUN}-release'),
+                      training_release_root=str(releases / f'{TRAIN_RUN}-release'),
+                      old_run=str(runs / OLD_RUN), fit_root=str(runs / WIENER_SHAPE_RUN),
+                      wiener_shape_fit_root=str(runs / WIENER_SHAPE_RUN),
+                      wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN),
+                      wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
+                      wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
+                      train=True, r31_residual_split=True, wiener_shape=True, paired_identity=True,
+                      peer_reference=True, expanded_peer=True, noise_redraw=True,
+                      center_phase=True, phase_anchor=True, allowed_gpus=[7, 3, 0, 2, 6])
+            rt['external_releases'] = [rt[key] for key in (
+                'source_root', 'target_root', 'classifier_root', 'dura_parent', 'w24_release_root',
+                'training_release_root', 'old_run', 'fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
+                'wiener_phase_fit_root', 'wiener_fit_root',
+            )]
+            return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         wiener_phase = args.wiener_phase or args.wiener_reestimate
@@ -1342,6 +1398,11 @@ def main():
             first, second, exact = received_readout_modes(rt)
             modes += (first, second, exact)
             contrasts += ((first, 'chirp_noise_only'), (second, 'chirp_noise_only'), (second, first), (exact, 'exact_noise'))
+        if rt.get('r31_residual_split', False):
+            control, repeatable, split = R31_SPLIT_MODES
+            modes += R31_SPLIT_MODES
+            contrasts += tuple((mode, PHASE_ANCHOR_MODE) for mode in R31_SPLIT_MODES)
+            contrasts += ((split, control), (split, repeatable))
         score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)
