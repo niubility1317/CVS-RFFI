@@ -111,6 +111,26 @@ def projected_clean_target(anchor, reference):
     return bounded_edit_target(anchor, rotation * reference - anchor)
 
 
+def waveform_edit_loss(output, target, anchor, count):
+    scale = rms(anchor)
+    late_error = ((output.restored[:count] - target) / scale).abs().square().mean()
+    early_error = ((output.first[:count] - target) / scale).abs().square().mean()
+    return late_error + .35 * early_error
+
+
+def denoising_objective(model, clean, views, receive_signal, rows):
+    """Teach the temporal priors to remove observed noise before fitting spectral gains."""
+    observed = views[:, rows].flatten(0, 1)
+    quiet = clean[rows][::4]
+    output = model.restore(torch.cat((observed, quiet)))
+    count = len(observed)
+    anchor = output.coarse[:count].detach()
+    correction = receive_signal[:, rows].flatten(0, 1) - observed
+    target = bounded_edit_target(anchor, correction)
+    identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
+    return waveform_edit_loss(output, target, anchor, count) + 2. * identity
+
+
 def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,
                          supervise_edit=False, receive_signal=None):
     reference, probabilities = clean[rows], targets[rows]
@@ -149,8 +169,5 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
             # Remove the simulated additive error in receiver coordinates.
             correction = receive_signal[:, rows].flatten(0, 1) - observed
             waveform_target = bounded_edit_target(anchor, correction)
-        scale = rms(anchor)
-        late_error = ((output.restored[:count] - waveform_target) / scale).abs().square().mean()
-        early_error = ((output.first[:count] - waveform_target) / scale).abs().square().mean()
-        objective = objective + late_error + .35 * early_error
+        objective = objective + waveform_edit_loss(output, waveform_target, anchor, count)
     return objective
