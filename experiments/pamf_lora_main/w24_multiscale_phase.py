@@ -13,6 +13,13 @@ from .w24_observation_residual import (
 )
 
 
+def cap_chirp_edit(edit, radius_source):
+    shape = edit.unflatten(-1, (-1, CHIRP_POINTS))
+    radius = torch.linalg.vector_norm(radius_source.reshape_as(shape), dim=-1, keepdim=True)
+    norm = torch.linalg.vector_norm(shape, dim=-1, keepdim=True)
+    return (shape * (radius / norm.clamp_min(1e-12)).clamp_max(1.)).flatten(-2)
+
+
 class PhaseField(nn.Module):
     def __init__(self, inputs, outputs, *, circular=False):
         super().__init__()
@@ -84,10 +91,7 @@ class MultiscalePhaseResidual(nn.Module):
         wave_edit = (time_edit + torch.fft.ifft(spectrum_edit, norm='ortho') * self.chirp).flatten(-2)
         projected = self.phase_target(wave_edit, measured)
         # Bound the proposed phase edit by the power already assigned to noise.
-        shape = projected.reshape_as(measurement)
-        radius = torch.linalg.vector_norm(removed.reshape_as(measurement), dim=-1, keepdim=True)
-        norm = torch.linalg.vector_norm(shape, dim=-1, keepdim=True)
-        return (shape * (radius / norm.clamp_min(1e-12)).clamp_max(1.)).flatten(-2)
+        return cap_chirp_edit(projected, removed)
 
     def forward(self, observed, predicted):
         removed, variance = self.parent_terms(observed, predicted)

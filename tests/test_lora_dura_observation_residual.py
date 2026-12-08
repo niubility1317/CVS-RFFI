@@ -1976,3 +1976,22 @@ def test_recovery_channel_view_uses_its_own_exact_waveform_and_preserves_clean(m
     monkeypatch.setattr(fit, 'independent_views', independent_views)
     clean = fit.recovery_views('clean', packet, cross_channel=True)
     assert all(np.array_equal(value, source) for value in clean)
+
+
+def test_phase_ceiling_is_native_l2_projection_at_each_chirp_radius():
+    from experiments.pamf_lora_main.w24_phase_ceiling_audit import exact_edits
+
+    measured = torch.ones(1, 2 * 1024, dtype=torch.complex64)
+    error = torch.tensor([1 + 3j, -1 - 3j]).repeat(1024)[None] + (2 + 1j)
+    measured_exact = measured - error
+    removed = torch.cat((torch.full((1024,), .5), torch.full((1024,), 5.)))[None]
+    learned = torch.full_like(measured, .25j)
+    matched, capped, phase, capped_shape, shape = (value.reshape(2, 1024) for value in
+                                                  exact_edits(measured, measured_exact, removed, learned))
+    torch.testing.assert_close(phase.real, torch.zeros_like(phase.real))
+    torch.testing.assert_close(phase.imag[:, ::2], torch.full_like(phase.imag[:, ::2], 3.))
+    torch.testing.assert_close(capped.mean(-1), torch.zeros(2, dtype=torch.complex64))
+    torch.testing.assert_close(capped.abs().mean(-1), torch.tensor([.5, 3.]))
+    torch.testing.assert_close(matched.abs().mean(-1), torch.tensor([.25, .25]))
+    torch.testing.assert_close(capped_shape.abs().mean(-1), torch.tensor([.5, 10.**.5]))
+    torch.testing.assert_close(shape.real[:, ::2], torch.ones_like(shape.real[:, ::2]))
