@@ -1,0 +1,234 @@
+"""Fit one standalone relative-MAP recipe independently on the two source contracts."""
+
+import argparse
+import os
+from pathlib import Path
+from time import monotonic
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
+from experiments.pamf_lora_main.full_packet_views import source_contract, source_role
+from experiments.pamf_lora_main.independent_relative_map import IndependentRelativeMap, rms
+from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
+from experiments.pamf_r46_cuda_graph.graph import GraphCache
+from experiments.pamf_restoration.models import complex_iq, pair
+
+
+RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r01'
+MODULE = 'experiments.pamf_lora_main.independent_relative_map_source'
+STATUS = 'SOURCE_INDEPENDENT_RELATIVE_MAP'
+SEED, STEPS, BATCH, LR = 2026120801, 1800, 8, .00065
+L_PER_RX, U_PER_RX = 96, 512
+GPUS = {'lora': 3, 'wisig': 7}
+REUSED = ('full', 'other', 'half_strength_merge')
+READOUTS = ('relative_map', 'coarse', 'nominal')
+MODES = (*REUSED, *READOUTS)
+base, stage, route, window = archived.base, archived.stage, archived.route, archived.window
+read, write = archived.read, archived.write
+
+
+def spec(runtime):
+    rt = read(runtime)
+    project, root = Path(rt['project']), Path(rt['run_root'])
+    if (rt['run_id'], rt['runner'], root) != (RUN, MODULE, project/'runs'/RUN):
+        raise ValueError('Expected an unused registered standalone relative-MAP run')
+    return rt, project, root
+
+
+def fit_pools(rt, project, side):
+    unlabeled, u_ids, spawn = window.source_with_spawn_path(rt, side)
+    u_ids = np.asarray(u_ids)
+    u_rx = archived.source_receivers(project, side, u_ids)
+    if side == 'lora':
+        source_root = archived.lag.parent.gain.validation.lora_source(project)
+        contract = source_contract(source_root)
+        labeled, _, _, _ = source_role(source_root, contract, 'L_s')
+        with np.load(source_root/'L_s_metadata.npz', allow_pickle=False) as meta:
+            l_rx = meta['rx_i']
+        l_ids = np.arange(len(labeled))
+        l_seed_offset = len(unlabeled)
+        expected = (0, 1, 2, 3, 4)
+    else:
+        cache = project/'runs'/archived.WISIG_CACHE/'cache'/'train'
+        roles = np.load(cache/'roles.npy', mmap_mode='r', allow_pickle=False)
+        l_ids = np.flatnonzero(roles == 'L_s')
+        l_rx = np.load(cache/'rx.npy', mmap_mode='r', allow_pickle=False)[l_ids]
+        labeled = unlabeled
+        l_seed_offset = 0
+        expected = (1, 3, 4, 6, 8)
+    if any(tuple(np.unique(groups)) != expected for groups in (l_rx, u_rx)):
+        raise ValueError('Source L/U must contain the five registered receiver groups')
+    rng = np.random.default_rng(SEED + 1)
+    u_rows = np.concatenate([rng.choice(u_ids[u_rx == rx], U_PER_RX, replace=False) for rx in expected])
+    l_rows = np.concatenate([rng.choice(l_ids[l_rx == rx], L_PER_RX, replace=False) for rx in expected])
+    sim_ids = np.concatenate((u_rows, l_rows + l_seed_offset))
+    if len(np.unique(sim_ids)) != len(sim_ids):
+        raise ValueError('L and U simulation identities must be disjoint')
+    source_io = route.joint.source_io
+    packets = np.concatenate((source_io.packet_arrays(unlabeled, u_rows, side),
+                              source_io.packet_arrays(labeled, l_rows, side)))
+    return packets, sim_ids, (u_rows, l_rows), spawn
+
+
+def views_for_fit(ids):
+    positions = np.random.default_rng(SEED + 2).permutation(len(ids))
+    ordinary = positions % 6
+    hard = np.where(positions // 6 % 2 == 0, 2, 5)
+    return np.stack((ordinary, np.where(ordinary == hard, 7 - hard, hard)))
+
+
+def make_observations(packets, ids, assignment, side, spawn):
+    groups = [(v, np.flatnonzero(assignment[v] == n), scene)
+              for v in range(len(assignment)) for n, scene in enumerate(stage.VIEWS[1:])]
+    simulated = window.simulate_batches([(packets[rows], ids[rows], scene) for _, rows, scene in groups],
+                                        side, spawn)
+    result = np.empty((len(assignment), *packets.shape), dtype=np.complex64)
+    for (v, rows, _), received in zip(groups, simulated, strict=True):
+        result[v, rows] = received
+    return torch.stack(tuple(route.joint.as_complex(view) for view in result))
+
+
+def align_to(reference, wave):
+    dot = (wave * reference.conj()).mean(-1, keepdim=True)
+    rotation = torch.where(dot.abs() > 1.e-8, dot / dot.abs().clamp_min(1.e-8), 1.).detach()
+    return wave * rotation.conj()
+
+
+def mean_energy(x):
+    return x.abs().square().mean()
+
+
+def objective(model, clean, views, rows):
+    reference = clean[rows]
+    observed = views[:, rows].flatten(0, 1)
+    quiet = reference[::4]
+    result = model.restore(torch.cat((observed, quiet)))
+    noisy_count = len(observed)
+    target = reference.repeat(len(views), 1)
+
+    def waveform(wave):
+        noisy, preserved = wave.split((noisy_count, len(quiet)))
+        aligned = align_to(target, noisy)
+        return aligned, mean_energy((aligned - target) / rms(target)), mean_energy(
+            (preserved - quiet) / rms(quiet))
+
+    final, fit, keep = waveform(result.restored)
+    _, first, first_keep = waveform(result.first)
+    _, coarse, coarse_keep = waveform(result.coarse)
+    predicted_spectrum = model.gains[0].spectrum(final / rms(target)).abs().log1p()
+    target_spectrum = model.gains[0].spectrum(target / rms(target)).abs().log1p()
+    spectrum = F.smooth_l1_loss(predicted_spectrum, target_spectrum)
+    differences = final.unflatten(0, (len(views), len(reference))) / rms(reference)
+    pair_loss = mean_energy(differences[0] - differences[1])
+
+    # Fit the receive action on known source pairs, independent of the tentative recovered waveform.
+    physical_target = torch.cat((target, quiet)) / result.scale
+    receive_error = (result.observed - result.action(physical_target)).abs().square().mean(-1, keepdim=True)
+    noise_fit = F.smooth_l1_loss(result.variance.log(), receive_error.detach().clamp_min(1.e-8).log())
+    return (fit + .25 * first + .25 * coarse + 2. * keep + .4 * first_keep + .4 * coarse_keep
+            + .5 * spectrum + .05 * pair_loss + .1 * receive_error.mean() + .01 * noise_fit)
+
+
+@torch.no_grad()
+def smoke(model, teacher, packets, side):
+    native = packets if side == 'lora' else pair(packets)
+    recovered = model(native)
+    torch.testing.assert_close(recovered, native, rtol=2.e-5, atol=5.e-6)
+    logits = teacher(recovered if side == 'lora' else complex_iq(recovered))
+    if logits.shape != (len(packets), 10 if side == 'lora' else 6) or not bool(logits.isfinite().all()):
+        raise ValueError('Real frozen reader smoke did not return native finite logits')
+    print('INDEPENDENT_RELATIVE_MAP_NO_QUERY_SMOKE', side, 'PASS', flush=True)
+
+
+def proof(side, commit):
+    return dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=commit, steps=STEPS,
+                seed=SEED, batch=BATCH, source_roles=['L_s', 'U_s'], source_tx_reads=0,
+                source_v_reads=0, target_reads=0, restoration_ancestors=[], training_readers=[],
+                l_packets=5*L_PER_RX, u_packets=5*U_PER_RX)
+
+
+def worker(runtime, side):
+    rt, project, root = spec(runtime)
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
+        raise ValueError('Worker GPU differs from preregistration')
+    base.numerical_policy()
+    torch.manual_seed(SEED)
+    start = monotonic()
+    packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side)
+    clean = route.joint.source_io.unit_iq(packets)
+    model = IndependentRelativeMap().cuda()
+    reader = source_teacher(rt, side, differentiable=False)
+    smoke(model, reader, clean[:2], side)
+    del reader
+    assignment = views_for_fit(ids)
+    folder = root/side
+    with (folder/'source-selection.npz').open('xb') as stream:
+        np.savez(stream, u_rows=u_rows, l_rows=l_rows, sim_ids=ids, views=assignment)
+    received = make_observations(packets, ids, assignment, side, spawn)
+    torch.cuda.synchronize()
+    prepared = monotonic() - start
+    route.joint.optimizer.train_steps(
+        model, lambda rows: objective(model, clean, received, rows), clean.device,
+        size=len(ids), batch=BATCH, steps=STEPS, seed=SEED+3, lr=LR, label='standalone-relative-map', dataset=side,
+    )
+    torch.cuda.synchronize()
+    frozen = dict(proof(side, rt['code_commit']), native_smoke=True,
+                  parameters=sum(p.numel() for p in model.parameters()),
+                  preparation_seconds=prepared, training_seconds=monotonic()-start-prepared,
+                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    model.eval().requires_grad_(False)
+    with (folder/'model.pt').open('xb') as stream:
+        torch.save(dict(proof=frozen, state_dict=model.state_dict()), stream)
+    write(folder/'fit.json', frozen)
+    del packets, clean, received
+
+    def readouts(raw):
+        ctx = model.prepare(raw)
+        output = model.refine(ctx)
+        return output.restored, output.coarse, model.refine(ctx, relative=False).restored
+
+    reader = source_teacher(rt, side, differentiable=False)
+    graph = GraphCache(readouts, validator=archived.validate_complex)
+    controls = archived.previous.combined_controls(project, side)
+    archived_control_cols = [archived.previous.REUSED.index(key) for key in REUSED]
+    ids, rx, days, predictions, errors = controls
+    base.predict_cached(rt, project, folder, side, SimpleNamespace(readouts=lambda raw, *_: graph(raw)),
+        reader, (ids, rx, days, predictions[:, archived_control_cols], errors[:, archived_control_cols]),
+        REUSED, READOUTS, reference_run=archived.previous.previous.RUN, case_log='INDEPENDENT_RELATIVE_MAP_CASE')
+
+
+def frozen(root, side, commit):
+    fit = read(root/side/'fit.json')
+    if any(fit.get(k) != v for k, v in proof(side, commit).items()):
+        raise ValueError('Expected the complete, source-only relative MAP fit')
+    return stage.matched.frozen(root, side, commit, modes=MODES, steps=STEPS, cases=stage.VIEWS, count=stage.COUNT)
+
+
+def score(runtime):
+    rt, project, root = spec(runtime)
+    base.write_scores(rt, project, root, STATUS, frozen, MODES, READOUTS, REUSED)
+
+
+def dispatch(runtime):
+    base.dispatch_run(runtime, spec, RUN, MODULE, STATUS, frozen, READOUTS, gpus=GPUS)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for command in ('dispatch', 'worker', 'score'):
+        action = sub.add_parser(command)
+        action.add_argument('runtime', type=Path)
+        if command == 'worker':
+            action.add_argument('side', choices=tuple(GPUS))
+    args = parser.parse_args()
+    {'dispatch': dispatch, 'worker': worker, 'score': score}[args.command](
+        args.runtime, *([args.side] if args.command == 'worker' else []))
+
+
+if __name__ == '__main__':
+    main()
