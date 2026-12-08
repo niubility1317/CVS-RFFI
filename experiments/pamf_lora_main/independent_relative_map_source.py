@@ -12,12 +12,14 @@ from torch.nn import functional as F
 
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map import IndependentRelativeMap, rms
+from experiments.pamf_lora_main.independent_relative_map_guidance import fingerprint_loss, training_reader
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
 RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
+GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s2026120801-r01'
 MODULE = 'experiments.pamf_lora_main.independent_relative_map_source'
 STATUS = 'SOURCE_INDEPENDENT_RELATIVE_MAP'
 SEED, STEPS, BATCH, LR = 2026120801, 1800, 8, .00065
@@ -33,7 +35,8 @@ read, write = archived.read, archived.write
 def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
-    if (rt['run_id'], rt['runner'], root) != (RUN, MODULE, project/'runs'/RUN):
+    run = rt['run_id']
+    if run not in (RUN, GUIDED_RUN) or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
 
@@ -105,7 +108,7 @@ def mean_energy(x):
     return x.abs().square().mean()
 
 
-def objective(model, clean, views, rows):
+def objective(model, clean, views, rows, *, reader=None, targets=None):
     reference = clean[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -132,8 +135,12 @@ def objective(model, clean, views, rows):
     physical_target = torch.cat((target, quiet)) / result.scale
     receive_error = (result.observed - result.action(physical_target)).abs().square().mean(-1, keepdim=True)
     noise_fit = F.smooth_l1_loss(result.variance.log(), receive_error.detach().clamp_min(1.e-8).log())
-    return (fit + .25 * first + .25 * coarse + 2. * keep + .4 * first_keep + .4 * coarse_keep
-            + .5 * spectrum + .05 * pair_loss + .1 * receive_error.mean() + .01 * noise_fit)
+    noisy_shape = fit + .25 * first + .25 * coarse + .5 * spectrum + .05 * pair_loss
+    protect = 2. * keep + .4 * first_keep + .4 * coarse_keep
+    physical = .1 * receive_error.mean() + .01 * noise_fit
+    if reader is None:
+        return noisy_shape + protect + physical
+    return .25 * noisy_shape + protect + physical + fingerprint_loss(reader, result, targets[rows], len(rows))
 
 
 @torch.no_grad()
@@ -147,10 +154,12 @@ def smoke(model, teacher, packets, side):
     print('INDEPENDENT_RELATIVE_MAP_NO_QUERY_SMOKE', side, 'PASS', flush=True)
 
 
-def proof(side, commit):
+def proof(side, commit, *, guided):
+    reader_name = {'lora': 'LoRa W24 E104', 'wisig': 'WiSig Tri-SIG-TIME SSL F0'}[side]
     return dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=commit, steps=STEPS,
                 seed=SEED, batch=BATCH, source_roles=['L_s', 'U_s'], source_tx_reads=0,
-                source_v_reads=0, target_reads=0, restoration_ancestors=[], training_readers=[],
+                source_v_reads=0, target_reads=0, restoration_ancestors=[],
+                training_readers=[reader_name] if guided else [],
                 l_packets=5*L_PER_RX, u_packets=5*U_PER_RX)
 
 
@@ -164,22 +173,36 @@ def worker(runtime, side):
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side)
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
-    reader = source_teacher(rt, side, differentiable=False)
+    guided = rt['run_id'] == GUIDED_RUN
+    reader = training_reader(rt, side) if guided else source_teacher(rt, side, differentiable=False)
     smoke(model, reader, clean[:2], side)
-    del reader
+    if guided:
+        with torch.no_grad():
+            target = reader(clean[:2]).softmax(-1)
+        probe = torch.cat((clean[:2].roll(1, -1), clean[:2].roll(-1, -1), clean[:1]))
+        probe.requires_grad_(True)
+        gradient, = torch.autograd.grad(fingerprint_loss(reader, model.restore(probe), target, 2), probe)
+        if not bool(gradient.isfinite().all() & (gradient.abs().sum() > 0.)):
+            raise FloatingPointError('The same-domain classifier must provide a finite IQ gradient')
+        print('INDEPENDENT_RELATIVE_MAP_FINGERPRINT_GRADIENT', side, 'PASS', flush=True)
     assignment = views_for_fit(ids)
     folder = root/side
     with (folder/'source-selection.npz').open('xb') as stream:
         np.savez(stream, u_rows=u_rows, l_rows=l_rows, sim_ids=ids, views=assignment)
     received = make_observations(packets, ids, assignment, side, spawn)
+    targets = None
+    if guided:
+        with torch.no_grad():
+            targets = torch.cat([reader(waves).softmax(-1) for waves in clean.split(stage.BATCH[side])])
     torch.cuda.synchronize()
     prepared = monotonic() - start
     route.joint.optimizer.train_steps(
-        model, lambda rows: objective(model, clean, received, rows), clean.device,
+        model, lambda rows: objective(model, clean, received, rows,
+                                     reader=reader if guided else None, targets=targets), clean.device,
         size=len(ids), batch=BATCH, steps=STEPS, seed=SEED+3, lr=LR, label='standalone-relative-map', dataset=side,
     )
     torch.cuda.synchronize()
-    frozen = dict(proof(side, rt['code_commit']), native_smoke=True,
+    frozen = dict(proof(side, rt['code_commit'], guided=guided), native_smoke=True,
                   parameters=sum(p.numel() for p in model.parameters()),
                   preparation_seconds=prepared, training_seconds=monotonic()-start-prepared,
                   peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -187,7 +210,7 @@ def worker(runtime, side):
     with (folder/'model.pt').open('xb') as stream:
         torch.save(dict(proof=frozen, state_dict=model.state_dict()), stream)
     write(folder/'fit.json', frozen)
-    del packets, clean, received
+    del packets, clean, received, targets, reader
 
     def readouts(raw):
         ctx = model.prepare(raw)
@@ -206,7 +229,7 @@ def worker(runtime, side):
 
 def frozen(root, side, commit):
     fit = read(root/side/'fit.json')
-    if any(fit.get(k) != v for k, v in proof(side, commit).items()):
+    if any(fit.get(k) != v for k, v in proof(side, commit, guided=root.name == GUIDED_RUN).items()):
         raise ValueError('Expected the complete, source-only relative MAP fit')
     return stage.matched.frozen(root, side, commit, modes=MODES, steps=STEPS, cases=stage.VIEWS, count=stage.COUNT)
 
@@ -217,7 +240,8 @@ def score(runtime):
 
 
 def dispatch(runtime):
-    base.dispatch_run(runtime, spec, RUN, MODULE, STATUS, frozen, READOUTS, gpus=GPUS)
+    rt, _, _ = spec(runtime)
+    base.dispatch_run(runtime, spec, rt['run_id'], MODULE, STATUS, frozen, READOUTS, gpus=GPUS)
 
 
 def main():
