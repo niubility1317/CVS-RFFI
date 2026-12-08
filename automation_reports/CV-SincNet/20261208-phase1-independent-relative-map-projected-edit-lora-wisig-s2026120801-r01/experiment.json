@@ -1,0 +1,294 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-independent-relative-map-projected-edit-lora-wisig-s2026120801-r01",
+  "group_id": "phase1-independent-relative-map-restoration",
+  "display_name": "独立逐包归一化恢复：限幅配对波形修正监督",
+  "description": "两侧各固定原 3200 步同域锚点及作用估计器，新初始化两个时域先验和正实谱增益头各 1600 步。在原识别器指导和 Clean 保持损失上加同包 Clean 限幅差量监督。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-08 用户 /goal 指定同结构、同配方、数据集独立并以 WiSig DURA 和 LoRa 实增益验收。",
+  "code": {
+    "commit": "6aa36e457dae05672a97dbd20ab5a096a3eccaf5",
+    "environment": "N607 普通账号 CVS-RFFI Conda, FP32, TF32 off, CPU truth-last",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "experiments/pamf_lora_main/independent_relative_map_guidance.py"
+    ]
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa native Full / WiSig ManySig Main",
+    "version": "lora_rx5_main_v1 / ManySig Main F0",
+    "representation": "原生 [B,8192] complex64 或 [B,2,256] float32，内部均为复数 IQ。",
+    "contract_ref": "既有 lora_rx5_main_v1 物理源角色与 ManySig Main F0 7/63/30 固定源划分，split seed 392005。",
+    "physical_ids_ref": "完全匹配原 4800 步分阶段小池。冻结后的源 V 保留同一物理顺序和七景。",
+    "label_map_ref": "LoRa 原同域 W24 E104 10 类；WiSig 原同域 Tri-SIG-TIME SSL F0 默认头 6 类。仅独立 V scorer 读 V 标签。",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      "LoRa 单采集批次",
+      "WiSig 原 Main 缓存的采集日期"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "同各侧冻结源识别头原类别映射",
+    "roles": {
+      "L_s": "每侧960个本域源标注角色 IQ，不使用 TX 标签",
+      "U_s": "每侧5120个本域源无标签角色 IQ，TX隐藏",
+      "V": "LoRa 1200包，WiSig 1800包。两侧七景全冻结后独立评分。"
+    },
+    "train_ratio": "既有7/63/30合同，五台源接收机各192 L、1024 U",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1 与 ManySig Main F0 392005",
+    "validation_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "support_query_ref": null,
+    "leo_config_ref": "原小池实际训练的模拟输入、视图和 seed。加载前逐项核对 L/U 源行、物理模拟 ID、视图。",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ]
+  },
+  "permissions": {
+    "regime": "两侧各用本域合法 L/U 的 IQ 与同域原冻结识别器 Clean 概率。不读取 TX 类别、源 V 或目标进行训练。",
+    "query_use": "目标 IQ、统计及真值均不访问。源 V 权重冻结后才预测，全部源 V 预测冻结后独立评分。",
+    "external_method_exception": null,
+    "claim_scope": "单种子源诊断。分别比较原 4800 步小源包池及既有本域源强对照。"
+  },
+  "checkpoint": {
+    "initialization": "同一配方下分别复用各自原冻结的 3200 步锚点和作用估计器，两阶段修正头按原种子重新初始化。",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "仅 LoRa 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0",
+        "role": "仅 WiSig 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      }
+    ],
+    "contract_check_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的 V 预测合同，检测原基线的真实分类读回。",
+    "provenance_verdict": "仅匹配相同本域源契约、物理 ID、训练角色和相同模拟视图的原小池。父锚点在目标运行前已按固定步数冻结。继承只加载 coarse、estimator；新修正头无恢复器继承。",
+    "selection_rule": "同一固定训练步数，源端预测使用两侧各自的新第 1600 步修正权重和原 3200 步锚点。本轮只做固定源 V，不做目标拟合、选模或预测。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前独立逐包作用能量归一化目标",
+    "gpu_policy": "本轮固定 LoRa GPU3、WiSig GPU7，保留已有任务，各卡至少 8192 MiB 空闲方可派发。",
+    "stop_rule": "父 fit/proof/源物理 ID/模拟视图、无查询真实权重、梯度或数值失败即停止。完成源 V 七景前不得读 V 真值。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/model.pt",
+    "lora/source-selection.npz",
+    "lora/source-predictions.npz",
+    "lora/predictions-frozen.json",
+    "lora/source-scores.json",
+    "wisig/fit.json",
+    "wisig/model.pt",
+    "wisig/source-selection.npz",
+    "wisig/source-predictions.npz",
+    "wisig/predictions-frozen.json",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "源 V 七景准确率和同包改对、改错、净变化及配对区间",
+      "逐 RX/TX/日期分组",
+      "训练时间、参数和峰值显存"
+    ],
+    "dimensions": [
+      "源 V 七景",
+      "完整归一化、粗恢复、同权重原方差、三条原源对照"
+    ],
+    "prediction_ref": "lora/source-predictions.npz 与 wisig/source-predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.independent_relative_map_source score，双侧冻结后独立 CPU 评分"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "projected_paired_waveform_supervision_on_frozen_local_anchor",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "steps": 4800,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1200,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点阶段两观测平均和最差 KL；修正阶段按冻结锚点错判与判对分别训练类别边界，保留 Clean",
+        "anchor_steps": 3200,
+        "refinement_steps": 1600,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 1600,
+        "projected_edit_limit": 0.45
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 anchor + 1600 refinement updates, batch 8, rates 0.00065 and 0.0004",
+      "expected_artifacts": [
+        "lora/fit.json",
+        "lora/model.pt",
+        "lora/source-selection.npz",
+        "lora/source-predictions.npz",
+        "lora/predictions-frozen.json",
+        "lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "projected_paired_waveform_supervision_on_frozen_local_anchor",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 4800,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1800,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点阶段两观测平均和最差 KL；修正阶段按冻结锚点错判与判对分别训练类别边界，保留 Clean",
+        "anchor_steps": 3200,
+        "refinement_steps": 1600,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 1600,
+        "projected_edit_limit": 0.45
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 anchor + 1600 refinement updates, batch 8, rates 0.00065 and 0.0004",
+      "expected_artifacts": [
+        "wisig/fit.json",
+        "wisig/model.pt",
+        "wisig/source-selection.npz",
+        "wisig/source-predictions.npz",
+        "wisig/predictions-frozen.json",
+        "wisig/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "independent_cpu_truth_last",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "读取已冻结预测，无训练或数据生成。源配对重抽样 seed 由复用评估器固定。",
+      "k": null,
+      "scenario": null,
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "expected_artifacts": [
+        "lora/source-scores.json",
+        "wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "对照保持原小池的三部分约束：真实同域匹配、同一模型与配方、独立冻结评分。初始锚点与原版严格相同，新增项限于两阶段的相位对齐限幅波形差量损失。",
+    "验收定位源 V 阶段六景、Clean、低城区和同包改对／改错。两侧正式目标仍由本域基线验收。",
+    "本地实际父权重匹配、错位视图拒绝、45% 限幅、相位不变性、两原生长度四个编辑头梯度均通过。一次独立 P0/P1 复核通过。"
+  ],
+  "registered_at": "2026-12-08T06:23:37+00:00"
+}
