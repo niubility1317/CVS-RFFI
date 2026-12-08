@@ -1,0 +1,206 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA R31 双分量监督的重抽可靠度加权",
+  "description": "冻结 R31 保相位展开。两路复残差分别用固定同包信道在 6 次独立重抽中的平均修正、以及当前修正减去该均值监督。用重抽均值方差估计两项分量监督的可靠度，统一从总误差转移权重。与并行固定分解版和共同匹配对照比较。部署输入为当前实收 IQ。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "simulator",
+    "phase-preserving",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+    "20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "55af1f8533452a2e4d33b27bb15397ad32d2ca01",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "每景 240 个互斥源 U 物理包，固定 100 个额外源 U 留出。原 300 源 V 面板和原先导 480 目标物理包。",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1680,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "源 U 单一物理包固定算子、AGC 和独立重抽；恢复器训练零 F、TX、源 V、目标访问；目标使用同一 480 个包的七景冻结预测和独立 CPU 真值评分。"
+  },
+  "checkpoint": {
+    "initialization": "来源验证的 R31 保相位与全部原固定祖先，两臂新增模块同一零修正初始化。E104 仅用于拟合冻结后的两域测试。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "R31 依据固定源 V 同口径上相对父版的正收益和同包低城区表现确定，每臂 2,048 步固定冻结。目标数据仅独立评分。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 1、其余 5、7、2。每卡一个本 run worker，计入其他 owner，启动时至少 6 GiB 空闲及进程容量。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/release --r31-residual-reliability",
+    "stop_rule": "停止于真实源主回放或双头梯度失败、来源缺失、R31 同包判决不一致、非有限更新或先导七景真值后置协议失败。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/state.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/solver-r31-residual-split.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/source-u-holdout.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/target-predictions.npz",
+    "local_artifacts/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/readback/target-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包 Clean 及六景与低城区正确数、逐接收机净纠错和区间",
+      "源 U 双分量误差及全波形误差"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "w24-r31-residual-reliability-s2026120773",
+      "method": "LoRa DURA R31 双分量监督的重抽可靠度加权",
+      "purpose": "固定底座的同结构分解消融",
+      "config_ref": "experiments.pamf_lora_main.w24_r31_residual_split_fit",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "两组同样从冻结 R79 初始化。主读出对同一个源包双独立信道精确参考和同接收机异包的判别方向使用有符号剂量监督，对照组只用同预算波形损失。无识别器参与拟合。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, fixed per arm",
+      "lr": 5e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "单组 2,048 步；七景各 240 源 U 训练包；源 V 300 和目标 480 物理包的配对矩阵",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02/release --r31-residual-reliability",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "fit.json",
+        "solver-r31-residual-split.pt",
+        "source-u-holdout.json",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "target-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "每个本次观测都排除在六次教师重抽之外。原 AGC 和信道算子不变。",
+    "两路沿 R31 每 chirp 复增益正交并共用原噪声范数预算。低噪旁路沿用。",
+    "分量误差各使用 0.25 × 源 U 重抽可靠度；剩余权重用于总误差。每包先在同一模拟尺度估计可重复功率和重抽均值方差。",
+    "验收先导阈值 Clean 457、实用六景 2575、低城区 392。",
+    "固定与可靠度加权采用匹配的源 U 面板和更新预算。",
+    "r01 在建立优化器前失败，无训练更新。r02 只修复单臂注册后按原计划运行。"
+  ],
+  "registered_at": "2026-12-08T07:30:47+00:00"
+}
