@@ -101,6 +101,7 @@ RECEIVED_UNROLL_RUN = '20261208-phase1-lora-dura-received-unroll-s2026120773-r01
 SPECTRAL_PEER_RUN = '20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01'
 RECEIVED_CONTINUATION_RUN = '20261208-phase1-lora-dura-received-continuation-s2026120773-r01'
 RECEIVED_BAND_MIXER_RUN = '20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01'
+RECEIVED_COMPLEMENT_RUN = '20261208-phase1-lora-dura-received-complement-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -126,6 +127,8 @@ CONTINUATION_MODES = ('continuation_direct', 'continuation_four')
 CONTINUATION_SOURCE_MODES = (*CONTINUATION_MODES, 'exact_noise_continuation_four')
 BAND_MIXER_MODES = ('band_mix_shared', 'band_mix_local')
 BAND_MIXER_SOURCE_MODES = (*BAND_MIXER_MODES, 'exact_noise_band_mix_local')
+COMPLEMENT_MODES = ('complement_outside', 'complement_full')
+COMPLEMENT_SOURCE_MODES = (*COMPLEMENT_MODES, 'exact_noise_complement_full')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -440,6 +443,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('received_complement', False):
+        from .w24_received_complement_fit import fit as fit_complement
+
+        return fit_complement(rt)
     if rt.get('received_band_mixer', False):
         from .w24_received_band_mixer_fit import fit as fit_band_mixer
 
@@ -802,6 +809,10 @@ def load_received_gate(rt, contract, threshold):
 
 
 def load_received_unroll(rt, contract, threshold, head):
+    if rt.get('received_complement', False):
+        from .w24_received_complement_fit import frozen_complement
+
+        return frozen_complement(rt, contract, threshold, head.parent)
     if rt.get('received_band_mixer', False):
         from .w24_received_band_mixer_fit import frozen_mixer
 
@@ -819,6 +830,8 @@ def load_received_unroll(rt, contract, threshold, head):
 
 
 def received_readout_modes(rt):
+    if rt.get('received_complement', False):
+        return COMPLEMENT_SOURCE_MODES
     if rt.get('received_band_mixer', False):
         return BAND_MIXER_SOURCE_MODES
     if rt.get('received_continuation', False):
@@ -1075,6 +1088,7 @@ def main():
     candidate.add_argument('--received-spectral-peer', action='store_true')
     candidate.add_argument('--received-continuation', action='store_true')
     candidate.add_argument('--received-band-mixer', action='store_true')
+    candidate.add_argument('--received-complement', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1095,7 +1109,7 @@ def main():
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
         received_unroll = (args.received_unroll or args.received_spectral_peer or args.received_continuation
-                           or args.received_band_mixer)
+                           or args.received_band_mixer or args.received_complement)
         frozen_receive_head = args.solver_received_gate or received_unroll
         complex_shape = args.complex_shape or frozen_receive_head
         recovery_cross_channel = args.recovery_cross_channel or complex_shape
@@ -1150,6 +1164,7 @@ def main():
                    (args.received_spectral_peer, SPECTRAL_PEER_RUN),
                    (args.received_continuation, RECEIVED_CONTINUATION_RUN),
                    (args.received_band_mixer, RECEIVED_BAND_MIXER_RUN),
+                   (args.received_complement, RECEIVED_COMPLEMENT_RUN),
                    (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
@@ -1196,6 +1211,7 @@ def main():
                   solver_received_gate=args.solver_received_gate,
                   received_unroll=received_unroll, received_spectral_peer=args.received_spectral_peer,
                   received_continuation=args.received_continuation, received_band_mixer=args.received_band_mixer,
+                  received_complement=args.received_complement,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
                   recovery_cross_channel=recovery_cross_channel, complex_shape=complex_shape,
@@ -1210,9 +1226,12 @@ def main():
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
         if frozen_receive_head:
             rt['external_releases'].append(rt['fit_root'])
-        if args.received_band_mixer:
+        if args.received_band_mixer or args.received_complement:
             rt['continuation_root'] = str(runs / RECEIVED_CONTINUATION_RUN)
             rt['external_releases'].append(rt['continuation_root'])
+        if args.received_complement:
+            rt['band_mixer_root'] = str(runs / RECEIVED_BAND_MIXER_RUN)
+            rt['external_releases'].append(rt['band_mixer_root'])
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])

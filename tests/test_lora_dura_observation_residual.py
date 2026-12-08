@@ -1848,6 +1848,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('received_spectral_peer', 'SPECTRAL_PEER_RUN', 4096),
     ('received_continuation', 'RECEIVED_CONTINUATION_RUN', 4096),
     ('received_band_mixer', 'RECEIVED_BAND_MIXER_RUN', 4096),
+    ('received_complement', 'RECEIVED_COMPLEMENT_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1865,7 +1866,7 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
     if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer', 'received_continuation',
-                'received_band_mixer'):
+                'received_band_mixer', 'received_complement'):
         frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
         assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
         assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
@@ -1882,9 +1883,12 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
         assert runtime['signature_distill'] and not runtime['signature_cross_channel']
     if flag == 'complex_shape':
         assert runtime['recovery_cross_channel'] and runtime['multiscale_phase']
-    if flag == 'received_band_mixer':
+    if flag in ('received_band_mixer', 'received_complement'):
         assert runtime['continuation_root'].endswith(runner.RECEIVED_CONTINUATION_RUN)
         assert runtime['continuation_root'] in runtime['external_releases']
+    if flag == 'received_complement':
+        assert runtime['band_mixer_root'].endswith(runner.RECEIVED_BAND_MIXER_RUN)
+        assert runtime['band_mixer_root'] in runtime['external_releases']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 
@@ -2229,3 +2233,43 @@ def test_received_band_mixer_uses_a_feasible_direction_and_quadratic_risk():
     assert best.shape == weight.shape and (best >= 0).all()
     assert (best.sum(-1) <= 1 + 1e-6).all()
     assert (band_risk(best, quadratic) <= 0).all()
+
+
+def test_received_complement_excludes_rank_deficient_real_directions():
+    from experiments.pamf_lora_main.w24_received_complement import (
+        ReceivedComplement, projection_frame, span_component,
+    )
+
+    torch.manual_seed(79)
+    anchor = torch.randn(2, 8192, dtype=torch.complex64)
+    raw = anchor + .2 * torch.randn_like(anchor)
+    removed = raw - anchor
+    a = anchor.unflatten(-1, (8, 1024))
+    donor = ReceivedComplement.constrain(torch.randn_like(anchor), anchor, removed).reshape_as(a)
+    basis = torch.stack((donor, donor, torch.zeros_like(donor)), dim=-2)
+    frame = projection_frame(anchor, basis)
+    for wave, expected in ((donor, donor), (1j * donor, torch.zeros_like(donor))):
+        actual = span_component(wave.flatten(-2), frame)
+        torch.testing.assert_close(actual, expected.flatten(-2), atol=1e-6, rtol=2e-6)
+    weak = ReceivedComplement.constrain(torch.randn_like(anchor), anchor, removed).reshape_as(a)
+    weak -= donor * (donor.conj() * weak).real.sum(-1, keepdim=True) / donor.abs().square().sum(-1, keepdim=True)
+    weak *= donor.norm(dim=-1, keepdim=True) / weak.norm(dim=-1, keepdim=True)
+    near_collinear = torch.stack((donor, donor + .008 * weak), dim=-2)
+    near_frame = projection_frame(anchor, near_collinear)
+    resolved = ((near_collinear[..., 1, :] - near_collinear[..., 0, :]) / .008).flatten(-2)
+    torch.testing.assert_close(span_component(resolved, near_frame), resolved, atol=2e-6, rtol=2e-6)
+    module = ReceivedComplement()
+    outside, full = module(raw, anchor, removed, anchor, frame)
+    assert torch.equal(outside, anchor) and torch.equal(full, anchor)
+    target = anchor + 1j * donor.flatten(-2) * .2
+    ((outside - target).abs().square().mean() + (full - target).abs().square().mean()).backward()
+    assert torch.count_nonzero(module.output.weight.grad) and module.output.weight.grad.isfinite().all()
+    with torch.no_grad():
+        module.output.weight.normal_(std=.08)
+        outside, full = module(raw, anchor, removed, anchor, frame)
+    assert not torch.equal(full, anchor) and not torch.equal(outside, anchor)
+    assert (span_component(outside - anchor, frame).abs().max() < 8e-7)
+    for output in (outside, full):
+        edit = (output - anchor).reshape_as(a)
+        assert (edit * a.conj()).mean(-1).abs().max() < 2e-7
+        assert (edit.norm(dim=-1) <= removed.reshape_as(a).norm(dim=-1) * (1 + 2e-6)).all()
