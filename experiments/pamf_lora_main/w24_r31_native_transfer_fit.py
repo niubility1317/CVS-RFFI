@@ -26,7 +26,7 @@ from .w24_r31_joint import (
     NativeJointRestoration, source_joint_cost, source_joint_metrics,
 )
 from .w24_r31_local_direction import (
-    LOCAL_ARMS, LOCAL_METRICS, LOCAL_OBJECTIVE, LocalDirectionTransfer, local_direction_loss,
+    LOCAL_ARMS, LOCAL_METRICS, LOCAL_OBJECTIVE, REGIONAL_ARMS, LocalDirectionTransfer, local_direction_loss,
 )
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
 from .w24_r31_native_unroll import UNROLL_ARMS, NativeDuraUnroll
@@ -155,7 +155,7 @@ def power(wave):
 
 def transfer_head(arm):
     if arm in LOCAL_ARMS:
-        return LocalDirectionTransfer(free=LOCAL_ARMS[arm]).to(DEVICE)
+        return LocalDirectionTransfer(free=LOCAL_ARMS[arm], regional=arm in REGIONAL_ARMS).to(DEVICE)
     if arm in JOINT_ARMS:
         return NativeJointRestoration(calibrated=JOINT_ARMS[arm]).to(DEVICE)
     if arm in WAVELET_ARMS:
@@ -435,10 +435,12 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
     elif isinstance(head, LocalDirectionTransfer):
         output = head.details(*inputs)
         criterion = loss(aperture, output.edit, target, teacher, active, base=base, structure=structure)
-        criterion = criterion + local_direction_loss(output, teacher, active)
+        criterion = criterion + local_direction_loss(output, teacher, active, balanced=REGIONAL_ARMS.get(arm, False))
         weights = (head.gain.weight, head.context.time.in_proj_weight, head.context.chirp.in_proj_weight)
         if head.free is not None:
             weights += (head.free.weight,)
+        if head.regional_gain is not None:
+            weights += tuple(layer.weight for layer in head.regional_gain)
         grad, *gradients = torch.autograd.grad(criterion, weights)
         valid_grad = all(g.isfinite().all() and g.abs().any() for g in (grad, *gradients))
         stage_edits = (output.edit,)
@@ -549,6 +551,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           wavelet_probe=WAVELET_LEVELS if wavelet_probe else None,
           joint_precision_probe=JOINT_ARMS.get(arm),
           local_direction_probe=LOCAL_ARMS.get(arm),
+          regional_balance_probe=REGIONAL_ARMS.get(arm),
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -710,7 +713,7 @@ def fit(rt):
         elif isinstance(head, LocalDirectionTransfer):
             output = head.details(*inputs)
             risk = loss(parent.aperture, output.edit, target, teacher, inputs[-1], base=inputs[2], structure=structure)
-            risk = risk + local_direction_loss(output, teacher, inputs[-1])
+            risk = risk + local_direction_loss(output, teacher, inputs[-1], balanced=REGIONAL_ARMS.get(arm, False))
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -839,7 +842,7 @@ def fit(rt):
           noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode,
           wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM,
           joint_precision=JOINT_ARMS.get(arm), local_direction=LOCAL_ARMS.get(arm),
-          local_direction_parent=local_parent, trainable_parameters=trainable))
+          local_direction_parent=local_parent, trainable_parameters=trainable, regional_balance=REGIONAL_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -885,6 +888,8 @@ def frozen_transfer(rt, contract):
             or stamp.get('local_direction') != LOCAL_ARMS.get(arm)
             or stamp.get('local_direction_parent') != local_parent
             or smoke.get('local_direction_probe') != LOCAL_ARMS.get(arm)
+            or stamp.get('regional_balance') != REGIONAL_ARMS.get(arm)
+            or smoke.get('regional_balance_probe') != REGIONAL_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

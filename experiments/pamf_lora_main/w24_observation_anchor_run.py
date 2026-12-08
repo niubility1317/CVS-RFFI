@@ -162,6 +162,8 @@ R31_TRANSFER_RUNS = {
     'native_joint_precision': '20261209-phase1-lora-dura-r31-native-joint-precision-s2026120773-r01',
     'native_local_direction_bank': '20261209-phase1-lora-dura-r31-native-local-direction-bank-s2026120773-r01',
     'native_local_direction_free': '20261209-phase1-lora-dura-r31-native-local-direction-free-s2026120773-r01',
+    'native_regional_direction': '20261209-phase1-lora-dura-r31-native-regional-direction-s2026120773-r01',
+    'native_regional_direction_balanced': '20261209-phase1-lora-dura-r31-native-regional-direction-balanced-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1435,6 +1437,8 @@ def main():
                       [4, 7] if args.r31_native_transfer == 'native_joint_precision' else
                       [2, 3] if args.r31_native_transfer == 'native_local_direction_bank' else
                       [4, 7] if args.r31_native_transfer == 'native_local_direction_free' else
+                      [1] if args.r31_native_transfer == 'native_regional_direction' else
+                      [7] if args.r31_native_transfer == 'native_regional_direction_balanced' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1461,7 +1465,8 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
-            if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free'):
+            if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
+                                            'native_regional_direction', 'native_regional_direction_balanced'):
                 rt['local_direction_parent'] = str(runs / R31_TRANSFER_RUNS['native_joint_precision'])
                 rt['external_releases'].append(rt['local_direction_parent'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)

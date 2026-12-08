@@ -15,6 +15,7 @@ JOINT_ARMS = {'native_joint_direct': False, 'native_joint_precision': True}
 JOINT_OBJECTIVE = 'r104_joint_carrier_packet_prior_v1'
 TILE_POINTS = 2 ** WAVELET_LEVELS
 BAND_WIDTHS = (1, 1, 2, 4, 8, 16)
+EDGE_SPAN = 64
 JOINT_METRICS = ('joint_prior_coeff_mse',)
 PRECISION_METRICS = ('joint_observed_weight', 'joint_noise_log_power_mse')
 

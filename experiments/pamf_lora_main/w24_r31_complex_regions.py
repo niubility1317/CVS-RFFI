@@ -23,6 +23,7 @@ from .w24_r31_aperture_oracle import classify_edits
 from .w24_r31_center_null_oracle import CONTROLS, REFERENCE
 from .w24_r31_complex_span import chirp_columns, correction_atoms, fit_direction, runtime_config as span_runtime
 from .w24_r31_direction_dose_oracle import SCENES, predict_frozen
+from .w24_r31_joint import EDGE_SPAN
 from .w24_r31_joint_oracle import frozen_joint
 from .w24_r31_native_transfer import native_budget, realize_edit
 from .w24_r31_residual_split_fit import r31_terms
@@ -30,7 +31,6 @@ from .w24_r31_structure_oracle import match_dose
 
 
 RUN = '20261209-diagnostic-lora-dura-r31-joint-complex-regions-s2026120773-r01'
-EDGE_SUPPORT = 64
 MODES = (*CONTROLS, 'joint_current', 'joint_chirp_lag', 'joint_halves', 'joint_edge_interior', 'joint_exact_full',
          'matched_current', 'matched_uniform', 'matched_halves', 'matched_edges', 'matched_exact_full')
 
@@ -55,7 +55,7 @@ def evaluate(head, dura, reader, threshold, parent, raw, reference, *, joint):
     atoms = correction_atoms(frozen, base)
     position = torch.arange(CHIRP_POINTS, device=base.device)
     halves = position < CHIRP_POINTS // 2
-    edge = (position < EDGE_SUPPORT) | (position >= CHIRP_POINTS - EDGE_SUPPORT)
+    edge = (position < EDGE_SPAN) | (position >= CHIRP_POINTS - EDGE_SPAN)
     fits = [fit_direction(parent.aperture, chirp_columns(atoms), residual)]
     for region in (halves, edge):
         fits.append(fit_direction(parent.aperture, partition_columns(atoms, base, region), residual))
