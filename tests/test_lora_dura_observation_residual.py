@@ -1847,6 +1847,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('received_unroll', 'RECEIVED_UNROLL_RUN', 4096),
     ('received_spectral_peer', 'SPECTRAL_PEER_RUN', 4096),
     ('received_continuation', 'RECEIVED_CONTINUATION_RUN', 4096),
+    ('received_band_mixer', 'RECEIVED_BAND_MIXER_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1863,7 +1864,8 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_id'] == getattr(runner, run_name)
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
-    if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer', 'received_continuation'):
+    if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer', 'received_continuation',
+                'received_band_mixer'):
         frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
         assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
         assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
@@ -1880,6 +1882,9 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
         assert runtime['signature_distill'] and not runtime['signature_cross_channel']
     if flag == 'complex_shape':
         assert runtime['recovery_cross_channel'] and runtime['multiscale_phase']
+    if flag == 'received_band_mixer':
+        assert runtime['continuation_root'].endswith(runner.RECEIVED_CONTINUATION_RUN)
+        assert runtime['continuation_root'] in runtime['external_releases']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 
@@ -2179,3 +2184,48 @@ def test_received_continuation_uses_the_informed_state_without_exceeding_the_fix
         assert (edit * base.conj()).mean(-1).abs().max() < 2e-7
         assert (edit.norm(dim=-1) <= radius * (1 + 2e-6)).all()
     assert all(torch.equal(wave, anchor) for wave in model(observed, anchor, torch.zeros_like(removed)))
+
+
+def test_received_band_mixer_uses_a_feasible_direction_and_quadratic_risk():
+    from experiments.pamf_lora_main.w24_received_band_mixer import (
+        ReceivedBandMixer, band_quadratic, band_risk, minimize_band_risk,
+    )
+
+    torch.manual_seed(78)
+    model = ReceivedBandMixer()
+    anchor = torch.randn(2, 8192, dtype=torch.complex64)
+    noise = .12 * torch.randn_like(anchor)
+    alternatives = (anchor + .2 * torch.randn_like(anchor), anchor + .2 * torch.randn_like(anchor))
+    features, basis = model.fields(anchor, noise, alternatives)
+    shared, local = model(features)
+    for weight in (shared, local):
+        assert torch.equal(model.reconstruct(anchor, basis, weight), anchor)
+    weight = torch.rand(2, 8, 3, 2)
+    weight = weight / weight.sum(-1, keepdim=True)
+    combined = model.reconstruct(anchor, basis, weight)
+    edit = (combined - anchor).unflatten(-1, (8, 1024))
+    assert (edit * anchor.reshape_as(edit).conj()).mean(-1).abs().max() < 2e-7
+    assert (edit.norm(dim=-1) <= noise.reshape_as(edit).norm(dim=-1) * (1 + 2e-6)).all()
+    quiet_features, quiet_basis = model.fields(anchor, torch.zeros_like(noise), alternatives)
+    assert quiet_features.isfinite().all()
+    assert torch.equal(model.reconstruct(anchor, quiet_basis, weight), anchor)
+
+    class Aperture:
+        def aperture(self, wave):
+            filtered = .35 * wave.roll(1, dims=-1) + .65 * wave
+            return filtered.unflatten(-1, (8, 1024))[..., :432]
+
+    frontend = Aperture()
+    exact = anchor + .01 * torch.randn_like(anchor)
+    quadratic = band_quadratic(frontend, anchor, basis, exact)
+    predicted = band_risk(weight, quadratic)
+    native = lambda x: x.abs().square().mean(-1)
+    visible = lambda x: frontend.aperture(x)[..., :384].abs().square().mean((-2, -1))
+    denominator = .25 * native(anchor - exact) + .75 * visible(anchor - exact) + 1e-5
+    change = .25 * (native(combined - exact) - native(anchor - exact))
+    change += .75 * (visible(combined - exact) - visible(anchor - exact))
+    torch.testing.assert_close(predicted, change / denominator, atol=3e-5, rtol=3e-5)
+    best = minimize_band_risk(quadratic)
+    assert best.shape == weight.shape and (best >= 0).all()
+    assert (best.sum(-1) <= 1 + 1e-6).all()
+    assert (band_risk(best, quadratic) <= 0).all()

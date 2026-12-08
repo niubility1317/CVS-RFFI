@@ -100,6 +100,7 @@ SOLVER_RECEIVED_RUN = '20261208-phase1-lora-dura-solver-received-gate-s202612077
 RECEIVED_UNROLL_RUN = '20261208-phase1-lora-dura-received-unroll-s2026120773-r01'
 SPECTRAL_PEER_RUN = '20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01'
 RECEIVED_CONTINUATION_RUN = '20261208-phase1-lora-dura-received-continuation-s2026120773-r01'
+RECEIVED_BAND_MIXER_RUN = '20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -123,6 +124,8 @@ SPECTRAL_PEER_MODES = ('spectral_private', 'spectral_joint')
 SPECTRAL_PEER_SOURCE_MODES = (*SPECTRAL_PEER_MODES, 'exact_noise_spectral_joint')
 CONTINUATION_MODES = ('continuation_direct', 'continuation_four')
 CONTINUATION_SOURCE_MODES = (*CONTINUATION_MODES, 'exact_noise_continuation_four')
+BAND_MIXER_MODES = ('band_mix_shared', 'band_mix_local')
+BAND_MIXER_SOURCE_MODES = (*BAND_MIXER_MODES, 'exact_noise_band_mix_local')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -437,6 +440,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('received_band_mixer', False):
+        from .w24_received_band_mixer_fit import fit as fit_band_mixer
+
+        return fit_band_mixer(rt)
     if rt.get('received_unroll', False):
         from .w24_received_unroll_fit import fit as fit_received_unroll
 
@@ -794,15 +801,26 @@ def load_received_gate(rt, contract, threshold):
     return frozen_received_gate(rt, contract, threshold)
 
 
-def load_received_unroll(rt, contract, threshold):
+def load_received_unroll(rt, contract, threshold, head):
+    if rt.get('received_band_mixer', False):
+        from .w24_received_band_mixer_fit import frozen_mixer
+
+        return frozen_mixer(rt, contract, threshold, head.parent)
     if not rt.get('received_unroll', False):
         return None
     from .w24_received_unroll_fit import frozen_received_unroll
 
-    return frozen_received_unroll(rt, contract, threshold)
+    refiner = frozen_received_unroll(rt, contract, threshold)
+
+    def readouts(observed, anchor, removed, predicted, *, exact_input=False):
+        return refiner(observed, anchor, removed)
+
+    return readouts
 
 
 def received_readout_modes(rt):
+    if rt.get('received_band_mixer', False):
+        return BAND_MIXER_SOURCE_MODES
     if rt.get('received_continuation', False):
         return CONTINUATION_SOURCE_MODES
     if rt.get('received_spectral_peer', False):
@@ -847,7 +865,7 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
         received_paths = tuple(keep_low_noise(raw, item * scale, active) for item in (projected, gated))
     if received_unroll is not None:
         received_paths = tuple(keep_low_noise(raw, item * scale, active)
-                               for item in received_unroll(y, corrected, estimate))
+                               for item in received_unroll(y, corrected, estimate, predicted))
     if exact is None:
         return (raw, noise_only, protected, *extra, *received_paths), active
     unbounded = (latent if received_gate is not None else
@@ -872,7 +890,7 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
                                                   exact_latent, reference, true_noise)
         extra += (*received_paths, keep_low_noise(exact, exact_gated * scale, active))
     if received_unroll is not None:
-        _, exact_refined = received_unroll(y, reference, true_noise)
+        _, exact_refined = received_unroll(y, reference, true_noise, predicted, exact_input=True)
         extra += (*received_paths, keep_low_noise(exact, exact_refined * scale, active))
     unguided = keep_low_noise(raw, unbounded * scale, active)
     effective = torch.where(active[:, None], corrected, y)
@@ -888,7 +906,7 @@ def predict_source(rt):
     head, parent, reader, threshold, contract = frozen(rt)
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
-    received_unroll = load_received_unroll(rt, contract, threshold)
+    received_unroll = load_received_unroll(rt, contract, threshold, head)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -956,7 +974,7 @@ def predict_target(rt):
     head, parent, reader, threshold, contract = frozen(rt)
     solver_gate = load_solver_gate(rt, contract, threshold)
     received_gate = load_received_gate(rt, contract, threshold)
-    received_unroll = load_received_unroll(rt, contract, threshold)
+    received_unroll = load_received_unroll(rt, contract, threshold, head)
     reestimate = rt.get('reestimate', False)
     reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
@@ -1056,6 +1074,7 @@ def main():
     candidate.add_argument('--received-unroll', action='store_true')
     candidate.add_argument('--received-spectral-peer', action='store_true')
     candidate.add_argument('--received-continuation', action='store_true')
+    candidate.add_argument('--received-band-mixer', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1075,7 +1094,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        received_unroll = args.received_unroll or args.received_spectral_peer or args.received_continuation
+        received_unroll = (args.received_unroll or args.received_spectral_peer or args.received_continuation
+                           or args.received_band_mixer)
         frozen_receive_head = args.solver_received_gate or received_unroll
         complex_shape = args.complex_shape or frozen_receive_head
         recovery_cross_channel = args.recovery_cross_channel or complex_shape
@@ -1129,6 +1149,7 @@ def main():
                    (args.received_unroll, RECEIVED_UNROLL_RUN),
                    (args.received_spectral_peer, SPECTRAL_PEER_RUN),
                    (args.received_continuation, RECEIVED_CONTINUATION_RUN),
+                   (args.received_band_mixer, RECEIVED_BAND_MIXER_RUN),
                    (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
@@ -1174,7 +1195,7 @@ def main():
                   solver_amplitude_gate=args.solver_amplitude_gate,
                   solver_received_gate=args.solver_received_gate,
                   received_unroll=received_unroll, received_spectral_peer=args.received_spectral_peer,
-                  received_continuation=args.received_continuation,
+                  received_continuation=args.received_continuation, received_band_mixer=args.received_band_mixer,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
                   recovery_cross_channel=recovery_cross_channel, complex_shape=complex_shape,
@@ -1189,6 +1210,9 @@ def main():
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
         if frozen_receive_head:
             rt['external_releases'].append(rt['fit_root'])
+        if args.received_band_mixer:
+            rt['continuation_root'] = str(runs / RECEIVED_CONTINUATION_RUN)
+            rt['external_releases'].append(rt['continuation_root'])
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])
