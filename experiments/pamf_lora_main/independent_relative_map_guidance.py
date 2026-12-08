@@ -63,7 +63,70 @@ def native_clean_target(clean, observed):
     return reference * rms(observed) / rms(reference)
 
 
-def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None, canonical_parameters=None):
+SOURCE_REFERENCES = ('receive_signal', 'timing_phase_aligned_clean', 'phase_aligned_clean', 'native_clean')
+
+
+def clean_in_receive_coordinates(clean, signal):
+    """Align paired source IQ to the receive signal without wrapping packet edges."""
+    length = clean.shape[-1]
+    radius = min(48, length - 1)
+    shifts = torch.arange(-radius, radius + 1, device=clean.device)
+    product = torch.fft.fft(signal, 2 * length) * torch.fft.fft(clean, 2 * length).conj()
+    match = torch.fft.ifft(product).index_select(-1, shifts.remainder(2 * length))
+    energy = F.pad(clean.abs().square().cumsum(-1), (1, 0))
+    energy = energy[:, length - shifts.clamp_min(0)] - energy[:, (-shifts).clamp_min(0)]
+    best = (match.abs() / energy.clamp_min(1.e-12).sqrt()).argmax(-1, keepdim=True)
+    lag = shifts[best]
+    position = torch.arange(length, device=clean.device) - lag
+    aligned = clean.gather(-1, position.clamp(0, length - 1)) * ((position >= 0) & (position < length))
+
+    def with_phase(wave, dot):
+        magnitude = dot.abs()
+        phase = torch.where(magnitude > 1.e-8, dot / magnitude.clamp_min(1.e-8), 1.)
+        return wave * phase
+
+    return with_phase(aligned, match.gather(-1, best)), with_phase(clean, (signal * clean.conj()).sum(-1, keepdim=True))
+
+
+@torch.no_grad()
+def closest_source_reference(reader, clean, observed, signal, targets):
+    """Select the smallest RMS edit that preserves the frozen clean decision and margin."""
+    aligned, phase_aligned = clean_in_receive_coordinates(clean, signal)
+    candidates = torch.stack((signal, aligned, phase_aligned, clean))
+    candidates = candidates * rms(observed) / rms(candidates)
+    labels = targets.argmax(-1)
+    floor = decision_gap(targets.clamp_min(1.e-12).log(), labels).clamp(0., .5)
+    distance = (candidates - observed).abs().square().mean(-1)
+    clean_distance = (clean - observed).abs().square().mean(-1)
+
+    def supports(scores, labels, floor):
+        labels = labels.expand(scores.shape[:-1])
+        return (scores.argmax(-1) == labels) & (decision_gap(scores, labels) >= floor - 1.e-5)
+
+    verified_signal = supports(reader(candidates[0]), labels, floor)
+    alternative_distance = torch.minimum(distance[1:].amin(0), clean_distance)
+    unresolved = ~verified_signal | (distance[0] > alternative_distance)
+    result = candidates[0].clone()
+    choice = torch.zeros_like(labels)
+    if bool(unresolved.any()):
+        alternatives = candidates[1:, unresolved]
+        scores = reader(alternatives.flatten(0, 1)).unflatten(0, alternatives.shape[:2])
+        eligible = supports(scores, labels[unresolved], floor[unresolved])
+        # The original clean wave was already classified when producing targets.
+        # Retain its exact scale if rescaling changes the required clean margin.
+        alternatives[-1] = torch.where(eligible[-1, :, None], alternatives[-1], clean[unresolved])
+        eligible[-1] = True
+        compared = torch.cat((result[None, unresolved], alternatives))
+        allowed = torch.cat((verified_signal[None, unresolved], eligible))
+        error = (compared - observed[unresolved]).abs().square().mean(-1)
+        indices = error.masked_fill(~allowed, torch.inf).argmin(0)
+        result[unresolved] = compared[indices, torch.arange(len(indices), device=clean.device)]
+        choice[unresolved] = indices
+    return result, choice
+
+
+def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None,
+                     canonical_parameters=None, source_reference=None):
     reference = clean[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -79,7 +142,8 @@ def anchor_objective(model, reader, clean, views, targets, rows, *, receive_sign
     fingerprint = .65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
     identity = (quiet_iq - quiet).abs().square().mean()
     if canonical_parameters is not None:
-        target = native_clean_target(reference, observed)
+        target = (native_clean_target(reference, observed) if source_reference is None
+                  else source_reference[:, rows].flatten(0, 1))
         waveform = ((noisy_iq - target) / scale[:len(observed)]).abs().square().mean()
         signal = receive_signal[:, rows].flatten(0, 1)
         measured = torch.cat((signal, quiet)) / scale
@@ -136,13 +200,15 @@ def waveform_edit_loss(output, target, anchor, count):
     return late_error + .35 * early_error
 
 
-def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=False):
+def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None):
     observed = views[:, rows].flatten(0, 1)
     quiet = clean[rows][::4]
     output = model.restore(torch.cat((observed, quiet)))
     count = len(observed)
     anchor = output.coarse[:count].detach()
-    if canonical:
+    if source_reference is not None:
+        correction = source_reference[:, rows].flatten(0, 1) - anchor
+    elif canonical:
         correction = native_clean_target(clean[rows], observed) - anchor
     else:
         correction = receive_signal[:, rows].flatten(0, 1) - observed
@@ -151,9 +217,10 @@ def denoising_terms(model, clean, views, receive_signal, rows, *, canonical=Fals
     return output, waveform_edit_loss(output, target, anchor, count) + 2. * identity
 
 
-def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False):
+def denoising_objective(model, clean, views, receive_signal, rows, *, canonical=False, source_reference=None):
     """Teach the temporal priors to remove observed noise before fitting spectral gains."""
-    _, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical)
+    _, waveform = denoising_terms(model, clean, views, receive_signal, rows, canonical=canonical,
+                                 source_reference=source_reference)
     return waveform
 
 
