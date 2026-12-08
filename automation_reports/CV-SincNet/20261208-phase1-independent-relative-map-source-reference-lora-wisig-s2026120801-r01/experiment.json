@@ -1,0 +1,323 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01",
+  "group_id": "phase1-independent-relative-map-restoration",
+  "display_name": "独立逐包归一化恢复：最小改动源参考",
+  "description": "两侧各用本域源 L/U，从零训练同一恢复器。以本域冻结教师筛选最小改动源参考，分训锚点、时域修正和实增益。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "2026-12-08 用户 /goal 指定同结构、同配方、数据集独立并以 WiSig DURA 和 LoRa 实增益验收。",
+  "code": {
+    "commit": "36ca12498bea330fcc8c70c4ea6b3d349741409d",
+    "checkout": "E:/codex/home/worktrees/independent-relative-map-20261208/CVS-RFFI-repo",
+    "environment": "N607 普通账号 CVS-RFFI Conda, FP32, TF32 off, CPU truth-last",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "experiments/pamf_lora_main/independent_relative_map_guidance.py"
+    ]
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa native Full / WiSig ManySig Main",
+    "version": "lora_rx5_main_v1 / ManySig Main F0",
+    "representation": "原生 [B,8192] complex64 或 [B,2,256] float32，内部均为复数 IQ。",
+    "contract_ref": "既有 lora_rx5_main_v1 物理源角色与 ManySig Main F0 7/63/30 固定源划分，split seed 392005。",
+    "physical_ids_ref": "完全匹配原 4800 步分阶段小池。冻结后的源 V 保留同一物理顺序和七景。",
+    "label_map_ref": "LoRa 原同域 W24 E104 10 类；WiSig 原同域 Tri-SIG-TIME SSL F0 默认头 6 类。仅独立 V scorer 读 V 标签。",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      "LoRa 单采集批次",
+      "WiSig 原 Main 缓存的采集日期"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "同各侧冻结源识别头原类别映射",
+    "roles": {
+      "L_s": "每侧960个本域源标注角色 IQ，不使用 TX 标签",
+      "U_s": "每侧5120个本域源无标签角色 IQ，TX隐藏",
+      "V": "LoRa 1200包，WiSig 1800包。两侧七景全冻结后独立评分。"
+    },
+    "train_ratio": "既有7/63/30合同，五台源接收机各192 L、1024 U",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1 与 ManySig Main F0 392005",
+    "validation_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "support_query_ref": null,
+    "leo_config_ref": "沿用原小池的实际模拟输入、两份视图及种子。以模拟 trace 分离同种子同次模拟的无加性噪声接收信号。",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ]
+  },
+  "permissions": {
+    "regime": "自身源 L/U IQ、各自本域冻结识别器，以及同域训练仿真的接收信号与噪声分解。源 U 不读 TX，拟合不读源 V 或目标。",
+    "query_use": "目标 IQ、统计及真值均不访问。源 V 权重冻结后才预测，全部源 V 预测冻结后独立评分。",
+    "external_method_exception": null,
+    "claim_scope": "单种子和匹配小源池。比较旧锚点、原生 Clean 锚点、原生实增益或 R17 源强对照。Clean 与六景源 V。"
+  },
+  "checkpoint": {
+    "initialization": "原生恢复器全部随机初始化，两侧无恢复权重继承。分类教师为各自此前授权的同域冻结识别器。",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "仅 LoRa 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0",
+        "role": "仅 WiSig 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      }
+    ],
+    "contract_check_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的 V 预测合同，检测原基线的真实分类读回。",
+    "provenance_verdict": "恢复权重从零训练，分阶段冻结来自同一运行和本域源数据。分类教师与既有已核实同域源契约一致。",
+    "selection_rule": "固定 3200/1600/1600 步冻结。参考在模拟去噪观测、按 ±48 点匹配时延和相位的 Clean、只匹配相位的 Clean 和原生 Clean 中，按实收 RMS 比较。选满足冻结教师 Clean 类别与 margin 的最小 RMS 编辑。最后两阶段保留原逐包作用能量、四步 CG 和 45% 累计编辑限幅。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前独立逐包作用能量归一化目标",
+    "gpu_policy": "本次固定 LoRa GPU3、WiSig GPU7。启动预检分别至少 7168/4096 MiB 空闲，尊重既有任务，每卡每个 run 一 worker。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01",
+    "launch_command": "E:\\type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 E:\\type10-7\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py E:/codex/home/worktrees/independent-relative-map-20261208/CVS-RFFI-repo E:\\type10-7\\local_artifacts\\20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01 E:\\type10-7\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json E:\\type10-7/tools/n607_ssh_config 20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01 experiments.pamf_lora_main.independent_relative_map_source",
+    "stop_rule": "真实源和同域教师 smoke、仿真信号闭合、任一阶段非有限损失或无梯度为技术停止。目标访问为零，两侧源 V 预测全冻结后独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-selection.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/predictions-frozen.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-selection.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/predictions-frozen.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/reference-selection.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/reference-selection.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "源 V 七景准确率和同包改对、改错、净变化及配对区间",
+      "逐 RX/TX/日期分组",
+      "训练时间、参数和峰值显存"
+    ],
+    "dimensions": [
+      "源 V 七景",
+      "完整归一化、粗恢复、同权重原方差、三条原源对照"
+    ],
+    "prediction_ref": "lora/source-predictions.npz 与 wisig/source-predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.independent_relative_map_source score，双侧冻结后独立 CPU 评分"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "minimum_edit_source_reference_relative_map",
+      "purpose": "本域合法源 L/U 教师筛选参考并独立从零训练",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "steps": 6400,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1200,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点在原生 Clean 相位和采样坐标，以接收 RMS 正实放缩。作用估计在归一化观测下匹配同一仿真信号，并估计噪声。分类梯度投影后至多物理梯度的 50%。时域阶段冻结锚点并匹配 45% 限幅的原生 Clean 差量。固定前两阶段后，以本域教师训练实谱增益。",
+        "anchor_steps": 3200,
+        "refinement_steps": 3200,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 6400,
+        "projected_edit_limit": 0.45,
+        "temporal_denoising_steps": 1600,
+        "identity_gain_steps": 1600,
+        "projected_edit_target": "native_clean_iq",
+        "native_clean_anchor": true
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 canonical anchor/receive action + 1600 native Clean temporal + 1600 gain, batch 8, cosine AdamW",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/worker.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.independent_relative_map_source worker /home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/model.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-selection.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/predictions-frozen.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-scores.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/reference-selection.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "minimum_edit_source_reference_relative_map",
+      "purpose": "本域合法源 L/U 教师筛选参考并独立从零训练",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 6400,
+        "batch": 8,
+        "L_s": 960,
+        "U_s": 5120,
+        "V": 1800,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS",
+        "identity_loss": "锚点在原生 Clean 相位和采样坐标，以接收 RMS 正实放缩。作用估计在归一化观测下匹配同一仿真信号，并估计噪声。分类梯度投影后至多物理梯度的 50%。时域阶段冻结锚点并匹配 45% 限幅的原生 Clean 差量。固定前两阶段后，以本域教师训练实谱增益。",
+        "anchor_steps": 3200,
+        "refinement_steps": 3200,
+        "lr_anchor": 0.00065,
+        "lr_refine": 0.0004,
+        "anchor_noisy_waveform_weight": 0.1,
+        "l_per_rx": 192,
+        "u_per_rx": 1024,
+        "new_training_steps": 6400,
+        "projected_edit_limit": 0.45,
+        "temporal_denoising_steps": 1600,
+        "identity_gain_steps": 1600,
+        "projected_edit_target": "native_clean_iq",
+        "native_clean_anchor": true
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight decay 0.0001, two cosine schedules to 0.1 initial LR, grad clip 1",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 canonical anchor/receive action + 1600 native Clean temporal + 1600 gain, batch 8, cosine AdamW",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/worker.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.independent_relative_map_source worker /home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/model.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-selection.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/predictions-frozen.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-scores.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/reference-selection.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "independent_cpu_truth_last",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "读取已冻结预测，无训练或数据生成。源配对重抽样 seed 由复用评估器固定。",
+      "k": null,
+      "scenario": null,
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/score.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.independent_relative_map_source score /home/szu2070436088/2510044040/CV-SincNet/releases/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01-release/runtime.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/lora/source-scores.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "锚点估计器拟合所选训练参考到同包无添加噪声接收信号的作用；方差目标为同包模拟添加噪声。",
+    "保持源样本、两条模拟视图及日程。教师余量为原 Clean 余量截断到 0 至 0.5。缩放改变判决或余量时保留原 Clean 尺度。",
+    "留出每侧 60 个源 U。新规则在高郊区选择模拟去噪观测 LoRa 57 包、WiSig 60 包，低城区 45 包与 40 包。仅用于训练参考可达性，详见 heldout-source-reference.json。",
+    "两种原生长度本地对齐、穷举等价、三段真实算子梯度和独立 P0/P1 复核完成。"
+  ],
+  "registered_at": "2026-12-08T08:31:52+00:00"
+}
