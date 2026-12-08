@@ -22,6 +22,8 @@ SCALE_ARMS = {
     'native_tangent_estimate': (4, True),
     'native_noise_law_scalar': (4, True),
     'native_noise_law_improper': (4, True),
+    'native_wavelet_shape': (4, True),
+    'native_wavelet_detail': (4, True),
 }
 
 

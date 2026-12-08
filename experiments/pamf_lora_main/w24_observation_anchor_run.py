@@ -155,6 +155,8 @@ R31_TRANSFER_RUNS = {
     'native_tangent_estimate': '20261209-phase1-lora-dura-r31-native-tangent-estimate-s2026120773-r01',
     'native_noise_law_scalar': '20261209-phase1-lora-dura-r31-native-noise-law-scalar-s2026120773-r01',
     'native_noise_law_improper': '20261209-phase1-lora-dura-r31-native-noise-law-improper-s2026120773-r01',
+    'native_wavelet_shape': '20261209-phase1-lora-dura-r31-native-wavelet-shape-s2026120773-r01',
+    'native_wavelet_detail': '20261209-phase1-lora-dura-r31-native-wavelet-detail-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1421,6 +1423,8 @@ def main():
                       [2, 7] if args.r31_native_transfer == 'native_tangent_estimate' else
                       [1, 4] if args.r31_native_transfer == 'native_noise_law_scalar' else
                       [2, 7] if args.r31_native_transfer == 'native_noise_law_improper' else
+                      [1, 4] if args.r31_native_transfer == 'native_wavelet_shape' else
+                      [2, 7] if args.r31_native_transfer == 'native_wavelet_detail' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else

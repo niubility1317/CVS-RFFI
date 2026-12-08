@@ -45,6 +45,10 @@ from .w24_r31_scale_training import SCALE_ARMS, noise_offset_db, scale_settings,
 from .w24_r31_signal_response import SIGNAL_ARMS, SIGNAL_METRICS, SIGNAL_VIEWS, response_metrics, signal_views
 from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
 from .w24_r31_structure import STRUCTURE_ARMS, STRUCTURE_METRICS, relative_structure_loss, structure_error
+from .w24_r31_wavelet import (
+    WAVELET_ARMS, WAVELET_LEVELS, WAVELET_METRICS, WAVELET_WEIGHT,
+    NativeWaveletTransfer, scale_detail_errors, wavelet_loss,
+)
 
 
 OBJECTIVE = 'r104_native_signed_innovation_transfer_v1'
@@ -61,6 +65,7 @@ NOISE_CROSS_OBJECTIVE = 'r104_native_bandwise_noise_response_v1'
 TRAJECTORY_OBJECTIVE = 'r104_native_constrained_recovery_trajectory_v1'
 RF_TANGENT_OBJECTIVE = 'r104_native_rf_tangent_fidelity_v1'
 NOISE_LAW_OBJECTIVE = 'r104_native_simulator_noise_covariance_v1'
+WAVELET_OBJECTIVE = 'r104_native_carrier_aligned_wavelet_v1'
 PEER_METRICS = ('peer_support', 'peer_w24_mse', 'peer_alignment')
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
@@ -142,6 +147,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in WAVELET_ARMS:
+        return NativeWaveletTransfer().to(DEVICE)
     if arm in NOISE_LAW_ARMS:
         return NoiseLawTransfer(NOISE_LAW_ARMS[arm]).to(DEVICE)
     if arm in RF_TANGENT_ARMS:
@@ -186,6 +193,8 @@ def fit_objective(arm):
         return RF_TANGENT_OBJECTIVE
     if arm in NOISE_LAW_ARMS:
         return NOISE_LAW_OBJECTIVE
+    if arm in WAVELET_ARMS:
+        return WAVELET_OBJECTIVE
     if arm in SCALE_ARMS:
         return SCALE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
@@ -336,6 +345,12 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         after = (tangent_coefficients(actual - full, axes) / norm).square().mean(1)
         result += (power(start - aperture.aperture(full)), power(start - aperture.aperture(protected)), retained,
                    *before.unbind(-1), *after.unbind(-1))
+    if isinstance(head, NativeWaveletTransfer):
+        observed, _, base, *_ = inputs
+        frame, sigma = head.readout_frame(observed, base)
+        exact = base + target
+        for wave in (base, base + actual, base + teacher):
+            result += tuple(scale_detail_errors(wave, exact, frame, sigma).unbind(-1))
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -437,6 +452,17 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
                 or not covariance_grad.isfinite().all() or not covariance_grad.abs().any()
                 or (law_mode == 'improper' and not covariance_grad[1:].abs().any())):
             raise ValueError('Known source noise covariance must train each active calibration component')
+    wavelet_probe = arm in WAVELET_ARMS
+    if wavelet_probe:
+        edit = head(*inputs)
+        criterion = loss(aperture, edit, target, teacher, active, base=base, structure=structure)
+        if WAVELET_ARMS[arm]:
+            frame, sigma = head.readout_frame(observed, base)
+            criterion = criterion + WAVELET_WEIGHT * wavelet_loss(base + edit, base + target, frame, sigma, active)
+        branches = (head.wavelet.coarse, *head.wavelet.details)
+        gradients = torch.autograd.grad(criterion, tuple(branch.output.weight for branch in branches))
+        if any(not gradient.isfinite().all() or not gradient.abs().any() for gradient in gradients):
+            raise ValueError('Every native wavelet scale must have a finite nonzero source gradient')
     probe = realize_edit(target, base, old, radius, active)
     off = (*inputs[:-1], torch.zeros_like(active))
     if isinstance(head, NativeDuraUnroll):
@@ -459,6 +485,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           trajectory_replay_probe=trajectory_group is not None,
           rf_tangent_probe=rf_mode,
           noise_law_probe=law_mode,
+          wavelet_probe=WAVELET_LEVELS if wavelet_probe else None,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -621,6 +648,10 @@ def fit(rt):
                 risk = risk + NOISE_CROSS_WEIGHT * response
             if rf_mode == 'estimate':
                 risk = risk + RF_WEIGHT * tangent_loss(inputs[0], inputs[2], update, teacher, inputs[-1])
+            if WAVELET_ARMS.get(arm, False):
+                frame, sigma = head.readout_frame(inputs[0], inputs[2])
+                risk = risk + WAVELET_WEIGHT * wavelet_loss(inputs[2] + update, inputs[2] + target,
+                                                            frame, sigma, inputs[-1])
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -699,6 +730,8 @@ def fit(rt):
         metrics = (*metrics, *PEER_METRICS)
     if rf_mode:
         metrics = (*metrics, *RF_TANGENT_METRICS)
+    if arm in WAVELET_ARMS:
+        metrics = (*metrics, *WAVELET_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -720,7 +753,8 @@ def fit(rt):
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
-          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode))
+          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode,
+          wavelet_detail_supervision=WAVELET_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -757,6 +791,8 @@ def frozen_transfer(rt, contract):
             or smoke.get('rf_tangent_probe') != RF_TANGENT_ARMS.get(arm)
             or stamp.get('noise_law_mode') != NOISE_LAW_ARMS.get(arm)
             or smoke.get('noise_law_probe') != NOISE_LAW_ARMS.get(arm)
+            or stamp.get('wavelet_detail_supervision') != WAVELET_ARMS.get(arm)
+            or smoke.get('wavelet_probe') != (WAVELET_LEVELS if arm in WAVELET_ARMS else None)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')
