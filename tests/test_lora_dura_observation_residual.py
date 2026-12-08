@@ -1846,6 +1846,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('solver_received_gate', 'SOLVER_RECEIVED_RUN', 4096),
     ('received_unroll', 'RECEIVED_UNROLL_RUN', 4096),
     ('received_spectral_peer', 'SPECTRAL_PEER_RUN', 4096),
+    ('received_continuation', 'RECEIVED_CONTINUATION_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1862,7 +1863,7 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_id'] == getattr(runner, run_name)
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
-    if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer'):
+    if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer', 'received_continuation'):
         frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
         assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
         assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
@@ -2141,3 +2142,40 @@ def test_received_spectral_peer_masks_self_and_keeps_r73_constraints():
         edit = (out - anchor).reshape_as(base)
         assert (edit * base.conj()).mean(-1).abs().max() < 2e-7
         assert (edit.norm(dim=-1) <= radius * (1 + 2e-6)).all()
+
+
+def test_received_continuation_uses_the_informed_state_without_exceeding_the_fixed_budget():
+    from experiments.pamf_lora_main.w24_received_continuation import ReceivedContinuation, replay_state
+
+    torch.manual_seed(77)
+    anchor = torch.randn(2, 8192, dtype=torch.complex64)
+    removed = .2 * torch.randn_like(anchor)
+    observed = anchor + removed
+    model = ReceivedContinuation()
+    context = model.context(observed, anchor)
+    direct, resumed = model(observed, anchor, removed)
+    assert torch.equal(direct, anchor) and torch.equal(resumed, anchor)
+
+    wanted = anchor + model.constrain(.04 * torch.randn_like(anchor), anchor, removed)
+    inferred = anchor + model.constrain(.08 * torch.randn_like(anchor), anchor, removed)
+    halfway, progress = replay_state(anchor, inferred, wanted, step=2)
+    assert progress == .5
+    torch.testing.assert_close(halfway, anchor + progress * ((wanted - anchor) + (inferred - anchor)) * .5)
+
+    completion = model.endpoint(halfway.detach(), anchor, removed, context, progress)
+    ((completion - wanted).abs().square().mean()).backward()
+    for field in (model.temporal, model.spectral):
+        assert field.output.weight.grad.isfinite().all()
+        assert torch.count_nonzero(field.output.weight.grad)
+    with torch.no_grad():
+        model.temporal.output.weight.normal_(std=.1)
+        model.spectral.output.weight.normal_(std=.1)
+        direct, resumed = model(observed, anchor, removed)
+    assert not torch.equal(resumed, direct)
+    base = anchor.unflatten(-1, (8, 1024))
+    radius = removed.unflatten(-1, (8, 1024)).norm(dim=-1)
+    for out in (direct, resumed):
+        edit = (out - anchor).reshape_as(base)
+        assert (edit * base.conj()).mean(-1).abs().max() < 2e-7
+        assert (edit.norm(dim=-1) <= radius * (1 + 2e-6)).all()
+    assert all(torch.equal(wave, anchor) for wave in model(observed, anchor, torch.zeros_like(removed)))

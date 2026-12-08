@@ -16,7 +16,8 @@ from .w24_observation_anchor_run import (
     source_contract, source_tools,
 )
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels
-from .w24_observation_residual import keep_low_noise, observation_context, offband_power
+from .w24_observation_residual import keep_low_noise, middle_phase_edit, observation_context, offband_power
+from .w24_received_continuation import CONTINUATION_STEPS, ReceivedContinuation, replay_state
 from .w24_received_spectral_peer import ReceivedSpectralPeer
 from .w24_received_unroll import ReceivedResidualUnroll
 from .w24_solver_amplitude_fit import readout_error
@@ -27,9 +28,13 @@ FIT_FILE = 'solver-received-unroll.pt'
 FIT_CONTRACT = 'source_simulator_received_unroll_v1'
 METRICS = ('anchor_error', 'first_stage_error', 'second_stage_error', 'exact_second_stage_error')
 PEER_METRICS = ('anchor_error', 'private_error', 'joint_error', 'exact_joint_error')
+CONTINUATION_METRICS = ('anchor_error', 'direct_error', 'continuation_error', 'exact_continuation_error')
 
 
 def definition(rt):
+    if rt.get('received_continuation', False):
+        return (ReceivedContinuation, 'solver-received-continuation.pt', 'source_simulator_received_continuation_v1',
+                CONTINUATION_METRICS, 'readouts')
     if rt.get('received_spectral_peer', False):
         return ReceivedSpectralPeer, 'solver-spectral-peer.pt', 'source_simulator_spectral_peer_v1', PEER_METRICS, 'readouts'
     return ReceivedResidualUnroll, FIT_FILE, FIT_CONTRACT, METRICS, 'stages'
@@ -43,7 +48,29 @@ def examples(dura, head, threshold, raw, exact):
     return observed, observed - removed, removed, exact / scale, active
 
 
-def stage_loss(refiner, frontend, observed, anchor, removed, exact):
+def continuation_loss(refiner, frontend, observed, anchor, removed, exact, replay_step):
+    target = refiner.constrain(exact - anchor, anchor, removed)
+    context = refiner.context(observed, anchor)
+    direct = refiner.endpoint(anchor, anchor, removed, context, 0.)
+    replay, progress = replay_state(anchor, direct.detach(), anchor + target, replay_step)
+    continued = refiner.endpoint(replay, anchor, removed, context, progress)
+    visible_power = readout_error(frontend, anchor, exact).clamp_min(1e-5)
+    mid_target = middle_phase_edit(target, anchor, refiner.chirp)
+    mid_power = mid_target.abs().square().mean(-1) + 1e-5
+
+    def objective(wave):
+        edit = wave - anchor
+        native = balanced_complex_error(edit, target, anchor)
+        visible = readout_error(frontend, wave, exact) / visible_power
+        mid_error = middle_phase_edit(edit - target, anchor, refiner.chirp).abs().square().mean(-1)
+        return (.25 * native + .5 * visible + .25 * mid_error / mid_power).mean()
+
+    return .45 * objective(direct) + .55 * objective(continued)
+
+
+def stage_loss(refiner, frontend, observed, anchor, removed, exact, *, replay_step=1):
+    if isinstance(refiner, ReceivedContinuation):
+        return continuation_loss(refiner, frontend, observed, anchor, removed, exact, replay_step)
     expected = refiner.constrain(exact - anchor, anchor, removed)
     reference_power = readout_error(frontend, anchor, exact).detach().clamp_min(1e-5)
     losses = []
@@ -62,16 +89,27 @@ def quiet_example(observed, exact, active):
 @torch.no_grad()
 def holdout(refiner, dura, head, threshold, frontend, batches):
     rows = []
+    phase_rows = []
     for raw, _, exact, _ in batches:
         observed, anchor, removed, reference, active = examples(dura, head, threshold, raw, exact)
         first, second = refiner(observed, anchor, removed)
         _, quiet = refiner(*quiet_example(observed, reference, active)[:3])
         errors = [readout_error(frontend, wave, reference) for wave in (anchor, first, second, quiet)]
         rows.extend(torch.stack(errors, dim=-1).tolist())
+        if isinstance(refiner, ReceivedContinuation):
+            phase = [middle_phase_edit(wave - reference, anchor, refiner.chirp).abs().square().mean(-1)
+                     for wave in (anchor, first, second)]
+            phase_rows.extend(torch.stack(phase, dim=-1).tolist())
     data = np.asarray(rows)
     if data.shape[1:] != (len(METRICS),) or not np.isfinite(data).all():
         raise ValueError('Nonfinite received unroll holdout')
-    return dict(n=len(data), mean_center_power=data.mean(0).tolist(), median_center_power=np.median(data, axis=0).tolist())
+    result = dict(n=len(data), mean_center_power=data.mean(0).tolist(), median_center_power=np.median(data, axis=0).tolist())
+    if phase_rows:
+        phase = np.asarray(phase_rows)
+        if not np.isfinite(phase).all():
+            raise ValueError('Nonfinite received continuation phase holdout')
+        result['mean_middle_phase_power'] = phase.mean(0).tolist()
+    return result
 
 
 def fit(rt):
@@ -120,7 +158,9 @@ def fit(rt):
     for step in range(1, STEPS + 1):
         scene = (step - 1) % len(VIEWS)
         indices = torch.tensor((rng.choice(width, BATCH, replace=False) + width * scene).tolist(), dtype=torch.long)
-        first, second, quiet = (stage_loss(refiner, frontend, *(column[indices].to(DEVICE) for column in pool))
+        replay_step = 1 + ((step - 1) // len(VIEWS)) % (CONTINUATION_STEPS - 1)
+        first, second, quiet = (stage_loss(refiner, frontend, *(column[indices].to(DEVICE) for column in pool),
+                                           replay_step=replay_step)
                                 for pool in pools)
         risk = .45 * first + .45 * second + .1 * quiet
         optimizer.zero_grad(set_to_none=True)
@@ -140,13 +180,15 @@ def fit(rt):
             data, ids, rx, excluded, scene, workers, view_builder=view_builder,
         )) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metric_names), by_scene=moments))
+    replay_record = (dict(continuation_steps=CONTINUATION_STEPS, replay_teacher_fraction=.5)
+                     if isinstance(refiner, ReceivedContinuation) else {})
     write(root / 'fit.json', dict(
         status='SOURCE_FROZEN', objective=objective, seed=SEED, steps=STEPS, threshold=threshold,
         source_role='U_s', parameters=sum(p.numel() for p in refiner.parameters()),
         source_contract=contract['protocol'], parent=DURA_RUN, recovery_parent=MULTISCALE_COMPLEX_RUN,
         physical_packets=int(panels.size), heldout_packets=len(excluded), clean_calibration=calibration,
         exact_input_supervision=True, independent_channel=True, target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
-        **{count_name: 2},
+        **{count_name: 2}, **replay_record,
     ))
 
 
@@ -159,6 +201,8 @@ def frozen_received_unroll(rt, contract, threshold):
     expected = ('SOURCE_FROZEN', objective, SEED, STEPS, 2, threshold, 'U_s', contract['protocol'], DURA_RUN, MULTISCALE_COMPLEX_RUN)
     if (smoke['status'] != 'PASS' or not smoke['zero_step_identity'] or not record['exact_input_supervision']
             or not record['independent_channel'] or tuple(record[key] for key in keys) != expected
+            or (constructor is ReceivedContinuation and (record['continuation_steps'], record['replay_teacher_fraction'])
+                != (CONTINUATION_STEPS, .5))
             or any(record[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Expected frozen source-only receive-domain residual stages matched to R73')
     refiner = constructor().to(DEVICE)
