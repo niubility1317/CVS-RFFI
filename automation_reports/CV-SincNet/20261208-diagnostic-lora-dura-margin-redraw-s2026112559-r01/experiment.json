@@ -1,0 +1,223 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 判决方向的固定信道重抽诊断",
+  "description": "固定同包接收算子和 AGC，将原观测的精确 W24 判决方向投影与 12 次独立重抽比较。在固定 R81 输出内分别替换可重复系数、单次创新、精确系数，以及匹配精确剂量的两种符号。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "noise-redraw",
+    "oracle",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-recovery-channel-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-phase-ceiling-s2026112559-r01",
+    "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+    "20261208-phase1-lora-dura-solver-received-gate-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-unroll-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-w24-margin-direction-s2026112559-r01",
+    "20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "78e8d5b8a4f1b4ba198959f50279ec7548c65296",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 frozen GPU readout and independent CPU label join.",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "原 300 个源 V 物理包，五台源接收机各 60 包，单一 practical_low_urban 视图。",
+    "label_map_ref": "源 V 标签仅由独立 CPU 在该面板全部读出冻结后读取。",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "固定低城区源域反事实，零训练、零目标。模拟器重抽与 E104 输入梯度仅用于源诊断。"
+  },
+  "checkpoint": {
+    "initialization": "零训练。冻结 R78、R79、R81 与 E104。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+        "role": "R73 历史训练的冻结源域祖先，本轮只加载 R73 恢复权重。"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+        "role": "冻结的 R73 完整复数扣噪头及合法源域祖先"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+        "role": "冻结 R77 source-U 恢复器，加载时核对数据契约与训练身份",
+        "commit": "2c707c5b80093c364c36079dec82d94705f71675"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01",
+        "role": "冻结同源契约 R78，运行时检查源 U 与已有精确参考权限",
+        "commit": "7b68ff65b04a66d0ccb73da4a188d02230a530cd"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+        "role": "冻结 R79 及两路原判决，复核源身份",
+        "commit": "9bea82f08a02439b61c2abb888a5c9ebbd78eda5"
+      },
+      {
+        "ref": "20261208-diagnostic-lora-dura-w24-margin-direction-s2026112559-r01",
+        "role": "R80 同包主观测、精准扣噪和 R78 冻结判决",
+        "commit": "615dbfb2297e6e378afe1e8792964b20ac6ec2a0"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+        "role": "冻结 R81 两组源 U 权重与同包源 V 已归档判决",
+        "commit": "9d7a9213d872db04fad5fcd668e9ede88304ed6f"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "低城区 300 包，10 路固定读出。每包 12 次独立重抽，按次序分为两组各六次。"
+  },
+  "execution": {
+    "host": "N607 GPU predictor and independent CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3，其余 7、0、2、6。计入实际容量及其他 owner 进程，每次一个本 run GPU worker。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_dura_margin_redraw publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/release",
+    "stop_rule": "停止于来源不符、主观测或精准参考复现失败、重抽冒烟或五路判决不一致、冻结覆盖或 CPU 真值后置失败。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/waveform.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "固定面板同包正确数、净差、95% 区间",
+      "判决投影的重复偏差、单次创新与交叉矩"
+    ],
+    "dimensions": [
+      "低城区",
+      "源接收机",
+      "物理配对",
+      "固定读出"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_dura_margin_redraw:score-audit"
+  },
+  "rows": [
+    {
+      "row_id": "w24-dura-margin-redraw-s2026112559",
+      "method": "LoRa DURA 判决方向的固定信道重抽诊断",
+      "purpose": "机制诊断",
+      "config_ref": "experiments.pamf_lora_main.w24_dura_margin_redraw",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "源面板 2026112559、模拟主观测 2026112207、冻结 E104 2026092702。零训练。",
+      "k": null,
+      "scenario": "同一 300 源 V 包，practical_low_urban",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "低城区 300 源 V 包，每包 12 独立重抽，10 路固定读出，零训练",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_dura_margin_redraw publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-margin-redraw-s2026112559-r01/release",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "waveform.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R80 主观测定义的同包单位梯度固定后，才投影不含主观测的独立重抽。稳定/单次成分使用独立半组交叉估计。",
+    "两个符号读出采用精确系数的绝对值作为配对剂量，两个分量均为源诊断。",
+    "所有 10 路冻结之后才使用源 V 标签。"
+  ],
+  "registered_at": "2026-12-08T07:02:59+00:00"
+}
