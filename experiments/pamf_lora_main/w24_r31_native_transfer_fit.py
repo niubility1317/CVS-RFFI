@@ -19,6 +19,7 @@ from .w24_r31_aperture_complement import CENTER, packet_norm
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_native_transfer import PROPOSALS, NativeTransfer, native_budget, realize_edit
+from .w24_r31_native_unroll import UNROLL_ARMS, NativeDuraUnroll
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_residual_split_fit import r31_terms
 from .w24_r31_source_coverage import COVERAGE_ARMS, coverage_views
@@ -30,6 +31,8 @@ STRUCTURE_OBJECTIVE = 'r104_native_structure_transfer_v1'
 ENDPOINT_ARM = 'native_exact_endpoint'
 ENDPOINT_OBJECTIVE = 'r104_native_exact_endpoint_v1'
 COVERAGE_OBJECTIVE = 'r104_native_envelope_coverage_v1'
+UNROLL_OBJECTIVE = 'r104_native_prior_likelihood_unroll_v1'
+UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
            'native_update_rms', 'teacher_update_rms', 'w24_center_change_rms', 'w24_edge_change_rms')
 
@@ -44,6 +47,9 @@ class FrozenNativeTransfer(nn.Module):
         controls = self.parent(*terms)
         base = controls[-2]
         old, radius = native_budget(base, anchor, removed)
+        if isinstance(self.head, NativeDuraUnroll):
+            stages = self.head.stages(observed, anchor, base, old, radius, active)
+            return (*controls, *(base + stage.edit for stage in stages))
         update = self.head(observed, anchor, base, old, radius, active)
         return (*controls, base + update)
 
@@ -80,6 +86,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in UNROLL_ARMS:
+        return NativeDuraUnroll(coupled=UNROLL_ARMS[arm]).to(DEVICE)
     open_head = arm in ('native_open', ENDPOINT_ARM) or transfer_structure(arm) is not None
     return NativeTransfer(with_peer=arm == 'native_peer', free_residual=open_head).to(DEVICE)
 
@@ -89,6 +97,8 @@ def transfer_structure(arm):
 
 
 def fit_objective(arm):
+    if arm in UNROLL_ARMS:
+        return UNROLL_OBJECTIVE
     if arm == ENDPOINT_ARM:
         return ENDPOINT_OBJECTIVE
     if arm in COVERAGE_ARMS:
@@ -111,10 +121,24 @@ def loss(aperture, update, target, teacher, active, *, base=None, structure=None
     return (combined * active).sum() / active.sum().clamp_min(1)
 
 
+def unroll_loss(aperture, stages, base, target, teacher, active):
+    exact = base + target
+    scale = power(target).clamp_min(1e-4)
+    losses = []
+    for stage, weight in zip(stages, (.4, 1.), strict=True):
+        joint = loss(aperture, stage.edit, target, teacher, active, base=base, structure='envelope')
+        # Give both proposals independent supervision before the consistency solve.
+        fidelity = sum(torch.log1p(power(wave - exact) / scale) for wave in (stage.observation, stage.prior))
+        losses.append(weight * (joint + .10 * (fidelity * active).sum() / active.sum().clamp_min(1)))
+    return torch.stack(losses).sum()
+
+
 @torch.no_grad()
 def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view=0):
     inputs, target, teacher = on_device(tuple(column[:, view:view + 1] for column in columns))
-    actual = head(*inputs)
+    unrolled = isinstance(head, NativeDuraUnroll)
+    stages = head.stages(*inputs) if unrolled else ()
+    actual = stages[-1].edit if unrolled else head(*inputs)
     start, update, ideal = (aperture.aperture(wave) for wave in (target, actual, teacher))
     alignment = (actual.conj() * teacher).real.sum(-1) / (actual.norm(dim=-1) * teacher.norm(dim=-1)).clamp_min(1e-10)
     center, edges = update[..., :CENTER], update[..., CENTER:]
@@ -129,35 +153,56 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
         result += (input_snr,)
+    if unrolled:
+        exact = inputs[2] + target
+        result += (power(start - aperture.aperture(stages[0].edit)),
+                   power(stages[-1].observation - exact), power(stages[-1].prior - exact))
     return torch.stack(result, dim=-1).cpu()
 
 
 def smoke(rt, parent, head, inputs, target, teacher, removed):
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
-    update = head(*inputs)
     arm = rt['r31_native_transfer']
     structure = transfer_structure(arm)
-    criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
-    grad, = torch.autograd.grad(criterion, head.gain.output.weight, retain_graph=bool(structure))
-    if structure:
-        parent_readout = aperture.aperture(base)
-        structure_component = relative_structure_loss(parent_readout + aperture.aperture(update), parent_readout,
-                                                       parent_readout + aperture.aperture(teacher), structure)
-        structure_grad, = torch.autograd.grad((structure_component * active).sum(), head.gain.output.weight)
-        if not structure_grad.isfinite().all() or not structure_grad.abs().any():
-            raise ValueError('Native structural objective has no finite nonzero source gradient')
-    direct_grad = grad[2 * PROPOSALS:] if head.free_residual else grad
+    if isinstance(head, NativeDuraUnroll):
+        stages = head.stages(*inputs)
+        criterion = unroll_loss(aperture, stages, base, target, teacher, active)
+        grad, precision_grad = torch.autograd.grad(criterion, (head.wave.direct.weight, head.precision[-1].weight))
+        solver_rows = precision_grad if head.coupled else precision_grad[:2]
+        valid_grad = (solver_rows.isfinite().all() and solver_rows.abs().sum(dim=-1).gt(0.).all()
+                      and grad[:2].abs().any() and grad[2:].abs().any())
+        stage_edits = tuple(stage.edit for stage in stages)
+    else:
+        update = head(*inputs)
+        criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
+        grad, = torch.autograd.grad(criterion, head.gain.output.weight, retain_graph=bool(structure))
+        if structure:
+            parent_readout = aperture.aperture(base)
+            structure_component = relative_structure_loss(parent_readout + aperture.aperture(update), parent_readout,
+                                                           parent_readout + aperture.aperture(teacher), structure)
+            structure_grad, = torch.autograd.grad((structure_component * active).sum(), head.gain.output.weight)
+            if not structure_grad.isfinite().all() or not structure_grad.abs().any():
+                raise ValueError('Native structural objective has no finite nonzero source gradient')
+        direct_grad = grad[2 * PROPOSALS:] if head.free_residual else grad
+        valid_grad = direct_grad.abs().any()
+        stage_edits = (update,)
     probe = realize_edit(target, base, old, radius, active)
-    bypass = head(*inputs[:-1], torch.zeros_like(active))
-    budget_excess = (packet_norm(base + probe - anchor) - .5 * packet_norm(removed)).max()
-    if (bypass.any() or not probe.abs().any() or not grad.isfinite().all() or not direct_grad.abs().any()
+    off = (*inputs[:-1], torch.zeros_like(active))
+    if isinstance(head, NativeDuraUnroll):
+        bypass = any(stage.edit.any() for stage in head.stages(*off))
+    else:
+        bypass = head(*off).any()
+    budget_excess = torch.stack(tuple(packet_norm(base + edit - anchor) - .5 * packet_norm(removed)
+                                      for edit in (probe, *stage_edits))).max()
+    if (bypass or not probe.abs().any() or not grad.isfinite().all() or not valid_grad
             or not budget_excess.isfinite() or budget_excess > 2e-5):
         raise ValueError('Native transfer failed feasible teacher, real gradient, budget, or bypass')
     write(Path(rt['run_root']) / 'smoke.json', dict(status='PASS', source_role='U_s',
           transfer_arm=rt['r31_native_transfer'], native_budget=True, bypass=True, gradient=True,
           fixed_noise_redraw=True, budget_excess=float(budget_excess), target_reads=0, F_reads=0,
-          structural_gradient=bool(structure), source_coverage=COVERAGE_ARMS.get(arm)))
+          structural_gradient=bool(structure), source_coverage=COVERAGE_ARMS.get(arm),
+          unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
 
@@ -210,9 +255,12 @@ def fit(rt):
         index = torch.tensor(rng.choice(len(columns[0]), BATCH, replace=False).tolist(), dtype=torch.long)
         inputs, target, teacher = on_device(tuple(column[index] for column in columns))
         optimizer.zero_grad(set_to_none=True)
-        update = head(*inputs)
-        risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
-                    structure=structure, endpoint=arm == ENDPOINT_ARM)
+        if isinstance(head, NativeDuraUnroll):
+            risk = unroll_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
+        else:
+            update = head(*inputs)
+            risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
+                        structure=structure, endpoint=arm == ENDPOINT_ARM)
         risk.backward()
         nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -238,6 +286,8 @@ def fit(rt):
             if coverage:
                 varied_evidence[scene] = dict(n=len(rows), mean=rows[:, 1].mean(0).tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
+    if arm in UNROLL_ARMS:
+        metrics = (*metrics, *UNROLL_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if coverage:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -261,7 +311,8 @@ def frozen_transfer(rt, contract):
     if (any(stamp[key] != value for key, value in expected.items()) or (smoke['status'], smoke['transfer_arm']) != ('PASS', arm)
             or smoke.get('structural_gradient', False) != structure
             or stamp.get('source_coverage') != COVERAGE_ARMS.get(arm)
-            or smoke.get('source_coverage') != COVERAGE_ARMS.get(arm)):
+            or smoke.get('source_coverage') != COVERAGE_ARMS.get(arm)
+            or smoke.get('unrolled_stages', 1) != (2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)
     head = transfer_head(arm)

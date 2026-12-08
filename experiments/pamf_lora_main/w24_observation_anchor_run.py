@@ -132,6 +132,8 @@ R31_TRANSFER_RUNS = {
     'native_coverage_receiver': '20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01',
     'native_coverage_propagation': '20261208-phase1-lora-dura-r31-native-coverage-propagation-s2026120773-r01',
     'native_coverage_joint': '20261208-phase1-lora-dura-r31-native-coverage-joint-s2026120773-r01',
+    'native_unroll_diagonal': '20261208-phase1-lora-dura-r31-native-unroll-diagonal-s2026120773-r01',
+    'native_unroll_coupled': '20261208-phase1-lora-dura-r31-native-unroll-coupled-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -977,7 +979,12 @@ def load_r31_split(rt, contract):
 
 def r31_residual_modes(rt):
     if arm := rt.get('r31_native_transfer'):
-        return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES, f'r31_{arm}_transfer')
+        from .w24_r31_native_unroll import UNROLL_ARMS
+
+        baseline = (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES)
+        if arm in UNROLL_ARMS:
+            return (*baseline, f'r31_{arm}_stage1', f'r31_{arm}_stage2')
+        return (*baseline, f'r31_{arm}_transfer')
     if arm := rt.get('r31_edge_context'):
         return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES, f'r31_{arm}')
     if rt.get('r31_paired_private', False):
@@ -1370,6 +1377,8 @@ def main():
                       [3, 6] if args.r31_native_transfer == 'native_coverage_receiver' else
                       [1, 2] if args.r31_native_transfer == 'native_coverage_propagation' else
                       [4, 7, 0] if args.r31_native_transfer == 'native_coverage_joint' else
+                      [6] if args.r31_native_transfer == 'native_unroll_diagonal' else
+                      [7, 2] if args.r31_native_transfer == 'native_unroll_coupled' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
