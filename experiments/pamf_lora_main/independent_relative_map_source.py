@@ -23,6 +23,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
 GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s2026120801-r01'
 STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01'
+WIDE_SOURCE_RUN = '20261208-phase1-independent-relative-map-wide-source-lora-wisig-s2026120801-r01'
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
@@ -42,11 +43,19 @@ base, stage, route, window = archived.base, archived.stage, archived.route, arch
 read, write = archived.read, archived.write
 
 
+def source_recipe(run):
+    if run == WIDE_SOURCE_RUN:
+        return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
+    if run == STAGED_RUN:
+        return STAGED_L_PER_RX, STAGED_U_PER_RX, True
+    return L_PER_RX, U_PER_RX, False
+
+
 def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    if run not in (RUN, GUIDED_RUN, STAGED_RUN, *TARGET_REPAIR_RUNS) or rt['runner'] != MODULE or root != project/'runs'/run:
+    if run not in (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, *TARGET_REPAIR_RUNS) or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
 
@@ -164,16 +173,17 @@ def smoke(model, teacher, packets, side):
     print('INDEPENDENT_RELATIVE_MAP_NO_QUERY_SMOKE', side, 'PASS', flush=True)
 
 
-def proof(side, commit, *, guided, staged=False):
+def proof(side, commit, run):
     reader_name = {'lora': 'LoRa W24 E104', 'wisig': 'WiSig Tri-SIG-TIME SSL F0'}[side]
+    l_per_rx, u_per_rx, staged = source_recipe(run)
+    guided = staged or run == GUIDED_RUN
     fit = dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=commit, steps=STEPS,
                seed=SEED, batch=BATCH, source_roles=['L_s', 'U_s'], source_tx_reads=0,
                source_v_reads=0, target_reads=0, restoration_ancestors=[],
                training_readers=[reader_name] if guided else [],
-               l_packets=5*L_PER_RX, u_packets=5*U_PER_RX)
+               l_packets=5*l_per_rx, u_packets=5*u_per_rx)
     if staged:
-        fit.update(steps=ANCHOR_STEPS + REFINEMENT_STEPS, l_packets=5*STAGED_L_PER_RX,
-                   u_packets=5*STAGED_U_PER_RX, anchor_steps=ANCHOR_STEPS,
+        fit.update(steps=ANCHOR_STEPS + REFINEMENT_STEPS, anchor_steps=ANCHOR_STEPS,
                    refinement_steps=REFINEMENT_STEPS, repair_against_frozen_anchor=True)
     return fit
 
@@ -203,8 +213,7 @@ def worker(runtime, side):
     base.numerical_policy()
     torch.manual_seed(SEED)
     start = monotonic()
-    staged = rt['run_id'] == STAGED_RUN
-    l_per_rx, u_per_rx = (STAGED_L_PER_RX, STAGED_U_PER_RX) if staged else (L_PER_RX, U_PER_RX)
+    l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
@@ -241,7 +250,7 @@ def worker(runtime, side):
             label='standalone-relative-map', dataset=side,
         )
     torch.cuda.synchronize()
-    frozen = dict(proof(side, rt['code_commit'], guided=guided, staged=staged), native_smoke=True,
+    frozen = dict(proof(side, rt['code_commit'], rt['run_id']), native_smoke=True,
                   parameters=sum(p.numel() for p in model.parameters()),
                   preparation_seconds=prepared, training_seconds=monotonic()-start-prepared,
                   peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -268,8 +277,7 @@ def worker(runtime, side):
 
 def frozen(root, side, commit):
     fit = read(root/side/'fit.json')
-    staged = root.name == STAGED_RUN
-    expected = proof(side, commit, guided=staged or root.name == GUIDED_RUN, staged=staged)
+    expected = proof(side, commit, root.name)
     if any(fit.get(k) != v for k, v in expected.items()):
         raise ValueError('Expected the complete, source-only relative MAP fit')
     return stage.matched.frozen(root, side, commit, modes=MODES, steps=expected['steps'],
