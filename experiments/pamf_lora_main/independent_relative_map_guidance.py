@@ -118,8 +118,7 @@ def waveform_edit_loss(output, target, anchor, count):
     return late_error + .35 * early_error
 
 
-def denoising_objective(model, clean, views, receive_signal, rows):
-    """Teach the temporal priors to remove observed noise before fitting spectral gains."""
+def denoising_terms(model, clean, views, receive_signal, rows):
     observed = views[:, rows].flatten(0, 1)
     quiet = clean[rows][::4]
     output = model.restore(torch.cat((observed, quiet)))
@@ -128,7 +127,54 @@ def denoising_objective(model, clean, views, receive_signal, rows):
     correction = receive_signal[:, rows].flatten(0, 1) - observed
     target = bounded_edit_target(anchor, correction)
     identity = (output.restored[-len(quiet):] - quiet).abs().square().mean()
-    return waveform_edit_loss(output, target, anchor, count) + 2. * identity
+    return output, waveform_edit_loss(output, target, anchor, count) + 2. * identity
+
+
+def denoising_objective(model, clean, views, receive_signal, rows):
+    """Teach the temporal priors to remove observed noise before fitting spectral gains."""
+    _, waveform = denoising_terms(model, clean, views, receive_signal, rows)
+    return waveform
+
+
+def decision_gap(logits, labels):
+    selected = logits.gather(-1, labels[..., None]).squeeze(-1)
+    competitor = logits.scatter(-1, labels[..., None], -torch.inf).amax(-1)
+    return selected - competitor
+
+
+def feasible_margin(labels, *reference_scores):
+    """Use a positive margin only when at least one frozen reference supports the clean decision."""
+    return torch.stack([decision_gap(logits, labels) for logits in reference_scores]).amax(0).clamp(0., .5)
+
+
+def merge_refinement_gradients(waveform, fingerprint):
+    # Remove the opposing component and limit the task gradient relative to the physical gradient.
+    wave_power = torch.stack([g.square().sum() for g in waveform]).sum()
+    dot = torch.stack([(a * b).sum() for a, b in zip(waveform, fingerprint, strict=True)]).sum()
+    opposing = dot.clamp_max(0.) / wave_power.clamp_min(1.e-20)
+    aligned = [b - opposing * a for a, b in zip(waveform, fingerprint, strict=True)]
+    task_power = torch.stack([g.square().sum() for g in aligned]).sum()
+    scale = (.5 * (wave_power / task_power.clamp_min(1.e-20)).sqrt()).clamp_max(1.)
+    return tuple(a + scale * b for a, b in zip(waveform, aligned, strict=True))
+
+
+def fingerprint_repair_objective(model, reader, clean, views, receive_signal, labels, floors,
+                                 quiet_floors, rows, parameters):
+    output, waveform = denoising_terms(model, clean, views, receive_signal, rows)
+    chosen = labels[rows]
+    target = torch.cat((chosen.repeat(len(views)), chosen[::4]))
+    floor = torch.cat((floors[:, rows].flatten(), quiet_floors[rows][::4]))
+    gap = decision_gap(reader(output.restored), target)
+    violations = (floor - gap).relu().square() * (floor > 0.)
+    fingerprint = violations.sum() / (floor > 0.).sum().clamp_min(1)
+
+    physical_grad = torch.autograd.grad(waveform, parameters, retain_graph=True)
+    task_grad = torch.autograd.grad(fingerprint, parameters)
+    combined = merge_refinement_gradients(physical_grad, task_grad)
+    # Retain the objective's scalar value and supply the mixed gradient to the standard trainer.
+    surrogate = torch.stack([(p.sub(p.detach()) * grad).sum()
+                             for p, grad in zip(parameters, combined, strict=True)]).sum()
+    return waveform.detach() + fingerprint.detach() + surrogate
 
 
 def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,

@@ -16,7 +16,8 @@ from experiments.pamf_lora_main.independent_relative_map_components import (
 )
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map_guidance import (
-    anchor_objective, denoising_objective, fingerprint_loss, refinement_objective, training_reader,
+    anchor_objective, bounded_edit_target, denoising_objective, feasible_margin, fingerprint_loss,
+    fingerprint_repair_objective, refinement_objective, training_reader,
 )
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
@@ -31,7 +32,8 @@ COMPONENT_SOURCE_RUN = '20261208-phase1-independent-relative-map-source-componen
 EDIT_SOURCE_RUN = '20261208-phase1-independent-relative-map-projected-edit-lora-wisig-s2026120801-r01'
 DENOISE_SOURCE_RUN = '20261208-phase1-independent-relative-map-observed-denoise-lora-wisig-s2026120801-r01'
 DENOISE_GAIN_SOURCE_RUN = '20261208-phase1-independent-relative-map-denoise-then-gain-lora-wisig-s2026120801-r01'
-REUSED_ANCHOR_RUNS = (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN)
+FINGERPRINT_SOURCE_RUN = '20261208-phase1-independent-relative-map-feasible-fingerprint-lora-wisig-s2026120801-r01'
+REUSED_ANCHOR_RUNS = (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN, FINGERPRINT_SOURCE_RUN)
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
@@ -188,10 +190,13 @@ def objective(model, clean, views, rows, *, reader=None, targets=None):
 
 
 @torch.no_grad()
-def smoke(model, teacher, packets, side):
+def smoke(model, teacher, packets, side, *, expect_identity=True):
     native = packets if side == 'lora' else pair(packets)
     recovered = model(native)
-    torch.testing.assert_close(recovered, native, rtol=2.e-5, atol=5.e-6)
+    if recovered.shape != native.shape or recovered.dtype != native.dtype or not bool(recovered.isfinite().all()):
+        raise ValueError('Recovery smoke did not preserve the native IQ interface')
+    if expect_identity:
+        torch.testing.assert_close(recovered, native, rtol=2.e-5, atol=5.e-6)
     logits = teacher(recovered if side == 'lora' else complex_iq(recovered))
     if logits.shape != (len(packets), 10 if side == 'lora' else 6) or not bool(logits.isfinite().all()):
         raise ValueError('Real frozen reader smoke did not return native finite logits')
@@ -215,23 +220,27 @@ def proof(side, commit, run):
     if run in REUSED_ANCHOR_RUNS:
         fit.update(restoration_ancestors=[STAGED_RUN], source_anchor_side=side,
                    new_training_steps=REFINEMENT_STEPS, projected_source_edit_supervision=True)
-    if run in (DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN):
+    if run in (DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN, FINGERPRINT_SOURCE_RUN):
         fit['projected_edit_target'] = 'observed_additive_noise'
     if run == DENOISE_GAIN_SOURCE_RUN:
         fit.update(steps=ANCHOR_STEPS + 2 * REFINEMENT_STEPS, refinement_steps=2 * REFINEMENT_STEPS,
                    new_training_steps=2 * REFINEMENT_STEPS, temporal_denoising_steps=REFINEMENT_STEPS,
                    identity_gain_steps=REFINEMENT_STEPS)
+    if run == FINGERPRINT_SOURCE_RUN:
+        fit.update(steps=ANCHOR_STEPS + 3 * REFINEMENT_STEPS, refinement_steps=3 * REFINEMENT_STEPS,
+                   restoration_ancestors=[STAGED_RUN, DENOISE_GAIN_SOURCE_RUN],
+                   feasible_fingerprint_steps=REFINEMENT_STEPS, fingerprint_gradient_cap_relative_to_waveform=.5)
     return fit
 
 
-def load_own_source_anchor(model, project, side, u_rows, l_rows, sim_ids, views):
-    """Reuse only the original same-domain 3,200-step anchor and action."""
-    parent = project/'runs'/STAGED_RUN/side
-    runtime = read(project/'releases'/(STAGED_RUN+'-release')/'runtime.json')
+def load_own_source_initialization(model, project, side, u_rows, l_rows, sim_ids, views, *, full=False):
+    parent_run = DENOISE_GAIN_SOURCE_RUN if full else STAGED_RUN
+    parent = project/'runs'/parent_run/side
+    runtime = read(project/'releases'/(parent_run+'-release')/'runtime.json')
     fit = read(parent/'fit.json')
-    expected = proof(side, runtime['code_commit'], STAGED_RUN)
-    if runtime['run_id'] != STAGED_RUN or any(fit.get(k) != v for k, v in expected.items()):
-        raise ValueError('Expected the original same-domain staged fit')
+    expected = proof(side, runtime['code_commit'], parent_run)
+    if runtime['run_id'] != parent_run or any(fit.get(k) != v for k, v in expected.items()):
+        raise ValueError('Expected the registered same-domain initialization fit')
     selection = dict(u_rows=u_rows, l_rows=l_rows, sim_ids=sim_ids, views=views)
     with np.load(parent/'source-selection.npz', allow_pickle=False) as original:
         if any(not np.array_equal(original[k], v) for k, v in selection.items()):
@@ -239,11 +248,15 @@ def load_own_source_anchor(model, project, side, u_rows, l_rows, sim_ids, views)
     checkpoint = torch.load(parent/'model.pt', map_location='cpu', weights_only=True)
     if checkpoint['proof'] != fit:
         raise ValueError('Anchor checkpoint and fit evidence differ')
-    anchor = torch.nn.ModuleDict(dict(coarse=model.coarse, estimator=model.estimator))
-    initial = {k: v for k, v in checkpoint['state_dict'].items()
-               if k.startswith(('coarse.', 'estimator.'))}
-    anchor.load_state_dict(initial, strict=True)
-    print('INDEPENDENT_RELATIVE_MAP_OWN_ANCHOR_MATCH', side, 'PASS', flush=True)
+    if full:
+        model.load_state_dict(checkpoint['state_dict'], strict=True)
+        print('INDEPENDENT_RELATIVE_MAP_OWN_SPLIT_FIT_MATCH', side, 'PASS', flush=True)
+    else:
+        anchor = torch.nn.ModuleDict(dict(coarse=model.coarse, estimator=model.estimator))
+        initial = {k: v for k, v in checkpoint['state_dict'].items()
+                   if k.startswith(('coarse.', 'estimator.'))}
+        anchor.load_state_dict(initial, strict=True)
+        print('INDEPENDENT_RELATIVE_MAP_OWN_ANCHOR_MATCH', side, 'PASS', flush=True)
 
 
 def train_staged(model, reader, clean, received, targets, side, *, receive_signal=None,
@@ -286,6 +299,30 @@ def train_staged(model, reader, clean, received, targets, side, *, receive_signa
           label=label, dataset=side)
 
 
+def train_fingerprint_repair(model, reader, clean, received, receive_signal, targets, side):
+    model.eval().requires_grad_(False)
+    labels = targets.argmax(-1)
+    quiet_floors = feasible_margin(labels, targets.clamp_min(1.e-8).log())
+    batch = stage.BATCH[side]
+    floors = []
+    with torch.no_grad():
+        for view, noiseless in zip(received, receive_signal, strict=True):
+            current = []
+            for raw, source, label in zip(view.split(batch), noiseless.split(batch), labels.split(batch), strict=True):
+                output = model.restore(raw)
+                oracle = bounded_edit_target(output.coarse, source - raw)
+                scores = reader(torch.cat((output.coarse, output.restored, oracle))).split(len(raw))
+                current.append(feasible_margin(label, *scores))
+            floors.append(torch.cat(current))
+    floors = torch.stack(floors)
+    model.priors.train().requires_grad_(True)
+    parameters = tuple(model.priors.parameters())
+    route.joint.optimizer.train_steps(model.priors, lambda rows: fingerprint_repair_objective(
+        model, reader, clean, received, receive_signal, labels, floors, quiet_floors, rows, parameters),
+        clean.device, size=len(clean), batch=BATCH, steps=REFINEMENT_STEPS, seed=SEED+5, lr=REFINEMENT_LR,
+        label='relative-map-feasible-fingerprint', dataset=side)
+
+
 def worker(runtime, side):
     rt, project, root = spec(runtime)
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(source_gpus(rt['run_id'])[side]):
@@ -296,13 +333,18 @@ def worker(runtime, side):
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
     denoise_then_gain = rt['run_id'] == DENOISE_GAIN_SOURCE_RUN
-    with_components = rt['run_id'] in (COMPONENT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN)
+    repair_fingerprints = rt['run_id'] == FINGERPRINT_SOURCE_RUN
+    with_components = rt['run_id'] in (COMPONENT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN,
+                                        FINGERPRINT_SOURCE_RUN)
     supervise_edit = rt['run_id'] in REUSED_ANCHOR_RUNS
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
     guided = staged or rt['run_id'] == GUIDED_RUN
     reader = training_reader(rt, side) if guided else source_teacher(rt, side, differentiable=False)
-    smoke(model, reader, clean[:2], side)
+    assignment = views_for_fit(ids)
+    if repair_fingerprints:
+        load_own_source_initialization(model, project, side, u_rows, l_rows, ids, assignment, full=True)
+    smoke(model, reader, clean[:2], side, expect_identity=not repair_fingerprints)
     if guided:
         with torch.no_grad():
             target = reader(clean[:2]).softmax(-1)
@@ -315,9 +357,8 @@ def worker(runtime, side):
     if with_components:
         source_component_smoke(packets[:2], ids[:2], side)
         print('INDEPENDENT_RELATIVE_MAP_SOURCE_COMPONENT_SMOKE', side, 'PASS', flush=True)
-    assignment = views_for_fit(ids)
-    if supervise_edit:
-        load_own_source_anchor(model, project, side, u_rows, l_rows, ids, assignment)
+    if supervise_edit and not repair_fingerprints:
+        load_own_source_initialization(model, project, side, u_rows, l_rows, ids, assignment)
     folder = root/side
     with (folder/'source-selection.npz').open('xb') as stream:
         np.savez(stream, u_rows=u_rows, l_rows=l_rows, sim_ids=ids, views=assignment)
@@ -330,7 +371,9 @@ def worker(runtime, side):
             targets = torch.cat([reader(waves).softmax(-1) for waves in clean.split(stage.BATCH[side])])
     torch.cuda.synchronize()
     prepared = monotonic() - start
-    if staged:
+    if repair_fingerprints:
+        train_fingerprint_repair(model, reader, clean, received, receive_signal, targets, side)
+    elif staged:
         train_staged(model, reader, clean, received, targets, side,
                      receive_signal=receive_signal, supervise_edit=supervise_edit, denoise_then_gain=denoise_then_gain)
     else:
