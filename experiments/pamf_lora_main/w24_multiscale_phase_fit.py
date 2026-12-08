@@ -1,0 +1,184 @@
+"""Fit full-band phase residuals on two source noise views per packet."""
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zlib import crc32
+
+import numpy as np
+import torch
+
+from experiments.cric_dura_comparison.io import write
+
+from .full_packet_views import source_role
+from .w24_multiscale_phase import MultiscalePhaseResidual
+from .w24_observation_anchor_run import (
+    BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
+    as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, source_contract,
+    source_tools, update_budget, variants,
+)
+from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels
+from .w24_observation_private_fit import independent_views
+from .w24_observation_residual import observation_context, offband_power
+
+
+NOISE_AMPLITUDES = (.45, .65, .82, 1.)
+LAGS = (1, 4, 16)
+METRICS = ('parent_phase_error', 'restored_phase_error', 'phase_direction_cosine',
+           'learned_phase_power', 'exact_phase_power', 'chirp_gain_leakage', 'measurement_error', 'restored_error')
+
+
+def training_views(scene, packet):
+    primary, second, exact = independent_views(scene, packet)
+    amplitude = NOISE_AMPLITUDES[crc32(str(packet[0]).encode('utf-8')) % len(NOISE_AMPLITUDES)]
+    return primary, (exact + amplitude * (second - exact)).astype(second.dtype, copy=False), exact
+
+
+@torch.no_grad()
+def phase_examples(head, dura, raw, exact):
+    scale, observed, *_, predicted = observation_context(dura, raw)
+    removed, variance = head.parent_terms(observed, predicted)
+    return observed, predicted, removed, variance, exact / scale
+
+
+def phase_update(head, examples):
+    observed, predicted, removed, variance, exact = examples
+    measured = observed - removed
+    target = head.phase_target(measured - exact, measured)
+    estimate = head.removed_delta(observed, predicted, removed, variance)
+    return measured, estimate, target
+
+
+def center_window(frontend, waveform):
+    return frontend.aperture(waveform)[..., :-2 * EDGE]
+
+
+def phase_increment_error(measured, restored, oracle):
+    def unit(x):
+        return x / x.abs().clamp_min(.03)
+
+    base, candidate, target = map(unit, (measured, restored, oracle))
+
+    def pattern(x, lag):
+        return x[..., lag:] * x[..., :-lag].conj()
+
+    errors = []
+    for lag in LAGS:
+        wanted = pattern(target, lag)
+        before, after = (pattern(x, lag) - wanted for x in (base, candidate))
+        weight = (oracle[..., lag:].abs() * oracle[..., :-lag].abs()).sqrt().clamp_max(2)
+        b, a = ((weight * error.abs().square()).mean((-2, -1)) for error in (before, after))
+        errors.append(a / (b + .005))
+    return torch.stack(errors).mean()
+
+
+def loss(head, frontend, examples):
+    measured, edit, desired = phase_update(head, examples)
+    native_target = desired.abs().square().mean(-1)
+    native_error = (edit - desired).abs().square().mean(-1) / (native_target + 1e-4)
+    baseline, proposed, oracle = (center_window(frontend, x) for x in (measured, measured - edit, measured - desired))
+    target_power = (baseline - oracle).abs().square().mean((-2, -1))
+    visible = (proposed - oracle).abs().square().mean((-2, -1)) / (target_power + 1e-5)
+    increments = phase_increment_error(baseline, proposed, oracle)
+    return .25 * native_error.mean() + .55 * visible.mean() + .20 * increments
+
+
+@torch.no_grad()
+def holdout(head, dura, threshold, frontend, views):
+    rows = []
+    for raw, _, exact in views:
+        example = phase_examples(head, dura, raw, exact)
+        baseline, proposed, desired = phase_update(head, example)
+        active = (offband_power(example[0]) > threshold)[:, None]
+        baseline = torch.where(active, baseline, example[0])
+        proposed, desired = (torch.where(active, edit, 0.) for edit in (proposed, desired))
+        x, y = (t.abs().square().mean(-1) for t in (proposed, desired))
+        dot = (proposed.conj() * desired).real.mean(-1)
+        cosine = (dot / (x * y).sqrt().clamp_min(1e-12)).clamp(-1, 1)
+        gain = (proposed * baseline.conj()).unflatten(-1, (8, -1)).mean(-1).abs().square().mean(-1)
+        wave_errors = [center_window(frontend, wave).abs().square().mean((-2, -1))
+                       for wave in (desired, desired - proposed, baseline - example[-1], baseline - proposed - example[-1])]
+        rows.extend(torch.stack((*wave_errors[:2], cosine, x, y, gain, *wave_errors[2:]), dim=-1).tolist())
+    metrics = np.asarray(rows)
+    if metrics.shape[1:] != (len(METRICS),) or not np.isfinite(metrics).all():
+        raise ValueError('Expected finite full-band phase holdout metrics')
+    return dict(n=len(metrics), mean_center_power=metrics.mean(0).tolist(),
+                median_center_power=np.median(metrics, axis=0).tolist())
+
+
+def fit(rt):
+    root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
+    contract = source_contract(source)
+    data, rx, ids, _ = source_role(source, contract, 'U_s')
+    parent, threshold = exact_shape_parent(rt, contract)
+    torch.manual_seed(SEED)
+    head = MultiscalePhaseResidual(parent).to(DEVICE)
+    dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
+    frontend, _ = source_tools(rt, DEVICE)
+    frontend.requires_grad_(False)
+    panels, excluded, calibration = exact_panels(rx, private=True, expand_private=True)
+
+    row = panels[-1, 0]
+    packet = ids[row], rx[row], data[row]
+    primary, truth = components(TRAIN_NAMESPACE, VIEWS[-1], packet)
+    bind_redraw_simulator(rt['release_root'])
+    raw, second, exact = training_views(VIEWS[-1], packet)
+    if not (np.array_equal(raw, primary) and np.array_equal(exact, truth)
+            and not np.array_equal(raw, second) and not np.array_equal(exact, second)):
+        raise ValueError('Multiscale phase requires an independent noisy view on the original source replay')
+    raw, other, exact = (as_iq(x[None]) for x in (raw, second, exact))
+    with torch.no_grad():
+        example = phase_examples(head, dura, raw, exact)
+        _, edit, target = phase_update(head, example)
+        risk = loss(head, frontend, phase_examples(head, dura, other, exact))
+        actual, _ = variants(raw, head, dura, threshold, phase_anchor=True)
+        original, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
+        if (torch.count_nonzero(edit) or not torch.count_nonzero(target) or not risk.isfinite()
+                or not all(torch.equal(a, b) for a, b in zip(actual, original, strict=True))):
+            raise ValueError('Real phase smoke must reproduce R31 at zero initial edit')
+    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0,
+                                   r31_initial_parity=True, multiscale_phase=True, independent_student_noise=True))
+    print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
+
+    caches = ([], [])
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        for scene, rows in zip(VIEWS, panels, strict=True):
+            for a, b, truth in batch_views(data, ids, rx, rows, scene, workers, view_builder=training_views):
+                for cache, observed in zip(caches, (a, b), strict=True):
+                    cache.append(tuple(x.cpu() for x in phase_examples(head, dura, observed, truth)))
+            print('OBSERVATION_MULTISCALE_PHASE_CACHE', scene, len(rows), flush=True)
+    pools = tuple(tuple(torch.cat(column) for column in zip(*cache, strict=True)) for cache in caches)
+    del caches
+    steps, width = update_budget(rt), panels.shape[1]
+    rng = np.random.default_rng(PRIVATE_PANEL_SEED + 11)
+    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4, weight_decay=1e-4)
+    for step in range(1, steps + 1):
+        scene = (step - 1) % len(VIEWS)
+        rows = torch.tensor((rng.choice(width, BATCH, replace=False) + width * scene).tolist(), dtype=torch.long)
+        first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool)) for pool in pools)
+        risk = .6 * first + .4 * second
+        optimizer.zero_grad(set_to_none=True)
+        risk.backward()
+        gradient = torch.nn.utils.clip_grad_norm_(head.refinement.parameters(), 1., error_if_nonfinite=True)
+        if step == FIRST_NOISY_UPDATE and not gradient > 0:
+            raise ValueError('The first noisy multiscale phase step must use its teacher')
+        optimizer.step()
+        if step <= FIRST_NOISY_UPDATE or step % 512 == 0:
+            print('OBSERVATION_MULTISCALE_PHASE_UPDATE', step, float(risk.detach()), flush=True)
+    del pools
+    with (root / 'observation-anchor.pt').open('xb') as stream:
+        torch.save(head.refinement.state_dict(), stream)
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        evidence = {scene: holdout(head, dura, threshold, frontend, batch_views(
+            data, ids, rx, excluded, scene, workers, view_builder=training_views,
+        )) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
+    write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(METRICS), by_scene=evidence))
+    write(root / 'fit.json', dict(
+        status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold, source_role='U_s',
+        physical_packets=int(panels.size), heldout_packets=len(excluded), clean_calibration=calibration, calibration_reused=True,
+        student_views=2, independent_student_noise=True, noise_amplitudes=list(NOISE_AMPLITUDES),
+        parameters=sum(p.numel() for p in head.parameters()),
+        trainable_parameters=sum(p.numel() for p in head.refinement.parameters()),
+        target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,
+        paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
+        wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, multiscale_phase=True,
+    ))

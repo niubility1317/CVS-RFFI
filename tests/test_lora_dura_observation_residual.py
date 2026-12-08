@@ -174,7 +174,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
-                                       'solver-amplitude'])
+                                       'solver-amplitude', 'multiscale-phase'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -185,14 +185,15 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
-        SOLVER_AMPLITUDE_RUN,
+        MULTISCALE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
            'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
            'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
-           'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN}[candidate]
+           'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
+           'multiscale-phase': MULTISCALE_PHASE_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -919,6 +920,15 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
                                direction.ravel(), direction_holdout, factorized.ravel(), factorized_holdout,
                                private.ravel(), private_holdout))
     assert np.unique(combined).size == len(combined)
+
+    expanded, expanded_holdout, calibration = fit.exact_panels(rx, private=True, expand_private=True)
+    assert expanded.shape == (len(fit.VIEWS), 960) and calibration == size
+    assert np.array_equal(expanded_holdout, private_holdout)
+    assert set(private.ravel()) <= set(expanded.ravel())
+    excluded = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, heldout,
+                               direction_holdout, factorized_holdout, private_holdout))
+    assert np.unique(expanded).size == expanded.size
+    assert not np.intersect1d(expanded, excluded).size
 
 
 def test_calibration_starts_at_r35_and_retains_complex_gain_after_scaling():
@@ -1811,20 +1821,53 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     assert gradient[0, 0, 0] > 0 and gradient[0, 0, 2] == 0
 
 
-def test_solver_amplitude_publishes_frozen_r31_contract(monkeypatch):
+@pytest.mark.parametrize(('flag', 'run_name', 'budget'), (
+    ('solver_amplitude_gate', 'SOLVER_AMPLITUDE_RUN', 2560),
+    ('multiscale_phase', 'MULTISCALE_PHASE_RUN', 4096),
+))
+def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
     from pathlib import PurePosixPath
     from experiments.pamf_lora_main import publish, w24_observation_anchor_run as runner
 
     project = PurePosixPath('/tmp/amplitude-gate')
-    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', '--solver-amplitude-gate'])
+    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', '--' + flag.replace('_', '-')])
     monkeypatch.setattr(runner, 'read', lambda _: dict(project=str(project), python='python', frozen_sources=[]))
     monkeypatch.setattr(publish, 'release_commit', lambda _: 'existing_commit')
     runtime = {}
     monkeypatch.setattr(publish, 'release', lambda root, output, rt, ssh: runtime.update(rt))
     runner.main()
-    assert runtime['run_id'] == runner.SOLVER_AMPLITUDE_RUN
-    assert runtime['train'] and runtime['phase_anchor'] and runtime['solver_amplitude_gate'] and runtime['expanded_peer']
+    assert runtime['run_id'] == getattr(runner, run_name)
+    assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
+    assert runner.update_budget(runtime) == budget
     assert runtime['run_root'] == runtime['fit_root']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
+
+
+def test_multiscale_phase_trains_both_fields_without_changing_chirp_gain():
+    from experiments.pamf_lora_main.w24_multiscale_phase import MultiscalePhaseResidual
+
+    class Parent(torch.nn.Module):
+        def residual_and_baseline(self, raw, predicted):
+            return .15 * raw, predicted, raw.real.new_zeros(raw.shape[0])
+
+    torch.manual_seed(67)
+    model = MultiscalePhaseResidual(Parent())
+    raw = torch.randn(1, 8192, dtype=torch.complex64)
+    measured = .85 * raw
+    full = model(raw, .9 * raw)
+    assert torch.equal(full, .15 * raw)
+    known = model.phase_target(torch.randn_like(raw), measured)
+    (full - .15 * raw - known).abs().square().mean().backward()
+    assert all(torch.count_nonzero(m.output.weight.grad) for m in model.refinement.values())
+
+    with torch.no_grad():
+        model.refinement['temporal'].output.bias.fill_(.5)
+        model.refinement['spectral'].output.bias.fill_(.3)
+        edit = model(raw, .9 * raw) - .15 * raw
+    assert edit.abs().max() > .001
+    overlap = edit * measured.conj()
+    assert overlap.real.abs().max() < 2e-7
+    assert overlap.reshape(1, 8, -1).mean(-1).abs().max() < 1e-7
+    assert (edit.reshape(1, 8, -1).norm(dim=-1) <= (.15 * raw).reshape(1, 8, -1).norm(dim=-1) + 2e-6).all()

@@ -33,7 +33,7 @@ METRICS = ('parent_feasible_error_power', 'corrected_feasible_error_power',
            'parent_center_error_power', 'corrected_center_error_power', 'oracle_center_error_power')
 
 
-def exact_panels(rx, *, calibrated=False, factorized=False, private=False):
+def exact_panels(rx, *, calibrated=False, factorized=False, private=False, expand_private=False):
     old_fit = training_panel(rx, expanded=True)
     calibration = calibration_rows(rx, old_fit)
     available = np.ones(len(rx), dtype=bool)
@@ -43,15 +43,20 @@ def exact_panels(rx, *, calibrated=False, factorized=False, private=False):
         fit, holdout, _ = independent_panels(rx, shape=shape)
         available[fit.ravel()] = False
         available[holdout] = False
+    expansion_pool = available.copy() if expand_private else None
     if calibrated or factorized or private:
         for old_calibration in ((False, True) if factorized or private else (False,)):
             fit, holdout, _ = exact_panels(rx, calibrated=old_calibration)
             available[fit.ravel()] = False
             available[holdout] = False
+            if expansion_pool is not None:
+                expansion_pool[holdout] = False
     if private:
         fit, holdout, _ = exact_panels(rx, factorized=True)
         available[fit.ravel()] = False
         available[holdout] = False
+        if expansion_pool is not None:
+            expansion_pool[holdout] = False
     seed = (PRIVATE_PANEL_SEED if private else FACTORIZED_PANEL_SEED if factorized
             else DIRECTION_PANEL_SEED if calibrated else PANEL_SEED)
     rng = np.random.default_rng(seed)
@@ -59,7 +64,19 @@ def exact_panels(rx, *, calibrated=False, factorized=False, private=False):
     rows = np.stack([rng.choice(np.flatnonzero((rx == name) & available), count + HOLDOUT_PER_RX,
                                replace=False) for name in SOURCE])
     fit = rows[:, :count].reshape(len(SOURCE), len(VIEWS), PER_RX_VIEW).transpose(1, 0, 2)
-    return fit.reshape(len(VIEWS), -1), rows[:, count:].ravel(), len(calibration)
+    holdout = rows[:, count:].ravel()
+    if expand_private:
+        if not private:
+            raise ValueError('Only the independent private panel can be expanded')
+        # The enlarged arm inherits only R31. Earlier comparison fits may
+        # contribute training IQ, while their reserved holdouts stay excluded.
+        expansion_pool[rows.ravel()] = False
+        extra_rng = np.random.default_rng(PRIVATE_PANEL_SEED + 9)
+        extra = np.stack([extra_rng.choice(np.flatnonzero((rx == name) & expansion_pool), count, replace=False)
+                          for name in SOURCE])
+        extra = extra.reshape(len(SOURCE), len(VIEWS), PER_RX_VIEW).transpose(1, 0, 2)
+        fit = np.concatenate((fit, extra), axis=-1)
+    return fit.reshape(len(VIEWS), -1), holdout, len(calibration)
 
 
 def exact_views(scene, item):

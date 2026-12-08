@@ -22,6 +22,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 from .data import TARGET
 from .full_packet_views import native, source_contract, source_role, target_contract
+from .w24_multiscale_phase import MultiscalePhaseResidual
 from .runner import activate
 from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source, trace_components
 from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
@@ -92,6 +93,7 @@ WIENER_SPLIT_OUTER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-spl
 WIENER_NEAR_LADDER_RUN = '20261208-phase1-lora-dura-observation-wiener-near-noise-ladder-s2026120773-r01'
 WIENER_PEER_SIGNAL_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-peer-signal-prior-s2026120773-r01'
 SOLVER_AMPLITUDE_RUN = '20261208-phase1-lora-dura-solver-amplitude-gate-s2026120773-r01'
+MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -322,6 +324,9 @@ def outer_phase_backbone(rt, contract):
 
 
 def build_head(rt, contract=None):
+    if rt.get('multiscale_phase', False):
+        parent, _ = exact_shape_parent(rt, contract)
+        return MultiscalePhaseResidual(parent).to(DEVICE)
     if rt.get('balanced_directions', False):
         spectral = rt.get('spectral_directions', False)
         if rt.get('outer_phase', False):
@@ -406,10 +411,16 @@ def training_panel(rx, expanded=False):
 
 
 def update_budget(rt):
+    if rt.get('multiscale_phase', False):
+        return 4096
     return STEPS * EXPANSION if rt.get('expanded_peer', False) else STEPS
 
 
 def fit(rt):
+    if rt.get('multiscale_phase', False):
+        from .w24_multiscale_phase_fit import fit as fit_multiscale_phase
+
+        return fit_multiscale_phase(rt)
     if rt.get('solver_amplitude_gate', False):
         from .w24_solver_amplitude_fit import fit as fit_solver_amplitude
 
@@ -598,11 +609,12 @@ def frozen_head(rt, contract):
     split_outer_phase = rt.get('split_outer_phase', False)
     near_noise_ladder = rt.get('near_noise_ladder', False)
     peer_signal_prior = rt.get('peer_signal_prior', False)
+    multiscale_phase = rt.get('multiscale_phase', False)
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                     (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
-                    (peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
+                    (multiscale_phase, MULTISCALE_PHASE_RUN), (peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                     (near_noise_ladder, WIENER_NEAR_LADDER_RUN), (split_outer_phase, WIENER_SPLIT_OUTER_PHASE_RUN),
                     (outer_phase, WIENER_OUTER_PHASE_RUN),
                     (full_phase, WIENER_FULL_PHASE_RUN),
@@ -673,6 +685,11 @@ def frozen_head(rt, contract):
             or fit_record.get('split_outer_phase', False) != split_outer_phase
             or fit_record.get('near_noise_ladder', False) != near_noise_ladder
             or fit_record.get('peer_signal_prior', False) != peer_signal_prior
+            or fit_record.get('multiscale_phase', False) != multiscale_phase
+            or (multiscale_phase and (
+                fit_record.get('student_views'), fit_record.get('independent_student_noise'),
+                fit_record.get('physical_packets'), fit_record.get('noise_amplitudes')
+            ) != (2, True, 6720, [.45, .65, .82, 1.]))
             or (near_noise_ladder and (fit_record.get('student_views'), fit_record.get('matched_noise_amplitude'))
                 != (3, .5))
             or fit_record.get('carrier_prior', False) != carrier_prior
@@ -919,6 +936,7 @@ def main():
     candidate.add_argument('--wiener-near-noise-ladder', action='store_true')
     candidate.add_argument('--wiener-peer-signal-prior', action='store_true')
     candidate.add_argument('--solver-amplitude-gate', action='store_true')
+    candidate.add_argument('--multiscale-phase', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -938,7 +956,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        exact_shape = args.wiener_exact_shape or exact_peer or paired_response or args.solver_amplitude_gate
+        exact_shape = (args.wiener_exact_shape or exact_peer or paired_response
+                       or args.solver_amplitude_gate or args.multiscale_phase)
         distillation = args.wiener_debias or wiener_shape
         wiener_family = args.wiener_complex or distillation or wiener_phase or exact_shape
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
@@ -980,6 +999,7 @@ def main():
                    (args.wiener_near_noise_ladder, WIENER_NEAR_LADDER_RUN),
                    (args.wiener_peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                    (args.solver_amplitude_gate, SOLVER_AMPLITUDE_RUN),
+                   (args.multiscale_phase, MULTISCALE_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -994,7 +1014,8 @@ def main():
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train,
                   reestimate=args.reestimate or args.wiener_reestimate, reestimate_phase=args.wiener_reestimate,
                   expanded_peer=args.expanded_peer or args.peer_wiener or wiener_family,
-                  noise_redraw=args.noise_redraw or args.phase_pair or distillation or paired_response or args.solver_amplitude_gate,
+                  noise_redraw=(args.noise_redraw or args.phase_pair or distillation or paired_response
+                                or args.solver_amplitude_gate or args.multiscale_phase),
                   center_phase=center_phase,
                   phase_anchor=(args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener
                                 or args.wiener_phase or args.wiener_complex or distillation or exact_shape),
@@ -1016,7 +1037,9 @@ def main():
                   near_noise_ladder=args.wiener_near_noise_ladder,
                   peer_signal_prior=args.wiener_peer_signal_prior,
                   solver_amplitude_gate=args.solver_amplitude_gate,
-                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response or args.solver_amplitude_gate
+                  multiscale_phase=args.multiscale_phase,
+                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
+                                or args.solver_amplitude_gate or args.multiscale_phase
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
