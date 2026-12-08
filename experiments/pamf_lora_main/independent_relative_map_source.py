@@ -29,6 +29,7 @@ STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-
 WIDE_SOURCE_RUN = '20261208-phase1-independent-relative-map-wide-source-lora-wisig-s2026120801-r01'
 COMPONENT_SOURCE_RUN = '20261208-phase1-independent-relative-map-source-components-lora-wisig-s2026120801-r01'
 EDIT_SOURCE_RUN = '20261208-phase1-independent-relative-map-projected-edit-lora-wisig-s2026120801-r01'
+DENOISE_SOURCE_RUN = '20261208-phase1-independent-relative-map-observed-denoise-lora-wisig-s2026120801-r01'
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
@@ -52,7 +53,7 @@ read, write = archived.read, archived.write
 def source_recipe(run):
     if run == WIDE_SOURCE_RUN:
         return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
-    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN):
+    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN):
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
 
@@ -65,7 +66,7 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN,
+    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN,
                *TARGET_REPAIR_RUNS)
     if run not in allowed or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
@@ -209,9 +210,11 @@ def proof(side, commit, run):
                    refinement_steps=REFINEMENT_STEPS, repair_against_frozen_anchor=True)
     if run == COMPONENT_SOURCE_RUN:
         fit['source_signal_and_added_noise_supervision'] = True
-    if run == EDIT_SOURCE_RUN:
+    if run in (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN):
         fit.update(restoration_ancestors=[STAGED_RUN], source_anchor_side=side,
                    new_training_steps=REFINEMENT_STEPS, projected_source_edit_supervision=True)
+    if run == DENOISE_SOURCE_RUN:
+        fit['projected_edit_target'] = 'observed_additive_noise'
     return fit
 
 
@@ -253,7 +256,8 @@ def train_staged(model, reader, clean, received, targets, side, *, receive_signa
         ]) for views in received))
     refiners = torch.nn.ModuleList((model.priors, model.gains))
     train(refiners, lambda rows: refinement_objective(
-        model, reader, clean, received, targets, anchors, rows, supervise_edit=supervise_edit),
+        model, reader, clean, received, targets, anchors, rows, supervise_edit=supervise_edit,
+        receive_signal=receive_signal if supervise_edit else None),
           clean.device, size=len(clean), batch=BATCH, steps=REFINEMENT_STEPS, seed=SEED+4, lr=REFINEMENT_LR,
           label='relative-map-anchor-repair', dataset=side)
 
@@ -267,8 +271,8 @@ def worker(runtime, side):
     start = monotonic()
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
-    with_components = rt['run_id'] == COMPONENT_SOURCE_RUN
-    supervise_edit = rt['run_id'] == EDIT_SOURCE_RUN
+    with_components = rt['run_id'] in (COMPONENT_SOURCE_RUN, DENOISE_SOURCE_RUN)
+    supervise_edit = rt['run_id'] in (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN)
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
     guided = staged or rt['run_id'] == GUIDED_RUN

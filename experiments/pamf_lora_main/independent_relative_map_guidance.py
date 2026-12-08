@@ -98,17 +98,21 @@ def clean_class_margin(logits, labels):
     return reference - rivals.logsumexp(dim=-1)
 
 
+def bounded_edit_target(anchor, difference):
+    limit = EDIT_LIMIT * rms(anchor)
+    return anchor + difference * (limit / rms(difference)).clamp_max(1.)
+
+
 def projected_clean_target(anchor, reference):
     """Fit the phase-aligned source waveform inside the actual edit budget."""
     cross = (anchor * reference.conj()).mean(-1, keepdim=True)
     magnitude = cross.abs()
     rotation = torch.where(magnitude > 1.e-8, cross / magnitude.clamp_min(1.e-8), 1.)
-    difference = rotation * reference - anchor
-    limit = EDIT_LIMIT * rms(anchor)
-    return anchor + difference * (limit / rms(difference)).clamp_max(1.)
+    return bounded_edit_target(anchor, rotation * reference - anchor)
 
 
-def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *, supervise_edit=False):
+def refinement_objective(model, reader, clean, views, targets, anchor_scores, rows, *,
+                         supervise_edit=False, receive_signal=None):
     reference, probabilities = clean[rows], targets[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
@@ -139,7 +143,12 @@ def refinement_objective(model, reader, clean, views, targets, anchor_scores, ro
     if supervise_edit:
         count = len(observed)
         anchor = output.coarse[:count].detach()
-        waveform_target = projected_clean_target(anchor, reference.repeat(len(views), 1))
+        if receive_signal is None:
+            waveform_target = projected_clean_target(anchor, reference.repeat(len(views), 1))
+        else:
+            # Remove the simulated additive error in receiver coordinates.
+            correction = receive_signal[:, rows].flatten(0, 1) - observed
+            waveform_target = bounded_edit_target(anchor, correction)
         scale = rms(anchor)
         late_error = ((output.restored[:count] - waveform_target) / scale).abs().square().mean()
         early_error = ((output.first[:count] - waveform_target) / scale).abs().square().mean()
