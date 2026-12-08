@@ -69,49 +69,53 @@ def evaluate(head, dura, reader, threshold, learned, raw, reference):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidence, label):
     activate(rt)
     root, source, prior = (Path(rt[key]) for key in ('run_root', 'source_root', 'direction_dose_root'))
     head, dura, reader, threshold, contract = frozen(rt)
-    learned = frozen_direction_dose(dict(rt, run_root=str(prior)), contract)
+    learned = frozen_direction_dose(dict(rt, run_root=str(prior), r31_native_evidence=native_evidence), contract)
 
     def run(batch):
         raw, exact = (as_iq(np.stack(items)) for items in zip(*batch, strict=True))
-        return evaluate(head, dura, reader, threshold, learned, raw, exact)
+        return evaluate_case(head, dura, reader, threshold, learned, raw, exact)
 
     packet = native(source, 'U_s', contract['counts']['U_s'])[0]
     result, _ = run([components(WAVEFORM_NAMESPACE, VIEWS[-1], (0, SOURCE[0], packet))])
-    if result.shape != (len(MODES), 1):
-        raise ValueError('Real U smoke did not produce the full fixed-direction dose readouts')
+    if result.shape != (len(modes), 1):
+        raise ValueError('Real U smoke did not produce all source counterfactual readouts')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0))
-    print('R31_LEARNED_DOSE_ORACLE_SMOKE PASS', flush=True)
+    print(f'{label}_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
     stamp = read(prior / 'source-predictions.json')
     if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['source_truth_reads'], stamp['target_reads']) != (
         'PREDICTIONS_FROZEN', ids, list(VIEWS), 0, 0,
     ):
-        raise ValueError('R94 complete frozen source panel is required')
-    selected = [stamp['modes'].index(mode) for mode in CONTROLS]
+        raise ValueError('Complete frozen parent source panel is required')
+    selected = [stamp['modes'].index(mode) for mode in controls]
     with np.load(prior / 'predictions.npz', allow_pickle=False) as archive:
-        old = {scene: archive[scene][selected] for scene in SCENES}
+        old = {scene: archive[scene][selected] for scene in scenes}
     data = native(source, 'V', contract['counts']['V'])
     packets = [(int(i), SOURCE[int(j)], data[i]) for i, j in zip(rows, rx, strict=True)]
     predictions, wave_error = {}, {}
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for scene in SCENES:
+        for scene in scenes:
             stream = pool.map(partial(components, WAVEFORM_NAMESPACE, scene), packets)
             slices = [run([next(stream) for _ in range(min(BATCH, len(rows) - start))])
                       for start in range(0, len(rows), BATCH)]
             guesses, errors = zip(*slices, strict=True)
             predictions[scene] = np.concatenate(guesses, axis=1)
-            if not np.array_equal(predictions[scene][:len(CONTROLS)], old[scene]):
-                raise ValueError(f'R94 source controls do not match in {scene}')
+            if not np.array_equal(predictions[scene][:len(controls)], old[scene]):
+                raise ValueError(f'Frozen parent source controls do not match in {scene}')
             wave_error[scene] = np.concatenate(errors).mean(0).tolist()
-            print('R31_LEARNED_DOSE_ORACLE_PREDICTED', scene, len(rows), flush=True)
+            print(f'{label}_PREDICTED', scene, len(rows), flush=True)
     np.savez(root / 'predictions.npz', **predictions)
-    write(root / 'waveform.json', dict(metrics=list(MODES), by_scene=wave_error, target_reads=0))
+    write(root / 'waveform.json', dict(metrics=list(modes), by_scene=wave_error, target_reads=0))
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
-          modes=list(MODES), views=list(SCENES), source_truth_reads=0, target_reads=0))
+          modes=list(modes), views=list(scenes), source_truth_reads=0, target_reads=0))
+
+
+def predict(rt):
+    predict_frozen(rt, evaluate, SCENES, CONTROLS, MODES, native_evidence=False, label='R31_LEARNED_DOSE_ORACLE')
 
 
 def runtime_config(context, commit):
