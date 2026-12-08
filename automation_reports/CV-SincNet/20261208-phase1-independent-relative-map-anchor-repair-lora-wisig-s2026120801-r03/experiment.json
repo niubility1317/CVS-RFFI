@@ -1,0 +1,227 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03",
+  "group_id": "phase1-independent-relative-map-restoration",
+  "display_name": "逐包归一化分阶段恢复正式测试：LoRa 渲染重启与 WiSig 原预测复用",
+  "description": "在保留当前发布为 spawn 首选路径的基础上，修复 Python 子进程命名空间归档导入。r01 固定权重、LoRa 首个 Clean 向量和持续健康的 WiSig 预测复用。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01"
+  ],
+  "replaces_run_id": "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02",
+  "authorization": "2026-12-08 用户 /goal 指定同结构、同配方、数据集独立并以 WiSig DURA 和 LoRa 实增益验收。",
+  "code": {
+    "commit": "399d7eeaf56c7a21dd82fe3f6ec167fd07d822ab",
+    "environment": "N607 普通账号 CVS-RFFI Conda, FP32, TF32 off, CPU truth-last",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "experiments/pamf_lora_main/independent_relative_map_guidance.py",
+      "experiments/pamf_lora_main/independent_relative_map_formal.py"
+    ]
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa native Full / WiSig ManySig Main",
+    "version": "lora_rx5_main_v1 / ManySig Main F0",
+    "representation": "原生 [B,8192] complex64 或 [B,2,256] float32，内部均为复数 IQ。",
+    "contract_ref": "既有 lora_rx5_main_v1 物理源角色与 ManySig Main F0 7/63/30 固定源划分，split seed 392005。",
+    "physical_ids_ref": "L/U 见各行 source-selection.npz；V 匹配 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 冻结顺序和 20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01 原对照。 正式目标沿用既定 LoRa Full 每 RX 2000 个盲顺序索引和 WiSig Main reference physical_ids.npy。",
+    "label_map_ref": "LoRa 原同域 W24 E104 10 类；WiSig 原同域 Tri-SIG-TIME SSL F0 默认头 6 类。仅独立 V scorer 读 V 标签。",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [
+      "LoRa Full登记15台未见接收机",
+      "WiSig Main Cross-RX/跨日交集登记7台未见接收机"
+    ],
+    "source_days": [
+      "LoRa 单采集批次",
+      "WiSig 原 Main 缓存的采集日期"
+    ],
+    "target_days": [
+      "LoRa全包无逐包日期",
+      "WiSig登记的Main目标日期"
+    ],
+    "tx_sets_ref": "同各侧冻结源识别头原类别映射",
+    "roles": {
+      "L_s": "每侧960包，本域IQ，无TX真值",
+      "U_s": "每侧5120包，本域IQ，TX隐藏",
+      "V": "训练冻结后 LoRa 1200，WiSig 1800，匹配七景",
+      "test": "LoRa Full原生30000包，WiSig Main原生168000包，均七景固定物理ID。"
+    },
+    "train_ratio": "固定7/63/30合同，五台源接收机各192 L、1024 U",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1 与 ManySig Main F0 392005",
+    "validation_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "support_query_ref": null,
+    "leo_config_ref": "既有合法源模拟；每包独立同窗 2 个不同 practical，至少一个困难景。",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ]
+  },
+  "permissions": {
+    "regime": "仅本域源 L/U IQ；各自冻结原默认头的 Clean 概率用作软监督。TX 真值、其他数据集模型、已有恢复权重和源 V 均未进入训练。",
+    "query_use": "训练与源评分不读目标。冻结后只读登记目标IQ预测。两个正式矩阵固定后分别由独立CPU scorer连接真值。",
+    "external_method_exception": null,
+    "claim_scope": "已历史曝光的正式七景，单种子。主对照分别为LoRa原生实增益与WiSig固定DURA v1.0。源V仅诊断。"
+  },
+  "checkpoint": {
+    "initialization": "无新训练。原 r01 两份各自独立训练、固定第 4800 步的权重。",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "仅 LoRa 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0",
+        "role": "仅 WiSig 源 L/U Clean 软监督、无目标 smoke 与冻结预测"
+      },
+      {
+        "ref": "20261128-phase1-wisig-dura-formal-control-s2026114425-r01",
+        "role": "只复用正式DURA v1.0冻结对照预测，不加载其权重"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "只复用LoRa原生实增益冻结对照预测，不加载其权重"
+      },
+      {
+        "ref": "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01",
+        "role": "固定权重和有效冻结预测。仅重新启动LoRa预测，原WiSig预测独立完成后逐字节复用。"
+      }
+    ],
+    "contract_check_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的 V 预测合同，检测原基线的真实分类读回。",
+    "provenance_verdict": "恢复器从零开始；LoRa 只加载同域 W24 E104，WiSig 只加载同域 Tri-SIG-TIME SSL F0，二者从各自对应源契约训练。固定原分类头。LoRa 识别输入用无训练权重的固定解析追踪前端。",
+    "selection_rule": "两侧固定原第4800步。原 b200_2 Clean 完整向量复用，LoRa 其余正式视图由修复后的同一权重预测。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前独立逐包作用能量归一化目标",
+    "gpu_policy": "本运行仅LoRa GPU3。既有原WiSig GPU7保持原进程和输出目录。",
+    "stop_rule": "仅同指纹或其他根本技术错误、物理ID不匹配、权重来源不一致或不完整预测。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predictions-frozen.json",
+    "source-b1.json",
+    "worker.log",
+    "predictions-frozen.json",
+    "source-b1.json",
+    "worker.log",
+    "wisig-target-scores.json",
+    "lora-target-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "准确率、同包改对改错净变化与 95% 配对区间",
+      "按 RX/TX/日期分组",
+      "训练时间、参数及峰值显存",
+      "正式同包三项达线、逐景、逐RX/TX/day退化、分层95%配对区间、B1端到端恢复与识别延迟"
+    ],
+    "dimensions": [
+      "源 V 七景",
+      "完整归一化、粗恢复、同权重原方差、三条原源对照"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora-target",
+      "method": "staged_relative_map_full_target",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "side": "lora",
+        "count": 30000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "reused_view": "b200_2/clean"
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "expected_artifacts": [
+        "predictions-frozen.json",
+        "source-b1.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig-target",
+      "method": "reuse_verified_original_formal_predictions",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "side": "wisig",
+        "count": 168000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "source_run": "20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01"
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "expected_artifacts": [
+        "predictions-frozen.json",
+        "source-b1.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "源域已完成对照 20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02。保持其物理 ID、仿真视图、结构、初始化、batch、优化器和学习率。新增匹配同域 Clean 软分布约束。只按 V 晋级，原目标不回流。",
+    "来源独立，训练无跨语料祖先；源V与正式真值都隔离。阶段二以冻结锚点与Clean软目标的类别一致性划分修复与保持，不接入标签。",
+    "正式对照按既有同样本同观测，不用目标得分回流调参。",
+    "修复版不重新训练，不读取目标真值。候选及对照与原预登记完全一致。",
+    "r02 收到不同的归档命名空间初始化错误。N607 新解释器上复现旧错误并验证修复后渲染合成原生 IQ。仅已核实失败的 r02 LoRa 工作进程退出。"
+  ],
+  "registered_at": "2026-12-08T05:05:41+00:00"
+}

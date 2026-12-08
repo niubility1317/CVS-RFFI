@@ -1,2 +1,3 @@
 {"at": "2026-12-08T04:33:07+00:00", "status": "PLANNED", "note": "已登记，未启动", "row_id": null}
 {"at": "2026-12-08T04:35:44+00:00", "status": "RUNNING", "note": "N607 live controller、两个 worker 的命令、工作目录、GPU 和日志已独立核实；双方真实权重无查询 smoke 与 IQ 梯度检查通过。WiSig 进入锚点更新。", "row_id": null}
+{"at": "2026-12-08T05:03:47+00:00", "status": "FAILED", "note": "首个 Clean 向量已写出，首个 Practical 的 spawn 子进程导入旧归档。命令、目录、进程树与GPU核实后仅终止卡住的 LoRa PID。原 WiSig 继续。由 20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02 精确续接。", "row_id": "lora-target"}
