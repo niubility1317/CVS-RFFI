@@ -27,6 +27,10 @@ from .w24_r31_noise_cross import (
     NOISE_CROSS_ARMS, NOISE_CROSS_METRICS, NOISE_CROSS_VIEWS, NOISE_CROSS_WEIGHT,
     noise_cross_views, numpy_near, response_errors, response_loss,
 )
+from .w24_r31_noise_law import (
+    NOISE_LAW_ARMS, NOISE_LAW_METRICS, NOISE_LAW_WEIGHT,
+    NoiseLawTransfer, law_errors, noise_covariance_loss, noise_law_views,
+)
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_recorded_response import RECORDED_ARMS, RECORDED_PAIRS, RECORDED_VIEWS, donor_rows, recorded_views
 from .w24_r31_recurrent_bridge import (
@@ -56,6 +60,7 @@ PEER_OBJECTIVE = 'r104_native_validated_peer_transfer_v1'
 NOISE_CROSS_OBJECTIVE = 'r104_native_bandwise_noise_response_v1'
 TRAJECTORY_OBJECTIVE = 'r104_native_constrained_recovery_trajectory_v1'
 RF_TANGENT_OBJECTIVE = 'r104_native_rf_tangent_fidelity_v1'
+NOISE_LAW_OBJECTIVE = 'r104_native_simulator_noise_covariance_v1'
 PEER_METRICS = ('peer_support', 'peer_w24_mse', 'peer_alignment')
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
@@ -110,6 +115,16 @@ def noise_cross_examples(example_fn, primary, exact, redraw, mixed):
     return pack_examples(example_fn, tuple((wave, exact) for wave in (primary, redraw, mixed)), include_scale=True)
 
 
+@torch.no_grad()
+def noise_law_examples(example_fn, primary, exact, redraw, primary_law, redraw_law):
+    frames = []
+    for raw, law in ((primary, primary_law), (redraw, redraw_law)):
+        inputs, target, teacher, _, scale = example_fn(raw, exact)
+        normalized_law = law.real / scale.reshape(-1, 1, 1, 1).square()
+        frames.append(tuple(value.cpu() for value in (*inputs, target, teacher, normalized_law)))
+    return tuple(torch.stack(values, dim=1) for values in zip(*frames, strict=True))
+
+
 def signal_examples(example_fn, primary, exact, redraw, varied, varied_exact, varied_redraw=None):
     views = ((primary, exact), (redraw, exact), (varied, varied_exact))
     if varied_redraw is not None:
@@ -127,6 +142,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in NOISE_LAW_ARMS:
+        return NoiseLawTransfer(NOISE_LAW_ARMS[arm]).to(DEVICE)
     if arm in RF_TANGENT_ARMS:
         return RFTangentTransfer(RF_TANGENT_ARMS[arm]).to(DEVICE)
     if arm in TRAJECTORY_ARMS:
@@ -167,6 +184,8 @@ def fit_objective(arm):
         return TRAJECTORY_OBJECTIVE
     if arm in RF_TANGENT_ARMS:
         return RF_TANGENT_OBJECTIVE
+    if arm in NOISE_LAW_ARMS:
+        return NOISE_LAW_OBJECTIVE
     if arm in SCALE_ARMS:
         return SCALE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
@@ -266,6 +285,19 @@ def trajectory_diagnostic(aperture, head, grouped):
 
 
 @torch.no_grad()
+def noise_law_diagnostic(head, grouped):
+    *columns, truth = grouped
+    inputs, _, _ = on_device(columns)
+    prediction, measured = head.laws(inputs[0], inputs[2])
+    truth = truth.flatten(0, 1).to(DEVICE)
+    observed_power, observed_covariance, impropriety = law_errors(measured, truth)
+    estimated_power, estimated_covariance, _ = law_errors(prediction, truth)
+    errors = torch.stack((observed_power, estimated_power, observed_covariance,
+                          estimated_covariance, impropriety), dim=-1).mean(dim=(1, 2))
+    return errors.unflatten(0, (-1, 2)).cpu()
+
+
+@torch.no_grad()
 def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view=0):
     inputs, target, teacher = on_device(tuple(column[:, view:view + 1] for column in columns))
     unrolled = isinstance(head, NativeDuraUnroll)
@@ -312,7 +344,7 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
 
 
 def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=None, signal_pairs=((0, 2),),
-          cross_group=None, trajectory_group=None):
+          cross_group=None, trajectory_group=None, law_group=None):
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
     arm = rt['r31_native_transfer']
@@ -393,6 +425,18 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
                 or not replay_excess.isfinite().all() or replay_excess.max() > 2e-5
                 or not (start - TRAJECTORY_FRACTIONS[0] * paired_teacher).abs().any()):
             raise ValueError('Replayed trajectory must stay within the budget and have a real source gradient')
+    law_mode = NOISE_LAW_ARMS.get(arm)
+    if law_group is not None:
+        *columns, law = law_group
+        paired, _, _ = on_device(columns)
+        prediction, _ = head.laws(paired[0], paired[2])
+        truth = law.flatten(0, 1).to(DEVICE)
+        calibration = noise_covariance_loss(prediction, truth, mode=law_mode)
+        covariance_grad, = torch.autograd.grad(calibration, head.covariance[-1].weight)
+        if (not truth.isfinite().all() or not truth[..., 0].gt(0.).all()
+                or not covariance_grad.isfinite().all() or not covariance_grad.abs().any()
+                or (law_mode == 'improper' and not covariance_grad[1:].abs().any())):
+            raise ValueError('Known source noise covariance must train each active calibration component')
     probe = realize_edit(target, base, old, radius, active)
     off = (*inputs[:-1], torch.zeros_like(active))
     if isinstance(head, NativeDuraUnroll):
@@ -414,6 +458,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           noise_cross_probe=cross_group is not None,
           trajectory_replay_probe=trajectory_group is not None,
           rf_tangent_probe=rf_mode,
+          noise_law_probe=law_mode,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -429,7 +474,9 @@ def fit(rt):
     cross = NOISE_CROSS_ARMS.get(arm)
     trajectory = arm in TRAJECTORY_ARMS
     rf_mode = RF_TANGENT_ARMS.get(arm)
+    law_mode = NOISE_LAW_ARMS.get(arm)
     use_scales = bool(signal or cross or trajectory)
+    extra_column = bool(use_scales or law_mode)
     signal_weight = .35 if RECORDED_ARMS.get(arm) else SIGNAL_ARMS.get(arm)
     if recorded and not RECORDED_ARMS[arm]:
         signal_weight = 0.
@@ -477,6 +524,15 @@ def fit(rt):
                 or not np.allclose(numpy_near(far_change), 0, atol=2e-6)
                 or not np.allclose(near_change, numpy_near(near_change), rtol=0, atol=2e-6)):
             raise ValueError('Crossed noise must keep the registered signal and change one band per contrast')
+    if law_mode:
+        view_builder = noise_law_views
+        first, known, second, primary_law, redraw_law = view_builder(VIEWS[-1], item)
+        pseudopower = np.linalg.norm(primary_law[..., 1:], axis=-1)
+        if (not np.array_equal(first, primary) or not np.array_equal(known, reference)
+                or not np.array_equal(second, scaled) or not np.isfinite(primary_law).all()
+                or not np.all(primary_law[..., 0] > 0.) or np.any(pseudopower >= primary_law[..., 0])
+                or not np.allclose(redraw_law, primary_law * 10. ** (offset_db / 10.), rtol=2e-6, atol=2e-8)):
+            raise ValueError('Analytic noise covariance must match the fixed-action views and squared noise scale')
     if coverage:
         view_builder = partial(coverage_views, coverage=coverage)
         factual, factual_reference, augmented, augmented_reference = view_builder(VIEWS[-1], item)
@@ -509,6 +565,8 @@ def fit(rt):
     if rf_mode == 'preserve':
         example_fn = partial(example_fn, project_teacher=preserve_tangents)
     build = partial(noise_cross_examples if cross else signal_examples if signal else examples, example_fn)
+    if law_mode:
+        build = partial(noise_law_examples, example_fn)
     if trajectory:
         build = partial(build, include_scale=True)
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -516,10 +574,10 @@ def fit(rt):
         probes = list(pool.map(partial(view_builder, VIEWS[-1]), smoke_rows))
         smoke_pairs = [group[2:] if coverage else group[:2] for group in probes]
         probe, probe_reference = (as_iq(np.stack(column)) for column in zip(*smoke_pairs, strict=True))
-        group = build(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True))) if use_scales else None
+        group = build(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True))) if extra_column else None
         smoke(rt, parent, head, *example_fn(probe, probe_reference)[:4], signal_group=group if signal else None,
               signal_pairs=signal_probe_pairs, cross_group=group if cross else None,
-              trajectory_group=group if trajectory else None)
+              trajectory_group=group if trajectory else None, law_group=group if law_mode else None)
         batches = partial(pair_batches, build, data, ids, receivers, view_builder=view_builder)
         cache = []
         for scene, rows in zip(VIEWS, panels, strict=True):
@@ -532,7 +590,7 @@ def fit(rt):
         columns = cache[(step - 1) % len(VIEWS)]
         index = torch.tensor(rng.choice(len(columns[0]), BATCH, replace=False).tolist(), dtype=torch.long)
         selected = tuple(column[index] for column in columns)
-        inputs, target, teacher = on_device(selected[:-1] if use_scales else selected)
+        inputs, target, teacher = on_device(selected[:-1] if extra_column else selected)
         optimizer.zero_grad(set_to_none=True)
         if isinstance(head, NativeDuraUnroll):
             risk = unroll_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
@@ -542,6 +600,11 @@ def fit(rt):
                 start = replay_start(inputs, target, teacher, selected[-1].flatten(0, 1).to(DEVICE))
                 replayed = head.stages(*inputs, start=start)
                 risk = risk + REPLAY_WEIGHT * trajectory_loss(parent.aperture, replayed, inputs[2], target, teacher, inputs[-1])
+        elif law_mode:
+            update, prediction, _ = head.details(*inputs)
+            waveform = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2], structure=structure)
+            law = selected[-1].flatten(0, 1).to(DEVICE)
+            risk = waveform + NOISE_LAW_WEIGHT * noise_covariance_loss(prediction, law, mode=law_mode)
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -573,8 +636,9 @@ def fit(rt):
     response_by_noise = {}
     cross_evidence = {}
     trajectory_evidence = {}
+    law_evidence = {}
     compare_levels = bool(coverage or source_scale)
-    if source_scale and not cross:
+    if source_scale and not (cross or law_mode):
         batches = partial(pair_batches, build, data, ids, receivers, view_builder=scaled_builder)
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
@@ -582,6 +646,7 @@ def fit(rt):
             responses = []
             noise_responses = []
             trajectories = []
+            laws = []
             for column in batches(scene, heldout, pool):
                 if signal and scene != VIEWS[0]:
                     responses.append(signal_diagnostic(parent.aperture.aperture, head, column, signal_probe_pairs))
@@ -589,7 +654,9 @@ def fit(rt):
                     noise_responses.append(noise_cross_diagnostic(parent.aperture.aperture, head, column))
                 if trajectory and scene != VIEWS[0]:
                     trajectories.append(trajectory_diagnostic(parent.aperture.aperture, head, column))
-                measures = tuple(diagnostic(parent.aperture, head, column[:-1] if use_scales else column,
+                if law_mode and scene != VIEWS[0]:
+                    laws.append(noise_law_diagnostic(head, column))
+                measures = tuple(diagnostic(parent.aperture, head, column[:-1] if extra_column else column,
                                             structure=bool(structure),
                                             coverage=compare_levels, view=view) for view in range(2 if compare_levels else 1))
                 slices.append(torch.stack(measures, dim=1))
@@ -620,6 +687,11 @@ def fit(rt):
                 if not destinations.isfinite().all():
                     raise ValueError('Nonfinite source-U recovery trajectory')
                 trajectory_evidence[scene] = dict(n=len(destinations), mean=destinations.mean(0).tolist())
+            if laws:
+                estimated_laws = torch.cat(laws)
+                if not estimated_laws.isfinite().all():
+                    raise ValueError('Nonfinite source-U noise law diagnostics')
+                law_evidence[scene] = dict(n=len(estimated_laws), mean=estimated_laws.mean(0).tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     if arm in UNROLL_ARMS:
         metrics = (*metrics, *UNROLL_METRICS)
@@ -638,6 +710,8 @@ def fit(rt):
         holdout.update(noise_response_metrics=list(NOISE_CROSS_METRICS), noise_response_by_scene=cross_evidence)
     if trajectory:
         holdout.update(trajectory_metrics=list(TRAJECTORY_METRICS), trajectory_by_scene=trajectory_evidence)
+    if law_mode:
+        holdout.update(noise_law_metrics=list(NOISE_LAW_METRICS), noise_law_by_scene=law_evidence)
     write(root / 'source-u-holdout.json', holdout)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
@@ -646,7 +720,7 @@ def fit(rt):
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
-          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode))
+          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode))
 
 
 def frozen_transfer(rt, contract):
@@ -681,6 +755,8 @@ def frozen_transfer(rt, contract):
             or smoke.get('trajectory_replay_probe', False) != trajectory
             or stamp.get('rf_tangent_mode') != RF_TANGENT_ARMS.get(arm)
             or smoke.get('rf_tangent_probe') != RF_TANGENT_ARMS.get(arm)
+            or stamp.get('noise_law_mode') != NOISE_LAW_ARMS.get(arm)
+            or smoke.get('noise_law_probe') != NOISE_LAW_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

@@ -69,7 +69,7 @@ def fit_chirp_gains(signal, reference):
 
 
 def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False, realization=None,
-                     receiver_session=None, propagation_seed=None, source_delta=None):
+                     receiver_session=None, propagation_seed=None, source_delta=None, include_noise_law=False):
     """Keep the physical replay identical to the registered native Full view."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
@@ -83,7 +83,7 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
     session = f'{namespace}/{receiver}' if receiver_session is None else receiver_session
     stream_options = {} if propagation_seed is None else {'propagation_seed': propagation_seed}
     stream = ChannelStream(cfg, seed, hardware(scene, session), **stream_options)
-    operator_options = {'return_operator': True} if redraw or source_delta is not None else {}
+    operator_options = {'return_operator': True} if redraw or source_delta is not None or include_noise_law else {}
     y, meta, traces = stream.process(np.pad(normalized, (0, delay)),
                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype),
                                      return_traces=True, **operator_options)
@@ -105,6 +105,13 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
         rng = np.random.default_rng(noise_seed)
         replacements = tuple(replace_noise(y, meta, traces, rng)[0][window] for _ in range(redraw))
         parts_out = (*parts_out, *replacements)
+    if include_noise_law:
+        from .w24_r31_noise_law import simulator_noise_law
+
+        main = np.broadcast_to(traces['operator_main'], y.shape)[window]
+        image = np.broadcast_to(traces['operator_image'], y.shape)[window]
+        law = simulator_noise_law(main, image, meta['added_noise_variance_reference'] * scale**2)
+        parts_out = (*parts_out, law)
     if source_delta is not None:
         from .physical_inverse import convolution, full_kernels
 
