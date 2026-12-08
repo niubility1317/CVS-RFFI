@@ -1,0 +1,228 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 分频带方向之外的复数残差恢复",
+  "description": "冻结 R78 的输出，以实际复数增益约束下的现有分带候选为基底。使用局部和较长范围的跨 chirp IQ 估计新残差，比较正交补读出和完整修正读出。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "chirp",
+    "bounded-update",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-recovery-channel-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-phase-ceiling-s2026112559-r01",
+    "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+    "20261208-phase1-lora-dura-solver-received-gate-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-unroll-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "9bea82f08a02439b61c2abb888a5c9ebbd78eda5",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-received-complement-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original source V panel and LoRa target archive slots. 32 each of 15 receivers with fixed 2026120761 positional RNG; existing R168 same physical slots.",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3460,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "父链同一源 U 契约。拟合仅使用源 U、同信道无新增噪声参考与独立重抽。训练零 F、TX、V、目标读取。冻结后源和目标评分独立，目标结果不回流。"
+  },
+  "checkpoint": {
+    "initialization": "冻结 R31、R73、R77、R78 和 R73 的既有 Clean 旁路。新残差头以零修正初始化。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+        "role": "R73 历史训练的冻结源域祖先，本轮只加载 R73 恢复权重。"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+        "role": "冻结的 R73 完整复数扣噪头及合法源域祖先"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+        "role": "冻结 R77 source-U 恢复器，加载时核对数据契约与训练身份",
+        "commit": "2c707c5b80093c364c36079dec82d94705f71675"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01",
+        "role": "冻结同源契约 R78，运行时检查源 U 与已有精确参考权限",
+        "commit": "7b68ff65b04a66d0ccb73da4a188d02230a530cd"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "主读出完整幅相修正。只使用现有方向正交补的读出共享权重，作为机制对照。正式 LoRa 480 物理包七景，冻结 E104，Clean ≥457、六景 ≥2575、低城区 ≥392。4,096 固定更新后冻结。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3，其余 7、0、2、6。计入实际容量及其他 owner 进程，每次一个本 run GPU worker。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-received-complement-s2026120773-r01/release --received-complement",
+    "stop_rule": "冻结父权重、真实源两路零修正、基底正交条件、非有限梯度、合法覆盖或独立评分失败时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/solver-received-complement.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/target-predictions.npz",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/state.json",
+    "local_artifacts/20261208-phase1-lora-dura-received-complement-s2026120773-r01/readback/target-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/source-u-holdout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "目标七景正确数、宏 F1、同包净变化与 95% 配对区间",
+      "源 U 留出 W24 中心误差、精确正交补及完整可行修正参考、补空间能量、精准输入修改量"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-received-complement-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "w24-received-complement-s2026120773",
+      "method": "LoRa DURA 分频带方向之外的复数残差恢复",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_anchor_run (RECEIVED_COMPLEMENT_RUN, COMPLEMENT_MODES)",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-received-complement-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "冻结 R78 的输出，以实际复数增益约束下的现有分带候选为基底。使用局部和较长范围的跨 chirp IQ 估计新残差，比较正交补读出和完整修正读出。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, weight decay 1e-4",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3,360 源 U 物理包，双信道各自的无额外噪声参考，固定 4,096 步，互斥源 U 留出 100 包。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-received-complement-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-received-complement-s2026120773-r01/release --received-complement",
+      "expected_artifacts": [
+        "smoke.json",
+        "fit.json",
+        "solver-received-complement.pt",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "state.json",
+        "source-u-holdout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "输入只含当前包。利用去扫频相邻样点相位增量、当前观测残差、R78 的既有改动和包端噪声提示。",
+    "源 U 独立信道各配本信道无新增噪声的精确参考；另测试精准输入。训练零 F、TX、V 和目标。",
+    "源留出中的精确修正是固定约束下的原生 IQ 投影，W24 误差用投影后真实孔径评估。实际目标无模拟器参考。"
+  ],
+  "registered_at": "2026-12-08T05:53:22+00:00"
+}
