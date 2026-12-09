@@ -1,0 +1,119 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04",
+  "group_id": "conditioned-iq-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "WiSig源V冻结默认头验证的独立替代行",
+  "description": "只替代WiSig在真实读者加载时缺失原始冻结F辅助代码的行。保留健康LoRa r03。已通过相同命令的真实checkpoint无查询smoke。复用完整的300包七景及原有冻结模型，不再准备数据。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "WiSig",
+    "LoRa",
+    "shared-iq-restoration",
+    "practical",
+    "source-only",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02",
+    "20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01",
+    "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98"
+  ],
+  "code": {
+    "commit": "af86c0d84bb0f7c22e275d3f8ca625356cba41a1",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03-release",
+    "environment": "N607 CVS-RFFI Torch 2.1.0+cu121 NumPy 2.2.5；依赖历史源V重放发布 20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release，实际启动脚本固定加载覆盖路径",
+    "config_refs": [
+      "experiments/pamf_lora_main/conditioned_iq_recovery_identity.py",
+      "experiments/pamf_lora_main/conditioned_iq_recovery.py",
+      "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "experiments/pamf_lora_main/conditioned_iq_recovery_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/{side}/predictions.npz",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "V": "本侧 r98 合法源 V 面板，300 个物理包，clean 和六 practical，仅测试。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "只访问合法源 V，GPU 进程输出全部预测后才允许 CPU 独立连接 TX。无目标或 query。"
+  },
+  "checkpoint": {
+    "initialization": "本机 r02 各侧独立冻结候选。N607 只作默认头推理。",
+    "sources": [
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/wisig/time_frequency/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/wisig/attention/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/wisig/unrolled/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/wisig/flow/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/lora/time_frequency/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/lora/attention/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/lora/unrolled/model.pt",
+      "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02/lora/flow/model.pt",
+      "历史 WiSig Tri-SIG-TIME SSL F0 默认头",
+      "历史 LoRa W24 E104 默认头"
+    ],
+    "selection_rule": "固定四候选全量比较，不用此评分更新任一 checkpoint。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前聊天主 Agent",
+    "gpu_policy": "仅WiSig GPU0 一条；LoRa留在原run",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04",
+    "launch_command": "前置配置已严格复现真实权重 smoke，随后自动盲预测与评分。",
+    "stop_rule": "合同、读者无法加载、非有限、身份一致性或预测覆盖技术问题停止对应行，保留全部产物。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/smoke.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/id-prediction.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/id-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "逐景冻结默认头准确率、配对改对和改错、六景物理包区间",
+      "实收/仅前端/线性/四候选同包七景"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "source_rx",
+      "physical_packet",
+      "method"
+    ],
+    "scorer_ref": "experiments.pamf_lora_main.conditioned_iq_recovery_identity score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-identity",
+      "method": "raw、front、linear、4 已冻结结构七景",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_identity.py",
+      "command": "env PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01/code OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03-release/experiments/pamf_lora_main/conditioned_iq_recovery_launch.py predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r02/models/wisig --batch 100",
+      "score_command": "env PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01/code OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES= /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03-release/experiments/pamf_lora_main/conditioned_iq_recovery_launch.py score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r02/models/wisig --batch 100",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig/predict.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121093,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "模型固定使用本侧已有科学训练种子。只抽取已核验源 V 物理包，使用历史重放固定种子；无适应训练。",
+      "smoke_command": "env PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_F_supcon50_clean_20261016_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_t2_locked_tailavg_sourcefold_20261015_r01/code:/home/szu2070436088/2510044040/CV-SincNet/releases/cvs_SIGTIME_evidence_responsibility_train20_20261015_r02/code:/home/szu2070436088/2510044040/CV-SincNet/releases/pamf_stage2_inference_20261021_r01/code OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03-release/experiments/pamf_lora_main/conditioned_iq_recovery_launch.py smoke wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04/wisig --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r02/models/wisig --batch 100"
+    }
+  ],
+  "replaces_run_id": "20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03",
+  "registered_at": "2026-12-09T17:48:44+00:00"
+}

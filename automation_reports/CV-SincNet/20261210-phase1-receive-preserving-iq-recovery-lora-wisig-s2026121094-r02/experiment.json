@@ -1,0 +1,214 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02",
+  "group_id": "conditioned-iq-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "只去附加扰动的共享接收域恢复后端",
+  "description": "根据首轮身份验证否决全波形重建。训练目标改为保留实际接收作用的无附加扰动参考 z；三种共享后端各侧从零训练。限幅不超过前端独立估计噪声 RMS 的 1.15 倍。使用新的物理IQ测试包和固定clean六景。 修复留出重放原先只产生3视图的覆盖错误，沿用已有合法拟合和验证数据、四个已冻结模型，其余两行继续从零训练。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "WiSig",
+    "LoRa",
+    "shared-iq-restoration",
+    "practical",
+    "source-only",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02",
+    "20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r03",
+    "20261210-phase1-conditioned-iq-recovery-source-v-lora-wisig-s2026121093-r04",
+    "20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01"
+  ],
+  "code": {
+    "commit": "df8d1b5e7a85344343bd8413e82fc5e17dfeafa8",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "本机核验 Windows 项目 Python、RTX 5070 Ti、PyTorch 2.10.0+cu128、CPU 数值线程 1；每侧独立的 TORCHINDUCTOR_CACHE_DIR，实体GPU优化器 smoke",
+    "cwd": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "config_refs": [
+      "experiments/pamf_lora_main/conditioned_iq_recovery.py",
+      "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "experiments/pamf_lora_main/conditioned_iq_recovery_identity.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "同侧 validated portable-source 的 opaque index 和 group，逐阶段 NPZ",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "各侧各900拟合、120校准，独立120全新测试物理包，与前一轮及所有前端诊断互斥。训练使用同一接收作用的 z 标签。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "仅源 U IQ 和合法 practical 重放配对。无 TX、正式目标、query 和识别器。留出预测产生前恢复模型只访问 fit/val。"
+  },
+  "checkpoint": {
+    "initialization": "四种后端各侧全部从零训练。前端单独冻结使用。",
+    "sources": [
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/wisig/fitted.joblib",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/policy.json",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/lora/fitted.joblib",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/policy.json"
+    ],
+    "selection_rule": "各侧合法验证物理包上的附加噪声残余能量选择checkpoint，冻结后同侧全七景波形盲测。"
+  },
+  "execution": {
+    "host": "本机，N607 原生 SSH/预检未通过；暂作为源域筛选环境",
+    "launch_owner": "当前聊天主 Agent",
+    "gpu_policy": "RTX 5070 Ti GPU0，最多各侧一个训练或预测进程。启动前验证空闲容量。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02",
+    "launch_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/run-side.py <wisig|lora>",
+    "stop_rule": "合同、数值、不可覆盖输出、GPU容量或盲预测矩阵失败时停该行。科学筛选报告相对 raw、前端单独修正、线性反演的配对收益以及 clean。"
+  },
+  "expected_artifacts": [
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise/run.log",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency/run.log",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention/run.log",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise/run.log",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency/run.log",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention/model.pt",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention/score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention/run.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "全带复数 NMSE、相位规约 NMSE、W24 NMSE",
+      "七景 clean 与扰动、冻结预测后包级区间和相对新增错误计数"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical_packet",
+      "source_group",
+      "scene",
+      "method"
+    ],
+    "scorer_ref": "experiments.pamf_lora_main.conditioned_iq_recovery_study score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-spectral_noise",
+      "method": "spectral_noise",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise --method spectral_noise --steps 320 --batch 32 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise"
+    },
+    {
+      "row_id": "wisig-time_frequency",
+      "method": "time_frequency",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency --method time_frequency --steps 320 --batch 32 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/time_frequency"
+    },
+    {
+      "row_id": "wisig-attention",
+      "method": "attention",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention --method attention --steps 320 --batch 32 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score wisig E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/attention"
+    },
+    {
+      "row_id": "lora-spectral_noise",
+      "method": "spectral_noise",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise --method spectral_noise --steps 320 --batch 6 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise"
+    },
+    {
+      "row_id": "lora-time_frequency",
+      "method": "time_frequency",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency --method time_frequency --steps 320 --batch 6 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/time_frequency"
+    },
+    {
+      "row_id": "lora-attention",
+      "method": "attention",
+      "config_ref": "experiments/pamf_lora_main/conditioned_iq_recovery_study.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study train lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention --method attention --steps 320 --batch 6 --width 40 --depth 6 --target z",
+      "output_root": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention",
+      "log_path": "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention/run.log",
+      "seeds": {
+        "model": 2026121092,
+        "split": null,
+        "data": 2026121094,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "独立目标物理包抽样2026121094；训练模拟源配对沿用匹配试验设置，所有训练权重从零。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.conditioned_iq_recovery_study score lora E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora --out E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/attention"
+    }
+  ],
+  "replaces_run_id": "20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r01",
+  "registered_at": "2026-12-09T17:56:29+00:00"
+}
