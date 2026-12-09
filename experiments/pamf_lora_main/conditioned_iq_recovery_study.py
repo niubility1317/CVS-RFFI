@@ -77,11 +77,12 @@ def replay(bank, groups, indices, partition, side):
     from .observation_gain_train import simulate_packet
 
     rng = np.random.default_rng(DATA_SEED)
+    full_matrix = partition in ('test', 'test-noise')
     columns = [[] for _ in range(5)]
     for i, source_index in enumerate(indices):
         x = bank['clean'][int(source_index)].numpy()
         x = (x / np.sqrt(front.power(x))).astype(np.complex64)
-        scenes = range(len(study.SCENES)) if partition == 'test' else (0, *rng.choice(np.arange(1, 7), 2, replace=False))
+        scenes = range(len(study.SCENES)) if full_matrix else (0, *rng.choice(np.arange(1, 7), 2, replace=False))
         for scene in scenes:
             if scene == 0:
                 ref, observation, noiseless = x, x, x
