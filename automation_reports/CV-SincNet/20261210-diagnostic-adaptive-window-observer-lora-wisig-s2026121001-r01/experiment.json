@@ -1,0 +1,119 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01",
+  "group_id": "phase1-adaptive-observation-front-end",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "自适应前端独立窗口与同包匹配检验",
+  "description": "本机CPU，仅观察。LoRa与WiSig各自提取120条历史合法源U包，只用第一份受扰IQ预测窗口与匹配位置。在各侧独立评分进程中，冻结匹配后才关联同包地面clean，比较同长度中央验证片段的复相关。无需恢复器、冻结分类器、TX标签或历史教师分数。 固定窗输出全部窗宽，主固定对照为 WiSig 32 点及 LoRa 128 点。WiSig 使用既定 24 点接收延迟，LoRa 延迟已补偿。预测选择跳过人工延拓区，评分在相同长度的中心 clean 窗上比较。",
+  "authorization": "2026-12-10 用户要求先独立检验自适应前端，不接恢复网络，两数据集完全独立。",
+  "tags": [
+    "LoRa",
+    "WiSig",
+    "source-only",
+    "front-end",
+    "windowed-timing",
+    "truth-last",
+    "cpu"
+  ],
+  "parent_run_ids": [
+    "20261202-phase1-unified-r17-observed-residual-s2026122901-r01"
+  ],
+  "code": {
+    "commit": "6c6d861a9754f3e0c4b681906c9d64105a1a550f",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "本机项目 phase1-cu128 Python，CPU NumPy，torch weights_only/mmap",
+    "cwd": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_window_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 源 U 与 LoRa Full 源 U，独立观察和评分",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "各本侧legal-source-pairs.pt opaque physical_u_rows、source_group_rows",
+    "split_id": "WiSig Main / LoRa lora_rx5_main_v1，沿用原合法源 U 划分",
+    "representation": "256 点 / 8192 点 complex64 原生包",
+    "roles": {
+      "U_s": "各抽 120 包。先使用 left 实收预测，再使用同包 clean 评分。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "源U IQ，冻结预测后用同包clean检验结构。无TX真值、教师分数、目标、query和任何训练。"
+  },
+  "checkpoint": {
+    "initialization": "无模型或checkpoint",
+    "sources": [],
+    "selection_rule": "三个固定读出，不拟合、不事后调阈值。"
+  },
+  "execution": {
+    "host": "本机",
+    "launch_owner": "当前聊天主Agent",
+    "gpu_policy": "CPU",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01",
+    "launch_command": "执行两侧各自 predict，再各自 score。逐行绝对命令见 rows。",
+    "stop_rule": "源配对合同、物理ID、预测完整性或窗口坐标错配时终止对应行。"
+  },
+  "expected_artifacts": [
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-observations.npz",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-score.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig.log",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-observations.npz",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-score.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "统一中心窗口clean复相关、阈值覆盖率和选中子集风险",
+      "每包配对差和按源会话分层重采样区间",
+      "窗口选择频率"
+    ],
+    "dimensions": [
+      "dataset",
+      "fixed_or_adaptive",
+      "physical_packet",
+      "source_session"
+    ],
+    "scorer_ref": "同一模块的独立 score 进程"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-observer",
+      "method": "固定窗口拟合、固定窗口交叉复核、自适应窗口交叉复核",
+      "config_ref": "experiments/pamf_lora_main/observation_window_probe.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.observation_window_probe predict wisig E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/wisig/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-observations.npz",
+      "output_root": "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-observations.npz",
+      "log_path": "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig.log",
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121001,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121002
+      },
+      "seed_notes": "只读诊断，无模型训练、增强、support或新数据划分。固定种子按来源组选择120包并在包级重采样。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.observation_window_probe score wisig E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/wisig/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-observations.npz --output E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/wisig-score.json"
+    },
+    {
+      "row_id": "lora-observer",
+      "method": "固定窗口拟合、固定窗口交叉复核、自适应窗口交叉复核",
+      "config_ref": "experiments/pamf_lora_main/observation_window_probe.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.observation_window_probe predict lora E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/lora/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-observations.npz",
+      "output_root": "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-observations.npz",
+      "log_path": "E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora.log",
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121001,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121002
+      },
+      "seed_notes": "只读诊断，无模型训练、增强、support或新数据划分。固定种子按来源组选择120包并在包级重采样。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.observation_window_probe score lora E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/lora/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-observations.npz --output E:/type10-7/local_artifacts/20261210-diagnostic-adaptive-window-observer-lora-wisig-s2026121001-r01/lora-score.json"
+    }
+  ],
+  "registered_at": "2026-12-09T16:43:21+00:00"
+}
