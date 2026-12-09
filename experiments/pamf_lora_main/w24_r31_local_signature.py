@@ -18,7 +18,7 @@ LOCAL_SIGNATURE_RUN = '20261209-phase1-lora-dura-r31-local-signature-mix-s202612
 LOCAL_SIGNATURE_MODES = ('nominal', 'r188_first_matched', 'r191_matched', 'r191_native',
                          'learned_structure', 'learned_complement')
 PHYSICAL_DIRECTION_ARM = 'native_physical_direction'
-PHYSICAL_DIRECTION_RUN = '20261209-phase1-lora-dura-r31-physical-direction-s2026120773-r02'
+PHYSICAL_DIRECTION_RUN = '20261209-phase1-lora-dura-r31-physical-direction-s2026120773-r03'
 PHYSICAL_DIRECTION_MODES = ('nominal', 'r188_first_matched', 'local_full', 'local_half')
 TILE = 64
 LAGS = (1, 4, 16)

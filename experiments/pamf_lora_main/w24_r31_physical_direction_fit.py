@@ -74,14 +74,17 @@ def prepare_views(example_fn, previous, metric, primary, reference, redraw):
         first = redirect_edit(exact - nominal.origin, nominal.origin, nominal.edit, *inputs[2:])
         full = metric.project(exact, first, inputs, nominal.edit, nominal.origin, matched=True)
         local_teacher = readout(space, start.legacy, full, inputs, nominal.origin)[0]
-        paired.append((*inputs, exact, nominal.edit, nominal.origin, scale, *start, *space, local_teacher))
+        # Cache every chirp of the gain basis under its physical packet row.
+        gain = space.gain.unflatten(0, (len(raw), -1))
+        paired.append((*inputs, exact, nominal.edit, nominal.origin, scale, *start, space.rows, gain, local_teacher))
     return tuple(torch.stack(items, dim=1).cpu() for items in zip(*paired, strict=True))
 
 
 def unpack(columns):
     *inputs, exact, nominal, origin, scale, first, legacy, carrier, sigma, rows, gain, teacher = (
         column.flatten(0, 1).to(DEVICE) for column in columns)
-    return inputs, exact, nominal, origin, scale, Start(first, legacy, carrier, sigma), SignatureSpace(rows, gain), teacher
+    space = SignatureSpace(rows, gain.flatten(0, 1))
+    return inputs, exact, nominal, origin, scale, Start(first, legacy, carrier, sigma), space, teacher
 
 
 def local_error(error, target):
