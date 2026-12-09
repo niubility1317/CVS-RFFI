@@ -1,0 +1,160 @@
+"""Frozen-default-head source V verification of the conditioned recoverers."""
+
+import argparse
+import json
+from pathlib import Path
+
+import joblib
+import numpy as np
+import torch
+
+from experiments.cric_dura_comparison.io import tensor
+
+from . import adaptive_iq_frontend_study as observations
+from . import conditioned_iq_recovery_study as study
+from .observation_gain_exact_source_v_probe import replay_inputs
+from .shared_iq_recognizer import training_recognizer
+from .unified_inherited_v_truth import source_truth
+
+
+PARENT = '20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98'
+SEED = 2026121093
+PER_RX = 60
+WISIG_DELAY = 24
+
+
+def panel(project, side):
+    folder = project / 'runs' / PARENT / side
+    evidence = json.loads((folder / 'prediction.json').read_text(encoding='utf-8'))
+    # The fixed historical producer does not put a source_role key into
+    # its proof. replay_inputs independently checks the original V membership.
+    if (evidence.get('status') != 'PREDICTIONS_FROZEN' or evidence.get('count') != 600
+            or evidence.get('source_truth_reads') != 0 or evidence.get('target_reads') != 0):
+        raise ValueError('Expected the registered source-V physical panel without truth')
+    with np.load(folder / 'predictions.npz', allow_pickle=False) as data:
+        ids, rx, day = (data[k] for k in ('ids', 'rx', 'day'))
+    rng = np.random.default_rng(SEED)
+    selected = np.sort(np.concatenate([rng.choice(np.flatnonzero(rx == r), PER_RX, replace=False)
+                                       for r in np.unique(rx)]))
+    if len(np.unique(ids)) != len(ids) or len(np.unique(rx)) != 5:
+        raise ValueError('Source V receiver count or physical IDs differ from the registered panel')
+    return ids[selected], rx[selected], day[selected]
+
+
+def aligned_receipt(waves, side, scene):
+    if side != 'wisig' or scene == 'clean':
+        return waves
+    return np.pad(waves[:, WISIG_DELAY:], ((0, 0), (0, WISIG_DELAY)), mode='reflect')
+
+
+def classifier_coordinates(recovered, archived, side, scene):
+    if side != 'wisig' or scene == 'clean':
+        return recovered
+    return torch.cat((archived[:, :WISIG_DELAY], recovered[:, :-WISIG_DELAY]), dim=-1)
+
+
+def complex_tensor(array, device):
+    # Native torch 2.1 on N607 has no active NumPy 2 bridge.
+    raw = np.ascontiguousarray(array, dtype=np.complex64)
+    return torch.view_as_complex(tensor(raw.view(np.float32).reshape(*raw.shape, 2), device))
+
+
+def prepare(project, side, root, frozen_front):
+    ids, rx, day = panel(project, side)
+    clean, replay = replay_inputs(project, side, ids, rx, day)
+    front = joblib.load(frozen_front / 'fitted.joblib')
+    policy = json.loads((frozen_front / 'policy.json').read_text(encoding='utf-8'))
+    if front['side'] != side or policy['side'] != side:
+        raise ValueError('Cannot construct features with the other dataset calibration')
+    for scene in observations.SCENES:
+        if scene == 'clean':
+            archived = np.asarray(clean, dtype=np.complex64)
+        else:
+            archived = np.asarray([replay(i, scene)[0] for i in range(len(ids))], dtype=np.complex64)
+        receive = aligned_receipt(archived, side, scene)
+        cached = study.front_features(receive, side, front, policy)
+        observations.save_npz(root / f'{scene}.npz', ids=ids, rx=rx, day=day, side=side, scene=scene,
+                              archived=archived, **cached)
+        print('SOURCE_V_RECEIVED_FROZEN', side, scene, len(ids), flush=True)
+
+
+@torch.inference_mode()
+def predict(project, side, root, models_root, modes, batch):
+    ids, rx, day = panel(project, side)
+    device = 'cuda:0'
+    recognize = training_recognizer(dict(project=str(project)), side)
+    models = [study.restore_model(models_root / method, side, device) for method in modes]
+    outputs = []
+    for scene in observations.SCENES:
+        data = observations.load_npz(root / f'{scene}.npz')
+        if (str(data['side']) != side or str(data['scene']) != scene or not np.array_equal(data['ids'], ids)
+                or not np.array_equal(data['rx'], rx) or not np.array_equal(data['day'], day)):
+            raise ValueError('Source V frozen scene has an invalid contract')
+        predictions, edits = [], []
+        for a in range(0, len(ids), batch):
+            sl = slice(a, a+batch)
+            args = [complex_tensor(data[key][sl], device) if key in ('y', 'delta', 'taps')
+                    else tensor(data[key][sl], device) for key in study.FIELDS]
+            raw, y, delta, taps, state = complex_tensor(data['archived'][sl], device), *args[:4]
+            waves = (y + delta, study.linear_map(y, delta, taps, state), *(model(*args) for model in models))
+            restored = (raw, *(classifier_coordinates(wave, raw, side, scene) for wave in waves))
+            if not all(bool(wave.isfinite().all()) for wave in restored):
+                raise FloatingPointError('Nonfinite source V recovery readout')
+            predictions.append(np.asarray([recognize(wave).argmax(-1).tolist() for wave in restored], dtype=np.int16))
+            edits.append(np.asarray([(wave - raw).abs().square().mean(-1).sqrt().tolist() for wave in restored]))
+        if scene == 'clean' and not np.all(np.concatenate(edits, axis=1) == 0.):
+            print('SOURCE_V_CLEAN_NONZERO_EDITS', side, np.count_nonzero(np.concatenate(edits, axis=1), axis=1).tolist(), flush=True)
+        outputs.append(np.concatenate(predictions, axis=1))
+        print('SOURCE_V_IDENTITY_PREDICTED', side, scene, len(ids), flush=True)
+    observations.save_npz(root / 'id-prediction.npz', ids=ids, rx=rx, day=day, side=side,
+                          scenes=observations.SCENES, modes=(*study.CONTROL, *modes), predictions=np.stack(outputs))
+
+
+def score(project, side, root, modes):
+    ids, rx, day = panel(project, side)
+    stored = observations.load_npz(root / 'id-prediction.npz')
+    decisions = stored['predictions']
+    expected = (*study.CONTROL, *modes)
+    if (str(stored['side']) != side or tuple(stored['modes']) != expected
+            or tuple(stored['scenes']) != observations.SCENES
+            or not all(np.array_equal(stored[k], value) for k, value in (('ids', ids), ('rx', rx), ('day', day)))
+            or decisions.shape != (len(observations.SCENES), len(expected), len(ids)) or decisions.min() < 0):
+        raise ValueError('Independent scoring requires a complete same-packet frozen matrix')
+    labels = source_truth(project, side, ids, rx)
+    hits = decisions == labels[None, None]
+    results = {}
+    for i, method in enumerate(expected):
+        result = dict(correct=hits[:, i].sum(1).tolist(), practical_total=int(hits[1:, i].sum()), controls={})
+        for j, control in enumerate(study.CONTROL):
+            before, after = hits[:, j], hits[:, i]
+            correct = ~before & after
+            wrong = before & ~after
+            result['controls'][control] = dict(improved=correct.sum(1).tolist(), degraded=wrong.sum(1).tolist(),
+                paired_practical_delta=observations.paired((correct[1:].astype(float)-wrong[1:]).mean(0), rx))
+        results[method] = result
+    observations.write_json(root / 'id-score.json', dict(side=side, packets=len(ids), scenes=observations.SCENES,
+                                                        results=results, layout='source V only'))
+    print('FROZEN_DEFAULT_HEAD_SOURCE_V_SCORE_COMPLETE', side, len(ids), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stage', choices=('prepare', 'predict', 'score'))
+    parser.add_argument('side', choices=('wisig', 'lora'))
+    parser.add_argument('project', type=Path)
+    parser.add_argument('root', type=Path)
+    parser.add_argument('--front', type=Path)
+    parser.add_argument('--models', type=Path)
+    parser.add_argument('--methods', nargs='+', default=list(study.recovery.METHODS))
+    parser.add_argument('--batch', type=int, default=20)
+    a = parser.parse_args()
+    if a.stage == 'prepare':
+        prepare(a.project, a.side, a.root, a.front)
+    elif a.stage == 'predict':
+        predict(a.project, a.side, a.root, a.models, a.methods, a.batch)
+    else:
+        score(a.project, a.side, a.root, a.methods)
+
+
+if __name__ == '__main__':
+    main()
