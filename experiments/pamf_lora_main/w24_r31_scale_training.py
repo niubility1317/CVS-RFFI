@@ -38,6 +38,8 @@ SCALE_ARMS = {
     'native_packet_spectral_noise': (4, True),
     'native_spectral_fixed_dose': (4, True),
     'native_spectral_fixed_dose_structure': (4, True),
+    'native_spectral_bias_direct': (4, False),
+    'native_spectral_bias_redraw': (4, False),
 }
 
 

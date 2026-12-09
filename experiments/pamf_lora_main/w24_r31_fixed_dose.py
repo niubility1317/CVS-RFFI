@@ -12,7 +12,9 @@ from .w24_r31_packet_spectral import PacketSpectralTransfer
 
 
 FIXED_DOSE_ARMS = {'native_spectral_fixed_dose': False, 'native_spectral_fixed_dose_structure': True}
+BIAS_SPLIT_ARMS = {'native_spectral_bias_direct': 'direct', 'native_spectral_bias_redraw': 'redraw'}
 FIXED_DOSE_OBJECTIVE = 'r163_native_fixed_dose_direction_v1'
+BIAS_SPLIT_OBJECTIVE = 'r166_fixed_dose_bias_split_v1'
 FIXED_DOSE_METRICS = ('fixed_dose_parent_w24_mse', 'fixed_dose_target_w24_mse', 'fixed_dose_parent_alignment',
                       'fixed_dose_alignment', 'fixed_dose_rms_delta')
 EPS = 1e-8
@@ -79,7 +81,7 @@ class FixedDoseTransfer(nn.Module):
         self.wave = JointTemporalPrior()
         self.register_buffer('position', torch.linspace(-1., 1., CHIRP_POINTS), persistent=False)
 
-    def details(self, observed, anchor, base, old, radius, active):
+    def direction_features(self, observed, anchor, base, old, radius, active):
         with torch.no_grad():
             spectral = self.spectral
             result = spectral.rollout(observed, anchor, base, old, radius, active)
@@ -94,13 +96,81 @@ class FixedDoseTransfer(nn.Module):
             cues = torch.stack((positions, result.sigma.log().expand_as(positions),
                                 aligned[0].abs().log1p(), aligned[2].abs().log1p()), dim=2)
             features = torch.cat((waves.real.asinh(), waves.imag.asinh(), cues), dim=2)
-        real, imag, gain_real, gain_imag = self.wave(features).tanh().unbind(2)
-        estimated = torch.complex(real, imag) + torch.complex(gain_real, gain_imag) * aligned[2]
-        proposal = direction + (estimated * result.carrier * result.sigma).flatten(-2)
+        return features, aligned[2], result.carrier, result.sigma, direction, origin, previous
+
+    @staticmethod
+    def native_estimate(fields, direction, carrier, sigma):
+        real, imag, gain_real, gain_imag = fields.tanh().unbind(2)
+        estimate = torch.complex(real, imag) + torch.complex(gain_real, gain_imag) * direction
+        return (estimate * carrier * sigma).flatten(-2)
+
+    def details(self, observed, anchor, base, old, radius, active):
+        features, aligned, carrier, sigma, direction, origin, previous = self.direction_features(
+            observed, anchor, base, old, radius, active)
+        proposal = direction + self.native_estimate(self.wave(features), aligned, carrier, sigma)
         return FixedDoseReadout(redirect_edit(proposal, origin, previous, base, old, radius, active), origin, previous)
 
     def forward(self, observed, anchor, base, old, radius, active):
         return self.details(observed, anchor, base, old, radius, active).edit
+
+
+class BiasSplitReadout(NamedTuple):
+    edit: torch.Tensor
+    origin: torch.Tensor
+    previous: torch.Tensor
+    stable: torch.Tensor
+
+
+def correction_path(inputs, dilation):
+    branch = nn.Sequential(
+        nn.Conv1d(inputs, 32, 9, padding=4),
+        nn.SiLU(),
+        nn.Conv1d(32, 32, 9, dilation=dilation, padding=4 * dilation),
+        nn.SiLU(),
+        nn.Conv1d(32, 4, 1),
+    )
+    nn.init.zeros_(branch[-1].weight)
+    nn.init.zeros_(branch[-1].bias)
+    return branch
+
+
+class BiasSplitTransfer(FixedDoseTransfer):
+    """Separate packet-context bias and realization-specific corrections to R166."""
+
+    def __init__(self):
+        super().__init__()
+        self.wave.eval().requires_grad_(False)
+        self.stable = correction_path(28, dilation=8)
+        self.private = correction_path(14, dilation=2)
+
+    def proposals(self, observed, anchor, base, old, radius, active):
+        features, aligned, carrier, sigma, direction, origin, previous = self.direction_features(
+            observed, anchor, base, old, radius, active)
+        with torch.no_grad():
+            parent = direction + self.native_estimate(self.wave(features), aligned, carrier, sigma)
+        context = features.mean(dim=1, keepdim=True).expand_as(features)
+        shared_fields = self.stable(torch.cat((features, context), dim=2).flatten(0, 1)).unflatten(0, features.shape[:2])
+        local_fields = self.private(features.flatten(0, 1)).unflatten(0, features.shape[:2])
+        shared = self.native_estimate(shared_fields, aligned, carrier, sigma)
+        local = self.native_estimate(local_fields, aligned, carrier, sigma)
+        # Only the stable teacher supervises the packet-context branch.
+        return parent + shared.detach() + local, parent + shared, origin, previous
+
+    def details(self, observed, anchor, base, old, radius, active):
+        full, shared, origin, previous = self.proposals(observed, anchor, base, old, radius, active)
+        edit = redirect_edit(full, origin, previous, base, old, radius, active)
+        stable = redirect_edit(shared, origin, previous, base, old, radius, active)
+        return BiasSplitReadout(edit, origin, previous, stable)
+
+    def forward(self, observed, anchor, base, old, radius, active):
+        full, _, origin, previous = self.proposals(observed, anchor, base, old, radius, active)
+        return redirect_edit(full, origin, previous, base, old, radius, active)
+
+
+def stable_bias_targets(targets, restored, scales):
+    """Subtract independent-view restoration in the current view's normalization."""
+    physical = restored * scales
+    return targets + (physical - physical.flip(dims=(1,))) / scales
 
 
 def fixed_dose_teacher(output, inputs, teacher):
