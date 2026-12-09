@@ -46,6 +46,7 @@ from .w24_observation_residual_source import (
 )
 from .w24_packet_reconstruction import source_tools
 from .w24_peer_signal_prior import WienerPeerSignalPrior
+from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
 from .w24_solver_amplitude import (
     amplitude_features, amplitude_mix, mix_received_update, optimal_amplitude_weight, project_received_update,
 )
@@ -176,6 +177,7 @@ R31_TRANSFER_RUNS = {
     'native_spectral_bias_mean': '20261209-phase1-lora-dura-r31-spectral-bias-mean8-s2026120773-r01',
     'native_spectral_bias_mean_private': '20261209-phase1-lora-dura-r31-spectral-bias-mean8-private-s2026120773-r01',
     'native_dose_refinement': '20261209-phase1-lora-dura-r31-dose-refinement-s2026120773-r01',
+    **CONSENSUS_ARMS,
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -532,6 +534,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_native_transfer') in CONSENSUS_ARMS:
+        from .w24_r31_consensus_fit import fit as fit_consensus
+
+        return fit_consensus(rt)
     if rt.get('r31_native_transfer'):
         from .w24_r31_native_transfer_fit import fit as fit_transfer
 
@@ -984,6 +990,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') in CONSENSUS_ARMS:
+        from .w24_r31_consensus_fit import frozen_consensus
+
+        return frozen_consensus(rt, contract)
     if rt.get('r31_native_transfer'):
         from .w24_r31_native_transfer_fit import frozen_transfer
 
@@ -1027,6 +1037,8 @@ def r31_residual_modes(rt):
         baseline = (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES)
         if arm == DOSE_REFINEMENT_ARM:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in DOSE_REFINEMENT_MODES))
+        if arm in CONSENSUS_ARMS:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in CONSENSUS_MODES))
         if arm in UNROLL_ARMS:
             return (*baseline, f'r31_{arm}_stage1', f'r31_{arm}_stage2')
         return (*baseline, f'r31_{arm}_transfer')
@@ -1464,6 +1476,8 @@ def main():
                       [4] if args.r31_native_transfer in ('native_spectral_bias_direct', 'native_spectral_bias_mean') else
                       [2] if args.r31_native_transfer in ('native_spectral_bias_redraw', 'native_spectral_bias_mean_private') else
                       [3] if args.r31_native_transfer == 'native_dose_refinement' else
+                      [2] if args.r31_native_transfer == 'native_consensus_alternating' else
+                      [4] if args.r31_native_transfer == 'native_consensus_dual' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1490,7 +1504,9 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
-            bias_split = args.r31_native_transfer in ('native_spectral_bias_direct', 'native_spectral_bias_redraw',
+            consensus = args.r31_native_transfer in CONSENSUS_ARMS
+            bias_split = consensus or args.r31_native_transfer in (
+                                                       'native_spectral_bias_direct', 'native_spectral_bias_redraw',
                                                        'native_spectral_bias_mean', 'native_spectral_bias_mean_private',
                                                        'native_dose_refinement')
             if bias_split or args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
@@ -1514,6 +1530,9 @@ def main():
             if args.r31_native_transfer == 'native_dose_refinement':
                 rt['dose_refinement_parent'] = str(runs / R31_TRANSFER_RUNS['native_spectral_bias_redraw'])
                 rt['external_releases'].append(rt['dose_refinement_parent'])
+            if consensus:
+                rt['consensus_parent'] = str(runs / R31_TRANSFER_RUNS[CONSENSUS_PARENT])
+                rt['external_releases'].append(rt['consensus_parent'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
