@@ -15,12 +15,13 @@ from . import conditioned_iq_recovery_study as study
 from .dura_real_gain_fit import activate_wisig_archive
 from .observation_gain_exact_source_v_probe import replay_inputs
 from .shared_practical_urban_run import source_teacher
-from .unified_inherited_v_truth import CLASSES_PER_SIDE, WISIG_RELEASE, source_truth
+from .unified_inherited_v_truth import CLASSES_PER_SIDE, SOURCE, WISIG_RELEASE, load_array, lora_source, source_truth, wisig_config
 
 
 PARENT = '20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98'
 SEED = 2026121093
 PER_RX = 60
+FRESH_PER_RX = 120
 WISIG_DELAY = 24
 
 
@@ -34,6 +35,8 @@ def panel(project, side, split='first'):
         raise ValueError('Expected the registered source-V physical panel without truth')
     with np.load(folder / 'predictions.npz', allow_pickle=False) as data:
         ids, rx, day = (data[k] for k in ('ids', 'rx', 'day'))
+    if split == 'fresh':
+        return fresh_panel(project, side, ids)
     rng = np.random.default_rng(SEED)
     selected = np.sort(np.concatenate([rng.choice(np.flatnonzero(rx == r), PER_RX, replace=False)
                                        for r in np.unique(rx)]))
@@ -42,6 +45,26 @@ def panel(project, side, split='first'):
     if split == 'second':
         selected = np.setdiff1d(np.arange(len(ids)), selected)
     return ids[selected], rx[selected], day[selected]
+
+
+def fresh_panel(project, side, excluded):
+    if side == 'wisig':
+        _, root = wisig_config(project)
+        role = load_array(root, 'roles')
+        keep = role == 'V'
+        ids, rx, day = (load_array(root, key)[keep] for key in ('physical_ids','rx','day'))
+    else:
+        with np.load(lora_source(project) / 'V_metadata.npz', allow_pickle=False) as meta:
+            ids = meta['ids']
+            rx = np.asarray(SOURCE)[meta['rx_i']]
+        day = np.full(ids.shape, 'unavailable')
+    rng = np.random.default_rng(SEED + 37)
+    eligible = ~np.isin(ids, excluded)
+    chosen = np.sort(np.concatenate([rng.choice(np.flatnonzero((rx==value)&eligible), FRESH_PER_RX, replace=False)
+                                     for value in np.unique(rx)]))
+    if len(chosen) != 5*FRESH_PER_RX or len(np.unique(ids[chosen])) != len(chosen):
+        raise ValueError('Expected five receiver groups and unique fresh source-V packets')
+    return ids[chosen], rx[chosen], day[chosen]
 
 
 def aligned_receipt(waves, side, scene):
@@ -107,12 +130,13 @@ def smoke(project, side, models_root, modes):
     print('REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS', side, *modes, flush=True)
 
 
-def method_modes(modes, doses):
-    return (*study.CONTROL, *(m if amount == 1. else f'{m}_dose{amount:.2f}' for m in modes for amount in doses))
+def method_modes(modes, doses, compare_aligned=False):
+    nominal = (*study.CONTROL, *(m if amount == 1. else f'{m}_dose{amount:.2f}' for m in modes for amount in doses))
+    return (*nominal, *(f'aligned_{mode}' for mode in nominal)) if compare_aligned else nominal
 
 
 @torch.no_grad()
-def predict(project, side, root, models_root, modes, batch, split, doses):
+def predict(project, side, root, models_root, modes, batch, split, doses, compare_aligned):
     ids, rx, day = panel(project, side, split)
     device = 'cuda:0'
     recognize = reader(project, side)
@@ -134,6 +158,8 @@ def predict(project, side, root, models_root, modes, batch, split, doses):
                      *(candidate if amount == 1. else y + amount*(candidate-y)
                        for candidate in readouts for amount in doses))
             restored = (raw, *(classifier_coordinates(wave, raw, side, scene) for wave in waves))
+            if compare_aligned:
+                restored = (*restored, y, *waves)
             if not all(bool(wave.isfinite().all()) for wave in restored):
                 raise FloatingPointError('Nonfinite source V recovery readout')
             logits = [recognize(wave) for wave in restored]
@@ -147,14 +173,14 @@ def predict(project, side, root, models_root, modes, batch, split, doses):
         outputs.append(np.concatenate(predictions, axis=1))
         print('SOURCE_V_IDENTITY_PREDICTED', side, scene, len(ids), flush=True)
     observations.save_npz(root / 'id-prediction.npz', ids=ids, rx=rx, day=day, side=side,
-                          scenes=observations.SCENES, modes=method_modes(modes, doses), predictions=np.stack(outputs))
+                          scenes=observations.SCENES, modes=method_modes(modes, doses, compare_aligned), predictions=np.stack(outputs))
 
 
-def score(project, side, root, modes, split, doses):
+def score(project, side, root, modes, split, doses, compare_aligned):
     ids, rx, day = panel(project, side, split)
     stored = observations.load_npz(root / 'id-prediction.npz')
     decisions = stored['predictions']
-    expected = method_modes(modes, doses)
+    expected = method_modes(modes, doses, compare_aligned)
     if (str(stored['side']) != side or tuple(stored['modes']) != expected
             or tuple(stored['scenes']) != observations.SCENES
             or not all(np.array_equal(stored[k], value) for k, value in (('ids', ids), ('rx', rx), ('day', day)))
@@ -164,9 +190,11 @@ def score(project, side, root, modes, split, doses):
     labels = source_truth(project, side, ids, rx)
     hits = decisions == labels[None, None]
     results = {}
+    controls = (*study.CONTROL, 'aligned_raw', 'aligned_front_only') if compare_aligned else study.CONTROL
     for i, method in enumerate(expected):
         result = dict(correct=hits[:, i].sum(1).tolist(), practical_total=int(hits[1:, i].sum()), controls={})
-        for j, control in enumerate(study.CONTROL):
+        for control in controls:
+            j = expected.index(control)
             before, after = hits[:, j], hits[:, i]
             correct = ~before & after
             wrong = before & ~after
@@ -188,19 +216,22 @@ def main():
     parser.add_argument('--models', type=Path)
     parser.add_argument('--methods', nargs='+', default=list(study.recovery.METHODS))
     parser.add_argument('--batch', type=int, default=20)
-    parser.add_argument('--split', choices=('first','second'), default='first')
+    parser.add_argument('--split', choices=('first','second','fresh'), default='first')
     parser.add_argument('--doses', nargs='+', type=float, default=[1.])
+    parser.add_argument('--compare-aligned', action='store_true')
     a = parser.parse_args()
     if any(not 0. < dose <= 1. for dose in a.doses) or len(set(method_modes(a.methods, a.doses))) != len(method_modes(a.methods, a.doses)):
         parser.error('Doses must lie in (0, 1] and give distinct frozen readout names')
+    if a.compare_aligned and a.side != 'wisig':
+        parser.error('The archived 24-point alignment comparison is defined for WiSig')
     if a.stage == 'prepare':
         prepare(a.project, a.side, a.root, a.front, a.split)
     elif a.stage == 'smoke':
         smoke(a.project, a.side, a.models, a.methods)
     elif a.stage == 'predict':
-        predict(a.project, a.side, a.root, a.models, a.methods, a.batch, a.split, a.doses)
+        predict(a.project, a.side, a.root, a.models, a.methods, a.batch, a.split, a.doses, a.compare_aligned)
     else:
-        score(a.project, a.side, a.root, a.methods, a.split, a.doses)
+        score(a.project, a.side, a.root, a.methods, a.split, a.doses, a.compare_aligned)
 
 
 if __name__ == '__main__':
