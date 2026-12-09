@@ -79,6 +79,14 @@ def physical_observations(y, side, model, policy, *, controls=False):
                 interval=np.stack((noise * np.exp(-margin), noise * np.exp(margin))))
 
 
+def match_aligned_input(iq, side, model):
+    shift = CONFIG[side]['clean_offset']
+    # The verified matcher uses the old cache lattice and excludes the
+    # synthetic prefix. Convert sample coordinates back at the API boundary.
+    view = np.pad(iq, (shift, 0), mode='reflect')[:len(iq)] if shift else iq
+    return front.calibrated_matches(view, side, model['matches'])
+
+
 def observe(iq, side, model, policy):
     """Use a frozen side-specific policy on one packet without changing the supplied IQ."""
     spec = CONFIG[side]
@@ -88,8 +96,10 @@ def observe(iq, side, model, policy):
     if not np.any(iq):
         raise ValueError('A silent packet has no observation evidence')
     info = physical_observations(iq[None], side, model, policy)
-    matches = front.calibrated_matches(iq, side, model['matches'])[policy['selected_match']]
-    return dict(received_iq=iq, structural_centers=spec['centres'], structural_edges=matches,
+    shift = spec['clean_offset']
+    matches = match_aligned_input(iq, side, model)[policy['selected_match']][:, [0, 1, 4]]
+    matches[:, 0] -= shift
+    return dict(received_iq=iq, structural_centers=tuple(c - shift for c in spec['centres']), structural_edges=matches,
                 action=info['action'][0], noise_power=float(info['noise_power'][0, 0]),
                 noise_interval=info['interval'][:, 0], correction_enabled=bool(info['enabled'][0]),
                 direction=info['directions'][0, 0])
@@ -108,11 +118,30 @@ def predict(bank, groups, side, parent, root):
         raise ValueError('Confirmation policy, model and received rows must match')
     bank_records = [front.calibrated_matches(bank['left'][int(i)].numpy(), side, model['matches']) for i in selected]
     records = np.asarray([list(row.values()) for row in bank_records]).transpose(0, 2, 1, 3)
+    same_input = [list(match_aligned_input(iq, side, model).values()) for iq in received['y']]
     physical = physical_observations(received['y'], side, model, policy, controls=True)
     study.save_npz(root / 'confirm-predictions.npz', side=side, index=received['index'], scene=received['scene'],
                    structural_index=selected, structure=records, match_methods=list(bank_records[0]),
+                   same_input_structure=np.asarray(same_input).transpose(0, 2, 1, 3),
                    fixed_action=model['fixed_action'], **physical)
     print(f'CONFIRMATION_PREDICTIONS_FROZEN {side} {len(selected)}', flush=True)
+
+
+def same_input_score(pred, truth, side, policy, groups):
+    names = pred['match_methods'].tolist()
+    routes = list(dict.fromkeys((policy['selected_match'], policy['structural_baseline'], 'adaptive',
+                                'prior_adaptive_crosschecked')))
+    indices = [names.index(route) for route in routes]
+    record = pred['same_input_structure'][:, :, indices, 0]
+    measurements = np.asarray([study.true_match(wave, side, centers, hidden=False).mean(0)
+                               for wave, centers in zip(truth['x'], record, strict=True)])
+    scenes = pred['scene']
+    baseline = routes.index(policy['structural_baseline'])
+    values = measurements[scenes != 0].reshape(-1, len(study.SCENES)-1, len(routes)).mean(1)
+    return {name: dict(by_scene={study.SCENES[i]: float(measurements[scenes == i, col].mean())
+                                 for i in range(len(study.SCENES))},
+                       vs_fixed_practical=study.paired(values[:, col] - values[:, baseline], groups))
+            for col, name in enumerate(routes)}
 
 
 def score(bank, groups, side, root):
@@ -143,6 +172,7 @@ def score(bank, groups, side, root):
                   guard_practical_activated=int(pred['enabled'][active].sum()),
                   direction_modes=('selected_guarded_outer', *COMPARATORS),
                   structure=study.structure_score(bank, side, pred, policy, groups), direction=direction, action=actions,
+                  same_input_structure=same_input_score(pred, truth, side, policy, groups[selected]),
                   noise_abs_db_mean=error.mean(1).tolist(),
                   noise_interval_coverage=float(((actual >= lower) & (actual <= upper))[active].mean()),
                   noise_interval_halfwidth_db=float(10. / np.log(10.) * policy['noise_log_margin']))
