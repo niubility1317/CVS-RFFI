@@ -47,6 +47,7 @@ from .w24_observation_residual_source import (
 from .w24_packet_reconstruction import source_tools
 from .w24_peer_signal_prior import WienerPeerSignalPrior
 from .w24_r31_blind_prior import BLIND_ARMS, BLIND_MODES, BLIND_PARENT
+from .w24_r31_aperture_writeback import WRITEBACK_ARM, WRITEBACK_MODES, WRITEBACK_RUN
 from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
 from .w24_r31_joint_moments import CROSSED_ARM, INDEPENDENT_ARM, MOMENT_ARMS, MOMENT_MODES
 from .w24_solver_amplitude import (
@@ -183,6 +184,7 @@ R31_TRANSFER_RUNS = {
     **CONSENSUS_ARMS,
     **BLIND_ARMS,
     **MOMENT_ARMS,
+    WRITEBACK_ARM: WRITEBACK_RUN,
     R31_CANDIDATE_MIX_ARM: '20261209-phase1-lora-dura-r31-candidate-mix-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
@@ -1008,6 +1010,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') == WRITEBACK_ARM:
+        from .w24_r31_aperture_writeback import frozen_writeback
+
+        return frozen_writeback(rt, contract)
     if rt.get('r31_native_transfer') in MOMENT_ARMS:
         from .w24_r31_joint_moments_fit import frozen_moments
 
@@ -1071,6 +1077,8 @@ def r31_residual_modes(rt):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in CONSENSUS_MODES))
         if arm in MOMENT_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in MOMENT_MODES))
+        if arm == WRITEBACK_ARM:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in WRITEBACK_MODES))
         if arm in BLIND_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in BLIND_MODES))
         if arm == R31_CANDIDATE_MIX_ARM:
@@ -1193,7 +1201,8 @@ def predict_source(rt):
                             received_gate=received_gate, received_unroll=received_unroll, r31_split=r31_split)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
-        if received_gate is None and received_unroll is None and r31_split is None:
+        if (received_gate is None and received_unroll is None and r31_split is None
+                or rt.get('r31_native_transfer') == WRITEBACK_ARM):
             write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
         print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
@@ -1451,7 +1460,7 @@ def main():
                       wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN),
                       wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                      train=True, r31_residual_split=True, r31_reliability=reliability,
+                      train=args.r31_native_transfer != WRITEBACK_ARM, r31_residual_split=True, r31_reliability=reliability,
                       r31_context_prior=args.r31_context_prior, r31_direction=args.r31_direction,
                       r31_risk_mix=args.r31_risk_mix, r31_aperture_complement=aperture_complement,
                       r31_aperture_from_r31=args.r31_aperture_from_r31, r31_direction_dose=direction_dose,
@@ -1520,6 +1529,7 @@ def main():
                       [4] if args.r31_native_transfer == 'native_blind_cross_chirp' else
                       [2] if args.r31_native_transfer == INDEPENDENT_ARM else
                       [4] if args.r31_native_transfer == CROSSED_ARM else
+                      [4] if args.r31_native_transfer == WRITEBACK_ARM else
                       [4] if args.r31_native_transfer == R31_CANDIDATE_MIX_ARM else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
@@ -1547,7 +1557,8 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
-            consensus = args.r31_native_transfer in (*CONSENSUS_ARMS, *MOMENT_ARMS)
+            writeback = args.r31_native_transfer == WRITEBACK_ARM
+            consensus = writeback or args.r31_native_transfer in (*CONSENSUS_ARMS, *MOMENT_ARMS)
             blind_prior = args.r31_native_transfer in BLIND_ARMS
             candidate_mix = args.r31_native_transfer == R31_CANDIDATE_MIX_ARM
             bias_split = consensus or blind_prior or candidate_mix or args.r31_native_transfer in (
@@ -1578,6 +1589,9 @@ def main():
             if consensus:
                 rt['consensus_parent'] = str(runs / R31_TRANSFER_RUNS[CONSENSUS_PARENT])
                 rt['external_releases'].append(rt['consensus_parent'])
+            if writeback:
+                rt['writeback_parent'] = str(runs / R31_TRANSFER_RUNS[CROSSED_ARM])
+                rt['external_releases'].append(rt['writeback_parent'])
             if blind_prior:
                 rt['blind_prior_parent'] = str(runs / R31_TRANSFER_RUNS[BLIND_PARENT])
                 rt['external_releases'].append(rt['blind_prior_parent'])
