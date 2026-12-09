@@ -132,7 +132,7 @@ def verify_geometry(packed, edits):
     for edit in edits:
         if (not edit.isfinite().all() or edit[~active].count_nonzero()
                 or ((old + edit).norm(dim=-1)[active] > radius[active] + 3e-5).any()):
-            raise ValueError('Phase rotation exceeded the original budget or changed the bypass')
+            raise ValueError('Fixed-dose rotation exceeded the original budget or changed the bypass')
         torch.testing.assert_close(chirp_shape(edit, base), edit, atol=2e-6, rtol=2e-4)
         torch.testing.assert_close((edit - origin).norm(dim=-1), dose, atol=4e-5, rtol=5e-4)
 

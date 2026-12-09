@@ -52,13 +52,13 @@ def phase_wave(basis, coefficients):
     return (basis * coefficients[..., None]).sum(dim=-2).flatten(-2)
 
 
-def rotate_on_cap(inputs, legacy, origin, change):
+def rotate_on_cap(inputs, legacy, origin, change, *, maximum_tangent=MAX_TANGENT):
     """Shorten an infeasible step in the same plane without redirecting it."""
     _, _, _, old, radius, active = inputs
     ray = legacy - origin
     dose = ray.norm(dim=-1, keepdim=True)
     change = change - ray * (inner_real(ray, change) / dose.square().clamp_min(1e-12))
-    max_change = MAX_TANGENT * dose
+    max_change = maximum_tangent * dose
     change = change * (max_change / change.norm(dim=-1, keepdim=True).clamp_min(1e-8)).clamp_max(1.)
     center = origin + old
     # Keep the feasibility search outside the learned direction gradient.
