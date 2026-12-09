@@ -28,16 +28,14 @@ def unit_or(wave, fallback, minimum=EPS):
     return torch.where(norm > minimum, wave / norm.clamp_min(minimum), fallback)
 
 
-def redirect_edit(proposal, origin, previous, base, old, radius, active):
-    """Find a direction on the fixed-dose sphere inside the existing native budget."""
-    direction = previous - origin
+def redirect_increment(proposal, direction, center, radius):
+    """Use the original increment's length and constrain the new endpoint to the ball."""
     dose = direction.norm(dim=-1, keepdim=True)
     previous_unit = direction / dose.clamp_min(EPS)
-    requested = unit_or(chirp_shape(proposal, base), previous_unit)
+    requested = unit_or(proposal, previous_unit)
 
-    # The editable state is old + origin. Fixing the incremental norm converts
-    # the ball constraint on the new state into a bound on one real component.
-    center = old + origin
+    # Fixing the incremental norm converts the ball constraint on the new
+    # state into a bound on the real component along its starting state.
     distance = center.norm(dim=-1, keepdim=True)
     axis = center / distance.clamp_min(EPS)
     radial = inner_real(axis, requested)
@@ -54,7 +52,15 @@ def redirect_edit(proposal, origin, previous, base, old, radius, active):
     redirected = torch.where(tangent.norm(dim=-1, keepdim=True) > EPS, redirected, previous_unit)
     restrict = (distance > EPS) & (dose > EPS) & (radial > allowed)
     unit = torch.where(restrict, redirected, requested)
-    edit = realize_edit(origin + dose * unit, base, old, radius, active)
+    return torch.where(dose > EPS, dose * unit, direction)
+
+
+def redirect_edit(proposal, origin, previous, base, old, radius, active):
+    """Find a direction on the fixed-dose sphere inside the existing native budget."""
+    direction = previous - origin
+    rotated = redirect_increment(chirp_shape(proposal, base), direction, old + origin, radius)
+    dose = direction.norm(dim=-1, keepdim=True)
+    edit = realize_edit(origin + rotated, base, old, radius, active)
     return torch.where((dose > EPS) & active[:, None], edit, previous)
 
 
