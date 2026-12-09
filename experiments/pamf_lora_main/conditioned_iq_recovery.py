@@ -5,7 +5,7 @@ from torch import nn
 from torch.nn import functional as F
 
 
-METHODS = ('time_frequency', 'attention', 'unrolled', 'flow')
+METHODS = ('time_frequency', 'attention', 'unrolled', 'flow', 'spectral_noise')
 FEATURES = 14
 
 
@@ -110,13 +110,43 @@ class ConditionedPrior(nn.Module):
         return complex_wave(self.head(F.silu(x)))
 
 
+class SpectralNoise(nn.Module):
+    """Learn a bounded shrinkage in the measured IQ complex spectral direction."""
+
+    def __init__(self, width, depth):
+        super().__init__()
+        layers = [nn.Conv2d(5, width, 3, padding=1), nn.SiLU()]
+        for _ in range(depth - 2):
+            layers.extend((nn.Conv2d(width, width, 3, padding=1, groups=width),
+                           nn.Conv2d(width, width, 1), nn.SiLU()))
+        self.body = nn.Sequential(*layers)
+        self.readout = nn.Conv2d(width, 1, 1)
+        nn.init.zeros_(self.readout.weight)
+        nn.init.zeros_(self.readout.bias)
+
+    def forward(self, y, suggestion, noise_power):
+        width = 128 if y.shape[-1] <= 512 else 256
+        window = torch.hann_window(width, device=y.device)
+        opts = dict(n_fft=width, hop_length=width//2, window=window, onesided=False)
+        received = torch.stft(y, **opts, return_complex=True)
+        prior = torch.stft(suggestion, **opts, return_complex=True)
+        energy = received.abs().square()
+        dose = (-(prior * received.conj()).real / energy.clamp_min(1e-6)).clamp(.002, .998)
+        local_noise = (noise_power[:, :, None] * window.square().sum()).expand_as(energy)
+        features = torch.stack((energy.add(1e-5).log(), dose, (energy/(local_noise+1e-7)).add(1e-6).log(),
+                                prior.abs().square().add(1e-5).log(),
+                                energy.mean(-1, keepdim=True).expand_as(energy).add(1e-5).log()), dim=1)
+        gain = (dose.logit() + self.readout(self.body(features))[:, 0]).sigmoid()
+        return torch.istft(-gain*received, **opts, length=y.shape[-1], return_complex=True)
+
+
 class SharedIQRecovery(nn.Module):
-    def __init__(self, method, width=48, depth=8, stages=3):
+    def __init__(self, method, width=48, depth=8, stages=3, noise_only=False):
         super().__init__()
         if method not in METHODS or width % 8 or depth < 2 or stages < 1:
             raise ValueError('Invalid recovery method or width/depth/stages')
-        self.method, self.stages = method, stages
-        self.prior = ConditionedPrior(method, width, depth)
+        self.method, self.stages, self.noise_only = method, stages, noise_only
+        self.prior = SpectralNoise(width, depth) if method == 'spectral_noise' else ConditionedPrior(method, width, depth)
         if self.method == 'unrolled':
             self.consistency = nn.Parameter(torch.full((stages,), -2.))
 
@@ -134,6 +164,10 @@ class SharedIQRecovery(nn.Module):
         return condition, basic, y, index, level
 
     def forward(self, y, suggestion, taps, state, evidence):
+        if self.method == 'spectral_noise':
+            level = y.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
+            edit = self.prior(y/level, suggestion/level, state[:, :1]/level.square()) * level
+            return self.apply_edit(y, edit, state)
         condition, basic, normalized, index, level = self.observation(y, suggestion, taps, state, evidence)
         time = torch.zeros(len(y), device=y.device)
         if self.method == 'unrolled':
@@ -150,7 +184,19 @@ class SharedIQRecovery(nn.Module):
                 current = current + self.prior(condition, current, time + step / self.stages) / self.stages
         else:
             current = basic + self.prior(condition, basic, time)
-        return torch.where(state[:, 3:4].bool(), current * level, y)
+        candidate = current * level
+        if self.noise_only:
+            return self.apply_edit(y, candidate - y, state)
+        return torch.where(state[:, 3:4].bool(), candidate, y)
+
+    def apply_edit(self, y, edit, state):
+        if self.noise_only:
+            # Full inverse action is outside the additive-noise contract.
+            # Bound complex edits by the measured receive-space noise scale.
+            budget = 1.15 * state[:, :1].clamp_min(0.).sqrt()
+            proposed = edit.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
+            edit = edit * (budget/proposed).clamp_max(1.)
+        return torch.where(state[:, 3:4].bool(), y + edit, y)
 
     def flow_training(self, y, suggestion, taps, state, evidence, clean, time):
         condition, basic, _, _, level = self.observation(y, suggestion, taps, state, evidence)

@@ -24,7 +24,7 @@ PER_RX = 60
 WISIG_DELAY = 24
 
 
-def panel(project, side):
+def panel(project, side, split='first'):
     folder = project / 'runs' / PARENT / side
     evidence = json.loads((folder / 'prediction.json').read_text(encoding='utf-8'))
     # The fixed historical producer does not put a source_role key into
@@ -39,6 +39,8 @@ def panel(project, side):
                                        for r in np.unique(rx)]))
     if len(np.unique(ids)) != len(ids) or len(np.unique(rx)) != 5:
         raise ValueError('Source V receiver count or physical IDs differ from the registered panel')
+    if split == 'second':
+        selected = np.setdiff1d(np.arange(len(ids)), selected)
     return ids[selected], rx[selected], day[selected]
 
 
@@ -60,8 +62,8 @@ def complex_tensor(array, device):
     return torch.view_as_complex(tensor(raw.view(np.float32).reshape(*raw.shape, 2), device))
 
 
-def prepare(project, side, root, frozen_front):
-    ids, rx, day = panel(project, side)
+def prepare(project, side, root, frozen_front, split):
+    ids, rx, day = panel(project, side, split)
     clean, replay = replay_inputs(project, side, ids, rx, day)
     front = joblib.load(frozen_front / 'fitted.joblib')
     policy = json.loads((frozen_front / 'policy.json').read_text(encoding='utf-8'))
@@ -105,9 +107,13 @@ def smoke(project, side, models_root, modes):
     print('REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS', side, *modes, flush=True)
 
 
+def method_modes(modes, doses):
+    return (*study.CONTROL, *(m if amount == 1. else f'{m}_dose{amount:.2f}' for m in modes for amount in doses))
+
+
 @torch.no_grad()
-def predict(project, side, root, models_root, modes, batch):
-    ids, rx, day = panel(project, side)
+def predict(project, side, root, models_root, modes, batch, split, doses):
+    ids, rx, day = panel(project, side, split)
     device = 'cuda:0'
     recognize = reader(project, side)
     models = [study.restore_model(models_root / method, side, device) for method in modes]
@@ -123,7 +129,10 @@ def predict(project, side, root, models_root, modes, batch):
             args = [complex_tensor(data[key][sl], device) if key in ('y', 'delta', 'taps')
                     else tensor(data[key][sl], device) for key in study.FIELDS]
             raw, y, delta, taps, state = complex_tensor(data['archived'][sl], device), *args[:4]
-            waves = (y + delta, study.linear_map(y, delta, taps, state), *(model(*args) for model in models))
+            readouts = [model(*args) for model in models]
+            waves = (y + delta, study.linear_map(y, delta, taps, state),
+                     *(candidate if amount == 1. else y + amount*(candidate-y)
+                       for candidate in readouts for amount in doses))
             restored = (raw, *(classifier_coordinates(wave, raw, side, scene) for wave in waves))
             if not all(bool(wave.isfinite().all()) for wave in restored):
                 raise FloatingPointError('Nonfinite source V recovery readout')
@@ -138,14 +147,14 @@ def predict(project, side, root, models_root, modes, batch):
         outputs.append(np.concatenate(predictions, axis=1))
         print('SOURCE_V_IDENTITY_PREDICTED', side, scene, len(ids), flush=True)
     observations.save_npz(root / 'id-prediction.npz', ids=ids, rx=rx, day=day, side=side,
-                          scenes=observations.SCENES, modes=(*study.CONTROL, *modes), predictions=np.stack(outputs))
+                          scenes=observations.SCENES, modes=method_modes(modes, doses), predictions=np.stack(outputs))
 
 
-def score(project, side, root, modes):
-    ids, rx, day = panel(project, side)
+def score(project, side, root, modes, split, doses):
+    ids, rx, day = panel(project, side, split)
     stored = observations.load_npz(root / 'id-prediction.npz')
     decisions = stored['predictions']
-    expected = (*study.CONTROL, *modes)
+    expected = method_modes(modes, doses)
     if (str(stored['side']) != side or tuple(stored['modes']) != expected
             or tuple(stored['scenes']) != observations.SCENES
             or not all(np.array_equal(stored[k], value) for k, value in (('ids', ids), ('rx', rx), ('day', day)))
@@ -165,7 +174,7 @@ def score(project, side, root, modes):
                 paired_practical_delta=observations.paired((correct[1:].astype(float)-wrong[1:]).mean(0), rx))
         results[method] = result
     observations.write_json(root / 'id-score.json', dict(side=side, packets=len(ids), scenes=observations.SCENES,
-                                                        results=results, layout='source V only'))
+                                                        results=results, layout='source V only', split=split))
     print('FROZEN_DEFAULT_HEAD_SOURCE_V_SCORE_COMPLETE', side, len(ids), flush=True)
 
 
@@ -179,15 +188,19 @@ def main():
     parser.add_argument('--models', type=Path)
     parser.add_argument('--methods', nargs='+', default=list(study.recovery.METHODS))
     parser.add_argument('--batch', type=int, default=20)
+    parser.add_argument('--split', choices=('first','second'), default='first')
+    parser.add_argument('--doses', nargs='+', type=float, default=[1.])
     a = parser.parse_args()
+    if any(not 0. < dose <= 1. for dose in a.doses) or len(set(method_modes(a.methods, a.doses))) != len(method_modes(a.methods, a.doses)):
+        parser.error('Doses must lie in (0, 1] and give distinct frozen readout names')
     if a.stage == 'prepare':
-        prepare(a.project, a.side, a.root, a.front)
+        prepare(a.project, a.side, a.root, a.front, a.split)
     elif a.stage == 'smoke':
         smoke(a.project, a.side, a.models, a.methods)
     elif a.stage == 'predict':
-        predict(a.project, a.side, a.root, a.models, a.methods, a.batch)
+        predict(a.project, a.side, a.root, a.models, a.methods, a.batch, a.split, a.doses)
     else:
-        score(a.project, a.side, a.root, a.methods)
+        score(a.project, a.side, a.root, a.methods, a.split, a.doses)
 
 
 if __name__ == '__main__':
