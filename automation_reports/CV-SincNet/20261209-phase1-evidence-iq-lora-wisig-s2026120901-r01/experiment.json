@@ -1,0 +1,757 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01",
+  "group_id": "phase1-evidence-native-iq-methods",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "display_name": "基于正收益证据的 WiSig 与 LoRa 原生 IQ 恢复结构对照",
+  "description": "以 WiSig 的估计 FIR 和自适应方差、LoRa 的原生长包恢复及实值剂量为依据。各侧分别从零训练相同结构矩阵，每侧复用 12,800 个合法源 U 物理包及两种接收噪声。源 V 每侧固定 600 个 R168 物理包 × clean 和六种 Practical，配对冻结读出并联系独立评分。每行 6,400 次更新，四次覆盖源池。该预算用于匹配首轮比较，未设置跨轮研发总预算上限。",
+  "authorization": "2026-12-09 用户要求先查清有明显正收益的部件，设计前述多种结构并在两数据集进行源域训练测试，明确不限制训练预算。",
+  "tags": [
+    "LoRa",
+    "WiSig",
+    "source-only",
+    "source-training-IQ-only",
+    "truth-last",
+    "architecture",
+    "FIR",
+    "diffusion",
+    "flow_matching"
+  ],
+  "parent_run_ids": [
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+    "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168",
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
+  ],
+  "code": {
+    "commit": "1fde815b1580543fb629c4ca4c0b31dc3e112cf4",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI conda, RTX 3090, FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/evidence_restorer_source.py",
+      "experiments/pamf_lora_main/evidence_restorers.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full 五 RX 源划分及 WiSig ManySig Main",
+    "version": "原 R60 和 R168 固定物理合同",
+    "representation": "LoRa 原生 complex64 8,192 点 1 MS/s。WiSig 原生 complex64 256 点 25 MS/s。",
+    "contract_ref": "既有 R60 扩充源 U 与 R168、R04 冻结源 V。源 U 使用合法 ID 与原 RX 重核映射。",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-source-lora-wisig-s2026120541-r60/SIDE/expanded_selection.npz; R168/SIDE/predictions.npz",
+    "source_receivers": [
+      "LoRa B200-1, B200-mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": "按冻结源 V 的原日期，LoRa 档案无包级日期。",
+    "label_map_ref": "固定 R168 LoRa W24 E104 及 WiSig Tri-SIG-TIME seed 2026092701 原默认头",
+    "roles": {
+      "U_s": "每侧 12,800 个原物理包，训练只读 IQ、源仿真配对和 RX 用于合同核验。双噪声同接收作用，另外每批 2 个 clean 恒等样本。",
+      "V": "每侧 600 包，5 RX，各 120，七景冻结后独立 truth-last。"
+    },
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "capsule_id": null,
+    "support_query_ref": null,
+    "leo_config_ref": "R60 双噪声 Full Practical 源训练缓存。源 V 按 R168/历史 LoRa 和 WiSig 原生 Full 流重放。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "只训练合法源 U。冻结前源 V 仅预测，不能接真值。目标与 query 不访问。",
+    "external_method_exception": null,
+    "claim_scope": "同结构各自拟合，源验证限定。全量历史基准和控制消融不证明新结构收益。"
+  },
+  "checkpoint": {
+    "initialization": "每个恢复器从零，种子相同。",
+    "sources": [
+      {
+        "ref": "R168 同侧冻结识别器",
+        "role": "只用于真实无查询 smoke 和冻结预测"
+      },
+      {
+        "ref": "R04 冻结强参考",
+        "role": "只在三视图内作同包对照"
+      }
+    ],
+    "contract_check_ref": "R168 同侧源协议、原默认头和独立 source_truth 入口。",
+    "provenance_verdict": "训练无 F 或历史 G 权重，不见 TX 标签。",
+    "selection_rule": "固定迭代终点。源 V 不参与拟合和选择权重。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本聊天主 Agent",
+    "gpu_policy": "LoRa GPU7，WiSig GPU2，各一个训练或预测子进程。CPU 独立评分。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+    "stop_rule": "路径或物理 ID 不匹配、有限梯度失败、无查询 smoke 失败、预测矩阵不闭合才技术失败。低分全部保留。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/submit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/tcn_residual/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/tcn_residual/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/tcn_real_gain/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/tcn_real_gain/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/local_conformer/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/local_conformer/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_unroll/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_unroll/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_kalman/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_kalman/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_ssm/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_ssm/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_sparse_attention/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_sparse_attention/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/diffusion/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/diffusion/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/flow/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/flow/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_state_diffusion/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_state_diffusion/fit.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "全七景准确率、Macro F1、同包净纠错、按 RX 分层配对区间",
+      "对原 IQ 的相位不变 NMSE、归一化编辑幅度、逐 RX/day/TX 正确数",
+      "三视图匹配历史控制、参数量、训练耗时和显存、完整损失曲线"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "method",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source score /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-tcn-residual",
+      "method": "原生 IQ TCN 单次复残差",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/tcn_residual",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-tcn_residual.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora tcn_residual",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-tcn-residual",
+      "method": "原生 IQ TCN 单次复残差",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/tcn_residual",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-tcn_residual.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig tcn_residual",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-tcn-real-gain",
+      "method": "原生 IQ TCN 加有界正实系数及同权重固定 1.5 剂量",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/tcn_real_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-tcn_real_gain.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora tcn_real_gain",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-tcn-real-gain",
+      "method": "原生 IQ TCN 加有界正实系数及同权重固定 1.5 剂量",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/tcn_real_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-tcn_real_gain.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig tcn_real_gain",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-local-conformer",
+      "method": "局部卷积与窗口注意力的 Conformer 复残差",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/local_conformer",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-local_conformer.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora local_conformer",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-local-conformer",
+      "method": "局部卷积与窗口注意力的 Conformer 复残差",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/local_conformer",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-local_conformer.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig local_conformer",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-fir-unroll",
+      "method": "准静态复 FIR 同时估计包级方差并做两阶段物理求解",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_unroll",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-fir_unroll.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora fir_unroll",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-fir-unroll",
+      "method": "准静态复 FIR 同时估计包级方差并做两阶段物理求解",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_unroll",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-fir_unroll.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig fir_unroll",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-fir-kalman",
+      "method": "FIR 加低维双向 Kalman 相位与观测精度更新",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_kalman",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-fir_kalman.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora fir_kalman",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-fir-kalman",
+      "method": "FIR 加低维双向 Kalman 相位与观测精度更新",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_kalman",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-fir_kalman.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig fir_kalman",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-fir-ssm",
+      "method": "FIR 加双向选择性状态空间模型",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_ssm",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-fir_ssm.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora fir_ssm",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-fir-ssm",
+      "method": "FIR 加双向选择性状态空间模型",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_ssm",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-fir_ssm.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig fir_ssm",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-fir-sparse-attention",
+      "method": "FIR 加稀疏跨窗观测注意力",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_sparse_attention",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-fir_sparse_attention.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora fir_sparse_attention",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-fir-sparse-attention",
+      "method": "FIR 加稀疏跨窗观测注意力",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_sparse_attention",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-fir_sparse_attention.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig fir_sparse_attention",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-diffusion",
+      "method": "TCN 确定性初值加四步波形复数残差扩散",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/diffusion",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-diffusion.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora diffusion",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-diffusion",
+      "method": "TCN 确定性初值加四步波形复数残差扩散",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/diffusion",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-diffusion.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig diffusion",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-flow",
+      "method": "与扩散匹配的 TCN 初值加四次评价的残差流匹配",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/flow",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-flow.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora flow",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-flow",
+      "method": "与扩散匹配的 TCN 初值加四次评价的残差流匹配",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/flow",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-flow.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig flow",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "lora-fir-state-diffusion",
+      "method": "FIR 加低维相位与局部精度扩散",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "lora native source V",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fir_state_diffusion",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/lora/fit-fir_state_diffusion.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json lora fir_state_diffusion",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    },
+    {
+      "row_id": "wisig-fir-state-diffusion",
+      "method": "FIR 加低维相位与局部精度扩散",
+      "config_ref": "experiments/pamf_lora_main/evidence_restorer_source.py;experiments/pamf_lora_main/evidence_restorers.py",
+      "scope": "wisig native source V",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026120901,
+        "split": 392005,
+        "data": 2026120902,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120903
+      },
+      "seed_notes": "数据固定原 R60 预生成信道，当前不重新模拟增强。R60 物理选包见 expanded_selection。2026120902 控制批次顺序与双噪声抽样。没有 support 采样，2026120903 控制配对重采样。",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fir_state_diffusion",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01/wisig/fit-fir_state_diffusion.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.evidence_restorer_source fit /home/szu2070436088/2510044040/CV-SincNet/releases/20261209-phase1-evidence-iq-lora-wisig-s2026120901-r01-release/runtime.json wisig fir_state_diffusion",
+      "optimization": {
+        "steps": 6400,
+        "paired_batch": 8,
+        "identity_batch": 2,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001,
+        "lr": 0.001,
+        "eta_min": 0.0001
+      }
+    }
+  ],
+  "registered_at": "2026-12-09T15:14:46+00:00"
+}
