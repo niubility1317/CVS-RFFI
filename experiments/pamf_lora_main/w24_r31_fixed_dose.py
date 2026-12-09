@@ -12,7 +12,9 @@ from .w24_r31_packet_spectral import PacketSpectralTransfer
 
 
 FIXED_DOSE_ARMS = {'native_spectral_fixed_dose': False, 'native_spectral_fixed_dose_structure': True}
-BIAS_SPLIT_ARMS = {'native_spectral_bias_direct': 'direct', 'native_spectral_bias_redraw': 'redraw'}
+BIAS_MEAN_ARMS = {'native_spectral_bias_mean': 0., 'native_spectral_bias_mean_private': .25}
+BIAS_SPLIT_ARMS = {'native_spectral_bias_direct': 'direct', 'native_spectral_bias_redraw': 'redraw',
+                  **dict.fromkeys(BIAS_MEAN_ARMS, 'redraw_mean')}
 FIXED_DOSE_OBJECTIVE = 'r163_native_fixed_dose_direction_v1'
 BIAS_SPLIT_OBJECTIVE = 'r166_fixed_dose_bias_split_v1'
 FIXED_DOSE_METRICS = ('fixed_dose_parent_w24_mse', 'fixed_dose_target_w24_mse', 'fixed_dose_parent_alignment',
@@ -167,10 +169,19 @@ class BiasSplitTransfer(FixedDoseTransfer):
         return redirect_edit(full, origin, previous, base, old, radius, active)
 
 
-def stable_bias_targets(targets, restored, scales):
+def bias_mean_recipe(arm):
+    if arm in BIAS_MEAN_ARMS:
+        return dict(redraw_count=8, private_weight=BIAS_MEAN_ARMS[arm])
+    return None
+
+
+def stable_bias_targets(targets, restored, scales, *, physical_peers=()):
     """Subtract independent-view restoration in the current view's normalization."""
     physical = restored * scales
-    return targets + (physical - physical.flip(dims=(1,))) / scales
+    other = physical.flip(dims=(1,))
+    if physical_peers:
+        other = (other + sum(physical_peers)[:, None]) / (len(physical_peers) + 1)
+    return targets + (physical - other) / scales
 
 
 def fixed_dose_teacher(output, inputs, teacher):

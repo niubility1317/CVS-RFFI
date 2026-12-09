@@ -27,12 +27,12 @@ from .w24_r31_residual_split_fit import r31_terms
 PAIR_WEIGHT = .35
 
 
-def draw_pair(scene, packet):
+def draw_pair(scene, packet, *, redraw_count=1):
     physical, receiver, wave = packet
     if scene == 'clean':
         return wave, wave, wave
-    primary, exact, _, paired = trace_components(wave, scene, receiver, physical, NAMESPACE, redraw=1)
-    return primary, exact.astype(np.complex64), paired
+    primary, exact, _, *draws = trace_components(wave, scene, receiver, physical, NAMESPACE, redraw=redraw_count)
+    return primary, exact.astype(np.complex64), *draws
 
 
 @torch.no_grad()

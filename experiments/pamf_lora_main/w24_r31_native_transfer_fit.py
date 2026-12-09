@@ -27,7 +27,7 @@ from .w24_r31_dual_band import DUAL_BAND_ARM, DualBandTransfer
 from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_fixed_dose import (
     BIAS_SPLIT_ARMS, BIAS_SPLIT_OBJECTIVE, FIXED_DOSE_ARMS, FIXED_DOSE_METRICS, FIXED_DOSE_OBJECTIVE,
-    BiasSplitTransfer, FixedDoseTransfer, fixed_dose_teacher, inner_real, stable_bias_targets,
+    BiasSplitTransfer, FixedDoseTransfer, bias_mean_recipe, fixed_dose_teacher, inner_real, stable_bias_targets,
 )
 from .w24_r31_joint import (
     JOINT_ARMS, JOINT_METRICS, JOINT_OBJECTIVE, PRECISION_METRICS,
@@ -134,8 +134,13 @@ def examples(example_fn, primary, exact, redraw, redraw_exact=None, *, include_s
     return pack_examples(example_fn, ((primary, exact), (redraw, paired_reference)), include_scale=include_scale)
 
 
+def bypassed_restoration(head, inputs):
+    observed, _, base, _, _, active = inputs
+    return torch.where(active[:, None], base + head(*inputs), observed)
+
+
 @torch.no_grad()
-def bias_examples(example_fn, primary, exact, redraw, *, reference_head, redraw_target):
+def bias_examples(example_fn, primary, exact, redraw, *peers, reference_head, redraw_target):
     views = tuple(example_fn(raw, exact) for raw in (primary, redraw))
     fields = []
     restored = []
@@ -143,12 +148,16 @@ def bias_examples(example_fn, primary, exact, redraw, *, reference_head, redraw_
     for inputs, target, teacher, _, scale in views:
         fields.append((*inputs, target, teacher))
         if redraw_target:
-            observed, _, base, _, _, active = inputs
-            restored.append(torch.where(active[:, None], base + reference_head(*inputs), observed))
+            restored.append(bypassed_restoration(reference_head, inputs))
             scales.append(scale)
     if redraw_target:
+        physical_peers = []
+        for peer in peers:
+            inputs, _, _, _, scale = example_fn(peer, exact)
+            physical_peers.append(bypassed_restoration(reference_head, inputs) * scale)
         proposals = stable_bias_targets(torch.stack([view[1] for view in views], dim=1),
-                                        torch.stack(restored, dim=1), torch.stack(scales, dim=1))
+                                        torch.stack(restored, dim=1), torch.stack(scales, dim=1),
+                                        physical_peers=physical_peers)
         fields = [(*view, proposals[:, index]) for index, view in enumerate(fields)]
     else:
         fields = [(*view, view[-2]) for view in fields]
@@ -320,11 +329,42 @@ def fixed_direction_loss(aperture, output, inputs, target, teacher, *, preserve)
     return risk
 
 
-def bias_split_loss(aperture, output, inputs, target, teacher, stable_teacher):
-    final = fixed_direction_loss(aperture, output, inputs, target, teacher, preserve=False)
-    stable = fixed_direction_loss(aperture, output._replace(edit=output.stable), inputs, target,
-                                  stable_teacher, preserve=False)
-    return final + stable
+def bias_split_loss(aperture, output, inputs, teacher, stable_teacher, *, private_weight=0.):
+    active = inputs[-1]
+    full = fixed_dose_teacher(output, inputs, teacher) - output.origin
+    shared = fixed_dose_teacher(output, inputs, stable_teacher) - output.origin
+    final = loss(aperture, output.edit - output.origin, full, full, active)
+    stable = loss(aperture, output.stable - output.origin, shared, shared, active)
+    risk = final + stable
+    if private_weight:
+        private = full - shared
+        change = output.edit - output.stable.detach()
+        risk = risk + private_weight * loss(aperture, change, private, private, active)
+    return risk
+
+
+@torch.no_grad()
+def bias_mean_diagnostic(aperture, head, batches):
+    rows = []
+    packets = 0
+    for columns in batches:
+        inputs, _, teacher = on_device(tuple(value[:, :1] for value in columns[:-1]))
+        stable_teacher = columns[-1][:, 0].to(DEVICE)
+        output = head.details(*inputs)
+        full = fixed_dose_teacher(output, inputs, teacher)
+        stable = fixed_dose_teacher(output, inputs, stable_teacher)
+        stable_error = output.stable - stable
+        private = full - stable
+        private_error = (output.edit - output.stable) - private
+        values = torch.stack((power(aperture.aperture(stable_error)), power(aperture.aperture(private_error)),
+                              power(private_error), power(private)), dim=1)
+        rows.append(values[inputs[-1]].cpu())
+        packets += len(teacher)
+    errors = torch.cat(rows)
+    if not len(errors) or not errors.isfinite().all():
+        raise ValueError('Missing finite active source-U packet-bias diagnostics')
+    metrics = ('stable_w24_mse', 'private_w24_mse', 'private_native_mse', 'private_target_power')
+    return dict(n=packets, active=len(errors), metrics=dict(zip(metrics, errors.mean(0).tolist(), strict=True)))
 
 
 def wavelet_supervision(arm, head, inputs, edit, target):
@@ -516,12 +556,14 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
     arm = rt['r31_native_transfer']
+    bias_mean = bias_mean_recipe(arm)
     structure = transfer_structure(arm)
     fixed_teacher = ()
     if isinstance(head, FixedDoseTransfer):
         output = head.details(*inputs)
         if isinstance(head, BiasSplitTransfer):
-            criterion = bias_split_loss(aperture, output, inputs, target, teacher, bias_teacher)
+            criterion = bias_split_loss(aperture, output, inputs, teacher, bias_teacher,
+                                        private_weight=bias_mean['private_weight'] if bias_mean else 0.)
             grad, peer = torch.autograd.grad(criterion, (head.stable[-1].weight, head.private[-1].weight))
             fixed_teacher = (fixed_dose_teacher(output, inputs, teacher), fixed_dose_teacher(output, inputs, bias_teacher))
             stage_edits = (output.edit, output.stable)
@@ -705,7 +747,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           boundary_distill_probe=arm == BOUNDARY_DISTILL_ARM,
           spectral_supervision_probe=PACKET_SPECTRAL_ARMS.get(arm),
           fixed_dose_structure_probe=FIXED_DOSE_ARMS.get(arm),
-          bias_split_probe=BIAS_SPLIT_ARMS.get(arm),
+          bias_split_probe=BIAS_SPLIT_ARMS.get(arm), bias_mean_recipe=bias_mean,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -723,6 +765,7 @@ def fit(rt):
     rf_mode = RF_TANGENT_ARMS.get(arm)
     law_mode = NOISE_LAW_ARMS.get(arm)
     bias_mode = BIAS_SPLIT_ARMS.get(arm)
+    bias_mean = bias_mean_recipe(arm)
     use_scales = bool(signal or cross or trajectory)
     extra_column = bool(use_scales or law_mode or bias_mode)
     signal_weight = .35 if RECORDED_ARMS.get(arm) else SIGNAL_ARMS.get(arm)
@@ -762,6 +805,15 @@ def fit(rt):
             raise ValueError('Noise-level training must preserve the factual observation and noiseless reference')
         if SCALE_ARMS[arm][1]:
             view_builder = scaled_builder
+    if bias_mean:
+        redraw_count = bias_mean['redraw_count']
+        view_builder = partial(draw_pair, redraw_count=redraw_count)
+        current, know, *draws = view_builder(VIEWS[-1], item)
+        if (len(draws) != redraw_count or not np.array_equal(current, raw) or not np.array_equal(know, exact)
+                or not np.array_equal(draws[0], redraw)
+                or not all(np.isfinite(draw).all() for draw in draws)
+                or len({draw.tobytes() for draw in (current, *draws)}) != redraw_count + 1):
+            raise ValueError('The source ensemble must keep the registered packet and independent fixed-action draws')
     if cross:
         view_builder = partial(noise_cross_views, draw=scaled_builder)
         first, known, second, mixed = view_builder(VIEWS[-1], item)
@@ -838,7 +890,7 @@ def fit(rt):
     if trajectory:
         build = partial(build, include_scale=True)
     training_examples = (partial(bias_examples, example_fn, reference_head=bias_parent,
-                                 redraw_target=bias_mode == 'redraw') if bias_mode else build)
+                                 redraw_target=bias_mode != 'direct') if bias_mode else build)
     with ThreadPoolExecutor(max_workers=6) as pool:
         smoke_rows = ((ids[i], receivers[i], data[i]) for i in panels[-1, :BATCH])
         probes = list(pool.map(partial(view_builder, VIEWS[-1]), smoke_rows))
@@ -858,7 +910,7 @@ def fit(rt):
                 matched = fixed_dose_teacher(output, smoke_inputs, bias_teacher)
                 direct = fixed_dose_teacher(output, smoke_inputs, target)
                 different = bool((matched - direct).abs().max() > 1e-6)
-                if different != (bias_mode == 'redraw'):
+                if different != (bias_mode != 'direct'):
                     raise ValueError('Stable-bias supervision does not match the registered source recipe')
         smoke(rt, parent, head, *smoke_examples[:4], signal_group=group if signal else None,
               signal_pairs=signal_probe_pairs, cross_group=group if cross else None,
@@ -881,7 +933,8 @@ def fit(rt):
         if bias_mode:
             output = head.details(*inputs)
             stable_teacher = selected[-1].flatten(0, 1).to(DEVICE)
-            risk = bias_split_loss(parent.aperture, output, inputs, target, teacher, stable_teacher)
+            risk = bias_split_loss(parent.aperture, output, inputs, teacher, stable_teacher,
+                                   private_weight=bias_mean['private_weight'] if bias_mean else 0.)
         elif isinstance(head, FixedDoseTransfer):
             output = head.details(*inputs)
             risk = fixed_direction_loss(parent.aperture, output, inputs, target, teacher, preserve=FIXED_DOSE_ARMS[arm])
@@ -952,6 +1005,7 @@ def fit(rt):
     compare_levels = bool(coverage or source_scale)
     holdout_views = scaled_builder if source_scale and not (cross or law_mode) else view_builder
     batches = partial(pair_batches, build, data, ids, receivers, view_builder=holdout_views)
+    bias_evidence = None
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
             slices = []
@@ -1004,6 +1058,10 @@ def fit(rt):
                 if not estimated_laws.isfinite().all():
                     raise ValueError('Nonfinite source-U noise law diagnostics')
                 law_evidence[scene] = dict(n=len(estimated_laws), mean=estimated_laws.mean(0).tolist())
+        if bias_mean:
+            source_ensemble = pair_batches(training_examples, data, ids, receivers, VIEWS[-1], heldout, pool,
+                                           view_builder=view_builder)
+            bias_evidence = bias_mean_diagnostic(parent.aperture, head, source_ensemble)
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     if arm in UNROLL_ARMS:
         metrics = (*metrics, *UNROLL_METRICS)
@@ -1040,6 +1098,8 @@ def fit(rt):
         holdout.update(trajectory_metrics=list(TRAJECTORY_METRICS), trajectory_by_scene=trajectory_evidence)
     if law_mode:
         holdout.update(noise_law_metrics=list(NOISE_LAW_METRICS), noise_law_by_scene=law_evidence)
+    if bias_evidence is not None:
+        holdout['bias_mean_low_urban'] = bias_evidence
     write(root / 'source-u-holdout.json', holdout)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
@@ -1056,7 +1116,8 @@ def fit(rt):
           boundary_distill=arm == BOUNDARY_DISTILL_ARM, spectral_supervision=PACKET_SPECTRAL_ARMS.get(arm),
           fixed_dose_structure=FIXED_DOSE_ARMS.get(arm),
           fixed_dose_parent=Path(rt['fixed_dose_parent']).name if arm in FIXED_DOSE_ARMS else None,
-          bias_split_mode=bias_mode, fixed_bias_parent=Path(rt['fixed_bias_parent']).name if bias_mode else None))
+          bias_split_mode=bias_mode, bias_mean_recipe=bias_mean,
+          fixed_bias_parent=Path(rt['fixed_bias_parent']).name if bias_mode else None))
 
 
 def frozen_transfer(rt, contract):
@@ -1075,6 +1136,7 @@ def frozen_transfer(rt, contract):
     local_parent = Path(rt['local_direction_parent']).name if arm in LOCAL_ARMS else None
     boundary_parent = Path(rt['boundary_parent_root']).name if arm in BOUNDARY_ARMS or arm in PACKET_SPECTRAL_ARMS else None
     bias_mode = BIAS_SPLIT_ARMS.get(arm)
+    bias_mean = bias_mean_recipe(arm)
     two_signals = arm in UNROLL_ARMS or arm in PACKET_SPECTRAL_ARMS or bias_mode is not None
     expected_stages = len(TRAJECTORY_FRACTIONS) if trajectory else 2 if two_signals else 1
     direction_parent = Path(rt['fixed_dose_parent']).name if arm in FIXED_DOSE_ARMS else None
@@ -1122,6 +1184,8 @@ def frozen_transfer(rt, contract):
             or stamp.get('bias_split_mode') != bias_mode
             or stamp.get('fixed_bias_parent') != (Path(rt['fixed_bias_parent']).name if bias_mode else None)
             or smoke.get('bias_split_probe') != bias_mode
+            or stamp.get('bias_mean_recipe') != bias_mean
+            or smoke.get('bias_mean_recipe') != bias_mean
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != expected_stages):
         raise ValueError('Incomplete or incompatible native transfer fit')
