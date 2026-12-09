@@ -291,6 +291,23 @@ def action_score(x, z, probe, target_probe, action, fixed_action, scenes, groups
                                              for kind, gain in zip(('original', 'probe'), deltas, strict=True)})
 
 
+def w24_center_readout(waves):
+    from scipy.signal import resample_poly
+    from .data import WINDOW_START
+    from .packet_data import PACKET_LEN
+
+    # The historical W24 linear center uses 125 reflected samples of context,
+    # resampled to 384 points per native chirp before RMS normalization.
+    chirp = 1024
+    context = 125
+    centers = np.arange(PACKET_LEN // chirp) * chirp + WINDOW_START
+    crop = centers[:, None] - context + np.arange(1250)
+    crop = np.where(crop < 0, -crop, crop)
+    crop = np.where(crop >= PACKET_LEN, 2 * PACKET_LEN - 2 - crop, crop)
+    resampled = resample_poly(waves[:, crop], up=48, down=context, axis=-1)
+    return resampled[..., 48:432].reshape(len(waves), -1)
+
+
 def score(bank, groups, side, root):
     pred = load_npz(root / 'held-predictions.npz')
     selected = select(groups, side)['held']
@@ -328,13 +345,8 @@ def score(bank, groups, side, root):
                   action=action_score(truth['x'], z, truth['probe'], truth['target_probe'], pred['action'],
                                       pred['fixed_action'], s, received_groups))
     if side == 'lora':
-        from .w24_aperture_noise_audit import CENTER, native_aperture
-
-        def w24(wave):
-            return native_aperture(wave)[..., :CENTER].reshape(len(wave), -1)
-
-        result['w24_direction'] = direction_score(w24(y), w24(z), [w24(d) for d in pred['directions']],
-                                                   s, received_groups)
+        result['w24_direction'] = direction_score(w24_center_readout(y), w24_center_readout(z),
+                                                   [w24_center_readout(d) for d in pred['directions']], s, received_groups)
     write_json(root / 'held-score.json', result)
     print(f'INDEPENDENT_SCORE_COMPLETE {side} {len(selected)}', flush=True)
 
