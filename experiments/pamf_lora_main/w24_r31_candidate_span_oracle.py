@@ -116,7 +116,7 @@ def sensitive_priority(reference, nominal, directions):
 
 
 @torch.no_grad()
-def evaluate(head, dura, reader, threshold, parent, raw, reference, *, baseline, alternatives):
+def evaluate(head, dura, reader, threshold, parent, raw, reference, *, baseline, alternatives, extended=None):
     terms, scale = r31_terms(dura, head, threshold, raw)
     observed, _, anchor, removed, active = terms
     base = parent(*terms)[-2]
@@ -159,11 +159,18 @@ def evaluate(head, dura, reader, threshold, parent, raw, reference, *, baseline,
             raise ValueError('A candidate-span readout left its registered span')
     points = (anchor, base + nominal, *(base + edit for edit in outputs),
               *(base + origin + value for value in (mixed, *state)), base + upper)
-    decisions, errors = classify_edits(reader, raw, reference, active, scale, points, MODES)
+    modes = MODES
     trace = tuple(sum(energy(space.project(way)) for way in directions.unbind(1)) for space in spaces)
     values = torch.stack((active.float(), *(space.ranks() for space in spaces), energy(ideal),
                           *(energy(space.project(ideal)) for space in spaces),
                           energy(directions).sum(1), *trace), dim=-1)
+    if extended is not None:
+        extra, names, diagnostics = extended(spaces[1], parent.aperture.aperture, base + origin,
+                                             reference / scale, state[1], root, center, radius, active)
+        points = (*points, *(base + origin + item for item in extra))
+        modes = (*modes, *names)
+        values = torch.cat((values, diagnostics), dim=-1)
+    decisions, errors = classify_edits(reader, raw, reference, active, scale, points, modes)
     return decisions, errors, np.asarray(values.tolist(), dtype=np.float64)
 
 
@@ -180,6 +187,18 @@ def runtime_config(context, commit):
     return rt
 
 
+def frozen_heads(rt, contract):
+    baseline = frozen_transfer(dict(rt, run_root=rt['learned_checkpoint'], r31_native_transfer=LEARNED),
+                               contract).head
+    loaders = (frozen_consensus, frozen_consensus, frozen_blind_prior, frozen_blind_prior)
+    native_indices = (3, 3, 2, 2)
+    models = tuple(
+        (load(dict(rt, run_root=root, r31_native_transfer=arm), contract).head, mode)
+        for arm, root, load, mode in zip(ARMS, rt['candidate_roots'], loaders, native_indices, strict=True)
+    )
+    return baseline, models
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('publish', 'dispatch', 'predict-audit', 'score-audit'))
@@ -194,14 +213,7 @@ def main():
         dispatch(args.runtime, rt, worker_module=rt['runner'], worker_file=__file__, phases=('predict-audit', 'score-audit'))
     elif args.phase == 'predict-audit':
         contract = source_contract(Path(rt['source_root']))
-        baseline = frozen_transfer(dict(rt, run_root=rt['learned_checkpoint'], r31_native_transfer=LEARNED),
-                                   contract).head
-        loaders = (frozen_consensus, frozen_consensus, frozen_blind_prior, frozen_blind_prior)
-        native_indices = (3, 3, 2, 2)
-        models = tuple(
-            (load(dict(rt, run_root=root, r31_native_transfer=arm), contract).head, mode)
-            for arm, root, load, mode in zip(ARMS, rt['candidate_roots'], loaders, native_indices, strict=True)
-        )
+        baseline, models = frozen_heads(rt, contract)
         predict_frozen(rt, partial(evaluate, baseline=baseline, alternatives=models), SCENES, CONTROLS, MODES,
                        native_evidence=False, label='R31_CANDIDATE_SPAN', diagnostic_metrics=DIAGNOSTICS)
     else:
