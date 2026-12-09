@@ -79,13 +79,37 @@ def prepare(project, side, root, frozen_front):
         print('SOURCE_V_RECEIVED_FROZEN', side, scene, len(ids), flush=True)
 
 
+def reader(project, side):
+    if side == 'wisig':
+        activate_wisig_archive(project / 'releases' / WISIG_RELEASE)
+    return source_teacher(dict(project=str(project)), side, differentiable=False)
+
+
+@torch.no_grad()
+def smoke(project, side, models_root, modes):
+    device = 'cuda:0'
+    recognize = reader(project, side)
+    rng = np.random.default_rng(SEED)
+    size = 256 if side == 'wisig' else 8192
+    wave = complex_tensor(rng.normal(size=(1,size)) + 1j*rng.normal(size=(1,size)), device)
+    taps = torch.zeros((1,9), dtype=wave.dtype, device=device)
+    taps[:,4] = 1.
+    state = torch.full((1,4), .01, device=device)
+    evidence = torch.zeros((1,5,size), device=device)
+    for mode in modes:
+        model = study.restore_model(models_root / mode, side, device)
+        result = model(wave, torch.zeros_like(wave), taps, state, evidence)
+        logits = recognize(result)
+        if logits.shape != (1, CLASSES_PER_SIDE[side]) or not bool(logits.isfinite().all()):
+            raise ValueError('Real-checkpoint smoke could not produce original default-head logits')
+    print('REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS', side, *modes, flush=True)
+
+
 @torch.no_grad()
 def predict(project, side, root, models_root, modes, batch):
     ids, rx, day = panel(project, side)
     device = 'cuda:0'
-    if side == 'wisig':
-        activate_wisig_archive(project / 'releases' / WISIG_RELEASE)
-    recognize = source_teacher(dict(project=str(project)), side, differentiable=False)
+    recognize = reader(project, side)
     models = [study.restore_model(models_root / method, side, device) for method in modes]
     outputs = []
     for scene in observations.SCENES:
@@ -147,7 +171,7 @@ def score(project, side, root, modes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('prepare', 'predict', 'score'))
+    parser.add_argument('stage', choices=('prepare', 'smoke', 'predict', 'score'))
     parser.add_argument('side', choices=('wisig', 'lora'))
     parser.add_argument('project', type=Path)
     parser.add_argument('root', type=Path)
@@ -158,6 +182,8 @@ def main():
     a = parser.parse_args()
     if a.stage == 'prepare':
         prepare(a.project, a.side, a.root, a.front)
+    elif a.stage == 'smoke':
+        smoke(a.project, a.side, a.models, a.methods)
     elif a.stage == 'predict':
         predict(a.project, a.side, a.root, a.models, a.methods, a.batch)
     else:
