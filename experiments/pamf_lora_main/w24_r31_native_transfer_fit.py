@@ -42,6 +42,9 @@ from .w24_r31_noise_law import (
     NOISE_LAW_ARMS, NOISE_LAW_METRICS, NOISE_LAW_WEIGHT,
     NoiseLawTransfer, law_errors, noise_covariance_loss, noise_law_views,
 )
+from .w24_r31_packet_spectral import (
+    PACKET_SPECTRAL_ARMS, PACKET_SPECTRAL_METRICS, PACKET_SPECTRAL_OBJECTIVE, PacketSpectralTransfer,
+)
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_recorded_response import RECORDED_ARMS, RECORDED_PAIRS, RECORDED_VIEWS, donor_rows, recorded_views
 from .w24_r31_recurrent_bridge import (
@@ -158,6 +161,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in PACKET_SPECTRAL_ARMS:
+        return PacketSpectralTransfer().to(DEVICE)
     if arm in BOUNDARY_ARMS:
         return BoundaryTransfer(paired=BOUNDARY_ARMS[arm]).to(DEVICE)
     if arm in LOCAL_ARMS:
@@ -190,6 +195,8 @@ def transfer_structure(arm):
 
 
 def fit_objective(arm):
+    if arm in PACKET_SPECTRAL_ARMS:
+        return PACKET_SPECTRAL_OBJECTIVE
     if arm in UNROLL_ARMS:
         return UNROLL_OBJECTIVE
     if arm == ENDPOINT_ARM:
@@ -248,6 +255,20 @@ def unroll_loss(aperture, stages, base, target, teacher, active):
         fidelity = sum(torch.log1p(power(wave - exact) / scale) for wave in (stage.observation, stage.prior))
         losses.append(weight * (joint + .10 * (fidelity * active).sum() / active.sum().clamp_min(1)))
     return torch.stack(losses).sum()
+
+
+def spectral_rollout_loss(aperture, head, output, inputs, target, teacher, *, supervise):
+    observed, _, base, _, _, active = inputs
+    first, final = output.edits
+    risk = loss(aperture, final, target, teacher, active, base=base, structure='envelope')
+    inter_target = .5 * (teacher + output.origin)
+    risk = risk + .25 * loss(aperture, first, inter_target, inter_target, active, base=base)
+    if supervise:
+        noise, prior = head.source_components(output, observed, base + target, base + teacher)
+        per_packet = .2 * (.5 * noise[0].log1p() + noise[1].log1p())
+        per_packet = per_packet + .1 * (.5 * prior[0].log1p() + prior[1].log1p())
+        risk = risk + (per_packet * active).sum() / active.sum().clamp_min(1)
+    return risk
 
 
 def wavelet_supervision(arm, head, inputs, edit, target):
@@ -344,8 +365,11 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     joint = head.details(*inputs) if isinstance(head, NativeJointRestoration) else None
     local = head.details(*inputs) if isinstance(head, (LocalDirectionTransfer, BoundaryTransfer)) else None
     readout = joint if joint is not None else local
+    spectral = head.rollout(*inputs) if isinstance(head, PacketSpectralTransfer) else None
     if stages:
         actual = stages[-1].edit
+    elif spectral is not None:
+        actual = spectral.edits[-1]
     elif readout is not None:
         actual = readout.edit
     else:
@@ -402,6 +426,14 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         result += (power(baseline_error), angle, power(increment).sqrt())
         if isinstance(head, BoundaryTransfer):
             result += (power((start - update)[..., CENTER:]), power(baseline_error[..., CENTER:]))
+    if spectral is not None:
+        observed, _, base, *_ = inputs
+        noise, prior = head.source_components(spectral, observed, base + target, base + teacher)
+        increment, desired = actual - spectral.origin, teacher - spectral.origin
+        alignment = (increment.conj() * desired).real.sum(-1)
+        alignment = alignment / (packet_norm(increment) * packet_norm(desired)).clamp_min(1e-10)
+        result += (power(start - aperture.aperture(spectral.origin)),
+                   power(start - aperture.aperture(spectral.edits[0])), alignment, noise[-1], prior[-1])
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -415,7 +447,16 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
     observed, anchor, base, old, radius, active = inputs
     arm = rt['r31_native_transfer']
     structure = transfer_structure(arm)
-    if isinstance(head, NativeDuraUnroll):
+    if isinstance(head, PacketSpectralTransfer):
+        output = head.rollout(*inputs)
+        criterion = spectral_rollout_loss(aperture, head, output, inputs, target, teacher,
+                                          supervise=PACKET_SPECTRAL_ARMS[arm])
+        grad, time, chirp = torch.autograd.grad(
+            criterion, (head.readout.weight, head.context.time.in_proj_weight, head.context.chirp.in_proj_weight))
+        valid_grad = (grad.abs().sum(dim=-1).gt(0).all() and time.isfinite().all() and time.abs().any()
+                      and chirp.isfinite().all() and chirp.abs().any())
+        stage_edits = output.edits
+    elif isinstance(head, NativeDuraUnroll):
         stages = head.stages(*inputs)
         criterion = unroll_loss(aperture, stages, base, target, teacher, active)
         grad, precision_grad = torch.autograd.grad(criterion, (head.wave.direct.weight, head.precision[-1].weight))
@@ -575,6 +616,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           regional_balance_probe=REGIONAL_ARMS.get(arm),
           boundary_peer_probe=BOUNDARY_ARMS.get(arm),
           boundary_distill_probe=arm == BOUNDARY_DISTILL_ARM,
+          spectral_supervision_probe=PACKET_SPECTRAL_ARMS.get(arm),
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -685,7 +727,7 @@ def fit(rt):
         checkpoint = Path(rt['local_direction_parent'])
         head.baseline = frozen_joint(checkpoint, contract)
         local_parent = checkpoint.name
-    if arm in BOUNDARY_ARMS:
+    if arm in BOUNDARY_ARMS or arm in PACKET_SPECTRAL_ARMS:
         head.baseline = frozen_regional_head(rt, contract)
         boundary_parent = Path(rt['boundary_parent_root']).name
     trainable = sum(p.numel() for p in head.parameters() if p.requires_grad)
@@ -720,7 +762,11 @@ def fit(rt):
         selected = tuple(column[index] for column in columns)
         inputs, target, teacher = on_device(selected[:-1] if extra_column else selected)
         optimizer.zero_grad(set_to_none=True)
-        if isinstance(head, NativeDuraUnroll):
+        if isinstance(head, PacketSpectralTransfer):
+            output = head.rollout(*inputs)
+            risk = spectral_rollout_loss(parent.aperture, head, output, inputs, target, teacher,
+                                         supervise=PACKET_SPECTRAL_ARMS[arm])
+        elif isinstance(head, NativeDuraUnroll):
             risk = unroll_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
         elif trajectory:
             risk = trajectory_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
@@ -852,6 +898,8 @@ def fit(rt):
         metrics = (*metrics, *LOCAL_METRICS)
     if arm in BOUNDARY_ARMS:
         metrics = (*metrics, *BOUNDARY_METRICS)
+    if arm in PACKET_SPECTRAL_ARMS:
+        metrics = (*metrics, *PACKET_SPECTRAL_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -878,7 +926,7 @@ def fit(rt):
           joint_precision=JOINT_ARMS.get(arm), local_direction=LOCAL_ARMS.get(arm),
           local_direction_parent=local_parent, trainable_parameters=trainable, regional_balance=REGIONAL_ARMS.get(arm),
           boundary_parent=boundary_parent, boundary_peer=BOUNDARY_ARMS.get(arm),
-          boundary_distill=arm == BOUNDARY_DISTILL_ARM))
+          boundary_distill=arm == BOUNDARY_DISTILL_ARM, spectral_supervision=PACKET_SPECTRAL_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -895,7 +943,8 @@ def frozen_transfer(rt, contract):
     source_scale = scale_settings(arm)
     updates = STEPS * source_scale['step_multiplier'] if source_scale else STEPS
     local_parent = Path(rt['local_direction_parent']).name if arm in LOCAL_ARMS else None
-    boundary_parent = Path(rt['boundary_parent_root']).name if arm in BOUNDARY_ARMS else None
+    boundary_parent = Path(rt['boundary_parent_root']).name if arm in BOUNDARY_ARMS or arm in PACKET_SPECTRAL_ARMS else None
+    expected_stages = len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS or arm in PACKET_SPECTRAL_ARMS else 1
     expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
                     source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
@@ -932,8 +981,10 @@ def frozen_transfer(rt, contract):
             or smoke.get('boundary_peer_probe') != BOUNDARY_ARMS.get(arm)
             or stamp.get('boundary_distill', False) != (arm == BOUNDARY_DISTILL_ARM)
             or smoke.get('boundary_distill_probe', False) != (arm == BOUNDARY_DISTILL_ARM)
+            or stamp.get('spectral_supervision') != PACKET_SPECTRAL_ARMS.get(arm)
+            or smoke.get('spectral_supervision_probe') != PACKET_SPECTRAL_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
-            or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
+            or smoke.get('unrolled_stages', 1) != expected_stages):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)
     head = transfer_head(arm)

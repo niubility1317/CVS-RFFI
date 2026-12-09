@@ -167,6 +167,8 @@ R31_TRANSFER_RUNS = {
     'native_boundary_direct': '20261209-phase1-lora-dura-r31-native-boundary-direct-s2026120773-r01',
     'native_boundary_paired': '20261209-phase1-lora-dura-r31-native-boundary-paired-s2026120773-r01',
     'native_boundary_oracle_supervision': '20261209-phase1-lora-dura-r31-native-boundary-oracle-supervision-s2026120773-r01',
+    'native_packet_spectral': '20261209-phase1-lora-dura-r31-native-packet-spectral-s2026120773-r01',
+    'native_packet_spectral_noise': '20261209-phase1-lora-dura-r31-native-packet-spectral-noise-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1445,6 +1447,8 @@ def main():
                       [2, 3] if args.r31_native_transfer == 'native_boundary_direct' else
                       [4, 7] if args.r31_native_transfer == 'native_boundary_paired' else
                       [1] if args.r31_native_transfer == 'native_boundary_oracle_supervision' else
+                      [4] if args.r31_native_transfer == 'native_packet_spectral' else
+                      [2] if args.r31_native_transfer == 'native_packet_spectral_noise' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1473,10 +1477,12 @@ def main():
                 rt['external_releases'].append(rt['edge_parent_root'])
             if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
                                             'native_regional_direction', 'native_regional_direction_balanced',
-                                            'native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision'):
+                                            'native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision',
+                                            'native_packet_spectral', 'native_packet_spectral_noise'):
                 rt['local_direction_parent'] = str(runs / R31_TRANSFER_RUNS['native_joint_precision'])
                 rt['external_releases'].append(rt['local_direction_parent'])
-            if args.r31_native_transfer in ('native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision'):
+            if args.r31_native_transfer in ('native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision',
+                                            'native_packet_spectral', 'native_packet_spectral_noise'):
                 rt['boundary_parent_root'] = str(runs / R31_TRANSFER_RUNS['native_regional_direction'])
                 rt['external_releases'].append(rt['boundary_parent_root'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
