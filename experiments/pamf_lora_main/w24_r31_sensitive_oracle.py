@@ -52,23 +52,32 @@ def reader_input(aperture, full):
     return torch.stack((signal.real, signal.imag), dim=-2)
 
 
+def integrated_rows(base, feasible, components):
+    """Use Simpson's rule to integrate each scalar derivative along the IQ segment."""
+    with torch.enable_grad():
+        points = torch.stack((base, (base + feasible) * .5, feasible)).detach().requires_grad_(True)
+        values = components(points.flatten(0, 1)).sum(dim=0).unbind()
+        directions = []
+        for index, value in enumerate(values):
+            grad, = torch.autograd.grad(value, points, retain_graph=index + 1 < len(values))
+            directions.append((grad[0] + 4. * grad[1] + grad[2]) / 6.)
+    return torch.stack(directions, dim=1)
+
+
 def margin_rows(reader, aperture, base, feasible, reference):
     """Three source-reference class margins integrated over the feasible IQ segment."""
     with torch.no_grad():
         reference_class = reader(reader_input(aperture, reference))[0].argmax(dim=1, keepdim=True)
         baseline = reader(reader_input(aperture, base))[0]
         rivals = baseline.scatter(1, reference_class, -torch.inf).topk(RIVALS, dim=1).indices
-    with torch.enable_grad():
-        points = torch.stack((base, (base + feasible) * .5, feasible)).detach().requires_grad_(True)
-        logits = reader(reader_input(aperture, points.flatten(0, 1)))[0].unflatten(0, (3, len(base)))
+
+    def components(points):
+        logits = reader(reader_input(aperture, points))[0].unflatten(0, (3, len(base)))
         authoritative = logits.gather(-1, reference_class[None].expand(3, -1, -1))
         alternatives = logits.gather(-1, rivals[None].expand(3, -1, -1))
-        error = (authoritative - alternatives).sum(dim=(0, 1))
-        directions = []
-        for index, margin in enumerate(error.unbind()):
-            grad, = torch.autograd.grad(margin, points, retain_graph=index + 1 < RIVALS)
-            directions.append((grad[0] + 4. * grad[1] + grad[2]) / 6.)
-    return torch.stack(directions, dim=1)
+        return (authoritative - alternatives).flatten(0, 1)
+
+    return integrated_rows(base, feasible, components)
 
 
 def orthonormal_rows(directions):
@@ -109,7 +118,7 @@ def cosine(left, right):
 
 
 @torch.no_grad()
-def evaluate(head, dura, reader, threshold, parent, raw, reference, *, fixed):
+def evaluate(head, dura, reader, threshold, parent, raw, reference, *, fixed, build_rows=margin_rows):
     terms, scale = r31_terms(dura, head, threshold, raw)
     observed, _, anchor, removed, active = terms
     controls = parent(*terms)
@@ -123,7 +132,7 @@ def evaluate(head, dura, reader, threshold, parent, raw, reference, *, fixed):
     original, adjusted, oracle = (edit - origin for edit in (output.previous, output.edit, exact))
     aperture = parent.aperture
     if active.any():
-        gradients = margin_rows(reader, aperture, base + origin, base + exact, reference / scale)
+        gradients = build_rows(reader, aperture, base + origin, base + exact, reference / scale)
         gradients = chirp_shape(gradients, base[:, None].expand_as(gradients))
         rows = orthonormal_rows(gradients) * active[:, None, None]
     else:
