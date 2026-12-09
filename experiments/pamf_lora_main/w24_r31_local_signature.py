@@ -18,7 +18,7 @@ LOCAL_SIGNATURE_RUN = '20261209-phase1-lora-dura-r31-local-signature-mix-s202612
 LOCAL_SIGNATURE_MODES = ('nominal', 'r188_first_matched', 'r191_matched', 'r191_native',
                          'learned_structure', 'learned_complement')
 PHYSICAL_DIRECTION_ARM = 'native_physical_direction'
-PHYSICAL_DIRECTION_RUN = '20261209-phase1-lora-dura-r31-physical-direction-s2026120773-r01'
+PHYSICAL_DIRECTION_RUN = '20261209-phase1-lora-dura-r31-physical-direction-s2026120773-r02'
 PHYSICAL_DIRECTION_MODES = ('nominal', 'r188_first_matched', 'local_full', 'local_half')
 TILE = 64
 LAGS = (1, 4, 16)
@@ -108,9 +108,14 @@ def local_refinement(space, legacy, delta, inputs, nominal, origin, *, fraction)
     """Revise the physical component while retaining the nominal complement direction."""
     _, _, base, old, radius, active = inputs
     center = old + origin
-    desired = legacy - origin + fraction * space.project(delta)
+    change = fraction * space.project(delta)
+    desired = legacy - origin + change
     candidate = redirect_edit(desired, origin, nominal, base, old, radius, active)
     edit = origin + exchange_space(space, candidate - origin, legacy - origin, center, radius)
+    # An unchanged existing endpoint can sit on the budget boundary. Preserve
+    # it exactly while keeping the constrained direction's gradient at zero.
+    unchanged = change.abs().amax(dim=-1, keepdim=True) == 0.
+    edit = torch.where(unchanged, legacy + (edit - edit.detach()), edit)
     return torch.where(active[:, None], edit, legacy)
 
 

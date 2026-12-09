@@ -63,7 +63,7 @@ def test_zero_local_update_retains_legacy_and_loss_provides_a_gradient():
     inputs = signal, anchor, base, old, radius, active
     delta = torch.zeros_like(signal, requires_grad=True)
     endpoint = local_refinement(space, legacy, delta, inputs, nominal, origin, fraction=1.)
-    torch.testing.assert_close(endpoint, legacy, atol=3e-6, rtol=2e-5)
+    torch.testing.assert_close(endpoint, legacy, atol=0., rtol=0.)
     target = space.project(.002 * anchor)
     residual = space.project(endpoint - legacy) - target
     gradient, = torch.autograd.grad(residual.abs().square().sum(), delta)
