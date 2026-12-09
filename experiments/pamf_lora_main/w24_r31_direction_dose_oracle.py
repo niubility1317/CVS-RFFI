@@ -72,7 +72,7 @@ def evaluate(head, dura, reader, threshold, learned, raw, reference):
 
 @torch.no_grad()
 def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidence, label,
-                   case_generator=components, control_views=VIEWS):
+                   case_generator=components, control_views=VIEWS, diagnostic_metrics=()):
     activate(rt)
     root, source, prior = (Path(rt[key]) for key in ('run_root', 'source_root', 'direction_dose_root'))
     head, dura, reader, threshold, contract = frozen(rt)
@@ -91,7 +91,7 @@ def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidenc
     if redraw and (len(sample) < 4 or not all(np.array_equal(a, b) for a, b in zip(legacy, sample[:2], strict=True))
                    or any(np.array_equal(sample[0], draw) for draw in sample[2:])):
         raise ValueError('Fixed-action redraw must reproduce the primary observation and exact reference')
-    result, _ = run([sample])
+    result, *_ = run([sample])
     if result.shape != (len(modes), 1):
         raise ValueError('Real U smoke did not produce all source counterfactual readouts')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', fixed_noise_redraw=redraw, target_reads=0))
@@ -108,20 +108,28 @@ def predict_frozen(rt, evaluate_case, scenes, controls, modes, *, native_evidenc
         old = {scene: archive[scene][selected] for scene in scenes}
     data = native(source, 'V', contract['counts']['V'])
     packets = [(int(i), SOURCE[int(j)], data[i]) for i, j in zip(rows, rx, strict=True)]
-    predictions, wave_error = {}, {}
+    predictions, wave_error, diagnostics = {}, {}, {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in scenes:
             stream = pool.map(partial(case_generator, WAVEFORM_NAMESPACE, scene), packets)
             slices = [run([next(stream) for _ in range(min(BATCH, len(rows) - start))])
                       for start in range(0, len(rows), BATCH)]
-            guesses, errors = zip(*slices, strict=True)
+            guesses, errors, *extra = zip(*slices, strict=True)
             predictions[scene] = np.concatenate(guesses, axis=1)
             if not np.array_equal(predictions[scene][:len(controls)], old[scene]):
                 raise ValueError(f'Frozen parent source controls do not match in {scene}')
             wave_error[scene] = np.concatenate(errors).mean(0).tolist()
+            if diagnostic_metrics:
+                values = np.concatenate(extra[0])
+                if values.shape != (len(rows), len(diagnostic_metrics)) or not np.isfinite(values).all():
+                    raise ValueError(f'Invalid frozen source diagnostic metrics in {scene}')
+                diagnostics[scene] = values.mean(0).tolist()
             print(f'{label}_PREDICTED', scene, len(rows), flush=True)
     np.savez(root / 'predictions.npz', **predictions)
-    write(root / 'waveform.json', dict(metrics=list(modes), by_scene=wave_error, target_reads=0))
+    waveform = dict(metrics=list(modes), by_scene=wave_error, target_reads=0)
+    if diagnostics:
+        waveform['diagnostics'] = dict(metrics=list(diagnostic_metrics), by_scene=diagnostics)
+    write(root / 'waveform.json', waveform)
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(scenes), source_truth_reads=0, target_reads=0))
 
