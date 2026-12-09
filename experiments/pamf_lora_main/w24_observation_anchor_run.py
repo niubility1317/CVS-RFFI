@@ -124,6 +124,7 @@ R31_EDGE_RUNS = {
     'edge_context_calibrated': '20261208-phase1-lora-dura-r31-edge-context-calibrated-s2026120773-r01',
     'edge_context_direct': '20261208-phase1-lora-dura-r31-edge-context-direct-s2026120773-r01',
 }
+R31_CANDIDATE_MIX_ARM = 'native_candidate_mix'
 R31_TRANSFER_RUNS = {
     'native_local': '20261208-phase1-lora-dura-r31-native-local-transfer-s2026120773-r01',
     'native_peer': '20261208-phase1-lora-dura-r31-native-peer-transfer-s2026120773-r01',
@@ -180,6 +181,7 @@ R31_TRANSFER_RUNS = {
     'native_dose_refinement': '20261209-phase1-lora-dura-r31-dose-refinement-s2026120773-r01',
     **CONSENSUS_ARMS,
     **BLIND_ARMS,
+    R31_CANDIDATE_MIX_ARM: '20261209-phase1-lora-dura-r31-candidate-mix-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -536,6 +538,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_native_transfer') == R31_CANDIDATE_MIX_ARM:
+        from .w24_r31_candidate_mix_fit import fit as fit_candidate_mix
+
+        return fit_candidate_mix(rt)
     if rt.get('r31_native_transfer') in BLIND_ARMS:
         from .w24_r31_blind_prior_fit import fit as fit_blind_prior
 
@@ -996,6 +1002,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') == R31_CANDIDATE_MIX_ARM:
+        from .w24_r31_candidate_mix_fit import frozen_mix
+
+        return frozen_mix(rt, contract)
     if rt.get('r31_native_transfer') in BLIND_ARMS:
         from .w24_r31_blind_prior_fit import frozen_blind_prior
 
@@ -1051,6 +1061,10 @@ def r31_residual_modes(rt):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in CONSENSUS_MODES))
         if arm in BLIND_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in BLIND_MODES))
+        if arm == R31_CANDIDATE_MIX_ARM:
+            from .w24_r31_candidate_mix import MIX_MODES
+
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in MIX_MODES))
         if arm in UNROLL_ARMS:
             return (*baseline, f'r31_{arm}_stage1', f'r31_{arm}_stage2')
         return (*baseline, f'r31_{arm}_transfer')
@@ -1492,6 +1506,7 @@ def main():
                       [4] if args.r31_native_transfer == 'native_consensus_dual' else
                       [2] if args.r31_native_transfer == 'native_blind_same_chirp' else
                       [4] if args.r31_native_transfer == 'native_blind_cross_chirp' else
+                      [4] if args.r31_native_transfer == R31_CANDIDATE_MIX_ARM else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1520,7 +1535,8 @@ def main():
                 rt['external_releases'].append(rt['edge_parent_root'])
             consensus = args.r31_native_transfer in CONSENSUS_ARMS
             blind_prior = args.r31_native_transfer in BLIND_ARMS
-            bias_split = consensus or blind_prior or args.r31_native_transfer in (
+            candidate_mix = args.r31_native_transfer == R31_CANDIDATE_MIX_ARM
+            bias_split = consensus or blind_prior or candidate_mix or args.r31_native_transfer in (
                                                        'native_spectral_bias_direct', 'native_spectral_bias_redraw',
                                                        'native_spectral_bias_mean', 'native_spectral_bias_mean_private',
                                                        'native_dose_refinement')
@@ -1551,6 +1567,11 @@ def main():
             if blind_prior:
                 rt['blind_prior_parent'] = str(runs / R31_TRANSFER_RUNS[BLIND_PARENT])
                 rt['external_releases'].append(rt['blind_prior_parent'])
+            if candidate_mix:
+                rt['learned_checkpoint'] = str(runs / R31_TRANSFER_RUNS[CONSENSUS_PARENT])
+                rt['consensus_parent'] = rt['blind_prior_parent'] = rt['learned_checkpoint']
+                rt['candidate_roots'] = [str(runs / run) for run in (*CONSENSUS_ARMS.values(), *BLIND_ARMS.values())]
+                rt['external_releases'].extend((rt['learned_checkpoint'], *rt['candidate_roots']))
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
