@@ -1,0 +1,127 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01",
+  "group_id": "phase1-adaptive-observation-front-end",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "WiSig 与 LoRa 最终独立 IQ 前端方案确认",
+  "description": "基于前一轮源域比较冻结窗口、功率来源、谱方向和 FIR 应用策略，在每侧全新 120 个源 U 物理包上独立确认。每包 clean 与六 practical；结构匹配另用已核验实收配对。WiSig 复核短窗路由、学习方差；LoRa 固定 512 点复核、带外方差；两侧统一使用有保护的分频方向和 9 抽头接收响应。 在与物理量相同的接收包上同步确认匹配，并保留旧缓存结构复核。WiSig 将结构读数从验证过的历史坐标映射回输入坐标。",
+  "authorization": "用户要求按上一轮设计实现并独立验证前端，WiSig 与 LoRa 严格分开，不接恢复网络。",
+  "tags": [
+    "WiSig",
+    "LoRa",
+    "adaptive-observation",
+    "source-only",
+    "truth-last",
+    "cpu",
+    "practical"
+  ],
+  "parent_run_ids": [
+    "20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02"
+  ],
+  "code": {
+    "commit": "b91424facbf33b8639fd7b9eaf9419585258f9a9",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "本机 CPython phase1-cu128，CPU NumPy 2.2.6、SciPy 1.15.3、scikit-learn 1.7.2，OMP/MKL/OpenBLAS 单线程",
+    "cwd": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "config_refs": [
+      "experiments/pamf_lora_main/adaptive_iq_frontend_confirm.py",
+      "experiments/pamf_lora_main/adaptive_iq_frontend_study.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "各侧缓存 opaque physical_u_rows / source_group_rows；产物中的 index 对应本侧固定物理序列",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只复用 r02 各侧 360 包拟合状态和原 120 包校准。每侧确认 120 包，排除上一轮 120 包旧窗口诊断及 r02 的全部 660 包。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "只用本侧合法源 U 的 IQ 配对监督和校准。留出评分前不消费留出 clean/算子/第二份接收 IQ；无 TX、识别器、恢复器、教师、目标或 query 访问。"
+  },
+  "checkpoint": {
+    "initialization": "分别复用同侧 r02 的冻结前端，不更新模型",
+    "sources": [
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/wisig/fitted.joblib",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/lora/fitted.joblib"
+    ],
+    "selection_rule": "不同侧结构和方差策略在确认前已冻结。仅原独立校准段估计 clean 保护阈值和噪声区间。确认集生成与评分均独立。"
+  },
+  "execution": {
+    "host": "本机",
+    "launch_owner": "当前聊天主Agent",
+    "gpu_policy": "CPU，两侧独立，单进程线程限制 1",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01",
+    "launch_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/run-side.py <wisig|lora>；先真实源 checkpoint 策略校准及无 query smoke，再生成、预测和独立评分。",
+    "stop_rule": "若布局、checkpoint来源、原校准物理包、新确认物理包、预测覆盖或数值出错则停止该行。预登记对照为同包直通、等幅标量、固定 FIR、同侧固定结构窗、学习/带外功率和带/不带 clean 保护。确认结果不得重新反馈选门或配置。"
+  },
+  "expected_artifacts": [
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/policy.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/confirm-predictions.npz",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/confirm-score.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/run.log",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/policy.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/confirm-predictions.npz",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/confirm-score.json",
+    "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/run.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "全中心及未用点结构相关、60%等覆盖率风险",
+      "噪声 dB 误差、区间覆盖、Clean启用率",
+      "单位剂量与实际剂量误差、同向余弦和Clean误修正",
+      "固定与自适应FIR前向探针NMSE"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical_packet",
+      "source_group",
+      "scene",
+      "method"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/adaptive_iq_frontend_study.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-observer",
+      "method": "共同候选库、跨尺度校准、实增益方向及低维有效接收作用，固定和带外对照",
+      "config_ref": "experiments/pamf_lora_main/adaptive_iq_frontend_confirm.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/run-side.py wisig",
+      "output_root": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig",
+      "log_path": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/run.log",
+      "seeds": {
+        "model": 0,
+        "split": null,
+        "data": 2026121049,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "各侧载入已存在的同侧模型，零优化；确认物理抽样 seed 为 2026121049，practical 的通信/噪声 seed 分开，使用新的确认命名空间。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.adaptive_iq_frontend_confirm score wisig E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/wisig/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/wisig E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig"
+    },
+    {
+      "row_id": "lora-observer",
+      "method": "共同候选库、跨尺度校准、实增益方向及低维有效接收作用，固定和带外对照",
+      "config_ref": "experiments/pamf_lora_main/adaptive_iq_frontend_confirm.py",
+      "command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/run-side.py lora",
+      "output_root": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora",
+      "log_path": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/run.log",
+      "seeds": {
+        "model": 0,
+        "split": null,
+        "data": 2026121049,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "各侧载入已存在的同侧模型，零优化；确认物理抽样 seed 为 2026121049，practical 的通信/噪声 seed 分开，使用新的确认命名空间。",
+      "score_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -X utf8 -m experiments.pamf_lora_main.adaptive_iq_frontend_confirm score lora E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/lora/legal-source-pairs.pt E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/lora E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora"
+    }
+  ],
+  "registered_at": "2026-12-09T17:12:15+00:00"
+}
