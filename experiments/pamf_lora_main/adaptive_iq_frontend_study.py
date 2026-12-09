@@ -41,8 +41,9 @@ def load_npz(path):
 
 
 def write_json(path, value):
+    encoded = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
     with path.open('x', encoding='utf-8') as handle:
-        json.dump(value, handle, ensure_ascii=False, indent=2, allow_nan=False)
+        handle.write(encoded)
 
 
 def generate(bank, groups, side, root, partition):
@@ -114,7 +115,7 @@ def fit(bank, groups, side, root):
         clean = bank['clean'][int(index)].numpy()
         centers = np.stack([edge[:, 0] for edge in record.values()], axis=1)
         matches.append(true_match(clean, side, centers, hidden=False).mean(0))
-    mean_match = dict(zip(record, np.mean(matches, axis=0), strict=True))
+    mean_match = dict(zip(record, np.mean(matches, axis=0, dtype=np.float64).tolist(), strict=True))
     fixed = [name for name in record if 'adaptive' not in name and 'near_only' not in name]
     fixed_name = max(fixed, key=mean_match.get)
     route = max((fixed_name, 'adaptive'), key=mean_match.get)
