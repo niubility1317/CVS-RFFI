@@ -12,9 +12,10 @@ from experiments.cric_dura_comparison.io import tensor
 
 from . import adaptive_iq_frontend_study as observations
 from . import conditioned_iq_recovery_study as study
+from .dura_real_gain_fit import activate_wisig_archive
 from .observation_gain_exact_source_v_probe import replay_inputs
-from .shared_iq_recognizer import training_recognizer
-from .unified_inherited_v_truth import source_truth
+from .shared_practical_urban_run import source_teacher
+from .unified_inherited_v_truth import CLASSES_PER_SIDE, WISIG_RELEASE, source_truth
 
 
 PARENT = '20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98'
@@ -78,11 +79,13 @@ def prepare(project, side, root, frozen_front):
         print('SOURCE_V_RECEIVED_FROZEN', side, scene, len(ids), flush=True)
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def predict(project, side, root, models_root, modes, batch):
     ids, rx, day = panel(project, side)
     device = 'cuda:0'
-    recognize = training_recognizer(dict(project=str(project)), side)
+    if side == 'wisig':
+        activate_wisig_archive(project / 'releases' / WISIG_RELEASE)
+    recognize = source_teacher(dict(project=str(project)), side, differentiable=False)
     models = [study.restore_model(models_root / method, side, device) for method in modes]
     outputs = []
     for scene in observations.SCENES:
@@ -100,7 +103,11 @@ def predict(project, side, root, models_root, modes, batch):
             restored = (raw, *(classifier_coordinates(wave, raw, side, scene) for wave in waves))
             if not all(bool(wave.isfinite().all()) for wave in restored):
                 raise FloatingPointError('Nonfinite source V recovery readout')
-            predictions.append(np.asarray([recognize(wave).argmax(-1).tolist() for wave in restored], dtype=np.int16))
+            logits = [recognize(wave) for wave in restored]
+            if not all(score.shape == (len(raw), CLASSES_PER_SIDE[side]) and bool(score.isfinite().all())
+                       for score in logits):
+                raise ValueError('Frozen reader failed to produce its original class dimension')
+            predictions.append(np.asarray([score.argmax(-1).tolist() for score in logits], dtype=np.int16))
             edits.append(np.asarray([(wave - raw).abs().square().mean(-1).sqrt().tolist() for wave in restored]))
         if scene == 'clean' and not np.all(np.concatenate(edits, axis=1) == 0.):
             print('SOURCE_V_CLEAN_NONZERO_EDITS', side, np.count_nonzero(np.concatenate(edits, axis=1), axis=1).tolist(), flush=True)
@@ -118,7 +125,8 @@ def score(project, side, root, modes):
     if (str(stored['side']) != side or tuple(stored['modes']) != expected
             or tuple(stored['scenes']) != observations.SCENES
             or not all(np.array_equal(stored[k], value) for k, value in (('ids', ids), ('rx', rx), ('day', day)))
-            or decisions.shape != (len(observations.SCENES), len(expected), len(ids)) or decisions.min() < 0):
+            or decisions.shape != (len(observations.SCENES), len(expected), len(ids))
+            or decisions.min() < 0 or decisions.max() >= CLASSES_PER_SIDE[side]):
         raise ValueError('Independent scoring requires a complete same-packet frozen matrix')
     labels = source_truth(project, side, ids, rx)
     hits = decisions == labels[None, None]
