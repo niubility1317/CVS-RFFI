@@ -9,7 +9,7 @@ from torch import nn
 from .w24_observation_residual import CHIRP_POINTS
 from .w24_r31_aperture_complement import packet_norm
 from .w24_r31_direction_metric import DIRECTION_METRIC_ARMS, WAVE_ARM, starting_state
-from .w24_r31_fixed_dose import inner_real, redirect_increment
+from .w24_r31_fixed_dose import inner_real, redirect_edit, redirect_increment
 from .w24_r31_native_transfer import native_budget
 
 
@@ -17,6 +17,9 @@ LOCAL_SIGNATURE_ARM = 'native_local_signature_mix'
 LOCAL_SIGNATURE_RUN = '20261209-phase1-lora-dura-r31-local-signature-mix-s2026120773-r01'
 LOCAL_SIGNATURE_MODES = ('nominal', 'r188_first_matched', 'r191_matched', 'r191_native',
                          'learned_structure', 'learned_complement')
+PHYSICAL_DIRECTION_ARM = 'native_physical_direction'
+PHYSICAL_DIRECTION_RUN = '20261209-phase1-lora-dura-r31-physical-direction-s2026120773-r01'
+PHYSICAL_DIRECTION_MODES = ('nominal', 'r188_first_matched', 'local_full', 'local_half')
 TILE = 64
 LAGS = (1, 4, 16)
 
@@ -99,6 +102,16 @@ def readout(space, legacy, learned, inputs, origin):
     mixed = tuple(exchange_space(space, inside - origin, outside - origin, center, radius)
                   for inside, outside in ((learned, legacy), (legacy, learned)))
     return tuple(torch.where(active[:, None], origin + edit, legacy) for edit in mixed)
+
+
+def local_refinement(space, legacy, delta, inputs, nominal, origin, *, fraction):
+    """Revise the physical component while retaining the nominal complement direction."""
+    _, _, base, old, radius, active = inputs
+    center = old + origin
+    desired = legacy - origin + fraction * space.project(delta)
+    candidate = redirect_edit(desired, origin, nominal, base, old, radius, active)
+    edit = origin + exchange_space(space, candidate - origin, legacy - origin, center, radius)
+    return torch.where(active[:, None], edit, legacy)
 
 
 class FrozenLocalSignature(nn.Module):

@@ -46,9 +46,9 @@ class DirectionRefinement(nn.Module):
         nn.init.zeros_(self.field.direct.weight)
         nn.init.zeros_(self.field.direct.bias)
 
-    def forward(self, inputs, nominal, origin, start):
-        observed, anchor, base, old, radius, active = inputs
-        first, legacy, carrier, sigma = start
+    def native_delta(self, inputs, nominal, origin, start):
+        observed, anchor, base, _, _, _ = inputs
+        first, _, carrier, sigma = start
         reference = base + nominal
 
         def align(wave):
@@ -63,11 +63,14 @@ class DirectionRefinement(nn.Module):
         features = torch.cat((fields, torch.stack((level, position), dim=2)), dim=2)
         i, q, a, b = self.field(features).tanh().unbind(2)
         delta = .5 * torch.complex(i, q) + .35 * torch.complex(a, b) * (innovation - prior)
-        native_delta = (delta * carrier * sigma).flatten(-2)
-        estimate = nominal - origin + first + native_delta
+        return (delta * carrier * sigma).flatten(-2)
+
+    def forward(self, inputs, nominal, origin, start):
+        _, _, base, old, radius, active = inputs
+        estimate = nominal - origin + start.first + self.native_delta(inputs, nominal, origin, start)
         matched = redirect_edit(estimate, origin, nominal, base, old, radius, active)
         native = realize_edit(origin + estimate, base, old, radius, active)
-        return nominal, legacy, matched, native
+        return nominal, start.legacy, matched, native
 
 
 def wavelet_blocks(wave):
