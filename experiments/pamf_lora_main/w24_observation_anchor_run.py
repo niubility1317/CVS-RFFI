@@ -50,6 +50,7 @@ from .w24_r31_blind_prior import BLIND_ARMS, BLIND_MODES, BLIND_PARENT
 from .w24_r31_aperture_writeback import WRITEBACK_ARM, WRITEBACK_MODES, WRITEBACK_RUN
 from .w24_r31_aperture_fusion import FUSION_GPUS, FUSION_MODES, FUSION_RUNS
 from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
+from .w24_r31_delta_phase import DELTA_PHASE_GPUS, DELTA_PHASE_MODES, DELTA_PHASE_RUNS
 from .w24_r31_direction_metric import DIRECTION_METRIC_ARMS, DIRECTION_METRIC_MODES, REPEAT_ARM, WAVE_ARM
 from .w24_r31_direction_ranking import RANKING_GPUS, RANKING_RUNS
 from .w24_r31_joint_moments import CROSSED_ARM, INDEPENDENT_ARM, MOMENT_ARMS, MOMENT_MODES
@@ -199,6 +200,7 @@ R31_TRANSFER_RUNS = {
     **COORDINATE_ARMS,
     **FUSION_RUNS,
     **RANKING_RUNS,
+    **DELTA_PHASE_RUNS,
     R31_CANDIDATE_MIX_ARM: '20261209-phase1-lora-dura-r31-candidate-mix-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
@@ -556,6 +558,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_native_transfer') in DELTA_PHASE_RUNS:
+        from .w24_r31_delta_phase_fit import fit as fit_delta_phase
+
+        return fit_delta_phase(rt)
     if rt.get('r31_native_transfer') in (*FUSION_RUNS, *RANKING_RUNS):
         from .w24_r31_aperture_fusion_fit import fit as fit_aperture_fusion
 
@@ -1036,6 +1042,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') in DELTA_PHASE_RUNS:
+        from .w24_r31_delta_phase_fit import frozen_delta_phase
+
+        return frozen_delta_phase(rt, contract)
     if rt.get('r31_native_transfer') in (*FUSION_RUNS, *RANKING_RUNS):
         from .w24_r31_aperture_fusion_fit import frozen_fusion
 
@@ -1129,6 +1139,8 @@ def r31_residual_modes(rt):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in PHYSICAL_DIRECTION_MODES))
         if arm in (*FUSION_RUNS, *RANKING_RUNS):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in FUSION_MODES))
+        if arm in DELTA_PHASE_RUNS:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in DELTA_PHASE_MODES))
         if arm in BLIND_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in BLIND_MODES))
         if arm == R31_CANDIDATE_MIX_ARM:
@@ -1588,6 +1600,7 @@ def main():
                       COORDINATE_GPUS[args.r31_native_transfer] if args.r31_native_transfer in COORDINATE_ARMS else
                       FUSION_GPUS[args.r31_native_transfer] if args.r31_native_transfer in FUSION_RUNS else
                       RANKING_GPUS[args.r31_native_transfer] if args.r31_native_transfer in RANKING_RUNS else
+                      DELTA_PHASE_GPUS[args.r31_native_transfer] if args.r31_native_transfer in DELTA_PHASE_RUNS else
                       [4] if args.r31_native_transfer == R31_CANDIDATE_MIX_ARM else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
@@ -1617,7 +1630,7 @@ def main():
                 rt['external_releases'].append(rt['edge_parent_root'])
             writeback = args.r31_native_transfer in (
                 WRITEBACK_ARM, LOCAL_SIGNATURE_ARM, PHYSICAL_DIRECTION_ARM, *COORDINATE_ARMS, *FUSION_RUNS,
-                *RANKING_RUNS, *DIRECTION_METRIC_ARMS)
+                *RANKING_RUNS, *DELTA_PHASE_RUNS, *DIRECTION_METRIC_ARMS)
             consensus = writeback or args.r31_native_transfer in (*CONSENSUS_ARMS, *MOMENT_ARMS)
             blind_prior = args.r31_native_transfer in BLIND_ARMS
             candidate_mix = args.r31_native_transfer == R31_CANDIDATE_MIX_ARM
