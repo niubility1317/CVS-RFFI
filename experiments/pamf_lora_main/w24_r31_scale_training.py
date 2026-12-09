@@ -42,6 +42,7 @@ SCALE_ARMS = {
     'native_spectral_bias_redraw': (4, False),
     'native_spectral_bias_mean': (4, False),
     'native_spectral_bias_mean_private': (4, False),
+    'native_dose_refinement': (4, False),
 }
 
 

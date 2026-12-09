@@ -175,6 +175,7 @@ R31_TRANSFER_RUNS = {
     'native_spectral_bias_redraw': '20261209-phase1-lora-dura-r31-spectral-bias-redraw-s2026120773-r01',
     'native_spectral_bias_mean': '20261209-phase1-lora-dura-r31-spectral-bias-mean8-s2026120773-r01',
     'native_spectral_bias_mean_private': '20261209-phase1-lora-dura-r31-spectral-bias-mean8-private-s2026120773-r01',
+    'native_dose_refinement': '20261209-phase1-lora-dura-r31-dose-refinement-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1020,9 +1021,12 @@ def load_r31_split(rt, contract):
 
 def r31_residual_modes(rt):
     if arm := rt.get('r31_native_transfer'):
+        from .w24_r31_dose_refinement import DOSE_REFINEMENT_ARM, DOSE_REFINEMENT_MODES
         from .w24_r31_native_unroll import UNROLL_ARMS
 
         baseline = (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES)
+        if arm == DOSE_REFINEMENT_ARM:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in DOSE_REFINEMENT_MODES))
         if arm in UNROLL_ARMS:
             return (*baseline, f'r31_{arm}_stage1', f'r31_{arm}_stage2')
         return (*baseline, f'r31_{arm}_transfer')
@@ -1459,6 +1463,7 @@ def main():
                       [2] if args.r31_native_transfer == 'native_spectral_fixed_dose_structure' else
                       [4] if args.r31_native_transfer in ('native_spectral_bias_direct', 'native_spectral_bias_mean') else
                       [2] if args.r31_native_transfer in ('native_spectral_bias_redraw', 'native_spectral_bias_mean_private') else
+                      [3] if args.r31_native_transfer == 'native_dose_refinement' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1486,7 +1491,8 @@ def main():
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
             bias_split = args.r31_native_transfer in ('native_spectral_bias_direct', 'native_spectral_bias_redraw',
-                                                       'native_spectral_bias_mean', 'native_spectral_bias_mean_private')
+                                                       'native_spectral_bias_mean', 'native_spectral_bias_mean_private',
+                                                       'native_dose_refinement')
             if bias_split or args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
                                             'native_regional_direction', 'native_regional_direction_balanced',
                                             'native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision',
@@ -1505,6 +1511,9 @@ def main():
             if bias_split:
                 rt['fixed_bias_parent'] = str(runs / R31_TRANSFER_RUNS['native_spectral_fixed_dose_structure'])
                 rt['external_releases'].append(rt['fixed_bias_parent'])
+            if args.r31_native_transfer == 'native_dose_refinement':
+                rt['dose_refinement_parent'] = str(runs / R31_TRANSFER_RUNS['native_spectral_bias_redraw'])
+                rt['external_releases'].append(rt['dose_refinement_parent'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment

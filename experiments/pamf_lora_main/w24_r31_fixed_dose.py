@@ -68,6 +68,18 @@ def redirect_edit(proposal, origin, previous, base, old, radius, active):
     return torch.where((dose > EPS) & active[:, None], edit, previous)
 
 
+def dose_seed(origin, center, radius, nominal, multiplier, fallback):
+    """Place the requested dose on the feasible spherical cap before redirecting."""
+    distance = center.norm(dim=-1, keepdim=True)
+    dose = torch.minimum(multiplier * nominal, distance + radius[:, None])
+    axis = center / distance.clamp_min(EPS)
+    radial = (radius[:, None].square() - distance.square() - dose.square())
+    radial = (radial / (2. * distance * dose).clamp_min(EPS ** 2)).clamp(-1., 0.).to(origin.real.dtype)
+    tangent = (1. - radial.square()).clamp_min(0.).sqrt()
+    unit = torch.where(distance > EPS, radial * axis + tangent * (1j * axis), fallback)
+    return origin + dose.to(origin.real.dtype) * unit, dose
+
+
 class FixedDoseReadout(NamedTuple):
     edit: torch.Tensor
     origin: torch.Tensor
@@ -146,8 +158,10 @@ class BiasSplitTransfer(FixedDoseTransfer):
         self.private = correction_path(14, dilation=2)
 
     def proposals(self, observed, anchor, base, old, radius, active):
-        features, aligned, carrier, sigma, direction, origin, previous = self.direction_features(
-            observed, anchor, base, old, radius, active)
+        return self.proposals_from_features(self.direction_features(observed, anchor, base, old, radius, active))
+
+    def proposals_from_features(self, packets):
+        features, aligned, carrier, sigma, direction, origin, previous = packets
         with torch.no_grad():
             parent = direction + self.native_estimate(self.wave(features), aligned, carrier, sigma)
         context = features.mean(dim=1, keepdim=True).expand_as(features)

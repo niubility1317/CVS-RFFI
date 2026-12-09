@@ -23,6 +23,10 @@ from .w24_r31_boundary_transfer import (
 )
 from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS, PEER_LEGACY_ARM
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
+from .w24_r31_dose_refinement import (
+    DOSE_REFINEMENT_ARM, DOSE_REFINEMENT_METRICS, DOSE_REFINEMENT_OBJECTIVE, DOSE_REFINEMENT_PARENT,
+    DoseRefinementTransfer, refined_teacher,
+)
 from .w24_r31_dual_band import DUAL_BAND_ARM, DualBandTransfer
 from .w24_r31_edge_context_fit import load_parent
 from .w24_r31_fixed_dose import (
@@ -103,6 +107,10 @@ class FrozenNativeTransfer(nn.Module):
         if isinstance(self.head, NativeDuraUnroll):
             stages = self.head.stages(observed, anchor, base, old, radius, active)
             return (*controls, *(base + stage.edit for stage in stages))
+        if isinstance(self.head, DoseRefinementTransfer):
+            output = self.head.details(observed, anchor, base, old, radius, active)
+            return (*controls, base + output.nominal, base + output.rescaled, base + output.refined,
+                    base + output.selected)
         update = self.head(observed, anchor, base, old, radius, active)
         return (*controls, base + update)
 
@@ -195,6 +203,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm == DOSE_REFINEMENT_ARM:
+        return DoseRefinementTransfer().to(DEVICE)
     if arm in BIAS_SPLIT_ARMS:
         return BiasSplitTransfer().to(DEVICE)
     if arm in FIXED_DOSE_ARMS:
@@ -227,7 +237,7 @@ def transfer_head(arm):
 
 
 def transfer_structure(arm):
-    if arm in FIXED_DOSE_ARMS or arm in BIAS_SPLIT_ARMS:
+    if arm == DOSE_REFINEMENT_ARM or arm in FIXED_DOSE_ARMS or arm in BIAS_SPLIT_ARMS:
         return None
     if any(arm in family for family in (COVERAGE_ARMS, SIGNAL_ARMS, RECORDED_ARMS, SCALE_ARMS)):
         return 'envelope'
@@ -235,6 +245,8 @@ def transfer_structure(arm):
 
 
 def fit_objective(arm):
+    if arm == DOSE_REFINEMENT_ARM:
+        return DOSE_REFINEMENT_OBJECTIVE
     if arm in BIAS_SPLIT_ARMS:
         return BIAS_SPLIT_OBJECTIVE
     if arm in FIXED_DOSE_ARMS:
@@ -341,6 +353,24 @@ def bias_split_loss(aperture, output, inputs, teacher, stable_teacher, *, privat
         change = output.edit - output.stable.detach()
         risk = risk + private_weight * loss(aperture, change, private, private, active)
     return risk
+
+
+def refinement_gain(aperture, target, nominal, refined):
+    errors = (target - nominal, target - refined)
+    before, after = (power(aperture.aperture(error)) + .25 * power(error) for error in errors)
+    return ((before + 1e-8).log() - (after + 1e-8).log()).clamp(-2., 2.)
+
+
+def dose_refinement_loss(aperture, output, inputs, target, teacher):
+    active = inputs[-1]
+    matched = refined_teacher(output, inputs, teacher)
+    endpoint = loss(aperture, output.refined - output.origin, target - output.origin,
+                    matched - output.origin, active)
+    change = matched - output.nominal
+    delta = loss(aperture, output.refined - output.nominal, change, change, active)
+    gain = refinement_gain(aperture, target, output.nominal, output.refined.detach())
+    calibration = nn.functional.smooth_l1_loss(output.score, gain, reduction='none')
+    return endpoint + .35 * delta + .25 * (calibration * active).sum() / active.sum().clamp_min(1)
 
 
 @torch.no_grad()
@@ -463,7 +493,10 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     readout = joint if joint is not None else local
     spectral = head.rollout(*inputs) if isinstance(head, PacketSpectralTransfer) else None
     fixed = head.details(*inputs) if isinstance(head, FixedDoseTransfer) else None
-    if stages:
+    dose = head.details(*inputs) if isinstance(head, DoseRefinementTransfer) else None
+    if dose is not None:
+        actual = dose.selected
+    elif stages:
         actual = stages[-1].edit
     elif spectral is not None:
         actual = spectral.edits[-1]
@@ -544,6 +577,16 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
                    *angles, (power(proposed).sqrt() - power(previous).sqrt()).abs())
     if isinstance(head, BiasSplitTransfer):
         result += (power(start - aperture.aperture(fixed.stable)),)
+    if dose is not None:
+        matched = refined_teacher(dose, inputs, teacher) - dose.origin
+        proposed = dose.refined - dose.origin
+        length = packet_norm(proposed)
+        aligned = inner_real(proposed, matched)[:, 0] / (length * packet_norm(matched)).clamp_min(1e-10)
+        error = (length - packet_norm(dose.seed - dose.origin)).abs()
+        active = inputs[-1]
+        gain = refinement_gain(aperture, target, dose.nominal, dose.refined)
+        result += tuple(power(start - aperture.aperture(item)) for item in (dose.nominal, dose.rescaled, dose.refined))
+        result += (aligned, error, ((dose.score > 0.) & active).float(), ((gain > 0.) & active).float())
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -559,7 +602,20 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
     bias_mean = bias_mean_recipe(arm)
     structure = transfer_structure(arm)
     fixed_teacher = ()
-    if isinstance(head, FixedDoseTransfer):
+    if isinstance(head, DoseRefinementTransfer):
+        output = head.details(*inputs)
+        criterion = dose_refinement_loss(aperture, output, inputs, target, teacher)
+        grad, gate = torch.autograd.grad(criterion, (head.refine.direct.weight, head.choose[-1].weight))
+        valid_grad = grad.isfinite().all() and grad.abs().any() and gate.isfinite().all() and gate.abs().any()
+        fixed_teacher = (refined_teacher(output, inputs, teacher),)
+        stage_edits = (output.nominal, output.rescaled, output.refined, output.selected)
+        dose = packet_norm(output.seed - output.origin)
+        if any((packet_norm(edit - output.origin) - dose).abs().max() > 2e-5
+               for edit in (output.rescaled, output.refined, *fixed_teacher)):
+            raise ValueError('Refinement and teacher must preserve the same feasible expanded dose')
+        torch.testing.assert_close(output.rescaled, output.refined, atol=0., rtol=0.)
+        torch.testing.assert_close(output.nominal, output.selected, atol=0., rtol=0.)
+    elif isinstance(head, FixedDoseTransfer):
         output = head.details(*inputs)
         if isinstance(head, BiasSplitTransfer):
             criterion = bias_split_loss(aperture, output, inputs, teacher, bias_teacher,
@@ -748,6 +804,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           spectral_supervision_probe=PACKET_SPECTRAL_ARMS.get(arm),
           fixed_dose_structure_probe=FIXED_DOSE_ARMS.get(arm),
           bias_split_probe=BIAS_SPLIT_ARMS.get(arm), bias_mean_recipe=bias_mean,
+          dose_refinement_probe=arm == DOSE_REFINEMENT_ARM,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -880,6 +937,16 @@ def fit(rt):
         bias_parent = frozen_transfer(bias_parent_rt, contract).head
         head.spectral.load_state_dict(bias_parent.spectral.state_dict())
         head.wave.load_state_dict(bias_parent.wave.state_dict())
+    refinement_source = None
+    if arm == DOSE_REFINEMENT_ARM:
+        from .w24_observation_anchor_run import R31_TRANSFER_RUNS
+
+        ref = Path(rt['dose_refinement_parent'])
+        if ref.name != R31_TRANSFER_RUNS[DOSE_REFINEMENT_PARENT]:
+            raise ValueError('Unexpected nominal checkpoint for dose refinement')
+        refinement_source = frozen_transfer(dict(rt, run_root=str(ref), r31_native_transfer=DOSE_REFINEMENT_PARENT),
+                                            contract).head
+        head.nominal.load_state_dict(refinement_source.state_dict())
     trainable = sum(p.numel() for p in head.parameters() if p.requires_grad)
     example_fn = partial(example, observer, dura, threshold, parent)
     if rf_mode == 'preserve':
@@ -899,6 +966,10 @@ def fit(rt):
         group = (build(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True)))
                  if extra_column and not bias_mode else None)
         smoke_examples = example_fn(probe, probe_reference)
+        if refinement_source is not None:
+            with torch.no_grad():
+                inputs = smoke_examples[0]
+                torch.testing.assert_close(head.details(*inputs).nominal, refinement_source(*inputs), atol=0., rtol=0.)
         bias_teacher = None
         if bias_mode:
             probe_columns = training_examples(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True)))
@@ -930,7 +1001,9 @@ def fit(rt):
         selected = tuple(column[index] for column in columns)
         inputs, target, teacher = on_device(selected[:-1] if extra_column else selected)
         optimizer.zero_grad(set_to_none=True)
-        if bias_mode:
+        if arm == DOSE_REFINEMENT_ARM:
+            risk = dose_refinement_loss(parent.aperture, head.details(*inputs), inputs, target, teacher)
+        elif bias_mode:
             output = head.details(*inputs)
             stable_teacher = selected[-1].flatten(0, 1).to(DEVICE)
             risk = bias_split_loss(parent.aperture, output, inputs, teacher, stable_teacher,
@@ -1085,6 +1158,8 @@ def fit(rt):
         metrics = (*metrics, *FIXED_DOSE_METRICS)
     if bias_mode:
         metrics = (*metrics, 'bias_stable_w24_mse')
+    if arm == DOSE_REFINEMENT_ARM:
+        metrics = (*metrics, *DOSE_REFINEMENT_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -1117,7 +1192,8 @@ def fit(rt):
           fixed_dose_structure=FIXED_DOSE_ARMS.get(arm),
           fixed_dose_parent=Path(rt['fixed_dose_parent']).name if arm in FIXED_DOSE_ARMS else None,
           bias_split_mode=bias_mode, bias_mean_recipe=bias_mean,
-          fixed_bias_parent=Path(rt['fixed_bias_parent']).name if bias_mode else None))
+          fixed_bias_parent=Path(rt['fixed_bias_parent']).name if bias_mode else None,
+          dose_refinement_parent=Path(rt['dose_refinement_parent']).name if arm == DOSE_REFINEMENT_ARM else None))
 
 
 def frozen_transfer(rt, contract):
@@ -1138,7 +1214,7 @@ def frozen_transfer(rt, contract):
     bias_mode = BIAS_SPLIT_ARMS.get(arm)
     bias_mean = bias_mean_recipe(arm)
     two_signals = arm in UNROLL_ARMS or arm in PACKET_SPECTRAL_ARMS or bias_mode is not None
-    expected_stages = len(TRAJECTORY_FRACTIONS) if trajectory else 2 if two_signals else 1
+    expected_stages = 4 if arm == DOSE_REFINEMENT_ARM else len(TRAJECTORY_FRACTIONS) if trajectory else 2 if two_signals else 1
     direction_parent = Path(rt['fixed_dose_parent']).name if arm in FIXED_DOSE_ARMS else None
     expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
@@ -1186,6 +1262,9 @@ def frozen_transfer(rt, contract):
             or smoke.get('bias_split_probe') != bias_mode
             or stamp.get('bias_mean_recipe') != bias_mean
             or smoke.get('bias_mean_recipe') != bias_mean
+            or stamp.get('dose_refinement_parent') != (Path(rt['dose_refinement_parent']).name
+                                                       if arm == DOSE_REFINEMENT_ARM else None)
+            or smoke.get('dose_refinement_probe', False) != (arm == DOSE_REFINEMENT_ARM)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != expected_stages):
         raise ValueError('Incomplete or incompatible native transfer fit')

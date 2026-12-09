@@ -21,7 +21,7 @@ from .w24_observation_residual_source import dispatch
 from .w24_r31_aperture_oracle import classify_edits
 from .w24_r31_center_null_oracle import CONTROLS
 from .w24_r31_direction_dose_oracle import SCENES, predict_frozen
-from .w24_r31_fixed_dose import fixed_dose_teacher, inner_real, redirect_edit, unit_or
+from .w24_r31_fixed_dose import dose_seed, fixed_dose_teacher, inner_real, redirect_edit, unit_or
 from .w24_r31_native_transfer import native_budget, realize_edit
 from .w24_r31_native_transfer_fit import frozen_transfer
 from .w24_r31_residual_split_fit import r31_terms
@@ -47,18 +47,6 @@ def ray_limit(unit, center, radius):
     radial = inner_real(center, unit)
     slack = (radius[:, None].square() - center.norm(dim=-1, keepdim=True).square()).clamp_min(0.)
     return ((radial.square() + slack).sqrt() - radial).clamp_min(0.)
-
-
-def dose_seed(origin, center, radius, nominal, multiplier, fallback):
-    """Place the requested dose on the feasible spherical cap before redirecting."""
-    distance = center.norm(dim=-1, keepdim=True)
-    dose = torch.minimum(multiplier * nominal, distance + radius[:, None])
-    axis = center / distance.clamp_min(EPS)
-    radial = (radius[:, None].square() - distance.square() - dose.square())
-    radial = (radial / (2. * distance * dose).clamp_min(EPS ** 2)).clamp(-1., 0.).to(origin.real.dtype)
-    tangent = (1. - radial.square()).clamp_min(0.).sqrt()
-    unit = torch.where(distance > EPS, radial * axis + tangent * (1j * axis), fallback)
-    return origin + dose.to(origin.real.dtype) * unit, dose
 
 
 def readouts(aperture, output, learned_edit, exact, inputs):

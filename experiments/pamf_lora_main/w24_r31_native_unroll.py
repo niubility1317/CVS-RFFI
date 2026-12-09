@@ -54,9 +54,9 @@ def consistency_solve(measurement, prior, observation_precision, prior_precision
 class JointTemporalPrior(nn.Module):
     """Encode native intervals and exchange evidence across the eight chirps."""
 
-    def __init__(self):
+    def __init__(self, channels=14):
         super().__init__()
-        self.local = Block(14, 32)
+        self.local = Block(channels, 32)
         self.reduce = nn.Conv1d(32, 64, 8, stride=4, padding=2)
         self.mid = Block(64, 64)
         self.compress = nn.Conv1d(64, 96, 8, stride=4, padding=2)
