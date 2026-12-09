@@ -23,9 +23,10 @@ from .w24_r31_consensus_fit import FrozenConsensus
 from .w24_r31_delta_phase_audit import CONTROLS, frozen_setup, runtime_config as base_runtime, verify_dose
 from .w24_r31_direction_dose_oracle import SCENES, predict_frozen
 from .w24_r31_direction_metric import starting_state
-from .w24_r31_sensitive_oracle import energy, margin_rows, orthonormal_rows, project_rows
+from .w24_r31_sensitive_oracle import energy, margin_rows, project_rows
 from .w24_r31_visible_residual import VISIBLE_NOISE_ARM, VISIBLE_RUNS, visible_lift, visible_rotation, visible_teacher
 from .w24_r31_visible_residual_fit import frozen_visible_residual
+from .w24_r31_visible_supervision import request_rows
 
 
 RUN = '20261209-diagnostic-lora-dura-r31-visible-margin-s2026120773-r01'
@@ -34,19 +35,6 @@ MODES = (*CONTROLS, LEARNED, 'exact_sensitive_request', 'exact_complementary_req
          'exact_visible_full', 'exact_general_same_dose')
 DIAGNOSTICS = ('active_fraction', 'visible_margin_rank', 'request_gap_energy', 'sensitive_gap_energy',
                'r208_w24_error', 'sensitive_w24_error', 'complementary_w24_error', 'exact_visible_w24_error')
-
-
-def request_rows(metric, layout, base, ray, native_rows):
-    """Pull native classifier derivatives back through the deployed linear inverse."""
-    with torch.enable_grad():
-        request = torch.zeros_like(layout).requires_grad_(True)
-        native = visible_lift(metric, request, base, ray)
-        rows = []
-        for index, covector in enumerate(native_rows.unbind(dim=1)):
-            dot = (covector.conj() * native).real.sum()
-            derivative, = torch.autograd.grad(dot, request, retain_graph=index + 1 < native_rows.shape[1])
-            rows.append(derivative.flatten(1))
-    return orthonormal_rows(torch.stack(rows, dim=1))
 
 
 @torch.no_grad()

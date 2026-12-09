@@ -52,7 +52,8 @@ from .w24_r31_aperture_fusion import FUSION_GPUS, FUSION_MODES, FUSION_RUNS
 from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
 from .w24_r31_delta_phase import DELTA_PHASE_GPUS, DELTA_PHASE_MODES, DELTA_PHASE_RUNS
 from .w24_r31_visible_residual import (
-    TASK_VISIBLE_GPUS, TASK_VISIBLE_RUNS, VISIBLE_GPUS, VISIBLE_MODES, VISIBLE_NOISE_ARM, VISIBLE_RUNS,
+    CALIBRATION_ARMS, GUARD_ARM, TASK_VISIBLE_GPUS, TASK_VISIBLE_RUNS, VISIBLE_GPUS, VISIBLE_MODES,
+    VISIBLE_NOISE_ARM, VISIBLE_RUNS,
 )
 from .w24_r31_direction_metric import DIRECTION_METRIC_ARMS, DIRECTION_METRIC_MODES, REPEAT_ARM, WAVE_ARM
 from .w24_r31_direction_ranking import RANKING_GPUS, RANKING_RUNS
@@ -1694,6 +1695,9 @@ def main():
                 rt['fit_in_w24_archive'] = True
                 rt['visible_task_parent'] = str(runs / VISIBLE_RUNS[VISIBLE_NOISE_ARM])
                 rt['external_releases'].append(rt['visible_task_parent'])
+            if args.r31_native_transfer in CALIBRATION_ARMS:
+                rt['margin_task_parent'] = str(runs / TASK_VISIBLE_RUNS[GUARD_ARM])
+                rt['external_releases'].append(rt['margin_task_parent'])
             if args.r31_native_transfer == LOCAL_SIGNATURE_ARM:
                 rt['wave_root'] = str(runs / R31_TRANSFER_RUNS[WAVE_ARM])
                 rt['external_releases'].append(rt['wave_root'])

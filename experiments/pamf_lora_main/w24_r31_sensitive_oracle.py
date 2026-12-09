@@ -64,10 +64,11 @@ def integrated_rows(base, feasible, components):
     return torch.stack(directions, dim=1)
 
 
-def margin_rows(reader, aperture, base, feasible, reference):
+def margin_rows(reader, aperture, base, feasible, reference, *, labels=None):
     """Three source-reference class margins integrated over the feasible IQ segment."""
     with torch.no_grad():
-        reference_class = reader(reader_input(aperture, reference))[0].argmax(dim=1, keepdim=True)
+        reference_class = (reader(reader_input(aperture, reference))[0].argmax(dim=1, keepdim=True)
+                           if labels is None else labels[:, None])
         baseline = reader(reader_input(aperture, base))[0]
         rivals = baseline.scatter(1, reference_class, -torch.inf).topk(RIVALS, dim=1).indices
 
