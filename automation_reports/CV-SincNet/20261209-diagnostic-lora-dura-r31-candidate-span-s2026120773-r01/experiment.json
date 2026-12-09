@@ -1,0 +1,255 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA R184 冻结恢复方向空间的同剂量上限",
+  "description": "在冻结恢复器已给出的方向中匹配精确参考，验证可用方向及识别敏感信息。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "W24",
+    "candidate-span",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261209-diagnostic-lora-dura-r31-dose-frontier-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-consensus-alternating-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-consensus-dual-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-blind-same-chirp-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-blind-cross-chirp-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-fixed-dose-multiview-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-spectral-bias-redraw-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-native-regional-direction-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-native-packet-spectral-noise-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-spectral-fixed-dose-structure-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-fixed-dose-sensitive-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-fixed-dose-source-neighbors-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-fixed-dose-physical-signature-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-packet-spectral-fusion-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-boundary-complex-span-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-native-transfer-span-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-center-null-edge-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-private-innovation-bands-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-private-redraw-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-paired-private-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-native-local-structure-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-native-wavelet-oracle-s2026120773-r01",
+    "20261209-phase1-lora-dura-r31-native-joint-precision-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-joint-fusion-oracle-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-joint-complex-span-s2026120773-r01",
+    "20261209-diagnostic-lora-dura-r31-joint-complex-regions-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "95882deb29532f13bf3367dc07ad6d15b6161ed2",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI、冻结 W24 预测环境、FP32 和独立 CPU 源域评分。",
+    "cwd": "<N607 project>/releases/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "固定五台源接收机各 60 包，共 300 源 V，Clean、高郊区和低城区，另用真实源 U 冒烟。",
+    "label_map_ref": "只在全部源预测固定后由独立 CPU 评分器打开源 V 标签。",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "原固定注册的 LoRa practical 主观测和无新增噪声参考。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "零训练、零目标。真实源 U 冒烟，固定 300 源 V 包三景冻结预测，独立 CPU 真值后置。"
+  },
+  "checkpoint": {
+    "initialization": "同合同的 R174、R180、R181、R182、R183、源数据和 E104 冻结。零训练。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+        "role": "完整 R88 三条冻结源 U 方向，均作为输入，且保持全部评测对照",
+        "commit": "1a2e7b007ea6f978e2b7a4a5eddb9d08df5043f9"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01",
+        "role": "冻结合法 R89 两路混合器及完整父链（源 U 拟合）",
+        "commit": "6860bb856c85f9d4dfcfbe72e801e9cfa1e47ec0"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-w24-complement-anchor-s2026120773-r01",
+        "role": "冻结 R92 作为回放与剂量参照，不更新模型",
+        "commit": "3cef8edec8464f605a6ff2c8dd52036a6cd7a983"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-native-budget-s2026120773-r01",
+        "role": "R100 源 U 冻结双臂，只读共同控制与单 chirp 入口",
+        "commit": "8f5a2a930730651628d94f3422c97b1550d2129f"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-paired-private-s2026120773-r01",
+        "role": "合规冻结 R104 双臂和匹配源输出；仅做反事实读出",
+        "commit": "682e7d83f50e0dffa9a65496434083bb125ea720"
+      },
+      {
+        "ref": "20261209-phase1-lora-dura-r31-spectral-bias-redraw-s2026120773-r01",
+        "commit": "ffea2135b4cced8877934dc5ff0f95055263c218",
+        "role": "同合同已冻结 R174，作为源端可部署方向对照。"
+      },
+      {
+        "ref": "20261209-phase1-lora-dura-r31-consensus-alternating-s2026120773-r01",
+        "commit": "8db959b526c7cd885e12c7c11c2444cbd1fbc23f",
+        "role": "同合同冻结方向，输出原生预算读出。"
+      },
+      {
+        "ref": "20261209-phase1-lora-dura-r31-consensus-dual-s2026120773-r01",
+        "commit": "8db959b526c7cd885e12c7c11c2444cbd1fbc23f",
+        "role": "同合同冻结方向，输出原生预算读出。"
+      },
+      {
+        "ref": "20261209-phase1-lora-dura-r31-blind-same-chirp-s2026120773-r01",
+        "commit": "236d1f850be14b69968e739846deececbabd66aa",
+        "role": "同合同冻结方向，输出原生预算读出。"
+      },
+      {
+        "ref": "20261209-phase1-lora-dura-r31-blind-cross-chirp-s2026120773-r01",
+        "commit": "236d1f850be14b69968e739846deececbabd66aa",
+        "role": "同合同冻结方向，输出原生预算读出。"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "冻结源训练契约、步数、源角色及原父链经 loader 验证，八路原读出与 R89 按源物理包逐景复现。",
+    "selection_rule": "源 V 物理包、三景、候选头索引、原剂量、两种组合空间及精确参考诊断在读源 V 前固定。"
+  },
+  "execution": {
+    "host": "N607 GPU predictor and independent CPU source scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "固定 N607 GPU 4，最少 6144 MiB 可用。",
+    "remote_run_root": "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_r31_candidate_span_oracle publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/release",
+    "stop_rule": "真实源 U 冒烟、冻结对照复现、投影离开候选空间、原剂量或总预算变化、源 V truth-last 失效时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/state.json",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/predictions.npz",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/waveform.json",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/predict-audit.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数、净纠错及 95% 区间",
+      "W24 NMSE、方向空间秩、精确目标能量投影和识别敏感方向投影"
+    ],
+    "dimensions": [
+      "固定 300 源 V 包三景",
+      "R174、四个原预算读出、两个候选空间、同剂量完整精确方向"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_context_audit:score"
+  },
+  "rows": [
+    {
+      "row_id": "w24-r31-candidate-span-s2026120773",
+      "method": "LoRa DURA R184 冻结恢复方向空间的同剂量上限",
+      "purpose": "检验近期冻结方向可组合后覆盖多少同剂量精准扣噪缺口。",
+      "config_ref": "experiments.pamf_lora_main.w24_r31_candidate_span_oracle",
+      "resolved_config_ref": "<N607 project>/releases/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026112559,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "固定复现 R93 同样五台接收机，每台 60 包，复用匹配信道噪声。",
+      "k": null,
+      "scenario": "source-v-clean-high-suburban-low-urban",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "五份已有恢复权重，统计原剂量和两种候选空间。零训练、零目标读取。",
+      "output_root": "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_r31_candidate_span_oracle publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261209-diagnostic-lora-dura-r31-candidate-span-s2026120773-r01/release",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "waveform.json",
+        "source-scores.json",
+        "predict-audit.log"
+      ],
+      "gpu": 4
+    }
+  ],
+  "notes": [
+    "源域诊断。固定 300 个合法源 V 物理包的 Clean、高郊区、低城区。E104 只用于冻结后读取和归因，预测全冻结后独立 CPU 评分。目标访问为零。",
+    "R174 原读出为剂量对照。包含 R180、R181、R182 和 R183 的原生预算方向。等权均值仅作固定可部署对照，未训练融合权重。",
+    "分别张成全包实系数空间与逐 chirp 复系数空间。精确参考在每个空间的投影在同原生范数和总预算内回写。原生 complex64 保持不变。",
+    "同剂量敏感方向对照用源端模拟器参考和冻结 E104 估计积分梯度，再限制在两个候选空间。报告归一化 W24 误差、精确增量能量占比、敏感方向投影迹和配对纠错，不将诊断上限当作部署成绩。"
+  ],
+  "registered_at": "2026-12-09T06:02:27+00:00"
+}
