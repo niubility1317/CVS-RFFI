@@ -51,6 +51,7 @@ from .w24_r31_aperture_writeback import WRITEBACK_ARM, WRITEBACK_MODES, WRITEBAC
 from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
 from .w24_r31_direction_metric import DIRECTION_METRIC_ARMS, DIRECTION_METRIC_MODES, REPEAT_ARM, WAVE_ARM
 from .w24_r31_joint_moments import CROSSED_ARM, INDEPENDENT_ARM, MOMENT_ARMS, MOMENT_MODES
+from .w24_r31_local_signature import LOCAL_SIGNATURE_ARM, LOCAL_SIGNATURE_MODES, LOCAL_SIGNATURE_RUN
 from .w24_solver_amplitude import (
     amplitude_features, amplitude_mix, mix_received_update, optimal_amplitude_weight, project_received_update,
 )
@@ -187,6 +188,7 @@ R31_TRANSFER_RUNS = {
     **MOMENT_ARMS,
     **DIRECTION_METRIC_ARMS,
     WRITEBACK_ARM: WRITEBACK_RUN,
+    LOCAL_SIGNATURE_ARM: LOCAL_SIGNATURE_RUN,
     R31_CANDIDATE_MIX_ARM: '20261209-phase1-lora-dura-r31-candidate-mix-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
@@ -1016,6 +1018,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') == LOCAL_SIGNATURE_ARM:
+        from .w24_r31_local_signature import frozen_local_signature
+
+        return frozen_local_signature(rt, contract)
     if rt.get('r31_native_transfer') in DIRECTION_METRIC_ARMS:
         from .w24_r31_direction_metric_fit import frozen_refinement
 
@@ -1091,6 +1097,8 @@ def r31_residual_modes(rt):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in DIRECTION_METRIC_MODES))
         if arm == WRITEBACK_ARM:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in WRITEBACK_MODES))
+        if arm == LOCAL_SIGNATURE_ARM:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in LOCAL_SIGNATURE_MODES))
         if arm in BLIND_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in BLIND_MODES))
         if arm == R31_CANDIDATE_MIX_ARM:
@@ -1214,7 +1222,7 @@ def predict_source(rt):
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
         if (received_gate is None and received_unroll is None and r31_split is None
-                or rt.get('r31_native_transfer') == WRITEBACK_ARM):
+                or rt.get('r31_native_transfer') in (WRITEBACK_ARM, LOCAL_SIGNATURE_ARM)):
             write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
         print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
@@ -1472,7 +1480,8 @@ def main():
                       wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN),
                       wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                      train=args.r31_native_transfer != WRITEBACK_ARM, r31_residual_split=True, r31_reliability=reliability,
+                      train=args.r31_native_transfer not in (WRITEBACK_ARM, LOCAL_SIGNATURE_ARM),
+                      r31_residual_split=True, r31_reliability=reliability,
                       r31_context_prior=args.r31_context_prior, r31_direction=args.r31_direction,
                       r31_risk_mix=args.r31_risk_mix, r31_aperture_complement=aperture_complement,
                       r31_aperture_from_r31=args.r31_aperture_from_r31, r31_direction_dose=direction_dose,
@@ -1544,6 +1553,7 @@ def main():
                       [2] if args.r31_native_transfer == WAVE_ARM else
                       [4] if args.r31_native_transfer == REPEAT_ARM else
                       [4] if args.r31_native_transfer == WRITEBACK_ARM else
+                      [4] if args.r31_native_transfer == LOCAL_SIGNATURE_ARM else
                       [4] if args.r31_native_transfer == R31_CANDIDATE_MIX_ARM else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
@@ -1571,7 +1581,7 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
-            writeback = args.r31_native_transfer in (WRITEBACK_ARM, *DIRECTION_METRIC_ARMS)
+            writeback = args.r31_native_transfer in (WRITEBACK_ARM, LOCAL_SIGNATURE_ARM, *DIRECTION_METRIC_ARMS)
             consensus = writeback or args.r31_native_transfer in (*CONSENSUS_ARMS, *MOMENT_ARMS)
             blind_prior = args.r31_native_transfer in BLIND_ARMS
             candidate_mix = args.r31_native_transfer == R31_CANDIDATE_MIX_ARM
@@ -1606,6 +1616,9 @@ def main():
             if writeback:
                 rt['writeback_parent'] = str(runs / R31_TRANSFER_RUNS[CROSSED_ARM])
                 rt['external_releases'].append(rt['writeback_parent'])
+            if args.r31_native_transfer == LOCAL_SIGNATURE_ARM:
+                rt['wave_root'] = str(runs / R31_TRANSFER_RUNS[WAVE_ARM])
+                rt['external_releases'].append(rt['wave_root'])
             if blind_prior:
                 rt['blind_prior_parent'] = str(runs / R31_TRANSFER_RUNS[BLIND_PARENT])
                 rt['external_releases'].append(rt['blind_prior_parent'])
