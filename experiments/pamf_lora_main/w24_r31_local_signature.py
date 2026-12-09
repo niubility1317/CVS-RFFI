@@ -68,18 +68,22 @@ class SignatureSpace(NamedTuple):
         return tile_rank - gain_rank
 
 
-def signature_space(reference, carrier, base, *, delayed):
-    """Build local envelope and phase rows and optional delayed RF moments."""
-    from .w24_r31_sensitive_oracle import orthonormal_rows
-
+def signature_rows(reference, carrier, *, delayed):
+    """Build the ordered, signed local envelope, phase and delayed RF rows."""
     frame = carrier.unflatten(-1, (-1, TILE))
     aligned = reference.reshape_as(frame) * frame.conj()
-    slope = torch.linspace(-1., 1., TILE, device=base.device, dtype=base.real.dtype)
+    slope = torch.linspace(-1., 1., TILE, device=reference.device, dtype=reference.real.dtype)
     entries = (aligned, 1j * aligned, aligned * slope, 1j * aligned * slope)
     if delayed:
         entries += tuple(row for lag in LAGS for row in correlation_rows(aligned, lag))
         entries += correlation_rows(aligned, 4, image=True)
-    native = torch.stack(entries, dim=-2) * frame.unsqueeze(-2)
+    return torch.stack(entries, dim=-2) * frame.unsqueeze(-2)
+
+
+def signature_space(reference, carrier, base, *, delayed):
+    from .w24_r31_sensitive_oracle import orthonormal_rows
+
+    native = signature_rows(reference, carrier, delayed=delayed)
     rows = orthonormal_rows(native.flatten(0, 2)).reshape_as(native)
     gain_sources = [SignatureSpace.tile_project(rows, value) for value in (base, 1j * base)]
     gain = orthonormal_rows(torch.stack(gain_sources, dim=2).flatten(0, 1))

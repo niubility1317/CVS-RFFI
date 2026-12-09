@@ -25,6 +25,7 @@ from .w24_r31_joint_moments_fit import redraw_difference
 from .w24_r31_local_signature import PHYSICAL_DIRECTION_MODES, TILE, SignatureSpace, local_refinement, readout, signature_space
 from .w24_r31_native_transfer_fit import example
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
+from .w24_r31_signed_coordinates import COORDINATE_ARMS, DRAW_COUNT, SPLIT_ARM, SignedNoiseCoordinates, sibling_components
 
 
 FIT_FILE = 'r31-physical-direction.pt'
@@ -37,9 +38,12 @@ METRICS = (*(f'{mode}_w24_mse' for mode in PHYSICAL_DIRECTION_MODES), 'local_tea
 
 
 def stamp(rt, contract):
-    return dict(objective=OBJECTIVE, transfer_arm=rt['r31_native_transfer'], source_role='U_s',
+    arm = rt['r31_native_transfer']
+    objective = arm if arm in COORDINATE_ARMS else OBJECTIVE
+    return dict(objective=objective, transfer_arm=arm, source_role='U_s',
                 source_contract=contract['protocol'], posterior_parent=Path(rt['writeback_parent']).name,
-                tile=TILE, views_per_packet=2, seed=SEED, F_reads=0, TX_reads=0, V_reads=0, target_reads=0)
+                tile=TILE, views_per_packet=DRAW_COUNT if arm in COORDINATE_ARMS else 2,
+                seed=SEED, F_reads=0, TX_reads=0, V_reads=0, target_reads=0)
 
 
 def endpoints(head, inputs, nominal, origin, start, space, *, controls):
@@ -64,9 +68,9 @@ class FrozenPhysicalHead(nn.Module):
 
 
 @torch.no_grad()
-def prepare_views(example_fn, previous, metric, primary, reference, redraw):
+def prepare_views(example_fn, previous, metric, primary, reference, *redraws):
     paired = []
-    for raw in (primary, redraw):
+    for raw in (primary, *redraws):
         inputs, exact, _, _, scale = example_fn(raw, reference)
         nominal = previous.parent.head.details(*inputs)
         start = starting_state(previous.head, inputs, nominal.edit, nominal.origin)
@@ -94,7 +98,7 @@ def local_error(error, target):
     return (squared / power.maximum(floor)).mean(-1)
 
 
-def loss(aperture, packed, estimate):
+def loss(aperture, packed, estimate, *, coordinates=None, split=False):
     inputs, _, _, _, scale, start, space, teacher = packed
     active = inputs[-1]
     target = space.project(teacher - start.legacy)
@@ -102,6 +106,14 @@ def loss(aperture, packed, estimate):
     aperture_scale = packet_mse(aperture(teacher - start.legacy)).clamp_min(1e-6)
     native = local_error(error, target)
     visible = packet_mse(aperture(estimate - teacher)) / aperture_scale
+    if coordinates is not None:
+        direct = active_mean(.70 * native + .30 * visible, active)
+        if not split:
+            return direct
+        stable, single, paired = sibling_components(space, target, scale, active)
+        error_stable = local_error(space.project(coordinates[0]) - stable, target)
+        error_single = local_error(space.project(coordinates[1]) - single, target)
+        return direct + active_mean(.15 * error_stable + .05 * error_single, paired)
     pair_active = active & active.reshape(-1, 2).flip(1).flatten()
     pair_target = space.project(redraw_difference(target, scale))
     pair_error = space.project(redraw_difference(error, scale))
@@ -121,7 +133,7 @@ def measurements(aperture, packed, outputs):
     return torch.stack((*visible, *component, *direction), dim=-1)
 
 
-def verify(packed, outputs):
+def verify(packed, outputs, *, views=2):
     inputs, exact, nominal, origin, scale, start, space, teacher = packed
     _, _, base, old, radius, active = inputs
     if not active.any():
@@ -130,7 +142,11 @@ def verify(packed, outputs):
     torch.testing.assert_close(outputs[1], start.legacy, atol=0., rtol=0.)
     for endpoint in outputs[2:]:
         torch.testing.assert_close(endpoint, start.legacy, atol=3e-6, rtol=5e-5)
-    shared = redraw_difference(base + exact, scale)
+    if views == 2:
+        shared = redraw_difference(base + exact, scale)
+    else:
+        reference = ((base + exact) * scale).unflatten(0, (-1, views))
+        shared = (reference - reference[:, :1]) / scale.unflatten(0, (-1, views))
     torch.testing.assert_close(shared, torch.zeros_like(shared), atol=2e-6, rtol=0.)
     dose = (nominal - origin).norm(dim=-1)
     for edit in (*outputs[2:], teacher):
@@ -144,6 +160,18 @@ def verify(packed, outputs):
         raise ValueError('Exact reference has no physical correction on the smoke packets')
 
 
+def direction_model(arm):
+    return (SignedNoiseCoordinates() if arm in COORDINATE_ARMS else DirectionRefinement()).to(DEVICE)
+
+
+def estimate_fit(network, packed, *, coordinates, controls):
+    inputs, _, nominal, origin, _, start, space, _ = packed
+    if not coordinates or controls:
+        return endpoints(network, inputs, nominal, origin, start, space, controls=controls), None
+    parts = network.native_parts(inputs, nominal, origin, start)
+    return local_refinement(space, start.legacy, parts[0] + parts[1], inputs, nominal, origin, fraction=1.), parts
+
+
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     contract = source_contract(source)
@@ -155,29 +183,38 @@ def fit(rt):
     lift = previous.parent.parent.aperture
     aperture, metric = lift.aperture, ApertureMetric(lift)
     example_fn = partial(example, observer, dura, threshold, previous.parent.parent)
-    batch = partial(pair_batches, partial(prepare_views, example_fn, previous, metric), data, ids, receivers)
     panels, held, _ = exact_panels(receivers, private=True)
     bind_redraw_simulator(rt['release_root'])
     identity = stamp(rt, contract)
+    arm = identity['transfer_arm']
+    coordinates = arm in COORDINATE_ARMS
+    views = identity['views_per_packet']
+    draw = partial(draw_pair, redraw_count=views - 1)
+    batch = partial(pair_batches, partial(prepare_views, example_fn, previous, metric), data, ids, receivers,
+                    view_builder=draw)
     torch.manual_seed(SEED)
-    network = DirectionRefinement().to(DEVICE)
+    network = direction_model(arm)
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         index = panels[-1, 0]
-        first, target, redraw = draw_pair(VIEWS[-1], (ids[index], receivers[index], data[index]))
-        if np.array_equal(first, redraw) or not np.isfinite(target).all():
+        first, target, *redraws = draw(VIEWS[-1], (ids[index], receivers[index], data[index]))
+        draws = (first, *redraws)
+        if any(np.array_equal(a, b) for index, a in enumerate(draws) for b in draws[:index]) or not np.isfinite(target).all():
             raise ValueError('Physical direction needs distinct simulator draws of one known reference')
         packed = unpack(next(batch(VIEWS[-1], panels[-1, :2], pool)))
-        inputs, _, nominal, origin, _, start, space, _ = packed
-        outputs = endpoints(network, inputs, nominal, origin, start, space, controls=True)
-        verify(packed, outputs)
-        objective = loss(aperture, packed, outputs[2])
-        gradient, = torch.autograd.grad(objective, network.field.direct.weight)
-        if not gradient.isfinite().all() or not gradient.count_nonzero():
+        outputs, _ = estimate_fit(network, packed, coordinates=coordinates, controls=True)
+        verify(packed, outputs, views=views)
+        output, parts = estimate_fit(network, packed, coordinates=coordinates, controls=False)
+        if arm == SPLIT_ARM and not packed[0][-1].unflatten(0, (-1, views)).all(1).any():
+            raise ValueError('Physical direction split smoke requires one jointly active physical packet')
+        objective = loss(aperture, packed, output, coordinates=parts, split=arm == SPLIT_ARM)
+        parameters = (network.stable.weight, network.private.weight) if coordinates else (network.field.direct.weight,)
+        gradients = torch.autograd.grad(objective, parameters)
+        if any(not value.isfinite().all() or not value.count_nonzero() for value in gradients):
             raise ValueError('Physical direction loss did not provide a finite nonzero gradient')
-        write(root / 'smoke.json', dict(identity, status='PASS', observations=len(nominal)))
+        write(root / 'smoke.json', dict(identity, status='PASS', observations=len(output)))
         print('R31_PHYSICAL_DIRECTION_REAL_CHECKPOINT_SMOKE PASS', flush=True)
-        del packed, outputs, objective, gradient
+        del packed, outputs, objective, gradients, output, parts
         cache = []
         for scene, rows in zip(VIEWS, panels, strict=True):
             cache.append(tuple(torch.cat(items) for items in zip(*batch(scene, rows, pool), strict=True)))
@@ -189,10 +226,9 @@ def fit(rt):
         scene = cache[(step - 1) % len(cache)]
         rows = torch.tensor(rng.choice(len(scene[0]), FIT_BATCH, replace=False).tolist(), dtype=torch.long)
         packed = unpack(tuple(value[rows] for value in scene))
-        inputs, _, nominal, origin, _, start, space, _ = packed
         optimizer.zero_grad(set_to_none=True)
-        output = endpoints(network, inputs, nominal, origin, start, space, controls=False)
-        objective = loss(aperture, packed, output)
+        output, parts = estimate_fit(network, packed, coordinates=coordinates, controls=False)
+        objective = loss(aperture, packed, output, coordinates=parts, split=arm == SPLIT_ARM)
         objective.backward()
         nn.utils.clip_grad_norm_(network.parameters(), 1., error_if_nonfinite=True)
         optimizer.step()
@@ -209,9 +245,8 @@ def fit(rt):
             parts = []
             for columns in batch(scene, held, pool):
                 packed = unpack(columns)
-                inputs, _, nominal, origin, _, start, space, _ = packed
-                outputs = endpoints(network, inputs, nominal, origin, start, space, controls=True)
-                parts.append(measurements(aperture, packed, outputs).unflatten(0, (-1, 2))[:, 0])
+                outputs, _ = estimate_fit(network, packed, coordinates=coordinates, controls=True)
+                parts.append(measurements(aperture, packed, outputs).unflatten(0, (-1, views))[:, 0])
             combined = torch.cat(parts)
             if not combined.isfinite().all():
                 raise ValueError('Nonfinite local physical direction measurements')
@@ -230,6 +265,6 @@ def frozen_physical_direction(rt, contract):
         if any(evidence.get(key) != value for key, value in expected.items()):
             raise ValueError('Incomplete or incompatible source-U physical direction fit')
     previous = posterior_parent(rt, contract)
-    network = DirectionRefinement().to(DEVICE)
+    network = direction_model(identity['transfer_arm'])
     network.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     return FrozenConsensus(previous.parent, FrozenPhysicalHead(previous.head, network)).eval().requires_grad_(False)

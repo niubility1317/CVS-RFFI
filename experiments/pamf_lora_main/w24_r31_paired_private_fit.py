@@ -30,7 +30,7 @@ PAIR_WEIGHT = .35
 def draw_pair(scene, packet, *, redraw_count=1):
     physical, receiver, wave = packet
     if scene == 'clean':
-        return wave, wave, wave
+        return (wave,) * (2 + redraw_count)
     primary, exact, _, *draws = trace_components(wave, scene, receiver, physical, NAMESPACE, redraw=redraw_count)
     return primary, exact.astype(np.complex64), *draws
 
