@@ -46,11 +46,13 @@ def write_json(path, value):
         handle.write(encoded)
 
 
-def generate(bank, groups, side, root, partition):
+def generate(bank, groups, side, root, partition, selected=None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'code'))
     from .observation_gain_train import simulate_packet
 
-    selected = select(groups, side)[partition]
+    if selected is None:
+        selected = select(groups, side)[partition]
+    full_replay = partition in ('held', 'confirm')
     rng = np.random.default_rng(SEED+20)
     cases = rng.permutation(np.resize(np.arange(1, len(SCENES)), len(selected)))
     x, y, second, z, probe, target_probe, indices, views = ([] for _ in range(8))
@@ -59,16 +61,16 @@ def generate(bank, groups, side, root, partition):
         raw = (raw / np.sqrt(front.power(raw))).astype(np.complex64)
         phase = rng.uniform(-np.pi, np.pi, len(raw))
         u = np.fft.ifft(np.abs(np.fft.fft(raw)) * np.exp(1j * phase)).astype(np.complex64)
-        design = range(len(SCENES)) if partition == 'held' else (0, cases[position])
+        design = range(len(SCENES)) if full_replay else (0, cases[position])
         for scene in design:
             if scene == 0:
                 ref, obs, new, signal, action_probe = raw, raw, raw, raw, u
             else:
                 values = simulate_packet(raw, bank['physical_u_rows'][int(index)], int(groups[index]),
                                          SCENES[scene], False, *RF[side], POLICY,
-                                         split=f'adaptive-front-{side}-{partition}', oracle=partition == 'held')
+                                         split=f'adaptive-front-{side}-{partition}', oracle=full_replay)
                 _, ref, (obs, new), signal, _ = values[:5]
-                action_probe = values[5](u) if partition == 'held' else u
+                action_probe = values[5](u) if full_replay else u
             x.append(ref); y.append(obs); second.append(new); z.append(signal)
             probe.append(u); target_probe.append(action_probe); indices.append(index); views.append(scene)
         if position % 60 == 59 or position == len(selected) - 1:
@@ -232,7 +234,7 @@ def matched_dose(value, reference):
     return value * np.sqrt(ratio(front.power(reference), front.power(value)))[:, None]
 
 
-def direction_score(y, z, options, s, groups):
+def direction_score(y, z, options, s, groups, comparator_labels=('fixed', 'outer')):
     target = z - y
     actual = front.power(target)
     practical = s != 0
@@ -254,14 +256,16 @@ def direction_score(y, z, options, s, groups):
                 residual_by_scene={SCENES[int(i)]: [float(e[s == i].mean()) for e in residual]
                                    for i in np.unique(s[practical])},
                 advantage_raw=paired(1. - average_packet(residual[0]), packet_group),
-                advantage_fixed=paired(average_packet(residual[1] - residual[0]), packet_group),
-                advantage_outer=paired(average_packet(residual[2] - residual[0]), packet_group),
+                **{f'advantage_{label}': paired(average_packet(residual[i] - residual[0]), packet_group)
+                   for i, label in enumerate(comparator_labels, start=1)},
                 equal_dose_residual=[float(r[practical].mean()) for r in (residual[0], *other)],
                 equal_dose_vs_scalar=paired(average_packet(other[0] - residual[0]), packet_group),
                 harmful=float((residual[0][practical] > 1.+1e-5).mean()),
                 harmful_by_mode=[float((e[practical] > 1.+1e-5).mean()) for e in residual],
                 active_cos=float(cosine[practical & (amp > front.EPS)].mean()) if np.any(practical & (amp > front.EPS)) else None,
                 nonzero_clean=int((amp[clean] > front.EPS).sum()),
+                clean_rms_over_one_pct_by_mode=[int((ratio(front.power(value), front.power(y))[clean] > .01**2).sum())
+                                               for value in options],
                 clean_rms_over_one_pct=int((ratio(amp, front.power(y))[clean] > .01**2).sum()),
                 clean_p95_relative_rms=float(np.quantile(np.sqrt(ratio(amp, front.power(y))[clean]), .95)),
                 by_source_group={str(int(group)): float(residual[0][practical & (groups == group)].mean())
