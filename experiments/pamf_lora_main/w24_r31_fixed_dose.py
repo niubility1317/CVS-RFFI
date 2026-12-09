@@ -1,0 +1,102 @@
+"""Redirect a frozen LoRa correction while retaining its native packet dose."""
+
+from typing import NamedTuple
+
+import torch
+from torch import nn
+
+from .w24_observation_residual import CHIRP_POINTS, chirp_shape
+from .w24_r31_native_transfer import realize_edit
+from .w24_r31_native_unroll import JointTemporalPrior
+from .w24_r31_packet_spectral import PacketSpectralTransfer
+
+
+FIXED_DOSE_ARMS = {'native_spectral_fixed_dose': False, 'native_spectral_fixed_dose_structure': True}
+FIXED_DOSE_OBJECTIVE = 'r163_native_fixed_dose_direction_v1'
+FIXED_DOSE_METRICS = ('fixed_dose_parent_w24_mse', 'fixed_dose_target_w24_mse', 'fixed_dose_parent_alignment',
+                      'fixed_dose_alignment', 'fixed_dose_rms_delta')
+EPS = 1e-8
+COLLINEAR = 1e-4
+
+
+def inner_real(left, right):
+    return (left.conj() * right).real.sum(-1, keepdim=True)
+
+
+def unit_or(wave, fallback, minimum=EPS):
+    norm = wave.norm(dim=-1, keepdim=True)
+    return torch.where(norm > minimum, wave / norm.clamp_min(minimum), fallback)
+
+
+def redirect_edit(proposal, origin, previous, base, old, radius, active):
+    """Find a direction on the fixed-dose sphere inside the existing native budget."""
+    direction = previous - origin
+    dose = direction.norm(dim=-1, keepdim=True)
+    previous_unit = direction / dose.clamp_min(EPS)
+    requested = unit_or(chirp_shape(proposal, base), previous_unit)
+
+    # The editable state is old + origin. Fixing the incremental norm converts
+    # the ball constraint on the new state into a bound on one real component.
+    center = old + origin
+    distance = center.norm(dim=-1, keepdim=True)
+    axis = center / distance.clamp_min(EPS)
+    radial = inner_real(axis, requested)
+    allowed = (radius[:, None].square() - distance.square() - dose.square())
+    allowed = (allowed / (2. * distance * dose).clamp_min(EPS ** 2)).clamp(-1., 1.)
+    allowed = allowed.to(radial.dtype)
+    orthogonal = requested - radial * axis
+    existing_orthogonal = previous_unit - inner_real(axis, previous_unit) * axis
+    existing_tangent = unit_or(existing_orthogonal, torch.zeros_like(axis), COLLINEAR)
+    tangent = unit_or(orthogonal, existing_tangent, COLLINEAR)
+    squared = (1. - allowed.square()).clamp_min(0.)
+    tangent_fraction = torch.where(squared > 0., squared.clamp_min(EPS ** 2).sqrt(), 0.)
+    redirected = allowed * axis + tangent_fraction * tangent
+    redirected = torch.where(tangent.norm(dim=-1, keepdim=True) > EPS, redirected, previous_unit)
+    restrict = (distance > EPS) & (dose > EPS) & (radial > allowed)
+    unit = torch.where(restrict, redirected, requested)
+    edit = realize_edit(origin + dose * unit, base, old, radius, active)
+    return torch.where((dose > EPS) & active[:, None], edit, previous)
+
+
+class FixedDoseReadout(NamedTuple):
+    edit: torch.Tensor
+    origin: torch.Tensor
+    previous: torch.Tensor
+
+
+class FixedDoseTransfer(nn.Module):
+    """Learn a native IQ direction using fixed spectral estimates as observations."""
+
+    def __init__(self):
+        super().__init__()
+        self.spectral = PacketSpectralTransfer().eval().requires_grad_(False)
+        self.wave = JointTemporalPrior()
+        self.register_buffer('position', torch.linspace(-1., 1., CHIRP_POINTS), persistent=False)
+
+    def details(self, observed, anchor, base, old, radius, active):
+        with torch.no_grad():
+            spectral = self.spectral
+            result = spectral.rollout(observed, anchor, base, old, radius, active)
+            origin, previous = result.origin, result.edits[-1]
+            direction = previous - origin
+            aligned = tuple(wave.unflatten(-1, (-1, CHIRP_POINTS)) * result.carrier.conj() / result.sigma
+                            for wave in (result.reference, observed - result.reference, direction))
+            discrepancy = spectral.frame.analysis(aligned[1]) - result.noise[-1]
+            prior, cleaned = (spectral.frame.synthesis(value) for value in (result.prior[-1], discrepancy))
+            waves = torch.stack((*aligned, prior, cleaned), dim=2)
+            positions = self.position.expand_as(aligned[0].real)
+            cues = torch.stack((positions, result.sigma.log().expand_as(positions),
+                                aligned[0].abs().log1p(), aligned[2].abs().log1p()), dim=2)
+            features = torch.cat((waves.real.asinh(), waves.imag.asinh(), cues), dim=2)
+        real, imag, gain_real, gain_imag = self.wave(features).tanh().unbind(2)
+        estimated = torch.complex(real, imag) + torch.complex(gain_real, gain_imag) * aligned[2]
+        proposal = direction + (estimated * result.carrier * result.sigma).flatten(-2)
+        return FixedDoseReadout(redirect_edit(proposal, origin, previous, base, old, radius, active), origin, previous)
+
+    def forward(self, observed, anchor, base, old, radius, active):
+        return self.details(observed, anchor, base, old, radius, active).edit
+
+
+def fixed_dose_teacher(output, inputs, teacher):
+    _, _, base, old, radius, active = inputs
+    return redirect_edit(teacher - output.origin, output.origin, output.previous, base, old, radius, active)

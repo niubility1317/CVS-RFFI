@@ -36,6 +36,8 @@ SCALE_ARMS = {
     'native_boundary_oracle_supervision': (4, True),
     'native_packet_spectral': (4, True),
     'native_packet_spectral_noise': (4, True),
+    'native_spectral_fixed_dose': (4, True),
+    'native_spectral_fixed_dose_structure': (4, True),
 }
 
 

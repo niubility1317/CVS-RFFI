@@ -169,6 +169,8 @@ R31_TRANSFER_RUNS = {
     'native_boundary_oracle_supervision': '20261209-phase1-lora-dura-r31-native-boundary-oracle-supervision-s2026120773-r01',
     'native_packet_spectral': '20261209-phase1-lora-dura-r31-native-packet-spectral-s2026120773-r01',
     'native_packet_spectral_noise': '20261209-phase1-lora-dura-r31-native-packet-spectral-noise-s2026120773-r01',
+    'native_spectral_fixed_dose': '20261209-phase1-lora-dura-r31-spectral-fixed-dose-s2026120773-r01',
+    'native_spectral_fixed_dose_structure': '20261209-phase1-lora-dura-r31-spectral-fixed-dose-structure-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1449,6 +1451,8 @@ def main():
                       [1] if args.r31_native_transfer == 'native_boundary_oracle_supervision' else
                       [4] if args.r31_native_transfer == 'native_packet_spectral' else
                       [2] if args.r31_native_transfer == 'native_packet_spectral_noise' else
+                      [4] if args.r31_native_transfer == 'native_spectral_fixed_dose' else
+                      [2] if args.r31_native_transfer == 'native_spectral_fixed_dose_structure' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1478,13 +1482,18 @@ def main():
             if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
                                             'native_regional_direction', 'native_regional_direction_balanced',
                                             'native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision',
-                                            'native_packet_spectral', 'native_packet_spectral_noise'):
+                                            'native_packet_spectral', 'native_packet_spectral_noise',
+                                            'native_spectral_fixed_dose', 'native_spectral_fixed_dose_structure'):
                 rt['local_direction_parent'] = str(runs / R31_TRANSFER_RUNS['native_joint_precision'])
                 rt['external_releases'].append(rt['local_direction_parent'])
             if args.r31_native_transfer in ('native_boundary_direct', 'native_boundary_paired', 'native_boundary_oracle_supervision',
-                                            'native_packet_spectral', 'native_packet_spectral_noise'):
+                                            'native_packet_spectral', 'native_packet_spectral_noise',
+                                            'native_spectral_fixed_dose', 'native_spectral_fixed_dose_structure'):
                 rt['boundary_parent_root'] = str(runs / R31_TRANSFER_RUNS['native_regional_direction'])
                 rt['external_releases'].append(rt['boundary_parent_root'])
+            if args.r31_native_transfer in ('native_spectral_fixed_dose', 'native_spectral_fixed_dose_structure'):
+                rt['fixed_dose_parent'] = str(runs / R31_TRANSFER_RUNS['native_packet_spectral_noise'])
+                rt['external_releases'].append(rt['fixed_dose_parent'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
