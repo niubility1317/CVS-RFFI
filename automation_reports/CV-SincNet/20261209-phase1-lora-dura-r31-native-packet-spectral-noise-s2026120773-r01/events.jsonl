@@ -1,0 +1,3 @@
+{"at": "2026-12-09T00:06:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-09T00:07:41+00:00", "status": "RUNNING", "note": "已独立核对 N607 原生进程、运行目录、GPU 2 和两阶段真实源 U 冒烟，无目标访问。", "evidence": ["local_artifacts\\20261209-phase1-lora-dura-r31-native-packet-spectral-noise-s2026120773-r01\\release\\launch-readback.json"], "row_id": null}
+{"at": "2026-12-09T00:41:49+00:00", "status": "ANALYZED", "note": "双阶段整包复数时频恢复的源 U 留出及冻结 E104 七景同包独立评分已完成。", "evidence": ["local_artifacts\\20261209-phase1-lora-dura-r31-native-packet-spectral-noise-s2026120773-r01\\readback\\target-scores.json", "local_artifacts\\20261209-lora-r31-boundary-checks\\packet-spectral-comparison.json"], "row_id": null}
