@@ -19,6 +19,13 @@ VISIBLE_RUNS = {
 }
 VISIBLE_GPUS = {VISIBLE_ARM: [3], VISIBLE_NOISE_ARM: [4]}
 VISIBLE_MODES = ('nominal', 'r188_first_matched', 'visible_full', 'visible_half')
+GENERIC_ARM = 'native_visible_generic'
+GUARD_ARM = 'native_visible_margin_guard'
+TASK_VISIBLE_RUNS = {
+    GENERIC_ARM: '20261209-phase1-lora-dura-r31-visible-generic-s2026120773-r01',
+    GUARD_ARM: '20261209-phase1-lora-dura-r31-visible-margin-guard-s2026120773-r01',
+}
+TASK_VISIBLE_GPUS = {GENERIC_ARM: [3], GUARD_ARM: [4]}
 LIFT_STEPS = 6
 LIFT_RIDGE = .0625
 MAX_TANGENT = 1.75

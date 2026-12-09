@@ -213,7 +213,7 @@ def dispatch(runtime, rt, *, worker_module=None, worker_file=__file__,
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=visible, OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
             cwd = Path(rt['release_root'])
             entry = ['-m', worker_module]
-            if phase.startswith('predict'):
+            if phase.startswith('predict') or (phase == 'fit' and rt.get('fit_in_w24_archive')):
                 cwd = Path(rt['w24_release_root'])
                 env['PYTHONPATH'] = str(cwd)
                 entry = [str(Path(worker_file).resolve())]
