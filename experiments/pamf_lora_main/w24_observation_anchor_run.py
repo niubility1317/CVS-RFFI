@@ -49,6 +49,7 @@ from .w24_peer_signal_prior import WienerPeerSignalPrior
 from .w24_r31_blind_prior import BLIND_ARMS, BLIND_MODES, BLIND_PARENT
 from .w24_r31_aperture_writeback import WRITEBACK_ARM, WRITEBACK_MODES, WRITEBACK_RUN
 from .w24_r31_consensus import CONSENSUS_ARMS, CONSENSUS_MODES, CONSENSUS_PARENT
+from .w24_r31_direction_metric import DIRECTION_METRIC_ARMS, DIRECTION_METRIC_MODES, REPEAT_ARM, WAVE_ARM
 from .w24_r31_joint_moments import CROSSED_ARM, INDEPENDENT_ARM, MOMENT_ARMS, MOMENT_MODES
 from .w24_solver_amplitude import (
     amplitude_features, amplitude_mix, mix_received_update, optimal_amplitude_weight, project_received_update,
@@ -184,6 +185,7 @@ R31_TRANSFER_RUNS = {
     **CONSENSUS_ARMS,
     **BLIND_ARMS,
     **MOMENT_ARMS,
+    **DIRECTION_METRIC_ARMS,
     WRITEBACK_ARM: WRITEBACK_RUN,
     R31_CANDIDATE_MIX_ARM: '20261209-phase1-lora-dura-r31-candidate-mix-s2026120773-r01',
 }
@@ -542,6 +544,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_native_transfer') in DIRECTION_METRIC_ARMS:
+        from .w24_r31_direction_metric_fit import fit as fit_direction_metric
+
+        return fit_direction_metric(rt)
     if rt.get('r31_native_transfer') in MOMENT_ARMS:
         from .w24_r31_joint_moments_fit import fit as fit_moments
 
@@ -1010,6 +1016,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer') in DIRECTION_METRIC_ARMS:
+        from .w24_r31_direction_metric_fit import frozen_refinement
+
+        return frozen_refinement(rt, contract)
     if rt.get('r31_native_transfer') == WRITEBACK_ARM:
         from .w24_r31_aperture_writeback import frozen_writeback
 
@@ -1077,6 +1087,8 @@ def r31_residual_modes(rt):
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in CONSENSUS_MODES))
         if arm in MOMENT_ARMS:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in MOMENT_MODES))
+        if arm in DIRECTION_METRIC_ARMS:
+            return (*baseline, *(f'r31_{arm}_{mode}' for mode in DIRECTION_METRIC_MODES))
         if arm == WRITEBACK_ARM:
             return (*baseline, *(f'r31_{arm}_{mode}' for mode in WRITEBACK_MODES))
         if arm in BLIND_ARMS:
@@ -1529,6 +1541,8 @@ def main():
                       [4] if args.r31_native_transfer == 'native_blind_cross_chirp' else
                       [2] if args.r31_native_transfer == INDEPENDENT_ARM else
                       [4] if args.r31_native_transfer == CROSSED_ARM else
+                      [2] if args.r31_native_transfer == WAVE_ARM else
+                      [4] if args.r31_native_transfer == REPEAT_ARM else
                       [4] if args.r31_native_transfer == WRITEBACK_ARM else
                       [4] if args.r31_native_transfer == R31_CANDIDATE_MIX_ARM else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
@@ -1557,7 +1571,7 @@ def main():
             if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
-            writeback = args.r31_native_transfer == WRITEBACK_ARM
+            writeback = args.r31_native_transfer in (WRITEBACK_ARM, *DIRECTION_METRIC_ARMS)
             consensus = writeback or args.r31_native_transfer in (*CONSENSUS_ARMS, *MOMENT_ARMS)
             blind_prior = args.r31_native_transfer in BLIND_ARMS
             candidate_mix = args.r31_native_transfer == R31_CANDIDATE_MIX_ARM
