@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .scratch_joint_restore import VARIANTS, Channel, ScratchRestorer, paired_phase, shape_terms, training_loss, power
+from .scratch_joint_restore import VARIANTS, Channel, ScratchRestorer, aligned_pair, paired_phase, shape_terms, training_loss, power
 
 
 SOURCE = {
@@ -18,6 +18,16 @@ LADDER = "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01"
 ANCHOR = "20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01"
 PANEL_SEEDS = (2026121203, 2026121207)
 EVAL_MODES = ("strong", *VARIANTS)
+
+
+RECIPES = ("native", "phase_power", "aligned_shape")
+
+
+def construct(variant, side, recipe):
+    if recipe == "aligned_shape":
+        # Archived WiSig full replay retains the receiver filter delay; LoRa crops it.
+        return ScratchRestorer(variant, width=48, sample_delay=24 if side == "wisig" else 0)
+    return ScratchRestorer(variant)
 
 
 def sample_rate(side):
@@ -53,9 +63,16 @@ def assess(model, data, held, batch, rate, recipe):
         x = data[0, ix]
         norms = power(x).clamp_min(1e-8)
         for view in range(3):
-            out = model(data[view, ix], rate)
             target = x
-            if recipe == "phase_power":
+            if recipe != "aligned_shape":
+                out = model(data[view, ix], rate)
+            if recipe == "aligned_shape":
+                out, y, _, scale, _, _, aligned, _ = model(data[view, ix], rate, details=True)
+                target, coherence = aligned_pair(aligned, x / scale, model.sample_delay)
+                score[view] += ((.15 + .85 * coherence.square()) * power(out - target) +
+                                .45 * (out.abs() - target.abs()).square().mean(-1) +
+                                .24 * shape_terms(out, target)).sum()
+            elif recipe == "phase_power":
                 target, coherence = paired_phase(data[view, ix], x)
                 envelope = (power(out).clamp_min(1e-8).sqrt() - norms.sqrt()).square()
                 score[view] += (((.15 + .85 * coherence.square()) * power(out - target) +
@@ -75,7 +92,7 @@ def fit(project, side, out, variant, seed, steps, batch, recipe):
     torch.backends.cudnn.allow_tf32 = False
     torch.manual_seed(seed)
     device = "cuda:0"
-    model = ScratchRestorer(variant).to(device)
+    model = construct(variant, side, recipe).to(device)
     data, use, held = bank(project, side, device)
     opt = torch.optim.AdamW(model.parameters(), lr=.0012, weight_decay=.001)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00012)
@@ -118,8 +135,8 @@ def smoke():
         y = x + .15 * torch.randn_like(x)
         flag = torch.tensor([False, False, True])
         for variant in VARIANTS:
-            model = ScratchRestorer(variant)
-            for recipe in ("native", "phase_power"):
+            for recipe in RECIPES:
+                model = construct(variant, side, recipe)
                 model.zero_grad(set_to_none=True)
                 value = training_loss(model, y, x, flag, sample_rate(side), recipe)
                 value.backward()
@@ -157,7 +174,7 @@ def prepare(project, side, out):
 def load_models(root, side, seed, recipe):
     out = []
     for variant in VARIANTS:
-        model = ScratchRestorer(variant).cuda().eval()
+        model = construct(variant, side, recipe).cuda().eval()
         raw = torch.load(root / variant / "final.pt", weights_only=True, map_location="cpu")
         if (raw["side"], raw["variant"], raw["seed"], raw["initialization"], raw.get("recipe", "native")) != (
                 side, variant, seed, "random_only", recipe):
@@ -275,7 +292,7 @@ def main():
     parser.add_argument("--steps", type=int, default=1600)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--panel", choices=(0, 1), type=int, default=0)
-    parser.add_argument("--recipe", choices=("native", "phase_power"), default="native")
+    parser.add_argument("--recipe", choices=RECIPES, default="native")
     args = parser.parse_args()
     if args.stage == "smoke":
         torch.set_num_threads(1)

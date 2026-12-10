@@ -83,11 +83,14 @@ def cg(normal, rhs, x):
 
 
 class ScratchRestorer(nn.Module):
-    def __init__(self, variant, width=24):
+    def __init__(self, variant, width=24, sample_delay=None):
         super().__init__()
         if variant not in VARIANTS:
             raise ValueError("Unknown scratch architecture")
         self.variant = variant
+        self.sample_delay = sample_delay
+        if sample_delay is not None:
+            self.sync = nn.Linear(2 * width + 1, 1)
         self.encoder = nn.Sequential(nn.Conv1d(2, width, 7, padding=3), nn.SiLU(),
                                      nn.Conv1d(width, width, 5, dilation=4, padding=8), nn.SiLU(),
                                      nn.Conv1d(width, width, 3, dilation=16, padding=16), nn.SiLU())
@@ -100,13 +103,15 @@ class ScratchRestorer(nn.Module):
         self.dose = nn.Sequential(nn.Linear(2 * width + 5, width), nn.SiLU(), nn.Linear(width, 2))
         self.bypass = nn.Sequential(nn.Linear(2 * width + 2, width), nn.SiLU(), nn.Linear(width, 1))
 
-    def get_channel(self, features, rate, n):
+    def get_channel(self, features, rate, n, sync):
         rate_feature = features[:, :1] * 0 + rate
         a = self.channel(torch.cat((features, rate_feature), -1))
         taps = 0.24 * torch.complex(a[:, :9].tanh(), a[:, 9:18].tanh())
         taps = torch.cat((1. + taps[:, :1], taps[:, 1:]), 1)
         phase = .9 * a[:, 18:21].tanh()
         timing = .55 * a[:, 21:23].tanh()
+        if self.sample_delay:
+            timing = torch.cat((timing[:, :1] - self.sample_delay * sync, timing[:, 1:]), -1)
         coef = torch.cat((taps, torch.complex(phase, torch.zeros_like(phase)),
                           torch.complex(timing, torch.zeros_like(timing))), 1)
         return Channel(coef, n), .20 + .80 * a[:, 23:24].sigmoid()
@@ -121,7 +126,7 @@ class ScratchRestorer(nn.Module):
         h = self.gain(features.flatten(0, 1)).unflatten(0, features.shape[:2])
         g = .65 * h[:, :, 0].tanh()
         trust = h[:, :, 1].sigmoid() if self.variant == "gain_prior" else None
-        return g * r, trust
+        return g * (s if self.sample_delay is not None else r), trust
 
     def step_dose(self, summary, error, dp, dg, q):
         stat = torch.stack((power(error).clamp_min(1e-8).sqrt(), power(dp).clamp_min(1e-8).sqrt(), power(dg).clamp_min(1e-8).sqrt(),
@@ -153,7 +158,20 @@ class ScratchRestorer(nn.Module):
         feature = self.encoder(iq(native))
         summary = torch.cat((feature.mean(-1), feature.square().mean(-1).add(1e-8).sqrt()), -1)
         coarse = native + .35 * complex_channels(self.coarse(feature).tanh())
-        op, w = self.get_channel(summary, rate, native.shape[-1])
+        sync = None
+        aligned = native
+        if self.sample_delay is not None:
+            d = self.sample_delay
+            evidence = torch.zeros_like(summary[:, :1])
+            if d:
+                before, after = native[:, :d].flip(-1), native[:, d + 1:2 * d + 1]
+                evidence = (dot(before, after) / (power(before) * power(after)).clamp_min(1e-8).sqrt())[:, None]
+            sync = self.sync(torch.cat((summary, evidence), -1))
+            if d:
+                advanced = F.pad(native[:, d:], (0, d))
+                aligned = native + sync.sigmoid() * (advanced - native)
+                coarse = coarse + aligned - native
+        op, w = self.get_channel(summary, rate, native.shape[-1], None if sync is None else sync.sigmoid())
         rhs = op.adjoint(w * native)
         z = coarse
         traces = []
@@ -189,9 +207,11 @@ class ScratchRestorer(nn.Module):
             z = z + update
         stats = torch.stack((power(native - op.forward(z)).clamp_min(1e-8).sqrt(), power(z - native).clamp_min(1e-8).sqrt()), -1)
         mix = (.80 + .30 * self.bypass(torch.cat((summary, stats), -1))).clamp(0., 1.)
-        result = native + mix * (z - native)
+        if sync is not None:
+            mix = mix * sync.sigmoid()
+        result = aligned + mix * (z - aligned)
         if details:
-            return result, native, coarse, scale, op, traces
+            return result, native, coarse, scale, op, traces, aligned, sync
         return result * scale
 
 
@@ -214,12 +234,31 @@ def paired_phase(y, x):
     return x * rotation[:, None], coherence.clamp(0., 1.)
 
 
+def aligned_pair(observed, target, delay):
+    target, coherence = paired_phase(observed.detach(), target)
+    if not delay:
+        target = target / power(target).clamp_min(1e-8).sqrt()[:, None]
+        phase = torch.polar(torch.ones_like(observed.real), observed.detach().angle())
+        fraction = coherence.square()[:, None]
+        unit = torch.polar(torch.ones_like(target.real), target.angle())
+        direction = fraction * unit + (1. - fraction) * phase
+        target = torch.polar(target.abs(), direction.angle())
+    return target, coherence
+
+
 def training_loss(model, y, x, is_clean, rate, recipe="native"):
-    out, observed, coarse, scale, op, traces = model(y, rate, details=True)
+    out, observed, coarse, scale, op, traces, aligned, sync = model(y, rate, details=True)
     target = x / scale
     coherence = None
     if recipe == "phase_power":
         target, coherence = paired_phase(observed, target)
+    sync_loss = 0.
+    amplitude_loss = 0.
+    if recipe == "aligned_shape":
+        target, coherence = aligned_pair(aligned, target, model.sample_delay)
+        amplitude_loss = F.smooth_l1_loss(out.abs(), target.abs(), reduction="none").mean(-1)
+        sync_loss = F.binary_cross_entropy_with_logits(sync[:, 0], (~is_clean).to(x.real.dtype),
+                                                       reduction="none")
     valid = (~is_clean).to(x.real.dtype)
     main = power(out - target)
     clean = power(out - observed)
@@ -234,6 +273,11 @@ def training_loss(model, y, x, is_clean, rate, recipe="native"):
         negative = F.relu(power(edit) - 2 * along)
         transverse = F.relu(power(edit) - along.square() / size)
         path = path + negative + .25 * transverse
+    if recipe == "aligned_shape":
+        fidelity = .15 + .85 * coherence.square()
+        return (fidelity * (main + .16 * power(coarse - target)) + .24 * shape +
+                .45 * amplitude_loss + .18 * operator + .04 * residual +
+                .16 * valid * path + 2. * is_clean * clean + .7 * sync_loss).mean()
     if coherence is not None:
         fidelity = .15 + .85 * coherence.square()
         envelope = (power(out).clamp_min(1e-8).sqrt() - power(target).clamp_min(1e-8).sqrt()).square()
