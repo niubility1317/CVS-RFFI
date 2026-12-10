@@ -158,6 +158,18 @@ def input_panel(project,side,which):
     return root,*v,r['predictions'][:,cols],r['dose'][:,cols[3]-1],r['dose'][:,1]
 
 
+def infer(net,features,y,b,threshold,cap=False):
+    prior=torch.zeros_like(b)
+    if not cap:
+        return action.dose(net,features,prior,y,b,threshold)
+    direction,valid,latent=net.direction(features,prior,y,b)
+    scores=net.estimate(latent,direction,b,y)
+    feasible=dual.ladder.safe_grid(direction[:,None],b)[:,0]&valid[:,None]
+    feasible[:,2:]=False
+    amount,j=dual.ladder.dose_selection(scores,feasible,threshold)
+    return (b+direction*amount[:,None,None]).flatten(-2),direction,j+1
+
+
 @torch.no_grad()
 def predict(project,side,out,batch,which):
     ref=action.References(project,side)
@@ -175,7 +187,7 @@ def predict(project,side,out,batch,which):
             mid,b,_=ref.primary(y)
             b=action.block(b)
             f=action.inputs(y,mid,b)
-            results=[action.dose(net,f,torch.zeros_like(b),y,b,t) for net,t in states]
+            results=[infer(net,f,y,b,t,i==2) for i,(net,t) in enumerate(states)]
             logits=[reader(z) for z,_,_ in results]
             if not all(s.shape==(len(y),dual.identity.CLASSES_PER_SIDE[side]) and bool(s.isfinite().all())
                        for s in logits):
@@ -195,6 +207,47 @@ def predict(project,side,out,batch,which):
 
 
 @torch.no_grad()
+def repair(project,side,out,batch,which):
+    """Replace only predictions that violated the source-independent hard cap."""
+    prev=project/'runs'/'20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r01'/side
+    saved=dual.bench.load_npz(prev/f'{which}.npz')
+    root,ids,rx,day,old,levels,_=input_panel(project,side,which)
+    if (str(saved['side'])!=side or str(saved['which'])!=which or tuple(saved['modes'])!=NAMES or
+            tuple(saved['views'])!=dual.bench.SCENES or
+            not np.array_equal(saved['predictions'][:,:4],old) or not np.array_equal(saved['dose'][:,0],levels) or
+            any(not np.array_equal(saved[k],v) for k,v in zip(('ids','rx','day'),(ids,rx,day),strict=True))):
+        raise ValueError('Repair input is not the original frozen source prediction')
+    bad=saved['dose'][:,2]>2
+    total=int(bad.sum())
+    if total:
+        ref=action.References(project,side)
+        net, cut = load(project,side,out)[-1]
+        reader=dual.identity.reader(project,side)
+        for j in np.flatnonzero(bad.any(1)):
+            raw=dual.bench.load_npz(root/f'{dual.bench.SCENES[j]}.npz')
+            if any(not np.array_equal(raw[k],v) for k,v in zip(('ids','rx','day'),(ids,rx,day),strict=True)):
+                raise ValueError('Repair sample manifest changed')
+            violating=np.flatnonzero(bad[j])
+            for start in np.unique((violating//batch)*batch):
+                y=dual.io.arr_tensor(raw['raw'][start:start+batch],'cuda:0')
+                mid,b,_=ref.primary(y)
+                b=action.block(b)
+                z,_,q=infer(net,action.inputs(y,mid,b),y,b,cut,True)
+                logits=reader(z)
+                if not bool(logits.isfinite().all()) or int(q.max())>2:
+                    raise ValueError('Hard cap repair failed')
+                ix=violating[(violating>=start)&(violating<start+len(y))]
+                label=np.asarray(logits.argmax(1).tolist(),dtype=np.int16)
+                ordinals=np.asarray(q.tolist(),dtype=np.int8)
+                saved['predictions'][j,-1,ix]=label[ix-start]
+                saved['dose'][j,2,ix]=ordinals[ix-start]
+    if np.any(saved['dose'][:,2]>2):
+        raise ValueError('Cap violations remain in repaired prediction')
+    dual.bench.save_npz(out/f'{which}.npz',**saved)
+    print('PAWR_ORDINAL_HARD_CAP_FROZEN',side,which,total,flush=True)
+
+
+@torch.no_grad()
 def timing(project, side, out):
     ref=action.References(project,side)
     states=load(project,side,out)
@@ -209,7 +262,7 @@ def timing(project, side, out):
             t=time.perf_counter_ns()
             mid,b,_=ref.primary(raw)
             b=action.block(b)
-            action.dose(solver,action.inputs(raw,mid,b),torch.zeros_like(b),raw,b,cut)
+            infer(solver,action.inputs(raw,mid,b),raw,b,cut,j==2)
             torch.cuda.synchronize()
             if i>=16:
                 timing[j].append((time.perf_counter_ns()-t)/1e6)
@@ -257,15 +310,15 @@ def score(project,side,out):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('stage',choices=('fit','predict','score','timing'))
+    cli.add_argument('stage',choices=('fit','predict','repair','score','timing'))
     cli.add_argument('side',choices=('wisig','lora'))
     cli.add_argument('project',type=Path)
     cli.add_argument('out',type=Path)
     cli.add_argument('--panel',choices=study.WINDOWS)
     cli.add_argument('--batch',type=int,default=32)
     a=cli.parse_args()
-    if a.stage=='predict':
-        predict(a.project,a.side,a.out,a.batch,a.panel)
+    if a.stage in ('predict','repair'):
+        globals()[a.stage](a.project,a.side,a.out,a.batch,a.panel)
     elif a.stage=='fit':
         fit(a.project,a.side,a.out,a.batch)
     else:
