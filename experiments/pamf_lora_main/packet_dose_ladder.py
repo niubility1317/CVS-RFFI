@@ -535,9 +535,37 @@ def combine(project,side,root):
     print('LADDER_INDEPENDENT_CONFIRMATION_COMPLETE',side,len(labels),flush=True)
 
 
+
+def audit_anchor(project,side,root):
+    fields=[]
+    for k in (0,1):
+        out=root/f'panel{k}'
+        ids,rx,z=frozen(side,out,k)
+        if not (out/'score.json').is_file():
+            raise ValueError('Anchor audit uses fully completed independent source evaluations')
+        correct=z['predictions']==identity.source_truth(project,side,ids,rx)[None,None]
+        fields.append((rx,correct,z['matched'],z['dose_bin']))
+    rx=np.concatenate([p[0] for p in fields])
+    aggregate=[]
+    cases=(*fields,(rx,*(np.concatenate([p[i] for p in fields],axis=-1) for i in (1,2,3))))
+    for rx,correct,matched,binning in cases:
+        reference=correct[1:,NAMES.index('pure_fixed')]
+        report={}
+        for i,m in enumerate(MODES):
+            observed=correct[1:,NAMES.index(m+'_matched_pure')]
+            support=matched[1:,0]&matched[1:,i+1]
+            bands={'all':support,'down':support&(binning[1:,i]==1),'anchor':support&(binning[1:,i]==2),
+                   'up':support&(binning[1:,i]>2)}
+            report[m]={k:earlier.pair_summary(observed,reference,h,rx) for k,h in bands.items()}
+        aggregate.append(report)
+    bench.write_json(root/'same_coverage_anchor.json',dict(side=side,baseline=earlier.BASELINES[side],
+                    dose_anchor=.003,panels=aggregate[:2],combined=aggregate[2]))
+    print('LADDER_ANCHOR_AUDIT_COMPLETE',side,flush=True)
+
+
 def main():
     m=argparse.ArgumentParser(description=__doc__)
-    m.add_argument('stage',choices=('prepare','fit','predict','score','combine'))
+    m.add_argument('stage',choices=('prepare','fit','predict','score','combine','audit-anchor'))
     m.add_argument('side',choices=('wisig','lora'))
     m.add_argument('project',type=Path)
     m.add_argument('root',type=Path)
@@ -554,8 +582,10 @@ def main():
         predict(a.project,a.side,a.root,a.models,a.batch,a.panel)
     elif a.stage=='score':
         score(a.project,a.side,a.root,a.panel)
-    else:
+    elif a.stage=='combine':
         combine(a.project,a.side,a.root)
+    else:
+        audit_anchor(a.project,a.side,a.root)
 
 
 if __name__=='__main__':
