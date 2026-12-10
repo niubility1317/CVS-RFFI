@@ -18,7 +18,7 @@ U_RUN={'wisig':'20261201-phase1-wisig-unified-source-coverage-s2026120369-r02',
        'lora':'20261201-phase1-lora-unified-source-coverage-s2026120361-r02'}
 
 
-def panel(project,side):
+def panel(project,side,*,seed=SEED,exclude=None):
     earlier=[previous.panel(project,side)[0],previous.panel(project,side,'dose')[0]]
     if side=='wisig':
         earlier.append(previous.panel(project,side,'confirm')[0])
@@ -33,8 +33,10 @@ def panel(project,side):
         day=np.full_like(ids,'unavailable')
     earlier.extend((consensus.panel(project,side)[0],consensus.earlier.panel(project,side)[0],
                     *(identity.panel(project,side,k)[0] for k in ('first','second','fresh'))))
+    if exclude is not None:
+        earlier.append(exclude)
     avoid=np.concatenate(earlier)
-    rng=np.random.default_rng(SEED)
+    rng=np.random.default_rng(seed)
     chosen=np.sort(np.concatenate([rng.choice(np.flatnonzero((rx==r)&~np.isin(ids,avoid)),120,replace=False)
                                    for r in np.unique(rx)]))
     if len(chosen)!=600 or len(np.unique(ids[chosen]))!=600 or np.intersect1d(ids[chosen],avoid).size:
@@ -42,8 +44,8 @@ def panel(project,side):
     return ids[chosen],rx[chosen],day[chosen]
 
 
-def prepare(project,side,folder):
-    ids,rx,day=panel(project,side)
+def prepare(project,side,folder,selection=None):
+    ids,rx,day=panel(project,side) if selection is None else selection
     if side=='wisig':
         root=consensus.wisig_v(project)
         ix=consensus.aligned_rows(ids,consensus.load_array(root,'physical_ids'))
