@@ -1,0 +1,70 @@
+{
+  "side": "lora",
+  "panel": 0,
+  "physical_packets": 60,
+  "exact_replay": true,
+  "native_order": [
+    "center",
+    "matched_radial",
+    "matched_full",
+    "final"
+  ],
+  "scenes": {
+    "practical_low_suburban": {
+      "receiver_transport_gain": {
+        "removed_noise_ratio_median": 0.15752816200256348,
+        "removed_noise_projection_median": 0.6621338129043579,
+        "removed_noise_orthogonal_fraction_median": 0.09039939939975739,
+        "native_count": 60,
+        "native_error_median": [
+          0.15753653645515442,
+          0.16348692774772644,
+          0.16348692774772644,
+          0.16348692774772644
+        ],
+        "native_phase_beats_radial": 1
+      },
+      "receiver_transport_phase": {
+        "removed_noise_ratio_median": 0.14488348364830017,
+        "removed_noise_projection_median": 0.6818307638168335,
+        "removed_noise_orthogonal_fraction_median": 0.08891697227954865,
+        "native_count": 60,
+        "native_error_median": [
+          0.14534828066825867,
+          0.1558244377374649,
+          0.1564633548259735,
+          0.1564633548259735
+        ],
+        "native_phase_beats_radial": 24
+      }
+    },
+    "practical_low_urban": {
+      "receiver_transport_gain": {
+        "removed_noise_ratio_median": 0.06071643531322479,
+        "removed_noise_projection_median": 0.9429988265037537,
+        "removed_noise_orthogonal_fraction_median": 0.05573851242661476,
+        "native_count": 56,
+        "native_error_median": [
+          0.0603381022810936,
+          0.060346875339746475,
+          0.060346875339746475,
+          0.060346875339746475
+        ],
+        "native_phase_beats_radial": 1
+      },
+      "receiver_transport_phase": {
+        "removed_noise_ratio_median": 0.06138123199343681,
+        "removed_noise_projection_median": 0.947798490524292,
+        "removed_noise_orthogonal_fraction_median": 0.055774759501218796,
+        "native_count": 57,
+        "native_error_median": [
+          0.06138123199343681,
+          0.06124114990234375,
+          0.06181114539504051,
+          0.06181114539504051
+        ],
+        "native_phase_beats_radial": 28
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "side": "wisig",
+  "panel": 0,
+  "physical_packets": 60,
+  "exact_replay": true,
+  "native_order": [
+    "center",
+    "matched_radial",
+    "matched_full",
+    "final"
+  ],
+  "scenes": {
+    "practical_low_suburban": {
+      "receiver_transport_gain": {
+        "removed_noise_ratio_median": 0.7654939293861389,
+        "removed_noise_projection_median": 0.1711357980966568,
+        "removed_noise_orthogonal_fraction_median": 0.7189772725105286,
+        "native_count": 0,
+        "native_error_median": null,
+        "native_phase_beats_radial": 0
+      },
+      "receiver_transport_phase": {
+        "removed_noise_ratio_median": 0.7677849531173706,
+        "removed_noise_projection_median": 0.17235931754112244,
+        "removed_noise_orthogonal_fraction_median": 0.7229539155960083,
+        "native_count": 0,
+        "native_error_median": null,
+        "native_phase_beats_radial": 0
+      }
+    },
+    "practical_low_urban": {
+      "receiver_transport_gain": {
+        "removed_noise_ratio_median": 0.5887800455093384,
+        "removed_noise_projection_median": 0.3356436491012573,
+        "removed_noise_orthogonal_fraction_median": 0.5686895251274109,
+        "native_count": 4,
+        "native_error_median": [
+          0.33419495820999146,
+          0.3389049172401428,
+          0.3389049172401428,
+          0.3389049172401428
+        ],
+        "native_phase_beats_radial": 0
+      },
+      "receiver_transport_phase": {
+        "removed_noise_ratio_median": 0.591153621673584,
+        "removed_noise_projection_median": 0.3366726338863373,
+        "removed_noise_orthogonal_fraction_median": 0.5714595913887024,
+        "native_count": 4,
+        "native_error_median": [
+          0.33374083042144775,
+          0.3377002477645874,
+          0.33783742785453796,
+          0.33783742785453796
+        ],
+        "native_phase_beats_radial": 0
+      }
+    }
+  }
+}
