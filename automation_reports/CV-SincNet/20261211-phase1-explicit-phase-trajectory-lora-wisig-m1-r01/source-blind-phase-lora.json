@@ -1,0 +1,33 @@
+{
+  "side": "lora",
+  "held": 360,
+  "windows": [
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "scores": [
+    {
+      "mae": 0.004684735555201769,
+      "zero_mae": 0.0009007940534502268,
+      "evidence_count": 325,
+      "phase_coherence_median": 0.00553899584338069,
+      "zero_phase_coherence_median": 0.3320363461971283,
+      "signed_mae_on_detected": 0.004897275008261204,
+      "zero_mae_on_detections": 0.0007058327319100499
+    },
+    {
+      "mae": 0.004672067239880562,
+      "zero_mae": 0.0009007940534502268,
+      "evidence_count": 324,
+      "phase_coherence_median": 0.00553899584338069,
+      "zero_phase_coherence_median": 0.3320363461971283,
+      "signed_mae_on_detected": 0.004890707321465015,
+      "zero_mae_on_detections": 0.0007004038197919726
+    }
+  ]
+}

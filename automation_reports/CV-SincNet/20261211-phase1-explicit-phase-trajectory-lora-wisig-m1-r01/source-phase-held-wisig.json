@@ -1,0 +1,63 @@
+{
+  "side": "wisig",
+  "held": 360,
+  "views": [
+    "noise0",
+    "noise1",
+    "clean"
+  ],
+  "scores": {
+    "trajectory_direct": [
+      {
+        "rate_mae": 5.101751958136447e-05,
+        "zero_rate_mae": 5.052372580394149e-05,
+        "median_phase_coherence": 0.9999982118606567,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 5.052372580394149e-05,
+        "mean_abs_estimate": 7.07366189089953e-06
+      },
+      {
+        "rate_mae": 5.11094112880528e-05,
+        "zero_rate_mae": 5.052372580394149e-05,
+        "median_phase_coherence": 0.9999982118606567,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 5.052372580394149e-05,
+        "mean_abs_estimate": 7.037074738036608e-06
+      },
+      {
+        "rate_mae": 6.0186616792634595e-06,
+        "zero_rate_mae": 0.0,
+        "median_phase_coherence": 1.0,
+        "zero_rate_median_phase_coherence": 1.0,
+        "mean_abs_target": 0.0,
+        "mean_abs_estimate": 6.019236934662331e-06
+      }
+    ],
+    "trajectory_curriculum": [
+      {
+        "rate_mae": 5.2372448408277705e-05,
+        "zero_rate_mae": 5.052372580394149e-05,
+        "median_phase_coherence": 0.9999978542327881,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 5.052372580394149e-05,
+        "mean_abs_estimate": 1.1951687156397384e-05
+      },
+      {
+        "rate_mae": 5.239380698185414e-05,
+        "zero_rate_mae": 5.052372580394149e-05,
+        "median_phase_coherence": 0.9999977946281433,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 5.052372580394149e-05,
+        "mean_abs_estimate": 1.1954323781537823e-05
+      },
+      {
+        "rate_mae": 1.3046463209320791e-05,
+        "zero_rate_mae": 0.0,
+        "median_phase_coherence": 0.9999996423721313,
+        "zero_rate_median_phase_coherence": 1.0,
+        "mean_abs_target": 0.0,
+        "mean_abs_estimate": 1.3046808817307465e-05
+      }
+    ]
+  }
+}
