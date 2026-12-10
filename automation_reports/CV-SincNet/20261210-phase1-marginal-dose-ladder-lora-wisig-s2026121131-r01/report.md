@@ -48,3 +48,8 @@
 
 固定0.3%无否决的同窗对照在LoRa实际覆盖全部，六景两个面板分别+6和+4。合并净+10，95%区间为+0.01389至+0.27778个百分点，第一面板clean净−3。冻结保形版的否决保留，编辑剂量统一0.3%的候选另用全新源域验证，目标尚未访问。
 [WiSig 复验](E:/type10-7/local_artifacts/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig-combined.json) · [LoRa 复验](E:/type10-7/local_artifacts/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora-combined.json) · [LoRa固定剂量审计](E:/type10-7/local_artifacts/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora-same_coverage_anchor.json)。
+
+
+## 最终同结构版本
+
+用户指定固定纯幅度方向＋直接边际剂量（`marginal_mean`）为最终同结构版本。WiSig 与 LoRa 独立使用本侧数据和本侧权重。所选权重、上游训练来源和证据范围见[最终同结构恢复版本](../../../docs/PACKET_SHARED_RECOVERY_FINAL_20261210.md)。
