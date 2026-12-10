@@ -26,7 +26,7 @@ def predict(project, out, panel_root):
 
     strong = original.Fork(project, "wisig")
     reader = identity.reader(project, "wisig")
-    net = load_candidates(panel_root / "models", "wisig", 2026121281, "native")[0]
+    net = load_candidates(panel_root / "models", "wisig", 2026121281)[0]
     ptr = []
     hook = net.readout.register_forward_hook(lambda _m, _args, y: ptr.append(y.sigmoid()))
     strong.smoke(torch.randn(2, 256, device="cuda:0", dtype=torch.complex64))
