@@ -96,14 +96,18 @@ def native_guard(project,side):
 
 
 def predict(project,root,shard,batch,workers):
-    import torch
-    from . import conditioned_iq_recovery_identity as identity
-    from .evidence_conditioned_study import arr_tensor
-
     side,section=SHARDS[shard]
     if side=='lora':
         import sys
         sys.path.insert(0,str(project/SIMULATOR))
+        from leo_practical import channel
+        actual=Path(channel.__file__).resolve().parent.parent
+        expected=(project/SIMULATOR).resolve()
+        if actual!=expected:
+            raise ValueError(f'LoRa channel initialized from {actual}, expected {expected}')
+    import torch
+    from . import conditioned_iq_recovery_identity as identity
+    from .evidence_conditioned_study import arr_tensor
     baseline,base_col=archive_meta(project,side)
     folder=root/shard
     fork,restore=native_guard(project,side)
