@@ -41,8 +41,8 @@ def bank(project, side, device):
                            for g in np.unique(groups)])
     use = np.setdiff1d(np.arange(count), held, assume_unique=True)
     print("SCRATCH_SOURCE", side, length, len(use), len(held), flush=True)
-    return (torch.stack(views).to(device), torch.as_tensor(use, device=device),
-            torch.as_tensor(held, device=device))
+    return (torch.stack(views).to(device), torch.tensor(use.tolist(), dtype=torch.long, device=device),
+            torch.tensor(held.tolist(), dtype=torch.long, device=device))
 
 
 @torch.no_grad()
