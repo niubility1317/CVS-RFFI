@@ -21,6 +21,9 @@ ROBUST_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded'
                  *ROBUST_MODES,'robust_floor_guarded','robust_shape_guarded')
 DOSE_MODES=('dose_grid',)
 DOSE_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*DOSE_MODES,'dose_grid_guarded')
+BUDGET_MODES=('budget_006','budget_003','context_budget_006')
+BUDGET_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*BUDGET_MODES,
+                 *(mode+'_guarded' for mode in BUDGET_MODES))
 SHAPE_WEIGHT=.25
 
 
@@ -37,6 +40,17 @@ def candidate_actions(proposals,profile):
     if profile=='dose':
         return torch.cat((.25*signed,.625*signed,signed),1)
     return signed
+
+
+
+def budget_actions(proposals,y,mode):
+    # Each tile spends at most the same fraction of its own received RMS.
+    # The sum over tiles therefore bounds the relative RMS of the entire packet.
+    fraction=.003 if mode=='budget_003' else .006
+    step=.25*proposals
+    level=power(block(y,proposals.shape[-1])).sqrt()[:,None]
+    dose=power(.8*step).sqrt()
+    return step*(fraction*level/dose.clamp_min(1e-10)).clamp_max(1)
 
 
 class Fork:
@@ -172,8 +186,11 @@ class Selector(nn.Module):
             self.logits.bias.zero_()
             self.logits.bias[0]=2.
 
+    def encode(self,features):
+        return self.body(features)
+
     def forward(self,features,proposals,mode):
-        c=self.body(features)
+        c=self.encode(features)
         logits=self.logits(c)
         utility=self.utility(c)
         if mode=='benefit_mix':
@@ -186,6 +203,39 @@ class Selector(nn.Module):
             probs=logits.softmax(1)[:,1:]
             edit=.8*(probs[...,None]*proposals).sum(1)
         return edit,logits,utility
+
+
+
+class ContextSelector(Selector):
+    def __init__(self,width,options):
+        super().__init__(width,options)
+        self.query=nn.Linear(width,24,bias=False)
+        self.key=nn.Linear(width,24,bias=False)
+        self.value=nn.Linear(width,width,bias=False)
+        self.context_norm=nn.LayerNorm(width)
+
+    def encode(self,features):
+        local=self.body(features).transpose(1,2)
+        evidence=features[:,(0,1,2,5,8,9,10,11)].transpose(1,2)
+        scale=evidence.new_tensor((.25,.25,.25,.35,.75,.75,.35,.35))
+        evidence=evidence/scale
+        distance=(evidence[:,:,None]-evidence[:,None,:]).square().mean(-1)
+        position=torch.arange(local.shape[1],device=local.device)
+        distant=(position[:,None]-position[None,:]).abs()>=2
+        admissible=(distance<.9)&distant
+        attention=torch.bmm(self.query(local),self.key(local).transpose(1,2))/(24**.5)-distance
+        attention=attention.masked_fill(~admissible,-1e4)
+        scores,indices=attention.topk(min(4,local.shape[1]),dim=-1)
+        use=admissible.gather(-1,indices)
+        weights=torch.zeros_like(attention).scatter(-1,indices,scores.softmax(-1)*use)
+        closest=distance.masked_fill(~admissible,float('inf')).amin(-1,keepdim=True)
+        influence=.3*torch.exp(-closest)
+        context=self.context_norm(weights@self.value(local))
+        return (local+influence*context).transpose(1,2)
+
+
+def make_selector(width,options,mode):
+    return (ContextSelector if mode=='context_budget_006' else Selector)(width,options)
 
 
 def rank_target(base,residuals,target,norm):
@@ -230,7 +280,7 @@ def guarded_action(logits,utility,proposals,threshold,*,fixed_dose=False):
 def guarded_cost(head,data,mode,threshold):
     features,base,proposals,x,y,clean=data
     _,logits,utility=head(features,proposals,mode)
-    edit,_=guarded_action(logits,utility,proposals,threshold,fixed_dose=mode=='dose_grid')
+    edit,_=guarded_action(logits,utility,proposals,threshold,fixed_dose=mode in (*DOSE_MODES,*BUDGET_MODES))
     target=aligned_reference(base,x)
     level=power(y).clamp_min(1e-8)[:,None]
     gain=rank_target(base,edit[:,None],target,(power(target-base)+.003*level).squeeze(-1)).squeeze(1)
@@ -271,8 +321,10 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
             expected=expected-SHAPE_WEIGHT*degradation
         expected=torch.where(clean[:,None],-power(.8*proposals).squeeze(-1)/(.01*level.squeeze(-1))[:,None],expected)
         allowed=(0,1) if mode=='benefit_mix' else ((0,2) if mode=='benefit_orth' else tuple(range(logits.shape[1])))
-        logits_target=torch.cat((torch.full_like(expected[:,:1],.015),expected),1)
-        choice=(logits_target[:,allowed]/.09).softmax(1)
+        reject_gain=.003 if mode in BUDGET_MODES else .015
+        logits_target=torch.cat((torch.full_like(expected[:,:1],reject_gain),expected),1)
+        temperature=.035 if mode in BUDGET_MODES else .09
+        choice=(logits_target[:,allowed]/temperature).softmax(1)
     preference=-(choice*logits[:,allowed].log_softmax(1)).sum(1).mean()
     if mode=='robust_floor':
         error=expected-utility
@@ -280,7 +332,7 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     else:
         calibration=F.smooth_l1_loss(utility,expected,beta=.15)
     loss=loss+.30*preference+.28*calibration
-    if mode=='signed_benefit' or mode in (*ROBUST_MODES,*DOSE_MODES):
+    if mode=='signed_benefit' or mode in (*ROBUST_MODES,*DOSE_MODES,*BUDGET_MODES):
         # Separate the sign alternatives by their actual relative benefit,
         # including when their waveform average would simply cancel.
         margin=logits_target[:,:,None,:]-logits_target[:,None,:,:]
