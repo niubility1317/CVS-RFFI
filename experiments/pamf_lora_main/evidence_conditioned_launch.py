@@ -7,7 +7,7 @@ import sys
 
 
 def main():
-    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity','dose_train','gain_stack','gain_r69_lora'):
+    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity','dose_train','gain_stack','gain_r69_lora','parallel_iq'):
         raise ValueError('Pass study|identity|oracle|consensus, project root, then the selected entry point arguments')
     target, project=sys.argv[1],Path(sys.argv[2])
     release=Path(__file__).resolve().parents[2]
@@ -24,7 +24,7 @@ def main():
     sys.argv[1:3]=[]
     module = {'direction_train':'directional_iq_study', 'direction_identity':'directional_iq_identity',
               'dose_train':'directional_iq_dose','gain_stack':'dura_gain_stack_study',
-              'gain_r69_lora':'dura_gain_r69_lora_study'}.get(
+              'gain_r69_lora':'dura_gain_r69_lora_study', 'parallel_iq':'parallel_iq_study'}.get(
         target, f'evidence_conditioned_{target}')
     runpy.run_module(f'{package}.{module}',run_name='__main__')
 

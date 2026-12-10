@@ -1,0 +1,250 @@
+"""Train and compare independent dual-direction heads in native WiSig and LoRa."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from . import adaptive_iq_frontend_study as bench
+from . import conditioned_iq_recovery_identity as identity
+from . import dura_gain_stack_study as old
+from . import evidence_conditioned_study as io
+
+SEED=2026121073
+STACK='20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r02'
+R69='20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01'
+
+
+def panel(project,side):
+    with np.load(project/'runs'/STACK/side/'held'/'predictions.npz',allow_pickle=False) as a:
+        avoid=a['ids'].copy()
+    if side=='lora':
+        with np.load(project/'runs'/R69/'held'/'prediction.npz',allow_pickle=False) as a:
+            avoid=np.concatenate((avoid,a['ids']))
+    ids,rx,day=old.panel(project,side,seed=SEED,exclude=avoid)
+    rng=np.random.default_rng(SEED+1)
+    wave_idx=np.sort(np.concatenate([rng.choice(np.flatnonzero(rx==r),36,replace=False) for r in np.unique(rx)]))
+    return ids,rx,day,wave_idx
+
+
+def prepare(project,side,folder):
+    old.prepare(project,side,folder,selection=panel(project,side)[:3])
+
+
+def partitions(groups,side):
+    rng=np.random.default_rng(SEED)
+    expect=15 if side=='wisig' else 5
+    if len(np.unique(groups))!=expect:
+        raise ValueError('Unexpected native receiver/session partition')
+    draw=[rng.choice(np.flatnonzero(groups==g),(720+120)//expect,replace=False) for g in np.unique(groups)]
+    n=720//expect
+    first=np.concatenate([q[:n] for q in draw])
+    second=np.concatenate([q[n:] for q in draw])
+    if len(first)!=720 or len(second)!=120 or np.intersect1d(first,second).size:
+        raise ValueError('Source-U training and validation must be physically disjoint')
+    return first,second
+
+
+@torch.no_grad()
+def cache(fork,bank,rows,batch,geometry):
+    views=[bank[key][rows.tolist()].cuda() for key in ('clean','left','right')]
+    recorded=torch.cat(views)
+    pieces=[geometry(fork(y)) for y in recorded.split(batch)]
+    features,base,proposals=(torch.cat(x) for x in zip(*pieces,strict=True))
+    clean=(torch.arange(len(recorded),device='cuda:0')<len(rows))[:,None]
+    return features,base,proposals,views[0].repeat(3,1),recorded,clean
+
+
+def train(project,side,root,steps,batch,width):
+    from . import parallel_iq_direction as net
+    fork=net.Fork(project,side)
+    source=project/'runs'/old.U_RUN[side]/'legal-source-pairs.pt'
+    bank=torch.load(str(source),map_location='cpu',mmap=True,weights_only=True)
+    rows=bank['source_group_rows']
+    groups=np.asarray(rows.tolist() if torch.is_tensor(rows) else rows)
+    if len(set(bank['physical_u_rows']))!=len(groups):
+        raise ValueError('Nonunique physical source-U samples')
+    a,b=partitions(groups,side)
+    fork.smoke(bank['left'][b[:2].tolist()].cuda())
+    print('PARALLEL_REAL_CHECKPOINT_SMOKE_PASS',side,flush=True)
+    train_set=cache(fork,bank,a,batch,net.geometry)
+    print('PARALLEL_PROPOSAL_CACHE',side,'fit',len(train_set[0]),flush=True)
+    val_set=cache(fork,bank,b,batch,net.geometry)
+    print('PARALLEL_PROPOSAL_CACHE',side,'validation',len(val_set[0]),flush=True)
+    del fork,bank
+    for mode in net.MODES:
+        torch.manual_seed(SEED)
+        model=net.Selector(width).cuda()
+        opt=torch.optim.AdamW(model.parameters(),lr=.0015,weight_decay=.002)
+        rate=torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps,eta_min=.00012)
+        best,at,state=float('inf'),None,None
+        for step in range(1,steps+1):
+            idx=torch.randint(len(train_set[0]),(batch,),device='cuda:0')
+            opt.zero_grad(set_to_none=True)
+            loss=net.objective(model,*(x[idx] for x in train_set),mode)
+            if not bool(loss.isfinite()):
+                raise FloatingPointError(mode)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(),3.)
+            opt.step()
+            rate.step()
+            if step==1 or step%160==0 or step==steps:
+                with torch.no_grad():
+                    chunks=torch.arange(len(val_set[0]),device='cuda:0').split(batch)
+                    score=sum(float(net.objective(model,*(x[j] for x in val_set),mode,wave_only=True))*len(j)
+                              for j in chunks)/len(val_set[0])
+                if score<best:
+                    best,at,state=score,step,{k:v.detach().cpu().clone() for k,v in model.state_dict().items()}
+                print('PARALLEL_FIT',side,mode,step,steps,float(loss),score,flush=True)
+        cfg=dict(side=side,mode=mode,seed=SEED,step=at,steps=steps,score=best,width=width,
+                 fit_packets=len(a),validation_packets=len(b),parameters=sum(p.numel() for p in model.parameters()))
+        with (root/f'{mode}.pt').open('xb') as dest:
+            torch.save(dict(config=cfg,state=state),dest)
+        bench.write_json(root/f'{mode}.json',cfg)
+        print('PARALLEL_FROZEN',side,mode,at,flush=True)
+        if mode=='benefit_select':
+            model.load_state_dict(state,strict=True)
+            with torch.no_grad():
+                features,_,proposals,_,_,clean=val_set
+                bins=torch.nonzero(~clean.squeeze(-1)).flatten().split(batch)
+                utility=torch.cat([model(features[ix],proposals[ix],mode)[2].amax(1) for ix in bins])
+                threshold=max(.015,float(torch.quantile(utility,.60)))
+            bench.write_json(root/'guard.json',dict(side=side,min_utility=threshold,source_validation_tiles=utility.numel()))
+
+
+@torch.no_grad()
+def predict(project,side,folder,models,batch):
+    from . import parallel_iq_direction as net
+    ids,rx,day,small=panel(project,side)
+    fork=net.Fork(project,side)
+    teacher=identity.reader(project,side)
+    heads=[]
+    for m in net.MODES:
+        saved=torch.load(models/f'{m}.pt',map_location='cpu',weights_only=True)
+        cfg=saved['config']
+        if cfg['side']!=side or cfg['mode']!=m:
+            raise ValueError('Wrong same-domain frozen selector')
+        head=net.Selector(cfg['width']).cuda().eval()
+        head.load_state_dict(saved['state'],strict=True)
+        heads.append(head)
+    guard=json.loads((models/'guard.json').read_text(encoding='utf8'))
+    if guard['side']!=side or not np.isfinite(guard['min_utility']):
+        raise ValueError('Wrong source-only gate')
+    smoke=torch.randn(2,256 if side=='wisig' else 8192,dtype=torch.complex64,device='cuda:0')
+    fork.smoke(smoke)
+    if teacher(smoke).shape!=(2,identity.CLASSES_PER_SIDE[side]):
+        raise ValueError('Wrong native default recognizer')
+    print('PARALLEL_REAL_RECOGNIZER_SMOKE_PASS',side,flush=True)
+    matrix,edits,active=[],[],[]
+    for scene in bench.SCENES:
+        a=bench.load_npz(folder/f'{scene}.npz')
+        if str(a['side'])!=side or str(a['scene'])!=scene or any(
+                not np.array_equal(a[k],v) for k,v in zip(('ids','rx','day'),(ids,rx,day),strict=True)):
+            raise ValueError('Independent physical panel differs')
+        decided,changed,waveforms,masklist=[],[],[],[]
+        for start in range(0,len(ids),batch):
+            end=min(len(ids),start+batch)
+            y=io.arr_tensor(a['raw'][start:end],'cuda:0')
+            features,base,proposals=net.geometry(fork(y))
+            model_outputs=[model(features,proposals,mode) for model,mode in zip(heads,net.MODES,strict=True)]
+            _,logits,utils=model_outputs[-1]
+            permitted=utils>guard['min_utility']
+            probs=logits.softmax(1)[:,1:]*permitted
+            guarded=.8*(probs[...,None]*proposals).sum(1)
+            mask=permitted.any(1)
+            corrections=(.25*proposals[:,0],.25*proposals[:,1],*(v[0] for v in model_outputs),guarded)
+            waves=(y,base.flatten(-2),*((base+d).flatten(-2) for d in corrections))
+            logits=[teacher(w) for w in waves]
+            if any(t.shape!=(len(y),identity.CLASSES_PER_SIDE[side]) or not bool(t.isfinite().all()) for t in logits):
+                raise ValueError('Malformed native logits')
+            decided.append(np.asarray([l.argmax(-1).tolist() for l in logits],dtype=np.int16))
+            changed.append(np.asarray([(w!=waves[1]).any(-1).tolist() for w in waves]))
+            masklist.append(np.asarray(mask.any(-1).tolist()))
+            which=small[(small>=start)&(small<end)]-start
+            if which.size:
+                idx=torch.tensor(which.tolist(),device='cuda:0')
+                waveforms.append(np.stack([io.np_complex(w[idx]) for w in waves],1))
+        matrix.append(np.concatenate(decided,axis=-1))
+        edits.append(np.concatenate(changed,axis=-1).sum(-1))
+        active.append(np.concatenate(masklist).sum())
+        bench.save_npz(folder/'wave'/f'{scene}.npz',ids=ids[small],modes=net.READOUTS,waves=np.concatenate(waveforms))
+        print('PARALLEL_PREDICTED',side,scene,len(ids),active[-1],flush=True)
+    bench.save_npz(folder/'predictions.npz',side=side,ids=ids,rx=rx,day=day,modes=net.READOUTS,scenes=bench.SCENES,
+                   predictions=np.stack(matrix),edits=np.stack(edits),guard_packets=np.asarray(active))
+
+
+def wave_score(folder,ids,scenes,labels,side):
+    clean=bench.load_npz(folder/'clean.npz')
+    source_rows=old.consensus.aligned_rows(ids,clean['ids'])
+    x=clean['raw'][source_rows]
+    all_metrics=[]
+    for scene in scenes[1:]:
+        payload=bench.load_npz(folder/'wave'/f'{scene}.npz')
+        if not np.array_equal(ids,payload['ids']) or tuple(payload['modes'])!=labels:
+            raise ValueError('Waveform output panel mismatch')
+        rms=lambda wave:np.mean(np.abs(wave)**2,axis=-1)
+        waves=payload['waves']
+        y,b=waves[:,0],waves[:,1]
+        corr=np.mean(x.conj()*b,axis=-1,keepdims=True)
+        phase=np.where(np.abs(corr)>1e-8,corr/np.maximum(np.abs(corr),1e-8),1.)
+        target=x*phase*np.sqrt((rms(b)/rms(x).clip(1e-8))[:,None])
+        need=target-b
+        d=waves-b[:,None]
+        norm=(rms(need)+.003*rms(y)).clip(1e-8)[:,None]
+        projection=np.mean((d*need[:,None].conj()).real,axis=-1)
+        edit=rms(d)
+        all_metrics.append(np.stack(((2*projection-edit)/norm,
+           (edit-projection**2/rms(need).clip(1e-9)[:,None]).clip(0)/norm,
+           (projection<0).astype(float),np.sqrt(edit/rms(y).clip(1e-8)[:,None])),2))
+    m=np.concatenate(all_metrics,axis=0).mean(0)
+    return dict(zip(labels,[dict(zip(('paired_gain','orthogonal','negative_direction_fraction','edit_rms'),v.tolist(),strict=True))
+                          for v in m],strict=True))
+
+
+def score(project,side,folder):
+    from .parallel_iq_direction import READOUTS
+    ids,rx,day,small=panel(project,side)
+    s=bench.load_npz(folder/'predictions.npz')
+    pred=s['predictions']
+    if (str(s['side'])!=side or tuple(s['modes'])!=READOUTS or tuple(s['scenes'])!=bench.SCENES
+            or pred.shape!=(7,len(READOUTS),len(ids)) or pred.min()<0 or pred.max()>=identity.CLASSES_PER_SIDE[side]
+            or any(not np.array_equal(s[k],v) for k,v in zip(('ids','rx','day'),(ids,rx,day),strict=True))):
+        raise ValueError('Independent scoring requires all tenable native predictions frozen')
+    geometry=wave_score(folder,ids[small],bench.SCENES,READOUTS,side)
+    truth=identity.source_truth(project,side,ids,rx)
+    hit=pred==truth[None,None]
+    summary={}
+    for i,m in enumerate(READOUTS):
+        pairs={}
+        for j in (0,1,4):
+            d=hit[:,i].astype(int)-hit[:,j].astype(int)
+            pairs[READOUTS[j]]=dict(practical=bench.paired(d[1:].mean(0),rx),low=bench.paired(d[-1],rx),
+                                    gained=(d>0).sum(1).tolist(),lost=(d<0).sum(1).tolist())
+        summary[m]=dict(total=int(hit[1:,i].sum()),correct=hit[:,i].sum(1).tolist(),
+                        clean_changed_vs_strong=int(s['edits'][0,i]),comparisons=pairs)
+    bench.write_json(folder/'score.json',dict(side=side,n=len(ids),wave_packets=len(small),scenes=bench.SCENES,
+          results=summary,waveform=geometry,guard_packets=s['guard_packets'].tolist()))
+    print('PARALLEL_INDEPENDENT_TRUTH_LAST_COMPLETE',side,len(ids),flush=True)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('stage',choices=('prepare','train','predict','score'))
+    p.add_argument('side',choices=('wisig','lora'))
+    p.add_argument('project',type=Path)
+    p.add_argument('root',type=Path)
+    p.add_argument('--models',type=Path)
+    p.add_argument('--steps',type=int,default=2400)
+    p.add_argument('--batch',type=int,default=24)
+    p.add_argument('--width',type=int,default=64)
+    a=p.parse_args()
+    if a.stage=='prepare':prepare(a.project,a.side,a.root)
+    elif a.stage=='train':train(a.project,a.side,a.root,a.steps,a.batch,a.width)
+    elif a.stage=='predict':predict(a.project,a.side,a.root,a.models,a.batch)
+    else:score(a.project,a.side,a.root)
+
+
+if __name__=='__main__':
+    main()
