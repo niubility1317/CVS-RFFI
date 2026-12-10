@@ -24,7 +24,7 @@ WAVE_PER_RX=36
 SEED=2026121031
 
 
-def panel(project,side):
+def panel(project,side,profile='direction'):
     groups=[identity.panel(project,side,part)[0] for part in ('first','second','fresh')]
     excluded=np.concatenate((*groups,first.panel(project,side)[0],prior.panel(project,side)[0]))
     if side=='wisig':
@@ -37,23 +37,27 @@ def panel(project,side):
             ids=meta['ids']
             rx=np.asarray(identity.SOURCE)[meta['rx_i']]
         day=np.full(ids.shape,'unavailable')
-    rng=np.random.default_rng(SEED)
+    if profile=='dose':
+        excluded=np.concatenate((excluded,panel(project,side)[0]))
+    seed=SEED if profile=='direction' else 2026121047
+    per_rx=240 if side=='wisig' and profile=='dose' else PACKETS_PER_RX
+    rng=np.random.default_rng(seed)
     receivers=np.unique(rx)
     if len(receivers)!=5:
         raise ValueError('Expected the five registered source receivers')
     keep=~np.isin(ids,excluded)
-    chosen=np.sort(np.concatenate([rng.choice(np.flatnonzero(keep&(rx==r)),PACKETS_PER_RX,replace=False)
+    chosen=np.sort(np.concatenate([rng.choice(np.flatnonzero(keep&(rx==r)),per_rx,replace=False)
                                    for r in receivers]))
     views=(ids[chosen],rx[chosen],day[chosen])
-    if len(np.unique(views[0]))!=5*PACKETS_PER_RX or np.intersect1d(views[0],excluded).size:
+    if len(np.unique(views[0]))!=5*per_rx or np.intersect1d(views[0],excluded).size:
         raise ValueError('Test sample overlaps a previous source panel')
-    part=np.random.default_rng(SEED+1)
+    part=np.random.default_rng(seed+1)
     wave_ix=np.sort(np.concatenate([part.choice(np.flatnonzero(views[1]==r),WAVE_PER_RX,replace=False) for r in receivers]))
     return *views,wave_ix
 
 
-def prepare(project,side,root,front):
-    ids,rx,day,small=panel(project,side)
+def prepare(project,side,root,front,profile='direction'):
+    ids,rx,day,small=panel(project,side,profile)
     if side=='wisig':
         folder=prior.wisig_v(project)
         positions=prior.aligned_rows(ids,prior.load_array(folder,'physical_ids'))
@@ -94,11 +98,25 @@ def records(panel_data,saved,side,scene):
         raise ValueError('Independent test panel does not match its registered physical rows')
 
 
+def readouts(profile):
+    if profile=='dose':
+        from .directional_iq_dose import READOUTS
+        return READOUTS
+    return study.READOUTS
+
+
+def frozen_model(profile,side,model,peer,innovation,device,parent):
+    if profile=='dose':
+        from .directional_iq_dose import FrozenDose
+        return FrozenDose(side,model,parent,peer,innovation,device)
+    return study.Frozen(side,model,peer,innovation,device)
+
+
 @torch.no_grad()
-def smoke(project,side,model,peer,innovation):
+def smoke(project,side,model,peer,innovation,profile='direction',parent=None):
     device='cuda:0'
     reader=identity.reader(project,side)
-    frozen=study.Frozen(side,model,peer,innovation,device)
+    frozen=frozen_model(profile,side,model,peer,innovation,device,parent)
     y=torch.randn(2,prior.CONFIG[side]['length'],dtype=torch.complex64,device=device)
     taps=torch.zeros((2,9),dtype=y.dtype,device=device)
     taps[:,4]=1.
@@ -114,14 +132,15 @@ def smoke(project,side,model,peer,innovation):
 
 
 @torch.no_grad()
-def predict(project,side,root,model,peer,innovation,batch):
-    ids,rx,day,small=panel(project,side)
+def predict(project,side,root,model,peer,innovation,batch,profile='direction',parent=None):
+    ids,rx,day,small=panel(project,side,profile)
+    modes=readouts(profile)
     device='cuda:0'
     reader=identity.reader(project,side)
-    frozen=study.Frozen(side,model,peer,innovation,device)
+    frozen=frozen_model(profile,side,model,peer,innovation,device,parent)
     labels=[]
     selected=[]
-    clean_changed=np.zeros(len(study.READOUTS),dtype=int)
+    clean_changed=np.zeros(len(modes),dtype=int)
     for scene_i,scene in enumerate(bench.SCENES):
         saved=bench.load_npz(root/f'{scene}.npz')
         records((ids,rx,day),saved,side,scene)
@@ -150,20 +169,22 @@ def predict(project,side,root,model,peer,innovation,batch):
         labels.append(np.concatenate(out,axis=-1))
         selected.append(np.concatenate(selection))
         bench.save_npz(root/'wave-prediction'/f'{scene}.npz',ids=ids[small],scene=scene,
-                       modes=study.READOUTS,waves=np.concatenate(wave_parts),routed=selected[-1][small])
+                       modes=modes,waves=np.concatenate(wave_parts),routed=selected[-1][small])
         print('DIRECTIONAL_PREDICTED',side,scene,len(ids),int(selected[-1].sum()),flush=True)
     bench.save_npz(root/'identity-prediction.npz',side=side,ids=ids,rx=rx,day=day,scenes=bench.SCENES,
-                   modes=study.READOUTS,predictions=np.stack(labels),routed=np.stack(selected),clean_changed=clean_changed)
+                   modes=modes,predictions=np.stack(labels),routed=np.stack(selected),clean_changed=clean_changed)
 
 
-def wave_metrics(root,ids,rx,side):
+def wave_metrics(root,ids,rx,side,profile):
+    modes=readouts(profile)
+    base=5 if profile=='dose' else 4
     metrics=[]
     for scene in bench.SCENES[1:]:
         a=bench.load_npz(root/'wave-prediction'/f'{scene}.npz')
         b=bench.load_npz(root/'wave-truth'/f'{scene}.npz')
         fit.identical(a,b,('ids','scene'))
         offset=24 if side=='wisig' else 0
-        if not np.array_equal(a['ids'],ids) or tuple(a['modes'])!=study.READOUTS or a['waves'].shape[:2]!=(len(ids),len(study.READOUTS)):
+        if not np.array_equal(a['ids'],ids) or tuple(a['modes'])!=modes or a['waves'].shape[:2]!=(len(ids),len(modes)):
             raise ValueError('Missing paired waveform predictions')
         waves,z,gauge=a['waves'][...,offset:],b['z'][:,offset:],b['gauge'][:,offset:]
         observed=waves[:,0]
@@ -174,37 +195,40 @@ def wave_metrics(root,ids,rx,side):
         orth=np.sum(np.abs(edit-p[...,None]*n[:,None])**2,axis=-1)/norm
         resid=np.sum(np.abs(waves-z[:,None])**2,axis=-1)/norm
         ground=np.mean(np.abs(waves-gauge[:,None])**2,axis=-1)/np.mean(np.abs(gauge)**2,axis=-1).clip(1e-8)[:,None]
-        true_resid=np.mean(np.abs(waves[:,4]-z)**2,axis=-1)/np.mean(np.abs(observed)**2,axis=-1).clip(1e-8)
+        true_resid=np.mean(np.abs(waves[:,base]-z)**2,axis=-1)/np.mean(np.abs(observed)**2,axis=-1).clip(1e-8)
         metrics.append((p,orth,resid,ground,a['routed'],true_resid))
     p,ort,res,ground,gates,quality=(np.stack(a) for a in zip(*metrics,strict=True))
     m={name:dict(projection=float(p[:,:,i].mean()),orthogonal=float(ort[:,:,i].mean()),
                  residual=float(res[:,:,i].mean()),gauge_error=float(ground[:,:,i].mean()),
                  residual_gain_vs_previous=bench.paired((res[:,:,2]-res[:,:,i]).mean(0),rx),
                  orthogonal_gain_vs_previous=bench.paired((ort[:,:,2]-ort[:,:,i]).mean(0),rx),
-                 gauge_gain_vs_protected=bench.paired((ground[:,:,4]-ground[:,:,i]).mean(0),rx))
-       for i,name in enumerate(study.READOUTS)}
+                 gauge_gain_vs_shape_base=bench.paired((ground[:,:,base]-ground[:,:,i]).mean(0),rx),
+                 gauge_shape_base=modes[base])
+       for i,name in enumerate(modes)}
     m['route_diagnostics']=dict(routed=int(gates.sum()),total=int(gates.size),
            selected_true_residual=float(np.median(quality[gates])) if gates.any() else None,
            remaining_true_residual=float(np.median(quality[~gates])) if (~gates).any() else None)
     return m
 
 
-def score(project,side,root):
-    ids,rx,day,small=panel(project,side)
+def score(project,side,root,profile='direction'):
+    ids,rx,day,small=panel(project,side,profile)
+    modes=readouts(profile)
+    base=5 if profile=='dose' else 4
     saved=bench.load_npz(root/'identity-prediction.npz')
     pred=saved['predictions']
-    if (str(saved['side'])!=side or tuple(saved['scenes'])!=bench.SCENES or tuple(saved['modes'])!=study.READOUTS
+    if (str(saved['side'])!=side or tuple(saved['scenes'])!=bench.SCENES or tuple(saved['modes'])!=modes
             or any(not np.array_equal(saved[k],v) for k,v in zip(('ids','rx','day'),(ids,rx,day),strict=True))
-            or pred.shape!=(7,len(study.READOUTS),len(ids)) or pred.min()<0 or pred.max()>=identity.CLASSES_PER_SIDE[side]):
+            or pred.shape!=(7,len(modes),len(ids)) or pred.min()<0 or pred.max()>=identity.CLASSES_PER_SIDE[side]):
         raise ValueError('Independent scorer requires all seven views and readouts frozen')
-    waveform=wave_metrics(root,ids[small],rx[small],side)
+    waveform=wave_metrics(root,ids[small],rx[small],side,profile)
     truth=identity.source_truth(project,side,ids,rx)
     hit=pred==truth[None,None]
     paired={}
-    for i,name in enumerate(study.READOUTS):
+    for i,name in enumerate(modes):
         checks={}
-        for j,other in enumerate(study.READOUTS):
-            if other not in ('raw','previous_peer','previous_innovation','protected'):
+        for j,other in enumerate(modes):
+            if other not in ('raw','previous_peer','previous_innovation',modes[base],'protected_half'):
                 continue
             d=hit[:,i].astype(int)-hit[:,j].astype(int)
             checks[other]=dict(practical=bench.paired(d[1:].mean(0),rx),low_urban=bench.paired(d[-1],rx),
@@ -212,7 +236,7 @@ def score(project,side,root):
         paired[name]=dict(correct=hit[:,i].sum(1).tolist(),total=int(hit[1:,i].sum()),
                           clean_changed=int(saved['clean_changed'][i]),comparisons=checks)
     low=saved['routed'][1:]
-    delta=hit[1:,6].astype(int)-hit[1:,4].astype(int)
+    delta=hit[1:,6].astype(int)-hit[1:,base].astype(int)
     bench.write_json(root/'score.json',dict(side=side,physical_packets=len(ids),scenes=bench.SCENES,
         identity=paired,wave_physical_packets=len(small),wave=waveform,
         low_route=dict(changed_correct=int(delta[low].sum()),routed=int(low.sum()),total=int(low.size))))
@@ -225,14 +249,15 @@ def main():
     p.add_argument('side',choices=('wisig','lora'))
     p.add_argument('project',type=Path)
     p.add_argument('root',type=Path)
-    for key in ('front','models','peer','innovation'):
+    for key in ('front','models','peer','innovation','parent'):
         p.add_argument('--'+key,type=Path)
     p.add_argument('--batch',type=int,default=28)
+    p.add_argument('--profile',choices=('direction','dose'),default='direction')
     a=p.parse_args()
-    if a.stage=='prepare':prepare(a.project,a.side,a.root,a.front)
-    elif a.stage=='smoke':smoke(a.project,a.side,a.models,a.peer,a.innovation)
-    elif a.stage=='predict':predict(a.project,a.side,a.root,a.models,a.peer,a.innovation,a.batch)
-    else:score(a.project,a.side,a.root)
+    if a.stage=='prepare':prepare(a.project,a.side,a.root,a.front,a.profile)
+    elif a.stage=='smoke':smoke(a.project,a.side,a.models,a.peer,a.innovation,a.profile,a.parent)
+    elif a.stage=='predict':predict(a.project,a.side,a.root,a.models,a.peer,a.innovation,a.batch,a.profile,a.parent)
+    else:score(a.project,a.side,a.root,a.profile)
 
 
 if __name__=='__main__':

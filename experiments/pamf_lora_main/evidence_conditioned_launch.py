@@ -7,7 +7,7 @@ import sys
 
 
 def main():
-    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity'):
+    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity','dose_train'):
         raise ValueError('Pass study|identity|oracle|consensus, project root, then the selected entry point arguments')
     target, project=sys.argv[1],Path(sys.argv[2])
     release=Path(__file__).resolve().parents[2]
@@ -22,7 +22,8 @@ def main():
         owned.__path__=list(owned.__path__)
     import_module(package).__path__.insert(0,str(release/'experiments'/'pamf_lora_main'))
     sys.argv[1:3]=[]
-    module = {'direction_train':'directional_iq_study', 'direction_identity':'directional_iq_identity'}.get(
+    module = {'direction_train':'directional_iq_study', 'direction_identity':'directional_iq_identity',
+              'dose_train':'directional_iq_dose'}.get(
         target, f'evidence_conditioned_{target}')
     runpy.run_module(f'{package}.{module}',run_name='__main__')
 
