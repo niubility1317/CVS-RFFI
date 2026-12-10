@@ -1,0 +1,3 @@
+{"at": "2026-12-10T19:50:45+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T19:52:34+00:00", "status": "RUNNING", "note": "VERIFIED 控制器 2833014，四个各自随机训练进程分配至 GPU0、5、2、7。两个真实冻结头无查询预检通过。", "evidence": ["E:/type10-7/local_artifacts/20261211-phase1-trace-coupled-action-lora-wisig-m1-r01/process-readback.txt"], "row_id": null}
+{"at": "2026-12-10T20:10:51+00:00", "status": "ANALYZED", "note": "VERIFIED 两侧从零训练、双面板全预测冻结、独立评分、同包置信区间与留出算子分析齐全。无正式目标访问。", "evidence": ["E:/type10-7/automation_reports/CV-SincNet/20261211-phase1-trace-coupled-action-lora-wisig-m1-r01/report.md"], "row_id": null}

@@ -1,0 +1,249 @@
+{
+  "trace_stationary": {
+    "vs_prior_direct_phase": {
+      "n": 7200,
+      "net": 95,
+      "ci95_pp": [
+        0.5972222222222222,
+        2.0416666666666665
+      ],
+      "gained": 357,
+      "lost": 262,
+      "correct": [
+        5590,
+        5495
+      ],
+      "clean_net": 1,
+      "panel_net": [
+        65,
+        30
+      ],
+      "scene_net": [
+        12,
+        17,
+        22,
+        13,
+        15,
+        16
+      ]
+    },
+    "vs_prior_phase_curriculum": {
+      "n": 7200,
+      "net": 58,
+      "ci95_pp": [
+        0.06944444444444445,
+        1.5072916666666678
+      ],
+      "gained": 328,
+      "lost": 270,
+      "correct": [
+        5590,
+        5532
+      ],
+      "clean_net": 1,
+      "panel_net": [
+        52,
+        6
+      ],
+      "scene_net": [
+        7,
+        9,
+        14,
+        10,
+        9,
+        9
+      ]
+    },
+    "final_vs_measurement": {
+      "n": 7200,
+      "net": 15,
+      "ci95_pp": [
+        -0.2916666666666667,
+        0.7083333333333333
+      ],
+      "gained": 168,
+      "lost": 153,
+      "correct": [
+        5590,
+        5575
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -3,
+        18
+      ],
+      "scene_net": [
+        1,
+        1,
+        6,
+        0,
+        7,
+        0
+      ]
+    },
+    "final_vs_anchor": {
+      "n": 7200,
+      "net": 2899,
+      "ci95_pp": [
+        38.05555555555556,
+        42.375
+      ],
+      "gained": 3191,
+      "lost": 292,
+      "correct": [
+        5590,
+        2691
+      ],
+      "clean_net": 706,
+      "panel_net": [
+        1490,
+        1409
+      ],
+      "scene_net": [
+        668,
+        553,
+        483,
+        604,
+        379,
+        212
+      ]
+    }
+  },
+  "trace_timevarying": {
+    "vs_prior_direct_phase": {
+      "n": 7200,
+      "net": 96,
+      "ci95_pp": [
+        0.638888888888889,
+        2.055555555555556
+      ],
+      "gained": 350,
+      "lost": 254,
+      "correct": [
+        5591,
+        5495
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        67,
+        29
+      ],
+      "scene_net": [
+        17,
+        26,
+        17,
+        10,
+        7,
+        19
+      ]
+    },
+    "vs_prior_phase_curriculum": {
+      "n": 7200,
+      "net": 59,
+      "ci95_pp": [
+        0.08333333333333334,
+        1.5
+      ],
+      "gained": 314,
+      "lost": 255,
+      "correct": [
+        5591,
+        5532
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        54,
+        5
+      ],
+      "scene_net": [
+        12,
+        18,
+        9,
+        7,
+        1,
+        12
+      ]
+    },
+    "final_vs_measurement": {
+      "n": 7200,
+      "net": 2,
+      "ci95_pp": [
+        -0.4027777777777778,
+        0.5
+      ],
+      "gained": 140,
+      "lost": 138,
+      "correct": [
+        5591,
+        5589
+      ],
+      "clean_net": -2,
+      "panel_net": [
+        3,
+        -1
+      ],
+      "scene_net": [
+        5,
+        3,
+        -8,
+        -3,
+        -1,
+        6
+      ]
+    },
+    "final_vs_anchor": {
+      "n": 7200,
+      "net": 2827,
+      "ci95_pp": [
+        37.111111111111114,
+        41.30555555555556
+      ],
+      "gained": 3106,
+      "lost": 279,
+      "correct": [
+        5591,
+        2764
+      ],
+      "clean_net": 683,
+      "panel_net": [
+        1448,
+        1379
+      ],
+      "scene_net": [
+        655,
+        549,
+        461,
+        586,
+        365,
+        211
+      ]
+    }
+  },
+  "timevarying_vs_stationary": {
+    "n": 7200,
+    "net": 1,
+    "ci95_pp": [
+      -0.375,
+      0.4100694444444457
+    ],
+    "gained": 106,
+    "lost": 105,
+    "correct": [
+      5591,
+      5590
+    ],
+    "clean_net": -1,
+    "panel_net": [
+      2,
+      -1
+    ],
+    "scene_net": [
+      5,
+      9,
+      -5,
+      -3,
+      -8,
+      3
+    ]
+  }
+}

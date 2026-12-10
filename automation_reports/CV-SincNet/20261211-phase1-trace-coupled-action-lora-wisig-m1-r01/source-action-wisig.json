@@ -1,0 +1,1545 @@
+{
+  "side": "wisig",
+  "held": 360,
+  "entries": {
+    "trace_stationary": {
+      "median": [
+        0.0019580596126616,
+        0.7762495279312134,
+        0.7418246269226074,
+        3.6234137951396406e-05,
+        0.0077569568529725075,
+        0.007932719774544239,
+        0.008023565635085106,
+        0.007765012793242931,
+        0.007938716560602188,
+        0.00802051741629839,
+        0.007754220627248287,
+        0.007937135174870491,
+        0.008011025376617908
+      ],
+      "mean": [
+        0.038833554834127426,
+        0.7327247858047485,
+        0.704261064529419,
+        5.391061131376773e-05,
+        0.12457402795553207,
+        0.12577329576015472,
+        0.12589581310749054,
+        0.12457024306058884,
+        0.1257753223180771,
+        0.12589755654335022,
+        0.12455194443464279,
+        0.1257559359073639,
+        0.12588459253311157
+      ],
+      "phase_lowers_forward_probe": 173,
+      "selected_step": 3200,
+      "parameters": 270483,
+      "state_layout": {
+        "framer.encoder.input.weight": [
+          48,
+          47,
+          5
+        ],
+        "framer.encoder.input.bias": [
+          48
+        ],
+        "framer.encoder.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.0.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.0.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.1.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.1.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.2.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.2.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.3.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.3.2.bias": [
+          48
+        ],
+        "framer.encoder.output.weight": [
+          1,
+          48,
+          1
+        ],
+        "framer.encoder.output.bias": [
+          1
+        ],
+        "guide.resolutions.0.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.0.input.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.0.output.bias": [
+          8
+        ],
+        "guide.resolutions.1.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.1.input.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.1.output.bias": [
+          8
+        ],
+        "guide.resolutions.2.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.2.input.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.2.output.bias": [
+          8
+        ],
+        "guide.merge.input.weight": [
+          48,
+          24,
+          5
+        ],
+        "guide.merge.input.bias": [
+          48
+        ],
+        "guide.merge.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.0.0.bias": [
+          48
+        ],
+        "guide.merge.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.0.2.bias": [
+          48
+        ],
+        "guide.merge.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.1.0.bias": [
+          48
+        ],
+        "guide.merge.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.1.2.bias": [
+          48
+        ],
+        "guide.merge.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.2.0.bias": [
+          48
+        ],
+        "guide.merge.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.2.2.bias": [
+          48
+        ],
+        "guide.merge.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.3.0.bias": [
+          48
+        ],
+        "guide.merge.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.3.2.bias": [
+          48
+        ],
+        "guide.merge.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "guide.merge.output.bias": [
+          2
+        ],
+        "gain.match.0.weight": [
+          32,
+          16
+        ],
+        "gain.match.0.bias": [
+          32
+        ],
+        "gain.match.2.weight": [
+          16,
+          32
+        ],
+        "gain.match.2.bias": [
+          16
+        ],
+        "gain.gain.input.weight": [
+          48,
+          11,
+          5
+        ],
+        "gain.gain.input.bias": [
+          48
+        ],
+        "gain.gain.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.0.0.bias": [
+          48
+        ],
+        "gain.gain.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.0.2.bias": [
+          48
+        ],
+        "gain.gain.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.1.0.bias": [
+          48
+        ],
+        "gain.gain.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.1.2.bias": [
+          48
+        ],
+        "gain.gain.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.2.0.bias": [
+          48
+        ],
+        "gain.gain.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.2.2.bias": [
+          48
+        ],
+        "gain.gain.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.3.0.bias": [
+          48
+        ],
+        "gain.gain.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.3.2.bias": [
+          48
+        ],
+        "gain.gain.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "gain.gain.output.bias": [
+          2
+        ],
+        "receive.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "receive.input.bias": [
+          48
+        ],
+        "receive.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.0.0.bias": [
+          48
+        ],
+        "receive.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.0.2.bias": [
+          48
+        ],
+        "receive.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.1.0.bias": [
+          48
+        ],
+        "receive.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.1.2.bias": [
+          48
+        ],
+        "receive.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.2.0.bias": [
+          48
+        ],
+        "receive.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.2.2.bias": [
+          48
+        ],
+        "receive.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.3.0.bias": [
+          48
+        ],
+        "receive.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.3.2.bias": [
+          48
+        ],
+        "receive.output.weight": [
+          12,
+          48,
+          1
+        ],
+        "receive.output.bias": [
+          12
+        ],
+        "coarse.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "coarse.input.bias": [
+          48
+        ],
+        "coarse.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.0.0.bias": [
+          48
+        ],
+        "coarse.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.0.2.bias": [
+          48
+        ],
+        "coarse.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.1.0.bias": [
+          48
+        ],
+        "coarse.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.1.2.bias": [
+          48
+        ],
+        "coarse.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.2.0.bias": [
+          48
+        ],
+        "coarse.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.2.2.bias": [
+          48
+        ],
+        "coarse.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.3.0.bias": [
+          48
+        ],
+        "coarse.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.3.2.bias": [
+          48
+        ],
+        "coarse.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "coarse.output.bias": [
+          2
+        ],
+        "summary.0.weight": [
+          96,
+          29
+        ],
+        "summary.0.bias": [
+          96
+        ],
+        "summary.2.weight": [
+          197,
+          96
+        ],
+        "summary.2.bias": [
+          197
+        ],
+        "tail_model.network.0.weight": [
+          128,
+          128
+        ],
+        "tail_model.network.0.bias": [
+          128
+        ],
+        "tail_model.network.2.weight": [
+          128,
+          128
+        ],
+        "tail_model.network.2.bias": [
+          128
+        ],
+        "tail_model.network.4.weight": [
+          49,
+          128
+        ],
+        "tail_model.network.4.bias": [
+          49
+        ],
+        "write.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "write.input.bias": [
+          48
+        ],
+        "write.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.0.0.bias": [
+          48
+        ],
+        "write.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.0.2.bias": [
+          48
+        ],
+        "write.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.1.0.bias": [
+          48
+        ],
+        "write.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.1.2.bias": [
+          48
+        ],
+        "write.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.2.0.bias": [
+          48
+        ],
+        "write.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.2.2.bias": [
+          48
+        ],
+        "write.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.3.0.bias": [
+          48
+        ],
+        "write.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.3.2.bias": [
+          48
+        ],
+        "write.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "write.output.bias": [
+          2
+        ]
+      }
+    },
+    "trace_timevarying": {
+      "median": [
+        0.0019740313291549683,
+        0.7754830121994019,
+        0.7432502508163452,
+        3.6107372579863295e-05,
+        0.00764106772840023,
+        0.007995100691914558,
+        0.007955626584589481,
+        0.0076406351290643215,
+        0.007997160777449608,
+        0.007963335141539574,
+        0.007639280054718256,
+        0.007985346019268036,
+        0.007971052080392838
+      ],
+      "mean": [
+        0.03893439471721649,
+        0.7337674498558044,
+        0.7051355242729187,
+        5.3831176046514884e-05,
+        0.12452910840511322,
+        0.12596851587295532,
+        0.12612535059452057,
+        0.1245260238647461,
+        0.12597055733203888,
+        0.12612693011760712,
+        0.12450950592756271,
+        0.125953808426857,
+        0.1261143833398819
+      ],
+      "phase_lowers_forward_probe": 175,
+      "selected_step": 3200,
+      "parameters": 289144,
+      "state_layout": {
+        "framer.encoder.input.weight": [
+          48,
+          47,
+          5
+        ],
+        "framer.encoder.input.bias": [
+          48
+        ],
+        "framer.encoder.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.0.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.0.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.1.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.1.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.2.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.2.2.bias": [
+          48
+        ],
+        "framer.encoder.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "framer.encoder.layers.3.0.bias": [
+          48
+        ],
+        "framer.encoder.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "framer.encoder.layers.3.2.bias": [
+          48
+        ],
+        "framer.encoder.output.weight": [
+          1,
+          48,
+          1
+        ],
+        "framer.encoder.output.bias": [
+          1
+        ],
+        "guide.resolutions.0.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.0.input.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.0.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.0.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.0.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.0.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.0.output.bias": [
+          8
+        ],
+        "guide.resolutions.1.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.1.input.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.1.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.1.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.1.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.1.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.1.output.bias": [
+          8
+        ],
+        "guide.resolutions.2.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "guide.resolutions.2.input.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.0.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.0.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.1.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.1.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.resolutions.2.layers.2.0.bias": [
+          48
+        ],
+        "guide.resolutions.2.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.resolutions.2.layers.2.2.bias": [
+          48
+        ],
+        "guide.resolutions.2.output.weight": [
+          8,
+          48,
+          1
+        ],
+        "guide.resolutions.2.output.bias": [
+          8
+        ],
+        "guide.merge.input.weight": [
+          48,
+          24,
+          5
+        ],
+        "guide.merge.input.bias": [
+          48
+        ],
+        "guide.merge.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.0.0.bias": [
+          48
+        ],
+        "guide.merge.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.0.2.bias": [
+          48
+        ],
+        "guide.merge.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.1.0.bias": [
+          48
+        ],
+        "guide.merge.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.1.2.bias": [
+          48
+        ],
+        "guide.merge.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.2.0.bias": [
+          48
+        ],
+        "guide.merge.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.2.2.bias": [
+          48
+        ],
+        "guide.merge.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "guide.merge.layers.3.0.bias": [
+          48
+        ],
+        "guide.merge.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "guide.merge.layers.3.2.bias": [
+          48
+        ],
+        "guide.merge.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "guide.merge.output.bias": [
+          2
+        ],
+        "gain.match.0.weight": [
+          32,
+          16
+        ],
+        "gain.match.0.bias": [
+          32
+        ],
+        "gain.match.2.weight": [
+          16,
+          32
+        ],
+        "gain.match.2.bias": [
+          16
+        ],
+        "gain.gain.input.weight": [
+          48,
+          11,
+          5
+        ],
+        "gain.gain.input.bias": [
+          48
+        ],
+        "gain.gain.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.0.0.bias": [
+          48
+        ],
+        "gain.gain.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.0.2.bias": [
+          48
+        ],
+        "gain.gain.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.1.0.bias": [
+          48
+        ],
+        "gain.gain.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.1.2.bias": [
+          48
+        ],
+        "gain.gain.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.2.0.bias": [
+          48
+        ],
+        "gain.gain.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.2.2.bias": [
+          48
+        ],
+        "gain.gain.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "gain.gain.layers.3.0.bias": [
+          48
+        ],
+        "gain.gain.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "gain.gain.layers.3.2.bias": [
+          48
+        ],
+        "gain.gain.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "gain.gain.output.bias": [
+          2
+        ],
+        "receive.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "receive.input.bias": [
+          48
+        ],
+        "receive.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.0.0.bias": [
+          48
+        ],
+        "receive.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.0.2.bias": [
+          48
+        ],
+        "receive.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.1.0.bias": [
+          48
+        ],
+        "receive.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.1.2.bias": [
+          48
+        ],
+        "receive.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.2.0.bias": [
+          48
+        ],
+        "receive.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.2.2.bias": [
+          48
+        ],
+        "receive.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "receive.layers.3.0.bias": [
+          48
+        ],
+        "receive.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "receive.layers.3.2.bias": [
+          48
+        ],
+        "receive.output.weight": [
+          12,
+          48,
+          1
+        ],
+        "receive.output.bias": [
+          12
+        ],
+        "coarse.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "coarse.input.bias": [
+          48
+        ],
+        "coarse.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.0.0.bias": [
+          48
+        ],
+        "coarse.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.0.2.bias": [
+          48
+        ],
+        "coarse.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.1.0.bias": [
+          48
+        ],
+        "coarse.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.1.2.bias": [
+          48
+        ],
+        "coarse.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.2.0.bias": [
+          48
+        ],
+        "coarse.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.2.2.bias": [
+          48
+        ],
+        "coarse.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "coarse.layers.3.0.bias": [
+          48
+        ],
+        "coarse.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "coarse.layers.3.2.bias": [
+          48
+        ],
+        "coarse.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "coarse.output.bias": [
+          2
+        ],
+        "summary.0.weight": [
+          96,
+          29
+        ],
+        "summary.0.bias": [
+          96
+        ],
+        "summary.2.weight": [
+          389,
+          96
+        ],
+        "summary.2.bias": [
+          389
+        ],
+        "tail_model.network.0.weight": [
+          128,
+          128
+        ],
+        "tail_model.network.0.bias": [
+          128
+        ],
+        "tail_model.network.2.weight": [
+          128,
+          128
+        ],
+        "tail_model.network.2.bias": [
+          128
+        ],
+        "tail_model.network.4.weight": [
+          49,
+          128
+        ],
+        "tail_model.network.4.bias": [
+          49
+        ],
+        "write.input.weight": [
+          48,
+          8,
+          5
+        ],
+        "write.input.bias": [
+          48
+        ],
+        "write.layers.0.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.0.0.bias": [
+          48
+        ],
+        "write.layers.0.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.0.2.bias": [
+          48
+        ],
+        "write.layers.1.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.1.0.bias": [
+          48
+        ],
+        "write.layers.1.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.1.2.bias": [
+          48
+        ],
+        "write.layers.2.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.2.0.bias": [
+          48
+        ],
+        "write.layers.2.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.2.2.bias": [
+          48
+        ],
+        "write.layers.3.0.weight": [
+          48,
+          12,
+          5
+        ],
+        "write.layers.3.0.bias": [
+          48
+        ],
+        "write.layers.3.2.weight": [
+          48,
+          48,
+          1
+        ],
+        "write.layers.3.2.bias": [
+          48
+        ],
+        "write.output.weight": [
+          2,
+          48,
+          1
+        ],
+        "write.output.bias": [
+          2
+        ],
+        "variation.weight": [
+          1,
+          12,
+          3
+        ],
+        "variation.bias": [
+          1
+        ]
+      }
+    }
+  },
+  "order": [
+    "measurement_signal_nmse",
+    "remaining_noise_ratio",
+    "orthogonal_fraction",
+    "phase_rate_mae",
+    "pred_signal",
+    "pred_forward",
+    "pred_adjoint",
+    "zero_signal",
+    "zero_forward",
+    "zero_adjoint",
+    "exact_signal",
+    "exact_forward",
+    "exact_adjoint"
+  ]
+}
