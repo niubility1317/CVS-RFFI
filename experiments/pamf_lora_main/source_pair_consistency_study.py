@@ -10,6 +10,7 @@ import torch
 from .source_pair_consistency_model import (ARMS, CONTEXT, TAIL, ConsistentRestorer,
                                             one_loss, power, training_loss)
 from .factorized_iq_study import bank as original_bank
+from .supported_iq_model import solve
 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
@@ -136,6 +137,15 @@ def smoke():
             torch.testing.assert_close((a.apply(y).conj() * x).sum().real,
                                        (y.conj() * a.adjoint(x)).sum().real, atol=.002, rtol=.0001)
             torch.testing.assert_close(model(y), st.final * st.raw.scale)
+        weights = torch.ones_like(y.real)
+        weights[:, :24] = 0
+        weights.requires_grad_()
+        precision = torch.ones_like(y.real).unflatten(-1, (-1, min(n, 1024)))
+        test = solve(st.raw.action, y, x, x + .1 * y, torch.full_like(weights[:, :1], .4),
+                     weights, torch.ones_like(weights), precision, None)
+        test.abs().square().mean().backward()
+        if not bool(weights.grad.isfinite().all()):
+            raise RuntimeError("Zero observation weights must have finite fitting derivatives")
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 

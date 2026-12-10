@@ -48,7 +48,8 @@ def frame_masks(y, gate):
 def solve(action, target, anchor, prior, variance, weights, support, frequency, rotation):
     """Solve in an update subspace; K* P K uses matched time and spectral adjoints."""
     def measure(x):
-        w = weights.clamp_min(0).sqrt()
+        positive = weights > 0
+        w = torch.where(positive, weights, torch.ones_like(weights)).sqrt() * positive
         y = w * x
         return w * unframe(frequency * spectrum(y, rotation), rotation)
 
