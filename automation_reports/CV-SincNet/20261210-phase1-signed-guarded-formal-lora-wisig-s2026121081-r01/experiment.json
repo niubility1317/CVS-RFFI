@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "已冻结正负方向加否决版的全量正式七景",
+  "description": "分别对比WiSig原DURA v1.0、LoRa正式原生实增益。不重新拟合；同一正式接收数据及冻结默认头。",
+  "authorization": "用户2026-12-10明确授权用补测正负方向加否决跑正式七景。",
+  "tags": [
+    "Phase1",
+    "formal",
+    "signed-guarded",
+    "truth-last",
+    "frozen-only"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "ad84b7ab8c37a1ed60b7bda3a536872c65a4f294",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig Main 168000物理包，LoRa Full 30000物理包，分别七景。",
+    "contract_ref": "WiSig 20261123 paired main full_views VALIDATED_ONCE + Tri-SIG Main；LoRa 20261122 Full aligned target contract。",
+    "physical_ids_ref": "WiSig cross_rx 126000 / cross_both 42000；LoRa原15个目标RX，每个固定2000。",
+    "split_id": "WiSig Tri-SIG Main / LoRa Full",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅真实权重零查询smoke；没有新的拟合。",
+      "V": "使用既有源V冻结决策。",
+      "target": "两个数据集五分片只读实收、固定七景；预测完整冻结后独立score读取身份真值。"
+    }
+  },
+  "permissions": {
+    "regime": "Phase1冻结方法正式七景，无target训练、校准或F更新",
+    "query_use": "目标只预测；五分片完整固定后独立truth-last。"
+  },
+  "checkpoint": {
+    "initialization": "只用2026121081-r01原signed_benefit权重、原guard，及同侧已冻结父恢复器。",
+    "sources": [
+      "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+      "20261129-phase1-shared-jointfailure-formal-s2026112957-r03原主基线同包预测"
+    ],
+    "selection_rule": "不选新权重、不重校阈值、不根据正式结果修改源优化。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "Wisig三分片GPU0/1/6，LoRa两分片GPU7/5，每卡单本run进程，均检查余量。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01",
+    "launch_command": "五个独立shard控制器，预测全固定后CPU评分。",
+    "stop_rule": "原正式ID、模型、默认头、通道或非有限错误停止相应分片；不按目标结果重跑。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig0/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig1/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig2/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora0/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora1/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig-score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "各自正式强基线的六景配对正确数和区间",
+      "完整七景及clean/低城区",
+      "历史与同执行重放差异",
+      "逐RX和TX及数据暴露子集"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "physical_packet",
+      "receiver",
+      "TX",
+      "day"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/parallel_iq_formal.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig0",
+      "method": "signed_guarded",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --shard wisig0 --batch 144 --workers 6",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig0/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet score-wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig-score.json",
+      "seeds": {
+        "model": 2026121081,
+        "split": null,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "复用原正式物理分割和重复回放配方；不重新训练。"
+    },
+    {
+      "row_id": "wisig1",
+      "method": "signed_guarded",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --shard wisig1 --batch 144 --workers 6",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig1/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet score-wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig-score.json",
+      "seeds": {
+        "model": 2026121081,
+        "split": null,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "复用原正式物理分割和重复回放配方；不重新训练。"
+    },
+    {
+      "row_id": "wisig2",
+      "method": "signed_guarded",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --shard wisig2 --batch 112 --workers 6",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig2/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet score-wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/wisig-score.json",
+      "seeds": {
+        "model": 2026121081,
+        "split": null,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "复用原正式物理分割和重复回放配方；不重新训练。"
+    },
+    {
+      "row_id": "lora0",
+      "method": "signed_guarded",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --shard lora0 --batch 48 --workers 6",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora0/predict.log",
+      "score_command": "本地CPU在全部五个正式预测冻结后独立LoRa truth-last。",
+      "seeds": {
+        "model": 2026121081,
+        "split": null,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "复用原正式物理分割和重复回放配方；不重新训练。"
+    },
+    {
+      "row_id": "lora1",
+      "method": "signed_guarded",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_formal.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_formal /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01 --shard lora1 --batch 28 --workers 6",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r01/lora1/predict.log",
+      "score_command": "本地CPU在全部五个正式预测冻结后独立LoRa truth-last。",
+      "seeds": {
+        "model": 2026121081,
+        "split": null,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "复用原正式物理分割和重复回放配方；不重新训练。"
+    }
+  ],
+  "registered_at": "2026-12-10T08:58:34+00:00"
+}

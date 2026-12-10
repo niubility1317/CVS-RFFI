@@ -1,0 +1,3 @@
+{"at": "2026-12-10T09:03:04+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T09:08:10+00:00", "status": "RUNNING", "note": "LoRa原版信道先加载，两个分片真实权重检查通过并持续增长；WiSig已冻结三个分片，按本侧完整单独评分。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r02"], "row_id": null}
+{"at": "2026-12-10T09:16:16+00:00", "status": "ANALYZED", "note": "WiSig七景全168000包，历史原DURA重放逐条相同；六景差-50/1008000，高城区-45/168000。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-signed-guarded-formal-lora-wisig-s2026121081-r02/wisig-score.json"], "row_id": null}
