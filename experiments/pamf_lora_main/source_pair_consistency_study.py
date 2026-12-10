@@ -15,6 +15,8 @@ from .aperture_gauge_iq_model import (ARMS as GAUGE_ARMS, GaugeRestorer, canonic
                                       scoring_loss as gauge_scoring_loss, training_loss as gauge_train_loss)
 from .hard_aperture_iq_model import (ARMS as HARD_ARMS, ApertureRestorer, aperture_loss,
                                     training_loss as aperture_train_loss)
+from .shared_basis_iq_model import (ARMS as BASIS_ARMS, BRANCHES, BasisRestorer, basis_loss,
+                                    same_dose_readouts, training_loss as basis_train_loss)
 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
@@ -30,6 +32,10 @@ def modes(arms, side):
     names = ("strong", "raw", *arms, *(f"{name}_measured" for name in arms))
     if arms == HARD_ARMS:
         names = (*names, *(f"{name}_stage1" for name in arms))
+    if arms == BASIS_ARMS:
+        names = (*names, "basis_original", *(f"basis_forced_{name}" for name in BRANCHES))
+        if side == "wisig":
+            names = (*names, *(f"{name}_anchor" for name in arms))
     if aperture_diagnostics(side, arms):
         names = (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
     return names
@@ -40,6 +46,8 @@ def model_for(arm, side):
         return GaugeRestorer(arm, NATIVE[side][1])
     if arm in HARD_ARMS:
         return ApertureRestorer(arm, NATIVE[side][1])
+    if arm in BASIS_ARMS:
+        return BasisRestorer(arm, NATIVE[side][1])
     return ConsistentRestorer(arm, NATIVE[side][1])
 
 
@@ -48,6 +56,8 @@ def fit_loss(arm):
         return gauge_train_loss
     if arm in HARD_ARMS:
         return aperture_train_loss
+    if arm in BASIS_ARMS:
+        return basis_train_loss
     return training_loss
 
 
@@ -125,6 +135,8 @@ def validate(model, data, held, batch, device, *, covered=False):
                 readout_loss = gauge_scoring_loss
             elif isinstance(model, ApertureRestorer):
                 readout_loss = aperture_loss
+            elif isinstance(model, BasisRestorer):
+                readout_loss = basis_loss
             loss = readout_loss(model, model(y, details=True), y, clean, ref, signal, flags,
                             (probe, forward, adjoint), dur, **delay_labels(data, ix, active, device, covered))
             values[view] += loss * len(ix)
@@ -257,13 +269,13 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
     print("CONSISTENT_REAL_CHECKPOINT_NO_QUERY_PASS", side, panel, flush=True)
     ids, rx, day = ladder.selection(out, side, panel)
     ref = bench.load_npz(out / "clean.npz")["raw"]
-    scores, wave = [], []
+    scores, wave, choices = [], [], []
     for scene in bench.SCENES:
         x = bench.load_npz(out / f"{scene}.npz")
         if (str(x["side"]) != side or str(x["scene"]) != scene
                 or any(not np.array_equal(x[key], v) for key, v in zip(("ids", "rx", "day"), (ids, rx, day), strict=True))):
             raise ValueError("Source view changed registered packet order")
-        rows, metrics = [], []
+        rows, metrics, branch_rows = [], [], []
         for j in range(0, len(ids), batch):
             y = io.arr_tensor(x["raw"][j:j + batch], "cuda:0")
             clean = io.arr_tensor(ref[j:j + batch], "cuda:0")
@@ -272,6 +284,14 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
                        *(s.measured * s.raw.scale for s in states)]
             if arms == HARD_ARMS:
                 outputs.extend(s.candidate * s.raw.scale for s in states)
+            if arms == BASIS_ARMS:
+                ranked = states[1]
+                branch_rows.append(np.asarray(torch.stack([s.logits.argmax(-1) for s in states[1:]], 0).tolist(),
+                                              dtype=np.int8))
+                outputs.append(ranked.raw.measurement * ranked.raw.scale)
+                outputs.extend(same_dose_readouts(y, ranked))
+                if side == "wisig":
+                    outputs.extend(s.anchor * s.raw.scale for s in states)
             if aperture_diagnostics(side, arms):
                 outputs.extend(s.anchor * s.raw.scale for s in states)
                 outputs.extend((s.final - s.tail_edit) * s.raw.scale for s in states)
@@ -286,9 +306,13 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
                 for v in outputs]).tolist()))
         scores.append(np.concatenate(rows, -1))
         wave.append(np.concatenate(metrics, -1))
+        if branch_rows:
+            choices.append(np.concatenate(branch_rows, 1))
         print("CONSISTENT_PREDICTED", side, panel, scene, len(ids), flush=True)
+    diagnostics = {"basis_choices": np.stack(choices)} if choices else {}
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
-                   views=bench.SCENES, modes=modes(arms, side), predictions=np.stack(scores), wave=np.stack(wave))
+                   views=bench.SCENES, modes=modes(arms, side), predictions=np.stack(scores), wave=np.stack(wave),
+                   **diagnostics)
     print("CONSISTENT_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
@@ -341,7 +365,7 @@ def main():
     p.add_argument("side", choices=tuple(NATIVE))
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
-    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS)
+    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
@@ -350,12 +374,16 @@ def main():
     family = p.add_mutually_exclusive_group()
     family.add_argument("--gauge", action="store_true")
     family.add_argument("--hard-aperture", action="store_true")
+    family.add_argument("--basis", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     a = p.parse_args()
-    if a.geometry_covered and (not a.hard_aperture or a.side != "wisig"
-                              or (a.stage == "fit" and a.arm not in HARD_ARMS)):
-        p.error("Geometry coverage requires the WiSig hard-aperture family")
-    arms = HARD_ARMS if a.hard_aperture else GAUGE_ARMS if a.gauge else ARMS
+    if a.basis:
+        arms = BASIS_ARMS
+    else:
+        arms = HARD_ARMS if a.hard_aperture else GAUGE_ARMS if a.gauge else ARMS
+    if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS) or a.side != "wisig"
+                              or (a.stage == "fit" and a.arm not in arms)):
+        p.error("Geometry coverage requires a WiSig supported basis or hard-aperture family")
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch, covered=a.geometry_covered)
     elif a.stage == "predict":
