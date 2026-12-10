@@ -1,0 +1,138 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "单域双恢复分支预训和联合源域验证（零窗口梯度兼容）",
+  "description": "WiSig从零训练完整实增益方法，保留其同域DURA起点；LoRa从零训练原R69双阶段CG结构，保留其同域原生实增益起点，随后分别同域联合优化两支路及纯幅度/直接边际头。 初版未启动，安全梯度补丁保持正能量与零窗前向数值规则。",
+  "authorization": "用户要求每次只用单数据集，先训练另一恢复方法的同域权重，再整体训练，查看源域变化。",
+  "tags": [
+    "Phase1",
+    "single-dataset",
+    "paired-branches",
+    "two-stage-CG",
+    "native-spectral-gain",
+    "source-only"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+    "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r01"
+  ],
+  "code": {
+    "commit": "e4f4019b58f66e9ca1135f4988c6359e853d6fae",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/packet_same_domain_dual.py",
+      "experiments/pamf_lora_main/packet_same_domain_dual_launch.py",
+      "experiments/pamf_lora_main/parallel_iq_direction.py"
+    ]
+  },
+  "data": {
+    "dataset": "每个数据集720个物理源U拟合包、120个互斥校准包；复用上轮原物理源V两面板，每侧各600包各七景。",
+    "contract_ref": "原已验证WiSig 256点与LoRa 8192点clean与两方扰动配对；LoRa R69作用于本底载波对齐后的原始256点窗口。",
+    "physical_ids_ref": "拟合沿同侧既定U分区；评估沿最终直接边际先前两个同侧面板和冻结参照预测。",
+    "split_id": "current same-source U split, retained same-packet source V",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅同侧配对clean/left/right和物理分组；新分支及联合恢复器不读取TX标签、F、另一域样本与波形教师。",
+      "V": "历史暴露源域成对比较，按此前同一物理包和场景完成冻结预测再独立读取TX评分，未用于拟合和阈值。",
+      "target": "无。"
+    }
+  },
+  "permissions": {
+    "regime": "严格单域方法移植、恢复器F-free联合训练。",
+    "query_use": "不访问正式目标。"
+  },
+  "checkpoint": {
+    "initialization": "WiSig原DURA v1.0作为本侧主分支，新实增益从零；LoRa原生实增益作为本侧主分支，新R69从零；两个最终融合头从已核验本侧参数初始化，阶段固定无形式结果回流。",
+    "sources": [
+      "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+      "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01"
+    ],
+    "selection_rule": "各阶段固定步数冻结，两头剂量门槛仅本侧120源U。对照无重新拟合。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig与LoRa分别GPU0/1拟合；源域验证面板分别0/6与1/7。每卡单本run进程，启动前核查显存。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "launch_command": "各侧对支路从零训练→末端两头优化→两个恢复支路与两个末端头联合训练→两个固定源V面板预测→独立truth-last。",
+    "stop_rule": "物理域、真实基座、数值、梯度或预测完整性不满足时停止受影响行。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/models/branch_only.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/models/heads_only.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/models/joint.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/models/branch_only.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/models/heads_only.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/models/joint.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "WiSig原DURA、LoRa原生实增益主比较",
+      "原同结构差",
+      "冻结双分支与联合训练差",
+      "clean、低城区净纠错和区间"
+    ],
+    "dimensions": [
+      "side",
+      "same physical packet",
+      "independent source panels",
+      "scene",
+      "model"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/packet_same_domain_dual.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "same_domain_native_counterpart_and_joint",
+      "config_ref": "experiments/pamf_lora_main/packet_same_domain_dual.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/fit.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/combined.json"
+      ],
+      "seeds": {
+        "model": 2026121151,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "两侧模型独立，面板固定重用历史source V seeds1119、1121。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02-release/experiments/pamf_lora_main/packet_same_domain_dual_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/wisig"
+    },
+    {
+      "row_id": "lora",
+      "method": "same_domain_native_counterpart_and_joint",
+      "config_ref": "experiments/pamf_lora_main/packet_same_domain_dual.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/fit.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/combined.json"
+      ],
+      "seeds": {
+        "model": 2026121151,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "两侧模型独立，面板固定重用历史source V seeds1119、1121。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02-release/experiments/pamf_lora_main/packet_same_domain_dual_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/lora"
+    }
+  ],
+  "registered_at": "2026-12-10T12:43:37+00:00"
+}

@@ -1,0 +1,60 @@
+{
+  "side": "lora",
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "n": 1200,
+  "original": [
+    1185,
+    1145,
+    1094,
+    1034,
+    1104,
+    919,
+    766
+  ],
+  "primary": [
+    1181,
+    1080,
+    911,
+    748,
+    1037,
+    712,
+    475
+  ],
+  "final": [
+    1182,
+    1082,
+    908,
+    744,
+    1036,
+    712,
+    472
+  ],
+  "primary_vs_original": {
+    "n": 7200,
+    "net": -1099,
+    "ci95_pp": [
+      -16.555555555555557,
+      -13.972222222222221
+    ],
+    "gained": 240,
+    "lost": 1339
+  },
+  "final_vs_primary": {
+    "n": 7200,
+    "net": -9,
+    "ci95_pp": [
+      -0.3888888888888889,
+      0.1388888888888889
+    ],
+    "gained": 40,
+    "lost": 49
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "side": "wisig",
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "n": 1200,
+  "original": [
+    1178,
+    1175,
+    1157,
+    1140,
+    1162,
+    1092,
+    1025
+  ],
+  "primary": [
+    1178,
+    910,
+    835,
+    788,
+    897,
+    694,
+    583
+  ],
+  "final": [
+    1178,
+    911,
+    835,
+    791,
+    898,
+    698,
+    585
+  ],
+  "primary_vs_original": {
+    "n": 7200,
+    "net": -2044,
+    "ci95_pp": [
+      -30.146180555555556,
+      -26.659374999999997
+    ],
+    "gained": 99,
+    "lost": 2143
+  },
+  "final_vs_primary": {
+    "n": 7200,
+    "net": 11,
+    "ci95_pp": [
+      0.04166666666666667,
+      0.2777777777777778
+    ],
+    "gained": 15,
+    "lost": 4
+  }
+}
