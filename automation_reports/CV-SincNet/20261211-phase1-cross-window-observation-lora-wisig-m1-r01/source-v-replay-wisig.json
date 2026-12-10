@@ -1,0 +1,54 @@
+{
+  "side": "wisig",
+  "physical_packets": 60,
+  "panel": 0,
+  "replay_exact": true,
+  "order": [
+    "matched_local_ratio",
+    "matched_peer_ratio",
+    "true_noise_fraction",
+    "orthogonal_edit_fraction"
+  ],
+  "scenes": {
+    "practical_low_suburban": {
+      "cross_window_complex": {
+        "median": [
+          0.729526162147522,
+          0.7293312549591064,
+          0.2115250825881958,
+          0.7106297612190247
+        ],
+        "matched_wins": 44
+      },
+      "cross_window_spectral": {
+        "median": [
+          0.7075517177581787,
+          0.7075490951538086,
+          0.23810330033302307,
+          0.6850255727767944
+        ],
+        "matched_wins": 39
+      }
+    },
+    "practical_low_urban": {
+      "cross_window_complex": {
+        "median": [
+          0.5026161074638367,
+          0.5023038387298584,
+          0.47462397813796997,
+          0.4990783929824829
+        ],
+        "matched_wins": 41
+      },
+      "cross_window_spectral": {
+        "median": [
+          0.4987967610359192,
+          0.4980732202529907,
+          0.4825398325920105,
+          0.4946367144584656
+        ],
+        "matched_wins": 41
+      }
+    }
+  }
+}
