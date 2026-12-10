@@ -35,7 +35,7 @@ def forward(model, amp, dose, cutoff, y):
 
 def source(project, side):
     path = project / 'runs' / dual.previous.old.U_RUN[side] / 'legal-source-pairs.pt'
-    bank = torch.load(path, map_location='cpu', mmap=True, weights_only=True)
+    bank = torch.load(str(path), map_location='cpu', mmap=True, weights_only=True)
     ids = bank['physical_u_rows']
     if len(set(ids)) != len(ids):
         raise ValueError('Source physical IDs must be unique')
