@@ -1,0 +1,137 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-frozen-cg-dose-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "冻结 CG 方向的同支撑正反剂量反事实",
+  "description": "同侧冻结粗恢复／CG 模型，沿其已学方向和反向扫 0.3%、0.6%、1.2%、2.4%、4.8%、9.6%。零剂量、旧匹配 CG、直通和对应正式恢复器为对照。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-phase-shape-cg-lora-wisig-m1-r01"
+  ],
+  "code": {
+    "commit": "e16f5746f4e12b7a5274ce7c4ad0bedae3827fe6",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/frozen_cg_dose.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig、LoRa 各两个已有、互斥的 600 包源 V 面板。",
+    "contract_ref": "同一个接收波形、冻结权重和识别头。预测全冻结后独立评分。",
+    "physical_ids_ref": "逐侧复用父版两个源 V 面板的固定物理 ID、接收机和日期顺序。",
+    "split_id": "Frozen phase-shape source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅作父版训练来历。",
+      "V": "只用于固定剂量冻结评估。",
+      "target": "零访问。"
+    }
+  },
+  "permissions": {
+    "regime": "仅冻结同侧源 V 评估。预测进程不读身份真值。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "各侧父版 shape_coarse_cg 固定，无新增训练。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-phase-shape-cg-lora-wisig-m1-r01",
+        "role": "本侧精确冻结模型、识别头、情景及主对照"
+      }
+    ],
+    "selection_rule": "预登记固定矩阵。此结果只用于源域机制定位。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-frozen-dose",
+    "gpu_policy": "WiSig GPU0/5，LoRa GPU2/7，单卡单预测进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "同包中心预测变化、非有限、预测未全冻结或路径碰撞即停止对应行。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "primary": "六景对原 DURA v1.0、LoRa 正式原生实增益的独立配对识别。",
+    "diagnostic": "同中心、同支撑、正反方向、固定逐包 RMS；同时报告清洁误差和时间位置路由差。",
+    "source_gate": "仅为机制结果。后续正式需全新两侧源域复验。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_frozen_signed_cg",
+      "method": "frozen_signed_cg_doses",
+      "config_ref": "experiments/pamf_lora_main/frozen_cg_dose.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "与父版相同的源 V 物理包，按受支持 IQ 的 RMS 计量。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/wisig",
+      "gpu": [
+        0,
+        5
+      ]
+    },
+    {
+      "row_id": "lora_frozen_signed_cg",
+      "method": "frozen_signed_cg_doses",
+      "config_ref": "experiments/pamf_lora_main/frozen_cg_dose.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "与父版相同的源 V 物理包，按受支持 IQ 的 RMS 计量。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-frozen-cg-dose-lora-wisig-r01/lora",
+      "gpu": [
+        2,
+        7
+      ]
+    }
+  ],
+  "registered_at": "2026-12-10T23:47:07+00:00"
+}
