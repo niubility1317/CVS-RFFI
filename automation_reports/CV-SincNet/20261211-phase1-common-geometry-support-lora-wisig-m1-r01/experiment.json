@@ -1,0 +1,207 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "WiSig 与 LoRa 同结构自适应几何及等剂量频带",
+  "description": "两个频带方案的候选库、位移上限、卷积与频带头、求解写回图均相同。每个结构两侧从随机初始化训练，数据、权重和优化状态完全分离。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-learned-carrier-support-lora-wisig-m1-r01",
+    "20261211-phase1-lora-full-source-sweep-support-s2026121329-r01"
+  ],
+  "code": {
+    "commit": "e6f4056763b04e3842559033f7398dd2a8829691",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/shared_basis_iq_model.py"
+    ]
+  },
+  "data": {
+    "dataset": "独立WiSig与LoRa的R60源U和本侧R105线性正反探针，保持原生256/8192输入网格；两侧同样使用6030配对包（3015/3015）拟合、360个隔离源U校准。",
+    "contract_ref": "原生两长度、匹配各自仅源域仿真真干扰和作用，V仅推理和完整冻结后独立打分。WiSig源U真实时移独立监督。",
+    "physical_ids_ref": "按各自身5 RX及真实0/24点两类，相同划分规则。两次受扰IQ和一次clean完整曝光。两侧样本、标签、权重和优化器状态均无共享。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "四条独立随机实例。结构参数定义一致，无预训练恢复器/识别器/跨侧张量进入训练。各侧冻结识别器仅评估。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "同样3200步，batch 8，同侧隔离360 U，至少完整消费本侧3×6030个物理包视图才可选。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-shared-geometry-isolated",
+    "gpu_policy": "WiSig GPU5/6，LoRa GPU0/1。LoRa等待普通频带的原预测冻结才启动，避免同卡的两个本任务GPU worker叠加。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+    "launch_command": "同一包两侧各两拟合、两源V预测及独立评分",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_signal/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_remaining/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_signal/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_remaining/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。",
+    "mechanistic_contrasts": "记录每版逐层参数形状相等、两侧实际不同权重来源、三种视图完整曝光、同RMS频带配对、主基线和对本侧先前最佳不同结构诊断。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/panel0 --seed 2026121321 --learned-support --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models --panel 0 --batch 40",
+        "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/panel1 --seed 2026121321 --learned-support --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models --panel 1 --batch 40"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/panel0 --seed 2026121329 --learned-support --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models --panel 0 --batch 7",
+        "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/panel1 --seed 2026121329 --learned-support --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models --panel 1 --batch 7"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_support_signal_shared_geometry",
+      "method": "support_signal_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_signal/final.pt --seed 2026121321 --learned-support --shared-geometry --full-coverage --arm support_signal --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig --seed 2026121321 --learned-support --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_signal/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_signal",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/support_signal.log",
+      "gpu": 5
+    },
+    {
+      "row_id": "wisig_support_remaining_shared_geometry",
+      "method": "support_remaining_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_remaining/final.pt --seed 2026121321 --learned-support --shared-geometry --full-coverage --arm support_remaining --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig --seed 2026121321 --learned-support --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_remaining/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/models/support_remaining",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/wisig/support_remaining.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "lora_support_signal_shared_geometry",
+      "method": "support_signal_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_signal/final.pt --seed 2026121329 --learned-support --shared-geometry --full-coverage --arm support_signal --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora --seed 2026121329 --learned-support --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_signal/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_signal",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/support_signal.log",
+      "gpu": 0
+    },
+    {
+      "row_id": "lora_support_remaining_shared_geometry",
+      "method": "support_remaining_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_remaining/final.pt --seed 2026121329 --learned-support --shared-geometry --full-coverage --arm support_remaining --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-common-geometry-support-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora --seed 2026121329 --learned-support --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_remaining/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/models/support_remaining",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-common-geometry-support-lora-wisig-m1-r01/lora/support_remaining.log",
+      "gpu": 1
+    }
+  ],
+  "registered_at": "2026-12-10T18:13:18+00:00"
+}
