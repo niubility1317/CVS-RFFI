@@ -183,11 +183,11 @@ def train(side,mode,root,dest,device,steps,batch,width,seed):
     print('WEIGHTS_FROZEN',side,mode,at,best,flush=True)
 
 
-def load_net(path,side,device):
+def load_net(path,side,device,expected=None):
     data = torch.load(path,weights_only=True,map_location=device)
     item = data['config']
-    if item['side'] != side:
-        raise ValueError('The restoration model belongs to the other dataset')
+    if item['side'] != side or (expected is not None and item['mode']!=expected):
+        raise ValueError('Restoration checkpoint side or mode differs from its registered row')
     net = candidate.EvidenceRecovery(item['mode'],item['width']).to(device).eval()
     net.load_state_dict(data['state'],strict=True)
     return net
@@ -197,8 +197,8 @@ def load_net(path,side,device):
 def predict(side,root,output,model_dir,baseline,device,batch,modes,peer_baseline=None):
     test,fields = gpu_rows(root,'test',device)
     old = previous.restore_model(baseline,side,device)
-    networks = [load_net(model_dir/m/'model.pt',side,device) for m in modes]
-    prior_peer=load_net(peer_baseline,side,device) if peer_baseline else None
+    networks = [load_net(model_dir/m/'model.pt',side,device,expected=m) for m in modes]
+    prior_peer=load_net(peer_baseline,side,device,expected='peer') if peer_baseline else None
     if any(('consensus' if m in candidate.CONSENSUS_MODES else 'single')!=test['peer_kind'] for m in modes):
         raise ValueError('Held peer evidence does not match the fitted model contract')
     old_features = torch.zeros((batch,5,CONFIG[side]['length']),device=device)

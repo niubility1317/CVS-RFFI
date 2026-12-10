@@ -16,17 +16,32 @@ from . import evidence_conditioned_identity as earlier
 from . import evidence_conditioned_recovery as core
 from . import evidence_conditioned_study as fit
 from .observation_window_probe import CONFIG
-from .observation_gain_exact_source_v_probe import replay_inputs
+from .observation_gain_exact_source_v_probe import WISIG_GENERATOR, archive_channel, replay_inputs, replay_wisig
+from .unified_inherited_v_truth import WISIG_TRUTH, aligned_rows, load_array
 
 
 CONTROLS=('raw','front_only','prior_spectral','single_peer_reference')
 READOUTS=(*CONTROLS,*core.CONSENSUS_MODES,'consensus_guarded','innovation_guarded')
 
 
+def wisig_v(project):
+    return project/'data_caches'/WISIG_TRUTH/'source_cache'/'V'
+
+
 def panel(project,side):
     prior=[identity.panel(project,side,x)[0] for x in ('first','second','fresh')]
     excluded=np.concatenate((*prior,earlier.panel(project,side)[0]))
-    values=identity.fresh_panel(project,side,excluded)
+    if side=='wisig':
+        folder=wisig_v(project)
+        physical,rx,day=(load_array(folder,k) for k in ('physical_ids','rx_i','day_i'))
+        if len(physical)!=27000 or tuple(np.unique(rx))!=(1,3,4,6,8):
+            raise ValueError('Expected the registered complete WiSig source-V cache')
+        rng=np.random.default_rng(2026121227)
+        use=~np.isin(physical,excluded)
+        rows=np.sort(np.concatenate([rng.choice(np.flatnonzero(use&(rx==r)),120,replace=False) for r in np.unique(rx)]))
+        values=(physical[rows],rx[rows],day[rows])
+    else:
+        values=identity.fresh_panel(project,side,excluded)
     if np.intersect1d(values[0],excluded).size:
         raise ValueError('Multi-peer source validation overlaps previous inspection panels')
     return values
@@ -34,7 +49,16 @@ def panel(project,side):
 
 def prepare(project,side,root,front):
     ids,rx,day=panel(project,side)
-    clean,replay=replay_inputs(project,side,ids,rx,day)
+    if side=='wisig':
+        folder=wisig_v(project)
+        rows=aligned_rows(ids,load_array(folder,'physical_ids'))
+        samples=load_array(folder,'iq')[rows]
+        clean=samples[:,0]+1j*samples[:,1]
+        simulator=archive_channel(project/'releases'/WISIG_GENERATOR/'code'/'leo_practical'/'channel.py')
+        def replay(i,scene):
+            return replay_wisig(clean[i],rx[i],day[i],ids[i],scene,simulator)
+    else:
+        clean,replay=replay_inputs(project,side,ids,rx,day)
     model=joblib.load(front/'fitted.joblib')
     policy=json.loads((front/'policy.json').read_text(encoding='utf-8'))
     if model['side']!=side or policy['side']!=side:
@@ -52,7 +76,8 @@ def prepare(project,side,root,front):
 
 
 def models(side,source,peer,device):
-    return fit.load_net(peer,side,device),[fit.load_net(source/m/'model.pt',side,device) for m in core.CONSENSUS_MODES]
+    return (fit.load_net(peer,side,device,expected='peer'),
+            [fit.load_net(source/m/'model.pt',side,device,expected=m) for m in core.CONSENSUS_MODES])
 
 
 @torch.no_grad()
