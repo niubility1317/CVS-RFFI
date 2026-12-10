@@ -208,7 +208,7 @@ def calibration(model,data,batch,mode):
 def fit(project,side,out,steps,batch):
     fork=net.Fork(project,side)
     path=project/'runs'/prev.old.U_RUN[side]/'legal-source-pairs.pt'
-    bank=torch.load(path,map_location='cpu',mmap=True,weights_only=True)
+    bank=torch.load(str(path),map_location='cpu',mmap=True,weights_only=True)
     rows=bank['source_group_rows']
     groups=np.asarray(rows.tolist() if torch.is_tensor(rows) else rows)
     train,val=prev.partitions(groups,side)
