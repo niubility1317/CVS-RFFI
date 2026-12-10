@@ -146,7 +146,33 @@ def validate(model, data, held, batch, device, *, covered=False):
     return (values / len(held)).tolist()
 
 
-def fit(project, side, out, arm, seed, steps, batch, *, covered=False):
+class SourceViewSweep:
+    """Expose each same-side physical row as both noise draws and as clean."""
+
+    def __init__(self, n, sampler):
+        self.n = n
+        self.sampler = sampler
+        self.views = 3 * n
+        self.order = torch.randperm(self.views, generator=sampler)
+        self.position = 0
+        self.seen = torch.zeros(self.views, dtype=torch.bool)
+
+    def take(self, batch):
+        first = self.order[self.position:self.position + batch]
+        if len(first) < batch:
+            self.order = torch.randperm(self.views, generator=self.sampler)
+            end = batch - len(first)
+            chosen = torch.cat((first, self.order[:end]))
+            self.position = end
+        else:
+            chosen = first
+            self.position += batch
+        self.seen[chosen] = True
+        view = chosen // self.n
+        return chosen % self.n, view.clamp_max(1), view < 2
+
+
+def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_coverage=False):
     if out.exists():
         raise FileExistsError(out)
     torch.manual_seed(seed)
@@ -162,14 +188,21 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False):
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00015)
     sampler = torch.Generator().manual_seed(seed + 311)
+    sweep = SourceViewSweep(len(use), sampler) if full_coverage else None
+    if sweep is not None and (batch > sweep.views or steps * batch < sweep.views):
+        raise ValueError("Training budget does not complete a physical packet sweep")
     best = float("inf")
     params = sum(p.numel() for p in model.parameters())
     print("CONSISTENT_RANDOM_INIT", side, arm, seed, params, flush=True)
     for step in range(1, steps + 1):
         model.train()
-        index = use[torch.randint(len(use), (batch,), generator=sampler)]
-        draw = torch.randint(2, (batch,), generator=sampler)
-        active = torch.rand(batch, generator=sampler) > .27
+        if sweep is None:
+            index = use[torch.randint(len(use), (batch,), generator=sampler)]
+            draw = torch.randint(2, (batch,), generator=sampler)
+            active = torch.rand(batch, generator=sampler) > .27
+        else:
+            local, draw, active = sweep.take(batch)
+            index = use[local]
         ends = torch.randint(CONTEXT, data["clean"].shape[-1] - TAIL, (batch,), generator=sampler)
         loss = batch_loss(model, *batch_data(data, index, draw, active, device, ends),
                           **delay_labels(data, index, active, device, covered))
@@ -186,13 +219,17 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False):
             value = validate(model, data, held, batch, device, covered=covered)
             print("CONSISTENT_VALID", side, arm, step, value, flush=True)
             cost = .5 * (value[0] + value[1]) + .55 * value[2]
-            if cost < best:
+            if cost < best and (sweep is None or step * batch >= sweep.views):
                 best, selected, best_value = cost, step, value
                 weights = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+    seen = None if sweep is None else sweep.seen.reshape(3, len(use)).sum(-1).tolist()
+    if seen is not None:
+        print("SOURCE_VIEW_SWEEP", side, arm, seen, flush=True)
     with out.open("xb") as stream:
         torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, probes=PROBE_RUN,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
-                        source_cost=best_value, geometry_covered=covered, state=weights), stream)
+                        source_cost=best_value, geometry_covered=covered, full_coverage=full_coverage,
+                        distinct_views=seen, state=weights), stream)
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
 
 
@@ -237,12 +274,12 @@ def smoke(arms):
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed, arms, *, covered=False):
+def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False):
     result = []
     for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
-        if raw.get("geometry_covered", False) != covered:
-            raise ValueError("Frozen timing sample distribution differs from the comparison")
+        if raw.get("geometry_covered", False) != covered or raw.get("full_coverage", False) != full_coverage:
+            raise ValueError("Frozen sample distribution differs from the comparison")
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
             raise ValueError("Wrong frozen same-side random checkpoint")
@@ -253,7 +290,7 @@ def load_candidates(folder, side, seed, arms, *, covered=False):
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=False):
+def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=False, full_coverage=False):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -262,7 +299,7 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed, arms, covered=covered)
+    models = load_candidates(weights, side, seed, arms, covered=covered, full_coverage=full_coverage)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -388,6 +425,7 @@ def main():
     family.add_argument("--basis", action="store_true")
     family.add_argument("--learned-support", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
+    p.add_argument("--full-coverage", action="store_true")
     a = p.parse_args()
     if a.learned_support:
         arms = SUPPORT_ARMS
@@ -398,10 +436,15 @@ def main():
     if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS, SUPPORT_ARMS) or a.side != "wisig"
                               or (a.stage == "fit" and a.arm not in arms)):
         p.error("Geometry coverage requires a WiSig supported basis or hard-aperture family")
+    if a.full_coverage and (arms != SUPPORT_ARMS or a.side != "lora" or
+                            (a.stage == "fit" and a.arm not in arms)):
+        p.error("Full source coverage is defined for LoRa learned support")
     if a.stage == "fit":
-        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch, covered=a.geometry_covered)
+        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch,
+            covered=a.geometry_covered, full_coverage=a.full_coverage)
     elif a.stage == "predict":
-        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms, covered=a.geometry_covered)
+        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms,
+                covered=a.geometry_covered, full_coverage=a.full_coverage)
     elif a.stage == "score":
         score(a.project, a.side, a.root, a.seed, arms)
     else:
