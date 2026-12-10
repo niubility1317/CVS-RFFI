@@ -275,14 +275,21 @@ def wave_score(folder,ids,scenes,labels,side):
            (edit-projection**2/rms(need).clip(1e-9)[:,None]).clip(0)/norm,
            (projection<0).astype(float),np.sqrt(edit/rms(y).clip(1e-8)[:,None])),2))
         if robustness:
-            from . import parallel_iq_direction as net
             n=32 if side=='wisig' else 128
-            level=torch.from_numpy(rms(y))[:,None,None,None].clamp_min(1e-8)
-            z=torch.from_numpy(waves).unflatten(-1,(-1,n))
-            ref=torch.from_numpy(target).unflatten(-1,(-1,n))[:,None]
-            deviations=(net.local_shape(z,level)-net.local_shape(ref,level)).square().mean(-1)
+            level=rms(y)[:,None,None,None].clip(1e-8)
+            z=waves.reshape(*waves.shape[:-1],-1,n)
+            ref=target.reshape(len(target),1,-1,n)
+
+            def local_shape(w):
+                magnitude=(np.abs(w)**2).mean(-1,keepdims=True).clip(1e-9)
+                covariances=[(w[...,lag:]*w[...,:-lag].conj()).mean(-1,keepdims=True)/magnitude
+                             for lag in (1,4,8)]
+                return np.concatenate((.25*np.log((magnitude/level).clip(1e-8)).clip(-12,8),
+                                       *(part for cov in covariances for part in (cov.real,cov.imag))),-1)
+
+            deviations=((local_shape(z)-local_shape(ref))**2).mean(-1)
             change=deviations-deviations[:,1:2]
-            shape_metrics.append(torch.stack((change.mean(-1),(change>1e-7).float().mean(-1)),-1).numpy())
+            shape_metrics.append(np.stack((change.mean(-1),(change>1e-7).mean(-1)),-1))
     m=np.concatenate(all_metrics,axis=0).mean(0)
     metrics=('paired_gain','orthogonal','negative_direction_fraction','edit_rms')
     if robustness:
