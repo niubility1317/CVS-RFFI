@@ -13,6 +13,8 @@ from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
 from .aperture_gauge_iq_model import (ARMS as GAUGE_ARMS, GaugeRestorer, canonical_probes,
                                       scoring_loss as gauge_scoring_loss, training_loss as gauge_train_loss)
+from .hard_aperture_iq_model import (ARMS as HARD_ARMS, ApertureRestorer, aperture_loss,
+                                    training_loss as aperture_train_loss)
 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
@@ -21,20 +23,32 @@ PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
 def aperture_diagnostics(side, arms):
-    return side == "wisig" and arms == GAUGE_ARMS
+    return side == "wisig" and arms in (GAUGE_ARMS, HARD_ARMS)
 
 
 def modes(arms, side):
     names = ("strong", "raw", *arms, *(f"{name}_measured" for name in arms))
+    if arms == HARD_ARMS:
+        names = (*names, *(f"{name}_stage1" for name in arms))
     if aperture_diagnostics(side, arms):
-        return (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
+        names = (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
     return names
 
 
 def model_for(arm, side):
     if arm in GAUGE_ARMS:
         return GaugeRestorer(arm, NATIVE[side][1])
+    if arm in HARD_ARMS:
+        return ApertureRestorer(arm, NATIVE[side][1])
     return ConsistentRestorer(arm, NATIVE[side][1])
+
+
+def fit_loss(arm):
+    if arm in GAUGE_ARMS:
+        return gauge_train_loss
+    if arm in HARD_ARMS:
+        return aperture_train_loss
+    return training_loss
 
 
 def bank(project, side):
@@ -76,7 +90,11 @@ def validate(model, data, held, batch, device):
             ends = CONTEXT + (ix * 43).remainder(data["clean"].shape[-1] - TAIL - CONTEXT)
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
-            readout_loss = gauge_scoring_loss if isinstance(model, GaugeRestorer) else one_loss
+            readout_loss = one_loss
+            if isinstance(model, GaugeRestorer):
+                readout_loss = gauge_scoring_loss
+            elif isinstance(model, ApertureRestorer):
+                readout_loss = aperture_loss
             loss = readout_loss(model, model(y, details=True), y, clean, ref, signal, flags,
                             (probe, forward, adjoint), dur)
             values[view] += loss * len(ix)
@@ -92,7 +110,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     device = "cuda:0"
     data, use, held = bank(project, side)
     model = model_for(arm, side).to(device)
-    batch_loss = gauge_train_loss if arm in GAUGE_ARMS else training_loss
+    batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00015)
     sampler = torch.Generator().manual_seed(seed + 311)
@@ -139,7 +157,7 @@ def smoke(arms):
         ends = torch.tensor([72, 128])
         for arm in arms:
             model = model_for(arm, side)
-            batch_loss = gauge_train_loss if arm in GAUGE_ARMS else training_loss
+            batch_loss = fit_loss(arm)
             loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
@@ -216,6 +234,8 @@ def predict(project, side, out, weights, batch, panel, seed, arms):
             states = [model(y, details=True) for model in models]
             outputs = [strong(y)[2], y, *(s.final * s.raw.scale for s in states),
                        *(s.measured * s.raw.scale for s in states)]
+            if arms == HARD_ARMS:
+                outputs.extend(s.candidate * s.raw.scale for s in states)
             if aperture_diagnostics(side, arms):
                 outputs.extend(s.anchor * s.raw.scale for s in states)
                 outputs.extend((s.final - s.tail_edit) * s.raw.scale for s in states)
@@ -285,15 +305,17 @@ def main():
     p.add_argument("side", choices=tuple(NATIVE))
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
-    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS)
+    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
     p.add_argument("--panel", type=int, choices=(0, 1))
     p.add_argument("--models", type=Path)
-    p.add_argument("--gauge", action="store_true")
+    family = p.add_mutually_exclusive_group()
+    family.add_argument("--gauge", action="store_true")
+    family.add_argument("--hard-aperture", action="store_true")
     a = p.parse_args()
-    arms = GAUGE_ARMS if a.gauge else ARMS
+    arms = HARD_ARMS if a.hard_aperture else GAUGE_ARMS if a.gauge else ARMS
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
     elif a.stage == "predict":

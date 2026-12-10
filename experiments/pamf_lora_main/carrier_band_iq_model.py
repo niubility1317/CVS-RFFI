@@ -9,7 +9,8 @@ from .supported_iq_model import CONTEXT, TAIL, SupportedRestorer
 
 BASE_ARMS = ("local_carrier_phase", "peer_carrier_complex")
 COMPLEMENT_ARMS = ("local_carrier_complex", "peer_carrier_phase")
-ARMS = BASE_ARMS + COMPLEMENT_ARMS
+POLAR_ARMS = ("local_carrier_radial", "local_carrier_polar")
+ARMS = BASE_ARMS + COMPLEMENT_ARMS + POLAR_ARMS
 
 
 def top_band(z):
@@ -25,12 +26,13 @@ def recenter(z, center):
 class CarrierMeasurement(SupportedRestorer):
     def __init__(self, delay, arm):
         super().__init__("masked_inverse", delay)
+        self.band_arm = arm
         self.use_peers = arm.startswith("peer_")
         self.phase_only = arm.endswith("_phase")
-        self.band = ConvStack(12 if self.use_peers else 9, 1 if self.phase_only else 2,
+        self.band = ConvStack(12 if self.use_peers else 9, 1 if self.phase_only or arm == "local_carrier_radial" else 2,
                               (1, 3, 12), spectral=True)
 
-    def refine_measurement(self, observed, noise, rotation):
+    def refine_measurement(self, observed, noise, rotation, *, component=None):
         y = spectrum(observed, rotation)
         n = spectrum(noise, rotation)
         center = y.abs().argmax(-1, keepdim=True)
@@ -64,7 +66,23 @@ class CarrierMeasurement(SupportedRestorer):
             f.extend((peer.real, peer.imag, trust.expand_as(aligned.real)))
         feat = torch.stack(f, 2).flatten(0, 1)
         pred = self.band(feat).unflatten(0, aligned.shape[:2])
-        if self.phase_only:
+        if self.band_arm in POLAR_ARMS:
+            if component is None:
+                component = "radial" if self.band_arm == "local_carrier_radial" else "joint"
+            band = support * estimate
+            revised = band
+            if component in ("radial", "joint"):
+                proposal = band * (1 + .85 * pred[:, :, 0].tanh())
+                original_power = power(band)
+                proposed_power = power(proposal)
+                factor = (original_power.clamp_min(1e-10) / proposed_power.clamp_min(1e-10)).sqrt()
+                active = (original_power > 1e-10) & (proposed_power > 1e-10)
+                revised = torch.where(active, factor * proposal, band)
+            if component in ("phase", "joint"):
+                angle = (torch.pi / 2) * pred[:, :, 1].tanh()
+                revised = revised * torch.polar(torch.ones_like(angle), angle)
+            revised = torch.where(support, revised, estimate)
+        elif self.phase_only:
             angle = (torch.pi / 2) * support * pred[:, :, 0].tanh()
             revised = estimate * torch.polar(torch.ones_like(angle), angle)
         else:

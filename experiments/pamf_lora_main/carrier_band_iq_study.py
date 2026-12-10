@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .carrier_band_iq_model import (ARMS, BASE_ARMS, COMPLEMENT_ARMS, CONTEXT, TAIL,
+from .carrier_band_iq_model import (ARMS, BASE_ARMS, COMPLEMENT_ARMS, POLAR_ARMS, CONTEXT, TAIL,
                                     CarrierBandRestorer, power, training_loss)
 from .source_pair_consistency_model import one_loss
-from .factorized_iq_restore import blocks
+from .factorized_iq_restore import blocks, carrier_frame
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
 
@@ -21,8 +21,26 @@ PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121329
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
 def modes(arms):
-    return ("strong", "raw", *arms, *(f"{name}_measured" for name in arms),
-            *(f"{name}_before_band" for name in arms))
+    labels = ("strong", "raw", *arms, *(f"{name}_measured" for name in arms),
+              *(f"{name}_before_band" for name in arms))
+    if arms == POLAR_ARMS:
+        return (*labels, "polar_phase_only", "polar_radial_only")
+    return labels
+
+
+def polar_readouts(y, state, model):
+    q = y / state.raw.scale
+    damage = state.raw.activity
+    proposal = (q - state.raw.before_direction) / damage.clamp_min(1e-12)
+    frame = carrier_frame(q)
+    measurement = model.restorer.refine_measurement
+    joint = q - damage * measurement(q, proposal, frame, component="joint")
+    torch.testing.assert_close(joint, state.measured, rtol=2e-4, atol=8e-6)
+    outputs = [q - damage * measurement(q, proposal, frame, component=part) for part in ("phase", "radial")]
+    for result in outputs:
+        torch.testing.assert_close(power(blocks(q - result)), power(blocks(q - state.raw.before_direction)),
+                                   rtol=2e-4, atol=2e-6)
+    return [result * state.raw.scale for result in outputs]
 
 
 def model_for(arm, side):
@@ -207,6 +225,8 @@ def predict(project, side, out, weights, batch, panel, seed, arms):
             outputs = [strong(y)[2], y, *(s.final * s.raw.scale for s in states),
                        *(s.measured * s.raw.scale for s in states),
                        *(s.raw.before_direction * s.raw.scale for s in states)]
+            if arms == POLAR_ARMS:
+                outputs.extend(polar_readouts(y, states[1], models[1]))
             logits = [reader(v) for v in outputs]
             if any(t.shape != (len(y), identity.CLASSES_PER_SIDE[side]) or not bool(t.isfinite().all()) for t in logits):
                 raise ValueError("Nonfinite same-side frozen prediction")
@@ -279,9 +299,11 @@ def main():
     p.add_argument("--seed", type=int, default=MODEL_SEED)
     p.add_argument("--panel", type=int, choices=(0, 1))
     p.add_argument("--models", type=Path)
-    p.add_argument("--complement", action="store_true")
+    family = p.add_mutually_exclusive_group()
+    family.add_argument("--complement", action="store_true")
+    family.add_argument("--polar", action="store_true")
     a = p.parse_args()
-    arms = COMPLEMENT_ARMS if a.complement else BASE_ARMS
+    arms = POLAR_ARMS if a.polar else COMPLEMENT_ARMS if a.complement else BASE_ARMS
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
     elif a.stage == "predict":

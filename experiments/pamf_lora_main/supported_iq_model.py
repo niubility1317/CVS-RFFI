@@ -113,6 +113,9 @@ class SupportedRestorer(nn.Module):
     def refine_measurement(self, observed, noise, rotation):
         return noise
 
+    def capture_coordinate(self, probability):
+        return probability
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] not in (256, 8192):
             raise ValueError("Expected native complex packets of length 256 or 8192")
@@ -177,7 +180,7 @@ class SupportedRestorer(nn.Module):
                                         edge, compressed), -1))
         delay_logit, damage, raw_lambda, station_phase, stage1, stage2 = self.geometry(stats).split(1, -1)
         damage = damage.sigmoid()
-        delay_prob = delay_logit.sigmoid() * (self.delay / 24.)
+        delay_prob = self.capture_coordinate(delay_logit.sigmoid()) * (self.delay / 24.)
         meas_mask, support = frame_masks(y, delay_prob)
         meas_mask = meas_mask * (.72 + .28 * delay_logit.sigmoid())
         measurement = y - damage * noise
