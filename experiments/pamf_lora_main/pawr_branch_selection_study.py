@@ -120,10 +120,16 @@ def panel(project, test, index):
 
 @torch.no_grad()
 def predict(project,source,test,out,batch,index):
+    # The WiSig recognition archive and LoRa recovery archive both publish a
+    # refine_runner module. Resolve the WiSig evaluation closure before loading
+    # LoRa's archive in this cross-domain-only evaluator.
+    separate_reader = source=='lora' and test=='wisig'
+    reader = dual.identity.reader(project,test) if separate_reader else None
     native_side,paths,((iq,_),(shape,guard))=load_bundle(project,out.parent/'routing.pt')
     if native_side!=source:
         raise ValueError('Evaluation loaded an unexpected source checkpoint')
-    reader=dual.identity.reader(project,test)
+    if reader is None:
+        reader=dual.identity.reader(project,test)
     folder,ids,rx,day,prior,d_ref,g_ref=panel(project,test,index)
     all_pred, all_choice = [], []
     for si, scene in enumerate(dual.bench.SCENES):
