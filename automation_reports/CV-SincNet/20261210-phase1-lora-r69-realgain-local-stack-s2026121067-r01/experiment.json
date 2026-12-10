@@ -1,0 +1,110 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "LoRa 专训 R69 与实增益投影串联",
+  "description": "LoRa六窗口R69半剂量、双顺序串联和G后局部训练头。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "source-only",
+    "F-free",
+    "truth-last",
+    "directional-noise",
+    "local-shape",
+    "WiSig",
+    "LoRa"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r02",
+    "20261122-phase1-lora-dura-r69-aligned-m2-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01"
+  ],
+  "code": {
+    "commit": "fef7bf46d8c0c779519343e607b35352d97bfd85",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python 3.10/Torch 2.1/cu121；FP32，禁用 TF32；档案原模拟器与默认头。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/dura_gain_stack_study.py",
+      "experiments/pamf_lora_main/dura_gain_r69_lora_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full 合法同侧源U和独立源V",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "8192点1 MS/s；R69六注册窗口",
+    "roles": {
+      "U_s": "原VALIDATED_ONCE便携波形，同侧450拟合和120验证。每包clean、left、right，忽略教师分数。",
+      "V": "五台源接收机各120新包，排除主矩阵与更早面板，七场景。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "原LoRa专训R69学生/门控及正式实增益冻结，新局部剂量头随机初始化。",
+    "sources": [
+      "20261122-phase1-lora-dura-r69-aligned-m2-r01/G/student/2026092702/model.pt",
+      "20261122-phase1-lora-dura-r69-aligned-m2-r01/G/gate/2026092702/model.pt",
+      "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt"
+    ],
+    "selection_rule": "源U独立配对校准冻结；LoRa源V隔离。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-lora-r69-local-gain",
+    "gpu_policy": "GPU7，单本任务进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/controller.sh，并行prepare。",
+    "stop_rule": "系统失配或非有限停止相应行；强父版配对95%区间下界正才确认增益。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/models/head.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/held/prediction.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/held/score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "六景及逐景净纠错",
+      "强父模型增量",
+      "clean保护",
+      "IQ编辑RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "receiver",
+      "physical_packet",
+      "scene",
+      "structure"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/dura_gain_r69_lora_study.py score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-r69-local-dose",
+      "method": "lora_r69_local_dose",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_r69_lora_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_r69_lora /home/szu2070436088/2510044040/CV-SincNet train /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/models --model /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/models --steps 1000 --batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/models",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_r69_lora /home/szu2070436088/2510044040/CV-SincNet score /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/held --model /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01/models --steps 1000 --batch 16",
+      "seeds": {
+        "model": 2026121067,
+        "split": null,
+        "data": 2026121067,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121067
+      },
+      "seed_notes": "仅训练局部剂量头，新独立V面板。"
+    }
+  ],
+  "registered_at": "2026-12-10T07:55:03+00:00"
+}

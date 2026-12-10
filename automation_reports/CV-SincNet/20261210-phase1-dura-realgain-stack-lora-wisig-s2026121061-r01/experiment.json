@@ -1,0 +1,248 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "DURA 与实增益双顺序串联及阶段插入",
+  "description": "两种完整串联、最后CG前增益注入、四个独立训练的有界频带融合头。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "source-only",
+    "F-free",
+    "truth-last",
+    "directional-noise",
+    "local-shape",
+    "WiSig",
+    "LoRa"
+  ],
+  "parent_run_ids": [
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01"
+  ],
+  "code": {
+    "commit": "0f1cac8e19fc533e4f7d54475f167e9553c146b6",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python 3.10/Torch 2.1/cu121；FP32，禁用 TF32；档案原模拟器与默认头。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/dura_gain_stack.py",
+      "experiments/pamf_lora_main/dura_gain_stack_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "原VALIDATED_ONCE便携波形，同侧450拟合和120验证。每包clean、left、right，忽略教师分数。",
+      "V": "同侧五源接收机各120包。排除方向、剂量、WiSig确认与更早参照面板。七景600包。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "新频带头随机初始化。WiSig官方R69和同侧Packet U-Net/实增益冻结。LoRa本侧原生R17和正式原生实增益冻结。",
+    "sources": [
+      "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69/stage2/native_map_prior/final.pt",
+      "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02/wisig/packet_unet.pt",
+      "20261128-phase1-dura-realgain-crossdata-s2026112845-r02/wisig_real_gain/gain.pt",
+      "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r02|raw_r07|raw_r17/model.pt",
+      "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt"
+    ],
+    "selection_rule": "同侧源U配对损失冻结，不读TX、F或V。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-dura-gain-cascade",
+    "gpu_policy": "GPU0 WiSig、GPU7 LoRa，每卡本任务单进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/controller.sh；bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/controller.sh；并行prepare。",
+    "stop_rule": "系统失配或非有限停止相应行；强父版配对95%区间下界正才确认增益。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/tail.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/head.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/interleaved.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/agreement.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/tail.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/head.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/interleaved.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/agreement.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "六景及逐景净纠错",
+      "强父模型增量",
+      "clean保护",
+      "IQ编辑RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "receiver",
+      "physical_packet",
+      "scene",
+      "structure"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/dura_gain_stack_study.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-tail",
+      "method": "tail",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 28",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/tail.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 40",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "wisig-head",
+      "method": "head",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 28",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/head.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 40",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "wisig-interleaved",
+      "method": "interleaved",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 28",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/interleaved.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 40",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "wisig-agreement",
+      "method": "agreement",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 28",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models/agreement.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/wisig/models --steps 1500 --batch 40",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "lora-tail",
+      "method": "tail",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 8",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/tail.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 12",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "lora-head",
+      "method": "head",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 8",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/head.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 12",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "lora-interleaved",
+      "method": "interleaved",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 8",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/interleaved.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 12",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    },
+    {
+      "row_id": "lora-agreement",
+      "method": "agreement",
+      "config_ref": "experiments/pamf_lora_main/dura_gain_stack.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 8",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models/agreement.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py gain_stack /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r01/lora/models --steps 1500 --batch 12",
+      "seeds": {
+        "model": 2026121061,
+        "split": null,
+        "data": 2026121061,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121061
+      },
+      "seed_notes": "源U和新V物理独立；两侧父权重冻结。"
+    }
+  ],
+  "registered_at": "2026-12-10T07:41:00+00:00"
+}
