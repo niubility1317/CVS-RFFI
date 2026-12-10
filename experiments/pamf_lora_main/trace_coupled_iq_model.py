@@ -98,6 +98,11 @@ class TraceRestorer(nn.Module):
         b = F.pad(z[:, 8:] * z[:, :-8].conj(), (8, 0))
         return torch.cat((iq(z), iq(a), iq(b), iq(z.square())), 1)
 
+    def observation_noise(self, frames, y, base):
+        guide = y + .70 * self.guide(base)
+        noise, log, _ = self.gain(frames, y, guide, innovation_phase=True, quadratic=False)
+        return noise, log, None
+
     def writeback(self, measurement, error, filled, inverse, delay, support, bound):
         tangent = error - ((error * measurement.conj()).real
                            / measurement.abs().square().clamp_min(1e-6)) * measurement
@@ -119,8 +124,7 @@ class TraceRestorer(nn.Module):
         rate, coherence = self.framer(y)
         rotation = rotation_from_rate(rate, y.shape[-1])
         base = self.features(y)
-        guide = y + .70 * self.guide(base)
-        noise, noise_log, _ = self.gain(frames, y, guide, innovation_phase=True, quadratic=False)
+        noise, noise_log, front = self.observation_noise(frames, y, base)
         spatial = self.receive(base)
         demodulated = y * rotation
         prefix = demodulated[:, :TAIL].flip(-1)
@@ -169,7 +173,8 @@ class TraceRestorer(nn.Module):
         final, envelope, write = self.writeback(measurement, measurement - action.apply(inverse),
                                                 filled, inverse, delay, support, bound)
         if details:
-            return State(final, measurement, SimpleNamespace(scale=scale, action=action, write=write), measurement,
+            raw = SimpleNamespace(scale=scale, action=action, write=write, front=front)
+            return State(final, measurement, raw, measurement,
                          envelope, anchor, inverse, clock, noise_trust, noise_log,
                          (rotation, rate, coherence), tail, support)
         return final * scale

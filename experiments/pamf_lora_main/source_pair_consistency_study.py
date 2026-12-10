@@ -16,6 +16,8 @@ from .trace_coupled_iq_model import ARMS as TRACE_ARMS, TraceRestorer, trace_los
 from .trace_dose_iq_model import ARMS as DOSE_ARMS, DoseRestorer, dose_loss, training_loss as dose_training
 from .structure_projected_iq_model import (ARMS as STRUCTURE_ARMS, StructureRestorer, structure_loss,
                                             training_loss as structure_training)
+from .cross_window_iq_model import (ARMS as PEER_ARMS, CrossWindowRestorer, peer_loss,
+                                     training_loss as peer_training)
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
@@ -33,9 +35,9 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS
+PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
-                    STRUCTURE_ARMS)
+                    STRUCTURE_ARMS, PEER_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -53,7 +55,10 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == STRUCTURE_ARMS:
+    if arms == PEER_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_local_matched" for name in arms),
+                 *(f"{name}_peer_matched" for name in arms))
+    elif arms == STRUCTURE_ARMS:
         names = (*names, *(f"{name}_advanced" for name in arms),
                  *(f"{name}_filled" for name in arms), *(f"{name}_center" for name in arms),
                  "coherent_matched_radial", "coherent_matched_phase")
@@ -72,6 +77,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in PEER_ARMS:
+        return CrossWindowRestorer(arm)
     if arm in STRUCTURE_ARMS:
         return StructureRestorer(arm)
     if arm in DOSE_ARMS:
@@ -112,6 +119,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in PEER_ARMS:
+        return peer_training
     if arm in STRUCTURE_ARMS:
         return structure_training
     if arm in DOSE_ARMS:
@@ -218,7 +227,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, StructureRestorer):
+            if isinstance(model, CrossWindowRestorer):
+                readout_loss = peer_loss
+            elif isinstance(model, StructureRestorer):
                 readout_loss = structure_loss
             elif isinstance(model, DoseRestorer):
                 readout_loss = dose_loss
@@ -451,7 +462,12 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == STRUCTURE_ARMS:
+            if arms == PEER_ARMS:
+                outputs.extend(s.raw.write.center * s.raw.scale for s in states)
+                matched = [m.matched_measurements(y, s) for m, s in zip(models, states, strict=True)]
+                for readout in zip(*matched, strict=True):
+                    outputs.extend(v * s.raw.scale for v, s in zip(readout, states, strict=True))
+            elif arms == STRUCTURE_ARMS:
                 for field in ("advanced", "filled", "center"):
                     outputs.extend(getattr(s.raw.write, field) * s.raw.scale for s in states)
                 phase = states[1]
@@ -565,11 +581,14 @@ def main():
     family.add_argument("--trace-coupled-action", action="store_true")
     family.add_argument("--trace-window-dose", action="store_true")
     family.add_argument("--structure-writeback", action="store_true")
+    family.add_argument("--cross-window-observation", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.structure_writeback:
+    if a.cross_window_observation:
+        arms = PEER_ARMS
+    elif a.structure_writeback:
         arms = STRUCTURE_ARMS
     elif a.trace_window_dose:
         arms = DOSE_ARMS
