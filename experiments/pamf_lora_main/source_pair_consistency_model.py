@@ -41,13 +41,14 @@ def coherence(a, b):
 
 
 class ConsistentRestorer(nn.Module):
-    def __init__(self, arm, delay):
+    def __init__(self, arm, delay, measurement=None):
         super().__init__()
         if arm not in ARMS or delay not in (0, 24):
             raise ValueError("Unknown source-pair architecture")
         self.arm = arm
         self.delay = delay
-        self.restorer = SupportedRestorer("counterfactual_route", delay)
+        self.restorer = (SupportedRestorer("counterfactual_route", delay)
+                         if measurement is None else measurement)
         self.gate = ConvStack(13, 2, (1, 4, 16, 48))
         self.coherence = nn.Sequential(nn.Linear(12, 40), nn.SiLU(), nn.Linear(40, 1))
 

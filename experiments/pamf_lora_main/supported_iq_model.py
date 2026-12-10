@@ -110,6 +110,9 @@ class SupportedRestorer(nn.Module):
         self.mix = nn.Sequential(nn.Linear(HIDDEN + 6, HIDDEN), nn.SiLU(),
                                  nn.Linear(HIDDEN, 3 if arm == "counterfactual_route" else 1))
 
+    def refine_measurement(self, observed, noise, rotation):
+        return noise
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] not in (256, 8192):
             raise ValueError("Expected native complex packets of length 256 or 8192")
@@ -165,7 +168,8 @@ class SupportedRestorer(nn.Module):
             noise = unframe(rotated, rotation)
         else:
             noise = original_noise
-        compressed = power(noise).sqrt()
+        noise = self.refine_measurement(y, noise, rotation)
+        compressed = power(noise).clamp_min(1e-12).sqrt()
         prefix = y[:, :24].flip(-1)
         after = y[:, 25:49]
         edge = real_dot(prefix, after) / (power(prefix) * power(after)).clamp_min(1e-8).sqrt()
