@@ -19,7 +19,10 @@ from .factorized_iq_study import bank
 RF = {"wisig": (25_000_000, 2_462_000_000), "lora": (1_000_000, 868_100_000)}
 
 
-def replay_block(packets, ids, rx, scenes, causal, rf, policy):
+def replay_block(packet_bytes, width, ids, rx, scenes, causal, rf, policy):
+    # Historic archive imports may carry distinct NumPy module instances. Use native bytes
+    # for the process boundary, with explicit dtypes restored before simulation.
+    packets = np.frombuffer(packet_bytes, dtype=np.complex64).reshape(-1, width)
     values = []
     for x, pid, receiver, scene, delay in zip(packets, ids, rx, scenes, causal, strict=True):
         clean, ref, observed, signal, _, main = simulate_packet(
@@ -31,7 +34,7 @@ def replay_block(packets, ids, rx, scenes, causal, rf, policy):
         change = np.pad(pairs, (1, 0)).reshape(-1, HOP).sum(-1)
         rate = np.angle(change).astype(np.float32)
         values.append((clean, ref, observed, signal, rate))
-    return tuple(np.stack(column) for column in zip(*values, strict=True))
+    return tuple(np.stack(column).tobytes() for column in zip(*values, strict=True))
 
 
 def prepare(project, side, output, workers, smoke):
@@ -52,16 +55,20 @@ def prepare(project, side, output, workers, smoke):
     pieces = []
     with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) as executor:
         future = [
-            executor.submit(replay_block, data["clean"][needed[a:b]].numpy(), ids[a:b], rx[a:b],
-                            scenes[a:b], causal[a:b], RF[side], policy)
+            executor.submit(replay_block, data["clean"][needed[a:b]].numpy().tobytes(), NATIVE[side][0],
+                            ids[a:b].tolist(), rx[a:b].tolist(), scenes[a:b].tolist(), causal[a:b].tolist(),
+                            RF[side], policy)
             for a, b in chunks
         ]
         for (a, b), job in zip(chunks, future, strict=True):
             resolved = job.result()
             for label, value in zip(("clean", "reference", "observed", "signal"), resolved[:4], strict=True):
-                if not torch.equal(torch.from_numpy(value), data[label][needed[a:b]]):
+                exact = data[label][needed[a:b]]
+                actual = torch.frombuffer(bytearray(value), dtype=torch.complex64).reshape(exact.shape)
+                if not torch.equal(actual, exact):
                     raise ValueError(f"Exact {side} simulator replay changed {label} at selected rows {a}:{b}")
-            phase = torch.from_numpy(resolved[-1])
+            phase = torch.frombuffer(bytearray(resolved[-1]), dtype=torch.float32).reshape(
+                -1, NATIVE[side][0] // HOP)
             if phase.shape != (min(b, len(needed)) - a, NATIVE[side][0] // HOP) or not bool(phase.isfinite().all()):
                 raise ValueError("Invalid calibrated phase-rate target")
             pieces.append(phase)
