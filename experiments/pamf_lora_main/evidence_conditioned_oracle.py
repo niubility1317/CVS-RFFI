@@ -1,6 +1,7 @@
 """Truth-last component diagnostic for exact source simulator effects, not inference inputs."""
 
 import argparse
+from importlib import import_module
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,8 @@ def isolate(ground,raw,z,side,clean):
 def predict(project,side,previous,root,batch):
     ids,rx,day=run.panel(project,side)
     ground,replay=replay_inputs(project,side,ids,rx,day)
+    if side=='lora':
+        import_module('leo_practical.channel')
     classifier=base.reader(project,side)
     earlier=bench.load_npz(previous/'identity-prediction.npz')
     if (str(earlier['side'])!=side or tuple(earlier['scenes'])!=bench.SCENES
