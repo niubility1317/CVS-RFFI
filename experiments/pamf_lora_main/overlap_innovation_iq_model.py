@@ -8,13 +8,14 @@ from torch import nn
 from torch.nn import functional as F
 
 from .factorized_iq_restore import (
-    ConvStack, ReceiveAction, TAPS, as_complex, iq, power, real_dot, shape,
+    ConvStack, ReceiveAction, TAPS, as_complex, blocks, carrier_frame, iq, power, real_dot, shape,
 )
 from .source_pair_consistency_model import no_wrap_advance, soft_clip
 from .supported_iq_model import CONTEXT, TAIL, TailForecast, frame_masks
 
 
 ARMS = ("overlap_fixed_observation", "overlap_innovation_observation")
+GAIN_ARMS = ("pyramid_observed_phase", "pyramid_innovation_phase")
 WINDOW = 256
 HOP = WINDOW // 2
 
@@ -39,12 +40,12 @@ class Frames:
 
 
 class SpectralGain(nn.Module):
-    def __init__(self):
+    def __init__(self, channels=4):
         super().__init__()
         self.match = nn.Sequential(nn.Linear(16, 32), nn.SiLU(), nn.Linear(32, 16))
-        self.gain = ConvStack(11, 4, (1, 3, 9, 21), spectral=True)
+        self.gain = ConvStack(11, channels, (1, 3, 9, 21), spectral=True)
 
-    def forward(self, frames, observed, guide):
+    def estimate(self, frames, observed, guide):
         f, g = frames.analysis(observed), frames.analysis(guide)
         p, q = f.abs().square(), g.abs().square()
         floor = (p.median(-1, keepdim=True).values / .69314718).clamp_min(.0003)
@@ -62,10 +63,60 @@ class SpectralGain(nn.Module):
         features = torch.stack((local, guide_level, pooled, variation.log1p(), cross.real,
                                 cross.imag, relative.real, relative.imag, unit.real, unit.imag,
                                 floor.log().expand_as(local)), 2)
-        a, u, v, uncertainty = self.gain(features.flatten(0, 1)).unflatten(0, f.shape[:2]).unbind(2)
+        logits = self.gain(features.flatten(0, 1)).unflatten(0, f.shape[:2])
+        return f, g, floor, logits
+
+    def forward(self, frames, observed, guide):
+        f, _, floor, logits = self.estimate(frames, observed, guide)
+        a, u, v, uncertainty = logits.unbind(2)
         # A signed real gain preserves phase. A separate bounded innovation can change it.
         residual = .85 * a.tanh() * f + .55 * torch.complex(u.tanh(), v.tanh()) * floor.sqrt()
         return frames.adjoint(residual), uncertainty
+
+
+class PyramidGuide(nn.Module):
+    """Create an observation-domain estimate from sample, local, and packet context."""
+
+    def __init__(self):
+        super().__init__()
+        self.resolutions = nn.ModuleList(ConvStack(8, 8, (1, 4, 16)) for _ in range(3))
+        self.merge = ConvStack(24, 2, (1, 4, 16, 48))
+
+    def forward(self, features):
+        length = features.shape[-1]
+        scales = []
+        for stride, branch in zip((1, 4, 16), self.resolutions, strict=True):
+            pooled = features if stride == 1 else F.avg_pool1d(features, stride)
+            latent = branch(pooled)
+            scales.append(latent if stride == 1 else F.interpolate(latent, size=length, mode="linear",
+                                                                       align_corners=False))
+        return as_complex(self.merge(torch.cat(scales, 1)).tanh())
+
+
+class SignedInnovationGain(SpectralGain):
+    def __init__(self):
+        super().__init__(channels=2)
+
+    def forward(self, frames, observed, guide, *, innovation_phase):
+        rotation = carrier_frame(observed)
+        y = (blocks(observed) * rotation).flatten(-2)
+        z = (blocks(guide) * rotation).flatten(-2)
+        f, g, _, logits = self.estimate(frames, y, z)
+        gain, uncertainty = logits.unbind(2)
+        innovation = f - g
+        signed_dose = .8 * gain.tanh() * innovation.abs()
+        observed_edit = frames.adjoint(signed_dose * torch.polar(torch.ones_like(gain), f.angle()))
+        innovation_edit = frames.adjoint(signed_dose * torch.polar(torch.ones_like(gain), innovation.angle()))
+        # Overlap can change the synthesized energy. Match the budget again after synthesis.
+        current = power(observed_edit)
+        budget = power(innovation_edit)
+        factor = (budget.clamp_min(1e-10) / current.clamp_min(1e-10)).sqrt()
+        supported = (current > 1e-10) & (budget > 1e-10)
+        observed_edit = torch.where(supported, factor * observed_edit, innovation_edit)
+        chosen, other = (innovation_edit, observed_edit) if innovation_phase else (observed_edit, innovation_edit)
+        effect = (blocks(chosen) * rotation.conj()).flatten(-2)
+        alternative = (blocks(other) * rotation.conj()).flatten(-2)
+        return observed - guide - effect, uncertainty, alternative - effect
 
 
 class Readout(NamedTuple):
@@ -82,6 +133,8 @@ class Readout(NamedTuple):
     tail: torch.Tensor
     dispersion: torch.Tensor
     unguarded: torch.Tensor
+    guide: torch.Tensor
+    counterfactual: torch.Tensor | None
 
 
 def solve(frames, action, target, anchor, regularizer, precision, capture, support):
@@ -109,11 +162,12 @@ def solve(frames, action, target, anchor, regularizer, precision, capture, suppo
 class OverlapRestorer(nn.Module):
     def __init__(self, arm):
         super().__init__()
-        if arm not in ARMS:
+        if arm not in ARMS + GAIN_ARMS:
             raise ValueError("Unknown overlapping evidence configuration")
         self.arm = arm
-        self.coarse_guide = ConvStack(8, 2, (1, 4, 16, 48))
-        self.first_gain = SpectralGain()
+        self.signed_innovation = arm in GAIN_ARMS
+        self.coarse_guide = PyramidGuide() if self.signed_innovation else ConvStack(8, 2, (1, 4, 16, 48))
+        self.first_gain = SignedInnovationGain() if self.signed_innovation else SpectralGain()
         self.second_gain = SpectralGain()
         self.estimator = nn.Sequential(nn.Linear(23, 96), nn.SiLU(), nn.Linear(96, 96), nn.SiLU())
         self.geometry = nn.Linear(96, 7)
@@ -132,8 +186,14 @@ class OverlapRestorer(nn.Module):
         lag1 = F.pad(y[:, 1:] * y[:, :-1].conj(), (1, 0))
         lag8 = F.pad(y[:, 8:] * y[:, :-8].conj(), (8, 0))
         pair = torch.cat((iq(y), iq(lag1), iq(lag8), iq(y.square())), 1)
-        guide = y + .30 * as_complex(self.coarse_guide(pair).tanh())
-        correction, noise_level = self.first_gain(frames, y, guide)
+        if self.signed_innovation:
+            guide = y + .9 * self.coarse_guide(pair)
+            correction, noise_level, alternative = self.first_gain(
+                frames, y, guide, innovation_phase=self.arm == GAIN_ARMS[1])
+        else:
+            guide = y + .30 * as_complex(self.coarse_guide(pair).tanh())
+            correction, noise_level = self.first_gain(frames, y, guide)
+            alternative = None
         early = y[:, :TAIL]
         later = y[:, TAIL:2 * TAIL]
         stats = self.estimator(torch.cat((
@@ -145,6 +205,7 @@ class OverlapRestorer(nn.Module):
         timing, activity, lam1, lam2, phase, coarse_strength, extra_strength = self.geometry(stats).split(1, -1)
         strength = activity.sigmoid()
         first = y - strength * correction
+        counterfactual = None if alternative is None else first + strength * alternative
 
         probability = timing.sigmoid()
         delay = (probability >= .5).to(probability)
@@ -200,7 +261,7 @@ class OverlapRestorer(nn.Module):
         if details:
             return Readout(final, measured, SimpleNamespace(scale=scale, action=action), first,
                            (stage1, stage2), coarse, timing, strength, noise_level, support, tail, dispersion,
-                           anchor + movement)
+                           anchor + movement, guide, counterfactual)
         return final * scale
 
 
@@ -227,6 +288,9 @@ def readout_loss(model, result, observed, clean, reference, signal, active, prob
     fit = fit + .23 * detail_cost(result.final, target)
     observation = ((power(result.measured - s) + .58 * power(result.first_measurement - s)) / denom
                    + .17 * detail_cost(result.measured, s))
+    if model.signed_innovation:
+        observation = observation + .35 * power(result.guide - s) / denom
+        observation = observation + .14 * detail_cost(result.guide, s)
     penalty = F.relu(power(result.final - target) - power(result.unguarded - target).detach())
     # Enforce alignment of each edit with the exact error and penalize edits that worsen the base IQ.
     for value in (result.first_measurement, result.measured):

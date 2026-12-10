@@ -12,7 +12,8 @@ from .source_pair_consistency_model import (ARMS, CONTEXT, TAIL, ConsistentResto
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
-from .overlap_innovation_iq_model import (ARMS as OVERLAP_ARMS, OverlapRestorer,
+from .overlap_innovation_iq_model import (ARMS as OVERLAP_ARMS, GAIN_ARMS as OVERLAP_GAIN_ARMS,
+                                          OverlapRestorer,
                                           readout_loss as overlap_readout_loss,
                                           training_loss as overlap_train_loss)
 from .aperture_gauge_iq_model import (ARMS as GAUGE_ARMS, GaugeRestorer, canonical_probes,
@@ -25,6 +26,7 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
+OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -42,15 +44,17 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == OVERLAP_ARMS:
+    if arms in OVERLAP_FAMILIES:
         names = (*names, *(f"{name}_first" for name in arms), *(f"{name}_unguarded" for name in arms))
+    if arms == OVERLAP_GAIN_ARMS:
+        names = (*names, *(f"{name}_counterfactual" for name in arms))
     if aperture_diagnostics(side, arms):
         names = (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
     return names
 
 
 def model_for(arm, side, *, shared_geometry=False):
-    if arm in OVERLAP_ARMS:
+    if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS:
         return OverlapRestorer(arm)
     if arm in GAUGE_ARMS:
         return GaugeRestorer(arm, NATIVE[side][1])
@@ -62,7 +66,7 @@ def model_for(arm, side, *, shared_geometry=False):
 
 
 def fit_loss(arm):
-    if arm in OVERLAP_ARMS:
+    if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS:
         return overlap_train_loss
     if arm in GAUGE_ARMS:
         return gauge_train_loss
@@ -255,7 +259,7 @@ def smoke(arms):
         for arm in arms:
             model = model_for(arm, side)
             batch_loss = fit_loss(arm)
-            labels = {"delay_target": active} if arm in OVERLAP_ARMS else {}
+            labels = {"delay_target": active} if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS else {}
             loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends, **labels)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
@@ -355,9 +359,16 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == OVERLAP_ARMS:
+            if arms in OVERLAP_FAMILIES:
                 outputs.extend(s.first_measurement * s.raw.scale for s in states)
                 outputs.extend(s.unguarded * s.raw.scale for s in states)
+            if arms == OVERLAP_GAIN_ARMS:
+                for s in states:
+                    observed = y / s.raw.scale
+                    no_gain = observed + s.activity * (s.guide - observed)
+                    torch.testing.assert_close(power(s.first_measurement - no_gain),
+                                               power(s.counterfactual - no_gain), atol=2e-7, rtol=2e-4)
+                    outputs.append(s.counterfactual * s.raw.scale)
             if aperture_diagnostics(side, arms):
                 outputs.extend(s.anchor * s.raw.scale for s in states)
                 outputs.extend((s.final - s.tail_edit) * s.raw.scale for s in states)
@@ -431,7 +442,8 @@ def main():
     p.add_argument("side", choices=tuple(NATIVE))
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
-    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS + SUPPORT_ARMS + OVERLAP_ARMS)
+    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS + SUPPORT_ARMS
+                   + OVERLAP_ARMS + OVERLAP_GAIN_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
@@ -443,11 +455,14 @@ def main():
     family.add_argument("--basis", action="store_true")
     family.add_argument("--learned-support", action="store_true")
     family.add_argument("--overlap-innovation", action="store_true")
+    family.add_argument("--overlap-gain", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.overlap_innovation:
+    if a.overlap_gain:
+        arms = OVERLAP_GAIN_ARMS
+    elif a.overlap_innovation:
         arms = OVERLAP_ARMS
     elif a.learned_support:
         arms = SUPPORT_ARMS
@@ -458,14 +473,14 @@ def main():
     if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS, SUPPORT_ARMS) or a.side != "wisig"
                               or (a.stage == "fit" and a.arm not in arms)):
         p.error("Geometry coverage requires a WiSig supported basis or hard-aperture family")
-    if a.shared_geometry and (arms not in (SUPPORT_ARMS, OVERLAP_ARMS) or a.geometry_covered
+    if a.shared_geometry and (arms not in (SUPPORT_ARMS, *OVERLAP_FAMILIES) or a.geometry_covered
                               or (a.stage == "fit" and a.arm not in arms)):
         p.error("Shared geometry requires learned support with same-side timing labels")
-    if a.full_coverage and (arms not in (SUPPORT_ARMS, OVERLAP_ARMS) or (a.side != "lora" and not a.shared_geometry)
+    if a.full_coverage and (arms not in (SUPPORT_ARMS, *OVERLAP_FAMILIES) or (a.side != "lora" and not a.shared_geometry)
                             or (a.stage == "fit" and a.arm not in arms)):
         p.error("Full source coverage requires learned support")
-    if a.stage in ("fit", "predict") and (arms == OVERLAP_ARMS or a.arm in OVERLAP_ARMS):
-        if arms != OVERLAP_ARMS or not (a.shared_geometry and a.full_coverage):
+    if a.stage in ("fit", "predict") and (arms in OVERLAP_FAMILIES or a.arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS):
+        if arms not in OVERLAP_FAMILIES or not (a.shared_geometry and a.full_coverage):
             p.error("Overlap family requires the same complete geometry sweep on both data sets")
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch,
