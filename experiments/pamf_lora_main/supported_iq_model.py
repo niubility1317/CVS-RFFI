@@ -12,7 +12,9 @@ from .factorized_iq_restore import (
 )
 
 
-ARMS = ("masked_inverse", "protected_gain", "counterfactual_route")
+BASE_ARMS = ("masked_inverse", "protected_gain", "counterfactual_route")
+DIRECTION_ARMS = ("equal_dose_local", "equal_dose_fingerprint")
+ARMS = BASE_ARMS + DIRECTION_ARMS
 TAIL = 24
 CONTEXT = 64
 HIDDEN = 64
@@ -21,6 +23,7 @@ HIDDEN = 64
 class Readouts(NamedTuple):
     final: torch.Tensor
     measurement: torch.Tensor
+    before_direction: torch.Tensor
     carrier: torch.Tensor
     coarse: torch.Tensor
     states: tuple
@@ -101,6 +104,8 @@ class SupportedRestorer(nn.Module):
         self.analog = ConvStack(8, 4, (1, 8, 32))
         self.priors = nn.ModuleList(ConvStack(10, 2, (1, 4, 16, 48)) for _ in range(2))
         self.tail_model = TailForecast()
+        if arm in DIRECTION_ARMS:
+            self.direction = ConvStack(12, 2, (1, 4, 12), spectral=True)
         self.mix = nn.Sequential(nn.Linear(HIDDEN + 6, HIDDEN), nn.SiLU(),
                                  nn.Linear(HIDDEN, 3 if arm == "counterfactual_route" else 1))
 
@@ -143,7 +148,22 @@ class SupportedRestorer(nn.Module):
             # Protect weak spectral structure and dominant coherent phase on the observed lattice.
             # A learned phase correction remains possible under independently measured noise evidence.
             freedom = (.08 + .5 * phase_freedom.sigmoid()) * (1 - .85 * rank)
-        noise = unframe(1.3 * real_gain.sigmoid() * (radial + freedom * other), rotation)
+        draft = 1.3 * real_gain.sigmoid() * (radial + freedom * other)
+        original_noise = unframe(draft, rotation)
+        if self.arm in DIRECTION_ARMS:
+            original_power = power(draft)
+            energy = original_power.clamp_min(1e-10)
+            orientation = draft / energy.sqrt()
+            direction_features = torch.cat((tf, iq(orientation).clamp(-4., 4.)), 2)
+            edit = self.direction(direction_features.flatten(0, 1)).unflatten(0, tf.shape[:2])
+            step = .6 * torch.complex(edit[:, :, 0].tanh(), edit[:, :, 1].tanh()) * energy.sqrt()
+            step = step - real_dot(step, draft) / energy * draft
+            proposal = draft + step
+            fixed_dose = proposal * (energy / power(proposal).clamp_min(1e-10)).sqrt()
+            rotated = torch.where(original_power > 1e-10, fixed_dose, draft)
+            noise = unframe(rotated, rotation)
+        else:
+            noise = original_noise
         compressed = power(noise).sqrt()
         prefix = y[:, :24].flip(-1)
         after = y[:, 25:49]
@@ -156,6 +176,7 @@ class SupportedRestorer(nn.Module):
         meas_mask, support = frame_masks(y, delay_prob)
         meas_mask = meas_mask * (.72 + .28 * delay_logit.sigmoid())
         measurement = y - damage * noise
+        before_direction = y - damage * original_noise
         carrier = (1 - delay_prob) * measurement + delay_prob * shift(measurement, self.delay)
         # The starting IQ uses zero for missing support instead of making reflected tail look observed.
         known = support * carrier
@@ -208,7 +229,7 @@ class SupportedRestorer(nn.Module):
             strength = gating.sigmoid()
             final = conservative + strength * (canonical_route - conservative)
         if details:
-            return Readouts(final, measurement, carrier, coarse, tuple(stages), action, scale, delay_logit, damage,
+            return Readouts(final, measurement, before_direction, carrier, coarse, tuple(stages), action, scale, delay_logit, damage,
                             support, tail, spread, gating, (base, conservative, canonical_route))
         return final * scale
 
@@ -260,6 +281,26 @@ def train_loss(model, observed, clean, reference, signal, active, probe, forward
     if model.arm != "masked_inverse":
         rotation = carrier_frame(y)
         loss = loss + .45 * detail_error(st.measurement, z, rotation) + .45 * detail_error(st.final, target, rotation)
+    if model.arm in DIRECTION_ARMS:
+        estimate = spectrum(correction, rotation)
+        exact = spectrum(wanted, rotation)
+        # Match direction independent of dose, even when raw low-energy bins dominate counting.
+        width = estimate.shape[-1]
+        bands = 16
+        a = estimate.unflatten(-1, (bands, width // bands))
+        b = exact.unflatten(-1, (bands, width // bands))
+        da = a / power(a).clamp_min(1e-10).sqrt()
+        db = b / power(b).clamp_min(1e-10).sqrt()
+        reliability = power(b) / (.015 + power(b))
+        relative_direction = power(da - db)
+        if model.arm == "equal_dose_fingerprint":
+            signal_bins = spectrum(z, rotation).unflatten(-1, (bands, width // bands))
+            band_signal = power(signal_bins)
+            ratio = band_signal / (.008 + power(b))
+            weak = torch.exp(-.5 * ratio.clamp_min(.06).log().square())
+            reliability = reliability * (1 + 1.6 * weak)
+        angle = (reliability * relative_direction).mean((1, 2)).clamp_max(4.)
+        loss = loss + .65 * active * angle
     if model.arm == "counterfactual_route":
         errors = torch.cat([power(v.detach() - target) + .16 * shape(v.detach(), target)
                             for v in st.candidates], -1)

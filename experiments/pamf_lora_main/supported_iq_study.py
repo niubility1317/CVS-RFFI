@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .supported_iq_model import ARMS, CONTEXT, TAIL, ReceiveAction, SupportedRestorer, power, train_loss
+from .supported_iq_model import (ARMS, BASE_ARMS, DIRECTION_ARMS, CONTEXT, TAIL, ReceiveAction,
+                                 SupportedRestorer, power, train_loss)
+from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 
 
@@ -16,7 +18,9 @@ PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121301
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
-MODES = ("strong", "raw", *ARMS, *(f"{name}_measured" for name in ARMS))
+def modes(arms):
+    return ("strong", "raw", *arms, *(f"{name}_measured" for name in arms),
+            *(f"{name}_before_direction" for name in arms if name in DIRECTION_ARMS))
 
 
 def model_for(arm, side):
@@ -109,7 +113,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     print("SUPPORTED_FROZEN", side, arm, selected, flush=True)
 
 
-def smoke():
+def smoke(arms):
     torch.set_num_threads(2)
     for side, (n, _) in NATIVE.items():
         y = torch.randn(2, n, dtype=torch.complex64)
@@ -117,7 +121,7 @@ def smoke():
         u = torch.randn_like(y)
         active = torch.tensor([True, False])
         ends = torch.tensor([72, 128])
-        for arm in ARMS:
+        for arm in arms:
             model = model_for(arm, side)
             loss = train_loss(model, y, x, x, x, active, u, y, x, ends)
             if not bool(loss.isfinite()):
@@ -131,12 +135,16 @@ def smoke():
             torch.testing.assert_close((a.apply(y).conj() * x).sum().real,
                                        (y.conj() * a.adjoint(x)).sum().real, atol=.002, rtol=.0001)
             torch.testing.assert_close(model(y), st.final * st.scale)
+            if arm in DIRECTION_ARMS:
+                torch.testing.assert_close(power(blocks(y / st.scale - st.measurement)),
+                                           power(blocks(y / st.scale - st.before_direction)),
+                                           atol=1e-6, rtol=1e-4)
     print("SUPPORTED_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed):
+def load_candidates(folder, side, seed, arms):
     result = []
-    for arm in ARMS:
+    for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
@@ -148,7 +156,7 @@ def load_candidates(folder, side, seed):
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed):
+def predict(project, side, out, weights, batch, panel, seed, arms):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -157,7 +165,7 @@ def predict(project, side, out, weights, batch, panel, seed):
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed)
+    models = load_candidates(weights, side, seed, arms)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -178,8 +186,16 @@ def predict(project, side, out, weights, batch, panel, seed):
             y = io.arr_tensor(x["raw"][j:j + batch], "cuda:0")
             clean = io.arr_tensor(ref[j:j + batch], "cuda:0")
             states = [model(y, details=True) for model in models]
+            for state, arm in zip(states, arms, strict=True):
+                if arm in DIRECTION_ARMS:
+                    normalized = y / state.scale
+                    a = power(blocks(normalized - state.measurement))
+                    b = power(blocks(normalized - state.before_direction))
+                    torch.testing.assert_close(a, b, atol=2e-6, rtol=2e-4)
             outputs = [strong(y)[2], y, *(s.final * s.scale for s in states),
-                       *(s.measurement * s.scale for s in states)]
+                       *(s.measurement * s.scale for s in states),
+                       *(s.before_direction * s.scale for s, a in zip(states, arms, strict=True)
+                         if a in DIRECTION_ARMS)]
             logits = [reader(v) for v in outputs]
             if any(t.shape != (len(y), identity.CLASSES_PER_SIDE[side]) or not bool(t.isfinite().all()) for t in logits):
                 raise ValueError("Nonfinite same-side frozen prediction")
@@ -193,16 +209,17 @@ def predict(project, side, out, weights, batch, panel, seed):
         wave.append(np.concatenate(metrics, -1))
         print("SUPPORTED_PREDICTED", side, panel, scene, len(ids), flush=True)
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
-                   views=bench.SCENES, modes=MODES, predictions=np.stack(scores), wave=np.stack(wave))
+                   views=bench.SCENES, modes=modes(arms), predictions=np.stack(scores), wave=np.stack(wave))
     print("SUPPORTED_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
-def score(project, side, root, seed):
+def score(project, side, root, seed, arms):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import packet_dose_ladder as ladder
     from .packet_iq_policy import BASELINES, pair_summary
 
+    labels = modes(arms)
     data = []
     for k in (0, 1):
         folder = root / f"panel{k}"
@@ -210,9 +227,9 @@ def score(project, side, root, seed):
         f = bench.load_npz(folder / "predictions.npz")
         p, w = f["predictions"], f["wave"]
         if (str(f["side"]) != side or int(f["seed"]) != seed or int(f["panel"]) != k
-                or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != MODES
-                or p.shape != (7, len(MODES), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
-                or w.shape != (7, len(MODES), 2, len(ids)) or not np.isfinite(w).all()
+                or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != labels
+                or p.shape != (7, len(labels), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
+                or w.shape != (7, len(labels), 2, len(ids)) or not np.isfinite(w).all()
                 or any(not np.array_equal(f[key], v) for key, v in zip(("ids", "rx", "day"), (ids, rx, day), strict=True))):
             raise ValueError("Prediction matrix not fully frozen")
         data.append((ids, rx, p, w))
@@ -227,13 +244,13 @@ def score(project, side, root, seed):
                            correct=correct[:, k].sum(-1).tolist(),
                            scene_net=(correct[:, k].sum(-1) - baseline.sum(-1)).tolist(),
                            nmse=float(wave[1:, k, 0].mean()), edit_rms=float(wave[1:, k, 1].mean()))
-                for k, mode in enumerate(MODES)}
+                for k, mode in enumerate(labels)}
 
     panels = [summary(z, row[3], row[1]) for z, row in zip(hits, data, strict=True)]
     combined = summary(np.concatenate(hits, -1), np.concatenate([row[3] for row in data], -1),
                        np.concatenate([row[1] for row in data]))
     qualify = {arm: bool(all(z[arm]["practical"]["net"] > 0 and z[arm]["clean_net"] >= 0 for z in panels)
-                         and combined[arm]["practical"]["ci95_pp"][0] > 0) for arm in ARMS}
+                         and combined[arm]["practical"]["ci95_pp"][0] > 0) for arm in arms}
     bench.write_json(root / "supported_scores.json", dict(side=side, baseline=BASELINES[side],
                      seed=seed, scenes=bench.SCENES, panels=panels, combined=combined, qualify=qualify))
     print("SUPPORTED_TRUTH_LAST_COMPLETE", side, flush=True)
@@ -251,15 +268,17 @@ def main():
     p.add_argument("--seed", type=int, default=MODEL_SEED)
     p.add_argument("--panel", type=int, choices=(0, 1))
     p.add_argument("--models", type=Path)
+    p.add_argument("--direction-study", action="store_true")
     a = p.parse_args()
+    arms = DIRECTION_ARMS if a.direction_study else BASE_ARMS
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
     elif a.stage == "predict":
-        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed)
+        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms)
     elif a.stage == "score":
-        score(a.project, a.side, a.root, a.seed)
+        score(a.project, a.side, a.root, a.seed, arms)
     else:
-        smoke()
+        smoke(arms)
 
 
 if __name__ == "__main__":
