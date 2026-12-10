@@ -7,7 +7,7 @@ import sys
 
 
 def main():
-    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity','dose_train','gain_stack','gain_r69_lora','parallel_iq','parallel_formal','packet_cf','packet_policy','dose_ladder','anchor_confirm'):
+    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus','direction_train','direction_identity','dose_train','gain_stack','gain_r69_lora','parallel_iq','parallel_formal','packet_cf','packet_policy','dose_ladder','anchor_confirm','scratch_joint'):
         raise ValueError('Pass study|identity|oracle|consensus, project root, then the selected entry point arguments')
     target, project=sys.argv[1],Path(sys.argv[2])
     release=Path(__file__).resolve().parents[2]
@@ -25,7 +25,7 @@ def main():
     module = {'direction_train':'directional_iq_study', 'direction_identity':'directional_iq_identity',
               'dose_train':'directional_iq_dose','gain_stack':'dura_gain_stack_study',
               'gain_r69_lora':'dura_gain_r69_lora_study', 'parallel_iq':'parallel_iq_study',
-              'parallel_formal':'parallel_iq_formal', 'packet_cf':'packet_counterfactual', 'packet_policy':'packet_iq_policy','dose_ladder':'packet_dose_ladder','anchor_confirm':'packet_anchor_confirmation'}.get(
+              'parallel_formal':'parallel_iq_formal', 'packet_cf':'packet_counterfactual', 'packet_policy':'packet_iq_policy','dose_ladder':'packet_dose_ladder','anchor_confirm':'packet_anchor_confirmation','scratch_joint':'scratch_joint_restore_study'}.get(
         target, f'evidence_conditioned_{target}')
     runpy.run_module(f'{package}.{module}',run_name='__main__')
 
