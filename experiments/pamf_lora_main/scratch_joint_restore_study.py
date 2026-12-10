@@ -149,7 +149,7 @@ def load_models(root, side, seed):
     out = []
     for variant in VARIANTS:
         model = ScratchRestorer(variant).cuda().eval()
-        raw = torch.load(root / f"{variant}.pt", weights_only=True, map_location="cpu")
+        raw = torch.load(root / variant / "final.pt", weights_only=True, map_location="cpu")
         if (raw["side"], raw["variant"], raw["seed"], raw["initialization"]) != (side, variant, seed, "random_only"):
             raise ValueError("Wrong scratch checkpoint")
         model.load_state_dict(raw["state"], strict=True)
