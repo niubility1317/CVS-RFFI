@@ -1,0 +1,126 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 源域 clean 参考波形排序诊断",
+  "description": "固定原两支和验证物理包，按对 clean IQ 的波形/保形误差选择输出，衡量监督目标对识别的影响。仅离线诊断。",
+  "tags": [
+    "pawr-net",
+    "oracle",
+    "source-v",
+    "no-fit"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02"
+  ],
+  "authorization": "用户要求验证无预设主分支的选择，使用已评分的合法源V进行故障归因，不读取正式目标或训练任何权重。",
+  "code": {
+    "commit": "0dcce1cb624a11d55ed1d8ca896487ddd0c408a6",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01-release",
+    "environment": "N607 torch2.1，分侧CPU真值后评分",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_branch_proxy_audit.py",
+      "experiments/pamf_lora_main/pawr_branch_proxy_audit_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX 独立",
+    "representation": "WiSig 256/LoRa 8192 复 IQ；在同一恢复器内按实际观测长度适配，forward只有IQ",
+    "contract_ref": "r02 PAWR-Net 同域权重及 docs/PROJECT_PROTOCOL.md；对侧只作已登记源V验证",
+    "physical_ids_ref": "r02 两个同侧源V面板，每侧1200包，仅配对clean诊断",
+    "split_id": "original-r02-source-paired",
+    "roles": {
+      "U_s": "无",
+      "V": "已冻结同侧clean与受扰IQ，clean作为oracle选择依据"
+    },
+    "target": "无"
+  },
+  "permissions": {
+    "regime": "离线clean参考诊断，结果不用于训练或选择生产 checkpoint",
+    "query_use": "无正式目标"
+  },
+  "checkpoint": {
+    "initialization": "完全复用本侧原routing.pt和缓存冻结识别实验预测",
+    "sources": [
+      "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02"
+    ],
+    "selection_rule": "比较同包两分支相对clean波形或多尺度形状的损失"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-proxy-audit-root",
+    "gpu_policy": "GPU0 WiSig，GPU1 LoRa",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01",
+    "launch_command": "两侧离线诊断predict后独立CPU score",
+    "stop_rule": "数据物理ID、视图不匹配或非有限即中止"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora/combined.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "IQ与形状oracle相对原主基线净纠错/损伤"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "physical packet"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_branch_proxy_audit.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_branch_proxy_audit.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "offline paired clean oracle",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_proxy_audit.py",
+      "seeds": {
+        "model": null,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "固定旧权重，诊断无训练；旧物理面板与固定重采样。",
+      "budget_ref": "不训练",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig/audit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01-release/experiments/pamf_lora_main/pawr_branch_proxy_audit_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "offline paired clean oracle",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_proxy_audit.py",
+      "seeds": {
+        "model": null,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "固定旧权重，诊断无训练；旧物理面板与固定重采样。",
+      "budget_ref": "不训练",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora/audit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01-release/experiments/pamf_lora_main/pawr_branch_proxy_audit_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/lora/combined.json"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-10T17:19:11+00:00"
+}

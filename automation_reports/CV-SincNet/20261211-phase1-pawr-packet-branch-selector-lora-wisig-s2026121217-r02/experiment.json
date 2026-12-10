@@ -1,0 +1,207 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02",
+  "group_id": "pawr-packet-branch-selection",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 无固定主分支的逐包恢复选择",
+  "description": "原同域两支各自独立训练后固定；两支对同一IQ包同时运行，等变共享IQ风险评分选择完整波形，首次同源及交换来源2×2源域验证。",
+  "tags": [
+    "pawr-net",
+    "dual-path",
+    "packet-selection",
+    "source-only",
+    "iq-only"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r01"
+  ],
+  "authorization": "2026-12-11 用户要求不提前指定主分支，模型自行选择并设计验证；每套恢复器的两支各自独立训练且只使用同一单一数据集。暂停蒸馏。",
+  "code": {
+    "commit": "3a5a8890658a857888abf535c97ac7ecd1050b30",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI torch2.1 FP32，CPU独立scorer",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_branch_selection.py",
+      "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+      "experiments/pamf_lora_main/pawr_branch_selection_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX 独立",
+    "representation": "WiSig 256/LoRa 8192 复 IQ；在同一恢复器内按实际观测长度适配，forward只有IQ",
+    "contract_ref": "r02 PAWR-Net 同域权重及 docs/PROJECT_PROTOCOL.md；对侧只作已登记源V验证",
+    "physical_ids_ref": "每侧固定720源U物理包拟合、120互斥校准，复用两侧固定两面板×600物理包；每包源V clean六practical",
+    "split_id": "original-r02-source-paired",
+    "roles": {
+      "L_s": "无额外",
+      "U_s": "同侧IQ clean/left/right 与同侧两个冻结恢复器输出",
+      "V": "逐对来源独立测试的旧两个源面板；不用于训练或阈值",
+      "target": "无"
+    }
+  },
+  "permissions": {
+    "regime": "严格同侧训练，训练无F或TX；2×2跨域仅在源V使用同一冻结完整模型，无再拟合、无测试源路由先验",
+    "query_use": "不访问正式目标",
+    "claim_scope": "单seed源域配对；原两面板历史已经报告，独立配对时不使用目标"
+  },
+  "checkpoint": {
+    "initialization": "复用已实际独立训练的本侧原始DURA与实增益，均从r02 heads_only冻结读取；gate随机独立初始化。fit后单一routing.pt固化两支+双头与阈值。",
+    "sources": [
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+    ],
+    "selection_rule": "IQ误差和局部保形各固定1120步；保守决策差值只用120源U选择。共同评分器不读分支位号或数据集ID；严格对称观测并列由IQ波形自身解决。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-route-root",
+    "gpu_policy": "本侧拟合GPU0/1，WiSig->WiSig GPU0，WiSig->LoRa GPU2，LoRa->WiSig GPU6，LoRa->LoRa GPU1；每GPU本任务一条",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02",
+    "launch_command": "复用r01两套原权重和三个健康预测行；补LoRa->WiSig独立识别器完成预测，再独立评分四格。",
+    "stop_rule": "预检分支任一不执行、非有限、同域对照回放变化、预测路由/输出不一致、source/input越界时停止相应行。低分属于科学结果照常记。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/routing.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/routing.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/score.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "和测试侧原主基线与定版PAWR的净纠错和配对95%区间",
+      "DURA及实增益原输出各自正确数，真值最优选择上限",
+      "实际选择比例与每支独有正确的捕获/误切换",
+      "同一冻结权重的2×2源域结果"
+    ],
+    "dimensions": [
+      "训练域",
+      "验证域",
+      "双物理源面板",
+      "场景",
+      "候选"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-wisig",
+      "method": "observation, IQ rank, IQ and shape rank, uncertainty fallback",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+      "seeds": {
+        "model": 2026121217,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "既有物理两面板按固定旧seed；运行种子只控制同域选择器，不改变已固定恢复器权重；无support及新增扰动。",
+      "optimizer": "AdamW WD .001",
+      "lr": 0.00035,
+      "budget_ref": "每侧两种评分损失分别1120步，复用同侧720/120；域外只测试",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release/experiments/pamf_lora_main/pawr_branch_selection_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig --test wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "wisig-lora",
+      "method": "observation, IQ rank, IQ and shape rank, uncertainty fallback",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+      "seeds": {
+        "model": 2026121217,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "既有物理两面板按固定旧seed；运行种子只控制同域选择器，不改变已固定恢复器权重；无support及新增扰动。",
+      "optimizer": "AdamW WD .001",
+      "lr": 0.00035,
+      "budget_ref": "每侧两种评分损失分别1120步，复用同侧720/120；域外只测试",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release/experiments/pamf_lora_main/pawr_branch_selection_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora --test lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/wisig/lora/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-wisig",
+      "method": "observation, IQ rank, IQ and shape rank, uncertainty fallback",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+      "seeds": {
+        "model": 2026121217,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "既有物理两面板按固定旧seed；运行种子只控制同域选择器，不改变已固定恢复器权重；无support及新增扰动。",
+      "optimizer": "AdamW WD .001",
+      "lr": 0.00035,
+      "budget_ref": "每侧两种评分损失分别1120步，复用同侧720/120；域外只测试",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release/experiments/pamf_lora_main/pawr_branch_selection_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig --test wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-lora",
+      "method": "observation, IQ rank, IQ and shape rank, uncertainty fallback",
+      "config_ref": "experiments/pamf_lora_main/pawr_branch_selection_study.py",
+      "seeds": {
+        "model": 2026121217,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "既有物理两面板按固定旧seed；运行种子只控制同域选择器，不改变已固定恢复器权重；无support及新增扰动。",
+      "optimizer": "AdamW WD .001",
+      "lr": 0.00035,
+      "budget_ref": "每侧两种评分损失分别1120步，复用同侧720/120；域外只测试",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release/experiments/pamf_lora_main/pawr_branch_selection_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora --test lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/lora/lora/combined.json"
+      ]
+    }
+  ],
+  "replaces_run_id": "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r01",
+  "notes": [
+    "r01 两套本域独立拟合完成。LoRa→WiSig 固定识别器加载时和 LoRa 同名归档加载器冲突，未写预测。r02 只修复这一评测入口，其他三格全部复用 r01 冻结预测。"
+  ],
+  "registered_at": "2026-12-10T17:13:57+00:00"
+}
