@@ -1,0 +1,3 @@
+{"at": "2026-12-10T15:04:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T15:05:19+00:00", "status": "RUNNING", "note": "Same-domain IQ only.", "evidence": ["N607 controller PIDs 2470463/2470467. Physically isolated GPU0/GPU1, real-checkpoint smoke, release verified."], "row_id": null}
+{"at": "2026-12-10T15:09:34+00:00", "status": "FAILED", "note": "Replace the affected prediction positions in r02 with identical trained weights.", "evidence": ["LoRa scorer blocked six extrapolated dose violations, before loading source truth. Training weights and reliable predictions retained."], "row_id": null}

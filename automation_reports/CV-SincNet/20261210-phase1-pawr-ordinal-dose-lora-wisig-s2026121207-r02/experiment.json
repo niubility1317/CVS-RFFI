@@ -1,0 +1,163 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02",
+  "group_id": "pawr-net-compression",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 剂量饱和定向修复",
+  "description": "只更新首轮同域学生的剂量输出，目标匹配原紧凑版扰动包各级覆盖及 clean 编辑上限。两种独立阈值设定：完整五级或硬上限0.3%；同方向同目标覆盖。",
+  "tags": [
+    "pawr-net",
+    "compression",
+    "action-distill",
+    "same-dose",
+    "fresh-source-v"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01",
+    "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r01"
+  ],
+  "authorization": "2026-12-10 用户要求优化蒸馏剪枝，多个版本独立训练及验证；同侧训练与源域稳定后才考虑正式目标。",
+  "code": {
+    "commit": "f22c9ee3754cc36123d332b9e5a14ad121a386dd",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI torch 2.1 FP32；独立CPU评分；同卡B1匹配墙钟",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_ordinal_dose.py",
+      "experiments/pamf_lora_main/pawr_ordinal_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX独立",
+    "representation": "WiSig 256复采样；LoRa原生8192点；纯幅度窗口32/128",
+    "contract_ref": "PAWR-Net r02及 docs/PROJECT_PROTOCOL.md;",
+    "physical_ids_ref": "源训练720+独立阈值120；复用上轮已冻结两旧面板和原新增600源面板",
+    "split_id": "same registered source roles; expanded fit and isolated threshold",
+    "roles": {
+      "L_s": "无",
+      "U_s": "同侧 IQ clean/left/right 和已冻PAWR与压缩辅助输出",
+      "V": "复用当前已曝光3个诊断面板，冻结预测后独立真值评分",
+      "target": "无"
+    }
+  },
+  "permissions": {
+    "regime": "同域 IQ 与冻结本域教师 IQ，训练校准确认不读取F、TX、源V或目标；无跨域权重",
+    "query_use": "正式目标未访问",
+    "claim_scope": "有上轮结果的原物理源V诊断，无新盲面板或目标证据"
+  },
+  "checkpoint": {
+    "initialization": "WiSig 使用同域直接动作学生，LoRa 使用同域保形学生。保留其方向重量，只重训剂量MLP及同侧阈值。",
+    "sources": [
+      "20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01",
+      "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+    ],
+    "selection_rule": "复用r01实际训练权重、阈值、样本和冻结方向；只落实推理硬上限。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-ordinal-hardcap-root",
+    "gpu_policy": "WiSig物理GPU0拟合/旧源验证、6新源预测；LoRa物理GPU1拟合/旧源验证、7新源预测；每GPU本任务最多一进程",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02",
+    "launch_command": "复用已训练 ordinal.pt，识别头重算 r01 中越过硬上限的六条预测，其他复用。随后同源域独立评分和B1测时。",
+    "stop_rule": "非法源域/非有限输出/当前原版回放偏差在写预测前终止受影响侧；负结果照常评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/ordinal.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/ordinal.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/repair.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/repair.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "本域原主基线、定版PAWR、上一轮压缩版三配对比较",
+      "旧源1200、新源600分别统计与分景",
+      "同窗口同有效覆盖0.3%反事实、实际修改覆盖及剂量分布",
+      "完整参数与B1 p50/p95"
+    ],
+    "dimensions": [
+      "数据集",
+      "模型",
+      "面板",
+      "scene",
+      "paired physical IQ"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_ordinal_dose.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_ordinal_dose.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "ordinal dose, matched target histogram and same coverage cap003",
+      "config_ref": "experiments/pamf_lora_main/pawr_ordinal_dose.py",
+      "seeds": {
+        "model": 2026121207,
+        "split": 2026121073,
+        "data": 2026121073,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "各侧独立；固定已有源ID与上轮完全相同V面板，无新渲染或support。",
+      "optimizer": "AdamW .001 weight decay",
+      "lr": 0.00035,
+      "budget_ref": "复用r01真实800步权重，本技术恢复不改变拟合",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/repair.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/repair.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02-release/experiments/pamf_lora_main/pawr_ordinal_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/ordinal.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "ordinal dose, matched target histogram and same coverage cap003",
+      "config_ref": "experiments/pamf_lora_main/pawr_ordinal_dose.py",
+      "seeds": {
+        "model": 2026121207,
+        "split": 2026121073,
+        "data": 2026121073,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "各侧独立；固定已有源ID与上轮完全相同V面板，无新渲染或support。",
+      "optimizer": "AdamW .001 weight decay",
+      "lr": 0.00035,
+      "budget_ref": "复用r01真实800步权重，本技术恢复不改变拟合",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/repair.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/repair.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02-release/experiments/pamf_lora_main/pawr_ordinal_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/ordinal.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/lora/timing.json"
+      ]
+    }
+  ],
+  "replaces_run_id": "20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r01",
+  "notes": [
+    "r01训练完成。WiSig已评分，LoRa评分在连接真值前拦截三面板各两条越界剂量。r02将硬上限应用于可行档位并只补已定位的六条预测。"
+  ],
+  "registered_at": "2026-12-10T15:09:34+00:00"
+}
