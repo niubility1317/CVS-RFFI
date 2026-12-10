@@ -1,0 +1,255 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "共享粗估计下的等剂量三方向与首次保形写回",
+  "description": "两侧分别从零训练固定笛卡尔、学习方向选择、局部保形写回三种。固定粗估计的三方向在已冻结权重上同窗同剂量比较。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+    "20261211-phase1-balanced-aperture-causal-wisig-s2026121321-r01",
+    "20261211-phase1-carrier-factorial-aperture-gauge-lora-wisig-m1-r01"
+  ],
+  "code": {
+    "commit": "52824df48c2f8623cd294a9aea22e66546700478",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/shared_basis_iq_model.py"
+    ]
+  },
+  "data": {
+    "dataset": "本侧R60模拟配对IQ与同侧真算子探针。WiSig双几何组6030拟合、360留出，同z实验的合法数据；LoRa自身无偏固定延迟几何6050拟合、360校准。",
+    "contract_ref": "原生两长度、匹配各自仅源域仿真真干扰和作用，V仅推理和完整冻结后独立打分。WiSig源U真实时移独立监督。",
+    "physical_ids_ref": "训练只用R60和R105同一侧12800物理包缓存的原生载荷子集。两个源V面板先前曝光并同训练源U互斥，两组各600个不同同侧物理包。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "本轮八条恢复器随机独立初始化，原两条载频型号仅作冻结外部对照。拟合完全不加载任何历史恢复权重或识别器。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "每版拟合2400步，每个家族内使用相同的本侧未参与拟合的360个源U包，按受扰和clean波形及算子损失选冻结步。每个实例均选中2400步。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-shared-basis-first",
+    "gpu_policy": "WiSig GPU5/6/2，LoRa GPU0/1/7；一个本run进程/卡",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01",
+    "launch_command": "每侧三个fit和两个源V预测及独立score，由发布包dispatch脚本运行。",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_cartesian/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_ranked/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_shape/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_cartesian/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_ranked/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_shape/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。",
+    "mechanistic_contrasts": "B版同一权重固定实增益、正交、笛卡尔、学习逐窗选择分别评分，逐窗核对修正RMS与带外保护；WiSig另取三模型对齐锚点以定位首次写回。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/panel0 --seed 2026121321 --basis --geometry-covered --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models --panel 0 --batch 40",
+        "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/panel1 --seed 2026121321 --basis --geometry-covered --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models --panel 1 --batch 40"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/panel0 --seed 2026121329 --basis --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models --panel 0 --batch 7",
+        "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/panel1 --seed 2026121329 --basis --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models --panel 1 --batch 7"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_basis_cartesian",
+      "method": "basis_cartesian",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_cartesian/final.pt --seed 2026121321 --basis --geometry-covered --arm basis_cartesian --batch 24 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig --seed 2026121321 --basis --geometry-covered",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_cartesian/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_cartesian",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/basis_cartesian.log",
+      "gpu": 5
+    },
+    {
+      "row_id": "wisig_basis_ranked",
+      "method": "basis_ranked",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_ranked/final.pt --seed 2026121321 --basis --geometry-covered --arm basis_ranked --batch 24 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig --seed 2026121321 --basis --geometry-covered",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_ranked/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_ranked",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/basis_ranked.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "wisig_basis_shape",
+      "method": "basis_shape",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_shape/final.pt --seed 2026121321 --basis --geometry-covered --arm basis_shape --batch 24 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig --seed 2026121321 --basis --geometry-covered",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_shape/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/models/basis_shape",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig/basis_shape.log",
+      "gpu": 2
+    },
+    {
+      "row_id": "lora_basis_cartesian",
+      "method": "basis_cartesian",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_cartesian/final.pt --seed 2026121329 --basis --arm basis_cartesian --batch 2 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora --seed 2026121329 --basis",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_cartesian/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_cartesian",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/basis_cartesian.log",
+      "gpu": 0
+    },
+    {
+      "row_id": "lora_basis_ranked",
+      "method": "basis_ranked",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_ranked/final.pt --seed 2026121329 --basis --arm basis_ranked --batch 2 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora --seed 2026121329 --basis",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_ranked/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_ranked",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/basis_ranked.log",
+      "gpu": 1
+    },
+    {
+      "row_id": "lora_basis_shape",
+      "method": "basis_shape",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_shape/final.pt --seed 2026121329 --basis --arm basis_shape --batch 2 --steps 2400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora --seed 2026121329 --basis",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_shape/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/models/basis_shape",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/lora/basis_shape.log",
+      "gpu": 7
+    }
+  ],
+  "registered_at": "2026-12-10T17:41:57+00:00"
+}

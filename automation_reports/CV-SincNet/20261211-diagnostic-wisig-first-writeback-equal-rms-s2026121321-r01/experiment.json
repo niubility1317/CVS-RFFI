@@ -1,0 +1,128 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "WiSig 首次写回两档同修正量反事实",
+  "description": "复用冻结WiSig保形版及识别器，同锚点在保形原生剂量和普通原生剂量分别等RMS比方向，不重新拟合。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01"
+  ],
+  "code": {
+    "commit": "17823e9910ab41bf5cab21fca52b5d3f4d571d9d",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/shared_basis_writeback_diagnostic.py"
+    ]
+  },
+  "data": {
+    "dataset": "既有WiSig两组源V面板共1200物理包，clean和六种practical。",
+    "contract_ref": "原生两长度、匹配各自仅源域仿真真干扰和作用，V仅推理和完整冻结后独立打分。WiSig源U真实时移独立监督。",
+    "physical_ids_ref": "与共享方向主run冻结WiSig面板完全一致，无新样本或噪声。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "不训练，复用本轮WiSig basis_shape真实冻结step1600权重和同一冻结识别器。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "结构、剂量和两面板在读取源侧TX真值前固定。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-first-write-equal-rms",
+    "gpu_policy": "WiSig面板0/1 分别GPU5/6",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+    "launch_command": "单包中的predict0/predict1/score脚本，不启动任何拟合",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01/panel0/counterfactual.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01/panel1/counterfactual.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。",
+    "mechanistic_contrasts": "shape/plain首次写回在两个等RMS基准上两两配对，原锚和已经归档类别数组必须逐条匹配。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": [
+      "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release/experiments/pamf_lora_main/\")\n\nfrom experiments.cric_dura_comparison.bootstrap import numerical_policy\nnumerical_policy()\nfrom experiments.pamf_lora_main.shared_basis_writeback_diagnostic import main\nmain()\n' predict '/home/szu2070436088/2510044040/CV-SincNet' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01' --panel 0",
+      "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release/experiments/pamf_lora_main/\")\n\nfrom experiments.cric_dura_comparison.bootstrap import numerical_policy\nnumerical_policy()\nfrom experiments.pamf_lora_main.shared_basis_writeback_diagnostic import main\nmain()\n' predict '/home/szu2070436088/2510044040/CV-SincNet' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01' --panel 1"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "wisig_first_writeback_equal_rms",
+      "method": "frozen basis_shape paired replay at both observed first-step doses",
+      "config_ref": "experiments/pamf_lora_main/shared_basis_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release/experiments/pamf_lora_main/\")\n\nfrom experiments.cric_dura_comparison.bootstrap import numerical_policy\nnumerical_policy()\nfrom experiments.pamf_lora_main.shared_basis_writeback_diagnostic import main\nmain()\n' predict '/home/szu2070436088/2510044040/CV-SincNet' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01' --panel 0",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01-release/experiments/pamf_lora_main/\")\n\nfrom experiments.cric_dura_comparison.bootstrap import numerical_policy\nnumerical_policy()\nfrom experiments.pamf_lora_main.shared_basis_writeback_diagnostic import main\nmain()\n' score '/home/szu2070436088/2510044040/CV-SincNet' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01/wisig' '/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01'",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01/scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "相同本侧粗估计定义独立随机拟合。WiSig使用双几何R60对照数据划分；LoRa原生裁去固定时移的自身源训练划分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-wisig-first-writeback-equal-rms-s2026121321-r01/score.log",
+      "gpu": [
+        5,
+        6
+      ]
+    }
+  ],
+  "registered_at": "2026-12-10T17:54:04+00:00"
+}

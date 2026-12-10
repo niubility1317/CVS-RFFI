@@ -1,0 +1,3 @@
+{"at": "2026-12-10T17:41:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T17:43:54+00:00", "status": "RUNNING", "note": "六条同侧随机拟合实际更新。脚本、PID、CWD、卡位、真实源U条件和两长度张量校验已读回；源V冻结后自动评分。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01"], "row_id": null}
+{"at": "2026-12-10T17:57:29+00:00", "status": "ANALYZED", "note": "六条独立随机训练与两侧源域评分完成。LoRa同剂量实增益+47、笛卡尔+46、正交−265。主基线未超越，目标读取0。", "evidence": ["E:/type10-7/local_artifacts/20261211-phase1-shared-basis-first-writeback-lora-wisig-m1-r01"], "row_id": null}
