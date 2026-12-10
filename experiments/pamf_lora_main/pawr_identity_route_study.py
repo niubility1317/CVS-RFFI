@@ -215,7 +215,7 @@ def predict(project,source,test,root,out,batch,which):
             preds.append(np.asarray(torch.cat((labels,labels.gather(1,k)),1).T.tolist(),dtype=np.int16))
             choices.append(np.asarray(k.T.tolist(),dtype=np.int8))
             if which=='fresh' and source==test:
-                main=0 if test=='wisig' else 1
+                main=0 if test=='wisig' else len(BRANCHES)-1
                 # Only for replaying the previously frozen native control. The
                 # candidate selector never uses this evaluator's identity.
                 original=compact.forward(control,amp,dose,threshold,y)
@@ -269,10 +269,15 @@ def score(project,source,test,root,out):
             raise ValueError('Both paths must predict all source V packets before truth access')
         if which=='fresh':
             reference=dual.bench.load_npz(root/test/test/'fresh.npz')
-            prior=reference['fresh_native']
-            if (str(reference['source'])!=test or str(reference['test'])!=test or prior.shape!=(7,2,len(ids)) or
+            archived=reference['fresh_native']
+            actual=reference['predictions']
+            if (str(reference['source'])!=test or str(reference['test'])!=test or archived.shape!=(7,2,len(ids)) or
+                    actual.shape!=(7,len(BRANCHES)+len(route.MODES),len(ids)) or
+                    tuple(reference['modes'])!=(*BRANCHES,*route.MODES) or
                     any(not np.array_equal(reference[n],v) for n,v in zip(('ids','rx','day'),(ids,rx,day),strict=True))):
                 raise ValueError('New source-V native control has a different packet manifest')
+            native_idx=0 if test=='wisig' else len(BRANCHES)-1
+            prior=np.stack((actual[:,native_idx],archived[:,1]),axis=1)
         if any(np.intersect1d(ids,a[0]).size for a in records):
             raise ValueError('A source panel overlaps another validation panel')
         records.append((ids,rx,k,np.concatenate((prior,p),axis=1)))
