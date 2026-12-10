@@ -9,6 +9,8 @@ import torch
 
 from .source_pair_consistency_model import (ARMS, CONTEXT, TAIL, ConsistentRestorer,
                                             one_loss, power, training_loss)
+from .channel_phase_transport_iq_model import (ARMS as TRANSPORT_ARMS, HOP as PHASE_HOP, PHASE_SOURCE,
+                                                TransportRestorer, phase_loss)
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
@@ -26,7 +28,7 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS)
+OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -54,6 +56,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in TRANSPORT_ARMS:
+        return TransportRestorer(arm)
     if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS:
         return OverlapRestorer(arm)
     if arm in GAUGE_ARMS:
@@ -65,7 +69,21 @@ def model_for(arm, side, *, shared_geometry=False):
     return ConsistentRestorer(arm, NATIVE[side][1])
 
 
+def transport_readout(model, state, observed, clean, reference, signal, active, probes, ends, *,
+                      delay_target, phase_rate):
+    loss = overlap_readout_loss(model, state, observed, clean, reference, signal, active, probes, ends,
+                                delay_target=delay_target)
+    return loss + .18 * phase_loss(state.framing, phase_rate, active)
+
+
+def transport_training(model, observed, _second, clean, reference, signal, active, p, ap, ah, ends, **labels):
+    state = model(observed, details=True)
+    return transport_readout(model, state, observed, clean, reference, signal, active, (p, ap, ah), ends, **labels)
+
+
 def fit_loss(arm):
+    if arm in TRANSPORT_ARMS:
+        return transport_training
     if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS:
         return overlap_train_loss
     if arm in GAUGE_ARMS:
@@ -119,9 +137,26 @@ def covered_indices(project, side, causal, original_held, *, shared_geometry=Fal
     return torch.tensor(fitting), torch.tensor(held)
 
 
+def attach_phase_targets(data, folder, side, use, held):
+    bank = torch.load(folder / "phase_targets.pt", weights_only=True, map_location="cpu")
+    expected = torch.cat((use, held)).sort().values
+    labels = bank["phase_rate"]
+    if ((bank["side"], bank["source"], bank["provenance"]) != (side, PAIR_RUN, PHASE_SOURCE)
+            or not torch.equal(bank["indices"], expected)
+            or labels.shape != (len(expected), data["clean"].shape[-1] // PHASE_HOP)
+            or not bool(labels.isfinite().all())):
+        raise ValueError("Invalid same-side exact practical simulator targets")
+    rates = torch.full((len(data["clean"]), labels.shape[-1]), float("nan"), dtype=torch.float32)
+    rates[expected] = labels
+    return dict(data, phase_rate=rates)
+
+
 def delay_labels(data, indices, active, device, covered):
     if covered:
-        return {"delay_target": (data["causal"][indices].bool() & active).to(device)}
+        result = {"delay_target": (data["causal"][indices].bool() & active).to(device)}
+        if "phase_rate" in data:
+            result["phase_rate"] = data["phase_rate"][indices].to(device)
+        return result
     return {}
 
 
@@ -147,7 +182,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, OverlapRestorer):
+            if isinstance(model, TransportRestorer):
+                readout_loss = transport_readout
+            elif isinstance(model, OverlapRestorer):
                 readout_loss = overlap_readout_loss
             elif isinstance(model, GaugeRestorer):
                 readout_loss = gauge_scoring_loss
@@ -198,6 +235,9 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
     if covered or shared_geometry:
         use, held = covered_indices(project, side, data["causal"], held, shared_geometry=shared_geometry)
         print("GEOMETRY_COVERED", side, len(use), len(held), int(data["causal"][use].sum()), flush=True)
+    if arm in TRANSPORT_ARMS:
+        data = attach_phase_targets(data, out.parents[2], side, use, held)
+        print("CONSISTENT_PHASE_SUPERVISION", side, PHASE_SOURCE, len(use), len(held), flush=True)
     model = model_for(arm, side, shared_geometry=shared_geometry).to(device)
     batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
@@ -244,7 +284,8 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
         torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, probes=PROBE_RUN,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
                         source_cost=best_value, geometry_covered=covered, full_coverage=full_coverage,
-                        distinct_views=seen, shared_geometry=shared_geometry, state=weights), stream)
+                        distinct_views=seen, shared_geometry=shared_geometry,
+                        phase_supervision=PHASE_SOURCE if arm in TRANSPORT_ARMS else None, state=weights), stream)
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
 
 
@@ -259,7 +300,9 @@ def smoke(arms):
         for arm in arms:
             model = model_for(arm, side)
             batch_loss = fit_loss(arm)
-            labels = {"delay_target": active} if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS else {}
+            labels = {"delay_target": active} if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS + TRANSPORT_ARMS else {}
+            if arm in TRANSPORT_ARMS:
+                labels["phase_rate"] = torch.zeros(2, n // PHASE_HOP)
             loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends, **labels)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
@@ -300,6 +343,8 @@ def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=Fa
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
             raise ValueError("Wrong frozen same-side random checkpoint")
+        if arm in TRANSPORT_ARMS and raw.get("phase_supervision") != PHASE_SOURCE:
+            raise ValueError("Checkpoint does not contain the registered training-only phase provenance")
         model = model_for(arm, side, shared_geometry=shared_geometry).cuda().eval()
         model.load_state_dict(raw["state"], strict=True)
         result.append(model)
@@ -443,7 +488,7 @@ def main():
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
     p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS + SUPPORT_ARMS
-                   + OVERLAP_ARMS + OVERLAP_GAIN_ARMS)
+                   + OVERLAP_ARMS + OVERLAP_GAIN_ARMS + TRANSPORT_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
@@ -456,11 +501,14 @@ def main():
     family.add_argument("--learned-support", action="store_true")
     family.add_argument("--overlap-innovation", action="store_true")
     family.add_argument("--overlap-gain", action="store_true")
+    family.add_argument("--phase-transport", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.overlap_gain:
+    if a.phase_transport:
+        arms = TRANSPORT_ARMS
+    elif a.overlap_gain:
         arms = OVERLAP_GAIN_ARMS
     elif a.overlap_innovation:
         arms = OVERLAP_ARMS
@@ -479,7 +527,7 @@ def main():
     if a.full_coverage and (arms not in (SUPPORT_ARMS, *OVERLAP_FAMILIES) or (a.side != "lora" and not a.shared_geometry)
                             or (a.stage == "fit" and a.arm not in arms)):
         p.error("Full source coverage requires learned support")
-    if a.stage in ("fit", "predict") and (arms in OVERLAP_FAMILIES or a.arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS):
+    if a.stage in ("fit", "predict") and (arms in OVERLAP_FAMILIES or any(a.arm in group for group in OVERLAP_FAMILIES)):
         if arms not in OVERLAP_FAMILIES or not (a.shared_geometry and a.full_coverage):
             p.error("Overlap family requires the same complete geometry sweep on both data sets")
     if a.stage == "fit":

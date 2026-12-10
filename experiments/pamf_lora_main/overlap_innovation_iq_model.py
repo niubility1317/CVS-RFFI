@@ -97,8 +97,8 @@ class SignedInnovationGain(SpectralGain):
     def __init__(self):
         super().__init__(channels=2)
 
-    def forward(self, frames, observed, guide, *, innovation_phase):
-        rotation = carrier_frame(observed)
+    def forward(self, frames, observed, guide, *, innovation_phase, quadratic=True):
+        rotation = carrier_frame(observed) if quadratic else observed.new_ones((1, 1, 1))
         y = (blocks(observed) * rotation).flatten(-2)
         z = (blocks(guide) * rotation).flatten(-2)
         f, g, _, logits = self.estimate(frames, y, z)
@@ -135,11 +135,15 @@ class Readout(NamedTuple):
     unguarded: torch.Tensor
     guide: torch.Tensor
     counterfactual: torch.Tensor | None
+    framing: tuple | None
 
 
-def solve(frames, action, target, anchor, regularizer, precision, capture, support):
+def solve(frames, action, target, anchor, regularizer, precision, capture, support, rotation=None):
     def weight(x):
-        return capture * frames.adjoint(precision * frames.analysis(capture * x))
+        value = capture * x
+        if rotation is None:
+            return capture * frames.adjoint(precision * frames.analysis(value))
+        return capture * rotation.conj() * frames.adjoint(precision * frames.analysis(rotation * value))
 
     def normal(delta):
         return support * action.adjoint(weight(action.apply(support * delta))) + regularizer * delta
@@ -177,6 +181,21 @@ class OverlapRestorer(nn.Module):
         self.tail_forecast = TailForecast()
         self.trust = nn.Sequential(nn.Linear(96 + 6, 64), nn.SiLU(), nn.Linear(64, 1))
 
+    def first_evidence(self, frames, y, pair):
+        if self.signed_innovation:
+            guide = y + .9 * self.coarse_guide(pair)
+            correction, noise_level, alternative = self.first_gain(
+                frames, y, guide, innovation_phase=self.arm == GAIN_ARMS[1])
+        else:
+            guide = y + .30 * as_complex(self.coarse_guide(pair).tanh())
+            correction, noise_level = self.first_gain(frames, y, guide)
+            alternative = None
+        return guide, correction, noise_level, alternative, None
+
+    def second_evidence(self, frames, observed, guide, framing):
+        update, uncertainty = self.second_gain(frames, observed, guide)
+        return update, uncertainty, None
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] % WINDOW:
             raise ValueError("Expected a native complex grid divisible by the analysis window")
@@ -186,14 +205,7 @@ class OverlapRestorer(nn.Module):
         lag1 = F.pad(y[:, 1:] * y[:, :-1].conj(), (1, 0))
         lag8 = F.pad(y[:, 8:] * y[:, :-8].conj(), (8, 0))
         pair = torch.cat((iq(y), iq(lag1), iq(lag8), iq(y.square())), 1)
-        if self.signed_innovation:
-            guide = y + .9 * self.coarse_guide(pair)
-            correction, noise_level, alternative = self.first_gain(
-                frames, y, guide, innovation_phase=self.arm == GAIN_ARMS[1])
-        else:
-            guide = y + .30 * as_complex(self.coarse_guide(pair).tanh())
-            correction, noise_level = self.first_gain(frames, y, guide)
-            alternative = None
+        guide, correction, noise_level, alternative, framing = self.first_evidence(frames, y, pair)
         early = y[:, :TAIL]
         later = y[:, TAIL:2 * TAIL]
         stats = self.estimator(torch.cat((
@@ -236,15 +248,15 @@ class OverlapRestorer(nn.Module):
 
         precision = (-noise_level.clamp(-3., 3.)).exp()
         stage1 = solve(frames, action, first, prior(0, coarse, first), .08 + .72 * lam1.sigmoid(),
-                       precision, capture, support)
+                       precision, capture, support, None if framing is None else framing[0])
         # Estimate the remaining measurement error against the first physically consistent solution.
-        proposal, later_noise = self.second_gain(frames, first, action.apply(stage1))
+        proposal, later_noise, second_rotation = self.second_evidence(frames, first, action.apply(stage1), framing)
         extra = strength * soft_clip(proposal, .6 * power(y - first).clamp_min(1e-12).sqrt() + .004)
         revised = first - extra_strength.sigmoid() * extra
         target = revised if self.arm == ARMS[1] else first
         metric = (-later_noise.clamp(-3., 3.)).exp()
         stage2 = solve(frames, action, target, prior(1, stage1, target), .08 + .72 * lam2.sigmoid(),
-                       metric, capture, support)
+                       metric, capture, support, second_rotation)
 
         native_edit = action.apply(stage2) - target
         axis = target / target.abs().clamp_min(1e-6)
@@ -261,7 +273,7 @@ class OverlapRestorer(nn.Module):
         if details:
             return Readout(final, measured, SimpleNamespace(scale=scale, action=action), first,
                            (stage1, stage2), coarse, timing, strength, noise_level, support, tail, dispersion,
-                           anchor + movement, guide, counterfactual)
+                           anchor + movement, guide, counterfactual, framing)
         return final * scale
 
 
@@ -305,7 +317,8 @@ def readout_loss(model, result, observed, clean, reference, signal, active, prob
         power(action.adjoint(p) - adjoint) / (.06 + power(adjoint))
     )
     frames = Frames(y)
-    actual_noise = frames.analysis(n).abs().square()
+    noise_coordinates = n if result.framing is None else n * result.framing[0]
+    actual_noise = frames.analysis(noise_coordinates).abs().square()
     variance = F.smooth_l1_loss(result.noise_level, (actual_noise + .03).log().clamp(-5., 3.),
                                 reduction="none").mean((1, 2))[:, None]
     lookup = ends[:, None] + torch.arange(TAIL, device=y.device)

@@ -26,7 +26,8 @@ SCENES = ("practical_high", "practical_mid", "practical_low_suburban",
 
 
 def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_hz, policy, *,
-                    split="fit", oracle=False, zero_context=False, native_metadata=False):
+                    split="fit", oracle=False, zero_context=False, native_metadata=False,
+                    normalized=False, phase_trace=False):
     if oracle and zero_context:
         raise ValueError("Oracle action replay is defined only for reflected context")
     if native_metadata and not oracle:
@@ -43,7 +44,11 @@ def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_
     level = np.sqrt(np.mean(np.abs(raw)**2))
     if not np.isfinite(level) or level <= 0.:
         raise ValueError("Expected a finite nonzero source IQ packet")
-    raw = raw / level
+    if normalized:
+        if abs(level - 1.) > 2e-6:
+            raise ValueError("Expected the original normalized source-U IQ")
+    else:
+        raw = raw / level
     sample = np.pad(raw, (0, latency))
     keys = ("shared-observation-gain", split, scene, str(sample_id))
     stream = ChannelStream(cfg, stable_seed(policy["disturbance_seed"], *keys),
@@ -62,6 +67,9 @@ def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_
     dot = np.vdot(canonical, signal)
     phase = dot / abs(dot) if abs(dot) > 1e-8 else 1. + 0.j
     aligned = (raw * phase).astype(np.complex64)
+    if phase_trace:
+        main = trace["operator_main"][aperture]
+        return raw, aligned, observed, signal, noise, main / np.abs(main)
     if not oracle:
         return raw, aligned, observed, signal, noise
 
