@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .scratch_joint_restore import VARIANTS, Channel, ScratchRestorer, shape_terms, training_loss, power
+from .scratch_joint_restore import VARIANTS, Channel, ScratchRestorer, paired_phase, shape_terms, training_loss, power
 
 
 SOURCE = {
@@ -46,7 +46,7 @@ def bank(project, side, device):
 
 
 @torch.no_grad()
-def assess(model, data, held, batch, rate):
+def assess(model, data, held, batch, rate, recipe):
     model.eval()
     score = torch.zeros(3, device=data.device)
     for ix in held.split(batch):
@@ -54,14 +54,21 @@ def assess(model, data, held, batch, rate):
         norms = power(x).clamp_min(1e-8)
         for view in range(3):
             out = model(data[view, ix], rate)
-            score[view] += (power(out - x) / norms).sum()
+            target = x
+            if recipe == "phase_power":
+                target, coherence = paired_phase(data[view, ix], x)
+                envelope = (power(out).clamp_min(1e-8).sqrt() - norms.sqrt()).square()
+                score[view] += (((.15 + .85 * coherence.square()) * power(out - target) +
+                                 .7 * envelope) / norms + .16 * shape_terms(out, target)).sum()
+            else:
+                score[view] += (power(out - x) / norms).sum()
     result = (score / len(held)).tolist()
     if not all(np.isfinite(result)):
         raise RuntimeError("Nonfinite source validation")
     return result
 
 
-def fit(project, side, out, variant, seed, steps, batch):
+def fit(project, side, out, variant, seed, steps, batch, recipe):
     if out.exists():
         raise FileExistsError(out)
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -80,7 +87,7 @@ def fit(project, side, out, variant, seed, steps, batch):
         model.train()
         ix = use[torch.randint(len(use), (batch,), device=device)]
         view = torch.randint(0, 3, (batch,), device=device)
-        value = training_loss(model, data[view, ix], data[0, ix], view == 0, rate)
+        value = training_loss(model, data[view, ix], data[0, ix], view == 0, rate, recipe)
         if not bool(value.isfinite()):
             raise ValueError("Nonfinite training objective")
         opt.zero_grad(set_to_none=True)
@@ -91,7 +98,7 @@ def fit(project, side, out, variant, seed, steps, batch):
         if step == 1 or step % 100 == 0:
             print("SCRATCH_FIT", side, variant, step, float(value), flush=True)
         if step == 1 or step % 400 == 0 or step == steps:
-            costs = assess(model, data, held, batch, rate)
+            costs = assess(model, data, held, batch, rate, recipe)
             cost = costs[0] + (costs[1] + costs[2]) / 2
             print("SCRATCH_VALIDATION", side, variant, step, costs, flush=True)
             if cost < best_cost:
@@ -100,7 +107,7 @@ def fit(project, side, out, variant, seed, steps, batch):
                 selected, selected_costs = step, costs
     with out.open("xb") as stream:
         torch.save(dict(side=side, variant=variant, seed=seed, budget=steps, step=selected,
-                        source_validation=selected_costs, initialization="random_only", state=state), stream)
+                        source_validation=selected_costs, initialization="random_only", recipe=recipe, state=state), stream)
     print("SCRATCH_FROZEN", side, variant, selected, flush=True)
 
 
@@ -112,11 +119,13 @@ def smoke():
         flag = torch.tensor([False, False, True])
         for variant in VARIANTS:
             model = ScratchRestorer(variant)
-            value = training_loss(model, y, x, flag, sample_rate(side))
-            value.backward()
-            for name, p in model.named_parameters():
-                if p.grad is None or not bool(p.grad.isfinite().all()) or not bool(p.grad.abs().max() > 0):
-                    raise ValueError(f"No finite learning signal for {variant}/{name}")
+            for recipe in ("native", "phase_power"):
+                model.zero_grad(set_to_none=True)
+                value = training_loss(model, y, x, flag, sample_rate(side), recipe)
+                value.backward()
+                for name, p in model.named_parameters():
+                    if p.grad is None or not bool(p.grad.isfinite().all()) or not bool(p.grad.abs().max() > 0):
+                        raise ValueError(f"No finite learning signal for {variant}/{recipe}/{name}")
             assert model(y, sample_rate(side)).shape == y.shape
         coef = torch.randn(3, 14, dtype=torch.complex64) * .2
         op = Channel(coef, length)
@@ -145,12 +154,13 @@ def prepare(project, side, out):
         print("SCRATCH_PANEL_PREPARED", side, k, len(ids), flush=True)
 
 
-def load_models(root, side, seed):
+def load_models(root, side, seed, recipe):
     out = []
     for variant in VARIANTS:
         model = ScratchRestorer(variant).cuda().eval()
         raw = torch.load(root / variant / "final.pt", weights_only=True, map_location="cpu")
-        if (raw["side"], raw["variant"], raw["seed"], raw["initialization"]) != (side, variant, seed, "random_only"):
+        if (raw["side"], raw["variant"], raw["seed"], raw["initialization"], raw.get("recipe", "native")) != (
+                side, variant, seed, "random_only", recipe):
             raise ValueError("Wrong scratch checkpoint")
         model.load_state_dict(raw["state"], strict=True)
         out.append(model)
@@ -158,7 +168,7 @@ def load_models(root, side, seed):
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed):
+def predict(project, side, out, weights, batch, panel, seed, recipe):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -168,7 +178,7 @@ def predict(project, side, out, weights, batch, panel, seed):
     ids, rx, day = ladder.selection(out, side, panel)
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    candidates = load_models(weights, side, seed)
+    candidates = load_models(weights, side, seed, recipe)
     width = SOURCE[side][1]
     probe = torch.randn(2, width, device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
@@ -205,11 +215,11 @@ def predict(project, side, out, weights, batch, panel, seed):
         print("SCRATCH_PREDICTED", side, panel, scene, len(ids), flush=True)
 
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
-                   views=bench.SCENES, modes=EVAL_MODES, predictions=np.stack(scores), wave=np.stack(wav))
+                   views=bench.SCENES, modes=EVAL_MODES, predictions=np.stack(scores), wave=np.stack(wav), recipe=recipe)
     print("SCRATCH_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
-def score(project, side, root, seed):
+def score(project, side, root, seed, recipe):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import packet_dose_ladder as ladder
@@ -223,7 +233,7 @@ def score(project, side, root, seed):
         p = payload["predictions"]
         w = payload["wave"]
         if (str(payload["side"]) != side or int(payload["panel"]) != k or int(payload["seed"]) != seed or
-            tuple(payload["views"]) != bench.SCENES or tuple(payload["modes"]) != EVAL_MODES or
+            str(payload.get("recipe", "native")) != recipe or tuple(payload["views"]) != bench.SCENES or tuple(payload["modes"]) != EVAL_MODES or
             p.shape != (7, len(EVAL_MODES), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side] or
             w.shape != (7, len(EVAL_MODES), 2, len(ids)) or not np.isfinite(w).all() or
             any(not np.array_equal(payload[a], b) for a, b in zip(("ids", "rx", "day"), (ids, rx, day), strict=True))):
@@ -248,7 +258,7 @@ def score(project, side, root, seed):
                       np.concatenate([d[1] for d in data]))
     qualify = {m: bool(all(r[m]["practical"]["net"] > 0 and r[m]["clean_net"] >= 0 for r in res)
                        and joint[m]["practical"]["ci95_pp"][0] > 0) for m in VARIANTS}
-    bench.write_json(root / "scratch_scores.json", dict(side=side, seed=seed, baseline=BASELINES[side],
+    bench.write_json(root / "scratch_scores.json", dict(side=side, seed=seed, baseline=BASELINES[side], recipe=recipe,
                      scenes=bench.SCENES, screens=res, combined=joint, qualify=qualify))
     print("SCRATCH_INDEPENDENT_TRUTH_LAST_COMPLETE", side, flush=True)
 
@@ -265,18 +275,19 @@ def main():
     parser.add_argument("--steps", type=int, default=1600)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--panel", choices=(0, 1), type=int, default=0)
+    parser.add_argument("--recipe", choices=("native", "phase_power"), default="native")
     args = parser.parse_args()
     if args.stage == "smoke":
         torch.set_num_threads(1)
         smoke()
     elif args.stage == "fit":
-        fit(args.project, args.side, args.root, args.variant, args.seed, args.steps, args.batch)
+        fit(args.project, args.side, args.root, args.variant, args.seed, args.steps, args.batch, args.recipe)
     elif args.stage == "prepare":
         prepare(args.project, args.side, args.root)
     elif args.stage == "predict":
-        predict(args.project, args.side, args.root, args.models, args.batch, args.panel, args.seed)
+        predict(args.project, args.side, args.root, args.models, args.batch, args.panel, args.seed, args.recipe)
     else:
-        score(args.project, args.side, args.root, args.seed)
+        score(args.project, args.side, args.root, args.seed, args.recipe)
 
 
 if __name__ == "__main__":

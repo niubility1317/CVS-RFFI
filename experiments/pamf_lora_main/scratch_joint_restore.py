@@ -206,9 +206,20 @@ def shape_terms(z, target):
     return shape
 
 
-def training_loss(model, y, x, is_clean, rate):
+def paired_phase(y, x):
+    cross = (x.conj() * y).mean(-1)
+    length = cross.abs()
+    rotation = torch.where(length > 1e-8, cross / length.clamp_min(1e-8), torch.ones_like(cross))
+    coherence = length / (power(x) * power(y)).clamp_min(1e-12).sqrt()
+    return x * rotation[:, None], coherence.clamp(0., 1.)
+
+
+def training_loss(model, y, x, is_clean, rate, recipe="native"):
     out, observed, coarse, scale, op, traces = model(y, rate, details=True)
     target = x / scale
+    coherence = None
+    if recipe == "phase_power":
+        target, coherence = paired_phase(observed, target)
     valid = (~is_clean).to(x.real.dtype)
     main = power(out - target)
     clean = power(out - observed)
@@ -223,5 +234,11 @@ def training_loss(model, y, x, is_clean, rate):
         negative = F.relu(power(edit) - 2 * along)
         transverse = F.relu(power(edit) - along.square() / size)
         path = path + negative + .25 * transverse
+    if coherence is not None:
+        fidelity = .15 + .85 * coherence.square()
+        envelope = (power(out).clamp_min(1e-8).sqrt() - power(target).clamp_min(1e-8).sqrt()).square()
+        return (fidelity * (main + .14 * power(coarse - target)) + .16 * shape + .7 * envelope +
+                .14 * operator + .035 * residual + .16 * valid * path +
+                .04 * valid * clean + 1.5 * is_clean * clean).mean()
     return (main + .14 * power(coarse - target) + .065 * shape + .14 * operator +
             .035 * residual + .18 * valid * path + 1.5 * is_clean * clean).mean()
