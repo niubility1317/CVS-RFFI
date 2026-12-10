@@ -1,0 +1,3 @@
+{"at": "2026-12-10T12:55:58+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T12:57:04+00:00", "status": "RUNNING", "note": "六条分别随机初始化并更新参数，N607 Torch2.1端到端梯度/伴随已确认。复用两个源V面板做机制诊断，两面板冻结后自动独立评分。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-aligned-shape-lora-wisig-s2026121201-r01"], "row_id": null}
+{"at": "2026-12-10T13:00:56+00:00", "status": "ANALYZED", "note": "六次从零完整拟合、双侧预测文件全部冻结、两独立侧truth-last评分结束。所有候选的实用六景净差与置信区间低于本侧原始强对照。正式七景未启动。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-scratch-aligned-shape-lora-wisig-s2026121201-r01"], "row_id": null}

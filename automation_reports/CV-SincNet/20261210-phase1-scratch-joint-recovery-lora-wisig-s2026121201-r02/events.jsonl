@@ -1,0 +1,3 @@
+{"at": "2026-12-10T12:43:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T12:44:04+00:00", "status": "RUNNING", "note": "已更换纯整数源索引路径，六个side×variant已取得第1步训练及360个源U校准包读数。面板继续由r01准备，r02只读引用。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r02"], "row_id": null}
+{"at": "2026-12-10T12:57:04+00:00", "status": "ANALYZED", "note": "六次拟合到1600步，双侧两源V面板独立truth-last评分全部完成，所有变体未超过各自主基线。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r02"], "row_id": null}

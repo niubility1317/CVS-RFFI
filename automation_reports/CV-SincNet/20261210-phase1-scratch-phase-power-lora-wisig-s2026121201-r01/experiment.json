@@ -1,0 +1,234 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "完整恢复器相位参照与能量保护训练对照",
+  "description": "同三种从零端到端结构。用同包实收y与参考x确定统一相位，有效相干度加权波形误差，增设包RMS约束并强化局部形状。源U256包相位诊断启发该实验，在读取任何源域识别成绩之前选定。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r02",
+    "20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r01"
+  ],
+  "code": {
+    "commit": "2182eac95e9abb9e43d1d4f32dc5beb2cd0f22a5",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "独立训练WiSig Main和LoRa Multi-RX原生全段IQ。WiSig 6120源U拟合、360互斥校准；LoRa 3480源U拟合、360校准；每侧两个新源V面板各600包。",
+    "contract_ref": "已验证的本侧legal-source-pairs及源V既有原生信道回放，未改变源/目标合同。",
+    "physical_ids_ref": "训练与校准由各侧接收组源U元数据独立划分；源V排除阶梯及锚点等所有历史指定面板，两个新面板物理包不交叠。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只允许本侧clean/left/right并隐藏TX，训练和校准按物理包互斥。",
+      "V": "仅冻结原生识别器独立源测试，两批各600，全部预测固定后读标签。",
+      "target": "本run不读，正式七景以两侧稳定正收益为前置。"
+    }
+  },
+  "permissions": {
+    "regime": "原合法IQ配对，F-free拟合，无预训练权重，无对侧数据。",
+    "query_use": "无"
+  },
+  "checkpoint": {
+    "initialization": "随机新建整链，粗恢复、信道估计、学习先验、实增益、剂量和直通头一起更新。对照和F仅在冻结后独立预测。",
+    "sources": [
+      {
+        "ref": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02",
+        "role": "本侧原始配对IQ字段，不读模型权重或教师输出"
+      },
+      {
+        "ref": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02",
+        "role": "本侧原始配对IQ字段，不读模型权重或教师输出"
+      }
+    ],
+    "selection_rule": "同独立源U360包选最小配置损失的固定步。采用相干度加权对齐波形误差、包幅度和局部形状；门槛和评分口径不使用此前候选V结果。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig三版在GPU0依次拟合；LoRa GPU2/5/6；后续WiSig预测GPU0/6，LoRa GPU2/5，同卡本run无并发。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01",
+    "launch_command": "相同种子与源U训练步数；只读共用r01的两独立源V实际IQ，预测、标签和输出分离。",
+    "stop_rule": "真实基座核验、来源分离、非有限、预测覆盖或丢失失败时停影响行；保留既有进程。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/scratch_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/parallel/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/gain_prior/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/joint_dose/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/scratch_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/parallel/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/gain_prior/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/joint_dose/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_parallel",
+      "method": "parallel_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/parallel/final.pt --variant parallel --steps 1600 --batch 40 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/parallel/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/parallel",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/parallel.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig --recipe phase_power"
+    },
+    {
+      "row_id": "wisig_gain_prior",
+      "method": "gain_prior_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/gain_prior/final.pt --variant gain_prior --steps 1600 --batch 40 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/gain_prior/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/gain_prior",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/gain_prior.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig --recipe phase_power"
+    },
+    {
+      "row_id": "wisig_joint_dose",
+      "method": "joint_dose_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/joint_dose/final.pt --variant joint_dose --steps 1600 --batch 40 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/joint_dose/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/models/joint_dose",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig/joint_dose.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/wisig --recipe phase_power"
+    },
+    {
+      "row_id": "lora_parallel",
+      "method": "parallel_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/parallel/final.pt --variant parallel --steps 1600 --batch 8 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/parallel/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/parallel",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/parallel.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora --recipe phase_power"
+    },
+    {
+      "row_id": "lora_gain_prior",
+      "method": "gain_prior_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/gain_prior/final.pt --variant gain_prior --steps 1600 --batch 8 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/gain_prior/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/gain_prior",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/gain_prior.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora --recipe phase_power"
+    },
+    {
+      "row_id": "lora_joint_dose",
+      "method": "joint_dose_scratch_end_to_end_phase_power",
+      "config_ref": "experiments/pamf_lora_main/scratch_joint_restore.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/joint_dose/final.pt --variant joint_dose --steps 1600 --batch 8 --seed 2026121201 --recipe phase_power",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/joint_dose/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/scratch_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121201,
+        "split": 2026121202,
+        "data": 2026121203,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "同侧固定源U划分、随机初值和预算，两个源V种子1203/1207。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/models/joint_dose",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora/joint_dose.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py scratch_joint /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-phase-power-lora-wisig-s2026121201-r01/lora --recipe phase_power"
+    }
+  ],
+  "registered_at": "2026-12-10T12:47:57+00:00"
+}
