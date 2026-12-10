@@ -13,6 +13,14 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 MODES=('rms_select','direction_select','benefit_mix','benefit_orth','benefit_select')
 READOUTS=('raw','strong','fixed_mix','fixed_orth',*MODES,'benefit_guarded')
+SIGNED_MODES=('signed_rms','signed_benefit')
+SIGNED_READOUTS=('raw','strong','fixed_mix','fixed_orth',*SIGNED_MODES,'signed_guarded',
+                 'signed_rms_matched','signed_benefit_matched')
+
+
+def signed_actions(proposals):
+    a,b=proposals.unbind(1)
+    return torch.stack((a,-a,b,-b),1)
 
 
 class Fork:
@@ -136,16 +144,17 @@ def geometry(data):
 
 
 class Selector(nn.Module):
-    def __init__(self,width=64):
+    def __init__(self,width=64,options=2):
         super().__init__()
         self.body=nn.Sequential(nn.Conv1d(12,width,5,padding=2),nn.SiLU(),
             nn.Conv1d(width,width,5,padding=4,dilation=2),nn.SiLU(),
             nn.Conv1d(width,width,3,padding=1),nn.SiLU())
-        self.logits=nn.Conv1d(width,3,1)
-        self.utility=nn.Conv1d(width,2,1)
+        self.logits=nn.Conv1d(width,options+1,1)
+        self.utility=nn.Conv1d(width,options,1)
         nn.init.zeros_(self.logits.weight)
         with torch.no_grad():
-            self.logits.bias.copy_(torch.tensor([2.0,0.,0.]))
+            self.logits.bias.zero_()
+            self.logits.bias[0]=2.
 
     def forward(self,features,proposals,mode):
         c=self.body(features)
@@ -184,7 +193,7 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     wave=(power(edit-need)/norm).mean(1)
     keep=(power(edit)/(.01*level)).mean(1)
     loss=(practical*wave+.8*clean*keep).mean()
-    if mode=='rms_select' or wave_only:
+    if mode in ('rms_select','signed_rms') or wave_only:
         return loss
     along=product(edit,need)
     need_power=power(need).clamp_min(1e-9)
@@ -198,9 +207,18 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     with torch.no_grad():
         expected=rank_target(base,.8*proposals,target,norm.squeeze(-1)).clamp(-3,3)
         expected=torch.where(clean[:,None],-power(.8*proposals).squeeze(-1)/(.01*level.squeeze(-1))[:,None],expected)
-        allowed=(0,1) if mode=='benefit_mix' else ((0,2) if mode=='benefit_orth' else (0,1,2))
+        allowed=(0,1) if mode=='benefit_mix' else ((0,2) if mode=='benefit_orth' else tuple(range(logits.shape[1])))
         logits_target=torch.cat((torch.full_like(expected[:,:1],.015),expected),1)
         choice=(logits_target[:,allowed]/.09).softmax(1)
     preference=-(choice*logits[:,allowed].log_softmax(1)).sum(1).mean()
     calibration=F.smooth_l1_loss(utility,expected,beta=.15)
-    return loss+.30*preference+.28*calibration
+    loss=loss+.30*preference+.28*calibration
+    if mode=='signed_benefit':
+        # Separate the sign alternatives by their actual relative benefit,
+        # including when their waveform average would simply cancel.
+        margin=logits_target[:,:,None,:]-logits_target[:,None,:,:]
+        predicted=logits[:,:,None,:]-logits[:,None,:,:]
+        signal=(margin>.035).detach()
+        ordering=(F.relu(.12-predicted)*signal).sum()/signal.sum().clamp_min(1)
+        loss=loss+.2*ordering
+    return loss
