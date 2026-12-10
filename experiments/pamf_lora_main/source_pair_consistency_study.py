@@ -22,6 +22,8 @@ from .replay_guided_solver import (ARMS as REPLAY_ARMS, REPLAY_SOURCE, ReplayRes
                                    training_loss as replay_training)
 from .receiver_transport_iq_model import (ARMS as NATIVE_WRITE_ARMS, ReceiverTransportRestorer,
                                           training_loss as native_write_training)
+from .clean_effect_iq_model import (ARMS as CLEAN_EFFECT_ARMS, CleanEffectRestorer, clean_effect_loss,
+                                    training_loss as clean_effect_training)
 from .trace_dose_iq_model import WINDOW as REPLAY_WINDOW
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
@@ -40,10 +42,10 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS
+SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS
 PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS + SOLVER_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
-                    STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS)
+                    STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS, CLEAN_EFFECT_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -61,7 +63,10 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == NATIVE_WRITE_ARMS:
+    if arms == CLEAN_EFFECT_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms),
+                 *(f"{name}_fixed003" for name in arms), *(f"{name}_fixed012" for name in arms))
+    elif arms == NATIVE_WRITE_ARMS:
         names = (*names, *(f"{name}_center" for name in arms),
                  *(f"{name}_matched_radial" for name in arms), *(f"{name}_matched_full" for name in arms))
     elif arms == REPLAY_ARMS:
@@ -89,6 +94,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in CLEAN_EFFECT_ARMS:
+        return CleanEffectRestorer(arm)
     if arm in NATIVE_WRITE_ARMS:
         return ReceiverTransportRestorer(arm)
     if arm in REPLAY_ARMS:
@@ -135,6 +142,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in CLEAN_EFFECT_ARMS:
+        return clean_effect_training
     if arm in NATIVE_WRITE_ARMS:
         return native_write_training
     if arm in REPLAY_ARMS:
@@ -267,7 +276,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, ReplayRestorer):
+            if isinstance(model, CleanEffectRestorer):
+                readout_loss = clean_effect_loss
+            elif isinstance(model, ReplayRestorer):
                 readout_loss = replay_loss
             elif isinstance(model, CrossWindowRestorer):
                 readout_loss = peer_loss
@@ -513,7 +524,11 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == NATIVE_WRITE_ARMS:
+            if arms == CLEAN_EFFECT_ARMS:
+                outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
+                for magnitude in (.003, .012):
+                    outputs.extend(s.raw.write.fixed_output(s.final, magnitude) * s.raw.scale for s in states)
+            elif arms == NATIVE_WRITE_ARMS:
                 outputs.extend(s.raw.write.center * s.raw.scale for s in states)
                 matched = [s.raw.write.matched_outputs() for s in states]
                 for readouts in zip(*matched, strict=True):
@@ -644,11 +659,14 @@ def main():
     family.add_argument("--cross-window-observation", action="store_true")
     family.add_argument("--replay-guided-solver", action="store_true")
     family.add_argument("--receiver-transport", action="store_true")
+    family.add_argument("--clean-effect", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.receiver_transport:
+    if a.clean_effect:
+        arms = CLEAN_EFFECT_ARMS
+    elif a.receiver_transport:
         arms = NATIVE_WRITE_ARMS
     elif a.replay_guided_solver:
         arms = REPLAY_ARMS

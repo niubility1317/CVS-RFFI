@@ -92,15 +92,15 @@ class StructureRestorer(TraceRestorer):
 
 
 def structure_loss(model, state, observed, clean, reference, signal, active, probes, ends, *,
-                   delay_target, phase_rate):
+                   delay_target, phase_rate, output_target=None):
     loss = trace_loss(model, state, observed, clean, reference, signal, active, probes, ends,
-                      delay_target=delay_target, phase_rate=phase_rate)
+                      delay_target=delay_target, phase_rate=phase_rate, output_target=output_target)
     write = state.raw.write
     ref = reference / state.raw.scale
     disturbed = signal / state.raw.scale
     delayed = delay_target[:, None].to(ref.real.dtype)
     _, support = frame_masks(ref, delayed)
-    target = disturbed + delayed * (ref - disturbed)
+    target = disturbed + delayed * (ref - disturbed) if output_target is None else output_target
     missing = 1 - support
     with torch.no_grad():
         dose, energy = projection(write.proposal, target - write.center)

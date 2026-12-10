@@ -188,12 +188,14 @@ class TraceRestorer(nn.Module):
 
 
 def trace_loss(model, state, observed, _clean, reference, signal, active, probes, ends, *,
-               delay_target, phase_rate, canonical_output=False):
+               delay_target, phase_rate, canonical_output=False, output_target=None):
     level = state.raw.scale
     y, ref, s = (a / level for a in (observed, reference, signal))
     active_weight = active[:, None].to(y.real.dtype)
     visibility = delay_target[:, None].to(y.real.dtype)
     expected = ref if canonical_output else s + visibility * (ref - s)
+    if output_target is not None:
+        expected = output_target
     noise = y - s
     update = y - state.measured
     noise_energy = power(noise)

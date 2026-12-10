@@ -93,9 +93,9 @@ class ReplayRestorer(CrossWindowRestorer):
 
 
 def replay_loss(model, state, observed, clean, reference, signal, active, probes, ends, *,
-                delay_target, phase_rate, exact_push, exact_leverage):
+                delay_target, phase_rate, exact_push, exact_leverage, output_target=None):
     original = peer_loss(model, state, observed, clean, reference, signal, active, probes, ends,
-                         delay_target=delay_target, phase_rate=phase_rate)
+                         delay_target=delay_target, phase_rate=phase_rate, output_target=output_target)
     level = state.raw.scale
     s, ref = signal / level, reference / level
     delay = delay_target[:, None].to(s.real.dtype)
