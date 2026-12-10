@@ -1,0 +1,179 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "等剂量推理兼容补跑和四面板独立评分",
+  "description": "复用已冻结三版模型和四个源V面板，修复布尔归约Torch 2.1兼容；由四卡独立预测，合并段逐侧truth-last。",
+  "authorization": "用户2026-12-10要求先按包优化并以独立稳定正收益决定正式七景",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "packetwise",
+    "dose-matched",
+    "independent-repeat"
+  ],
+  "parent_run_ids": [
+    "20261210-diagnostic-lora-dose-direction-s2026121111-r01",
+    "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+    "20261210-phase1-bounded-context-lora-wisig-s2026121103-r01",
+    "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+    "20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r01",
+    "20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r02"
+  ],
+  "code": {
+    "commit": "41213b919354efd5ec6420911e8b141cf066a9a0",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/packet_iq_policy.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "每侧720源U训练/120源U校准、两个独立新源V面板各600包七景",
+    "contract_ref": "原合法U配对及原源V，复用已验证句柄；独立源定幅诊断不进入新V",
+    "physical_ids_ref": "同侧U原稳定划分，各新面板排除此前全部profile和彼此",
+    "split_id": "source U and two matched disjoint source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "无TX标签配对训练和校准，三个模型各自训练。",
+      "V": "仅冻结预测与独立识别评分。共同时间窗、真实RMS与覆盖率配平。",
+      "target": "本run不访问。后续条件为两侧稳定源收益及同剂量对照收益。"
+    }
+  },
+  "permissions": {
+    "regime": "Phase1源域F-free新拟合，非正式样本。",
+    "query_use": "无"
+  },
+  "checkpoint": {
+    "initialization": "从零拟合三个包级头；只读本侧原强基线和两个冻结方向用于源V对照。",
+    "sources": [
+      "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+      "20261210-phase1-bounded-context-lora-wisig-s2026121103-r01"
+    ],
+    "selection_rule": "只由源U真配对收益、clean代价和本侧U固定门槛选择权重。正式候选须双源V净收益均为正、合并区间下界>0、两面板clean不减及至少一个同剂量对照可靠正收益，另一个净不下降。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig两个源V面板分别GPU0/6；LoRa分别GPU1/7，各卡一条本run推理任务。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03",
+    "launch_command": "每个面板独立环境预测及CPU评分，两面板完整后聚合。",
+    "stop_rule": "真实权重、物理ID、非有限或实际匹配剂量失败停止受影响侧，保持其他侧。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1/score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "WiSig原DURA与LoRa正式原生实增益净纠错",
+      "同剂量和同时间窗同覆盖",
+      "两独立面板区间",
+      "clean保持和活动率"
+    ],
+    "dimensions": [
+      "side",
+      "model",
+      "scene",
+      "packet",
+      "V panel"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/packet_iq_policy.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_panel0",
+      "method": "packet_grid_curve_shape",
+      "config_ref": "experiments/pamf_lora_main/packet_iq_policy.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0/eval.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0/score.json"
+      ],
+      "seeds": {
+        "model": 2026121117,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "训练seed1117；两个物理V面板固定seed1119和1121；共用已合约验证U源角色各侧独立。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03-release/experiments/pamf_lora_main/evidence_conditioned_launch.py packet_policy /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel0 --panel 0"
+    },
+    {
+      "row_id": "wisig_panel1",
+      "method": "packet_grid_curve_shape",
+      "config_ref": "experiments/pamf_lora_main/packet_iq_policy.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1/eval.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1/score.json"
+      ],
+      "seeds": {
+        "model": 2026121117,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "训练seed1117；两个物理V面板固定seed1119和1121；共用已合约验证U源角色各侧独立。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03-release/experiments/pamf_lora_main/evidence_conditioned_launch.py packet_policy /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/wisig/panel1 --panel 1"
+    },
+    {
+      "row_id": "lora_panel0",
+      "method": "packet_grid_curve_shape",
+      "config_ref": "experiments/pamf_lora_main/packet_iq_policy.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0/eval.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0/score.json"
+      ],
+      "seeds": {
+        "model": 2026121117,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "训练seed1117；两个物理V面板固定seed1119和1121；共用已合约验证U源角色各侧独立。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03-release/experiments/pamf_lora_main/evidence_conditioned_launch.py packet_policy /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel0 --panel 0"
+    },
+    {
+      "row_id": "lora_panel1",
+      "method": "packet_grid_curve_shape",
+      "config_ref": "experiments/pamf_lora_main/packet_iq_policy.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1/eval.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1/score.json"
+      ],
+      "seeds": {
+        "model": 2026121117,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "训练seed1117；两个物理V面板固定seed1119和1121；共用已合约验证U源角色各侧独立。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03-release/experiments/pamf_lora_main/evidence_conditioned_launch.py packet_policy /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03/lora/panel1 --panel 1"
+    }
+  ],
+  "registered_at": "2026-12-10T10:59:16+00:00"
+}
