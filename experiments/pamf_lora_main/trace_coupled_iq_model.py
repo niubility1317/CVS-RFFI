@@ -98,6 +98,18 @@ class TraceRestorer(nn.Module):
         b = F.pad(z[:, 8:] * z[:, :-8].conj(), (8, 0))
         return torch.cat((iq(z), iq(a), iq(b), iq(z.square())), 1)
 
+    def writeback(self, measurement, error, filled, inverse, delay, support, bound):
+        tangent = error - ((error * measurement.conj()).real
+                           / measurement.abs().square().clamp_min(1e-6)) * measurement
+        observation_delta = soft_clip(-error + .65 * tangent, bound)
+        canonical_delta = soft_clip(inverse - filled, .35 + .75 * bound)
+        gains = self.write(torch.cat((iq(measurement), iq(error), iq(filled), iq(inverse - filled)), 1)).sigmoid()
+        observation = measurement + gains[:, 0] * observation_delta
+        canonical = filled + gains[:, 1] * canonical_delta
+        final = (1 - delay) * observation + delay * canonical
+        envelope = (1 - delay) * (measurement + observation_delta) + delay * (filled + canonical_delta)
+        return final, envelope, None
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] % 256:
             raise ValueError("Expected complex native IQ divisible by the analysis frame")
@@ -153,31 +165,23 @@ class TraceRestorer(nn.Module):
         precision = (-noise_log.clamp(-3., 3.)).exp()
         inverse = solve(frames, action, measurement, anchor, .025 + .8 * ridge.sigmoid(), precision,
                         capture, support, steps=4)
-        projected = action.apply(inverse)
-        error = measurement - projected
-        tangent = error - ((error * measurement.conj()).real
-                           / measurement.abs().square().clamp_min(1e-6)) * measurement
         bound = .015 + .65 * power(noise_trust * noise).clamp_min(1e-10).sqrt()
-        observation_delta = soft_clip(-error + .65 * tangent, bound)
-        canonical_delta = soft_clip(inverse - filled, .35 + .75 * bound)
-        gains = self.write(torch.cat((iq(measurement), iq(error), iq(filled), iq(inverse - filled)), 1)).sigmoid()
-        observation = measurement + gains[:, 0] * observation_delta
-        canonical = filled + gains[:, 1] * canonical_delta
-        final = (1 - delay) * observation + delay * canonical
-        envelope = (1 - delay) * (measurement + observation_delta) + delay * (filled + canonical_delta)
+        final, envelope, write = self.writeback(measurement, measurement - action.apply(inverse),
+                                                filled, inverse, delay, support, bound)
         if details:
-            return State(final, measurement, SimpleNamespace(scale=scale, action=action), measurement,
+            return State(final, measurement, SimpleNamespace(scale=scale, action=action, write=write), measurement,
                          envelope, anchor, inverse, clock, noise_trust, noise_log,
                          (rotation, rate, coherence), tail, support)
         return final * scale
 
 
-def trace_loss(model, state, observed, _clean, reference, signal, active, probes, ends, *, delay_target, phase_rate):
+def trace_loss(model, state, observed, _clean, reference, signal, active, probes, ends, *,
+               delay_target, phase_rate, canonical_output=False):
     level = state.raw.scale
     y, ref, s = (a / level for a in (observed, reference, signal))
     active_weight = active[:, None].to(y.real.dtype)
     visibility = delay_target[:, None].to(y.real.dtype)
-    expected = s + visibility * (ref - s)
+    expected = ref if canonical_output else s + visibility * (ref - s)
     noise = y - s
     update = y - state.measured
     noise_energy = power(noise)

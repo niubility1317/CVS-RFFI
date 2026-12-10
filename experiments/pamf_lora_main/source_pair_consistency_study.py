@@ -13,6 +13,7 @@ from .channel_phase_transport_iq_model import (ARMS as TRANSPORT_ARMS, HOP as PH
                                                 TransportRestorer, phase_loss)
 from .phase_trajectory_iq_model import (ARMS as TRAJECTORY_ARMS, TrajectoryRestorer, trajectory_loss)
 from .trace_coupled_iq_model import ARMS as TRACE_ARMS, TraceRestorer, trace_loss, training_loss as trace_training
+from .trace_dose_iq_model import ARMS as DOSE_ARMS, DoseRestorer, dose_loss, training_loss as dose_training
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
@@ -30,8 +31,8 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS
-OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS)
+PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS
+OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -49,7 +50,10 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == TRACE_ARMS:
+    if arms == DOSE_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_radial" for name in arms),
+                 *(f"{name}_unguarded" for name in arms))
+    elif arms == TRACE_ARMS:
         names = (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_unguarded" for name in arms))
     elif arms in OVERLAP_FAMILIES:
         names = (*names, *(f"{name}_first" for name in arms), *(f"{name}_unguarded" for name in arms))
@@ -61,6 +65,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in DOSE_ARMS:
+        return DoseRestorer(arm)
     if arm in TRACE_ARMS:
         return TraceRestorer(arm)
     if arm in TRAJECTORY_ARMS:
@@ -97,6 +103,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in DOSE_ARMS:
+        return dose_training
     if arm in TRACE_ARMS:
         return trace_training
     if arm in PHASE_ARMS:
@@ -199,7 +207,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, TraceRestorer):
+            if isinstance(model, DoseRestorer):
+                readout_loss = dose_loss
+            elif isinstance(model, TraceRestorer):
                 readout_loss = trace_loss
             elif isinstance(model, TransportRestorer):
                 readout_loss = transport_readout
@@ -428,7 +438,11 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == TRACE_ARMS:
+            if arms == DOSE_ARMS:
+                outputs.extend(s.raw.write.center * s.raw.scale for s in states)
+                outputs.extend(s.raw.write.radial_only() * s.raw.scale for s in states)
+                outputs.extend(s.unguarded * s.raw.scale for s in states)
+            elif arms == TRACE_ARMS:
                 outputs.extend(s.initial * s.raw.scale for s in states)
                 outputs.extend(s.unguarded * s.raw.scale for s in states)
             elif arms in OVERLAP_FAMILIES:
@@ -531,11 +545,14 @@ def main():
     family.add_argument("--phase-transport", action="store_true")
     family.add_argument("--phase-trajectory", action="store_true")
     family.add_argument("--trace-coupled-action", action="store_true")
+    family.add_argument("--trace-window-dose", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.trace_coupled_action:
+    if a.trace_window_dose:
+        arms = DOSE_ARMS
+    elif a.trace_coupled_action:
         arms = TRACE_ARMS
     elif a.phase_trajectory:
         arms = TRAJECTORY_ARMS
