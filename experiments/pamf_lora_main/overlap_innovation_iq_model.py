@@ -138,7 +138,7 @@ class Readout(NamedTuple):
     framing: tuple | None
 
 
-def solve(frames, action, target, anchor, regularizer, precision, capture, support, rotation=None):
+def solve(frames, action, target, anchor, regularizer, precision, capture, support, rotation=None, *, steps=2):
     def weight(x):
         value = capture * x
         if rotation is None:
@@ -152,7 +152,7 @@ def solve(frames, action, target, anchor, regularizer, precision, capture, suppo
     r = p = rhs
     rr = power(r)
     correction = torch.zeros_like(anchor)
-    for _ in range(2):
+    for _ in range(steps):
         np = normal(p)
         a = rr / real_dot(p, np).clamp_min(1e-11)
         correction = correction + a * p
