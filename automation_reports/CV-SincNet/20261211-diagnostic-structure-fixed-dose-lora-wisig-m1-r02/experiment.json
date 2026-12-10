@@ -1,0 +1,164 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "冻结相干修正的固定非零剂量对照",
+  "description": "同一冻结相干模型，统一支持、窗覆盖和新增32点局部RMS，比较频带实增益、相干相位增强与原CG。剂量0.3%、0.6%、1.2%。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-structure-projected-writeback-lora-wisig-m1-r01"
+  ],
+  "code": {
+    "commit": "43ba90240ef5f824a0b40f9f0a879af733a5d7ee",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/structure_fixed_dose_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "两侧各自两个600包的已冻结源V面板。保持 native 256/8192 网格，样本与权重隔离。",
+    "contract_ref": "父版已冻结源V视图和原主基线。只执行接收IQ反事实推理。",
+    "physical_ids_ref": "沿用父版逐面板已有物理 ID、接收机和采集日，打分前核验。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "本诊断无拟合，仅仅读取各自预先冻结的父版权重。",
+      "V": "复用父版已经登记的本侧两个源V面板及其强对照预测。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "仅本侧冻结源V推理。独立CPU scorer，target读取为零。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "本轮无训练。各侧仅严格加载本侧从零训练的相干版本。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-structure-projected-writeback-lora-wisig-m1-r01",
+        "role": "各侧相干版本冻结final.pt与本侧独立原默认头。"
+      }
+    ],
+    "selection_rule": "固定父权重、三方向和三剂量。无候选训练或选择。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-fixed-dose",
+    "gpu_policy": "WiSig GPU0/5，LoRa GPU1/4，单卡一个本run预测。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/dispatch/controller.sh",
+    "stop_rule": "父预测或共同能量不闭合、读出非有限，停止受影响侧。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/fixed_dose_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/fixed_dose_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/structure_fixed_dose_study.py",
+    "selection": "固定完整矩阵，诊断无晋级。",
+    "diagnostic": "同剂量同覆盖逐包净纠错、逐景与Clean。匹配窗覆盖与相干方向余弦。",
+    "mechanistic_contrasts": "0.3%、0.6%、1.2%，各剂量比较相干增强及原CG相对纯实增益。",
+    "replicate": "复用父版的两块同侧源V面板。无新模型或正式目标读取。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=\"0\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig --panel 0 --batch 32",
+        "CUDA_VISIBLE_DEVICES=\"5\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig --panel 1 --batch 32"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=\"1\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora --panel 0 --batch 8",
+        "CUDA_VISIBLE_DEVICES=\"4\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet predict /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora --panel 1 --batch 8"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_fixed_dose",
+      "method": "frozen_fixed_dose",
+      "config_ref": "experiments/pamf_lora_main/structure_fixed_dose_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/dispatch/wisig.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet score /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/fixed_dose_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122021,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "保留本侧父版冻结模型及两个源V面板。三条方向使用共同窗和固定非零剂量。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/wisig/controller.log",
+      "gpu": [
+        0,
+        5
+      ]
+    },
+    {
+      "row_id": "lora_fixed_dose",
+      "method": "frozen_fixed_dose",
+      "config_ref": "experiments/pamf_lora_main/structure_fixed_dose_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/dispatch/lora.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py structure_fixed_dose /home/szu2070436088/2510044040/CV-SincNet score /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/fixed_dose_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122029,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "保留本侧父版冻结模型及两个源V面板。三条方向使用共同窗和固定非零剂量。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r02/lora/controller.log",
+      "gpu": [
+        1,
+        4
+      ]
+    }
+  ],
+  "replaces_run_id": "20261211-diagnostic-structure-fixed-dose-lora-wisig-m1-r01",
+  "registered_at": "2026-12-10T20:53:29+00:00"
+}

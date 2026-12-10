@@ -1,0 +1,330 @@
+{
+  "spectral_real_writeback": {
+    "vs_prior_joint": {
+      "n": 7200,
+      "net": 1284,
+      "ci95_pp": [
+        16.506597222222222,
+        19.166666666666668
+      ],
+      "gained": 1634,
+      "lost": 350,
+      "correct": [
+        5515,
+        4231
+      ],
+      "clean_net": 13,
+      "panel_net": [
+        658,
+        626
+      ],
+      "scene_net": [
+        233,
+        227,
+        249,
+        230,
+        185,
+        160
+      ]
+    },
+    "advanced_vs_measurement": {
+      "n": 7200,
+      "net": -19,
+      "ci95_pp": [
+        -0.4027777777777778,
+        -0.125
+      ],
+      "gained": 4,
+      "lost": 23,
+      "correct": [
+        5516,
+        5535
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -6,
+        -13
+      ],
+      "scene_net": [
+        0,
+        0,
+        -1,
+        0,
+        -8,
+        -10
+      ]
+    },
+    "full_tail_vs_advanced": {
+      "n": 7200,
+      "net": 0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "correct": [
+        5516,
+        5516
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        0,
+        0
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "gated_tail_vs_advanced": {
+      "n": 7200,
+      "net": 0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "correct": [
+        5516,
+        5516
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        0,
+        0
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "final_vs_center": {
+      "n": 7200,
+      "net": -1,
+      "ci95_pp": [
+        -0.09722222222222222,
+        0.06944444444444445
+      ],
+      "gained": 4,
+      "lost": 5,
+      "correct": [
+        5515,
+        5516
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        0,
+        -1
+      ],
+      "scene_net": [
+        -1,
+        -1,
+        0,
+        1,
+        -2,
+        2
+      ]
+    }
+  },
+  "coherent_phase_writeback": {
+    "vs_prior_joint": {
+      "n": 7200,
+      "net": 1282,
+      "ci95_pp": [
+        16.541666666666664,
+        19.125
+      ],
+      "gained": 1608,
+      "lost": 326,
+      "correct": [
+        5513,
+        4231
+      ],
+      "clean_net": 14,
+      "panel_net": [
+        652,
+        630
+      ],
+      "scene_net": [
+        240,
+        234,
+        240,
+        230,
+        189,
+        149
+      ]
+    },
+    "advanced_vs_measurement": {
+      "n": 7200,
+      "net": -16,
+      "ci95_pp": [
+        -0.375,
+        -0.08333333333333334
+      ],
+      "gained": 8,
+      "lost": 24,
+      "correct": [
+        5515,
+        5531
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -2,
+        -14
+      ],
+      "scene_net": [
+        0,
+        0,
+        -2,
+        0,
+        -8,
+        -6
+      ]
+    },
+    "full_tail_vs_advanced": {
+      "n": 7200,
+      "net": 0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "correct": [
+        5515,
+        5515
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        0,
+        0
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "gated_tail_vs_advanced": {
+      "n": 7200,
+      "net": 0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "correct": [
+        5515,
+        5515
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        0,
+        0
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "final_vs_center": {
+      "n": 7200,
+      "net": -2,
+      "ci95_pp": [
+        -0.09722222222222222,
+        0.04166666666666667
+      ],
+      "gained": 2,
+      "lost": 4,
+      "correct": [
+        5513,
+        5515
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -2,
+        0
+      ],
+      "scene_net": [
+        0,
+        0,
+        -1,
+        0,
+        1,
+        -2
+      ]
+    }
+  },
+  "matched_phase_vs_radial": {
+    "n": 7200,
+    "net": 1,
+    "ci95_pp": [
+      -0.027777777777777776,
+      0.06284722222222348
+    ],
+    "gained": 2,
+    "lost": 1,
+    "correct": [
+      5513,
+      5512
+    ],
+    "clean_net": 0,
+    "panel_net": [
+      0,
+      1
+    ],
+    "scene_net": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "coherent_vs_spectral": {
+    "n": 7200,
+    "net": -2,
+    "ci95_pp": [
+      -0.4722222222222222,
+      0.4166666666666667
+    ],
+    "gained": 137,
+    "lost": 139,
+    "correct": [
+      5513,
+      5515
+    ],
+    "clean_net": 1,
+    "panel_net": [
+      -6,
+      4
+    ],
+    "scene_net": [
+      7,
+      7,
+      -9,
+      0,
+      4,
+      -11
+    ]
+  }
+}
