@@ -1,0 +1,63 @@
+{
+  "side": "wisig",
+  "held": 360,
+  "views": [
+    "noise0",
+    "noise1",
+    "clean"
+  ],
+  "scores": {
+    "transport_first_gain": [
+      {
+        "rate_mae": 0.00015669953427277505,
+        "zero_rate_mae": 0.00005052372580394149,
+        "median_phase_coherence": 0.9999815821647644,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 0.00005052372580394149,
+        "mean_abs_estimate": 0.00014210082008503377
+      },
+      {
+        "rate_mae": 0.00015595961303915828,
+        "zero_rate_mae": 0.00005052372580394149,
+        "median_phase_coherence": 0.9999818801879883,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 0.00005052372580394149,
+        "mean_abs_estimate": 0.0001398260792484507
+      },
+      {
+        "rate_mae": 0.00010889214172493666,
+        "zero_rate_mae": 0,
+        "median_phase_coherence": 0.9999864101409912,
+        "zero_rate_median_phase_coherence": 1,
+        "mean_abs_target": 0,
+        "mean_abs_estimate": 0.00010889182885875925
+      }
+    ],
+    "transport_both_gains": [
+      {
+        "rate_mae": 0.0000525415780430194,
+        "zero_rate_mae": 0.00005052372580394149,
+        "median_phase_coherence": 0.9999982118606567,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 0.00005052372580394149,
+        "mean_abs_estimate": 0.000009217744263878558
+      },
+      {
+        "rate_mae": 0.00005277345553622581,
+        "zero_rate_mae": 0.00005052372580394149,
+        "median_phase_coherence": 0.9999982118606567,
+        "zero_rate_median_phase_coherence": 0.9999982714653015,
+        "mean_abs_target": 0.00005052372580394149,
+        "mean_abs_estimate": 0.000008542848263459746
+      },
+      {
+        "rate_mae": 0.000005343390967027517,
+        "zero_rate_mae": 0,
+        "median_phase_coherence": 1,
+        "zero_rate_median_phase_coherence": 1,
+        "mean_abs_target": 0,
+        "mean_abs_estimate": 0.000005345922090782551
+      }
+    ]
+  }
+}

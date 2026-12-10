@@ -1,0 +1,63 @@
+{
+  "side": "lora",
+  "held": 360,
+  "views": [
+    "noise0",
+    "noise1",
+    "clean"
+  ],
+  "scores": {
+    "transport_first_gain": [
+      {
+        "rate_mae": 0.0009183587389998138,
+        "zero_rate_mae": 0.0009183163638226688,
+        "median_phase_coherence": 0.3320329487323761,
+        "zero_rate_median_phase_coherence": 0.3320363461971283,
+        "mean_abs_target": 0.0009183163638226688,
+        "mean_abs_estimate": 4.4845756974609685e-7
+      },
+      {
+        "rate_mae": 0.0009182320791296661,
+        "zero_rate_mae": 0.0009183163638226688,
+        "median_phase_coherence": 0.3320329189300537,
+        "zero_rate_median_phase_coherence": 0.3320363461971283,
+        "mean_abs_target": 0.0009183163638226688,
+        "mean_abs_estimate": 4.1212325641026837e-7
+      },
+      {
+        "rate_mae": 1.872475863251566e-8,
+        "zero_rate_mae": 0,
+        "median_phase_coherence": 1,
+        "zero_rate_median_phase_coherence": 1,
+        "mean_abs_target": 0,
+        "mean_abs_estimate": 1.8934251500013488e-8
+      }
+    ],
+    "transport_both_gains": [
+      {
+        "rate_mae": 0.0009185266098938882,
+        "zero_rate_mae": 0.0009183163638226688,
+        "median_phase_coherence": 0.3320642113685608,
+        "zero_rate_median_phase_coherence": 0.3320363461971283,
+        "mean_abs_target": 0.0009183163638226688,
+        "mean_abs_estimate": 0.0000019902511212421814
+      },
+      {
+        "rate_mae": 0.0009181702043861151,
+        "zero_rate_mae": 0.0009183163638226688,
+        "median_phase_coherence": 0.33206385374069214,
+        "zero_rate_median_phase_coherence": 0.3320363461971283,
+        "mean_abs_target": 0.0009183163638226688,
+        "mean_abs_estimate": 0.000002020856982198893
+      },
+      {
+        "rate_mae": 3.4586992114782333e-7,
+        "zero_rate_mae": 0,
+        "median_phase_coherence": 1,
+        "zero_rate_median_phase_coherence": 1,
+        "mean_abs_target": 0,
+        "mean_abs_estimate": 3.542107549492357e-7
+      }
+    ]
+  }
+}
