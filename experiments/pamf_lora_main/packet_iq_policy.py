@@ -300,7 +300,7 @@ def predict(project,side,out,models,batch,which):
             g0,okg=cf.with_dose(gain_direction*window,yrms,.003)
             l0,okl=cf.with_dose(low_direction*window,yrms,.003)
             peak_limit=.3*(base.abs()+.05*yrms[:,None,None])
-            feasible=lambda e:(e.abs()<=peak_limit).all((-1,-2))
+            feasible=lambda e:(e.abs()<=peak_limit).flatten(-2).all(-1)
             fixed_support=okg&okl&feasible(g0)&feasible(l0)
             fixed_indices=[3,4]
             edits=[torch.zeros_like(base),gain_native,low_native,g0,l0]
@@ -340,7 +340,7 @@ def predict(project,side,out,models,batch,which):
             ref=logits.argmax(1)
             predictions=[]
             for edit in edits:
-                active=(edit!=0).any((-1,-2))
+                active=(edit!=0).flatten(-2).any(-1)
                 after=ref.clone()
                 if bool(active.any()):
                     yhat=teacher((base[active]+edit[active]).flatten(-2))
