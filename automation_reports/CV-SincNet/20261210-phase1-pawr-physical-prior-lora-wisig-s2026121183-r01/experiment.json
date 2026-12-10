@@ -1,0 +1,221 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01",
+  "group_id": "pawr-net-compression",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 保留信道算子的 DURA 先验剪枝",
+  "description": "延续64至32实增益。DURA保留粗恢复/信道估计，两个先验按GN4裁剪并保持共享。D4保留2+2次CG，D3采用2+1次CG。学生先验蒸馏后冻结，再训练方向剂量头。",
+  "tags": [
+    "pawr-net",
+    "pruning",
+    "distillation",
+    "source-only"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02"
+  ],
+  "authorization": "2026-12-10用户授权开始蒸馏剪枝，给出多个版本并训练验证。既有每侧严格单数据集、先源域稳定后正式测试的授权。",
+  "code": {
+    "commit": "74fdc187b74ed4239e4421e26e01eced7db8fddc",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI torch2.1 FP32，同卡B1 CUDA同步实测；CPU独立评分",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_compression_physical.py",
+      "experiments/pamf_lora_main/pawr_compression_physical_launch.py",
+      "experiments/pamf_lora_main/pawr_compression_models.py",
+      "experiments/pamf_lora_main/pawr_compression.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX 各自合法源U和各自源V",
+    "representation": "WiSig 256复采样/25 MS/s，LoRa 8192复采样/1 MS/s。LoRa原生同步器保留，DURA窗口256点。",
+    "contract_ref": "PAWR-Net 定版 r02 及 docs/PROJECT_PROTOCOL.md",
+    "physical_ids_ref": "复用r02源U划分720拟合＋120阈值校准；相同两面板每侧合计1200包，各检查ID/RX/day",
+    "split_id": "r02 matched source physical panels",
+    "roles": {
+      "L_s": "无",
+      "U_s": "本侧三输入视图及分组，本侧固定IQ教师",
+      "V": "源域两独立物理面板复用，冻结之后同侧F推理、独立CPU评分",
+      "target": "无"
+    },
+    "label_map_ref": "与r02相同的同侧冻结识别器类别和源truth接口"
+  },
+  "permissions": {
+    "regime": "严格单域；恢复器只蒸馏同侧IQ中间与最终输出；无F、TX和源V用于训练或校准",
+    "query_use": "不访问正式目标；正式晋级需独立源域证据",
+    "claim_scope": "单训练seed、两个历史已暴露源面板；端到端时延为本轮同卡同序列配对"
+  },
+  "checkpoint": {
+    "initialization": "各侧原 PAWR-Net 教师固定；实增益沿第一轮本侧裁剪权重；DURA 粗恢复及作用估计固定，先验从同域老师用GN4结构切片，D4和D3各自拟合。",
+    "sources": [
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02"
+    ],
+    "selection_rule": "D4/D3各固定960步拟合、再400步重训本侧末端头，120个同域物理包只校准阈值。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-physical-prior-root",
+    "gpu_policy": "物理GPU0只跑WiSig，GPU1只跑LoRa，每卡至多一条本run训练或预测；同卡测延迟",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01",
+    "launch_command": "分侧 controller.sh 训练两个先验版本→两面板预测→CPU独立评分→B1测时；同物理GPU的首轮控制器退出后启动。",
+    "stop_rule": "输入域不匹配、非有限梯度/输出、基准回放不一致或正式产物缺失时停止对应控制器。分数下降如实归档。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/timing.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior4_gain32-prior.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior4_gain32.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior3_gain32-prior.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior3_gain32.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/timing.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior4_gain32-prior.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior4_gain32.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior3_gain32-prior.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior3_gain32.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "对原PAWR-Net与WiSig原DURA v1.0或LoRa正式原生实增益的净纠错与配对95%区间",
+      "clean及六practical分景、低城区、受益和损伤",
+      "完整参数、卷积/线性/注意力MAC、实际CG次数、单包p50/p95"
+    ],
+    "dimensions": [
+      "数据侧",
+      "两独立源面板",
+      "物理包",
+      "场景",
+      "候选"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_compression.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_compression.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-prior4_gain32",
+      "method": "prior4_gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression_physical.py",
+      "optimizer": "AdamW WD0.001",
+      "lr": "先验0.00012和头0.0001 cosine",
+      "budget_ref": "960步先验蒸馏和400步方向剂量两头训练",
+      "seeds": {
+        "model": 2026121183,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "本域模型独立。复用原同域源U/V；无新增增强和support。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior4_gain32.pt",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/controller.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01-release/experiments/pamf_lora_main/pawr_compression_physical_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior4_gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "wisig-prior3_gain32",
+      "method": "prior3_gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression_physical.py",
+      "optimizer": "AdamW WD0.001",
+      "lr": "先验0.00012和头0.0001 cosine",
+      "budget_ref": "960步先验蒸馏和400步方向剂量两头训练",
+      "seeds": {
+        "model": 2026121183,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "本域模型独立。复用原同域源U/V；无新增增强和support。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior3_gain32.pt",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/controller.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01-release/experiments/pamf_lora_main/pawr_compression_physical_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/models/prior3_gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora-prior4_gain32",
+      "method": "prior4_gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression_physical.py",
+      "optimizer": "AdamW WD0.001",
+      "lr": "先验0.00012和头0.0001 cosine",
+      "budget_ref": "960步先验蒸馏和400步方向剂量两头训练",
+      "seeds": {
+        "model": 2026121183,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "本域模型独立。复用原同域源U/V；无新增增强和support。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior4_gain32.pt",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/controller.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01-release/experiments/pamf_lora_main/pawr_compression_physical_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior4_gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora-prior3_gain32",
+      "method": "prior3_gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression_physical.py",
+      "optimizer": "AdamW WD0.001",
+      "lr": "先验0.00012和头0.0001 cosine",
+      "budget_ref": "960步先验蒸馏和400步方向剂量两头训练",
+      "seeds": {
+        "model": 2026121183,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "本域模型独立。复用原同域源U/V；无新增增强和support。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior3_gain32.pt",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/controller.sh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01-release/experiments/pamf_lora_main/pawr_compression_physical_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/models/prior3_gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/lora/timing.json"
+      ]
+    }
+  ],
+  "replaces_run_id": null,
+  "notes": [
+    "首轮直接替换 DURA 在 WiSig 源域失效，物理约束方案按相同物理样本复核。LoRa 与 WiSig 独立。"
+  ],
+  "registered_at": "2026-12-10T14:16:19+00:00"
+}

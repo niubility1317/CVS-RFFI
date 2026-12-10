@@ -1,0 +1,3 @@
+{"at": "2026-12-10T14:16:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T14:17:56+00:00", "status": "RUNNING", "note": "Strict same-side source-only comparison.", "evidence": ["N607 PIDs 2406785 and 2408130, both passed real-checkpoint physical smoke, main source controller for each side exited before follow-up release."], "row_id": null}
+{"at": "2026-12-10T14:30:58+00:00", "status": "ANALYZED", "note": "D4/D3 physical prior compression completes source-only comparison.", "evidence": ["Both same-side controllers finished all rows, exact PAWR replay in both panels, independent CPU truth-last, matched recovery timings, and matching reference outcomes against first round."], "row_id": null}
