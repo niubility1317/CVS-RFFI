@@ -1,0 +1,124 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "扩大逐包精确相位和接收反投影监督",
+  "description": "分别在已登记的 R60 源 U 侧扩展相位与反投影标签。每侧维持 360 留出与原 6,030 拟合包，新增平衡的 4,770 拟合包。两侧分别重放相同 practical 实例核对物理波形，不训练恢复器。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+    "20261211-phase1-phase-shape-cg-lora-wisig-m1-r01"
+  ],
+  "code": {
+    "commit": "b3813c0a8813f4c55929085a5f7b1dba79327659",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1，CPU only",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expand-exact-supervision-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/prepare_simulator_phase_targets.py",
+      "experiments/pamf_lora_main/prepare_replay_normal_targets.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig、LoRa 各自 R60 源 U 的合法配对，分别扩到 10,800 拟合包和旧 360 留出包。",
+    "contract_ref": "各自重放原本的仿真噪声、无噪接收信号、相位与接收算子。",
+    "physical_ids_ref": "R60 两侧各自 5 RX×0/24 点时移；每格拟合 1,080 包，保留原 36 留出包。",
+    "split_id": "R60 native separate source U and immutable held rows",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅原已登记的本侧无 TX 标签源配对。",
+      "V": "未访问。",
+      "target": "未访问。"
+    }
+  },
+  "permissions": {
+    "regime": "仅计算同侧源仿真标签，TX、模型权重、目标记录均不读取。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无模型。",
+    "sources": [],
+    "selection_rule": "本 run 仅计算同侧模拟器标签，无模型权重或模型选择。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-exact-source-expansion",
+    "gpu_policy": "纯 CPU。每侧 4 个回放进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expand-exact-supervision-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "输出重名、同包回放不一致、源域范围错误或非有限时停止影响行。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expand-exact-supervision-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/phase_targets.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/normal_targets.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/phase_targets.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/normal_targets.pt"
+  ],
+  "metrics_plan": {
+    "primary": "每侧 10,800 拟合与 360 原留出包的精确模拟标签",
+    "diagnostic": "两种缓存索引严格相同，旧 6,390 行可逐行匹配。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_exact_supervision",
+      "method": "exact_simulator_supervision_cpu",
+      "config_ref": "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expand-exact-supervision-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/phase_targets.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/normal_targets.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "仅重放各自 R60 源 U，保留原两个排除集和 360 个分层留出包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig.log",
+      "gpu": null
+    },
+    {
+      "row_id": "lora_exact_supervision",
+      "method": "exact_simulator_supervision_cpu",
+      "config_ref": "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expand-exact-supervision-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/phase_targets.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/normal_targets.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "仅重放各自 R60 源 U，保留原两个排除集和 360 个分层留出包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora.log",
+      "gpu": null
+    }
+  ],
+  "registered_at": "2026-12-10T23:17:41+00:00"
+}
