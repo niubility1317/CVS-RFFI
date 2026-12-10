@@ -18,6 +18,9 @@ from .structure_projected_iq_model import (ARMS as STRUCTURE_ARMS, StructureRest
                                             training_loss as structure_training)
 from .cross_window_iq_model import (ARMS as PEER_ARMS, CrossWindowRestorer, peer_loss,
                                      training_loss as peer_training)
+from .replay_guided_solver import (ARMS as REPLAY_ARMS, REPLAY_SOURCE, ReplayRestorer, replay_loss,
+                                   training_loss as replay_training)
+from .trace_dose_iq_model import WINDOW as REPLAY_WINDOW
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
@@ -35,9 +38,9 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS
+PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS + REPLAY_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
-                    STRUCTURE_ARMS, PEER_ARMS)
+                    STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -55,7 +58,10 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == PEER_ARMS:
+    if arms == REPLAY_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_first_cg" for name in arms),
+                 *(f"{name}_inverse" for name in arms))
+    elif arms == PEER_ARMS:
         names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_local_matched" for name in arms),
                  *(f"{name}_peer_matched" for name in arms))
     elif arms == STRUCTURE_ARMS:
@@ -77,6 +83,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in REPLAY_ARMS:
+        return ReplayRestorer(arm)
     if arm in PEER_ARMS:
         return CrossWindowRestorer(arm)
     if arm in STRUCTURE_ARMS:
@@ -119,6 +127,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in REPLAY_ARMS:
+        return replay_training
     if arm in PEER_ARMS:
         return peer_training
     if arm in STRUCTURE_ARMS:
@@ -196,11 +206,31 @@ def attach_phase_targets(data, folder, side, use, held):
     return dict(data, phase_rate=rates)
 
 
+def attach_normal_targets(data, folder, side, use, held):
+    saved = torch.load(str(folder / "normal_targets.pt"), mmap=True, weights_only=True, map_location="cpu")
+    expected = torch.cat((use, held)).sort().values
+    length = data["clean"].shape[-1]
+    if ((saved["side"], saved["source"], saved["provenance"]) != (side, PAIR_RUN, REPLAY_SOURCE)
+            or not torch.equal(saved["indices"], expected)
+            or saved["exact_push"].shape != (len(expected), length)
+            or saved["exact_leverage"].shape != (len(expected), length // REPLAY_WINDOW)):
+        raise ValueError("Invalid exact same-side normal-equation targets")
+    mapping = torch.full((len(data["clean"]),), -1, dtype=torch.long)
+    mapping[expected] = torch.arange(len(expected))
+    return dict(data, exact_push=saved["exact_push"], exact_leverage=saved["exact_leverage"], normal_rows=mapping)
+
+
 def delay_labels(data, indices, active, device, covered):
     if covered:
         result = {"delay_target": (data["causal"][indices].bool() & active).to(device)}
         if "phase_rate" in data:
             result["phase_rate"] = data["phase_rate"][indices].to(device)
+        if "normal_rows" in data:
+            rows = data["normal_rows"][indices]
+            if bool((rows < 0).any()):
+                raise ValueError("Unregistered exact solver row")
+            result["exact_push"] = data["exact_push"][rows].to(device)
+            result["exact_leverage"] = (data["exact_leverage"][rows] * active[:, None]).to(device)
         return result
     return {}
 
@@ -227,7 +257,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, CrossWindowRestorer):
+            if isinstance(model, ReplayRestorer):
+                readout_loss = replay_loss
+            elif isinstance(model, CrossWindowRestorer):
                 readout_loss = peer_loss
             elif isinstance(model, StructureRestorer):
                 readout_loss = structure_loss
@@ -291,6 +323,9 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
     if arm in PHASE_ARMS:
         data = attach_phase_targets(data, out.parents[2], side, use, held)
         print("CONSISTENT_PHASE_SUPERVISION", side, PHASE_SOURCE, len(use), len(held), flush=True)
+    if arm in REPLAY_ARMS:
+        data = attach_normal_targets(data, out.parents[2], side, use, held)
+        print("CONSISTENT_EXACT_NORMAL_SUPERVISION", side, REPLAY_SOURCE, len(use), len(held), flush=True)
     model = model_for(arm, side, shared_geometry=shared_geometry).to(device)
     batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
@@ -342,6 +377,7 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
                         source_cost=best_value, geometry_covered=covered, full_coverage=full_coverage,
                         distinct_views=seen, shared_geometry=shared_geometry,
                         phase_supervision=PHASE_SOURCE if arm in PHASE_ARMS else None,
+                        normal_supervision=REPLAY_SOURCE if arm in REPLAY_ARMS else None,
                         phase_curriculum_steps=int(.40 * steps) if arm == TRAJECTORY_ARMS[1] else 0,
                         state=weights), stream)
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
@@ -361,6 +397,9 @@ def smoke(arms):
             labels = {"delay_target": active} if arm in OVERLAP_ARMS + OVERLAP_GAIN_ARMS + PHASE_ARMS else {}
             if arm in PHASE_ARMS:
                 labels["phase_rate"] = torch.zeros(2, n // PHASE_HOP)
+            if arm in REPLAY_ARMS:
+                labels["exact_push"] = u
+                labels["exact_leverage"] = torch.zeros(2, n // REPLAY_WINDOW)
             loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends, **labels)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
@@ -403,6 +442,8 @@ def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=Fa
             raise ValueError("Wrong frozen same-side random checkpoint")
         if arm in PHASE_ARMS and raw.get("phase_supervision") != PHASE_SOURCE:
             raise ValueError("Checkpoint does not contain the registered training-only phase provenance")
+        if arm in REPLAY_ARMS and raw.get("normal_supervision") != REPLAY_SOURCE:
+            raise ValueError("Checkpoint does not contain the registered training-only normal targets")
         model = model_for(arm, side, shared_geometry=shared_geometry).cuda().eval()
         model.load_state_dict(raw["state"], strict=True)
         result.append(model)
@@ -462,7 +503,11 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == PEER_ARMS:
+            if arms == REPLAY_ARMS:
+                outputs.extend(s.raw.write.center * s.raw.scale for s in states)
+                outputs.extend(s.raw.solver.first * s.raw.scale for s in states)
+                outputs.extend(s.inverse * s.raw.scale for s in states)
+            elif arms == PEER_ARMS:
                 outputs.extend(s.raw.write.center * s.raw.scale for s in states)
                 matched = [m.matched_measurements(y, s) for m, s in zip(models, states, strict=True)]
                 for readout in zip(*matched, strict=True):
@@ -582,11 +627,14 @@ def main():
     family.add_argument("--trace-window-dose", action="store_true")
     family.add_argument("--structure-writeback", action="store_true")
     family.add_argument("--cross-window-observation", action="store_true")
+    family.add_argument("--replay-guided-solver", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.cross_window_observation:
+    if a.replay_guided_solver:
+        arms = REPLAY_ARMS
+    elif a.cross_window_observation:
         arms = PEER_ARMS
     elif a.structure_writeback:
         arms = STRUCTURE_ARMS

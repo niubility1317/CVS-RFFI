@@ -103,6 +103,10 @@ class TraceRestorer(nn.Module):
         noise, log, _ = self.gain(frames, y, guide, innovation_phase=True, quadratic=False)
         return noise, log, None
 
+    def invert(self, frames, action, measurement, anchor, ridge, precision, capture, support):
+        inverse = solve(frames, action, measurement, anchor, ridge, precision, capture, support, steps=4)
+        return inverse, None
+
     def writeback(self, measurement, error, filled, inverse, delay, support, bound):
         tangent = error - ((error * measurement.conj()).real
                            / measurement.abs().square().clamp_min(1e-6)) * measurement
@@ -167,13 +171,13 @@ class TraceRestorer(nn.Module):
         filled = advanced + (1 - support) * F.pad(tail * (-dispersion).sigmoid(), (y.shape[-1] - TAIL, 0))
         anchor = filled + .16 * strength.sigmoid() * support * as_complex(self.coarse(self.features(filled)).tanh())
         precision = (-noise_log.clamp(-3., 3.)).exp()
-        inverse = solve(frames, action, measurement, anchor, .025 + .8 * ridge.sigmoid(), precision,
-                        capture, support, steps=4)
+        inverse, solver = self.invert(frames, action, measurement, anchor, .025 + .8 * ridge.sigmoid(),
+                                      precision, capture, support)
         bound = .015 + .65 * power(noise_trust * noise).clamp_min(1e-10).sqrt()
         final, envelope, write = self.writeback(measurement, measurement - action.apply(inverse),
                                                 filled, inverse, delay, support, bound)
         if details:
-            raw = SimpleNamespace(scale=scale, action=action, write=write, front=front)
+            raw = SimpleNamespace(scale=scale, action=action, write=write, front=front, solver=solver)
             return State(final, measurement, raw, measurement,
                          envelope, anchor, inverse, clock, noise_trust, noise_log,
                          (rotation, rate, coherence), tail, support)
