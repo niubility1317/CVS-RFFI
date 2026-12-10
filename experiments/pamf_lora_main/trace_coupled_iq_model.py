@@ -123,6 +123,9 @@ class TraceRestorer(nn.Module):
         error = measurement - action.apply(inverse)
         return self.writeback(measurement, error, filled, inverse, delay, support, bound)
 
+    def receiver_rotation(self, rate, length):
+        return rotation_from_rate(rate, length)
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] % 256:
             raise ValueError("Expected complex native IQ divisible by the analysis frame")
@@ -130,7 +133,7 @@ class TraceRestorer(nn.Module):
         y = received / scale
         frames = Frames(y)
         rate, coherence = self.framer(y)
-        rotation = rotation_from_rate(rate, y.shape[-1])
+        rotation = self.receiver_rotation(rate, y.shape[-1])
         base = self.features(y)
         noise, noise_log, front = self.observation_noise(frames, y, base)
         spatial = self.receive(base)

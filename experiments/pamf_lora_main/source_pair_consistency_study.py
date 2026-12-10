@@ -24,6 +24,8 @@ from .receiver_transport_iq_model import (ARMS as NATIVE_WRITE_ARMS, ReceiverTra
                                           training_loss as native_write_training)
 from .clean_effect_iq_model import (ARMS as CLEAN_EFFECT_ARMS, CleanEffectRestorer, clean_effect_loss,
                                     training_loss as clean_effect_training)
+from .shape_preserving_cg import (ARMS as SHAPE_ARMS, PhaseScaledGain, ShapeRestorer, shape_loss,
+                                  training_loss as shape_training)
 from .trace_dose_iq_model import WINDOW as REPLAY_WINDOW
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
@@ -42,10 +44,10 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS
+SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS + SHAPE_ARMS
 PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS + SOLVER_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
-                    STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS, CLEAN_EFFECT_ARMS)
+                    STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS, CLEAN_EFFECT_ARMS, SHAPE_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -63,7 +65,11 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == CLEAN_EFFECT_ARMS:
+    if arms == SHAPE_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms),
+                 *(f"{name}_fixed003" for name in arms[:2]), "shape_coarse_cg_coarse_matched",
+                 *(f"{name}_fixed012" for name in arms[:2]), "shape_coarse_cg_cg_matched")
+    elif arms == CLEAN_EFFECT_ARMS:
         names = (*names, *(f"{name}_center" for name in arms),
                  *(f"{name}_fixed003" for name in arms), *(f"{name}_fixed012" for name in arms))
     elif arms == NATIVE_WRITE_ARMS:
@@ -94,6 +100,10 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm == SHAPE_ARMS[0]:
+        return PhaseScaledGain()
+    if arm in SHAPE_ARMS[1:]:
+        return ShapeRestorer(arm)
     if arm in CLEAN_EFFECT_ARMS:
         return CleanEffectRestorer(arm)
     if arm in NATIVE_WRITE_ARMS:
@@ -142,6 +152,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in SHAPE_ARMS:
+        return shape_training
     if arm in CLEAN_EFFECT_ARMS:
         return clean_effect_training
     if arm in NATIVE_WRITE_ARMS:
@@ -276,7 +288,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, CleanEffectRestorer):
+            if isinstance(model, PhaseScaledGain):
+                readout_loss = shape_loss
+            elif isinstance(model, CleanEffectRestorer):
                 readout_loss = clean_effect_loss
             elif isinstance(model, ReplayRestorer):
                 readout_loss = replay_loss
@@ -524,7 +538,13 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == CLEAN_EFFECT_ARMS:
+            if arms == SHAPE_ARMS:
+                outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
+                phase = states[0]
+                for index, magnitude in enumerate((.003, .012)):
+                    outputs.append(phase.raw.write.fixed_output(phase.final, magnitude) * phase.raw.scale)
+                    outputs.extend(s.raw.write.alternatives[index] * s.raw.scale for s in states[1:])
+            elif arms == CLEAN_EFFECT_ARMS:
                 outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
                 for magnitude in (.003, .012):
                     outputs.extend(s.raw.write.fixed_output(s.final, magnitude) * s.raw.scale for s in states)
@@ -660,11 +680,14 @@ def main():
     family.add_argument("--replay-guided-solver", action="store_true")
     family.add_argument("--receiver-transport", action="store_true")
     family.add_argument("--clean-effect", action="store_true")
+    family.add_argument("--phase-shape", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
-    if a.clean_effect:
+    if a.phase_shape:
+        arms = SHAPE_ARMS
+    elif a.clean_effect:
         arms = CLEAN_EFFECT_ARMS
     elif a.receiver_transport:
         arms = NATIVE_WRITE_ARMS
