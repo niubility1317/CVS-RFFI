@@ -7,7 +7,9 @@ from .source_pair_consistency_model import ConsistentRestorer, one_loss
 from .supported_iq_model import CONTEXT, TAIL, SupportedRestorer
 
 
-ARMS = ("local_carrier_phase", "peer_carrier_complex")
+BASE_ARMS = ("local_carrier_phase", "peer_carrier_complex")
+COMPLEMENT_ARMS = ("local_carrier_complex", "peer_carrier_phase")
+ARMS = BASE_ARMS + COMPLEMENT_ARMS
 
 
 def top_band(z):
@@ -23,9 +25,10 @@ def recenter(z, center):
 class CarrierMeasurement(SupportedRestorer):
     def __init__(self, delay, arm):
         super().__init__("masked_inverse", delay)
-        self.band_arm = arm
-        self.band = ConvStack(9 if arm == "local_carrier_phase" else 12,
-                              1 if arm == "local_carrier_phase" else 2, (1, 3, 12), spectral=True)
+        self.use_peers = arm.startswith("peer_")
+        self.phase_only = arm.endswith("_phase")
+        self.band = ConvStack(12 if self.use_peers else 9, 1 if self.phase_only else 2,
+                              (1, 3, 12), spectral=True)
 
     def refine_measurement(self, observed, noise, rotation):
         y = spectrum(observed, rotation)
@@ -45,7 +48,7 @@ class CarrierMeasurement(SupportedRestorer):
         f = [aligned.real, aligned.imag, estimate.real, estimate.imag,
              relative_level.real, relative_level.imag, local_strength.log1p(), support.to(n.real.dtype),
              concentration.expand_as(n.real)]
-        if self.band_arm == "peer_carrier_complex":
+        if self.use_peers:
             group = aligned.shape[1]
             if group == 1:
                 peer = aligned
@@ -61,7 +64,7 @@ class CarrierMeasurement(SupportedRestorer):
             f.extend((peer.real, peer.imag, trust.expand_as(aligned.real)))
         feat = torch.stack(f, 2).flatten(0, 1)
         pred = self.band(feat).unflatten(0, aligned.shape[:2])
-        if self.band_arm == "local_carrier_phase":
+        if self.phase_only:
             angle = (torch.pi / 2) * support * pred[:, :, 0].tanh()
             revised = estimate * torch.polar(torch.ones_like(angle), angle)
         else:

@@ -11,6 +11,8 @@ from .source_pair_consistency_model import (ARMS, CONTEXT, TAIL, ConsistentResto
                                             one_loss, power, training_loss)
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
+from .aperture_gauge_iq_model import (ARMS as GAUGE_ARMS, GaugeRestorer, canonical_probes,
+                                      scoring_loss as gauge_scoring_loss, training_loss as gauge_train_loss)
 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
@@ -18,10 +20,20 @@ PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
-MODES = ("strong", "raw", *ARMS, *(f"{name}_measured" for name in ARMS))
+def aperture_diagnostics(side, arms):
+    return side == "wisig" and arms == GAUGE_ARMS
+
+
+def modes(arms, side):
+    names = ("strong", "raw", *arms, *(f"{name}_measured" for name in arms))
+    if aperture_diagnostics(side, arms):
+        return (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
+    return names
 
 
 def model_for(arm, side):
+    if arm in GAUGE_ARMS:
+        return GaugeRestorer(arm, NATIVE[side][1])
     return ConsistentRestorer(arm, NATIVE[side][1])
 
 
@@ -64,7 +76,8 @@ def validate(model, data, held, batch, device):
             ends = CONTEXT + (ix * 43).remainder(data["clean"].shape[-1] - TAIL - CONTEXT)
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
-            loss = one_loss(model, model(y, details=True), y, clean, ref, signal, flags,
+            readout_loss = gauge_scoring_loss if isinstance(model, GaugeRestorer) else one_loss
+            loss = readout_loss(model, model(y, details=True), y, clean, ref, signal, flags,
                             (probe, forward, adjoint), dur)
             values[view] += loss * len(ix)
     return (values / len(held)).tolist()
@@ -79,6 +92,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     device = "cuda:0"
     data, use, held = bank(project, side)
     model = model_for(arm, side).to(device)
+    batch_loss = gauge_train_loss if arm in GAUGE_ARMS else training_loss
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00015)
     sampler = torch.Generator().manual_seed(seed + 311)
@@ -91,7 +105,7 @@ def fit(project, side, out, arm, seed, steps, batch):
         draw = torch.randint(2, (batch,), generator=sampler)
         active = torch.rand(batch, generator=sampler) > .27
         ends = torch.randint(CONTEXT, data["clean"].shape[-1] - TAIL, (batch,), generator=sampler)
-        loss = training_loss(model, *batch_data(data, index, draw, active, device, ends))
+        loss = batch_loss(model, *batch_data(data, index, draw, active, device, ends))
         if not bool(loss.isfinite()):
             raise FloatingPointError("Nonfinite end-to-end source training loss")
         opt.zero_grad(set_to_none=True)
@@ -115,7 +129,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
 
 
-def smoke():
+def smoke(arms):
     torch.set_num_threads(2)
     for side, (n, _) in NATIVE.items():
         y = torch.randn(2, n, dtype=torch.complex64)
@@ -123,9 +137,10 @@ def smoke():
         u = torch.randn_like(y)
         active = torch.tensor([True, False])
         ends = torch.tensor([72, 128])
-        for arm in ARMS:
+        for arm in arms:
             model = model_for(arm, side)
-            loss = training_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends)
+            batch_loss = gauge_train_loss if arm in GAUGE_ARMS else training_loss
+            loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
             loss.backward()
@@ -137,6 +152,12 @@ def smoke():
             torch.testing.assert_close((a.apply(y).conj() * x).sum().real,
                                        (y.conj() * a.adjoint(x)).sum().real, atol=.002, rtol=.0001)
             torch.testing.assert_close(model(y), st.final * st.raw.scale)
+        q = torch.polar(torch.ones_like(y.real[:, :1]), torch.full_like(y.real[:, :1], .63))
+        probe, ap, ah = canonical_probes(x, x * q, y, st.raw.action.apply(y), st.raw.action.adjoint(x))
+        torch.testing.assert_close(st.raw.action.apply(q * probe), ap, atol=1e-5, rtol=1e-5)
+        a = (ap.conj() * x).sum().real
+        b = (probe.conj() * ah).sum().real
+        torch.testing.assert_close(a, b, atol=.001, rtol=.0001)
         weights = torch.ones_like(y.real)
         weights[:, :24] = 0
         weights.requires_grad_()
@@ -149,9 +170,9 @@ def smoke():
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed):
+def load_candidates(folder, side, seed, arms):
     result = []
-    for arm in ARMS:
+    for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
@@ -163,7 +184,7 @@ def load_candidates(folder, side, seed):
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed):
+def predict(project, side, out, weights, batch, panel, seed, arms):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -172,7 +193,7 @@ def predict(project, side, out, weights, batch, panel, seed):
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed)
+    models = load_candidates(weights, side, seed, arms)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -195,6 +216,9 @@ def predict(project, side, out, weights, batch, panel, seed):
             states = [model(y, details=True) for model in models]
             outputs = [strong(y)[2], y, *(s.final * s.raw.scale for s in states),
                        *(s.measured * s.raw.scale for s in states)]
+            if aperture_diagnostics(side, arms):
+                outputs.extend(s.anchor * s.raw.scale for s in states)
+                outputs.extend((s.final - s.tail_edit) * s.raw.scale for s in states)
             logits = [reader(v) for v in outputs]
             if any(t.shape != (len(y), identity.CLASSES_PER_SIDE[side]) or not bool(t.isfinite().all()) for t in logits):
                 raise ValueError("Nonfinite same-side frozen prediction")
@@ -208,16 +232,17 @@ def predict(project, side, out, weights, batch, panel, seed):
         wave.append(np.concatenate(metrics, -1))
         print("CONSISTENT_PREDICTED", side, panel, scene, len(ids), flush=True)
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
-                   views=bench.SCENES, modes=MODES, predictions=np.stack(scores), wave=np.stack(wave))
+                   views=bench.SCENES, modes=modes(arms, side), predictions=np.stack(scores), wave=np.stack(wave))
     print("CONSISTENT_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
-def score(project, side, root, seed):
+def score(project, side, root, seed, arms):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import packet_dose_ladder as ladder
     from .packet_iq_policy import BASELINES, pair_summary
 
+    labels = modes(arms, side)
     data = []
     for k in (0, 1):
         folder = root / f"panel{k}"
@@ -225,9 +250,9 @@ def score(project, side, root, seed):
         f = bench.load_npz(folder / "predictions.npz")
         p, w = f["predictions"], f["wave"]
         if (str(f["side"]) != side or int(f["seed"]) != seed or int(f["panel"]) != k
-                or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != MODES
-                or p.shape != (7, len(MODES), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
-                or w.shape != (7, len(MODES), 2, len(ids)) or not np.isfinite(w).all()
+                or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != labels
+                or p.shape != (7, len(labels), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
+                or w.shape != (7, len(labels), 2, len(ids)) or not np.isfinite(w).all()
                 or any(not np.array_equal(f[key], v) for key, v in zip(("ids", "rx", "day"), (ids, rx, day), strict=True))):
             raise ValueError("Prediction matrix not fully frozen")
         data.append((ids, rx, p, w))
@@ -242,13 +267,13 @@ def score(project, side, root, seed):
                            correct=correct[:, k].sum(-1).tolist(),
                            scene_net=(correct[:, k].sum(-1) - baseline.sum(-1)).tolist(),
                            nmse=float(wave[1:, k, 0].mean()), edit_rms=float(wave[1:, k, 1].mean()))
-                for k, mode in enumerate(MODES)}
+                for k, mode in enumerate(labels)}
 
     panels = [summary(z, row[3], row[1]) for z, row in zip(hits, data, strict=True)]
     combined = summary(np.concatenate(hits, -1), np.concatenate([row[3] for row in data], -1),
                        np.concatenate([row[1] for row in data]))
     qualify = {arm: bool(all(z[arm]["practical"]["net"] > 0 and z[arm]["clean_net"] >= 0 for z in panels)
-                         and combined[arm]["practical"]["ci95_pp"][0] > 0) for arm in ARMS}
+                         and combined[arm]["practical"]["ci95_pp"][0] > 0) for arm in arms}
     bench.write_json(root / "consistent_scores.json", dict(side=side, baseline=BASELINES[side],
                      seed=seed, scenes=bench.SCENES, panels=panels, combined=combined, qualify=qualify))
     print("CONSISTENT_TRUTH_LAST_COMPLETE", side, flush=True)
@@ -260,21 +285,23 @@ def main():
     p.add_argument("side", choices=tuple(NATIVE))
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
-    p.add_argument("--arm", choices=ARMS)
+    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
     p.add_argument("--panel", type=int, choices=(0, 1))
     p.add_argument("--models", type=Path)
+    p.add_argument("--gauge", action="store_true")
     a = p.parse_args()
+    arms = GAUGE_ARMS if a.gauge else ARMS
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
     elif a.stage == "predict":
-        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed)
+        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms)
     elif a.stage == "score":
-        score(a.project, a.side, a.root, a.seed)
+        score(a.project, a.side, a.root, a.seed, arms)
     else:
-        smoke()
+        smoke(arms)
 
 
 if __name__ == "__main__":

@@ -23,12 +23,26 @@ class Result(NamedTuple):
     gate: torch.Tensor
     raw: object
     coordinates: torch.Tensor
+    tail_edit: torch.Tensor
 
 
 def no_wrap_advance(z, delay):
     if delay == 0:
         return z
     return F.pad(z[:, delay:], (0, delay))
+
+
+def fractional_advance(z, delay):
+    """Advance only over captured samples; return the interpolation support."""
+    n = z.shape[-1]
+    target = torch.arange(n, device=z.device, dtype=z.real.dtype)[None] + delay
+    left = target.floor().to(torch.long)
+    a = target - left
+    inside0 = left < n
+    inside1 = left + 1 < n
+    w0, w1 = (1 - a) * inside0, a * inside1
+    x = w0 * z.gather(1, left.clamp(0, n - 1)) + w1 * z.gather(1, (left + 1).clamp(0, n - 1))
+    return x, w0 + w1
 
 
 def soft_clip(edit, max_rms):
@@ -41,12 +55,13 @@ def coherence(a, b):
 
 
 class ConsistentRestorer(nn.Module):
-    def __init__(self, arm, delay, measurement=None):
+    def __init__(self, arm, delay, measurement=None, *, transport=False):
         super().__init__()
         if arm not in ARMS or delay not in (0, 24):
             raise ValueError("Unknown source-pair architecture")
         self.arm = arm
         self.delay = delay
+        self.transport = transport
         self.restorer = (SupportedRestorer("counterfactual_route", delay)
                          if measurement is None else measurement)
         self.gate = ConvStack(13, 2, (1, 4, 16, 48))
@@ -83,6 +98,22 @@ class ConsistentRestorer(nn.Module):
         native_delta = soft_clip(.85 * inphase + .15 * g[:, 1] * diff, .35 * noise_size + .012)
         native_improved = z + support_trust * g[:, 0] * native_delta
         source_improved = anchor + support_trust * g[:, 1] * latent_delta
+        if self.transport:
+            # Transport the measured anchor and its candidate edit to the same output lattice.
+            # An unobserved tail receives a separate uncertain forecast.
+            shift = coordinate * self.delay
+            aligned, visible = fractional_advance(z, shift)
+            native_edit, _ = fractional_advance(g[:, 0] * native_delta, shift)
+            normalized = (1. + coherence(z, receiver)) * .5
+            consistency = (.25 + .75 * normalized.clamp(0., 1.)) * support_trust
+            solve_edit = soft_clip(visible * (x - aligned), .18 + .65 * noise_size)
+            tail = F.pad(r.tail * (-r.log_spread).sigmoid(), (y.shape[-1] - TAIL, 0))
+            tail_edit = (1. - visible) * tail
+            anchor = aligned + tail_edit
+            output = anchor + consistency * (
+                (1. - coordinate) * native_edit + coordinate * g[:, 1] * solve_edit)
+            result = Result(output, z, anchor, x, g, r, coordinate, tail_edit)
+            return result if details else output * r.scale
         if self.arm == "conservative_inverse":
             alpha = coordinate * support_trust
             output = (1. - alpha) * native_improved + alpha * source_improved
@@ -97,8 +128,9 @@ class ConsistentRestorer(nn.Module):
                 source_improved = anchor + support * g[:, 1] * latent_delta
             output = (1. - choose) * native_improved + choose * source_improved
             alpha = choose
+        tail_edit = F.pad(alpha * source_improved[:, -TAIL:], (y.shape[-1] - TAIL, 0))
         result = Result(output, z, (1. - alpha) * z + alpha * anchor,
-                        (1. - alpha) * receiver + alpha * x, g, r, alpha)
+                        (1. - alpha) * receiver + alpha * x, g, r, alpha, tail_edit)
         if details:
             return result
         return output * r.scale
