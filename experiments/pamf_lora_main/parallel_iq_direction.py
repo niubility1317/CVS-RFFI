@@ -59,6 +59,12 @@ def budget_actions(proposals,y,mode):
 
 
 
+def safe_rms(power_value):
+    # Keep the exact forward value and a finite derivative at zero energy.
+    zero=power_value==0
+    return power_value.masked_fill(zero,1).sqrt().masked_fill(zero,0)
+
+
 def physical_actions(proposals,y,base,mode):
     # Project an edit onto changes in gain and rotation about the current IQ.
     reference=base[:,None]
@@ -80,7 +86,7 @@ def physical_actions(proposals,y,base,mode):
 
     # |(1+a) exp(jφ)-1| <= |a|+|φ| for the applied scale.
     ceiling=.003*power(block(y,base.shape[-1])).sqrt()[:,None]
-    envelope=power(reference.abs()*(amplitude.abs()+phase.abs())).sqrt()
+    envelope=safe_rms(power(reference.abs()*(amplitude.abs()+phase.abs())))
     scale=(ceiling/envelope.clamp_min(1e-10)).clamp_max(1)
     rotation=torch.polar(torch.ones_like(phase),scale*phase)
     delta=reference*((1+scale*amplitude)*rotation-1)
@@ -196,7 +202,7 @@ def geometry(data):
     orth=d-product(d,c)/cc*c
     pair=(alt-base,orth)
     # Match the two proposed edit doses before supervising direction preference.
-    norms=tuple(power(q).sqrt() for q in pair)
+    norms=tuple(safe_rms(power(q)) for q in pair)
     max_rms=.065*scale
     dose=torch.minimum(torch.minimum(*norms),max_rms)
     proposals=torch.stack([q*(dose/nrm.clamp_min(1e-10)) for q,nrm in zip(pair,norms,strict=True)],1)

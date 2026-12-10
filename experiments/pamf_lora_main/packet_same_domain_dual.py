@@ -274,7 +274,8 @@ def fit(project,side,root,batch,new_steps,heads_steps,joint_steps):
     physical=bank['physical_u_rows']
     if len(set(physical))!=len(physical):
         raise ValueError('Expected source-only unique physical packets')
-    groups=np.asarray(bank['source_group_rows'])
+    rows=bank['source_group_rows']
+    groups=np.asarray(rows.tolist() if torch.is_tensor(rows) else rows)
     train,calibration=previous.partitions(groups,side)
 
     test=bank['left'][calibration[:2].tolist()].cuda()
