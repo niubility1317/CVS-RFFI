@@ -6,10 +6,12 @@ from torch import nn
 from torch.nn import functional as F
 
 from .conditioned_iq_recovery import adjoint, complex_wave, fir_indices, iq, receive
-from .observation_window_probe import CONFIG, ScaleMatcher, part_masks
+from .observation_window_probe import CONFIG, ScaleMatcher, correlation, part_masks
 
 
 MODES = ('multires', 'peer', 'operator', 'joint')
+CONSENSUS_MODES = ('consensus','innovation')
+ACTION_MODES = ('operator','joint')
 
 
 def peer_evidence(y, side):
@@ -43,6 +45,53 @@ def peer_evidence(y, side):
             numerator[origin:origin+width] += (a*reference*window).astype(np.complex64)
             support[origin:origin+width] += window.astype(np.float32)
     return numerator / np.maximum(support, 1e-6), np.clip(support, 0., 1.)
+
+
+def consensus_evidence(y, side):
+    spec=CONFIG[side]; delay=spec['clean_offset']; n=len(y)
+    lattice=np.pad(y,(delay,0),mode='reflect')[:n] if delay else y
+    sizes=spec['scales'] if side=='wisig' else (512,)
+    caches=[ScaleMatcher(lattice,w,delay) for w in sizes]
+    evidence=np.zeros(n,dtype=np.complex64); support=np.zeros(n,dtype=np.float32)
+    for center in spec['centres']:
+        match=max(caches,key=lambda item:item.read(lattice,center)[1][2])
+        width=match.width; offset=center-width//2; target=lattice[offset:offset+width]
+        fit,held=match.query_parts
+        eligible=np.flatnonzero(np.abs(match.start-offset)>=width)
+        rfit=correlation(match.windows[0][eligible],target[fit])
+        rheld=correlation(match.windows[1][eligible],target[held])
+        confidence=np.minimum(rfit,rheld)
+        used=[]; proposals=[]; weights=[]
+        for i in np.argsort(-confidence,kind='stable'):
+            start=int(match.start[eligible[i]])
+            if confidence[i]<.62 or len(used)==5:
+                break
+            if any(abs(start-ref)<width for ref in used):
+                continue
+            candidate=lattice[start:start+width]
+            a,b=(np.vdot(candidate[t],target[t])/max(1e-9,np.vdot(candidate[t],candidate[t]).real) for t in (fit,held))
+            phase=np.angle(a*b.conjugate()); mag=np.abs(np.log((abs(a)+1e-5)/(abs(b)+1e-5)))
+            weight=((confidence[i]-.62)/.38)**2*np.exp(-3.*phase**2-1.5*mag**2)
+            if weight<1e-4:
+                continue
+            a=a*min(1.,2./max(abs(a),1e-7))
+            used.append(start); proposals.append(a*candidate); weights.append(weight)
+        if not proposals:
+            continue
+        proposals,weights=np.asarray(proposals),np.asarray(weights)
+        average=np.average(proposals,axis=0,weights=weights)
+        disagreement=(np.abs(proposals-average)**2).mean(1)/max(1e-9,float((np.abs(average)**2).mean()))
+        weights*=np.exp(-2.*disagreement)
+        if weights.sum()<1e-9:
+            continue
+        average=np.average(proposals,axis=0,weights=weights)
+        effective=weights.sum()**2/np.square(weights).sum()
+        power=float(np.clip(weights.max()*(.55+.25*np.log2(effective)),0.,1.))
+        w=np.sin(np.pi*(np.arange(width)+.5)/width)**2*power
+        sl=slice(offset-delay,offset-delay+width)
+        evidence[sl]+=(average*w).astype(np.complex64)
+        support[sl]+=w.astype(np.float32)
+    return evidence/np.maximum(support,1e-7),np.clip(support,0.,1.)
 
 
 def power(wave):
@@ -82,14 +131,16 @@ class Mask(nn.Module):
 
 
 class PeerCorrection(nn.Module):
-    def __init__(self, width):
+    def __init__(self, width, complex_gate=False):
         super().__init__()
+        self.complex_gate=complex_gate
         self.inp = nn.Conv1d(9, width, 7, padding=3)
         self.blocks = nn.ModuleList(nn.Sequential(nn.GroupNorm(8,width), nn.Conv1d(width,width,7,padding=3*d,
                   dilation=d,groups=width), nn.Conv1d(width,width,1),nn.SiLU()) for d in (1,2,4,8,16,4))
-        self.gain = nn.Conv1d(width, 1, 1)
+        self.gain = nn.Conv1d(width, 2 if complex_gate else 1, 1)
         nn.init.zeros_(self.gain.weight)
-        nn.init.constant_(self.gain.bias,-3.)
+        nn.init.zeros_(self.gain.bias)
+        with torch.no_grad(): self.gain.bias[0]=-3.
 
     def forward(self, y, corrected, peer, trust, variance):
         relative = variance.log().clamp(-18.,3.)[:, :, None].expand(-1, -1, y.shape[-1])/8.
@@ -97,19 +148,22 @@ class PeerCorrection(nn.Module):
                                       (corrected-peer).abs()[:,None]),dim=1))
         for block in self.blocks:
             features = features + block(features)
-        return .8 * self.gain(features)[:,0].sigmoid() * trust * (peer-corrected)
+        weights=self.gain(features)
+        real=.8*weights[:,0].sigmoid()
+        gain=torch.complex(real,.4*weights[:,1].tanh()) if self.complex_gate else real
+        return gain*trust*(peer-corrected)
 
 
 class EvidenceRecovery(nn.Module):
     def __init__(self, mode, width=48):
         super().__init__()
-        if mode not in MODES or width % 8:
+        if mode not in (*MODES,*CONSENSUS_MODES) or width % 8:
             raise ValueError('Invalid mode or feature width')
         self.mode = mode
         self.mask = Mask(width)
         self.scales = nn.Sequential(nn.Linear(9*2+4+2,width),nn.SiLU(),nn.Linear(width,2))
-        self.peers = PeerCorrection(width) if mode in ('peer','joint') else None
-        if mode in ('operator','joint'):
+        self.peers = PeerCorrection(width,mode=='innovation') if mode in ('peer','joint',*CONSENSUS_MODES) else None
+        if mode in ACTION_MODES:
             self.action = nn.Sequential(nn.Linear(9*2+4+2,width),nn.SiLU(),nn.Linear(width,width*2),nn.SiLU(),
                                         nn.Linear(width*2,33*2+3))
             nn.init.zeros_(self.action[-1].weight)
@@ -134,7 +188,7 @@ class EvidenceRecovery(nn.Module):
         gate = state[:,3:4].bool()
         denoised = torch.where(gate, y+edit, y)
         candidate, response = denoised, None
-        if self.mode in ('operator','joint'):
+        if self.mode in ACTION_MODES:
             params = self.action(row)
             complex_extra = torch.complex(params[:,:33].tanh(),params[:,33:66].tanh())
             taps = F.pad(h,(12,12)) + .08 * complex_extra

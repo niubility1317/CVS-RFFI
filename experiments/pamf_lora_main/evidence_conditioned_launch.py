@@ -7,8 +7,8 @@ import sys
 
 
 def main():
-    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle'):
-        raise ValueError('Pass study|identity|oracle, project root, then the selected entry point arguments')
+    if len(sys.argv)<6 or sys.argv[1] not in ('study','identity','oracle','consensus'):
+        raise ValueError('Pass study|identity|oracle|consensus, project root, then the selected entry point arguments')
     target, project=sys.argv[1],Path(sys.argv[2])
     release=Path(__file__).resolve().parents[2]
     archived=project/'releases'

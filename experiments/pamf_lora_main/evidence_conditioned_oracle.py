@@ -1,7 +1,6 @@
 """Truth-last component diagnostic for exact source simulator effects, not inference inputs."""
 
 import argparse
-from importlib import import_module
 from pathlib import Path
 
 import numpy as np
@@ -39,19 +38,10 @@ def isolate(ground,raw,z,side,clean):
     return raw,z,action,shaped
 
 
-@torch.no_grad()
-def predict(project,side,previous,root,batch):
+def render(project,side,previous,root):
     ids,rx,day=run.panel(project,side)
     ground,replay=replay_inputs(project,side,ids,rx,day)
-    if side=='lora':
-        import_module('leo_practical.channel')
-    classifier=base.reader(project,side)
-    earlier=bench.load_npz(previous/'identity-prediction.npz')
-    if (str(earlier['side'])!=side or tuple(earlier['scenes'])!=bench.SCENES
-            or any(not np.array_equal(earlier[k],v) for k,v in (('ids',ids),('rx',rx),('day',day)))):
-        raise ValueError('Expected the already frozen matching identity matrix')
-    predictions=[]
-    for i,scene in enumerate(bench.SCENES):
+    for scene in bench.SCENES:
         archived=bench.load_npz(previous/f'{scene}.npz')
         if scene=='clean':
             raw=z=np.asarray(ground,dtype=np.complex64)
@@ -60,6 +50,25 @@ def predict(project,side,previous,root,batch):
         if not np.array_equal(raw,archived['raw']):
             raise ValueError('Exact counterfactual simulator must reproduce raw IQ pointwise')
         waves=isolate(np.asarray(ground,dtype=np.complex64),raw,z,side,scene=='clean')
+        bench.save_npz(root/f'{scene}.npz',ids=ids,rx=rx,day=day,side=side,scene=scene,waves=np.stack(waves))
+        print('COUNTERFACTUAL_IQ_READY',side,scene,len(ids),flush=True)
+
+
+@torch.no_grad()
+def predict(project,side,previous,root,batch):
+    ids,rx,day=run.panel(project,side)
+    classifier=base.reader(project,side)
+    earlier=bench.load_npz(previous/'identity-prediction.npz')
+    if (str(earlier['side'])!=side or tuple(earlier['scenes'])!=bench.SCENES
+            or any(not np.array_equal(earlier[k],v) for k,v in (('ids',ids),('rx',rx),('day',day)))):
+        raise ValueError('Expected the already frozen matching identity matrix')
+    predictions=[]
+    for i,scene in enumerate(bench.SCENES):
+        rendered=bench.load_npz(root/f'{scene}.npz')
+        if (str(rendered['side'])!=side or str(rendered['scene'])!=scene
+                or any(not np.array_equal(rendered[k],v) for k,v in (('ids',ids),('rx',rx),('day',day)))):
+            raise ValueError('Frozen diagnostic waveforms differ from the physical source panel')
+        waves=rendered['waves']
         batch_results=[]
         for k in range(0,len(ids),batch):
             logits=[classifier(fit.arr_tensor(w[k:k+batch],'cuda:0')) for w in waves]
@@ -97,14 +106,15 @@ def score(project,side,root):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('stage',choices=('predict','score'))
+    p.add_argument('stage',choices=('render','predict','score'))
     p.add_argument('side',choices=('wisig','lora'))
     p.add_argument('project',type=Path)
     p.add_argument('root',type=Path)
     p.add_argument('--previous',type=Path)
     p.add_argument('--batch',type=int,default=30)
     a=p.parse_args()
-    if a.stage=='predict':predict(a.project,a.side,a.previous,a.root,a.batch)
+    if a.stage=='render':render(a.project,a.side,a.previous,a.root)
+    elif a.stage=='predict':predict(a.project,a.side,a.previous,a.root,a.batch)
     else:score(a.project,a.side,a.root)
 
 

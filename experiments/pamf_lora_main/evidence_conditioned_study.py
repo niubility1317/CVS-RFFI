@@ -35,26 +35,41 @@ def pack(side, first, second, out):
         print('PAIRED_SOURCE_PACKED',side,name,len(left['index']),flush=True)
 
 
-def features(out, side, files):
+def features(out, side, files, peer_kind='single'):
     for name in files:
         source = bench.load_npz(out/f'{name}.npz')
         if str(source['side']) != side:
             raise ValueError('Cross-side peer feature input')
-        evidence = [candidate.peer_evidence(y,side) for y in source['y']]
+        measure=candidate.peer_evidence if peer_kind=='single' else candidate.consensus_evidence
+        evidence = [measure(y,side) for y in source['y']]
         peer, trust = (np.stack(a) for a in zip(*evidence,strict=True))
-        bench.save_npz(out/f'{name}-peers.npz',index=source['index'],scene=source['scene'],peer=peer,trust=trust)
+        control={}
+        if peer_kind=='consensus' and name=='test':
+            a,b=(np.stack(a) for a in zip(*(candidate.peer_evidence(y,side) for y in source['y']),strict=True))
+            control=dict(single_peer=a,single_trust=b)
+        bench.save_npz(out/f'{name}-peers.npz',index=source['index'],scene=source['scene'],peer=peer,trust=trust,
+                       peer_kind=peer_kind,**control)
         if name=='val':
             severity=source['state'][:,0]/((np.abs(source['y'])**2).mean(-1).clip(1e-9))
-            bench.write_json(out/'guard.json',dict(side=side,severity_p65=float(np.quantile(severity[source['scene']!=0],.65))))
+            real=severity[source['scene']!=0]
+            clean_max=float(severity[source['scene']==0].max())
+            p05=float(np.quantile(real,.05))
+            strict=float(np.sqrt(clean_max*p05)) if clean_max<p05 else clean_max
+            bench.write_json(out/'guard.json',dict(side=side,severity_p65=float(np.quantile(real,.65)),
+                                                   strict_floor=strict,clean_max=clean_max,practical_p05=p05))
         print('VERIFIED_PEERS_READY',side,name,len(peer),float(trust.mean()),flush=True)
 
 
-def test_pack(side, source, modelPath, policyPath, first, second, out):
+def test_pack(side, source, modelPath, policyPath, first, second, out, peer_kind='single', exclude_test=None):
     bank, group = load_bank(source,side)
     with np.load(first/'test-input.npz',allow_pickle=False) as a, np.load(second/'test-input.npz',allow_pickle=False) as b:
         reserved = np.concatenate((*previous.safe_split(group,side).values(),a['index'],b['index'],
                                    previous.observer.new_ids(group,side),bench.select(group,side)['held'],
                                    panel(group,CONFIG[side]['per_group'])))
+    if exclude_test is not None:
+        with np.load(exclude_test,allow_pickle=False) as history:
+            if str(history['side'])!=side: raise ValueError('Reference held panel belongs to another side')
+            reserved=np.concatenate((reserved,history['index']))
     rng = np.random.default_rng(DATA_SEED)
     sizes = {'wisig':12,'lora':36}
     fresh = np.sort(np.concatenate([rng.choice(np.setdiff1d(np.flatnonzero(group==r),reserved),sizes[side],replace=False)
@@ -70,7 +85,7 @@ def test_pack(side, source, modelPath, policyPath, first, second, out):
     bench.save_npz(out/'test.npz',**ids,y=actual['y'].astype(np.complex64),delta=observe['directions'][0],
                    state=state,taps=observe['action'])
     bench.save_npz(out/'truth.npz',**ids,z=actual['z'],x=actual['x'])
-    features(out,side,('test',))
+    features(out,side,('test',),peer_kind)
 
 
 def arr_tensor(a,device):
@@ -90,7 +105,8 @@ def gpu_rows(root,name,device):
     evidence = bench.load_npz(root/f'{name}-peers.npz')
     identical(raw,evidence,('index','scene'))
     fields = {**raw,**evidence}
-    output = {k:arr_tensor(fields[k],device) for k in (*INPUTS,'x','z') if k in fields}
+    raw['peer_kind']=str(evidence.get('peer_kind','single'))
+    output = {k:arr_tensor(fields[k],device) for k in (*INPUTS,'x','z','single_peer','single_trust') if k in fields}
     return raw,output
 
 
@@ -112,6 +128,12 @@ def objective(model,data,ids):
     lag = 2
     phase = shape_loss(denoise[:,lag:]*denoise[:,:-lag].conj(),z[:,lag:]*z[:,:-lag].conj())
     loss = noise + .2*phase
+    if model.mode=='innovation':
+        proposed=denoise-args[0]
+        ideal=z-args[0]
+        signed=(proposed*ideal.conj()).real.mean(-1,keepdim=True)
+        alignment=signed/(candidate.power(proposed)*variance).clamp_min(1e-12).sqrt()
+        loss=loss+.25*(1.-alignment.clamp(-1.,1.)).mean()
     if response is not None:
         forward = candidate.normalized_loss(response,z,candidate.power(z).clamp_min(1e-7))
         loss = loss + .5*forward + .8*shape_loss(full,x) + .15*candidate.normalized_loss(full,z,variance)
@@ -128,7 +150,9 @@ def train(side,mode,root,dest,device,steps,batch,width,seed):
     torch.manual_seed(seed)
     left,source = gpu_rows(root,'fit',device)
     right,valid = gpu_rows(root,'val',device)
-    if str(left['side']) != side or str(right['side']) != side or np.intersect1d(left['index'],right['index']).size:
+    kind='consensus' if mode in candidate.CONSENSUS_MODES else 'single'
+    if (str(left['side']) != side or str(right['side']) != side or np.intersect1d(left['index'],right['index']).size
+            or left['peer_kind']!=kind or right['peer_kind']!=kind):
         raise ValueError('Training and checkpoint selection must use separate same-side physical IDs')
     model = candidate.EvidenceRecovery(mode,width).to(device)
     sel = torch.as_tensor(np.flatnonzero(left['scene']!=0).tolist(),device=device)
@@ -170,22 +194,28 @@ def load_net(path,side,device):
 
 
 @torch.no_grad()
-def predict(side,root,output,model_dir,baseline,device,batch,modes):
+def predict(side,root,output,model_dir,baseline,device,batch,modes,peer_baseline=None):
     test,fields = gpu_rows(root,'test',device)
     old = previous.restore_model(baseline,side,device)
     networks = [load_net(model_dir/m/'model.pt',side,device) for m in modes]
+    prior_peer=load_net(peer_baseline,side,device) if peer_baseline else None
+    if any(('consensus' if m in candidate.CONSENSUS_MODES else 'single')!=test['peer_kind'] for m in modes):
+        raise ValueError('Held peer evidence does not match the fitted model contract')
     old_features = torch.zeros((batch,5,CONFIG[side]['length']),device=device)
     names = ['raw','front_only','prior_spectral']
+    if prior_peer is not None:names.append('single_peer_reference')
     for mode in modes:
-        names += [mode] if mode in ('multires','peer') else [mode, mode+'_noise_only']
+        names += [mode,mode+'_noise_only'] if mode in candidate.ACTION_MODES else [mode]
     estimates=[]
     for start in range(0,len(test['index']),batch):
         part = slice(start,start+batch)
         y,d,h,s,p,q = (fields[k][part] for k in INPUTS)
         output_waves = [y,y+d,old(y,d,h,s,old_features[:len(y)])]
+        if prior_peer is not None:
+            output_waves.append(prior_peer(y,d,h,s,fields['single_peer'][part],fields['single_trust'][part])[0])
         for net in networks:
             full,noise,_ = net(y,d,h,s,p,q)
-            output_waves.extend((full,) if net.mode in ('multires','peer') else (full,noise))
+            output_waves.extend((full,noise) if net.mode in candidate.ACTION_MODES else (full,))
         estimates.append(np_complex(torch.stack(output_waves,dim=1)))
     bench.save_npz(output,**{k:test[k] for k in ('side','index','scene','group')},
                    methods=names,waves=np.concatenate(estimates))
@@ -209,10 +239,16 @@ def score(side,root,pred,output):
         return p(out-expected[:,None]) / p(out[:,0]-expected).clip(1e-9)[:,None]
 
     def summarize(points):
-        return dict(zip(result['methods'].tolist(), [dict(error=float(points[~clean,i].mean()),
+        names=result['methods'].tolist()
+        readout=dict(zip(names, [dict(error=float(points[~clean,i].mean()),
             gain_vs_previous=bench.paired((points[~clean,2]-points[~clean,i]).reshape(n,6).mean(1),groups),
             scenes={scene: float(points[result['scene']==k,i].mean()) for k,scene in enumerate(bench.SCENES)})
                              for i in range(len(result['methods']))],strict=True))
+        if 'single_peer_reference' in names:
+            ref=names.index('single_peer_reference')
+            for i,name in enumerate(names):
+                readout[name]['gain_vs_single_peer']=bench.paired((points[~clean,ref]-points[~clean,i]).reshape(n,6).mean(1),groups)
+        return readout
 
     data=dict(side=side,packets=n,noise=summarize(residual(waves,z)),ground=summarize(residual(waves,x)),
               clean_changed={m:int(np.any(waves[clean,i]!=waves[clean,0],axis=1).sum())
@@ -229,10 +265,11 @@ def main():
     p.add_argument('stage',choices=('pack','test-pack','prepare','train','predict','score'))
     p.add_argument('side',choices=CONFIG)
     p.add_argument('root',type=Path)
-    for key in ('first','second','baseline','output','pred','source','front','policy','models'):
+    for key in ('first','second','baseline','output','pred','source','front','policy','models','exclude-test','peer-baseline'):
         p.add_argument('--'+key,type=Path)
-    p.add_argument('--mode',choices=candidate.MODES)
-    p.add_argument('--modes',nargs='+',choices=candidate.MODES,default=list(candidate.MODES))
+    p.add_argument('--mode',choices=(*candidate.MODES,*candidate.CONSENSUS_MODES))
+    p.add_argument('--modes',nargs='+',choices=(*candidate.MODES,*candidate.CONSENSUS_MODES),default=list(candidate.MODES))
+    p.add_argument('--peer-kind',choices=('single','consensus'),default='single')
     p.add_argument('--device',default='cuda')
     p.add_argument('--steps',type=int,default=720)
     p.add_argument('--batch',type=int,default=10)
@@ -242,13 +279,13 @@ def main():
     if a.stage=='pack':
         pack(a.side,a.first,a.second,a.root)
     elif a.stage=='test-pack':
-        test_pack(a.side,a.source,a.front,a.policy,a.first,a.second,a.root)
+        test_pack(a.side,a.source,a.front,a.policy,a.first,a.second,a.root,a.peer_kind,a.exclude_test)
     elif a.stage=='prepare':
-        features(a.root,a.side,('fit','val'))
+        features(a.root,a.side,('fit','val'),a.peer_kind)
     elif a.stage=='train':
         train(a.side,a.mode,a.root,a.output,a.device,a.steps,a.batch,a.width,a.seed)
     elif a.stage=='predict':
-        predict(a.side,a.root,a.output,a.models,a.baseline,a.device,a.batch,a.modes)
+        predict(a.side,a.root,a.output,a.models,a.baseline,a.device,a.batch,a.modes,a.peer_baseline)
     else:
         score(a.side,a.root,a.pred,a.output)
 
