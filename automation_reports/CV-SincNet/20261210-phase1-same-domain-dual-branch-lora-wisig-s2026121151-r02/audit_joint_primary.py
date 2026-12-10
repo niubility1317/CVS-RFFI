@@ -24,7 +24,7 @@ def load_study(project, release):
     return import_module(package + '.packet_same_domain_dual')
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def predict(study, project, side, root, batch):
     model, _, _, _ = study.restore_model(project, side, root/'models', 'joint')
     recognize = study.identity.reader(project, side)
