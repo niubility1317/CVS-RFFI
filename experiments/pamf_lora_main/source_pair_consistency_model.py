@@ -136,18 +136,20 @@ class ConsistentRestorer(nn.Module):
         return output * r.scale
 
 
-def one_loss(model, result, observed, clean, reference, signal, active, probe_data, ends, *, delay_target=None):
+def one_loss(model, result, observed, clean, reference, signal, active, probe_data, ends, *,
+             delay_target=None, learned_geometry=False):
     raw = result.raw
     y = observed / raw.scale
     s = signal / raw.scale
     x = clean / raw.scale
     ref = reference / raw.scale
     b = active[:, None].to(x.real.dtype)
-    target = s + b * (model.delay / 24.) * (x - s)
+    timing = b if delay_target is None else delay_target[:, None].to(x.real.dtype)
+    geometry = timing if learned_geometry else b * (model.delay / 24.)
+    target = s + geometry * (x - s)
     d = y - result.measured
     n = y - s
     den = .06 + power(n)
-    timing = b if delay_target is None else delay_target[:, None].to(x.real.dtype)
     stat = F.binary_cross_entropy_with_logits(raw.delayed, timing, reduction="none")
     detect = (raw.activity - power(n) / (.08 + power(n))).square()
     obs = (power(result.measured - s) + .2 * F.relu(power(d) - 2 * real_dot(d, n))) / den
@@ -165,7 +167,7 @@ def one_loss(model, result, observed, clean, reference, signal, active, probe_da
     ix = ends[:, None] + torch.arange(TAIL, device=y.device)[None]
     tail_error = power(aux - ref.gather(-1, ix))
     tail = .14 * (tail_error * (1 + (-logvar).exp()) + .35 * logvar)
-    tail = tail + .22 * b * (model.delay / 24.) * power(raw.tail - ref[:, -TAIL:])
+    tail = tail + .22 * geometry * power(raw.tail - ref[:, -TAIL:])
     # The internal candidate remains live during joint optimization.
     internal = .15 * power(raw.final - target)
     loss = fidelity + .75 * obs + support + .3 * stat + .15 * detect

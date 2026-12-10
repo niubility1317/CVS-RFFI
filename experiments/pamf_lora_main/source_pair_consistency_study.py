@@ -44,13 +44,13 @@ def modes(arms, side):
     return names
 
 
-def model_for(arm, side):
+def model_for(arm, side, *, shared_geometry=False):
     if arm in GAUGE_ARMS:
         return GaugeRestorer(arm, NATIVE[side][1])
     if arm in HARD_ARMS:
         return ApertureRestorer(arm, NATIVE[side][1])
     if arm in BASIS_ARMS + SUPPORT_ARMS:
-        return BasisRestorer(arm, NATIVE[side][1])
+        return BasisRestorer(arm, 24 if shared_geometry else NATIVE[side][1], shared_geometry=shared_geometry)
     return ConsistentRestorer(arm, NATIVE[side][1])
 
 
@@ -82,8 +82,8 @@ def bank(project, side):
     return dict(data, **probes), use, held
 
 
-def covered_indices(project, side, causal, original_held):
-    if side != "wisig":
+def covered_indices(project, side, causal, original_held, *, shared_geometry=False):
+    if side != "wisig" and not shared_geometry:
         raise ValueError("Matched geometry experiment is defined for WiSig")
     path = project / "runs" / PAIR_RUN / side / "expanded_selection.npz"
     with np.load(path, allow_pickle=False) as source:
@@ -172,7 +172,7 @@ class SourceViewSweep:
         return chosen % self.n, view.clamp_max(1), view < 2
 
 
-def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_coverage=False):
+def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_coverage=False, shared_geometry=False):
     if out.exists():
         raise FileExistsError(out)
     torch.manual_seed(seed)
@@ -180,10 +180,10 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
     torch.backends.cudnn.allow_tf32 = False
     device = "cuda:0"
     data, use, held = bank(project, side)
-    if covered:
-        use, held = covered_indices(project, side, data["causal"], held)
+    if covered or shared_geometry:
+        use, held = covered_indices(project, side, data["causal"], held, shared_geometry=shared_geometry)
         print("GEOMETRY_COVERED", side, len(use), len(held), int(data["causal"][use].sum()), flush=True)
-    model = model_for(arm, side).to(device)
+    model = model_for(arm, side, shared_geometry=shared_geometry).to(device)
     batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00015)
@@ -205,7 +205,7 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
             index = use[local]
         ends = torch.randint(CONTEXT, data["clean"].shape[-1] - TAIL, (batch,), generator=sampler)
         loss = batch_loss(model, *batch_data(data, index, draw, active, device, ends),
-                          **delay_labels(data, index, active, device, covered))
+                          **delay_labels(data, index, active, device, covered or shared_geometry))
         if not bool(loss.isfinite()):
             raise FloatingPointError("Nonfinite end-to-end source training loss")
         opt.zero_grad(set_to_none=True)
@@ -216,7 +216,7 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
         if step == 1 or step % 100 == 0:
             print("CONSISTENT_STEP", side, arm, step, float(loss.detach()), float(grad), flush=True)
         if step in (1, steps) or step % 800 == 0:
-            value = validate(model, data, held, batch, device, covered=covered)
+            value = validate(model, data, held, batch, device, covered=covered or shared_geometry)
             print("CONSISTENT_VALID", side, arm, step, value, flush=True)
             cost = .5 * (value[0] + value[1]) + .55 * value[2]
             if cost < best and (sweep is None or step * batch >= sweep.views):
@@ -229,7 +229,7 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
         torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, probes=PROBE_RUN,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
                         source_cost=best_value, geometry_covered=covered, full_coverage=full_coverage,
-                        distinct_views=seen, state=weights), stream)
+                        distinct_views=seen, shared_geometry=shared_geometry, state=weights), stream)
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
 
 
@@ -274,23 +274,25 @@ def smoke(arms):
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False):
+def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False, shared_geometry=False):
     result = []
     for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
-        if raw.get("geometry_covered", False) != covered or raw.get("full_coverage", False) != full_coverage:
+        if (raw.get("geometry_covered", False) != covered or raw.get("full_coverage", False) != full_coverage
+                or raw.get("shared_geometry", False) != shared_geometry):
             raise ValueError("Frozen sample distribution differs from the comparison")
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
             raise ValueError("Wrong frozen same-side random checkpoint")
-        model = model_for(arm, side).cuda().eval()
+        model = model_for(arm, side, shared_geometry=shared_geometry).cuda().eval()
         model.load_state_dict(raw["state"], strict=True)
         result.append(model)
     return result
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=False, full_coverage=False):
+def predict(project, side, out, weights, batch, panel, seed, arms, *,
+            covered=False, full_coverage=False, shared_geometry=False):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -299,7 +301,8 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed, arms, covered=covered, full_coverage=full_coverage)
+    models = load_candidates(weights, side, seed, arms, covered=covered, full_coverage=full_coverage,
+                             shared_geometry=shared_geometry)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -426,6 +429,7 @@ def main():
     family.add_argument("--learned-support", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
+    p.add_argument("--shared-geometry", action="store_true")
     a = p.parse_args()
     if a.learned_support:
         arms = SUPPORT_ARMS
@@ -436,15 +440,18 @@ def main():
     if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS, SUPPORT_ARMS) or a.side != "wisig"
                               or (a.stage == "fit" and a.arm not in arms)):
         p.error("Geometry coverage requires a WiSig supported basis or hard-aperture family")
-    if a.full_coverage and (arms != SUPPORT_ARMS or a.side != "lora" or
-                            (a.stage == "fit" and a.arm not in arms)):
-        p.error("Full source coverage is defined for LoRa learned support")
+    if a.shared_geometry and (arms != SUPPORT_ARMS or a.geometry_covered
+                              or (a.stage == "fit" and a.arm not in arms)):
+        p.error("Shared geometry requires learned support with same-side timing labels")
+    if a.full_coverage and (arms != SUPPORT_ARMS or (a.side != "lora" and not a.shared_geometry)
+                            or (a.stage == "fit" and a.arm not in arms)):
+        p.error("Full source coverage requires learned support")
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch,
-            covered=a.geometry_covered, full_coverage=a.full_coverage)
+            covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry)
     elif a.stage == "predict":
         predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms,
-                covered=a.geometry_covered, full_coverage=a.full_coverage)
+                covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry)
     elif a.stage == "score":
         score(a.project, a.side, a.root, a.seed, arms)
     else:

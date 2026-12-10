@@ -39,12 +39,13 @@ def equal_power(candidate, reference):
 
 
 class BasisRestorer(nn.Module):
-    def __init__(self, arm, delay):
+    def __init__(self, arm, delay, *, shared_geometry=False):
         super().__init__()
         if arm not in ARMS + SUPPORT_ARMS or delay not in (0, 24):
             raise ValueError("Unknown basis architecture or aperture")
         self.arm = arm
         self.delay = delay
+        self.shared_geometry = shared_geometry
         self.restorer = HardCapture("masked_inverse", delay)
         self.fixed_cartesian = arm == "basis_cartesian" or arm in SUPPORT_ARMS
         self.band = ConvStack(9, 2 if self.fixed_cartesian else 5, (1, 3, 12), spectral=True)
@@ -165,7 +166,7 @@ def lag_error(value, target, support):
 
 def basis_loss(model, state, observed, clean, reference, signal, active, probe_data, ends, *, delay_target=None):
     loss = one_loss(model, state, observed, clean, reference, signal, active, probe_data, ends,
-                    delay_target=delay_target)
+                    delay_target=delay_target, learned_geometry=model.shared_geometry)
     q = observed / state.raw.scale
     z = signal / state.raw.scale
     frame = carrier_frame(q)
