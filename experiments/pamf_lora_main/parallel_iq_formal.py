@@ -198,6 +198,9 @@ def scoring_summary(pred,labels,rx,day,held,side):
     out={}
     for name,keep in [('full',np.ones(len(labels),dtype=bool)),('development_excluded',held)]:
         out[name]=summarize(pred[:,:2,keep],labels[keep],rx[keep],day[keep],(title,'signed_guarded'))
+        if not np.array_equal(pred[:,0,keep],pred[:,2,keep]):
+            out[name]['same_execution']=summarize(pred[:,[2,1]][:,:,keep],labels[keep],rx[keep],day[keep],
+                                                   (title,'signed_guarded'))
     return dict(status='ANALYZED',truth_last=True,side=side,baseline=title,n=len(labels),views=VIEWS,
                 baseline_replay_disagreements=(pred[:,0]!=pred[:,2]).sum(1).tolist(),
                 changed=(pred[:,3]>0).sum(1).tolist(),results=out)
