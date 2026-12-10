@@ -1,0 +1,141 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "置信定向剂量与独立复验",
+  "description": "独立复验保护半剂量，比较学习剂量、置信选择、冻结局部形状的八分之一剂量、双估计器一致性，使用新物理包。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "source-only",
+    "F-free",
+    "truth-last",
+    "directional-noise",
+    "local-shape",
+    "WiSig",
+    "LoRa"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01",
+    "20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01",
+    "20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01"
+  ],
+  "code": {
+    "commit": "82d478ec708f671da0d245901353a80289380c7b",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python 3.10/Torch 2.1/cu121；FP32，禁用 TF32；档案原模拟器与默认头。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/directional_iq_dose.py",
+      "experiments/pamf_lora_main/directional_iq_identity.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "用上一轮同侧已验证配对拟合及校准，各900/120物理包。无TX真值、无目标读、无F。",
+      "V": "排除历史全部五组和方向轮600包，WiSig每RX240共1200，LoRa每RX120共600；另固定波形子集各180，不参与学习。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "剂量网络从零；保护、创新提议及局部形状为同侧源U同合同冻结父权重。既有普通单参照只评估。",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/wisig/models/protected/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/wisig/models/local_shape/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/wisig/models/innovation/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/lora/models/protected/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/lora/models/local_shape/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/lora/models/innovation/model.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer/model.pt"
+    ],
+    "selection_rule": "独立源U损失选冻结步，置信阈值源U第45百分位与零取最大值；双方向实相关门槛0.15，形状沿父低残余阈值且固定1/8幅度。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-confidence-dose-20261210",
+    "gpu_policy": "WiSig GPU2，LoRa GPU7，每卡一条本run训练或预测进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/controller.sh 与 bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/controller.sh；独立prepare同时开始。",
+    "stop_rule": "失配、非有限、显存或加载系统错误停止相应行；完成冻结、七景独立预测和评分即结束。WiSig 正收益要求对原始IQ配对95%区间下界正；形状用自身保护底座作为对照。无基于测试的选择性重跑。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/models/confidence_dose/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/models/dose.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/held/identity-prediction.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/models/confidence_dose/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/models/dose.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/held/identity-prediction.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "冻结默认头六景配对净纠错和95%区间",
+      "clean逐点编辑",
+      "真实扰动投影",
+      "正交编辑能量",
+      "残余附加扰动比",
+      "同规范接收形状误差",
+      "低残余路由选择率与实测真残余"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical_packet",
+      "receiver",
+      "scene",
+      "variant"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/directional_iq_identity.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-confidence-dose",
+      "method": "confidence_dose",
+      "config_ref": "experiments/pamf_lora_main/directional_iq_dose.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py dose_train /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/wisig/models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/wisig/models/innovation/model.pt --steps 1600 --batch 48 --width 64 --seed 2026121047",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/models/confidence_dose",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/train.log",
+      "seed_notes": "固定同源父案；新V独立排除并按RX分层。",
+      "seeds": {
+        "model": 2026121047,
+        "split": null,
+        "data": 2026121047,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121048
+      },
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py direction_identity /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/held --front /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01-release/frontend/wisig --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/wisig/models --peer /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer/model.pt --innovation /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/wisig/models/innovation/model.pt --parent /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/wisig/models --profile dose --batch 56"
+    },
+    {
+      "row_id": "lora-confidence-dose",
+      "method": "confidence_dose",
+      "config_ref": "experiments/pamf_lora_main/directional_iq_dose.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py dose_train /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/lora/models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/lora/models/innovation/model.pt --steps 1600 --batch 9 --width 64 --seed 2026121047",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/models/confidence_dose",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/train.log",
+      "seed_notes": "固定同源父案；新V独立排除并按RX分层。",
+      "seeds": {
+        "model": 2026121047,
+        "split": null,
+        "data": 2026121047,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121048
+      },
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py direction_identity /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/held --front /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01-release/frontend/lora --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-confidence-dose-iq-lora-wisig-s2026121047-r01/lora/models --peer /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer/model.pt --innovation /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-complex-noise-direction-lora-wisig-s2026121227-r01/lora/models/innovation/model.pt --parent /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-direction-protected-iq-lora-wisig-s2026121031-r01/lora/models --profile dose --batch 20"
+    }
+  ],
+  "registered_at": "2026-12-10T07:16:42+00:00"
+}
