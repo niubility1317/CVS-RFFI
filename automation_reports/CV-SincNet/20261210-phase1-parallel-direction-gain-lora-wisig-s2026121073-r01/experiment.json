@@ -1,0 +1,282 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "同观测双支路方向选择和收益监督",
+  "description": "每侧真实同粗状态两条修正，对比RMS、方向几何、实益择优三种结构和源域校准否决。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "dual-branch",
+    "directional",
+    "source-only",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r02",
+    "20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01"
+  ],
+  "code": {
+    "commit": "9f71ed7c00af3c9d9eeb48431357442073351fdc",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10, Torch2.1/cu121, native complex64, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "experiments/pamf_lora_main/parallel_iq_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "每侧720个拟合包、120个物理独立校准包，VALIDATED_ONCE的原生clean/left/right配对，标签及F不可见。",
+      "V": "排除所有历史面板带入的方向、剂量、主串联及R69补测，各侧五源接收机各120条；七场景，同一固定180包波形子集。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "新选择器从零。WiSig两阶段R69只替换末阶段输出增量；LoRa原生实增益和同域R02/R07接收估计固定。",
+    "sources": [
+      "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69/stage2/native_map_prior/final.pt",
+      "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r02|raw_r07/model.pt",
+      "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt"
+    ],
+    "selection_rule": "统一使用源U配对波形及clean保持验证损失选择步；受益门槛只依同侧源U校准。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-parallel-direction",
+    "gpu_policy": "WiSig GPU1, LoRa GPU7, 每卡单本run GPU进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01",
+    "launch_command": "两侧controller.sh，prepare独立并行。",
+    "stop_rule": "失配或非有限停止对应技术行；完成每侧七视图十读出后停止。相对同侧强父版六景配对95%区间下界为正才确认识别增益。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/guard.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/rms_select.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/direction_select.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_mix.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_orth.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_select.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/guard.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/rms_select.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/direction_select.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_mix.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_orth.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_select.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "六景对强基线和同结构RMS配对",
+      "低城区及clean",
+      "真实配对差方向、正交量和负方向频率",
+      "门控启用规模"
+    ],
+    "dimensions": [
+      "side",
+      "physical_packet",
+      "RX",
+      "scene",
+      "readout"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/parallel_iq_study.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-rms_select",
+      "method": "rms_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/rms_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "wisig-direction_select",
+      "method": "direction_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/direction_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "wisig-benefit_mix",
+      "method": "benefit_mix",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_mix.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "wisig-benefit_orth",
+      "method": "benefit_orth",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_orth.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "wisig-benefit_select",
+      "method": "benefit_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models/benefit_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/wisig/models --steps 2400 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "lora-rms_select",
+      "method": "rms_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/rms_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "lora-direction_select",
+      "method": "direction_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/direction_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "lora-benefit_mix",
+      "method": "benefit_mix",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_mix.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "lora-benefit_orth",
+      "method": "benefit_orth",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_orth.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    },
+    {
+      "row_id": "lora-benefit_select",
+      "method": "benefit_select",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models/benefit_select.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/lora/models --steps 2400 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121073,
+        "split": null,
+        "data": 2026121073,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121074
+      },
+      "seed_notes": "从合法同侧源U独立分层采样和校准，同侧新源V排除历史。"
+    }
+  ],
+  "registered_at": "2026-12-10T08:27:18+00:00"
+}

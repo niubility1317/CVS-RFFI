@@ -1,0 +1,3 @@
+{"at": "2026-12-10T08:37:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T08:38:42+00:00", "status": "RUNNING", "note": "两侧GPU1/7真实旧权重烟测及有符号训练日志核实；主比较为各自原DURA和正式实增益。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/launch-readback.txt"], "row_id": null}
+{"at": "2026-12-10T08:44:24+00:00", "status": "ANALYZED", "note": "两侧四个模型，七景九读出truth-last完成。相对于WiSig原DURA与LoRa正式实增益的结果和同剂量证据核实。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/prediction-readback.json"], "row_id": null}

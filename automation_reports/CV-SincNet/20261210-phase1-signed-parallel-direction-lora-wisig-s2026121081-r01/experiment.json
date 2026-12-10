@@ -1,0 +1,166 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "正负方向选择与等输出剂量独立验证",
+  "description": "证据发现正剂量上限不及有符号。分别训练同结构波形损失和正负实益排序，用等输出编辑RMS区分方向与剂量。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "dual-branch",
+    "directional",
+    "source-only",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01",
+    "20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r02",
+    "20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01"
+  ],
+  "code": {
+    "commit": "a15a2c1dda351b80e55cc421ffec7fd5e74ea19c",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10, Torch2.1/cu121, native complex64, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "experiments/pamf_lora_main/parallel_iq_study.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "每侧720个拟合包、120个物理独立校准包，VALIDATED_ONCE的原生clean/left/right配对，标签及F不可见。",
+      "V": "另抽600包，排除首轮并联和所有此前面板，同侧5个接收机各120。180包固定波形子集。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "新选择器从零。WiSig两阶段R69只替换末阶段输出增量；LoRa原生实增益和同域R02/R07接收估计固定。",
+    "sources": [
+      "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69/stage2/native_map_prior/final.pt",
+      "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r02|raw_r07/model.pt",
+      "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt"
+    ],
+    "selection_rule": "统一使用源U配对波形及clean保持验证损失选择步；受益门槛只依同侧源U校准。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-parallel-direction",
+    "gpu_policy": "WiSig GPU1, LoRa GPU7, 每卡单本run GPU进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01",
+    "launch_command": "两侧controller和独立prepare",
+    "stop_rule": "七景九读出完整预测后独立评分；主基线WiSig原DURA v1.0、LoRa正式原生实增益，各自六景95%配对区间下界为正才判整体正收益。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models/signed_rms.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models/signed_benefit.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/held/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models/signed_rms.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models/signed_benefit.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "六景对强基线和同结构RMS配对",
+      "低城区及clean",
+      "真实配对差方向、正交量和负方向频率",
+      "门控启用规模"
+    ],
+    "dimensions": [
+      "side",
+      "physical_packet",
+      "RX",
+      "scene",
+      "readout"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/parallel_iq_study.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-signed_rms",
+      "method": "signed_rms",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --profile signed --steps 3200 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models/signed_rms.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --profile signed --steps 3200 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121081,
+        "data": 2026121081,
+        "split": null,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121082
+      },
+      "seed_notes": "不复用首轮selector；单侧U，另立V。"
+    },
+    {
+      "row_id": "wisig-signed_benefit",
+      "method": "signed_benefit",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --profile signed --steps 3200 --width 64 --batch 56",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models/signed_benefit.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/wisig/models --profile signed --steps 3200 --width 64 --batch 72",
+      "seeds": {
+        "model": 2026121081,
+        "data": 2026121081,
+        "split": null,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121082
+      },
+      "seed_notes": "不复用首轮selector；单侧U，另立V。"
+    },
+    {
+      "row_id": "lora-signed_rms",
+      "method": "signed_rms",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --profile signed --steps 3200 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models/signed_rms.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --profile signed --steps 3200 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121081,
+        "data": 2026121081,
+        "split": null,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121082
+      },
+      "seed_notes": "不复用首轮selector；单侧U，另立V。"
+    },
+    {
+      "row_id": "lora-signed_benefit",
+      "method": "signed_benefit",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --profile signed --steps 3200 --width 64 --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models/signed_benefit.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/train.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py parallel_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/held --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01/lora/models --profile signed --steps 3200 --width 64 --batch 30",
+      "seeds": {
+        "model": 2026121081,
+        "data": 2026121081,
+        "split": null,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121082
+      },
+      "seed_notes": "不复用首轮selector；单侧U，另立V。"
+    }
+  ],
+  "registered_at": "2026-12-10T08:37:13+00:00"
+}

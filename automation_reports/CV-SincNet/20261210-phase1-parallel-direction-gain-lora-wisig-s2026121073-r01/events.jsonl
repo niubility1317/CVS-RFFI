@@ -1,0 +1,3 @@
+{"at": "2026-12-10T08:27:18+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T08:28:26+00:00", "status": "RUNNING", "note": "独立核实GPU1/7、CWD、实权重烟测和增长日志；两侧源U独立训练、源V并行准备。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/launch-readback.txt"], "row_id": null}
+{"at": "2026-12-10T08:38:11+00:00", "status": "ANALYZED", "note": "十个训练头及两侧各7×10×600七景独立评分完成；明确主基线为WiSig原DURA和LoRa正式实增益。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-parallel-direction-gain-lora-wisig-s2026121073-r01/prediction-readback.json"], "row_id": null}
