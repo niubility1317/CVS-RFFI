@@ -12,7 +12,8 @@ from . import conditioned_iq_recovery_identity as identity
 from . import dura_gain_stack_study as old
 from . import evidence_conditioned_study as io
 
-SEED=2026121073
+SEEDS={'unsigned':2026121073,'signed':2026121081,'robust':2026121091}
+FROZEN_SIGNED='20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01'
 STACK='20261210-phase1-dura-realgain-stack-lora-wisig-s2026121061-r02'
 R69='20261210-phase1-lora-r69-realgain-local-stack-s2026121067-r01'
 
@@ -23,9 +24,11 @@ def panel(project,side,profile="unsigned"):
     if side=='lora':
         with np.load(project/'runs'/R69/'held'/'prediction.npz',allow_pickle=False) as a:
             avoid=np.concatenate((avoid,a['ids']))
-    if profile=='signed':
+    if profile in ('signed','robust'):
         avoid=np.concatenate((avoid,panel(project,side)[0]))
-    seed=SEED if profile=='unsigned' else 2026121081
+    if profile=='robust':
+        avoid=np.concatenate((avoid,panel(project,side,'signed')[0]))
+    seed=SEEDS[profile]
     ids,rx,day=old.panel(project,side,seed=seed,exclude=avoid)
     rng=np.random.default_rng(seed+1)
     wave_idx=np.sort(np.concatenate([rng.choice(np.flatnonzero(rx==r),36,replace=False) for r in np.unique(rx)]))
@@ -37,7 +40,7 @@ def prepare(project,side,folder,profile):
 
 
 def partitions(groups,side):
-    rng=np.random.default_rng(SEED)
+    rng=np.random.default_rng(SEEDS['unsigned'])
     expect=15 if side=='wisig' else 5
     if len(np.unique(groups))!=expect:
         raise ValueError('Unexpected native receiver/session partition')
@@ -60,6 +63,25 @@ def cache(fork,bank,rows,batch,geometry):
     return features,base,proposals,views[0].repeat(3,1),recorded,clean
 
 
+def mode_sets(net,profile):
+    return {'unsigned':(net.MODES,net.READOUTS),'signed':(net.SIGNED_MODES,net.SIGNED_READOUTS),
+            'robust':(net.ROBUST_MODES,net.ROBUST_READOUTS)}[profile]
+
+
+@torch.no_grad()
+def calibrate(net,model,data,mode,batch):
+    features,_,proposals,_,_,clean=data
+    indices=torch.arange(len(clean),device=clean.device).split(batch)
+    values=torch.cat([model(features[ix],proposals[ix],mode)[2].amax(1) for ix in indices])
+    q=torch.quantile(values[~clean.squeeze(-1)].flatten(),values.new_tensor([.4,.6,.8])).tolist()
+    thresholds=sorted({.015,*[max(.015,x) for x in q]})
+    def cost(t):
+        return sum(float(net.guarded_cost(model,tuple(x[ix] for x in data),mode,t))*len(ix)
+                   for ix in indices)/len(clean)
+    score,negative_threshold=min((cost(t),-t) for t in thresholds)
+    return score,-negative_threshold
+
+
 def train(project,side,root,steps,batch,width,profile):
     from . import parallel_iq_direction as net
     fork=net.Fork(project,side)
@@ -77,13 +99,14 @@ def train(project,side,root,steps,batch,width,profile):
     val_set=cache(fork,bank,b,batch,net.geometry)
     print('PARALLEL_PROPOSAL_CACHE',side,'validation',len(val_set[0]),flush=True)
     del fork,bank
-    mode_list=net.MODES if profile=='unsigned' else net.SIGNED_MODES
+    mode_list,_=mode_sets(net,profile)
     options=2 if profile=='unsigned' else 4
-    seed=SEED if profile=='unsigned' else 2026121081
-    if profile=='signed':
+    seed=SEEDS[profile]
+    if options==4:
         def extend(data):
             return (*data[:2],net.signed_actions(data[2]),*data[3:])
         train_set,val_set=extend(train_set),extend(val_set)
+    thresholds={}
     for mode in mode_list:
         torch.manual_seed(seed)
         model=net.Selector(width,options).cuda()
@@ -101,12 +124,17 @@ def train(project,side,root,steps,batch,width,profile):
             opt.step()
             rate.step()
             if step==1 or step%160==0 or step==steps:
-                with torch.no_grad():
-                    chunks=torch.arange(len(val_set[0]),device='cuda:0').split(batch)
-                    score=sum(float(net.objective(model,*(x[j] for x in val_set),mode,wave_only=True))*len(j)
-                              for j in chunks)/len(val_set[0])
+                if profile=='robust':
+                    score,threshold=calibrate(net,model,val_set,mode,batch)
+                else:
+                    threshold=None
+                    with torch.no_grad():
+                        chunks=torch.arange(len(val_set[0]),device='cuda:0').split(batch)
+                        score=sum(float(net.objective(model,*(x[j] for x in val_set),mode,wave_only=True))*len(j)
+                                  for j in chunks)/len(val_set[0])
                 if score<best:
                     best,at,state=score,step,{k:v.detach().cpu().clone() for k,v in model.state_dict().items()}
+                    thresholds[mode]=threshold
                 print('PARALLEL_FIT',side,mode,step,steps,float(loss),score,flush=True)
         cfg=dict(side=side,mode=mode,seed=seed,step=at,steps=steps,score=best,width=width,options=options,
                  fit_packets=len(a),validation_packets=len(b),parameters=sum(p.numel() for p in model.parameters()))
@@ -114,7 +142,9 @@ def train(project,side,root,steps,batch,width,profile):
             torch.save(dict(config=cfg,state=state),dest)
         bench.write_json(root/f'{mode}.json',cfg)
         print('PARALLEL_FROZEN',side,mode,at,flush=True)
-        if mode==mode_list[-1]:
+        if profile=='robust':
+            bench.write_json(root/f'{mode}-guard.json',dict(side=side,min_utility=thresholds[mode]))
+        elif mode==mode_list[-1]:
             model.load_state_dict(state,strict=True)
             with torch.no_grad():
                 features,_,proposals,_,_,clean=val_set
@@ -128,13 +158,11 @@ def train(project,side,root,steps,batch,width,profile):
 def predict(project,side,folder,models,batch,profile):
     from . import parallel_iq_direction as net
     ids,rx,day,small=panel(project,side,profile)
-    mode_list=net.MODES if profile=='unsigned' else net.SIGNED_MODES
-    readouts=net.READOUTS if profile=='unsigned' else net.SIGNED_READOUTS
+    mode_list,readouts=mode_sets(net,profile)
     fork=net.Fork(project,side)
     teacher=identity.reader(project,side)
-    heads=[]
-    for m in mode_list:
-        saved=torch.load(models/f'{m}.pt',map_location='cpu',weights_only=True)
+    def load_head(root,m):
+        saved=torch.load(root/f'{m}.pt',map_location='cpu',weights_only=True)
         cfg=saved['config']
         if cfg['side']!=side or cfg['mode']!=m:
             raise ValueError('Wrong same-domain frozen selector')
@@ -143,10 +171,20 @@ def predict(project,side,folder,models,batch,profile):
             raise ValueError('Wrong candidate count for this profile')
         head=net.Selector(cfg['width'],options).cuda().eval()
         head.load_state_dict(saved['state'],strict=True)
-        heads.append(head)
-    guard=json.loads((models/'guard.json').read_text(encoding='utf8'))
-    if guard['side']!=side or not np.isfinite(guard['min_utility']):
-        raise ValueError('Wrong source-only gate')
+        return head
+    def load_gate(path):
+        guard=json.loads(path.read_text(encoding='utf8'))
+        if guard['side']!=side or not np.isfinite(guard['min_utility']):
+            raise ValueError('Wrong source-only gate')
+        return guard['min_utility']
+    heads=[load_head(models,m) for m in mode_list]
+    if profile=='robust':
+        signed=project/'runs'/FROZEN_SIGNED/side/'models'
+        signed_head=load_head(signed,'signed_benefit')
+        signed_threshold=load_gate(signed/'guard.json')
+        guard=[load_gate(models/f'{m}-guard.json') for m in mode_list]
+    else:
+        guard=load_gate(models/'guard.json')
     smoke=torch.randn(2,256 if side=='wisig' else 8192,dtype=torch.complex64,device='cuda:0')
     fork.smoke(smoke)
     if teacher(smoke).shape!=(2,identity.CLASSES_PER_SIDE[side]):
@@ -165,15 +203,26 @@ def predict(project,side,folder,models,batch,profile):
             features,base,proposals=net.geometry(fork(y))
             train_actions=proposals if profile=='unsigned' else net.signed_actions(proposals)
             model_outputs=[model(features,train_actions,mode) for model,mode in zip(heads,mode_list,strict=True)]
-            _,logits,utils=model_outputs[-1]
-            permitted=utils>guard['min_utility']
-            if profile=='signed':
-                rank=torch.arange(4,device=utils.device)[None,:,None]
-                permitted=permitted&(rank==utils.argmax(1,keepdim=True))
-            probs=logits.softmax(1)[:,1:]*permitted
-            guarded=.8*(probs[...,None]*train_actions).sum(1)
-            mask=permitted.any(1)
-            corrections=(.25*proposals[:,0],.25*proposals[:,1],*(v[0] for v in model_outputs),guarded)
+            fixed=(.25*proposals[:,0],.25*proposals[:,1])
+            ungated=tuple(v[0] for v in model_outputs)
+            if profile=='robust':
+                _,signed_logits,signed_utils=signed_head(features,train_actions,'signed_benefit')
+                previous,_=net.guarded_action(signed_logits,signed_utils,train_actions,signed_threshold)
+                applied=[net.guarded_action(logits,utils,train_actions,t)
+                         for (_,logits,utils),t in zip(model_outputs,guard,strict=True)]
+                corrections=(*fixed,previous,*ungated,*(a[0] for a in applied))
+                mask=applied[-1][1]
+            elif profile=='signed':
+                _,logits,utils=model_outputs[-1]
+                guarded,mask=net.guarded_action(logits,utils,train_actions,guard)
+                corrections=(*fixed,*ungated,guarded)
+            else:
+                _,logits,utils=model_outputs[-1]
+                permitted=utils>guard
+                probs=logits.softmax(1)[:,1:]*permitted
+                guarded=.8*(probs[...,None]*train_actions).sum(1)
+                corrections=(*fixed,*ungated,guarded)
+                mask=permitted.any(1)
             if profile=='signed':
                 learned=(model_outputs[0][0],model_outputs[1][0])
                 amplitude=tuple(net.power(d).sqrt() for d in learned)
@@ -204,7 +253,9 @@ def wave_score(folder,ids,scenes,labels,side):
     clean=bench.load_npz(folder/'clean.npz')
     source_rows=old.consensus.aligned_rows(ids,clean['ids'])
     x=clean['raw'][source_rows]
+    robustness='robust_shape_guarded' in labels
     all_metrics=[]
+    shape_metrics=[]
     for scene in scenes[1:]:
         payload=bench.load_npz(folder/'wave'/f'{scene}.npz')
         if not np.array_equal(ids,payload['ids']) or tuple(payload['modes'])!=labels:
@@ -223,14 +274,26 @@ def wave_score(folder,ids,scenes,labels,side):
         all_metrics.append(np.stack(((2*projection-edit)/norm,
            (edit-projection**2/rms(need).clip(1e-9)[:,None]).clip(0)/norm,
            (projection<0).astype(float),np.sqrt(edit/rms(y).clip(1e-8)[:,None])),2))
+        if robustness:
+            from . import parallel_iq_direction as net
+            n=32 if side=='wisig' else 128
+            level=torch.from_numpy(rms(y))[:,None,None,None].clamp_min(1e-8)
+            z=torch.from_numpy(waves).unflatten(-1,(-1,n))
+            ref=torch.from_numpy(target).unflatten(-1,(-1,n))[:,None]
+            deviations=(net.local_shape(z,level)-net.local_shape(ref,level)).square().mean(-1)
+            change=deviations-deviations[:,1:2]
+            shape_metrics.append(torch.stack((change.mean(-1),(change>1e-7).float().mean(-1)),-1).numpy())
     m=np.concatenate(all_metrics,axis=0).mean(0)
-    return dict(zip(labels,[dict(zip(('paired_gain','orthogonal','negative_direction_fraction','edit_rms'),v.tolist(),strict=True))
-                          for v in m],strict=True))
+    metrics=('paired_gain','orthogonal','negative_direction_fraction','edit_rms')
+    if robustness:
+        m=np.concatenate((m,np.concatenate(shape_metrics,axis=0).mean(0)),axis=1)
+        metrics=(*metrics,'local_shape_error_delta','local_shape_worse_fraction')
+    return {label:dict(zip(metrics,v.tolist(),strict=True)) for label,v in zip(labels,m,strict=True)}
 
 
 def score(project,side,folder,profile):
     from . import parallel_iq_direction as net
-    READOUTS=net.READOUTS if profile=='unsigned' else net.SIGNED_READOUTS
+    _,READOUTS=mode_sets(net,profile)
     ids,rx,day,small=panel(project,side,profile)
     s=bench.load_npz(folder/'predictions.npz')
     pred=s['predictions']
@@ -265,7 +328,7 @@ def main():
     p.add_argument('--steps',type=int,default=2400)
     p.add_argument('--batch',type=int,default=24)
     p.add_argument('--width',type=int,default=64)
-    p.add_argument('--profile',choices=('unsigned','signed'),default='unsigned')
+    p.add_argument('--profile',choices=tuple(SEEDS),default='unsigned')
     a=p.parse_args()
     if a.stage=='prepare':prepare(a.project,a.side,a.root,a.profile)
     elif a.stage=='train':train(a.project,a.side,a.root,a.steps,a.batch,a.width,a.profile)

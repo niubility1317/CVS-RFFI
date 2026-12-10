@@ -16,6 +16,10 @@ READOUTS=('raw','strong','fixed_mix','fixed_orth',*MODES,'benefit_guarded')
 SIGNED_MODES=('signed_rms','signed_benefit')
 SIGNED_READOUTS=('raw','strong','fixed_mix','fixed_orth',*SIGNED_MODES,'signed_guarded',
                  'signed_rms_matched','signed_benefit_matched')
+ROBUST_MODES=('robust_floor','robust_shape')
+ROBUST_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',
+                 *ROBUST_MODES,'robust_floor_guarded','robust_shape_guarded')
+SHAPE_WEIGHT=.25
 
 
 def signed_actions(proposals):
@@ -178,13 +182,55 @@ def rank_target(base,residuals,target,norm):
     return (2*product(residuals,need[:,None])-power(residuals)).squeeze(-1)/norm[:,None]
 
 
-def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
+def aligned_reference(base,x):
     n=base.shape[-1]
     ref=block(x,n)
     ref_power=power(ref.flatten(-2)).clamp_min(1e-9)[:,None]
     corr=(ref.flatten(-2).conj()*base.flatten(-2)).mean(-1,keepdim=True)
     rotation=torch.where(corr.abs()>1e-8,corr/corr.abs().clamp_min(1e-8),torch.ones_like(corr))
-    target=ref*rotation[:,None]*(power(base.flatten(-2)).clamp_min(1e-9)[:,None]/ref_power).sqrt()
+    return ref*rotation[:,None]*(power(base.flatten(-2)).clamp_min(1e-9)[:,None]/ref_power).sqrt()
+
+
+def local_shape(w,level):
+    magnitude=power(w).clamp_min(1e-9)
+    covariances=[(w[...,lag:]*w[...,:-lag].conj()).mean(-1,keepdim=True)/magnitude
+                 for lag in (1,4,8)]
+    return torch.cat(((magnitude/level).clamp_min(1e-8).log().clamp(-12,8)*.25,
+                      *(component for cov in covariances for component in (cov.real,cov.imag))),-1)
+
+
+def shape_worsening(base,edit,target,level):
+    reference=local_shape(target,level)
+    before=(local_shape(base,level)-reference).square().mean(-1)
+    after=(local_shape(base+edit,level)-reference).square().mean(-1)
+    return F.relu(after-before)
+
+
+def guarded_action(logits,utility,proposals,threshold):
+    allowed=utility>threshold
+    best=utility.argmax(1,keepdim=True)
+    ranks=torch.arange(proposals.shape[1],device=utility.device)[None,:,None]
+    allowed=allowed&(ranks==best)
+    probs=logits.softmax(1)[:,1:]*allowed
+    return .8*(probs[...,None]*proposals).sum(1),allowed.any(1)
+
+
+def guarded_cost(head,data,mode,threshold):
+    features,base,proposals,x,y,clean=data
+    _,logits,utility=head(features,proposals,mode)
+    edit,_=guarded_action(logits,utility,proposals,threshold)
+    target=aligned_reference(base,x)
+    level=power(y).clamp_min(1e-8)[:,None]
+    gain=rank_target(base,edit[:,None],target,(power(target-base)+.003*level).squeeze(-1)).squeeze(1)
+    risk=-gain+.75*F.relu(-gain)
+    if mode=='robust_shape':
+        risk=risk+SHAPE_WEIGHT*shape_worsening(base,edit,target,level)
+    keep=(power(edit)/(.01*level)).squeeze(-1)
+    return torch.where(clean,.8*keep,risk).mean()
+
+
+def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
+    target=aligned_reference(base,x)
     level=power(y).clamp_min(1e-8)[:,None]
     edit,logits,utility=head(features,proposals,mode)
     need=target-base
@@ -204,16 +250,25 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     loss=loss+(practical*(1.25*wrong_direction+.9*orthogonal+.75*nonbeneficial).mean(1)).mean()
     if mode=='direction_select':
         return loss
+    if mode=='robust_shape':
+        loss=loss+SHAPE_WEIGHT*(practical*shape_worsening(base,edit,target,level).mean(1)).mean()
     with torch.no_grad():
         expected=rank_target(base,.8*proposals,target,norm.squeeze(-1)).clamp(-3,3)
+        if mode=='robust_shape':
+            degradation=shape_worsening(base[:,None],.8*proposals,target[:,None],level[:,None])
+            expected=expected-SHAPE_WEIGHT*degradation
         expected=torch.where(clean[:,None],-power(.8*proposals).squeeze(-1)/(.01*level.squeeze(-1))[:,None],expected)
         allowed=(0,1) if mode=='benefit_mix' else ((0,2) if mode=='benefit_orth' else tuple(range(logits.shape[1])))
         logits_target=torch.cat((torch.full_like(expected[:,:1],.015),expected),1)
         choice=(logits_target[:,allowed]/.09).softmax(1)
     preference=-(choice*logits[:,allowed].log_softmax(1)).sum(1).mean()
-    calibration=F.smooth_l1_loss(utility,expected,beta=.15)
+    if mode=='robust_floor':
+        error=expected-utility
+        calibration=torch.maximum(.25*error,-.75*error).mean()
+    else:
+        calibration=F.smooth_l1_loss(utility,expected,beta=.15)
     loss=loss+.30*preference+.28*calibration
-    if mode=='signed_benefit':
+    if mode=='signed_benefit' or mode in ROBUST_MODES:
         # Separate the sign alternatives by their actual relative benefit,
         # including when their waveform average would simply cancel.
         margin=logits_target[:,:,None,:]-logits_target[:,None,:,:]
