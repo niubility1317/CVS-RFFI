@@ -1,0 +1,129 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "固定纯幅度0.3%＋冻结否决独立复验",
+  "description": "冻结纯幅度方向、固定0.3%和先前保形边际的否决，另测固定0.3%全覆盖。两个额外物理源V面板。",
+  "authorization": "用户要求找到稳定正收益后再跑正式七景，并先固定纯幅度和0.3%起点；根据现成阶梯结果作独立验证。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "fixed-amplitude",
+    "frozen-veto",
+    "fresh-repeat"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+    "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01"
+  ],
+  "code": {
+    "commit": "d9de43f485f3fc4a170149dca7523adeeb1db836",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/packet_anchor_confirmation.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "各侧另两批排除全部旧面板的物理源V，各600包七景；固定两种已训练纯幅度/否决状态。",
+    "contract_ref": "复用既有合法源U配对与物理源V渲染规则；同时排除所有旧源V面板与本run两个面板交集。",
+    "physical_ids_ref": "包含先前所有disjoint source V和刚完成两面板的实际选择元数据；两个复验面板互斥。",
+    "split_id": "side-specific U train/calibration, source V A/B",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "不重训，不重校阈值。",
+      "V": "两个全新的同侧物理源V，逐包同窗同0.3%。所有预测固定后独立评分。",
+      "target": "无。仅预登记门控版本通过稳定独立源V再登记正式。"
+    }
+  },
+  "permissions": {
+    "regime": "独立源域、F-free恢复器拟合、固定主基线与同侧纯幅度",
+    "query_use": "无"
+  },
+  "checkpoint": {
+    "initialization": "同域冻结gain_project提供方向，已完成的marginal_shape仅决定否决，无重新拟合。",
+    "sources": [
+      "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+      "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01"
+    ],
+    "selection_rule": "预定主候选为纯幅度固定0.3%且保留冻结否决；两个新面板净正、clean不降，合并配对区间下界>0。全覆盖0.3%为辅助。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "GPU0/1分别拟合WiSig/LoRa；拟合完WiSig面板GPU0/6，LoRa面板GPU1/7。每卡本run单进程，预检显存，source prep/scoring为CPU。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01",
+    "launch_command": "分别准备两侧两面板，使用冻结头GPU0/6和GPU1/7预测，两个面板固定后本侧独立评分。",
+    "stop_rule": "两侧域、物理身份、权重、预测覆盖或剂量异常时停止相应条目。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig/confirmation.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora/confirmation.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "相对本侧正式强基线净纠错",
+      "两个面板clean保持",
+      "固定0.3%覆盖",
+      "合并配对95%置信区间"
+    ],
+    "dimensions": [
+      "side",
+      "panel",
+      "scene",
+      "same packet",
+      "fixed 0.3%"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/packet_anchor_confirmation.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "pure_fixed_003_with_frozen_shape_veto",
+      "config_ref": "experiments/pamf_lora_main/packet_anchor_confirmation.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig/eval0.sh; bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig/eval1.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig/confirmation.json"
+      ],
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121141,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "复用两侧已冻结模型和门槛；两个新面板种子1141、1143。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig/panel0/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py anchor_confirm /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/wisig"
+    },
+    {
+      "row_id": "lora",
+      "method": "pure_fixed_003_with_frozen_shape_veto",
+      "config_ref": "experiments/pamf_lora_main/packet_anchor_confirmation.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora/eval0.sh; bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora/eval1.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora/confirmation.json"
+      ],
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121141,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "复用两侧已冻结模型和门槛；两个新面板种子1141、1143。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora/panel0/predict.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py anchor_confirm /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-amplitude-anchor-veto-confirm-lora-wisig-s2026121141-r01/lora"
+    }
+  ],
+  "registered_at": "2026-12-10T11:32:47+00:00"
+}

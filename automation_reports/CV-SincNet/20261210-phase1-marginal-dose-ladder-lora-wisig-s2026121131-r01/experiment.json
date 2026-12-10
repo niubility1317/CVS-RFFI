@@ -1,0 +1,141 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "固定纯幅度方向的边际剂量及同剂量方向复验",
+  "description": "按域分别训练直接边际、下分位边际、保形收益曲线三套剂量机制；剂量冻结后训练纯幅度方向与复数方向两种选择器。同剂量、同窗口、同覆盖验证，保留0/0.15%/0.3%/0.6%/0.9%/1.2%真实整包相对RMS。",
+  "authorization": "用户明确要求分开方向和剂量、稳定正收益后再正式七景",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "dose-ladder",
+    "matched-direction",
+    "independent-confirmation"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+    "20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03",
+    "20261210-diagnostic-lora-dose-direction-s2026121111-r01"
+  ],
+  "code": {
+    "commit": "025d8f099521cec0ff2a4dad4261c70177356c3a",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/packet_dose_ladder.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "两侧各使用720个源U物理配对拟合和120个互斥源U校准；两个新源V面板每侧各600包七景。",
+    "contract_ref": "复用既有合法源U配对与物理源V渲染规则；同时排除所有旧源V面板与本run两个面板交集。",
+    "physical_ids_ref": "准备侧写本侧source_selection，无身份真值；预测、评分均核对场景及同包ID。",
+    "split_id": "side-specific U train/calibration, source V A/B",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用同域clean/received配对监督边际和方向相对净益，TX标签和F不参与。",
+      "V": "同侧从未在旧方法使用的两个面板，冻结同一识别器；预测完全固定后独立读取身份真值。",
+      "target": "源域稳定才另开正式，当前无正式输入。"
+    }
+  },
+  "permissions": {
+    "regime": "独立源域、F-free恢复器拟合、固定主基线与同侧纯幅度",
+    "query_use": "无"
+  },
+  "checkpoint": {
+    "initialization": "沿用各自产生纯幅度方向的冻结gain_project和各自正式强基线；剂量模型及方向模型各从零拟合，正式识别器只用于独立预测。",
+    "sources": [
+      "20261210-phase1-physical-iq-components-lora-wisig-s2026121107-r01",
+      "20261210-phase1-packet-dose-policy-lora-wisig-s2026121117-r03"
+    ],
+    "selection_rule": "所有模型和门槛仅源U选择。两批独立V均优于对应主基线、合并配对区间下界>0且clean保持。带学习方向的正式候选还需两面板等剂量同窗口相对纯幅度的增益为正并合并区间下界>0。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "GPU0/1分别拟合WiSig/LoRa；拟合完WiSig面板GPU0/6，LoRa面板GPU1/7。每卡本run单进程，预检显存，source prep/scoring为CPU。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01",
+    "launch_command": "各侧prepare+fit，冻结后各两个面板独立预测、评分和本侧合并。",
+    "stop_rule": "源身份或checkpoint不符、非有限、实际剂量对齐失败时停止对应侧或面板；阻断正式候选。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/models/marginal_mean.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/models/marginal_lower.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/models/marginal_shape.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/models/amplitude.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/models/complex.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/models/marginal_mean.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/models/marginal_lower.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/models/marginal_shape.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/models/amplitude.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/models/complex.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同域强基线净纠错和clean",
+      "实际使用档位",
+      "同剂量同窗口同覆盖比较",
+      "方向改变率",
+      "独立物理面板稳定性"
+    ],
+    "dimensions": [
+      "dataset",
+      "panels",
+      "seven source scenes",
+      "matched packets",
+      "dose"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/packet_dose_ladder.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "three_incremental_dose_two_direction_heads",
+      "config_ref": "experiments/pamf_lora_main/packet_dose_ladder.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/fit.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/combined.json"
+      ],
+      "seeds": {
+        "model": 2026121131,
+        "split": 2026121073,
+        "data": 2026121133,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "每版模型由base+mode索引派生，两个物理V面板seed1133、1137，固定同侧训练和阈值。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py dose_ladder /home/szu2070436088/2510044040/CV-SincNet combine wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/wisig"
+    },
+    {
+      "row_id": "lora",
+      "method": "three_incremental_dose_two_direction_heads",
+      "config_ref": "experiments/pamf_lora_main/packet_dose_ladder.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/fit.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/combined.json"
+      ],
+      "seeds": {
+        "model": 2026121131,
+        "split": 2026121073,
+        "data": 2026121133,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "每版模型由base+mode索引派生，两个物理V面板seed1133、1137，固定同侧训练和阈值。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora/fit.log",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py dose_ladder /home/szu2070436088/2510044040/CV-SincNet combine lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-marginal-dose-ladder-lora-wisig-s2026121131-r01/lora"
+    }
+  ],
+  "registered_at": "2026-12-10T11:16:38+00:00"
+}
