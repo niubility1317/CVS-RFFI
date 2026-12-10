@@ -40,7 +40,7 @@ def source_views(project, side, bank, physical):
     for offset in (1,4):
         rows=[]
         for j,i in enumerate(physical.tolist()):
-            packet=clean[j].numpy()
+            packet=np.asarray(clean[j].tolist(),dtype=np.complex64)
             session='source-u-'+str(int(groups[i]))
             env=names[first[j]+offset]
             if side=='wisig':
@@ -48,7 +48,7 @@ def source_views(project, side, bank, physical):
             else:
                 y,_=replay.replay_lora(packet,session,int(i)+10_000_000,env)
             rows.append(np.asarray(y,dtype=np.complex64))
-        yield torch.from_numpy(np.stack(rows))
+        yield dual.io.arr_tensor(np.stack(rows),'cpu')
 
 
 @torch.no_grad()
