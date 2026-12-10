@@ -1,0 +1,236 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "双坐标精确反事实监督和真实接收作用的三种从零联合恢复",
+  "description": "共同拓扑在两种原生采样格分别训练。时频多尺度粗恢复，按频谱一致性聚合远处片段，反射64抽头复FIR与镜像项，独立可监督的观测减扰，两阶段近端CG。对比精确去噪右端、频带加权求解和去重叠残差创新。WiSig按物理采样合同学习24点接收延迟，LoRa原生裁剪后0点，输出围绕接收相位约束。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r02",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
+  ],
+  "code": {
+    "commit": "790506765bb5cd38fd93deea9802be0611d15af3",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "experiments/pamf_lora_main/factorized_iq_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "同侧R60原生源U精确clean、无噪观测、同信道双重噪声配对；WiSig只取保留24点延迟子集，LoRa只取已裁掉0点固定延迟子集，每侧360包本侧留出。训练与验证只用非重叠物理包。",
+    "contract_ref": "复用R60已验证纯源IQ缓存。LoRa缓存反射边界后裁剪，源V正式回放零外部上下文后裁剪；WiSig都用反射并保留固定延迟。",
+    "physical_ids_ref": "expanded_selection.npz保证本侧唯一源U。两个新源V各600包，排除先前scratch、方向与剂量面板，固定后独立评分。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅本侧原始及模拟IQ，真值TX隐藏，正交噪声/形变监督来自同包已知模拟成分，不读取权重。",
+      "V": "两个独立物理面板，各含clean和六种practical，所有预测冻结后独立truth-last。",
+      "target": "本研究轮不读取；同结构双侧正收益和新增种子/样本复验后才允许正式七景。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "每侧每臂完整随机初始化并联合训练。围绕解析物理恒等项构造作用，参数无旧模型继承。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "只读本侧源U原生IQ与模拟精确接收组成，不读该run模型或Teacher"
+      }
+    ],
+    "selection_rule": "1个训练种子，2400步，原生观测、反射64 FIR前向和源域波形配置损失联合；用360互斥源U固定最优合法步。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig三臂GPU0/1/2，LoRa GPU5/6/7；完成同侧三臂后预测在GPU0/2和5/7，各卡至多一个本run训练/预测worker。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01",
+    "launch_command": "N607 release shell，每臂精确命令见rows。独立源U拟合、源V渲染、两完整冻结面板预测，再独立CPU truth-last。",
+    "stop_rule": "来源合同错误、非有限、预测不闭合等实际技术故障影响行停止；低分只作科学证据。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/clean_rhs/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/spectral_metric/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/innovation_trust/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/clean_rhs/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/spectral_metric/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/innovation_trust/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+    "selection": "相对本侧原DURA v1.0或正式原生实增益，两个新源V均净胜且clean非负、合并配对95%区间下界大于0。只有同一架构双侧初筛通过才追加独立源U训练种子和新源V样本确认；各侧独立验证稳定正收益后进入正式七景。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_clean_rhs",
+      "method": "clean_rhs",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/clean_rhs/final.pt --arm clean_rhs --steps 2400 --batch 36 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/clean_rhs/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/clean_rhs",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/clean_rhs.log"
+    },
+    {
+      "row_id": "wisig_spectral_metric",
+      "method": "spectral_metric",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/spectral_metric/final.pt --arm spectral_metric --steps 2400 --batch 36 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/spectral_metric/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/spectral_metric",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/spectral_metric.log"
+    },
+    {
+      "row_id": "wisig_innovation_trust",
+      "method": "innovation_trust",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/innovation_trust/final.pt --arm innovation_trust --steps 2400 --batch 36 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/innovation_trust/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/models/innovation_trust",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/wisig/innovation_trust.log"
+    },
+    {
+      "row_id": "lora_clean_rhs",
+      "method": "clean_rhs",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/clean_rhs/final.pt --arm clean_rhs --steps 2400 --batch 4 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/clean_rhs/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/clean_rhs",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/clean_rhs.log"
+    },
+    {
+      "row_id": "lora_spectral_metric",
+      "method": "spectral_metric",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/spectral_metric/final.pt --arm spectral_metric --steps 2400 --batch 4 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/spectral_metric/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/spectral_metric",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/spectral_metric.log"
+    },
+    {
+      "row_id": "lora_innovation_trust",
+      "method": "innovation_trust",
+      "config_ref": "experiments/pamf_lora_main/factorized_iq_restore.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/innovation_trust/final.pt --arm innovation_trust --steps 2400 --batch 4 --seed 2026121281",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py factorized_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora --seed 2026121281",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/innovation_trust/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/factorized_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "源 U 物理划分固定；源V面板分别使用seed 2026121283/2026121287；使用R60固定的同噪声基底两次重采样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/models/innovation_trust",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01/lora/innovation_trust.log"
+    }
+  ],
+  "registered_at": "2026-12-10T13:38:50+00:00"
+}
