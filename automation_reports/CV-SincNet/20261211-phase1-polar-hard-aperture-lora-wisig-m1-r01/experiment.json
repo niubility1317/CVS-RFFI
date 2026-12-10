@@ -1,0 +1,299 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "极坐标载频修正与离散捕获坐标写回",
+  "description": "同剂量拆开带内幅度分配和相位，另外验证全链路离散采样坐标与两阶段物理回写。每结构每侧独立随机拟合。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-carrier-factorial-aperture-gauge-lora-wisig-m1-r01",
+    "20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01",
+    "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01",
+    "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02"
+  ],
+  "code": {
+    "commit": "3a1fcad79a8492df156a738ac34deb22f9246dc7",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "experiments/pamf_lora_main/carrier_band_iq_study.py",
+      "experiments/pamf_lora_main/hard_aperture_iq_model.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/supported_iq_model.py"
+    ]
+  },
+  "data": {
+    "dataset": "本侧R60的源U双噪声同作用原生IQ及R105同包实线性独立探针响应。WiSig和LoRa拟合同一结构的各自随机权重，保持原生几何。",
+    "contract_ref": "验证各侧R105的完整IQ行与原R60完全重放。只读各自已冻结的两个历史源V面板作同包技术诊断；LoRa训练反射后裁剪，测试零外部上下文后裁剪。",
+    "physical_ids_ref": "训练只用R60和R105同一侧12800物理包缓存的原生载荷子集。两个源V面板先前曝光并同训练源U互斥，两组各600个不同同侧物理包。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "本轮八条恢复器随机独立初始化，原两条载频型号仅作冻结外部对照。拟合完全不加载任何历史恢复权重或识别器。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "每版拟合2400步，每个家族内使用相同的本侧未参与拟合的360个源U包，按受扰和clean波形及算子损失选冻结步。每个实例均选中2400步。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-polar-hard-aperture",
+    "gpu_policy": "{carrier:{flag:--polar,before:--complement,seed:2026121329,score:carrier_band_scores.json,old:[local_carrier_complex,peer_carrier_phase],arms:[local_carrier_radial,local_carrier_polar],gpu:{wisig:[3,4],lora:[0,7]}},gauge:{flag:--hard-aperture,before:--gauge,seed:2026121321,score:consistent_scores.json,old:[canonical_gauge,canonical_transport],arms:[aperture_discrete,aperture_projected],gpu:{wisig:[5,6],lora:[1,2]}}}",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+    "launch_command": "同run本机local_artifacts中的四组，每组两训练、两源域预测及独立评分脚本。",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_radial/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/carrier_band_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_polar/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_radial/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/carrier_band_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_polar/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_discrete/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_projected/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_discrete/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_projected/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。",
+    "mechanistic_contrasts": "LoRa/WiSig同一POLAR权重基准、纯幅度、纯相位和联合四种减扰读出同窗同覆盖同RMS。硬坐标同权重读出观测减扰、第一次写回、完整写回，WiSig另读出锚点与去尾。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。"
+  },
+  "rows": [
+    {
+      "row_id": "carrier_wisig_local_carrier_radial",
+      "method": "local_carrier_radial",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_radial/final.pt --arm local_carrier_radial --steps 2400 --batch 24 --seed 2026121329 --polar",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig --seed 2026121329 --polar",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_radial/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_radial",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/local_carrier_radial.log",
+      "gpu": 3
+    },
+    {
+      "row_id": "carrier_wisig_local_carrier_polar",
+      "method": "local_carrier_polar",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=4 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_polar/final.pt --arm local_carrier_polar --steps 2400 --batch 24 --seed 2026121329 --polar",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig --seed 2026121329 --polar",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_polar/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/models/local_carrier_polar",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/wisig/local_carrier_polar.log",
+      "gpu": 4
+    },
+    {
+      "row_id": "carrier_lora_local_carrier_radial",
+      "method": "local_carrier_radial",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_radial/final.pt --arm local_carrier_radial --steps 2400 --batch 2 --seed 2026121329 --polar",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora --seed 2026121329 --polar",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_radial/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_radial",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/local_carrier_radial.log",
+      "gpu": 0
+    },
+    {
+      "row_id": "carrier_lora_local_carrier_polar",
+      "method": "local_carrier_polar",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_polar/final.pt --arm local_carrier_polar --steps 2400 --batch 2 --seed 2026121329 --polar",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora --seed 2026121329 --polar",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_polar/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/models/local_carrier_polar",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/carrier/lora/local_carrier_polar.log",
+      "gpu": 7
+    },
+    {
+      "row_id": "gauge_wisig_aperture_discrete",
+      "method": "aperture_discrete",
+      "config_ref": "experiments/pamf_lora_main/hard_aperture_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_discrete/final.pt --arm aperture_discrete --steps 2400 --batch 24 --seed 2026121321 --hard-aperture",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig --seed 2026121321 --hard-aperture",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_discrete/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_discrete",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/aperture_discrete.log",
+      "gpu": 5
+    },
+    {
+      "row_id": "gauge_wisig_aperture_projected",
+      "method": "aperture_projected",
+      "config_ref": "experiments/pamf_lora_main/hard_aperture_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_projected/final.pt --arm aperture_projected --steps 2400 --batch 24 --seed 2026121321 --hard-aperture",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig --seed 2026121321 --hard-aperture",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_projected/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/models/aperture_projected",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/wisig/aperture_projected.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "gauge_lora_aperture_discrete",
+      "method": "aperture_discrete",
+      "config_ref": "experiments/pamf_lora_main/hard_aperture_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_discrete/final.pt --arm aperture_discrete --steps 2400 --batch 2 --seed 2026121321 --hard-aperture",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora --seed 2026121321 --hard-aperture",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_discrete/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_discrete",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/aperture_discrete.log",
+      "gpu": 1
+    },
+    {
+      "row_id": "gauge_lora_aperture_projected",
+      "method": "aperture_projected",
+      "config_ref": "experiments/pamf_lora_main/hard_aperture_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_projected/final.pt --arm aperture_projected --steps 2400 --batch 2 --seed 2026121321 --hard-aperture",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora --seed 2026121321 --hard-aperture",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_projected/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "随机初始化；本侧源U配对和同作用探针独立训练。同一源V面板对比历史。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/models/aperture_projected",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01/gauge/lora/aperture_projected.log",
+      "gpu": 2
+    }
+  ],
+  "registered_at": "2026-12-10T17:19:46+00:00"
+}

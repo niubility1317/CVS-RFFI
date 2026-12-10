@@ -1,0 +1,4 @@
+{"at": "2026-12-10T17:19:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T17:21:17+00:00", "status": "RUNNING", "note": "八个本侧随机实例都完成首次更新，PIDs、环境、工作目录及显存独立读回。源码和运行脚本单包传输核对，N607真实包长的本地数学检查通过。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01"], "row_id": null}
+{"at": "2026-12-10T17:26:16+00:00", "status": "RUNNING", "note": "WiSig首次调度在缺少空面板目录时于符号链接步骤退出，未启动任何预测。补齐空目录后核对原进程退出，启动首次实际预测并保留调度错误日志。已训练权重和LoRa健康任务复用。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01"], "row_id": null}
+{"at": "2026-12-10T17:33:55+00:00", "status": "ANALYZED", "note": "八个独立端到端训练、四组冻结预测、主基线和逐包评分齐全。两侧均未达到晋级。LoRa幅度/相位同剂量拆分及WiSig实际采样时移独立源U诊断完成。", "evidence": ["E:/type10-7/local_artifacts/20261211-phase1-polar-hard-aperture-lora-wisig-m1-r01"], "row_id": null}
