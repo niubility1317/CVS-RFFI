@@ -1,0 +1,4 @@
+{"at": "2026-12-10T14:42:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T14:43:25+00:00", "status": "RUNNING", "note": "六条随机初始化训练与真实源R60/R105读回。原生两种长度的烟雾和实线性伴随检查通过；后续两面板先预测再评分。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01"], "row_id": null}
+{"at": "2026-12-10T14:47:59+00:00", "status": "PARTIAL", "note": "WiSig零支撑权重出现可复现的非有限梯度，其它健康训练保持。LoRa仍由原运行完成，WiSig接力评分在r02。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01/wisig/conservative_inverse.log"], "row_id": null}
+{"at": "2026-12-10T15:01:32+00:00", "status": "ANALYZED", "note": "LoRa三组原始训练后独立truth-last，WiSig同矩阵在r02完全接力。报告注明每个实际权重来源。Practical较原生对照均未晋级。", "evidence": ["E:/type10-7/local_artifacts/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01"], "row_id": null}

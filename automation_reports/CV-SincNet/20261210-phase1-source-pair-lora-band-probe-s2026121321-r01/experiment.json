@@ -1,0 +1,112 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-source-pair-lora-band-probe-s2026121321-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "LoRa 等剂量频带与相位误差定位",
+  "description": "复用同一冻结测量路径，同侧两个源V困难场景精确重放。对单窗信号功率由低至高等分的四个频带，逐个替换真方向，匹配带内原修正能量和整窗修正RMS。另设仅替换相位、仅替换幅度分布和完整真方向。全都使用共同覆盖，逐窗验证实际能量。真噪声和信号只供离线。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-supported-lora-dose-probe-s2026121301-r01",
+    "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01"
+  ],
+  "code": {
+    "commit": "6562840055a423e240cfeed319ed57f3351350e1",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_band_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa本侧先前通过的两个相互物理互斥源V面板。每组600包，只离线对两个困难场景精确重放无噪观测并保持原实收IQ逐值一致。",
+    "contract_ref": "验证各侧R105的完整IQ行与原R60完全重放。只读各自已冻结的两个历史源V面板作同包技术诊断；LoRa训练反射后裁剪，测试零外部上下文后裁剪。",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r01/lora",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "无拟合",
+      "V": "全部重放和预测冻结后独立score。参考真噪声、真无噪谱仅参与离线反事实。",
+      "target": "无"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无需训练。只用本侧前一轮已冻结相位坐标联合创新和原生正式基线。",
+    "sources": [
+      {
+        "ref": "20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01",
+        "role": "LoRa innovation_trust 已完成的测量预测，匹配同包情形。只评测。"
+      }
+    ],
+    "selection_rule": "固定反事实方案，不选模。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "独立GPU4诊断预测，CPU独立评分。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01",
+    "launch_command": "probe.sh先预测再独立评分。",
+    "stop_rule": "精确重放源观测不一致、配对或输出不闭合时停止。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01/band-probe-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "lora_equal_band_intervention",
+      "method": "oracle_quartile_substitution",
+      "config_ref": "experiments/pamf_lora_main/source_pair_band_probe.py",
+      "command": "CUDA_VISIBLE_DEVICES=4 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/\")\n\nimport runpy\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01\")\nsys.argv=[\"source_pair_band_probe\",*sys.argv[1:]]\nrunpy.run_module(\"experiments.pamf_lora_main.source_pair_band_probe\",run_name=\"__main__\")\n' predict /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01 /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r01/lora --weights /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01/lora/models",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -c 'import sys,importlib\nsys.path[:0]=[\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/code\",\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release\"]\nfor m in (\"experiments\",\"experiments.pamf_lora_main\",\"experiments.cric_dura_comparison\",\"experiments.pamf_unrolled_restore\"):\n d=importlib.import_module(m); d.__path__=list(d.__path__)\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/\")\n\nimport runpy\nimportlib.import_module(\"experiments.pamf_lora_main\").__path__.insert(0,\"/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01\")\nsys.argv=[\"source_pair_band_probe\",*sys.argv[1:]]\nrunpy.run_module(\"experiments.pamf_lora_main.source_pair_band_probe\",run_name=\"__main__\")\n' score /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01 /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-scratch-joint-recovery-lora-wisig-s2026121201-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01/band-probe-score.json"
+      ],
+      "seeds": {
+        "model": 2026121281,
+        "split": 2026121282,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "仅加载LoRa先前冻结weight和固定配对，不新训练或拆分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-source-pair-lora-band-probe-s2026121321-r01/predict.log"
+    }
+  ],
+  "registered_at": "2026-12-10T14:43:55+00:00"
+}

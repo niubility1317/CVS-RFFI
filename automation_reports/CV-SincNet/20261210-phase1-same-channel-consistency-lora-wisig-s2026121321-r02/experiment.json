@@ -1,0 +1,166 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "同信道一致性 WiSig 零权重数值接力",
+  "description": "同一矩阵的WiSig技术恢复。旧版零权重在前向是合法掩码，但平方根反向微分非有限。修复保持前向零值，梯度零支撑安全。只重跑真实触发该异常的同侧候选，健康行原权重复用。LoRa保留原r01。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01"
+  ],
+  "code": {
+    "commit": "bf6288317f45c4f46f5b0a52692b9340ad3baed5",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "本侧R60的源U双噪声同作用原生IQ及R105同包实线性独立探针响应。WiSig和LoRa拟合同一结构的各自随机权重，保持原生几何。",
+    "contract_ref": "验证各侧R105的完整IQ行与原R60完全重放。只读各自已冻结的两个历史源V面板作同包技术诊断；LoRa训练反射后裁剪，测试零外部上下文后裁剪。",
+    "physical_ids_ref": "训练只用R60和R105同一侧12800物理包缓存的原生载荷子集。两个源V面板先前曝光并同训练源U互斥，两组各600个不同同侧物理包。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "两侧各三版随机初始化完整结构。R60/R105输入和目标都来自本侧既有源U仿真，不加载旧模型或识别器权重。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "2400步，选步指标对三版相同，只用本侧未入拟合的360个源U包，按两受扰和clean波形/作用监督，不读源V或手工选目标。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "只恢复WiSig由原臂拥有的GPU0/1/2。健康者继续直到冻结，接力权重只读。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02",
+    "launch_command": "仅grep证据匹配已复现的零权重非有限梯度时执行同一训练行，否则保留已有权重或停止该受影响行。依次自动完成两面板预测和独立评分。",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/conservative_inverse/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/paired_noise/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/probe_preserving/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_conservative_inverse",
+      "method": "conservative_inverse",
+      "config_ref": "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/conservative_inverse/final.pt --arm conservative_inverse --steps 2400 --batch 24 --seed 2026121321",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig --seed 2026121321",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/conservative_inverse/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧R60/R105同包固定来源。相同训练种子/初值和数据顺序；两次噪声和探针辅助由臂固定。 两个此前固定面板只做同包源域对照。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/conservative_inverse",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/conservative_inverse.log"
+    },
+    {
+      "row_id": "wisig_paired_noise",
+      "method": "paired_noise",
+      "config_ref": "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/paired_noise/final.pt --arm paired_noise --steps 2400 --batch 24 --seed 2026121321",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig --seed 2026121321",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/paired_noise/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧R60/R105同包固定来源。相同训练种子/初值和数据顺序；两次噪声和探针辅助由臂固定。 两个此前固定面板只做同包源域对照。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/paired_noise",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/paired_noise.log"
+    },
+    {
+      "row_id": "wisig_probe_preserving",
+      "method": "probe_preserving",
+      "config_ref": "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/probe_preserving/final.pt --arm probe_preserving --steps 2400 --batch 24 --seed 2026121321",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig --seed 2026121321",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/probe_preserving/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121321,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧R60/R105同包固定来源。相同训练种子/初值和数据顺序；两次噪声和探针辅助由臂固定。 两个此前固定面板只做同包源域对照。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/models/probe_preserving",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r02/wisig/probe_preserving.log"
+    }
+  ],
+  "replaces_run_id": "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01",
+  "registered_at": "2026-12-10T14:47:45+00:00"
+}

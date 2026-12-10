@@ -1,0 +1,190 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "强信号区本窗相位与跨窗相干纠向两版",
+  "description": "逐窗等剂量分带反事实证明LoRa强信号四分位承担绝大部分恢复收益。两侧从零训练本窗相位旋转、强带跨窗相干复数修正两架构。仅在由当前观测定位的强信号频带写回，保持该带和整窗的原修正量；另一支留作同权重matched对照。训练由正确的本侧仿真噪声与无噪信号监督，部署不读仿真oracle。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-channel-consistency-lora-wisig-s2026121321-r01",
+    "20261210-phase1-source-pair-lora-band-probe-s2026121321-r01"
+  ],
+  "code": {
+    "commit": "8a90de3a9307efdfd836da7a9d23fb495643425e",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "experiments/pamf_lora_main/carrier_band_iq_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "本侧R60的源U双噪声同作用原生IQ及R105同包实线性独立探针响应。WiSig和LoRa拟合同一结构的各自随机权重，保持原生几何。",
+    "contract_ref": "验证各侧R105的完整IQ行与原R60完全重放。只读各自已冻结的两个历史源V面板作同包技术诊断；LoRa训练反射后裁剪，测试零外部上下文后裁剪。",
+    "physical_ids_ref": "训练只用R60和R105同一侧12800物理包缓存的原生载荷子集。两个源V面板先前曝光并同训练源U互斥，两组各600个不同同侧物理包。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "同一侧自有U配对，从随机初始化联合测量、算子、强带相位和双CG读出。无父权重或识别器训练。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "2400步，选步指标对三版相同，只用本侧未入拟合的360个源U包，按两受扰和clean波形/作用监督，不读源V或手工选目标。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig 3/4，LoRa 1/6。先前同卡的本用户健康任务已冻结；其它owner不修改。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01",
+    "launch_command": "四条从零拟合，冻结后各自共用既有两个源域面板并独立评分；记录测量分支纠向前后同窗剂量。",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/local_carrier_phase/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/carrier_band_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/peer_carrier_complex/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/local_carrier_phase/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/carrier_band_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/peer_carrier_complex/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_local_carrier_phase",
+      "method": "local_carrier_phase",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/local_carrier_phase/final.pt --arm local_carrier_phase --steps 2400 --batch 24 --seed 2026121329",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig --seed 2026121329",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/local_carrier_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "本侧U同包证据固定。强信号区域的标签只来自本侧真实仿真无噪信号。源V用于此前固定同包诊断。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/local_carrier_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/local_carrier_phase.log"
+    },
+    {
+      "row_id": "wisig_peer_carrier_complex",
+      "method": "peer_carrier_complex",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=4 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/peer_carrier_complex/final.pt --arm peer_carrier_complex --steps 2400 --batch 24 --seed 2026121329",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig --seed 2026121329",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/peer_carrier_complex/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "本侧U同包证据固定。强信号区域的标签只来自本侧真实仿真无噪信号。源V用于此前固定同包诊断。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/models/peer_carrier_complex",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/wisig/peer_carrier_complex.log"
+    },
+    {
+      "row_id": "lora_local_carrier_phase",
+      "method": "local_carrier_phase",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/local_carrier_phase/final.pt --arm local_carrier_phase --steps 2400 --batch 2 --seed 2026121329",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora --seed 2026121329",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/local_carrier_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "本侧U同包证据固定。强信号区域的标签只来自本侧真实仿真无噪信号。源V用于此前固定同包诊断。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/local_carrier_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/local_carrier_phase.log"
+    },
+    {
+      "row_id": "lora_peer_carrier_complex",
+      "method": "peer_carrier_complex",
+      "config_ref": "experiments/pamf_lora_main/carrier_band_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/peer_carrier_complex/final.pt --arm peer_carrier_complex --steps 2400 --batch 2 --seed 2026121329",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py carrier_band /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora --seed 2026121329",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/peer_carrier_complex/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/carrier_band_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121329,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "本侧U同包证据固定。强信号区域的标签只来自本侧真实仿真无噪信号。源V用于此前固定同包诊断。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/models/peer_carrier_complex",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-carrier-support-phase-lora-wisig-s2026121329-r01/lora/peer_carrier_complex.log"
+    }
+  ],
+  "registered_at": "2026-12-10T14:51:49+00:00"
+}
