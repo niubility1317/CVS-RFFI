@@ -1,0 +1,31 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "definition": "Paired FP32 batch 1 synchronized recovery only",
+  "rows": {
+    "pawr_net": {
+      "parameters": 640931,
+      "p50_ms": 63.450471,
+      "p95_ms": 76.41708175000001
+    },
+    "previous_compact": {
+      "parameters": 396290,
+      "p50_ms": 16.643246,
+      "p95_ms": 24.323123999999996
+    },
+    "aux_refine": {
+      "parameters": 388002,
+      "p50_ms": 17.764537,
+      "p95_ms": 29.923166650000002
+    },
+    "action_kd": {
+      "parameters": 328307,
+      "p50_ms": 13.543367499999999,
+      "p95_ms": 21.42964535
+    },
+    "shape_kd": {
+      "parameters": 328307,
+      "p50_ms": 12.4601695,
+      "p95_ms": 20.025855949999997
+    }
+  }
+}

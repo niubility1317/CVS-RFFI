@@ -1,0 +1,277 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01",
+  "group_id": "pawr-net-compression",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 固定本域主分支的动作蒸馏与保形改进",
+  "description": "原主分支保持，A修复上轮已压缩辅助支路的方向，B直接蒸馏动作，C加入真实配对保形反事实，重训直接边际剂量。",
+  "tags": [
+    "pawr-net",
+    "compression",
+    "action-distill",
+    "same-dose",
+    "fresh-source-v"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+    "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02"
+  ],
+  "authorization": "2026-12-10 用户要求优化蒸馏剪枝，多个版本独立训练及验证；同侧训练与源域稳定后才考虑正式目标。",
+  "code": {
+    "commit": "88c400cedfbde389e9f566719b5e9931f433e436",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI torch 2.1 FP32；独立CPU评分；同卡B1匹配墙钟",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_action_students.py",
+      "experiments/pamf_lora_main/pawr_action_study.py",
+      "experiments/pamf_lora_main/pawr_action_study_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX独立",
+    "representation": "WiSig 256复采样；LoRa原生8192点；纯幅度窗口32/128",
+    "contract_ref": "PAWR-Net r02及 docs/PROJECT_PROTOCOL.md;",
+    "physical_ids_ref": "原训练720+按同组从余合法源U抽720，保持同侧120互斥校准；沿用两个600源V及排除已登记历史面板抽600源V，seed2026121203",
+    "split_id": "same registered source roles; expanded fit and isolated threshold",
+    "roles": {
+      "L_s": "无",
+      "U_s": "同侧 IQ clean/left/right 和已冻PAWR与压缩辅助输出",
+      "V": "两旧面板及600新源V，同一冻结识别头；仅预测冻结之后独立读取标签",
+      "target": "无"
+    }
+  },
+  "permissions": {
+    "regime": "同域 IQ 与冻结本域教师 IQ，训练校准确认不读取F、TX、源V或目标；无跨域权重",
+    "query_use": "正式目标未访问",
+    "claim_scope": "单模型seed，保留旧面板和新源面板，不混为独立训练重跑"
+  },
+  "checkpoint": {
+    "initialization": "PAWR-Net本侧heads_only，原DURA或正式原生实增益主分支固定，A用本侧上一轮最佳辅助分支，B/C完全替换辅助分支；三版轻量方向和剂量头随机初始化。",
+    "sources": [
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02"
+    ],
+    "selection_rule": "960步方向蒸馏及640步直接边际剂量拟合；120互斥源U校准，约束贴近上一轮实际覆盖；源V仅报告结果，不调参。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-action-root",
+    "gpu_policy": "WiSig物理GPU0拟合/旧源验证、6新源预测；LoRa物理GPU1拟合/旧源验证、7新源预测；每GPU本任务最多一进程",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01",
+    "launch_command": "每侧四控制器分别fit、old（依次旧两面板＋测时）、fresh（就地源V重放＋预测）、score。score依赖全部预测冻结。",
+    "stop_rule": "非法源域/非有限输出/当前原版回放偏差在写预测前终止受影响侧；负结果照常评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/panel0-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/panel1-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fresh-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/aux_refine.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/action_kd.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/shape_kd.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/panel0-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/panel1-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fresh-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/aux_refine.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/action_kd.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/shape_kd.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "本域原主基线、定版PAWR、上一轮压缩版三配对比较",
+      "旧源1200、新源600分别统计与分景",
+      "同窗口同有效覆盖0.3%反事实、实际修改覆盖及剂量分布",
+      "完整参数与B1 p50/p95"
+    ],
+    "dimensions": [
+      "数据集",
+      "模型",
+      "面板",
+      "scene",
+      "paired physical IQ"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_action_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-aux_refine",
+      "method": "aux_refine",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/aux_refine.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/aux_refine.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "wisig-action_kd",
+      "method": "action_kd",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/action_kd.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/action_kd.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "wisig-shape_kd",
+      "method": "shape_kd",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/shape_kd.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/models/shape_kd.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-aux_refine",
+      "method": "aux_refine",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/aux_refine.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/aux_refine.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-action_kd",
+      "method": "action_kd",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/action_kd.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/action_kd.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-shape_kd",
+      "method": "shape_kd",
+      "config_ref": "experiments/pamf_lora_main/pawr_action_study.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121193,
+        "split": 2026121073,
+        "data": 2026121193,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121203
+      },
+      "seed_notes": "fit扩展按2026121193；旧源面板使用旧固定种子，新增源面板2026121203，成对bootstrap2026121123；无新增训练扰动、support。",
+      "optimizer": "AdamW wd.001",
+      "lr": "方向.00025、剂量.0003",
+      "budget_ref": "960方向和640剂量；每侧1440拟合包及独立120阈值校准",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/shape_kd.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/fit.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01-release/experiments/pamf_lora_main/pawr_action_study_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/models/shape_kd.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/lora/combined.json"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-10T14:45:12+00:00"
+}
