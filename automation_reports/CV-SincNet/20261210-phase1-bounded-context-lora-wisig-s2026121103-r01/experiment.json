@@ -1,0 +1,134 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-bounded-context-lora-wisig-s2026121103-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "修正总量约束与远距证据选择",
+  "description": "训练0.3%较紧预算、0.6%预算以及0.6%预算加可信远距注意力，每侧另用全新源V评分。",
+  "authorization": "用户要求正式测试并行期间继续多方案训练验证",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "budget",
+    "masked-distant-attention"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-calibrated-dose-grid-lora-wisig-s2026121097-r01",
+    "20261210-phase1-robust-parallel-direction-lora-wisig-s2026121091-r01",
+    "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01"
+  ],
+  "code": {
+    "commit": "6972398a772b0380cfd941f4133107d05bfece21",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32；LoRa真值侧本地CPU。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/parallel_iq_direction.py",
+      "experiments/pamf_lora_main/parallel_iq_study.py"
+    ]
+  },
+  "data": {
+    "dataset": "每侧720/120物理U源训练/校准，600新物理源V×七景独立评分",
+    "contract_ref": "已验证本侧U模拟配对与V原始划分；按合法物理ID排除多个历史V面板。",
+    "physical_ids_ref": "本侧源U缓存及确定性源V前序排除，额外排除robust源V，额外排除dose-grid源V",
+    "split_id": "same-side source U / disjoint source V",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "无标签配对拟合及分离物理U校准。",
+      "V": "冻结后使用本侧冻结默认头预测和独立评分。",
+      "target": "未访问。"
+    }
+  },
+  "permissions": {
+    "regime": "Phase1同侧源域，拟合F-free，实收测试从独立正式run进行",
+    "query_use": "无"
+  },
+  "checkpoint": {
+    "initialization": "两个头分别从零开始；冻结本侧DURA或实增益生成候选。",
+    "sources": [
+      "20261210-phase1-signed-parallel-direction-lora-wisig-s2026121081-r01"
+    ],
+    "selection_rule": "仅同侧U目标，从可执行小剂量候选监督效用，校准U的clean误触。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "GPU0 WiSig和GPU1 LoRa，各一个本run进程；实时核对余量。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01",
+    "launch_command": "两侧各prepare + controller，机械串联训练、冻结、源V预测、独立评分。",
+    "stop_rule": "物理ID重叠、权重不合本侧或损失非有限，停止对应条目。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/models/budget_006.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/models/budget_003.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/models/context_budget_006.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/held/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/models/budget_006.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/models/budget_003.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/models/context_budget_006.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "对应强基线净纠错",
+      "正负方向改善",
+      "投影正交误修正",
+      "局部形状恶化率",
+      "clean保持"
+    ],
+    "dimensions": [
+      "dataset",
+      "view",
+      "receiver",
+      "same physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/parallel_iq_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "two_packet_budgets_and_masked_distant_attention",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/controller.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/held/score.json"
+      ],
+      "seeds": {
+        "model": 2026121103,
+        "split": 2026121073,
+        "data": 2026121103,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121104
+      },
+      "seed_notes": "按同侧各物理采样，复用合法U配对原数据，独立新V。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/train.log",
+      "score_command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/wisig/controller.sh"
+    },
+    {
+      "row_id": "lora",
+      "method": "two_packet_budgets_and_masked_distant_attention",
+      "config_ref": "experiments/pamf_lora_main/parallel_iq_study.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/controller.sh",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/held/score.json"
+      ],
+      "seeds": {
+        "model": 2026121103,
+        "split": 2026121073,
+        "data": 2026121103,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121104
+      },
+      "seed_notes": "按同侧各物理采样，复用合法U配对原数据，独立新V。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/train.log",
+      "score_command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-bounded-context-lora-wisig-s2026121103-r01/lora/controller.sh"
+    }
+  ],
+  "registered_at": "2026-12-10T09:56:37+00:00"
+}
