@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .factorized_iq_restore import ARMS, FactorizedRestorer, ReceiveAction, normalized_loss, power
+from .factorized_iq_restore import (ARMS, FactorizedRestorer, ReceiveAction, carrier_frame,
+                                    normalized_loss, power, spectrum, unframe)
 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
@@ -19,8 +20,8 @@ NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
 MODES = ("strong", "raw", *ARMS, *(f"{name}_measured" for name in ARMS))
 
 
-def model_for(arm, side):
-    return FactorizedRestorer(arm, NATIVE[side][1])
+def model_for(arm, side, frame):
+    return FactorizedRestorer(arm, NATIVE[side][1], phase_frame=frame == "phase")
 
 
 def bank(project, side):
@@ -69,7 +70,7 @@ def validate(model, data, held, batch, device):
     return (values / len(held)).tolist()
 
 
-def fit(project, side, out, arm, seed, steps, batch):
+def fit(project, side, out, arm, seed, steps, batch, frame):
     if out.exists():
         raise FileExistsError(out)
     torch.manual_seed(seed)
@@ -77,7 +78,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     torch.backends.cudnn.allow_tf32 = False
     device = "cuda:0"
     data, use, held = bank(project, side)
-    model = model_for(arm, side).to(device)
+    model = model_for(arm, side, frame).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=.00015)
     sampler = torch.Generator().manual_seed(seed + 311)
@@ -107,13 +108,13 @@ def fit(project, side, out, arm, seed, steps, batch):
                 best, selected, best_value = cost, step, value
                 weights = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     with out.open("xb") as stream:
-        torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN,
+        torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, frame=frame,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
                         source_cost=best_value, state=weights), stream)
     print("FACTORIZED_FROZEN", side, arm, selected, flush=True)
 
 
-def smoke():
+def smoke(frame):
     torch.set_num_threads(2)
     for name, (length, _) in NATIVE.items():
         q = torch.randn(2, length, dtype=torch.complex64)
@@ -123,8 +124,11 @@ def smoke():
         torch.testing.assert_close((a.apply(q).conj() * x).sum().real,
                                    (q.conj() * a.adjoint(x)).sum().real, atol=.002, rtol=.0001)
         active = torch.tensor([True, False])
+        if frame == "phase":
+            rotation = carrier_frame(q)
+            torch.testing.assert_close(unframe(spectrum(q, rotation), rotation), q, atol=2e-6, rtol=2e-6)
         for arm in ARMS:
-            model = model_for(arm, name)
+            model = model_for(arm, name, frame)
             loss = normalized_loss(model, q, x, x, x, active)
             if not bool(loss.isfinite()):
                 raise FloatingPointError("Invalid synthetic source smoke")
@@ -158,21 +162,21 @@ def prepare(project, side, out):
         print("FACTORIZED_PANEL_READY", side, k, len(ids), flush=True)
 
 
-def load_candidates(folder, side, seed):
+def load_candidates(folder, side, seed, frame):
     result = []
     for arm in ARMS:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
-        if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"]) != (
-                side, arm, seed, "random_only", PAIR_RUN):
+        if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw.get("frame", "native")) != (
+                side, arm, seed, "random_only", PAIR_RUN, frame):
             raise ValueError("Wrong frozen same-side random checkpoint")
-        model = model_for(arm, side).cuda().eval()
+        model = model_for(arm, side, frame).cuda().eval()
         model.load_state_dict(raw["state"], strict=True)
         result.append(model)
     return result
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed):
+def predict(project, side, out, weights, batch, panel, seed, frame):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -181,7 +185,7 @@ def predict(project, side, out, weights, batch, panel, seed):
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed)
+    models = load_candidates(weights, side, seed, frame)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -217,11 +221,11 @@ def predict(project, side, out, weights, batch, panel, seed):
         wave.append(np.concatenate(metrics, -1))
         print("FACTORIZED_PREDICTED", side, panel, scene, len(ids), flush=True)
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
-                   views=bench.SCENES, modes=MODES, predictions=np.stack(scores), wave=np.stack(wave))
+                   views=bench.SCENES, modes=MODES, predictions=np.stack(scores), wave=np.stack(wave), frame=frame)
     print("FACTORIZED_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
-def score(project, side, root, seed):
+def score(project, side, root, seed, frame):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import packet_dose_ladder as ladder
@@ -234,7 +238,7 @@ def score(project, side, root, seed):
         f = bench.load_npz(folder / "predictions.npz")
         p, w = f["predictions"], f["wave"]
         if (str(f["side"]) != side or int(f["seed"]) != seed or int(f["panel"]) != k
-                or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != MODES
+                or str(f.get("frame", "native")) != frame or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != MODES
                 or p.shape != (7, len(MODES), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
                 or w.shape != (7, len(MODES), 2, len(ids)) or not np.isfinite(w).all()
                 or any(not np.array_equal(f[key], v) for key, v in zip(("ids", "rx", "day"), (ids, rx, day), strict=True))):
@@ -259,7 +263,7 @@ def score(project, side, root, seed):
     qualify = {arm: bool(all(z[arm]["practical"]["net"] > 0 and z[arm]["clean_net"] >= 0 for z in panels)
                          and combined[arm]["practical"]["ci95_pp"][0] > 0) for arm in ARMS}
     bench.write_json(root / "factorized_scores.json", dict(side=side, baseline=BASELINES[side],
-                     seed=seed, scenes=bench.SCENES, panels=panels, combined=combined, qualify=qualify))
+                     seed=seed, scenes=bench.SCENES, panels=panels, combined=combined, qualify=qualify, frame=frame))
     print("FACTORIZED_TRUTH_LAST_COMPLETE", side, flush=True)
 
 
@@ -275,17 +279,18 @@ def main():
     p.add_argument("--seed", type=int, default=MODEL_SEED)
     p.add_argument("--panel", type=int, choices=(0, 1))
     p.add_argument("--models", type=Path)
+    p.add_argument("--frame", choices=("native", "phase"), default="native")
     a = p.parse_args()
     if a.stage == "fit":
-        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
+        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch, a.frame)
     elif a.stage == "prepare":
         prepare(a.project, a.side, a.root)
     elif a.stage == "predict":
-        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed)
+        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, a.frame)
     elif a.stage == "score":
-        score(a.project, a.side, a.root, a.seed)
+        score(a.project, a.side, a.root, a.seed, a.frame)
     else:
-        smoke()
+        smoke(a.frame)
 
 
 if __name__ == "__main__":

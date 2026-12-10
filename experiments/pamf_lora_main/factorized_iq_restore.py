@@ -42,12 +42,30 @@ def blocks(x):
     return x.unflatten(-1, (-1, min(x.shape[-1], 1024)))
 
 
-def spectrum(x):
-    return torch.fft.fft(blocks(x), norm="ortho")
+def spectrum(x, rotation=None):
+    z = blocks(x)
+    return torch.fft.fft(z if rotation is None else z * rotation, norm="ortho")
 
 
-def unframe(z):
-    return torch.fft.ifft(z, norm="ortho").flatten(-2)
+def unframe(z, rotation=None):
+    x = torch.fft.ifft(z, norm="ortho")
+    return (x if rotation is None else x * rotation.conj()).flatten(-2)
+
+
+def carrier_frame(y):
+    """Estimate a shared quadratic phase only when repeated local slopes agree."""
+    x = blocks(y)
+    lag = 32
+    pair = x[..., lag:] * x[..., :-lag].conj()
+    second = pair[..., lag:] * pair[..., :-lag].conj()
+    feature = second.mean(-1, keepdim=True)
+    confidence = feature.abs() / second.abs().mean(-1, keepdim=True).clamp_min(1e-10)
+    curvature = feature.angle() / (2 * torch.pi * lag * lag)
+    aggregate = (curvature * confidence).sum(1, keepdim=True) / confidence.sum(1, keepdim=True).clamp_min(1e-8)
+    trust = ((confidence.mean(1, keepdim=True) - .55) / .35).clamp(0., 1.)
+    t = torch.arange(x.shape[-1], device=x.device, dtype=y.real.dtype) - (x.shape[-1] - 1) / 2
+    correction = -torch.pi * t.square() * aggregate * trust
+    return torch.polar(torch.ones_like(correction), correction)
 
 
 class ConvStack(nn.Module):
@@ -92,9 +110,9 @@ class ReceiveAction:
         return torch.zeros_like(y).scatter_add(1, self.indices.expand_as(z), z)
 
 
-def cg(action, w, prior, anchor, y, variance, metric):
+def cg(action, w, prior, anchor, y, variance, metric, rotation):
     def precision(x):
-        return unframe(metric * spectrum(x)) if metric is not None else x
+        return unframe(metric * spectrum(x, rotation), rotation) if metric is not None else x
 
     e = w * action.adjoint(precision(y - action.apply(anchor))) + variance * (prior - anchor)
     r, p = e, e
@@ -128,11 +146,12 @@ class State(NamedTuple):
 class FactorizedRestorer(nn.Module):
     """Shared topology on the two native sample grids, learned from random weights."""
 
-    def __init__(self, arm, capture_delay):
+    def __init__(self, arm, capture_delay, phase_frame=False):
         super().__init__()
         if arm not in ARMS or capture_delay not in (0, 24):
             raise ValueError("Unknown architecture or capture aperture")
         self.arm, self.capture_delay = arm, capture_delay
+        self.phase_frame = phase_frame
         self.envelope = ConvStack(7, 2, (1, 4, 16, 48))
         self.spectral = ConvStack(10, 3 if arm == "clean_rhs" else 4, (1, 4, 12), spectral=True)
         self.initial = ConvStack(8, 2, (1, 4, 16, 48))
@@ -145,8 +164,8 @@ class FactorizedRestorer(nn.Module):
                                    for _ in range(2)])
         self.readout = nn.Sequential(nn.Linear(WIDTH + 3, WIDTH), nn.SiLU(), nn.Linear(WIDTH, 1))
 
-    def spectrum_controls(self, y, h, floor, reference):
-        observed, local, ref = spectrum(y), spectrum(h), spectrum(reference)
+    def spectrum_controls(self, y, h, floor, reference, rotation):
+        observed, local, ref = (spectrum(a, rotation) for a in (y, h, reference))
         ratio = observed.abs().square() / floor[:, None]
         candidate = local.abs().square() / floor[:, None]
         difference = (local - observed).abs().square() / floor[:, None]
@@ -165,7 +184,8 @@ class FactorizedRestorer(nn.Module):
         # Direct broadband modification is allowed through a separate complex coarse path.
         shaped = torch.complex(rc.tanh(), ic.tanh()) * (.15 * (observed.abs().square() + .05).sqrt())
         band = (torch.arange(observed.shape[-1], device=y.device) > 0).to(y.real.dtype)
-        return unframe(band * 1.3 * gain.sigmoid() * (observed - local)), precision, unframe(shaped)
+        return (unframe(band * 1.3 * gain.sigmoid() * (observed - local), rotation),
+                precision, unframe(shaped, rotation))
 
     def forward(self, received, *, details=False):
         if received.ndim != 2 or received.shape[-1] not in (256, 8192) or not received.is_complex():
@@ -177,7 +197,8 @@ class FactorizedRestorer(nn.Module):
         envelope_features = torch.cat((iq(y), iq(adjacent), y.abs().unsqueeze(1),
                                        iq(y.square())), 1)
         prior_noise = .85 * as_complex(self.envelope(envelope_features).tanh())
-        fy = spectrum(y)
+        rotation = carrier_frame(y) if self.phase_frame else None
+        fy = spectrum(y, rotation)
         r = fy.shape[-1]
         floor = (fy[..., (r + 2) // 3:2 * r // 3 + 1].abs().square().median(-1).values
                  .median(-1, keepdim=True).values / .69314718).clamp(1e-4, 5)
@@ -191,7 +212,7 @@ class FactorizedRestorer(nn.Module):
         disturbance = noise.sigmoid()
         synchronization = sync.sigmoid()
         p = synchronization * (self.capture_delay / 24.)
-        noise_edit, metric, spectral_coarse = self.spectrum_controls(y, y - prior_noise, floor, adjacent)
+        noise_edit, metric, spectral_coarse = self.spectrum_controls(y, y - prior_noise, floor, adjacent, rotation)
         measured = y - disturbance * noise_edit
         unwarped = (1. - p) * measured + p * shift(measured, self.capture_delay)
         coarse_delta = as_complex(self.initial(torch.cat((iq(y), iq(measured), iq(unwarped),
@@ -218,7 +239,7 @@ class FactorizedRestorer(nn.Module):
             residual = y - predicted
             evidence_residual = measured - predicted
             innovation = action.adjoint(evidence_residual)
-            gain_residual, stage_metric, _ = self.spectrum_controls(y, y - residual, floor, measured)
+            gain_residual, stage_metric, _ = self.spectrum_controls(y, y - residual, floor, measured, rotation)
             stats = torch.cat((summary, power(residual).log1p(), power(innovation).log1p(),
                                power(gain_residual).log1p(), power(current - coarse).log1p()), -1)
             weight, settle = controller(stats).sigmoid().split(1, -1)
@@ -243,7 +264,7 @@ class FactorizedRestorer(nn.Module):
                 rhs_obs = measured
                 extra = .5 * (metric + stage_metric)
             response_weight = .1 + .9 * weight * (.7 + .3 * synchronization)
-            resolved = cg(action, response_weight, prior, current, rhs_obs, hvar, extra)
+            resolved = cg(action, response_weight, prior, current, rhs_obs, hvar, extra, rotation)
             update = disturbance * (.35 + .65 * settle) * (resolved - current)
             current = current + update
             stages.append(current)
