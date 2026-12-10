@@ -14,6 +14,7 @@ from .supported_iq_model import TAIL, frame_masks
 
 
 ARMS = ("basis_cartesian", "basis_ranked", "basis_shape")
+SUPPORT_ARMS = ("support_signal", "support_remaining")
 BRANCHES = ("gain", "orthogonal", "cartesian")
 
 
@@ -25,6 +26,8 @@ class BasisResult(NamedTuple):
     candidates: torch.Tensor
     logits: torch.Tensor | None
     original: torch.Tensor
+    support_logits: torch.Tensor | None
+    support: torch.Tensor
 
 
 def equal_power(candidate, reference):
@@ -38,15 +41,18 @@ def equal_power(candidate, reference):
 class BasisRestorer(nn.Module):
     def __init__(self, arm, delay):
         super().__init__()
-        if arm not in ARMS or delay not in (0, 24):
+        if arm not in ARMS + SUPPORT_ARMS or delay not in (0, 24):
             raise ValueError("Unknown basis architecture or aperture")
         self.arm = arm
         self.delay = delay
         self.restorer = HardCapture("masked_inverse", delay)
-        self.band = ConvStack(9, 2 if arm == "basis_cartesian" else 5, (1, 3, 12), spectral=True)
+        self.fixed_cartesian = arm == "basis_cartesian" or arm in SUPPORT_ARMS
+        self.band = ConvStack(9, 2 if self.fixed_cartesian else 5, (1, 3, 12), spectral=True)
+        if arm in SUPPORT_ARMS:
+            self.support_rank = ConvStack(9, 1, (1, 3, 12), spectral=True)
         self.gate = ConvStack(10, 1, (1, 4, 16, 48))
 
-    def measurement(self, observed, estimate):
+    def measurement(self, observed, estimate, *, fixed_support=False):
         frame = carrier_frame(observed)
         freq = spectrum(observed, frame)
         old = spectrum(estimate, frame)
@@ -59,11 +65,25 @@ class BasisRestorer(nn.Module):
         base = recenter(old, center) * phase.conj() / noise_level
         residual = recenter(freq - old, center) * phase.conj() / level
         mag = aligned.abs().square()
-        support = top_band(aligned)
+        observed_support = top_band(aligned)
         concentration = mag.topk(16, dim=-1).values.sum(-1, keepdim=True) / mag.sum(-1, keepdim=True).clamp_min(1e-8)
         features = torch.stack((aligned.real, aligned.imag, base.real, base.imag, residual.real, residual.imag,
-                                mag.log1p(), support.to(mag.dtype), concentration.expand_as(mag)), 2)
-        out = self.band(features.flatten(0, 1)).unflatten(0, aligned.shape[:2])
+                                mag.log1p(), observed_support.to(mag.dtype), concentration.expand_as(mag)), 2)
+        flattened = features.flatten(0, 1)
+        out = self.band(flattened).unflatten(0, aligned.shape[:2])
+        support = observed_support
+        support_logits = None
+        hard = observed_support
+        if self.arm in SUPPORT_ARMS:
+            support_logits = self.support_rank(flattened).unflatten(0, aligned.shape[:2])[:, :, 0]
+            if self.arm == "support_remaining":
+                support_logits = support_logits + .16 * (residual.abs().square().log1p()
+                                                        + (aligned - residual).abs().square().log1p())
+            if not fixed_support:
+                top = support_logits.topk(aligned.shape[-1] // 4, dim=-1)
+                hard = torch.zeros_like(observed_support).scatter(-1, top.indices, True)
+                soft = ((support_logits - top.values[..., -1:].detach()) / .30).sigmoid()
+                support = hard.to(mag.dtype) + (soft - soft.detach())
         proposal = support * (base + .7 * torch.complex(out[:, :, 0].tanh(), out[:, :, 1].tanh()))
         unit = torch.polar(torch.ones_like(aligned.real), aligned.angle())
         radial = (proposal * unit.conj()).real * unit
@@ -76,7 +96,7 @@ class BasisRestorer(nn.Module):
 
         restored = torch.stack([undo(v) for v in choices.unbind(2)], 2)
         logits = None
-        if self.arm == "basis_cartesian":
+        if self.fixed_cartesian:
             chosen = restored[:, :, 2]
         else:
             weight = support * (mag / (mag + .04))
@@ -85,12 +105,14 @@ class BasisRestorer(nn.Module):
             hard = F.one_hot(logits.argmax(-1), len(BRANCHES)).to(soft.dtype)
             selected = hard + (soft - soft.detach())
             chosen = (restored * selected[..., None]).sum(2)
-        return observed - unframe(chosen, frame), restored, logits, old
+        mask_logits = None if support_logits is None else recenter(support_logits, -center)
+        return observed - unframe(chosen, frame), restored, logits, old, mask_logits, recenter(hard, -center)
 
     def forward(self, received, *, details=False):
         raw = self.restorer(received, details=True)
         observed = received / raw.scale
-        measured, candidates, logits, original = self.measurement(observed, observed - raw.measurement)
+        measured, candidates, logits, original, mask_logits, support_band = self.measurement(
+            observed, observed - raw.measurement)
         coord = self.restorer.capture_coordinate(raw.delayed.sigmoid()) * (self.delay / 24.)
         capture, support = frame_masks(measured, coord)
         tail = F.pad(raw.tail * (-raw.log_spread).sigmoid(), (measured.shape[-1] - TAIL, 0))
@@ -120,7 +142,7 @@ class BasisRestorer(nn.Module):
 
         if not details:
             return final * raw.scale
-        return BasisResult(final, measured, raw, anchor, candidates, logits, original)
+        return BasisResult(final, measured, raw, anchor, candidates, logits, original, mask_logits, support_band)
 
 
 def same_dose_readouts(received, state):
@@ -161,6 +183,18 @@ def basis_loss(model, state, observed, clean, reference, signal, active, probe_d
         pred = state.logits - state.logits.mean(-1, keepdim=True)
         error = F.smooth_l1_loss(pred, centered, beta=.08, reduction="none")
         loss = loss + .5 * (error * strength.squeeze(-1)).mean()
+    if state.support_logits is not None:
+        target_band = signal_band.squeeze(2)
+        if model.arm == "support_remaining":
+            received_signal = spectrum(z, frame)
+            density = received_signal.abs().square()
+            relevance = density / (density + .01 + density.median(-1, keepdim=True).values)
+            remaining = (exact.squeeze(2) - state.original).abs() * relevance.clamp_min(1e-8).sqrt()
+            target_band = torch.where(active[:, None, None], top_band(remaining), target_band)
+        expected = target_band.to(state.support_logits.dtype)
+        reweight = 1. + 2. * expected
+        objective = F.binary_cross_entropy_with_logits(state.support_logits, expected, reduction="none")
+        loss = loss + .35 * (objective * reweight).mean()
     if model.arm == "basis_shape":
         target = (clean if model.delay else signal) / state.raw.scale
         support = state.raw.window

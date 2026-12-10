@@ -9,13 +9,14 @@ import torch
 
 from .source_pair_consistency_model import (ARMS, CONTEXT, TAIL, ConsistentRestorer,
                                             one_loss, power, training_loss)
+from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
 from .supported_iq_model import solve
 from .aperture_gauge_iq_model import (ARMS as GAUGE_ARMS, GaugeRestorer, canonical_probes,
                                       scoring_loss as gauge_scoring_loss, training_loss as gauge_train_loss)
 from .hard_aperture_iq_model import (ARMS as HARD_ARMS, ApertureRestorer, aperture_loss,
                                     training_loss as aperture_train_loss)
-from .shared_basis_iq_model import (ARMS as BASIS_ARMS, BRANCHES, BasisRestorer, basis_loss,
+from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, BasisRestorer, basis_loss,
                                     same_dose_readouts, training_loss as basis_train_loss)
 
 
@@ -36,6 +37,8 @@ def modes(arms, side):
         names = (*names, "basis_original", *(f"basis_forced_{name}" for name in BRANCHES))
         if side == "wisig":
             names = (*names, *(f"{name}_anchor" for name in arms))
+    if arms == SUPPORT_ARMS:
+        names = (*names, *(f"{name}_observed_support" for name in arms))
     if aperture_diagnostics(side, arms):
         names = (*names, *(f"{name}_anchor" for name in arms), *(f"{name}_no_tail" for name in arms))
     return names
@@ -46,7 +49,7 @@ def model_for(arm, side):
         return GaugeRestorer(arm, NATIVE[side][1])
     if arm in HARD_ARMS:
         return ApertureRestorer(arm, NATIVE[side][1])
-    if arm in BASIS_ARMS:
+    if arm in BASIS_ARMS + SUPPORT_ARMS:
         return BasisRestorer(arm, NATIVE[side][1])
     return ConsistentRestorer(arm, NATIVE[side][1])
 
@@ -56,7 +59,7 @@ def fit_loss(arm):
         return gauge_train_loss
     if arm in HARD_ARMS:
         return aperture_train_loss
-    if arm in BASIS_ARMS:
+    if arm in BASIS_ARMS + SUPPORT_ARMS:
         return basis_train_loss
     return training_loss
 
@@ -292,6 +295,14 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=Fa
                 outputs.extend(same_dose_readouts(y, ranked))
                 if side == "wisig":
                     outputs.extend(s.anchor * s.raw.scale for s in states)
+            if arms == SUPPORT_ARMS:
+                for m, s in zip(models, states, strict=True):
+                    q = y / s.raw.scale
+                    observed, _, _, _, _, observed_mask = m.measurement(q, q - s.raw.measurement, fixed_support=True)
+                    torch.testing.assert_close(s.support.sum(-1), observed_mask.sum(-1))
+                    torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
+                                               atol=2e-6, rtol=2e-4)
+                    outputs.append(observed * s.raw.scale)
             if aperture_diagnostics(side, arms):
                 outputs.extend(s.anchor * s.raw.scale for s in states)
                 outputs.extend((s.final - s.tail_edit) * s.raw.scale for s in states)
@@ -365,7 +376,7 @@ def main():
     p.add_argument("side", choices=tuple(NATIVE))
     p.add_argument("project", type=Path)
     p.add_argument("root", type=Path)
-    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS)
+    p.add_argument("--arm", choices=ARMS + GAUGE_ARMS + HARD_ARMS + BASIS_ARMS + SUPPORT_ARMS)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--steps", type=int, default=2400)
     p.add_argument("--seed", type=int, default=MODEL_SEED)
@@ -375,13 +386,16 @@ def main():
     family.add_argument("--gauge", action="store_true")
     family.add_argument("--hard-aperture", action="store_true")
     family.add_argument("--basis", action="store_true")
+    family.add_argument("--learned-support", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     a = p.parse_args()
-    if a.basis:
+    if a.learned_support:
+        arms = SUPPORT_ARMS
+    elif a.basis:
         arms = BASIS_ARMS
     else:
         arms = HARD_ARMS if a.hard_aperture else GAUGE_ARMS if a.gauge else ARMS
-    if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS) or a.side != "wisig"
+    if a.geometry_covered and (arms not in (HARD_ARMS, BASIS_ARMS, SUPPORT_ARMS) or a.side != "wisig"
                               or (a.stage == "fit" and a.arm not in arms)):
         p.error("Geometry coverage requires a WiSig supported basis or hard-aperture family")
     if a.stage == "fit":
