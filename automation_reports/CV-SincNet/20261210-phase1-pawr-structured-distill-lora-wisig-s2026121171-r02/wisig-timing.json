@@ -1,0 +1,39 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "timing": "FP32 batch 1 warmed alternating wall time with CUDA synchronization, recovery only",
+  "macs": "Executed dense convolution, linear and attention MACs; other operators excluded",
+  "results": {
+    "pawr_net": {
+      "parameters": 632995,
+      "conv_linear_attention_macs": 66196656,
+      "cg_steps_per_packet": 4,
+      "p50_ms": 50.6588315,
+      "p95_ms": 81.88446889999999,
+      "samples": 60
+    },
+    "gain32": {
+      "parameters": 439811,
+      "conv_linear_attention_macs": 46617776,
+      "cg_steps_per_packet": 4,
+      "p50_ms": 49.5215855,
+      "p95_ms": 75.9266123,
+      "samples": 60
+    },
+    "dura_student": {
+      "parameters": 388354,
+      "conv_linear_attention_macs": 46731912,
+      "cg_steps_per_packet": 0,
+      "p50_ms": 20.993042000000003,
+      "p95_ms": 30.51673335,
+      "samples": 60
+    },
+    "both": {
+      "parameters": 195170,
+      "conv_linear_attention_macs": 27153032,
+      "cg_steps_per_packet": 0,
+      "p50_ms": 20.330686,
+      "p95_ms": 28.502481749999994,
+      "samples": 60
+    }
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02",
+  "group_id": "pawr-net-compression",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 同域蒸馏与结构化剪枝",
+  "description": "A 实增益物理裁剪64至32、B 蒸馏紧凑DURA三类IQ并去掉CG、C双支压缩。冻结支路后训练原纯幅度与直接边际剂量头。与原PAWR-Net和各域原主基线同包对照。",
+  "tags": [
+    "pawr-net",
+    "pruning",
+    "distillation",
+    "source-only"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "2026-12-10用户授权开始蒸馏剪枝，给出多个版本并训练验证。既有每侧严格单数据集、先源域稳定后正式测试的授权。",
+  "code": {
+    "commit": "c95af791e47e3e84c1df8da59375c2f4526f2de7",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI torch2.1 FP32，同卡B1 CUDA同步实测；CPU独立评分",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_compression_models.py",
+      "experiments/pamf_lora_main/pawr_compression.py",
+      "experiments/pamf_lora_main/pawr_compression_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 与 LoRa Multi-RX 各自合法源U和各自源V",
+    "representation": "WiSig 256复采样/25 MS/s，LoRa 8192复采样/1 MS/s。LoRa原生同步器保留，DURA窗口256点。",
+    "contract_ref": "PAWR-Net 定版 r02 及 docs/PROJECT_PROTOCOL.md",
+    "physical_ids_ref": "复用r02源U划分720拟合＋120阈值校准；相同两面板每侧合计1200包，各检查ID/RX/day",
+    "split_id": "r02 matched source physical panels",
+    "roles": {
+      "L_s": "无",
+      "U_s": "本侧三输入视图及分组，本侧固定IQ教师",
+      "V": "源域两独立物理面板复用，冻结之后同侧F推理、独立CPU评分",
+      "target": "无"
+    },
+    "label_map_ref": "与r02相同的同侧冻结识别器类别和源truth接口"
+  },
+  "permissions": {
+    "regime": "严格单域；恢复器只蒸馏同侧IQ中间与最终输出；无F、TX和源V用于训练或校准",
+    "query_use": "不访问正式目标；正式晋级需独立源域证据",
+    "claim_scope": "单训练seed、两个历史已暴露源面板；端到端时延为本轮同卡同序列配对"
+  },
+  "checkpoint": {
+    "initialization": "教师为本侧heads_only.pt。A从同侧实增益物理切片，B学生随机初始化，C复用同侧已冻结A/B支路。所有选择头从同侧定版初始化。",
+    "sources": [
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+    ],
+    "selection_rule": "固定1280/1440/400步；仅120本域包校准阈值；原PAWR固定回放逐包一致；源测试不回流。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-net-compression-root",
+    "gpu_policy": "物理GPU0只跑WiSig，GPU1只跑LoRa，每卡至多一条本run训练或预测；同卡测延迟",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02",
+    "launch_command": "每侧一个 controller.sh 顺序 fit→predict 两面板→CPU 独立 score→timing。fit 内置真实教师无query烟测。",
+    "stop_rule": "输入域不匹配、非有限梯度/输出、基准回放不一致或正式产物缺失时停止对应控制器。分数下降如实归档。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/timing.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/gain.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/dura.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/gain32.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/dura_student.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/both.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/timing.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/fit.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/score.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/timing.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/gain.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/dura.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/gain32.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/dura_student.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/both.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/timing.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "对原PAWR-Net与WiSig原DURA v1.0或LoRa正式原生实增益的净纠错与配对95%区间",
+      "clean及六practical分景、低城区、受益和损伤",
+      "完整参数、卷积/线性/注意力MAC、实际CG次数、单包p50/p95"
+    ],
+    "dimensions": [
+      "数据侧",
+      "两独立源面板",
+      "物理包",
+      "场景",
+      "候选"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_compression.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_compression.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-gain32",
+      "method": "gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/gain32.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "wisig-dura_student",
+      "method": "dura_student",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/dura_student.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/dura_student.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "wisig-both",
+      "method": "both",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-wisig-unified-source-coverage-s2026120369-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/both.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/models/both.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/wisig/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora-gain32",
+      "method": "gain32",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/gain32.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/gain32.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora-dura_student",
+      "method": "dura_student",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/dura_student.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/dura_student.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/timing.json"
+      ]
+    },
+    {
+      "row_id": "lora-both",
+      "method": "both",
+      "config_ref": "experiments/pamf_lora_main/pawr_compression.py",
+      "data_overrides": {
+        "source_u": "20261201-phase1-lora-unified-source-coverage-s2026120361-r02/legal-source-pairs.pt"
+      },
+      "seeds": {
+        "model": 2026121171,
+        "split": 2026121073,
+        "data": 2026121119,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "恢复训练随机种子同号独立进程；同侧既有源U物理划分和源V两个面板；缓存的三视图无新增augmentation随机种子；无support。",
+      "optimizer": "AdamW WD0.001",
+      "lr": "支路0.00025，头0.0001，cosine",
+      "budget_ref": "A 1280步，B 1440步，冻结支路后每版400步训练末端选择头；C复用A/B同侧已冻结支路",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/both.pt",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/fit.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/controller.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release/experiments/pamf_lora_main/pawr_compression_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/models/both.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/combined.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/lora/timing.json"
+      ]
+    }
+  ],
+  "replaces_run_id": "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r01",
+  "notes": [
+    "r01 passed real no-query model smoke but stopped before source-U mmap due to torch2.1 Path argument. r02 passes string filename. Architecture, sample roles, budget, seed, benchmark are unchanged."
+  ],
+  "registered_at": "2026-12-10T14:08:06+00:00"
+}
