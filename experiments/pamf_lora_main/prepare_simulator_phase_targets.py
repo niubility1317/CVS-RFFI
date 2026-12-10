@@ -37,13 +37,15 @@ def replay_block(packet_bytes, width, ids, rx, scenes, causal, rf, policy):
     return tuple(np.stack(column).tobytes() for column in zip(*values, strict=True))
 
 
-def prepare(project, side, output, workers, smoke):
+def prepare(project, side, output, workers, smoke, *, expanded_source=False):
     data, _, original_held = bank(project, side)
-    fit, held = covered_indices(project, side, data["causal"], original_held, shared_geometry=True)
+    fit, held = covered_indices(project, side, data["causal"], original_held, shared_geometry=True,
+                                expanded_source=expanded_source)
     needed = torch.cat((fit, held)).sort().values
     if smoke:
         # Cover independent aperture and scene branches in a small exact-replay check.
-        needed = torch.cat((fit[:4], fit[603:607], held[:4])).sort().values
+        first = data["causal"][fit].bool()
+        needed = torch.cat((fit[~first][:4], fit[first][:4], held[:4])).sort().values
     release = project / "releases" / f"{PAIR_RUN}-release"
     sys.path.insert(0, str(release / "code"))
     cfg = json.loads((release / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text("utf-8"))
@@ -51,38 +53,37 @@ def prepare(project, side, output, workers, smoke):
     pool = project / "runs" / PAIR_RUN / side
     with np.load(pool / "expanded_selection.npz", allow_pickle=False) as archive:
         ids, rx, scenes, causal = (archive[k][needed.numpy()] for k in ("fit_ids", "fit_rx", "scenes", "causal"))
-    chunks = [(i, i + 24) for i in range(0, len(needed), 24)]
-    pieces = []
+    chunks = [(i, min(i + 24, len(needed))) for i in range(0, len(needed), 24)]
+    phase_rate = torch.empty(len(needed), NATIVE[side][0] // HOP, dtype=torch.float32)
     reference_roundoff = 0.
     with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) as executor:
-        future = [
-            executor.submit(replay_block, data["clean"][needed[a:b]].numpy().tobytes(), NATIVE[side][0],
-                            ids[a:b].tolist(), rx[a:b].tolist(), scenes[a:b].tolist(), causal[a:b].tolist(),
-                            RF[side], policy)
-            for a, b in chunks
-        ]
-        for (a, b), job in zip(chunks, future, strict=True):
-            resolved = job.result()
-            for label, value in zip(("clean", "reference", "observed", "signal"), resolved[:4], strict=True):
-                exact = data[label][needed[a:b]]
-                actual = torch.frombuffer(bytearray(value), dtype=torch.complex64).reshape(exact.shape)
-                if label == "reference":
-                    # The reference uses a constant phase selected by an inner product.
-                    # BLAS reduction order can differ while the simulated waveforms are identical.
-                    phase_dot = (actual.conj() * exact).sum(-1, keepdim=True)
-                    gauge = phase_dot / phase_dot.abs().clamp_min(1e-12)
-                    torch.testing.assert_close(actual * gauge, exact, atol=1e-6, rtol=1e-6)
-                    reference_roundoff = max(reference_roundoff, float((actual - exact).abs().max()))
-                elif not torch.equal(actual, exact):
-                    raise ValueError(f"Exact {side} simulator replay changed {label} at selected rows {a}:{b}")
-            phase = torch.frombuffer(bytearray(resolved[-1]), dtype=torch.float32).reshape(
-                -1, NATIVE[side][0] // HOP)
-            if phase.shape != (min(b, len(needed)) - a, NATIVE[side][0] // HOP) or not bool(phase.isfinite().all()):
-                raise ValueError("Invalid calibrated phase-rate target")
-            pieces.append(phase)
-            if (a // 24) % 25 == 0 or b >= len(needed):
-                print("EXACT_SOURCE_SIMULATOR_PHASE_ROWS", side, min(b, len(needed)), len(needed), flush=True)
-    phase_rate = torch.cat(pieces)
+        for start in range(0, len(chunks), workers):
+            active = chunks[start:start + workers]
+            futures = [
+                executor.submit(replay_block, data["clean"][needed[a:b]].numpy().tobytes(), NATIVE[side][0],
+                                ids[a:b].tolist(), rx[a:b].tolist(), scenes[a:b].tolist(), causal[a:b].tolist(),
+                                RF[side], policy)
+                for a, b in active
+            ]
+            for (a, b), job in zip(active, futures, strict=True):
+                resolved = job.result()
+                for label, value in zip(("clean", "reference", "observed", "signal"), resolved[:4], strict=True):
+                    exact = data[label][needed[a:b]]
+                    actual = torch.frombuffer(bytearray(value), dtype=torch.complex64).reshape(exact.shape)
+                    if label == "reference":
+                        # Preserve the original gauge up to a constant phase and BLAS roundoff.
+                        phase_dot = (actual.conj() * exact).sum(-1, keepdim=True)
+                        gauge = phase_dot / phase_dot.abs().clamp_min(1e-12)
+                        torch.testing.assert_close(actual * gauge, exact, atol=1e-6, rtol=1e-6)
+                        reference_roundoff = max(reference_roundoff, float((actual - exact).abs().max()))
+                    elif not torch.equal(actual, exact):
+                        raise ValueError(f"Exact {side} simulator replay changed {label} at selected rows {a}:{b}")
+                phase = torch.frombuffer(bytearray(resolved[-1]), dtype=torch.float32).reshape(phase_rate[a:b].shape)
+                if not bool(phase.isfinite().all()):
+                    raise ValueError("Invalid calibrated phase-rate target")
+                phase_rate[a:b] = phase
+                if (a // 24) % 25 == 0 or b == len(needed):
+                    print("EXACT_SOURCE_SIMULATOR_PHASE_ROWS", side, b, len(needed), flush=True)
     print("EXACT_SOURCE_SIMULATOR_REFERENCE_GAUGE", side, reference_roundoff, flush=True)
     if not smoke:
         with output.open("xb") as stream:
@@ -99,8 +100,9 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--expanded-source", action="store_true")
     a = p.parse_args()
-    prepare(a.project, a.side, a.output, a.workers, a.smoke)
+    prepare(a.project, a.side, a.output, a.workers, a.smoke, expanded_source=a.expanded_source)
 
 
 if __name__ == "__main__":

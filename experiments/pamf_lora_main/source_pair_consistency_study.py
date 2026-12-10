@@ -51,6 +51,7 @@ OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
+EXTENDED_PER_CELL = 1080
 def aperture_diagnostics(side, arms):
     return side == "wisig" and arms in (GAUGE_ARMS, HARD_ARMS)
 
@@ -199,7 +200,7 @@ def bank(project, side):
     return dict(data, **probes), use, held
 
 
-def covered_indices(project, side, causal, original_held, *, shared_geometry=False):
+def covered_indices(project, side, causal, original_held, *, shared_geometry=False, expanded_source=False):
     if side != "wisig" and not shared_geometry:
         raise ValueError("Matched geometry experiment is defined for WiSig")
     path = project / "runs" / PAIR_RUN / side / "expanded_selection.npz"
@@ -212,6 +213,7 @@ def covered_indices(project, side, causal, original_held, *, shared_geometry=Fal
     eligible = np.ones(len(rx), dtype=bool)
     eligible[excluded] = False
     rng = np.random.default_rng(2026121358)
+    expansion_rng = np.random.default_rng(2026122449) if expanded_source else None
     fitting, held = [], []
     delay = np.asarray(causal.tolist(), dtype=bool)
     for receiver in np.unique(rx):
@@ -220,6 +222,10 @@ def covered_indices(project, side, causal, original_held, *, shared_geometry=Fal
             chosen = rng.choice(candidates, 603 + 36, replace=False)
             fitting.extend(chosen[:603].tolist())
             held.extend(chosen[603:].tolist())
+            if expansion_rng is not None:
+                available = np.setdiff1d(candidates, chosen, assume_unique=True)
+                extra = expansion_rng.choice(available, EXTENDED_PER_CELL - 603, replace=False)
+                fitting.extend(extra.tolist())
     return torch.tensor(fitting), torch.tensor(held)
 
 
@@ -344,7 +350,8 @@ class SourceViewSweep:
         return chosen % self.n, view.clamp_max(1), view < 2
 
 
-def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_coverage=False, shared_geometry=False):
+def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_coverage=False, shared_geometry=False,
+        expanded_source=False):
     if out.exists():
         raise FileExistsError(out)
     torch.manual_seed(seed)
@@ -353,7 +360,8 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
     device = "cuda:0"
     data, use, held = bank(project, side)
     if covered or shared_geometry:
-        use, held = covered_indices(project, side, data["causal"], held, shared_geometry=shared_geometry)
+        use, held = covered_indices(project, side, data["causal"], held, shared_geometry=shared_geometry,
+                                    expanded_source=expanded_source)
         print("GEOMETRY_COVERED", side, len(use), len(held), int(data["causal"][use].sum()), flush=True)
     if arm in PHASE_ARMS:
         data = attach_phase_targets(data, out.parents[2], side, use, held)
@@ -410,7 +418,7 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
         torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, probes=PROBE_RUN,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
                         source_cost=best_value, geometry_covered=covered, full_coverage=full_coverage,
-                        distinct_views=seen, shared_geometry=shared_geometry,
+                        distinct_views=seen, shared_geometry=shared_geometry, expanded_source=expanded_source,
                         phase_supervision=PHASE_SOURCE if arm in PHASE_ARMS else None,
                         normal_supervision=REPLAY_SOURCE if arm in SOLVER_ARMS else None,
                         phase_curriculum_steps=int(.40 * steps) if arm == TRAJECTORY_ARMS[1] else 0,
@@ -465,12 +473,14 @@ def smoke(arms):
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False, shared_geometry=False):
+def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False, shared_geometry=False,
+                    expanded_source=False):
     result = []
     for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
         if (raw.get("geometry_covered", False) != covered or raw.get("full_coverage", False) != full_coverage
-                or raw.get("shared_geometry", False) != shared_geometry):
+                or raw.get("shared_geometry", False) != shared_geometry
+                or raw.get("expanded_source", False) != expanded_source):
             raise ValueError("Frozen sample distribution differs from the comparison")
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
@@ -487,7 +497,7 @@ def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=Fa
 
 @torch.no_grad()
 def predict(project, side, out, weights, batch, panel, seed, arms, *,
-            covered=False, full_coverage=False, shared_geometry=False):
+            covered=False, full_coverage=False, shared_geometry=False, expanded_source=False):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -497,7 +507,7 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
     models = load_candidates(weights, side, seed, arms, covered=covered, full_coverage=full_coverage,
-                             shared_geometry=shared_geometry)
+                             shared_geometry=shared_geometry, expanded_source=expanded_source)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -604,11 +614,12 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
     diagnostics = {"basis_choices": np.stack(choices)} if choices else {}
     bench.save_npz(out / "predictions.npz", side=side, panel=panel, seed=seed, ids=ids, rx=rx, day=day,
                    views=bench.SCENES, modes=modes(arms, side), predictions=np.stack(scores), wave=np.stack(wave),
+                   expanded_source=expanded_source,
                    **diagnostics)
     print("CONSISTENT_PREDICTIONS_FROZEN", side, panel, flush=True)
 
 
-def score(project, side, root, seed, arms):
+def score(project, side, root, seed, arms, *, expanded_source=False):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import packet_dose_ladder as ladder
@@ -622,6 +633,7 @@ def score(project, side, root, seed, arms):
         f = bench.load_npz(folder / "predictions.npz")
         p, w = f["predictions"], f["wave"]
         if (str(f["side"]) != side or int(f["seed"]) != seed or int(f["panel"]) != k
+                or bool(f.get("expanded_source", False)) != expanded_source
                 or tuple(f["views"]) != bench.SCENES or tuple(f["modes"]) != labels
                 or p.shape != (7, len(labels), len(ids)) or p.min() < 0 or p.max() >= identity.CLASSES_PER_SIDE[side]
                 or w.shape != (7, len(labels), 2, len(ids)) or not np.isfinite(w).all()
@@ -684,6 +696,7 @@ def main():
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
+    p.add_argument("--expanded-source", action="store_true")
     a = p.parse_args()
     if a.phase_shape:
         arms = SHAPE_ARMS
@@ -727,14 +740,18 @@ def main():
     if a.stage in ("fit", "predict") and (arms in OVERLAP_FAMILIES or any(a.arm in group for group in OVERLAP_FAMILIES)):
         if arms not in OVERLAP_FAMILIES or not (a.shared_geometry and a.full_coverage):
             p.error("Overlap family requires the same complete geometry sweep on both data sets")
+    if a.expanded_source and (not a.shared_geometry or not a.full_coverage or any(arm not in SOLVER_ARMS for arm in arms)):
+        p.error("Expanded source coverage requires exact same-side solver targets and a complete shared sweep")
     if a.stage == "fit":
         fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch,
-            covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry)
+            covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry,
+            expanded_source=a.expanded_source)
     elif a.stage == "predict":
         predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms,
-                covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry)
+                covered=a.geometry_covered, full_coverage=a.full_coverage, shared_geometry=a.shared_geometry,
+                expanded_source=a.expanded_source)
     elif a.stage == "score":
-        score(a.project, a.side, a.root, a.seed, arms)
+        score(a.project, a.side, a.root, a.seed, arms, expanded_source=a.expanded_source)
     else:
         smoke(arms)
 

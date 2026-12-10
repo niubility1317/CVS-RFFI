@@ -51,12 +51,14 @@ def as_tensor(binary, shape, dtype=torch.complex64):
     return torch.frombuffer(bytearray(binary), dtype=dtype).reshape(shape)
 
 
-def prepare(project, side, output, workers, *, smoke=False):
+def prepare(project, side, output, workers, *, smoke=False, expanded_source=False):
     data, _, reserved = bank(project, side)
-    use, held = covered_indices(project, side, data["causal"], reserved, shared_geometry=True)
+    use, held = covered_indices(project, side, data["causal"], reserved, shared_geometry=True,
+                                expanded_source=expanded_source)
     rows = torch.cat((use, held)).sort().values
     if smoke:
-        rows = torch.cat((use[:4], use[603:607], held[:4])).sort().values
+        first = data["causal"][use].bool()
+        rows = torch.cat((use[~first][:4], use[first][:4], held[:4])).sort().values
     release = project / "releases" / f"{PAIR_RUN}-release"
     sys.path.insert(0, str(release / "code"))
     cfg = json.loads((release / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text("utf-8"))
@@ -106,5 +108,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--expanded-source", action="store_true")
     args = parser.parse_args()
-    prepare(args.project, args.side, args.output, args.workers, smoke=args.smoke)
+    prepare(args.project, args.side, args.output, args.workers, smoke=args.smoke,
+            expanded_source=args.expanded_source)
