@@ -117,6 +117,8 @@ def narrow_gain(teacher, side):
 class DuraStudent(nn.Module):
     """Learn DURA's coarse, restored and measurement-residual observations."""
 
+    cg_per_window = 0
+
     def __init__(self):
         super().__init__()
         width = 32

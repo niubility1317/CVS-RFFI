@@ -224,8 +224,8 @@ def original_panel(project, side, panel):
 
 
 @torch.no_grad()
-def predict(project, side, root, batch):
-    candidates = tuple(load_all(project, side, root/'models'))
+def predict(project, side, root, batch, *, loader=load_all, names=NAMES):
+    candidates = tuple(loader(project, side, root/'models'))
     f = dual.identity.reader(project, side)
     for panel in (0, 1):
         src, ids, rx, day, original = original_panel(project, side, panel)
@@ -252,7 +252,7 @@ def predict(project, side, root, batch):
             predictions.append(np.concatenate((original[i], fresh[1:]), axis=0))
             print('PAWR_PREDICTED', side, panel, scene, len(ids), replay, flush=True)
         dual.bench.save_npz(root/f'panel{panel}.npz', side=side, panel=panel, ids=ids, rx=rx, day=day,
-                           views=dual.bench.SCENES, modes=NAMES, predictions=np.stack(predictions),
+                           views=dual.bench.SCENES, modes=names, predictions=np.stack(predictions),
                            replay_disagreements=np.asarray(replay_agreement))
         print('PAWR_PREDICTIONS_FROZEN', side, panel, flush=True)
 
@@ -283,8 +283,8 @@ def cost(model, amp, dose, cutoff, y):
 
 
 @torch.no_grad()
-def timing(project, side, root):
-    candidates = tuple(load_all(project, side, root/'models'))
+def timing(project, side, root, *, loader=load_all):
+    candidates = tuple(loader(project, side, root/'models'))
     bank, _, cal = source(project, side)
     probes = bank['left'][cal[:8].tolist()].cuda().split(1)
     ns = {k[0]: [] for k in candidates}
@@ -303,8 +303,7 @@ def timing(project, side, root):
     for name, model, amp, dose, cutoff in candidates:
         report[name] = dict(parameters=compact.parameter_count(model, amp, dose),
                             conv_linear_attention_macs=cost(model, amp, dose, cutoff, probes[0]),
-                            cg_steps_per_packet=(0 if isinstance(model.dura, compact.DuraStudent)
-                                                 else (4 if side == 'wisig' else 128)),
+                            cg_steps_per_packet=getattr(model.dura, 'cg_per_window', 4) * (1 if side == 'wisig' else 32),
                             p50_ms=float(np.median(ns[name])), p95_ms=float(np.percentile(ns[name], 95)),
                             samples=len(ns[name]))
     dual.bench.write_json(root/'timing.json', dict(device=torch.cuda.get_device_name(0),
@@ -314,16 +313,16 @@ def timing(project, side, root):
     print('PAWR_TIMING_COMPLETE', side, flush=True)
 
 
-def score(project, side, root):
+def score(project, side, root, *, names=NAMES):
     cohorts = []
     for panel in (0, 1):
         _, ids, rx, day, original = original_panel(project, side, panel)
         a = dual.bench.load_npz(root/f'panel{panel}.npz')
         p = a['predictions']
         if (str(a['side']) != side or int(a['panel']) != panel or
-                tuple(a['modes']) != NAMES or tuple(a['views']) != dual.bench.SCENES or
+                tuple(a['modes']) != names or tuple(a['views']) != dual.bench.SCENES or
                 not np.array_equal(p[:, :2], original) or
-                p.shape != (7, len(NAMES), len(ids)) or p.min() < 0 or
+                p.shape != (7, len(names), len(ids)) or p.min() < 0 or
                 p.max() >= dual.identity.CLASSES_PER_SIDE[side] or
                 any(not np.array_equal(a[k], v) for k, v in zip(('ids','rx','day'), (ids,rx,day), strict=True))):
             raise ValueError('Two complete and original source panels must freeze before scoring')
@@ -340,7 +339,7 @@ def score(project, side, root):
                            native=stats(a[1:, i], a[1:, 0], mask, rx),
                            pawr=stats(a[1:, i], a[1:, 1], mask, rx),
                            low_urban=stats(a[-1:, i], a[-1:, 1], mask[-1:], rx))
-                for i, name in enumerate(NAMES)}
+                for i, name in enumerate(names)}
 
     merged = np.concatenate(matched, axis=-1)
     rx = np.concatenate([v[1] for v in cohorts])
