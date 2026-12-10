@@ -1,0 +1,237 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "可观测区约束、指纹保护和反事实路由的从零恢复",
+  "description": "上一轮固定门控发现WiSig对齐、粗恢复和两阶段写回均可伤害识别；LoRa主要损失出现在测量减扰。共同拓扑先基于可信载频与实增益测量支路，再用显式观测/潜在支撑约束反射FIR两次CG，预测未观测尾段与不确定度。三版分别用可观测逆解、保护小能量一致成分、精确同包效用路由。引入R105同源同包实际算子前向和伴随目标。",
+  "authorization": "用户明确要求实施三种完整结构并训练测试，稳定源域正收益后才可进入正式七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-factorized-iq-inverse-lora-wisig-s2026121281-r01",
+    "20261210-phase1-factorized-phase-frame-lora-wisig-s2026121281-r01",
+    "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
+  ],
+  "code": {
+    "commit": "565a2a318598830db9f76ddee34bc4260886744d",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/supported_iq_model.py",
+      "experiments/pamf_lora_main/supported_iq_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "本侧R60的源U双噪声同作用原生IQ及R105同包实线性独立探针响应。WiSig和LoRa拟合同一结构的各自随机权重，保持原生几何。",
+    "contract_ref": "验证各侧R105的完整IQ行与原R60完全重放。只读各自已冻结的两个历史源V面板作同包技术诊断；LoRa训练反射后裁剪，测试零外部上下文后裁剪。",
+    "physical_ids_ref": "训练只用R60和R105同一侧12800物理包缓存的原生载荷子集。两个源V面板先前曝光并同训练源U互斥，两组各600个不同同侧物理包。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "整链同次随机初始化优化。除固定数学坐标变换、单位脉冲等物理构造外，无旧权重、对侧权重或教师。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "2400次训练更新。各自同侧360个独立源U留出包按复合波形、边界、前向伴随项冻结。模型每侧各一训练种子。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-signed-formal",
+    "gpu_policy": "WiSig GPU0/1/2和LoRa GPU5/6/7各跑三臂；同侧三权重冻结后用0/2或5/7预测，两侧独立CPU评分。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01",
+    "launch_command": "同侧训练三权重冻结后自动只读挂接各自两个面板，全部预测冻结后独立CPU评分。",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/masked_inverse/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/supported_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/protected_gain/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/counterfactual_route/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/masked_inverse/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/supported_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/protected_gain/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/counterfactual_route/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/scratch_joint_restore_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "另计同权重观测域去噪输出与完整恢复，联合主线配对样本逐景、净纠错、波形和剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_masked_inverse",
+      "method": "masked_inverse",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/masked_inverse/final.pt --arm masked_inverse --steps 2400 --batch 36 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/masked_inverse/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/masked_inverse",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/masked_inverse.log"
+    },
+    {
+      "row_id": "wisig_protected_gain",
+      "method": "protected_gain",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/protected_gain/final.pt --arm protected_gain --steps 2400 --batch 36 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/protected_gain/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/protected_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/protected_gain.log"
+    },
+    {
+      "row_id": "wisig_counterfactual_route",
+      "method": "counterfactual_route",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/counterfactual_route/final.pt --arm counterfactual_route --steps 2400 --batch 36 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/counterfactual_route/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/models/counterfactual_route",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/wisig/counterfactual_route.log"
+    },
+    {
+      "row_id": "lora_masked_inverse",
+      "method": "masked_inverse",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/masked_inverse/final.pt --arm masked_inverse --steps 2400 --batch 4 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/masked_inverse/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/masked_inverse",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/masked_inverse.log"
+    },
+    {
+      "row_id": "lora_protected_gain",
+      "method": "protected_gain",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/protected_gain/final.pt --arm protected_gain --steps 2400 --batch 4 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/protected_gain/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/protected_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/protected_gain.log"
+    },
+    {
+      "row_id": "lora_counterfactual_route",
+      "method": "counterfactual_route",
+      "config_ref": "experiments/pamf_lora_main/supported_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/counterfactual_route/final.pt --arm counterfactual_route --steps 2400 --batch 4 --seed 2026121301",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py supported_iq /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora --seed 2026121301",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/counterfactual_route/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/supported_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121301,
+        "split": 2026121282,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "固定R60同侧源U物理划分、R105独立探针规则与既有源V面板。模型种子固定，不混源或混权。LoRa面板物理种子从初次物理清单复用。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/models/counterfactual_route",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-supported-iq-recovery-lora-wisig-s2026121301-r01/lora/counterfactual_route.log"
+    }
+  ],
+  "registered_at": "2026-12-10T14:10:10+00:00"
+}
