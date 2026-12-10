@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "多尺度粗估计与等剂量实收相位／创新相位",
+  "description": "两个随机初始化的端到端变体。经过本包去趋势、多尺度粗估计后，两种实增益共享频带和相对共同粗估计的整包实际RMS，对照沿实收相位或沿粗估计创新相位。共享两段物理迭代。每个冻结权重另算首段同剂量反事实。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-common-geometry-support-lora-wisig-m1-r01",
+    "20261211-phase1-overlap-innovation-lora-wisig-m1-r01",
+    "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168"
+  ],
+  "code": {
+    "commit": "c590fde67e9ee9623925f06cd2baa6c04b08e916",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/overlap_innovation_iq_model.py"
+    ]
+  },
+  "data": {
+    "dataset": "独立WiSig与LoRa的R60源U和本侧R105线性正反探针，保持原生256/8192输入网格；两侧同样使用6030配对包（3015/3015）拟合、360个隔离源U校准。",
+    "contract_ref": "原生两长度、匹配各自仅源域仿真真干扰和作用，V仅推理和完整冻结后独立打分。WiSig源U真实时移独立监督。",
+    "physical_ids_ref": "按各自身5 RX及真实0/24点两类，相同划分规则。两次受扰IQ和一次clean完整曝光。两侧样本、标签、权重和优化器状态均无共享。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只用本侧clean、仿真exact signal、两次受扰和探针真作用，无标签。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "四条独立随机实例。结构参数定义一致，无预训练恢复器/识别器/跨侧张量进入训练。各侧冻结识别器仅评估。",
+    "sources": [
+      {
+        "ref": "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+        "role": "仅本侧输入和配对IQ"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "仅本侧clean/reference/signal已完全匹配的独立前向与伴随响应，不加载任何权重。"
+      }
+    ],
+    "selection_rule": "同样3200步，batch 8，同侧隔离360 U，至少完整消费本侧3×6030个物理包视图才可选。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-shared-geometry-isolated",
+    "gpu_policy": "WiSig GPU3/6；LoRa GPU2/7。本run每卡一进程，保留其他owner，源评估在对应训练冻结后启动。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/dispatch/controller.sh",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_observed_phase/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_innovation_phase/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_observed_phase/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_innovation_phase/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "首段固定当前权重、共同粗估计、分析窗、频带支持与相对共同锚点的整包RMS，只替换修正相位；同包保留两种波形读出的冻结分类预测。完整恢复与本侧正式强基线比较。",
+    "mechanistic_contrasts": "逐侧和逐包的 same dose 初次实增益相位替换，覆盖率保持一致；完整架构按同样源包数和参数数目独立拟合。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/panel0 --seed 2026121521 --overlap-gain --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models --panel 0 --batch 32",
+        "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/panel1 --seed 2026121521 --overlap-gain --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models --panel 1 --batch 32"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/panel0 --seed 2026121529 --overlap-gain --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models --panel 0 --batch 8",
+        "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/panel1 --seed 2026121529 --overlap-gain --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models --panel 1 --batch 8"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_pyramid_observed_phase_shared_geometry",
+      "method": "pyramid_observed_phase_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/overlap_innovation_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_observed_phase/final.pt --seed 2026121521 --overlap-gain --shared-geometry --full-coverage --arm pyramid_observed_phase --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig --seed 2026121521 --overlap-gain --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_observed_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121521,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_observed_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/pyramid_observed_phase.log",
+      "gpu": 3
+    },
+    {
+      "row_id": "wisig_pyramid_innovation_phase_shared_geometry",
+      "method": "pyramid_innovation_phase_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/overlap_innovation_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_innovation_phase/final.pt --seed 2026121521 --overlap-gain --shared-geometry --full-coverage --arm pyramid_innovation_phase --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig --seed 2026121521 --overlap-gain --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_innovation_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121521,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/models/pyramid_innovation_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/wisig/pyramid_innovation_phase.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "lora_pyramid_observed_phase_shared_geometry",
+      "method": "pyramid_observed_phase_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/overlap_innovation_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_observed_phase/final.pt --seed 2026121529 --overlap-gain --shared-geometry --full-coverage --arm pyramid_observed_phase --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora --seed 2026121529 --overlap-gain --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_observed_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121529,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_observed_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/pyramid_observed_phase.log",
+      "gpu": 2
+    },
+    {
+      "row_id": "lora_pyramid_innovation_phase_shared_geometry",
+      "method": "pyramid_innovation_phase_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/overlap_innovation_iq_model.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_innovation_phase/final.pt --seed 2026121529 --overlap-gain --shared-geometry --full-coverage --arm pyramid_innovation_phase --batch 8 --steps 3200",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora --seed 2026121529 --overlap-gain --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_innovation_phase/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026121529,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构与训练日程，独立随机种子。两侧各用本侧6030个两采样位移的分层拟合包和360个留出包；不传任何样本、权重或状态。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/models/pyramid_innovation_phase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pyramid-innovation-phase-lora-wisig-m1-r01/lora/pyramid_innovation_phase.log",
+      "gpu": 7
+    }
+  ],
+  "registered_at": "2026-12-10T18:43:13+00:00"
+}

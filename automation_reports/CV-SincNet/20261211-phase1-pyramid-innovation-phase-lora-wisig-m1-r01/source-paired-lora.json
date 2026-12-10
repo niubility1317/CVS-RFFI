@@ -1,0 +1,330 @@
+{
+  "pyramid_observed_phase": {
+    "first_vs_raw": {
+      "n": 7200,
+      "net": 82,
+      "ci95_pp": [
+        0.25,
+        2.013888888888889
+      ],
+      "gained": 477,
+      "lost": 395,
+      "correct": [
+        5536,
+        5454
+      ],
+      "clean_net": 2,
+      "panel_net": [
+        58,
+        24
+      ],
+      "scene_net": [
+        20,
+        12,
+        8,
+        15,
+        19,
+        8
+      ]
+    },
+    "measured_vs_first": {
+      "n": 7200,
+      "net": 3,
+      "ci95_pp": [
+        -0.013888888888888888,
+        0.1111111111111111
+      ],
+      "gained": 4,
+      "lost": 1,
+      "correct": [
+        5539,
+        5536
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -1,
+        4
+      ],
+      "scene_net": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        3
+      ]
+    },
+    "final_vs_measured": {
+      "n": 7200,
+      "net": -13,
+      "ci95_pp": [
+        -0.375,
+        0
+      ],
+      "gained": 17,
+      "lost": 30,
+      "correct": [
+        5526,
+        5539
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -6,
+        -7
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        2,
+        -2,
+        -13
+      ]
+    },
+    "guarded_vs_unguarded": {
+      "n": 7200,
+      "net": 38,
+      "ci95_pp": [
+        0.125,
+        0.9583333333333333
+      ],
+      "gained": 120,
+      "lost": 82,
+      "correct": [
+        5526,
+        5488
+      ],
+      "clean_net": 6,
+      "panel_net": [
+        32,
+        6
+      ],
+      "scene_net": [
+        5,
+        10,
+        4,
+        5,
+        6,
+        8
+      ]
+    },
+    "final_vs_matched_previous": {
+      "n": 7200,
+      "net": -7,
+      "ci95_pp": [
+        -0.7916666666666667,
+        0.625
+      ],
+      "gained": 310,
+      "lost": 317,
+      "correct": [
+        5526,
+        5533
+      ],
+      "clean_net": 4,
+      "panel_net": [
+        16,
+        -23
+      ],
+      "scene_net": [
+        11,
+        6,
+        7,
+        14,
+        -8,
+        -37
+      ]
+    },
+    "innovation_vs_observed_phase": {
+      "n": 7200,
+      "net": -111,
+      "ci95_pp": [
+        -2.2361111111111107,
+        -0.8472222222222223
+      ],
+      "gained": 173,
+      "lost": 284,
+      "correct": [
+        5425,
+        5536
+      ],
+      "clean_net": -3,
+      "panel_net": [
+        -60,
+        -51
+      ],
+      "scene_net": [
+        -23,
+        -34,
+        -18,
+        -20,
+        -21,
+        5
+      ]
+    }
+  },
+  "pyramid_innovation_phase": {
+    "first_vs_raw": {
+      "n": 7200,
+      "net": 103,
+      "ci95_pp": [
+        0.6038194444444445,
+        2.271180555555557
+      ],
+      "gained": 481,
+      "lost": 378,
+      "correct": [
+        5557,
+        5454
+      ],
+      "clean_net": 1,
+      "panel_net": [
+        69,
+        34
+      ],
+      "scene_net": [
+        15,
+        14,
+        8,
+        15,
+        29,
+        22
+      ]
+    },
+    "measured_vs_first": {
+      "n": 7200,
+      "net": 2,
+      "ci95_pp": [
+        -0.05555555555555555,
+        0.1111111111111111
+      ],
+      "gained": 5,
+      "lost": 3,
+      "correct": [
+        5559,
+        5557
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        1,
+        1
+      ],
+      "scene_net": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    "final_vs_measured": {
+      "n": 7200,
+      "net": -19,
+      "ci95_pp": [
+        -0.4239583333333333,
+        -0.125
+      ],
+      "gained": 6,
+      "lost": 25,
+      "correct": [
+        5540,
+        5559
+      ],
+      "clean_net": 0,
+      "panel_net": [
+        -9,
+        -10
+      ],
+      "scene_net": [
+        0,
+        0,
+        0,
+        -1,
+        -4,
+        -14
+      ]
+    },
+    "guarded_vs_unguarded": {
+      "n": 7200,
+      "net": 28,
+      "ci95_pp": [
+        0.006597222222222242,
+        0.7777777777777778
+      ],
+      "gained": 109,
+      "lost": 81,
+      "correct": [
+        5540,
+        5512
+      ],
+      "clean_net": 3,
+      "panel_net": [
+        22,
+        6
+      ],
+      "scene_net": [
+        5,
+        15,
+        6,
+        -2,
+        9,
+        -5
+      ]
+    },
+    "final_vs_matched_previous": {
+      "n": 7200,
+      "net": 7,
+      "ci95_pp": [
+        -0.5972222222222222,
+        0.8194444444444445
+      ],
+      "gained": 320,
+      "lost": 313,
+      "correct": [
+        5540,
+        5533
+      ],
+      "clean_net": 3,
+      "panel_net": [
+        26,
+        -19
+      ],
+      "scene_net": [
+        6,
+        8,
+        8,
+        11,
+        1,
+        -27
+      ]
+    },
+    "innovation_vs_observed_phase": {
+      "n": 7200,
+      "net": 11,
+      "ci95_pp": [
+        -0.3055555555555556,
+        0.6111111111111112
+      ],
+      "gained": 138,
+      "lost": 127,
+      "correct": [
+        5557,
+        5546
+      ],
+      "clean_net": 1,
+      "panel_net": [
+        8,
+        3
+      ],
+      "scene_net": [
+        -2,
+        5,
+        -8,
+        0,
+        7,
+        9
+      ]
+    }
+  }
+}
