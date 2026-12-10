@@ -181,7 +181,7 @@ class OverlapRestorer(nn.Module):
         self.tail_forecast = TailForecast()
         self.trust = nn.Sequential(nn.Linear(96 + 6, 64), nn.SiLU(), nn.Linear(64, 1))
 
-    def first_evidence(self, frames, y, pair):
+    def first_evidence(self, frames, y, pair, supervision=None):
         if self.signed_innovation:
             guide = y + .9 * self.coarse_guide(pair)
             correction, noise_level, alternative = self.first_gain(
@@ -196,7 +196,7 @@ class OverlapRestorer(nn.Module):
         update, uncertainty = self.second_gain(frames, observed, guide)
         return update, uncertainty, None
 
-    def forward(self, received, *, details=False):
+    def forward(self, received, *, details=False, supervision=None):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] % WINDOW:
             raise ValueError("Expected a native complex grid divisible by the analysis window")
         scale = power(received).clamp_min(1e-12).sqrt()
@@ -205,7 +205,7 @@ class OverlapRestorer(nn.Module):
         lag1 = F.pad(y[:, 1:] * y[:, :-1].conj(), (1, 0))
         lag8 = F.pad(y[:, 8:] * y[:, :-8].conj(), (8, 0))
         pair = torch.cat((iq(y), iq(lag1), iq(lag8), iq(y.square())), 1)
-        guide, correction, noise_level, alternative, framing = self.first_evidence(frames, y, pair)
+        guide, correction, noise_level, alternative, framing = self.first_evidence(frames, y, pair, supervision)
         early = y[:, :TAIL]
         later = y[:, TAIL:2 * TAIL]
         stats = self.estimator(torch.cat((

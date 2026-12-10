@@ -61,8 +61,7 @@ class TransportRestorer(OverlapRestorer):
         self.arm = arm
         self.framer = AdaptivePhaseFrame()
 
-    def first_evidence(self, frames, observed, _features):
-        rotation, rate, retained = self.framer(observed)
+    def in_phase_frame(self, frames, observed, rotation):
         stationary = observed * rotation
         lag1 = F.pad(stationary[:, 1:] * stationary[:, :-1].conj(), (1, 0))
         lag8 = F.pad(stationary[:, 8:] * stationary[:, :-8].conj(), (8, 0))
@@ -70,7 +69,12 @@ class TransportRestorer(OverlapRestorer):
         guide = stationary + .9 * self.coarse_guide(features)
         correction, precision, _ = self.first_gain(frames, stationary, guide, quadratic=False,
                                                    innovation_phase=True)
-        return guide * rotation.conj(), correction * rotation.conj(), precision, None, (rotation, rate, retained)
+        return guide * rotation.conj(), correction * rotation.conj(), precision
+
+    def first_evidence(self, frames, observed, _features, supervision=None):
+        rotation, rate, retained = self.framer(observed)
+        guide, correction, precision = self.in_phase_frame(frames, observed, rotation)
+        return guide, correction, precision, None, (rotation, rate, retained)
 
     def second_evidence(self, frames, observed, guide, framing):
         if self.arm == ARMS[0]:
