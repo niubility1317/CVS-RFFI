@@ -37,10 +37,15 @@ def panel(project,side,profile='direction'):
             ids=meta['ids']
             rx=np.asarray(identity.SOURCE)[meta['rx_i']]
         day=np.full(ids.shape,'unavailable')
+    seed,per_rx=SEED,PACKETS_PER_RX
     if profile=='dose':
         excluded=np.concatenate((excluded,panel(project,side)[0]))
-    seed=SEED if profile=='direction' else 2026121047
-    per_rx=240 if side=='wisig' and profile=='dose' else PACKETS_PER_RX
+        seed,per_rx=2026121047,240 if side=='wisig' else PACKETS_PER_RX
+    elif profile=='confirm':
+        if side!='wisig':
+            raise ValueError('The fixed larger confirmation is registered for WiSig only')
+        excluded=np.concatenate((excluded,panel(project,side)[0],panel(project,side,'dose')[0]))
+        seed,per_rx=2026121053,600
     rng=np.random.default_rng(seed)
     receivers=np.unique(rx)
     if len(receivers)!=5:
@@ -99,14 +104,14 @@ def records(panel_data,saved,side,scene):
 
 
 def readouts(profile):
-    if profile=='dose':
+    if profile in ('dose','confirm'):
         from .directional_iq_dose import READOUTS
         return READOUTS
     return study.READOUTS
 
 
 def frozen_model(profile,side,model,peer,innovation,device,parent):
-    if profile=='dose':
+    if profile in ('dose','confirm'):
         from .directional_iq_dose import FrozenDose
         return FrozenDose(side,model,parent,peer,innovation,device)
     return study.Frozen(side,model,peer,innovation,device)
@@ -177,7 +182,7 @@ def predict(project,side,root,model,peer,innovation,batch,profile='direction',pa
 
 def wave_metrics(root,ids,rx,side,profile):
     modes=readouts(profile)
-    base=5 if profile=='dose' else 4
+    base=4 if profile=='direction' else 5
     metrics=[]
     for scene in bench.SCENES[1:]:
         a=bench.load_npz(root/'wave-prediction'/f'{scene}.npz')
@@ -214,7 +219,7 @@ def wave_metrics(root,ids,rx,side,profile):
 def score(project,side,root,profile='direction'):
     ids,rx,day,small=panel(project,side,profile)
     modes=readouts(profile)
-    base=5 if profile=='dose' else 4
+    base=4 if profile=='direction' else 5
     saved=bench.load_npz(root/'identity-prediction.npz')
     pred=saved['predictions']
     if (str(saved['side'])!=side or tuple(saved['scenes'])!=bench.SCENES or tuple(saved['modes'])!=modes
@@ -252,7 +257,7 @@ def main():
     for key in ('front','models','peer','innovation','parent'):
         p.add_argument('--'+key,type=Path)
     p.add_argument('--batch',type=int,default=28)
-    p.add_argument('--profile',choices=('direction','dose'),default='direction')
+    p.add_argument('--profile',choices=('direction','dose','confirm'),default='direction')
     a=p.parse_args()
     if a.stage=='prepare':prepare(a.project,a.side,a.root,a.front,a.profile)
     elif a.stage=='smoke':smoke(a.project,a.side,a.models,a.peer,a.innovation,a.profile,a.parent)
