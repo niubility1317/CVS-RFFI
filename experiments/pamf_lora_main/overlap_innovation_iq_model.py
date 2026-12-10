@@ -23,20 +23,22 @@ HOP = WINDOW // 2
 class Frames:
     """Isometric overlapping analysis with zero extension and its real adjoint."""
 
-    def __init__(self, y):
+    def __init__(self, y, width=WINDOW):
         self.n = y.shape[-1]
-        t = torch.arange(WINDOW, device=y.device, dtype=y.real.dtype)
-        self.window = ((t + .5) * (torch.pi / WINDOW)).sin()
-        self.index = torch.arange(self.n + 2 * HOP, device=y.device).unfold(0, WINDOW, HOP).flatten()
+        self.width = width
+        self.hop = width // 2
+        t = torch.arange(width, device=y.device, dtype=y.real.dtype)
+        self.window = ((t + .5) * (torch.pi / width)).sin()
+        self.index = torch.arange(self.n + 2 * self.hop, device=y.device).unfold(0, width, self.hop).flatten()
 
     def analysis(self, y):
-        padded = F.pad(y, (HOP, HOP))
-        return torch.fft.fft(padded.unfold(-1, WINDOW, HOP) * self.window, norm="ortho")
+        padded = F.pad(y, (self.hop, self.hop))
+        return torch.fft.fft(padded.unfold(-1, self.width, self.hop) * self.window, norm="ortho")
 
     def adjoint(self, freq):
         chunk = (torch.fft.ifft(freq, norm="ortho") * self.window).flatten(1)
-        padded = chunk.new_zeros(len(freq), self.n + 2 * HOP)
-        return padded.scatter_add(1, self.index.expand_as(chunk), chunk)[:, HOP:-HOP]
+        padded = chunk.new_zeros(len(freq), self.n + 2 * self.hop)
+        return padded.scatter_add(1, self.index.expand_as(chunk), chunk)[:, self.hop:-self.hop]
 
 
 class SpectralGain(nn.Module):
