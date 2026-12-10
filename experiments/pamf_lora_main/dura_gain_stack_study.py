@@ -89,7 +89,8 @@ def train(project,side,root,steps,batch):
     from . import dura_gain_stack as model
     torch.manual_seed(SEED)
     parents=model.Parents(project,side)
-    bank=torch.load(project/'runs'/U_RUN[side]/'legal-source-pairs.pt',map_location='cpu',weights_only=True,mmap=True)
+    source_path=project/'runs'/U_RUN[side]/'legal-source-pairs.pt'
+    bank=torch.load(str(source_path),map_location='cpu',weights_only=True,mmap=True)
     groups=np.asarray(bank['source_group_rows'].tolist() if torch.is_tensor(bank['source_group_rows']) else bank['source_group_rows'])
     if (len(set(bank['physical_u_rows']))!=len(groups) or len(np.unique(groups))!=CONFIG[side]['groups'] or
             any(bank[k].shape!=(len(groups),CONFIG[side]['length']) or not bank[k].is_complex() for k in ('clean','left','right'))):
