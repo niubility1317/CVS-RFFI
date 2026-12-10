@@ -136,7 +136,7 @@ class ConsistentRestorer(nn.Module):
         return output * r.scale
 
 
-def one_loss(model, result, observed, clean, reference, signal, active, probe_data, ends):
+def one_loss(model, result, observed, clean, reference, signal, active, probe_data, ends, *, delay_target=None):
     raw = result.raw
     y = observed / raw.scale
     s = signal / raw.scale
@@ -147,7 +147,8 @@ def one_loss(model, result, observed, clean, reference, signal, active, probe_da
     d = y - result.measured
     n = y - s
     den = .06 + power(n)
-    stat = F.binary_cross_entropy_with_logits(raw.delayed, b, reduction="none")
+    timing = b if delay_target is None else delay_target[:, None].to(x.real.dtype)
+    stat = F.binary_cross_entropy_with_logits(raw.delayed, timing, reduction="none")
     detect = (raw.activity - power(n) / (.08 + power(n))).square()
     obs = (power(result.measured - s) + .2 * F.relu(power(d) - 2 * real_dot(d, n))) / den
     fidelity = power(result.final - target) + .15 * shape(result.final, target)

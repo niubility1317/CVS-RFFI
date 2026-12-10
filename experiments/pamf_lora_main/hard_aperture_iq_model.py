@@ -87,8 +87,9 @@ class ApertureRestorer(ConsistentRestorer):
         return result if details else final * r.scale
 
 
-def aperture_loss(model, state, observed, clean, reference, signal, active, probe_data, ends):
-    loss = one_loss(model, state, observed, clean, reference, signal, active, probe_data, ends)
+def aperture_loss(model, state, observed, clean, reference, signal, active, probe_data, ends, *, delay_target=None):
+    loss = one_loss(model, state, observed, clean, reference, signal, active, probe_data, ends,
+                    delay_target=delay_target)
     if model.aperture_arm == "aperture_discrete":
         return loss
     target = (clean if model.delay else signal) / state.raw.scale
@@ -101,7 +102,7 @@ def aperture_loss(model, state, observed, clean, reference, signal, active, prob
     return loss
 
 
-def training_loss(model, first, _second, clean, reference, signal, active, probe, forward, adjoint, ends):
+def training_loss(model, first, _second, clean, reference, signal, active, probe, forward, adjoint, ends, *, delay_target=None):
     state = model(first, details=True)
     return aperture_loss(model, state, first, clean, reference, signal, active,
-                         (probe, forward, adjoint), ends)
+                         (probe, forward, adjoint), ends, delay_target=delay_target)

@@ -69,6 +69,36 @@ def bank(project, side):
     return dict(data, **probes), use, held
 
 
+def covered_indices(project, side, causal, original_held):
+    if side != "wisig":
+        raise ValueError("Matched geometry experiment is defined for WiSig")
+    path = project / "runs" / PAIR_RUN / side / "expanded_selection.npz"
+    with np.load(path, allow_pickle=False) as source:
+        rx = source["fit_rx"]
+    causal = causal.bool()
+    absent = torch.where(~causal)[0]
+    audit = absent[torch.randperm(len(absent), generator=torch.Generator().manual_seed(691438))[:len(original_held)]]
+    excluded = torch.cat((original_held, audit)).tolist()
+    eligible = np.ones(len(rx), dtype=bool)
+    eligible[excluded] = False
+    rng = np.random.default_rng(2026121358)
+    fitting, held = [], []
+    delay = np.asarray(causal.tolist(), dtype=bool)
+    for receiver in np.unique(rx):
+        for state in (False, True):
+            candidates = np.flatnonzero(eligible & (rx == receiver) & (delay == state))
+            chosen = rng.choice(candidates, 603 + 36, replace=False)
+            fitting.extend(chosen[:603].tolist())
+            held.extend(chosen[603:].tolist())
+    return torch.tensor(fitting), torch.tensor(held)
+
+
+def delay_labels(data, indices, active, device, covered):
+    if covered:
+        return {"delay_target": (data["causal"][indices].bool() & active).to(device)}
+    return {}
+
+
 def batch_data(data, ix, draw, active, device, ends):
     clean = data["clean"][ix]
     y = torch.where(active[:, None], data["observed"][ix, draw], clean)
@@ -80,7 +110,7 @@ def batch_data(data, ix, draw, active, device, ends):
 
 
 @torch.no_grad()
-def validate(model, data, held, batch, device):
+def validate(model, data, held, batch, device, *, covered=False):
     model.eval()
     values = torch.zeros(3, device=device)
     for ix in held.split(batch):
@@ -96,12 +126,12 @@ def validate(model, data, held, batch, device):
             elif isinstance(model, ApertureRestorer):
                 readout_loss = aperture_loss
             loss = readout_loss(model, model(y, details=True), y, clean, ref, signal, flags,
-                            (probe, forward, adjoint), dur)
+                            (probe, forward, adjoint), dur, **delay_labels(data, ix, active, device, covered))
             values[view] += loss * len(ix)
     return (values / len(held)).tolist()
 
 
-def fit(project, side, out, arm, seed, steps, batch):
+def fit(project, side, out, arm, seed, steps, batch, *, covered=False):
     if out.exists():
         raise FileExistsError(out)
     torch.manual_seed(seed)
@@ -109,6 +139,9 @@ def fit(project, side, out, arm, seed, steps, batch):
     torch.backends.cudnn.allow_tf32 = False
     device = "cuda:0"
     data, use, held = bank(project, side)
+    if covered:
+        use, held = covered_indices(project, side, data["causal"], held)
+        print("GEOMETRY_COVERED", side, len(use), len(held), int(data["causal"][use].sum()), flush=True)
     model = model_for(arm, side).to(device)
     batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
@@ -123,7 +156,8 @@ def fit(project, side, out, arm, seed, steps, batch):
         draw = torch.randint(2, (batch,), generator=sampler)
         active = torch.rand(batch, generator=sampler) > .27
         ends = torch.randint(CONTEXT, data["clean"].shape[-1] - TAIL, (batch,), generator=sampler)
-        loss = batch_loss(model, *batch_data(data, index, draw, active, device, ends))
+        loss = batch_loss(model, *batch_data(data, index, draw, active, device, ends),
+                          **delay_labels(data, index, active, device, covered))
         if not bool(loss.isfinite()):
             raise FloatingPointError("Nonfinite end-to-end source training loss")
         opt.zero_grad(set_to_none=True)
@@ -134,7 +168,7 @@ def fit(project, side, out, arm, seed, steps, batch):
         if step == 1 or step % 100 == 0:
             print("CONSISTENT_STEP", side, arm, step, float(loss.detach()), float(grad), flush=True)
         if step in (1, steps) or step % 800 == 0:
-            value = validate(model, data, held, batch, device)
+            value = validate(model, data, held, batch, device, covered=covered)
             print("CONSISTENT_VALID", side, arm, step, value, flush=True)
             cost = .5 * (value[0] + value[1]) + .55 * value[2]
             if cost < best:
@@ -143,7 +177,7 @@ def fit(project, side, out, arm, seed, steps, batch):
     with out.open("xb") as stream:
         torch.save(dict(side=side, arm=arm, seed=seed, step=selected, steps=steps, source=PAIR_RUN, probes=PROBE_RUN,
                         initialization="random_only", fit=len(use), held=len(held), params=params,
-                        source_cost=best_value, state=weights), stream)
+                        source_cost=best_value, geometry_covered=covered, state=weights), stream)
     print("CONSISTENT_FROZEN", side, arm, selected, flush=True)
 
 
@@ -188,10 +222,12 @@ def smoke(arms):
     print("CONSISTENT_FULL_GRADIENT_AND_RECEIVE_ADJOINT_PASS", torch.__version__, flush=True)
 
 
-def load_candidates(folder, side, seed, arms):
+def load_candidates(folder, side, seed, arms, *, covered=False):
     result = []
     for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
+        if raw.get("geometry_covered", False) != covered:
+            raise ValueError("Frozen timing sample distribution differs from the comparison")
         if (raw["side"], raw["arm"], raw["seed"], raw["initialization"], raw["source"], raw["probes"]) != (
                 side, arm, seed, "random_only", PAIR_RUN, PROBE_RUN):
             raise ValueError("Wrong frozen same-side random checkpoint")
@@ -202,7 +238,7 @@ def load_candidates(folder, side, seed, arms):
 
 
 @torch.no_grad()
-def predict(project, side, out, weights, batch, panel, seed, arms):
+def predict(project, side, out, weights, batch, panel, seed, arms, *, covered=False):
     from . import adaptive_iq_frontend_study as bench
     from . import conditioned_iq_recovery_identity as identity
     from . import evidence_conditioned_study as io
@@ -211,7 +247,7 @@ def predict(project, side, out, weights, batch, panel, seed, arms):
 
     strong = original.Fork(project, side)
     reader = identity.reader(project, side)
-    models = load_candidates(weights, side, seed, arms)
+    models = load_candidates(weights, side, seed, arms, covered=covered)
     probe = torch.randn(2, NATIVE[side][0], device="cuda:0", dtype=torch.complex64)
     strong.smoke(probe)
     for model in models:
@@ -314,12 +350,16 @@ def main():
     family = p.add_mutually_exclusive_group()
     family.add_argument("--gauge", action="store_true")
     family.add_argument("--hard-aperture", action="store_true")
+    p.add_argument("--geometry-covered", action="store_true")
     a = p.parse_args()
+    if a.geometry_covered and (not a.hard_aperture or a.side != "wisig"
+                              or (a.stage == "fit" and a.arm not in HARD_ARMS)):
+        p.error("Geometry coverage requires the WiSig hard-aperture family")
     arms = HARD_ARMS if a.hard_aperture else GAUGE_ARMS if a.gauge else ARMS
     if a.stage == "fit":
-        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch)
+        fit(a.project, a.side, a.root, a.arm, a.seed, a.steps, a.batch, covered=a.geometry_covered)
     elif a.stage == "predict":
-        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms)
+        predict(a.project, a.side, a.root, a.models, a.batch, a.panel, a.seed, arms, covered=a.geometry_covered)
     elif a.stage == "score":
         score(a.project, a.side, a.root, a.seed, arms)
     else:
