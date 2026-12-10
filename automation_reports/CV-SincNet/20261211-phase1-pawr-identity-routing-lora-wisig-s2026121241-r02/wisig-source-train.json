@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "source": "wisig",
+    "fit_physical": 720,
+    "hold_physical": 120,
+    "train_examples": 2160,
+    "teacher_inferences": 13440,
+    "clean_mean_weight": 0.8092687129974365,
+    "distinct_endpoints": 737,
+    "generation_and_teacher_seconds": 19.205261035822332
+  },
+  "hold_monitor": {
+    "kl_rank": {
+      "teacher_agreement": 343,
+      "example_count": 360,
+      "teacher_oracle": 346
+    },
+    "identity_rank": {
+      "teacher_agreement": 343,
+      "example_count": 360,
+      "teacher_oracle": 346
+    },
+    "mix_rank": {
+      "teacher_agreement": 343,
+      "example_count": 360,
+      "teacher_oracle": 350
+    }
+  },
+  "finished_seconds": 55.11001188773662
+}

@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "source": "lora",
+    "fit_physical": 720,
+    "hold_physical": 120,
+    "train_examples": 2160,
+    "teacher_inferences": 13440,
+    "clean_mean_weight": 0.780142068862915,
+    "distinct_endpoints": 278,
+    "generation_and_teacher_seconds": 149.5632026172243
+  },
+  "hold_monitor": {
+    "kl_rank": {
+      "teacher_agreement": 321,
+      "example_count": 360,
+      "teacher_oracle": 328
+    },
+    "identity_rank": {
+      "teacher_agreement": 321,
+      "example_count": 360,
+      "teacher_oracle": 328
+    },
+    "mix_rank": {
+      "teacher_agreement": 321,
+      "example_count": 360,
+      "teacher_oracle": 334
+    }
+  },
+  "finished_seconds": 180.5973062850535
+}

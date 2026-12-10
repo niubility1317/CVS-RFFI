@@ -1,0 +1,210 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "PAWR-Net 同域识别保真与共同候选验证",
+  "description": "同域固定识别器只离线标注合法源U clean及匹配practical。两个排序择支、三种中间权重和联合判据。两个各自单数据集的冻结权重分别验证两域旧1200及新300。",
+  "authorization": "用户要求全面分析优化并测试；docs/PROJECT_PROTOCOL.md 2026-11-28 共同DURA和实增益同域教师专项授权；保留蒸馏暂停，仅训练选择头。",
+  "parent_run_ids": [
+    "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02",
+    "20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01"
+  ],
+  "tags": [
+    "pawr-net",
+    "identity-guided",
+    "same-domain",
+    "source-only",
+    "matched-practical",
+    "fresh-source-v"
+  ],
+  "code": {
+    "commit": "c5acf09615647bf2304e78a347e77e051bb4caed",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01-release",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32，CPU真值后评分",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_identity_route.py",
+      "experiments/pamf_lora_main/pawr_identity_route_study.py",
+      "experiments/pamf_lora_main/pawr_identity_route_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main与LoRa Multi-RX分开；每侧只用本侧U",
+    "representation": "本域原生IQ256或8192；推理无来源tag",
+    "contract_ref": "原PAWR-Net、前轮routing.pt、2026-11-28权限协议",
+    "physical_ids_ref": "原720物理U，120互斥U监控；本域clean和两个实景模拟RF视图，U隔离id种子；两旧源V面板共1200，重加300源V验证包，排除旧面板和先前新面板",
+    "split_id": "native-pawr-U and fixed archived V + disjoint source V supplement",
+    "roles": {
+      "U_s": "同域720拟合+120只监控；冻结同侧教师生成clean伪标签及候选概率",
+      "V": "旧1200+新300源域，全冻结独立scorer",
+      "target": "无"
+    }
+  },
+  "permissions": {
+    "regime": "同域冻结F0/E104权重仅离线监督门控，不读取U TX、V或目标拟合；推理只IQ无识别器",
+    "query_use": "仅源V验证，未请求访问正式目标",
+    "claim_scope": "单seed、旧面板熟悉与新增disjoint source V分别报告，跨域无数据回流"
+  },
+  "checkpoint": {
+    "initialization": "各侧原DURA和实增益分开本域训练，直接严格从各自routing.pt复用。三个打分头独立初始化，1200步固定。",
+    "sources": [
+      "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02",
+      "20261128-phase1-shared-teacher-selector-s2026112937-r01"
+    ],
+    "selection_rule": "无V选模；记录各候选、旧新分层、匹配原主基线与定版PAWR；两端点oracle和五候选oracle独立对照"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-identity-route-root",
+    "gpu_policy": "GPU0 WiSig训练和同测；GPU1 LoRa训练和同测；GPU2 WiSig->LoRa；GPU6 LoRa->WiSig；CPU准备新源包不接真值；全球预测冻结后独立CPU评分",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "launch_command": "分侧CPU准备、GPU拟合→四格预测（旧面板及独立新面板）→全部冻结后CPU逐格评分",
+    "stop_rule": "输入权限、非有限、精确参考回放、物理包配对或模式索引错误时停止相应行"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/identity_routing.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/source_train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/fresh/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/identity_routing.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/source_train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/fresh/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/combined.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/fresh.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/combined.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "相对测试侧原主基线及定版PAWR的正确数/净纠错/95%区间",
+      "旧U/V源分层与新300V单列",
+      "端点和对称联合候选五波形真实oracle",
+      "各档贡献频率及clean/低城区"
+    ],
+    "dimensions": [
+      "训练数据",
+      "评测数据",
+      "old/fresh",
+      "scenario",
+      "physical IQ"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-wisig",
+      "method": "KL rank, identity rank, weighted IQ candidates, agreement",
+      "config_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py",
+      "seeds": {
+        "model": 2026121241,
+        "split": 2026121073,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121247
+      },
+      "seed_notes": "U按旧合同分区；六种practical均衡归入对照，相同新300V seed，旧V分别复用；无support",
+      "optimizer": "AdamW WD.001",
+      "lr": 0.00045,
+      "budget_ref": "3×1200 step per source with frozen branches and F; full V inference after frozen",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01-release/experiments/pamf_lora_main/pawr_identity_route_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01 --test wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "wisig-lora",
+      "method": "KL rank, identity rank, weighted IQ candidates, agreement",
+      "config_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py",
+      "seeds": {
+        "model": 2026121241,
+        "split": 2026121073,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121247
+      },
+      "seed_notes": "U按旧合同分区；六种practical均衡归入对照，相同新300V seed，旧V分别复用；无support",
+      "optimizer": "AdamW WD.001",
+      "lr": 0.00045,
+      "budget_ref": "3×1200 step per source with frozen branches and F; full V inference after frozen",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01-release/experiments/pamf_lora_main/pawr_identity_route_launch.py /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01 --test lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/wisig/lora/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-wisig",
+      "method": "KL rank, identity rank, weighted IQ candidates, agreement",
+      "config_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py",
+      "seeds": {
+        "model": 2026121241,
+        "split": 2026121073,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121247
+      },
+      "seed_notes": "U按旧合同分区；六种practical均衡归入对照，相同新300V seed，旧V分别复用；无support",
+      "optimizer": "AdamW WD.001",
+      "lr": 0.00045,
+      "budget_ref": "3×1200 step per source with frozen branches and F; full V inference after frozen",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01-release/experiments/pamf_lora_main/pawr_identity_route_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01 --test wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/wisig/combined.json"
+      ]
+    },
+    {
+      "row_id": "lora-lora",
+      "method": "KL rank, identity rank, weighted IQ candidates, agreement",
+      "config_ref": "experiments/pamf_lora_main/pawr_identity_route_study.py",
+      "seeds": {
+        "model": 2026121241,
+        "split": 2026121073,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121247
+      },
+      "seed_notes": "U按旧合同分区；六种practical均衡归入对照，相同新300V seed，旧V分别复用；无support",
+      "optimizer": "AdamW WD.001",
+      "lr": 0.00045,
+      "budget_ref": "3×1200 step per source with frozen branches and F; full V inference after frozen",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/predict.log",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/predict.sh",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01-release/experiments/pamf_lora_main/pawr_identity_route_launch.py /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01 --test lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/lora/lora/combined.json"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-10T19:13:01+00:00",
+  "notes": [
+    "Prelaunch P1 corrected Torch/NumPy conversion, no previous runtime started."
+  ]
+}
