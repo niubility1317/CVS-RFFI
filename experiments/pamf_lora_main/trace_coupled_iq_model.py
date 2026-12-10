@@ -119,6 +119,10 @@ class TraceRestorer(nn.Module):
         envelope = (1 - delay) * (measurement + observation_delta) + delay * (filled + canonical_delta)
         return final, envelope, None
 
+    def readout(self, action, measurement, anchor, filled, inverse, delay, support, bound):
+        error = measurement - action.apply(inverse)
+        return self.writeback(measurement, error, filled, inverse, delay, support, bound)
+
     def forward(self, received, *, details=False):
         if received.ndim != 2 or not received.is_complex() or received.shape[-1] % 256:
             raise ValueError("Expected complex native IQ divisible by the analysis frame")
@@ -174,8 +178,7 @@ class TraceRestorer(nn.Module):
         inverse, solver = self.invert(frames, action, measurement, anchor, .025 + .8 * ridge.sigmoid(),
                                       precision, capture, support)
         bound = .015 + .65 * power(noise_trust * noise).clamp_min(1e-10).sqrt()
-        final, envelope, write = self.writeback(measurement, measurement - action.apply(inverse),
-                                                filled, inverse, delay, support, bound)
+        final, envelope, write = self.readout(action, measurement, anchor, filled, inverse, delay, support, bound)
         if details:
             raw = SimpleNamespace(scale=scale, action=action, write=write, front=front, solver=solver)
             return State(final, measurement, raw, measurement,
