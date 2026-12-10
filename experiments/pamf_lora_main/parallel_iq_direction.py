@@ -24,6 +24,11 @@ DOSE_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*
 BUDGET_MODES=('budget_006','budget_003','context_budget_006')
 BUDGET_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*BUDGET_MODES,
                  *(mode+'_guarded' for mode in BUDGET_MODES))
+PHYSICAL_MODES=('gain_project','phase_project','smooth_gain_phase')
+PHYSICAL_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*PHYSICAL_MODES,
+                   *(mode+'_guarded' for mode in PHYSICAL_MODES),'frozen_budget_003_guarded')
+SMALL_STEP_MODES=(*BUDGET_MODES,*PHYSICAL_MODES)
+FIXED_DOSE_MODES=(*DOSE_MODES,*SMALL_STEP_MODES)
 SHAPE_WEIGHT=.25
 
 
@@ -51,6 +56,41 @@ def budget_actions(proposals,y,mode):
     level=power(block(y,proposals.shape[-1])).sqrt()[:,None]
     dose=power(.8*step).sqrt()
     return step*(fraction*level/dose.clamp_min(1e-10)).clamp_max(1)
+
+
+
+def physical_actions(proposals,y,base,mode):
+    # Project an edit onto changes in gain and rotation about the current IQ.
+    reference=base[:,None]
+    floor=.02*power(reference)+1e-9
+    ratio=.2*proposals*reference.conj()/(reference.abs().square()+floor)
+    amplitude=ratio.real.clamp(-.15,.15)
+    phase=ratio.imag.clamp(-.15,.15)
+    if mode=='gain_project':
+        phase=torch.zeros_like(phase)
+    elif mode=='phase_project':
+        amplitude=torch.zeros_like(amplitude)
+    else:
+        n=base.shape[-1]
+        kernel=1+2*(n//8)
+        def smooth(component):
+            return F.avg_pool1d(component.reshape(-1,1,n),kernel,stride=1,padding=kernel//2,
+                                count_include_pad=False).reshape_as(component)
+        amplitude,phase=smooth(amplitude),smooth(phase)
+
+    # |(1+a) exp(jφ)-1| <= |a|+|φ| for the applied scale.
+    ceiling=.003*power(block(y,base.shape[-1])).sqrt()[:,None]
+    envelope=power(reference.abs()*(amplitude.abs()+phase.abs())).sqrt()
+    scale=(ceiling/envelope.clamp_min(1e-10)).clamp_max(1)
+    rotation=torch.polar(torch.ones_like(phase),scale*phase)
+    delta=reference*((1+scale*amplitude)*rotation-1)
+    return delta/.8
+
+
+def small_step_actions(proposals,y,base,mode):
+    if mode in PHYSICAL_MODES:
+        return physical_actions(proposals,y,base,mode)
+    return budget_actions(proposals,y,mode)
 
 
 class Fork:
@@ -280,7 +320,7 @@ def guarded_action(logits,utility,proposals,threshold,*,fixed_dose=False):
 def guarded_cost(head,data,mode,threshold):
     features,base,proposals,x,y,clean=data
     _,logits,utility=head(features,proposals,mode)
-    edit,_=guarded_action(logits,utility,proposals,threshold,fixed_dose=mode in (*DOSE_MODES,*BUDGET_MODES))
+    edit,_=guarded_action(logits,utility,proposals,threshold,fixed_dose=mode in FIXED_DOSE_MODES)
     target=aligned_reference(base,x)
     level=power(y).clamp_min(1e-8)[:,None]
     gain=rank_target(base,edit[:,None],target,(power(target-base)+.003*level).squeeze(-1)).squeeze(1)
@@ -321,9 +361,9 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
             expected=expected-SHAPE_WEIGHT*degradation
         expected=torch.where(clean[:,None],-power(.8*proposals).squeeze(-1)/(.01*level.squeeze(-1))[:,None],expected)
         allowed=(0,1) if mode=='benefit_mix' else ((0,2) if mode=='benefit_orth' else tuple(range(logits.shape[1])))
-        reject_gain=.003 if mode in BUDGET_MODES else .015
+        reject_gain=.003 if mode in SMALL_STEP_MODES else .015
         logits_target=torch.cat((torch.full_like(expected[:,:1],reject_gain),expected),1)
-        temperature=.035 if mode in BUDGET_MODES else .09
+        temperature=.035 if mode in SMALL_STEP_MODES else .09
         choice=(logits_target[:,allowed]/temperature).softmax(1)
     preference=-(choice*logits[:,allowed].log_softmax(1)).sum(1).mean()
     if mode=='robust_floor':
@@ -332,7 +372,7 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     else:
         calibration=F.smooth_l1_loss(utility,expected,beta=.15)
     loss=loss+.30*preference+.28*calibration
-    if mode=='signed_benefit' or mode in (*ROBUST_MODES,*DOSE_MODES,*BUDGET_MODES):
+    if mode=='signed_benefit' or mode in (*ROBUST_MODES,*FIXED_DOSE_MODES):
         # Separate the sign alternatives by their actual relative benefit,
         # including when their waveform average would simply cancel.
         margin=logits_target[:,:,None,:]-logits_target[:,None,:,:]
