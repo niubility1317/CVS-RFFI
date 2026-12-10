@@ -1,0 +1,4 @@
+{"at": "2026-12-10T02:39:27+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-10T02:49:20+00:00", "status": "FAILED", "note": "LoRa模拟渲染触发历史ChirpResponse导入版本冲突，无预测；r02分进程。WiSig原结果有效。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora/predict.log"], "row_id": "lora-oracle"}
+{"at": "2026-12-10T02:55:38+00:00", "status": "ANALYZED", "note": "WiSig逐点复现原raw，四读出及独立配对评分完成。", "evidence": ["E:/type10-7/local_artifacts/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig-oracle-score.json"], "row_id": "wisig-oracle"}
+{"at": "2026-12-10T02:55:38+00:00", "status": "PARTIAL", "note": "WiSig结果已分析，LoRa失败；r02独立技术替代。", "evidence": ["E:/type10-7/automation_reports/CV-SincNet/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/report.md"], "row_id": null}

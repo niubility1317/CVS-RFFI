@@ -1,0 +1,124 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "冻结默认头上的接收作用和附加噪声精确反事实",
+  "description": "仅复用前一版真实盲评新源V面板，不用于训练或候选晋级。逐点复现实收后分别精确减附加噪声、替换接收作用形状、联合替换，接受同输入全七景独立truth-last。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "LoRa",
+    "WiSig",
+    "complex-peer",
+    "source-only",
+    "practical",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01"
+  ],
+  "code": {
+    "commit": "64c4ab4b273d5f6ff5b685fefcf02e1f1172c24a",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1/cu121 和 NumPy2；本机项目Python准备独立物理源对和最后波形CPU真值评分。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/evidence_conditioned_oracle.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "V": "原验证的600包/侧，作为隔离仿真真值反事实，不参与权重或阈值更新。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "身份识别器为与主实验完全相同的冻结默认头。",
+    "sources": [
+      "WiSig Tri-SIG-TIME SSL默认头",
+      "LoRa W24 E104默认头"
+    ],
+    "selection_rule": "固定全部四臂，不训练，不用反事实作为模型输入。"
+  },
+  "execution": {
+    "host": "N607 GPU0 WiSig和GPU7 LoRa，各一条本run训练/预测进程。",
+    "launch_owner": "当前聊天主 Agent",
+    "gpu_policy": "分别检查实际剩余显存、每卡单本任务worker，不干预既有任务。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01",
+    "launch_command": "各侧predict逐点验证原始IQ与已有argmax一致，预测封闭后独立CPU score。",
+    "stop_rule": "出现实收或原始判决对不上、覆盖不完整、非有限等技术错误时停对应行。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig/oracle-prediction.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig/oracle-score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora/oracle-prediction.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora/oracle-score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora/predict.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "固定冻结头净纠错",
+      "同包标签后置配对区间",
+      "分景与clean"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical_packet",
+      "scene",
+      "counterfactual"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/evidence_conditioned_oracle.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-oracle",
+      "method": "exact_component_oracle",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_oracle.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py oracle /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig --previous /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/id --batch 96",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py oracle /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig --previous /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/id --batch 96",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/wisig/predict.log",
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121130,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "原始物理ID与接收仿真种子完全复用；无任何拟合。"
+    },
+    {
+      "row_id": "lora-oracle",
+      "method": "exact_component_oracle",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_oracle.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py oracle /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora --previous /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/id --batch 22",
+      "score_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py oracle /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora --previous /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/id --batch 22",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-diagnostic-iq-evidence-component-replay-lora-wisig-s2026121204-r01/lora/predict.log",
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": 2026121130,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "原始物理ID与接收仿真种子完全复用；无任何拟合。"
+    }
+  ],
+  "registered_at": "2026-12-10T02:39:27+00:00"
+}

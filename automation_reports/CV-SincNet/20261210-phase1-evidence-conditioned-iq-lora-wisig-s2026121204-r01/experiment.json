@@ -1,0 +1,242 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "自适应前端后的多尺度、复数同包证据和观测校正",
+  "description": "从零训练四种共享结构，各侧数据和参数隔离。以接收坐标z监督去扰和局部差分保真，独立监督33抽头和低阶相位接收作用。新增180物理包用于七景波形验证，额外600合法源V物理包经冻结默认头七景评估。",
+  "authorization": "用户要求选最优自适应前端，设计、训练和验证多种共享恢复结构，WiSig 和 LoRa 分开，预算/模型规模不封顶。",
+  "tags": [
+    "LoRa",
+    "WiSig",
+    "complex-peer",
+    "source-only",
+    "practical",
+    "F-free",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261210-phase1-conditioned-iq-recovery-lora-wisig-s2026121092-r02",
+    "20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02",
+    "20261210-phase1-receive-preserving-fresh-v-lora-wisig-s2026121130-r01",
+    "20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01"
+  ],
+  "code": {
+    "commit": "4ef0e97b22ecfda132490d98c4c176d30854744b",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1/cu121 和 NumPy2；本机项目Python准备独立物理源对和最后波形CPU真值评分。",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/evidence_conditioned_recovery.py",
+      "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "experiments/pamf_lora_main/evidence_conditioned_identity.py",
+      "experiments/pamf_lora_main/evidence_conditioned_launch.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 及 LoRa Full 合法源 U，物理样本独立",
+    "contract_ref": "E:/type10-7/local_artifacts/20261202-phase1-unified-r17-observed-residual-s2026122901-r01/portable-source/verified.json",
+    "physical_ids_ref": "已验证portable-source opaque index；同侧源V物理ID由历史源V规定生成并核对。",
+    "split_id": "WiSig Main 和 LoRa lora_rx5_main_v1；原源 U 内分层独立子分区",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "900固定合法源U拟合包和120物理包验证。x/z同噪声实现和观测坐标；另在此前使用之外每侧新增180个留出物理包。",
+      "V": "每侧5个源RX各120包，排除整个R98与前次600包，原默认头只用于推理。"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "恢复训练使用合法U_s IQ的x/z配对，不读取身份标签、识别器、目标或query。独立真值评分先验证完整冻结预测。"
+  },
+  "checkpoint": {
+    "initialization": "同侧前端冻结；四种后端均独立从零。上一版spectral_noise权重只作为对照。",
+    "sources": [
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/wisig/fitted.joblib",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/wisig/policy.json",
+      "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/wisig/spectral_noise/model.pt",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-calibrated-iq-frontend-lora-wisig-s2026121007-r02/lora/fitted.joblib",
+      "E:/type10-7/local_artifacts/20261210-diagnostic-iq-frontend-policy-confirmation-lora-wisig-s2026121049-r01/lora/policy.json",
+      "E:/type10-7/local_artifacts/20261210-phase1-receive-preserving-iq-recovery-lora-wisig-s2026121094-r02/lora/spectral_noise/model.pt"
+    ],
+    "selection_rule": "每80步按同侧120个源U验证物理包固定模型。波形与源V新面板不用于选模。物理强度旁路按同侧早期验证集上估计噪声比例第65百分位。"
+  },
+  "execution": {
+    "host": "N607 GPU0 WiSig和GPU7 LoRa，各一条本run训练/预测进程。",
+    "launch_owner": "当前聊天主 Agent",
+    "gpu_policy": "分别检查实际剩余显存、每卡单本任务worker，不干预既有任务。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01",
+    "launch_command": "先配对源U，N607各侧备齐fit/val和复数同包证据，训练四行后独立七场景身份预测/CPU评分。本机读回冻结权重独立波形预测和CPU评分。",
+    "stop_rule": "候选出现数值、IQ坐标、source角色、矩阵覆盖或GPU容量错误即停该行，保留数据。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/identity-score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/multires/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/operator/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/joint/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/identity-score.json",
+    "E:/type10-7/local_artifacts/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/multires/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/operator/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/joint/model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "无附加扰动参考残余能量",
+      "LoRa W24中心残余",
+      "默认头七景正确数、净纠错、包级置信区间",
+      "clean逐点改动"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical_packet",
+      "receiver",
+      "scene",
+      "variant"
+    ],
+    "scorer_ref": "experiments.pamf_lora_main.evidence_conditioned_study score / evidence_conditioned_identity score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-multires",
+      "method": "multires",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig --mode multires --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/multires --steps 720 --batch 28 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/multires",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/multires/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "wisig-peer",
+      "method": "peer",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig --mode peer --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer --steps 720 --batch 28 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/peer/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "wisig-operator",
+      "method": "operator",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig --mode operator --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/operator --steps 720 --batch 28 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/operator",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/operator/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "wisig-joint",
+      "method": "joint",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig --mode joint --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/joint --steps 720 --batch 28 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/joint",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/wisig/models/joint/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "lora-multires",
+      "method": "multires",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora --mode multires --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/multires --steps 720 --batch 6 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/multires",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/multires/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "lora-peer",
+      "method": "peer",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora --mode peer --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer --steps 720 --batch 6 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/peer/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "lora-operator",
+      "method": "operator",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora --mode operator --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/operator --steps 720 --batch 6 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/operator",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/operator/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    },
+    {
+      "row_id": "lora-joint",
+      "method": "joint",
+      "config_ref": "experiments/pamf_lora_main/evidence_conditioned_study.py",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py study /home/szu2070436088/2510044040/CV-SincNet train lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora --mode joint --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/joint --steps 720 --batch 6 --width 48 --seed 2026121204",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/joint",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261210-phase1-evidence-conditioned-iq-lora-wisig-s2026121204-r01/lora/models/joint/fit.log",
+      "seeds": {
+        "model": 2026121204,
+        "split": null,
+        "data": 2026121203,
+        "augmentation": 2026121017,
+        "support": null,
+        "evaluation": 2026121028
+      },
+      "seed_notes": "两侧训练独立，物理评估ID事先固定。训练遵守F-free。"
+    }
+  ],
+  "registered_at": "2026-12-10T02:29:15+00:00"
+}
