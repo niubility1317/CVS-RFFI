@@ -19,12 +19,24 @@ SIGNED_READOUTS=('raw','strong','fixed_mix','fixed_orth',*SIGNED_MODES,'signed_g
 ROBUST_MODES=('robust_floor','robust_shape')
 ROBUST_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',
                  *ROBUST_MODES,'robust_floor_guarded','robust_shape_guarded')
+DOSE_MODES=('dose_grid',)
+DOSE_READOUTS=('raw','strong','fixed_mix','fixed_orth','frozen_signed_guarded',*DOSE_MODES,'dose_grid_guarded')
 SHAPE_WEIGHT=.25
 
 
 def signed_actions(proposals):
     a,b=proposals.unbind(1)
     return torch.stack((a,-a,b,-b),1)
+
+
+
+def candidate_actions(proposals,profile):
+    if profile=='unsigned':
+        return proposals
+    signed=signed_actions(proposals)
+    if profile=='dose':
+        return torch.cat((.25*signed,.625*signed,signed),1)
+    return signed
 
 
 class Fork:
@@ -206,19 +218,19 @@ def shape_worsening(base,edit,target,level):
     return F.relu(after-before)
 
 
-def guarded_action(logits,utility,proposals,threshold):
+def guarded_action(logits,utility,proposals,threshold,*,fixed_dose=False):
     allowed=utility>threshold
     best=utility.argmax(1,keepdim=True)
     ranks=torch.arange(proposals.shape[1],device=utility.device)[None,:,None]
     allowed=allowed&(ranks==best)
-    probs=logits.softmax(1)[:,1:]*allowed
-    return .8*(probs[...,None]*proposals).sum(1),allowed.any(1)
+    weights=allowed if fixed_dose else logits.softmax(1)[:,1:]*allowed
+    return .8*(weights[...,None]*proposals).sum(1),allowed.any(1)
 
 
 def guarded_cost(head,data,mode,threshold):
     features,base,proposals,x,y,clean=data
     _,logits,utility=head(features,proposals,mode)
-    edit,_=guarded_action(logits,utility,proposals,threshold)
+    edit,_=guarded_action(logits,utility,proposals,threshold,fixed_dose=mode=='dose_grid')
     target=aligned_reference(base,x)
     level=power(y).clamp_min(1e-8)[:,None]
     gain=rank_target(base,edit[:,None],target,(power(target-base)+.003*level).squeeze(-1)).squeeze(1)
@@ -268,7 +280,7 @@ def objective(head,features,base,proposals,x,y,clean,mode,*,wave_only=False):
     else:
         calibration=F.smooth_l1_loss(utility,expected,beta=.15)
     loss=loss+.30*preference+.28*calibration
-    if mode=='signed_benefit' or mode in ROBUST_MODES:
+    if mode=='signed_benefit' or mode in (*ROBUST_MODES,*DOSE_MODES):
         # Separate the sign alternatives by their actual relative benefit,
         # including when their waveform average would simply cancel.
         margin=logits_target[:,:,None,:]-logits_target[:,None,:,:]
