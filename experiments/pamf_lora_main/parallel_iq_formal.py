@@ -183,8 +183,10 @@ def predict(project,root,shard,batch,workers):
                side=side,section=list(section),views=list(VIEWS),truth_reads=0))
 
 
-def complete(root):
+def complete(root,only_side=None):
     for name,(side,section) in SHARDS.items():
+        if only_side is not None and side!=only_side:
+            continue
         here=root/name
         m=load_json(here/'complete.json')
         if m!=dict(status='FORMAL_SHARD_FROZEN',shard=name,side=side,section=list(section),views=list(VIEWS),truth_reads=0):
@@ -211,7 +213,7 @@ def scoring_summary(pred,labels,rx,day,held,side):
 
 
 def score_wisig(project,root,output):
-    complete(root)
+    complete(root,'wisig')
     exp=load_json(project/EXPOSURE)
     cfg=load_json(project/'runs'/F_RUN/'configs'/('score__'+F_ROW))
     data,labels,receivers,days,hold=[],[],[],[],[]
@@ -239,7 +241,7 @@ def score_lora(archive,root,output):
     import zipfile
     from .data import recording,packet_indices,label_ids
 
-    complete(root)
+    complete(root,'lora')
     pred,labels,rx,held=[],[],[],[]
     with tempfile.TemporaryDirectory(prefix='official_lora_truth_') as temp,zipfile.ZipFile(archive) as z:
         for i,r in enumerate(RX):
