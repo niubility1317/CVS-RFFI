@@ -5,6 +5,7 @@ out=$2
 phase=$3
 wisig_gpu=${4:-4}
 lora_gpu=${5:-2}
+extra=("${@:6}")
 release=$(cd "$(dirname "$0")/../.." && pwd)
 py=/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python
 entry=$release/experiments/pamf_lora_main/pawr_split_launch.py
@@ -16,11 +17,11 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix || $phase = stage_dose || $phase = window_margin || $phase = clean_projection || $phase = margin_direction || $phase = group_response || $phase = raw_group_response ]]
+[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix || $phase = stage_dose || $phase = window_margin || $phase = clean_projection || $phase = margin_direction || $phase = group_response || $phase = raw_group_response || $phase = group_source_v ]]
 run() {
     local stage=$1 side=$2
     shift 2
-    "$py" -u "$entry" "pawr_split_$phase" "$project" "$stage" "$side" "$project" "$out" "$@"
+    "$py" -u "$entry" "pawr_split_$phase" "$project" "$stage" "$side" "$project" "$out" "$@" "${extra[@]}"
 }
 
 worker() {
@@ -31,7 +32,7 @@ worker() {
             run predict "$side" --panel "$panel" > "$out/$side/predict-$panel.log" 2>&1
         done
     else
-        if [[ "$phase" != equal_dose ]]; then
+        if [[ "$phase" != equal_dose && "$phase" != group_source_v ]]; then
             run fit "$side" > "$out/$side/fit.log" 2>&1
         fi
         for ((i=0;i<180;i++)); do
