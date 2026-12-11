@@ -1,0 +1,167 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR complementary branch residual LoRa data-role recovery",
+  "description": "Recover only LoRa's 1613 training after the fresh pool held 1080 physical packets. Reuse only 1589 rank-fit/calibration roles and preserve 900 untouched held packets. Keep WiSig's original execution.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "aec4afd2c5daefc39ba85bfd7d94735c38039037",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_branch_residual.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh",
+      "experiments/pamf_lora_main/pawr_split_frozen_adoption.py"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen native branches and deployed IQ-adaptive reference, plus independently fitted same-source branch correction heads.",
+    "physical_ids_ref": "Reuse only the previous rank training role 1800 and unlabeled calibration role 360 from 1589, reconstruct their exact physical IDs. Reserve two groups of 450 from the 1080 U packets never accessed by the comparison run chain.",
+    "split_id": "LoRa 1589 rank_fit and calibration only + 1613 two new 450 physical holdouts.",
+    "roles": {
+      "U_s": "Legal previous fit and calibration roles only; training reads paired waveform, new held pseudo label only.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U feasible local directions and frozen-head pseudo-identity held results. No actual TX labels, V, or targets."
+  },
+  "checkpoint": {
+    "initialization": "Independent randomly initialized branch heads, same warm conditions per loss, frozen native endpoints, same-side previous merit score.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Require an actual new oracle rescue beyond established candidates and consistent improvements over the original native and fixed PAWR across both held panels; both single-branch removals must reduce useful corrections before testing a new selector or final seven scenarios."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-branch-residual-lora-recovery-root",
+    "gpu_policy": "One LoRa worker GPU7. WiSig r01 continues unchanged.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02 branch_residual 0 7 --reuse-source-fit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/controller.log 2>&1 &",
+    "stop_rule": "Stop row for role error, invalid geometry, nonfinite weight or broken independent branch feature, keep technical artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/branch-residual.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Native, PAWR and previous deployed references, old same-dose protected candidate, each independent new branch versus joint across two paired-source losses.",
+      "Exact common 0.6 percent waveform edit, equal packet count at 5/20/50 percent, calibrated and whole common support, unique new oracle rescues and per-branch removal.",
+      "Actual paired perturbation projection angle, harmful and helpful recognition transitions, both held panels and clean."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_branch_residual.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_branch_residual.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Train both PAWR branches' correction heads separately with lawful paired IQ. Compare ordinary residual supervision against peer-subtracted radial and tangential supervision, with exact own-side support and branch-removal readouts.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_branch_residual.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_branch_residual.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121613,
+        "split": 2026121613,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed 1613/1614, 1589 prior train/calibration roles and 1613 new held. No actual TX class, V or target.",
+      "k": null,
+      "scenario": "Source-U clean and two practical strata",
+      "optimizer": "AdamW",
+      "lr": 0.0006,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 fit source U paired IQ in three views, 2800 steps each for four independently fitted heads. 360 unlabeled cal and 2x450 held.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02 branch_residual 0 7 --reuse-source-fit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/lora/branch-residual.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "The two branches' inputs contain only their own received-to-output and their own final innovation. Same-side peer is used only in complementary target construction. The adaptive reference uses registered frozen learned IQ policy.",
+    "Old rank pressure and coverage remain common to isolate direction evidence. The branch sign and dose are checked after real waveform reconstruction.",
+    "R01 LoRa terminated before any training due to source-U group capacity. Preflight reconstructed 216 fresh records per each of five source receivers. This recovery changes physical fit/calibration reuse only, preserving objective, architecture, train count and new physical holdout review."
+  ],
+  "registered_at": "2026-12-11T14:06:09+00:00"
+}
