@@ -107,9 +107,9 @@ def observe(y, modules, state, paired, threshold):
 class MarginalHead(nn.Module):
     """Separate expected gains and flips for the same switch and two branch removals."""
 
-    def __init__(self):
+    def __init__(self, features=FEATURES):
         super().__init__()
-        self.features = nn.Sequential(nn.LayerNorm(2*FEATURES), nn.Linear(2*FEATURES,36),nn.SiLU(),
+        self.features = nn.Sequential(nn.LayerNorm(2*features), nn.Linear(2*features,36),nn.SiLU(),
                                       nn.Linear(36,32),nn.SiLU())
         self.window_attention = nn.Linear(32,2)
         self.output = nn.Sequential(nn.LayerNorm(132),nn.Linear(132,56),nn.SiLU(),nn.Linear(56,9))
@@ -126,9 +126,9 @@ class MarginalHead(nn.Module):
         return self.output(x).unflatten(2,(3,3))
 
 
-def effects(hit, margin):
-    correct = hit.unflatten(1,(len(OPTIONS),3)).to(torch.int8)
-    m = margin.unflatten(1,(len(OPTIONS),3))
+def effects(hit, margin, option_count=len(OPTIONS)):
+    correct = hit.unflatten(1,(option_count,3)).to(torch.int8)
+    m = margin.unflatten(1,(option_count,3))
     # First comparison is against direct A. The other two are removal of DURA and removal of gain.
     j,d,g = correct.unbind(2)
     actual = torch.stack((j-j[:,:1],j-g,j-d),-1)
@@ -149,9 +149,9 @@ def merit(z,complement=False):
     return torch.cat((torch.zeros_like(base[:,:1]),base[:,1:]),1)
 
 
-def fit_head(panes,side,threshold):
+def fit_head(panes,side,threshold,*,option_count=len(OPTIONS),seed=SEED,steps=STEPS):
     f,context,s,a,_,hit,margin,*_ = (torch.cat(v) for v in zip(*panes,strict=True))
-    actual,continuous = effects(hit,margin)
+    actual,continuous = effects(hit,margin,option_count)
     possible = s.any(1)
     valid = possible.nonzero().flatten()
     in_scope = (possible & (a>threshold[-1])).nonzero().flatten()
@@ -160,13 +160,13 @@ def fit_head(panes,side,threshold):
     if not len(valid) or not len(in_scope):
         raise ValueError("No valid source training pairs for marginal ranking")
     print("PAWR_BRANCH_MARGINAL_TRAIN_EVENTS",side,len(valid),len(in_scope),len(changed),len(ablation),flush=True)
-    models=nn.ModuleDict({key:MarginalHead() for key in ("rank","marginal")}).cuda()
+    models=nn.ModuleDict({key:MarginalHead(f.shape[-1]) for key in ("rank","marginal")}).cuda()
     for key,model in models.items():
         complement=key=="marginal"
         optimizer=torch.optim.AdamW(model.parameters(),lr=.00037,weight_decay=.015)
-        rng=torch.Generator().manual_seed(SEED)
+        rng=torch.Generator().manual_seed(seed)
         sample=lambda x,n:x[torch.randint(len(x),(n,),generator=rng)]
-        for step in range(1,STEPS+1):
+        for step in range(1,steps+1):
             base=torch.cat((sample(valid,40),sample(in_scope,38)))
             tails=tuple(sample(x,16) for x in (changed,ablation) if len(x))
             idx=torch.cat((base,*tails))
@@ -191,7 +191,7 @@ def fit_head(panes,side,threshold):
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(),1.)
             optimizer.step()
-            if step in (1,700,1400,STEPS):
+            if step in (1,700,1400,steps):
                 if not bool(loss.isfinite()):
                     raise ValueError("Nonfinite same-dose contrastive loss")
                 print("PAWR_BRANCH_MARGINAL_FIT",side,key,step,float(loss.detach()),flush=True)
@@ -317,10 +317,10 @@ def summarize(pane, scores, cal, threshold, clean_cut):
     return result
 
 
-def source_roles(project,side):
+def source_roles(project,side,*,seed=SEED,extra_exclusions=()):
     exclude=tuple(((450,450),s) for s in (mix.local.SEED,mix.SEED,route.SEED,component.SEED,turn.SEED,
                                         endpoint.geo.SEED,endpoint.SEED,utility.SEED))
-    bank,fit,tune,held,panels=native.partition_roles(project,side,hold_seed=SEED,additional_exclusions=exclude)
+    bank,fit,tune,held,panels=native.partition_roles(project,side,hold_seed=seed,additional_exclusions=exclude+extra_exclusions)
     cg=q.cg
     preceding=((cg.cross.SIZES,cg.cross.SEED),(cg.fusion.SIZES,cg.fusion.SEED),(cg.profile.SIZES,cg.profile.SEED))
     extra,(fit_a,)=q.ratio.adoption.source(project,side,sizes=cg.SIZES,seed=cg.SEED,exclude_adoption=True,
