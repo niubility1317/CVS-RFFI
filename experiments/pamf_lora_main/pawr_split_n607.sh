@@ -16,7 +16,7 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train ]]
+[[ $phase = audit || $phase = train || $phase = opportunity ]]
 run() {
     local stage=$1 side=$2
     shift 2
@@ -45,9 +45,13 @@ worker() {
 }
 cd "$release"
 pids=()
-if [[ "$phase" = train ]]; then
+if [[ "$phase" != audit ]]; then
     audit=$project/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01
     grep -qx ALL_SCORED "$audit/controller.log"
+    if [[ "$phase" = opportunity ]]; then
+        prev=$project/runs/20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01
+        grep -qx ALL_SCORED "$prev/controller.log"
+    fi
     for side in wisig lora; do
         grep -qx "PAWR_SPLIT_COUNTERFACTUAL_TRUTH_LAST $side" "$audit/$side/score.log"
         CUDA_VISIBLE_DEVICES= run prepare "$side" > "$out/$side/prepare.log" 2>&1 &
