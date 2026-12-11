@@ -1,0 +1,220 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR same-dose source-calibrated residual routing",
+  "description": "Fit residual-stage branch adapters and learn whether a packet benefits from the legacy split, the continuous parent, refined mixture or bounded blend.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01",
+    "20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "20261211-phase1-pawr-marginal-fusion-lora-wisig-s2026121663-r01",
+    "20261212-phase1-pawr-stage-transport-lora-wisig-s2026121673-r01",
+    "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+    "20261212-phase1-pawr-stage-advantage-lora-wisig-s2026121693-r01",
+    "20261212-phase1-pawr-stage-dose-audit-lora-wisig-s2026121701-r01",
+    "20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "20261212-phase1-pawr-local-direction-refine-lora-wisig-s2026121733-r01",
+    "20261212-phase1-pawr-window-mixture-lora-wisig-s2026121743-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "3ef9909e7eeeb045f97306d91e4800343db1257c",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_residual_route.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen own-side r1743 paired mixture and its original write gates. Equal support and 0.6% actual dose for all methods, including source-only risk profiles and branch removals.",
+    "physical_ids_ref": "Own 1589 fit pool: original 900 to adapt branches (same parent role), unused 300 to fit the route, disjoint 360 tune. WiSig excludes 1743 and earlier. LoRa last 180 unaccessed.",
+    "split_id": "1753 fresh WiSig 2x450 source U and previously exposed LoRa 1613 replay.",
+    "roles": {
+      "U_s": "Same-side paired IQ for branch fitting; frozen default same-side teacher scores shared by route fit, tune and held pseudo-correctness. Route-fit IDs disjoint from r1743 branch/mixture fit. Earlier frozen gates saw prior source roles.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Existing source-U physical panels only. Between-dose comparison on same observations. No true TX or target."
+  },
+  "checkpoint": {
+    "initialization": "Both r1743 paths and paired mixture frozen. Four bounded zero-output innovation residuals fit from local paired IQ. Route from scratch with source-only shrinkage prior.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Same architecture/readout must improve both domains with clean preservation and both matched branch removals positive. Verify independent holdouts, including fresh LoRa only when qualified. No formal tests from replay evidence alone."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-residual-route-root",
+    "gpu_policy": "N607 GPU2 WiSig and GPU5 LoRa; one process per card; preserve other owner processes.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01 residual_route 2 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop wrong lineage or source roles, nonfinite loss, invalid calibration or unequal physical writes."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/residual-route.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/residual-route.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Four residuals in the independently fitted native DURA and spectral correction paths.",
+      "Actual same-window 0.6% comparisons of residual split, frozen r1743, newly refined mixture and directional blend.",
+      "Band diagnostic, source-prior, margin classifier, prior-centered residual and calibrated route.",
+      "Paired gains and harms against original DURA v1.0 / official real gain, fixed PAWR, both single-branch equivalents, plus old native and immediate parent replacements.",
+      "Oracle, missed repairs, selected actions, holdout-panel replication, clean and risk-band attribution at fixed and matched 5/20/50%."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Fit residual-stage branch adapters and learn whether a packet benefits from the legacy split, the continuous parent, refined mixture or bounded blend.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121753,
+        "split": 2026121753,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1753 new route/adapter and WiSig hold; frozen r1743 mixture, same-side only; LoRa replays.",
+      "k": null,
+      "scenario": "Own-source all six practical fit views. Own-source two stratified held practical views and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.00042,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4 x 650 adapter steps, 2400 route steps, fixed original and independent fit/held roles.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01 residual_route 2 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/wisig/residual-route.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Fit residual-stage branch adapters and learn whether a packet benefits from the legacy split, the continuous parent, refined mixture or bounded blend.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_residual_route.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121753,
+        "split": 2026121753,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1753 new route/adapter and WiSig hold; frozen r1743 mixture, same-side only; LoRa replays.",
+      "k": null,
+      "scenario": "Own-source all six practical fit views. Own-source two stratified held practical views and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.00042,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4 x 650 adapter steps, 2400 route steps, fixed original and independent fit/held roles.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01 residual_route 2 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/lora/residual-route.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Within each side, 900 paired-IQ branch fit, 300 routing-fit packets x six practical profiles, 360 calibration packets x clean + two practical, and two 450 held groups.",
+    "Four branch innovation residuals receive own paired IQ without F. The frozen q.observe reference/support inherits the existing F-guided pipeline.",
+    "Routing is FIT-only F-guided, using clean pseudo-class and frozen default classifier actions. Inference uses only IQ evidence.",
+    "The hard middle-band readout is a mechanism comparator motivated by the past r1743 retrospective. The learnable policy estimates favorable swap/risk from source training and uses disjoint calibration.",
+    "LoRa result is an exposed replay. No real U labels, source V or target data."
+  ],
+  "registered_at": "2026-12-11T19:42:27+00:00"
+}
