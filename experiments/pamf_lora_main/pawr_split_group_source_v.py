@@ -22,7 +22,7 @@ RAW_RUN = "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01"
 GROUP_RUN = raw.PARENT
 
 
-def bank_index(project,side):
+def bank_index(project,side,extra_seen=()):
     old=dual.previous.old
     seen=[old.previous.panel(project,side)[0],old.previous.panel(project,side,"dose")[0]]
     if side=="wisig":
@@ -43,15 +43,15 @@ def bank_index(project,side):
           root/prior.prev.EXPOSED_FRESH/side/"fresh",root/mix.previous.old.ORACLE_RUN/side/"fresh",
           *[root/r/side/p for r in past for p in PANELS])
     seen.extend(dual.bench.load_npz(p/"manifest.npz")["ids"] for p in dirs)
-    eligible=~np.isin(ids,np.concatenate(seen))
+    eligible=~np.isin(ids,np.concatenate((*seen,*extra_seen)))
     if len(np.unique(ids))!=len(ids) or int(eligible.sum())<len(PANELS)*PER_RECEIVER[side]:
         raise ValueError("Verified source-V IDs or count invalid")
     return ids,rx,day,eligible
 
 
-def prepare(project,side,out):
-    ids,rx,day,eligible=bank_index(project,side)
-    rng=np.random.default_rng(SEED)
+def prepare(project,side,out,*,extra_seen=(),seed=SEED):
+    ids,rx,day,eligible=bank_index(project,side,extra_seen)
+    rng=np.random.default_rng(seed)
     quota=PER_RECEIVER[side]
     by_rx=[]
     for key in np.unique(rx):

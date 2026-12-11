@@ -117,7 +117,7 @@ def physical(y, endpoints, ref, choice, width):
 
 
 @torch.no_grad()
-def observe(y, paths, parent, direction, rank):
+def observe(y, paths, parent, direction, rank, *, gate_features=True):
     end, mid, anchor, ref, pool, support, norm = group.extract(y, paths, parent)
     info = group.features(y, end, mid, anchor, ref, pool, support, norm)
     z, embedding = direction(raw.observation(y, end, mid, anchor, ref, pool, support, norm, info)[-1])
@@ -133,14 +133,17 @@ def observe(y, paths, parent, direction, rank):
     action = values.argmax(1)
     ii = torch.arange(len(y), device=y.device)
     choice, x = waves[ii, action], f[ii, action]
+    residual = (eq.power(y - ref) / eq.power(y).clamp_min(1e-8)).sqrt()
+    controls = torch.stack((residual, top[:, 0]), 1)
+    if not gate_features:
+        return end, ref, choice, waves, supported, None, controls, action, anchor
     active = supported.sum(1).clamp_min(1)
     mu = (x * supported[..., None]).sum(1) / active[:, None]
     sd = (((x - mu[:, None]).square() * supported[..., None]).sum(1) / active[:, None]).sqrt()
-    residual = (eq.power(y - ref) / eq.power(y).clamp_min(1e-8)).sqrt()
     common = torch.cat((context, estimate.flatten(1), mu, sd, residual[:, None],
                         (top[:, 0] - top[:, 1])[:, None], supported.float().mean(1)[:, None]), 1)
     features = torch.cat((common, physical(y, end, ref, choice, pool.shape[-1])), 1)
-    return end, ref, choice, waves, supported, features, torch.stack((residual, top[:, 0]), 1), action, anchor
+    return end, ref, choice, waves, supported, features, controls, action, anchor
 
 
 @torch.no_grad()
