@@ -1,0 +1,271 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "扩大源域覆盖并限制 CG 和频带形状修正",
+  "description": "三版同侧独立从零训练。第一版仅扩大单侧配对覆盖，沿用原局部增益结构。第二版用可观测时间对齐状态限制去整包缩放的 CG 剂量，学习符号、剂量和否决。第三版在相同约束下并联 CG 和 32/128 点实频带形状修正。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-phase-shape-cg-lora-wisig-m1-r01",
+    "20261211-phase1-expand-exact-supervision-lora-wisig-r01"
+  ],
+  "code": {
+    "commit": "03d209f31c342e3c53aec5988b454839084ced5b",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/source_pair_consistency_model.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py",
+      "experiments/pamf_lora_main/overlap_innovation_iq_model.py",
+      "experiments/pamf_lora_main/channel_phase_transport_iq_model.py",
+      "experiments/pamf_lora_main/phase_trajectory_iq_model.py",
+      "experiments/pamf_lora_main/replay_guided_solver.py",
+      "experiments/pamf_lora_main/trace_coupled_iq_model.py",
+      "experiments/pamf_lora_main/structure_projected_iq_model.py",
+      "experiments/pamf_lora_main/clean_effect_iq_model.py",
+      "experiments/pamf_lora_main/shape_preserving_cg.py",
+      "experiments/pamf_lora_main/bounded_shape_recovery.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig 与 LoRa 各 10,800 个 R60 源 U 拟合包、360 个不变的留出包。",
+    "contract_ref": "两侧原生长度。各自真实已应用星地模拟器相位、探针、无噪与反投影仅作训练监督。",
+    "physical_ids_ref": "分侧按 5 个接收机×两个模拟器时钟位置分配，每格 1080 拟合，原 held 保留。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "本侧已验证 11,160 行相位及反投影标签，R60 无 TX 的配对 IQ。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "六条分别随机初始化模型，无预训练或跨域权重。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+        "role": "同侧模拟器标签和原留出排除集"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "同侧精确接收正向与伴随探针"
+      }
+    ],
+    "selection_rule": "固定 6400 步和 batch 8。源 U 留出波形损失选模型。至少完整消费 32400 个已登记训练视图才可选。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-expanded-bounded-shape",
+    "gpu_policy": "WiSig GPU0/5/6，LoRa GPU2/7/4。每卡一条本 run 的训练或预测进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/dispatch/controller.sh",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release",
+    "phase_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/phase_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/phase_targets.pt"
+    },
+    "normal_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/normal_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/normal_targets.pt"
+    }
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/expanded_shape_local/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg_bands/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/expanded_shape_local/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg_bands/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "固定原 DURA 与原生实增益。第一版同种子同更新数复验扩大覆盖。其余两版分别核对逐包预算、受支持损伤与同 RMS 方向。",
+    "mechanistic_contrasts": "对照原局部去缩放。CG 对照四分之一预算、预算上限；频带方案对照同支持、实测同 RMS 的 CG 和实频带。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/panel0 --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models --panel 0 --batch 32",
+        "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/panel1 --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models --panel 1 --batch 32"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/panel0 --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models --panel 0 --batch 8",
+        "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/panel1 --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models --panel 1 --batch 8"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_expanded_shape_local_shared_geometry",
+      "method": "expanded_shape_local_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/expanded_shape_local/final.pt --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm expanded_shape_local --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/expanded_shape_local/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/expanded_shape_local",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/expanded_shape_local.log",
+      "gpu": 0
+    },
+    {
+      "row_id": "wisig_bounded_cg_shared_geometry",
+      "method": "bounded_cg_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg/final.pt --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm bounded_cg --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/bounded_cg.log",
+      "gpu": 5
+    },
+    {
+      "row_id": "wisig_bounded_cg_bands_shared_geometry",
+      "method": "bounded_cg_bands_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg_bands/final.pt --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm bounded_cg_bands --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig --seed 2026122321 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg_bands/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/models/bounded_cg_bands",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/bounded_cg_bands.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "lora_expanded_shape_local_shared_geometry",
+      "method": "expanded_shape_local_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/expanded_shape_local/final.pt --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm expanded_shape_local --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/expanded_shape_local/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/expanded_shape_local",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/expanded_shape_local.log",
+      "gpu": 2
+    },
+    {
+      "row_id": "lora_bounded_cg_shared_geometry",
+      "method": "bounded_cg_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg/final.pt --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm bounded_cg --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/bounded_cg.log",
+      "gpu": 7
+    },
+    {
+      "row_id": "lora_bounded_cg_bands_shared_geometry",
+      "method": "bounded_cg_bands_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/bounded_shape_recovery.py",
+      "command": "CUDA_VISIBLE_DEVICES=4 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg_bands/final.pt --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage --arm bounded_cg_bands --batch 8 --steps 6400",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora --seed 2026122329 --bounded-shape --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg_bands/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/models/bounded_cg_bands",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/bounded_cg_bands.log",
+      "gpu": 4
+    }
+  ],
+  "registered_at": "2026-12-10T23:53:09+00:00"
+}

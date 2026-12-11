@@ -1,0 +1,894 @@
+{
+  "wisig": {
+    "expanded_shape_local": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/expanded_shape_local.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            26.016464233398438,
+            26.018348693847656,
+            8.688252449035645
+          ],
+          "cost": 30.79594531059265
+        },
+        {
+          "step": 800,
+          "values": [
+            1.0271581411361694,
+            0.9856581091880798,
+            0.0866338387131691
+          ],
+          "cost": 1.0540567364543676
+        },
+        {
+          "step": 1600,
+          "values": [
+            0.94809490442276,
+            0.8998211622238159,
+            0.06976993381977081
+          ],
+          "cost": 0.9623314969241619
+        },
+        {
+          "step": 2400,
+          "values": [
+            0.8885405659675598,
+            0.8342060446739197,
+            0.050115469843149185
+          ],
+          "cost": 0.8889368137344718
+        },
+        {
+          "step": 3200,
+          "values": [
+            0.8376073241233826,
+            0.8286230564117432,
+            0.04660096392035484
+          ],
+          "cost": 0.8587457204237581
+        },
+        {
+          "step": 4000,
+          "values": [
+            0.8371737599372864,
+            0.7893753051757812,
+            0.04252386465668678
+          ],
+          "cost": 0.8366626581177116
+        },
+        {
+          "step": 4800,
+          "values": [
+            0.8206021785736084,
+            0.8696248531341553,
+            0.0449424646794796
+          ],
+          "cost": 0.8698318714275957
+        },
+        {
+          "step": 5600,
+          "values": [
+            0.8242698311805725,
+            0.7649194002151489,
+            0.04075003042817116
+          ],
+          "cost": 0.8170071324333549
+        },
+        {
+          "step": 6400,
+          "values": [
+            0.8188143372535706,
+            0.7445130348205566,
+            0.03926894813776016
+          ],
+          "cost": 0.8032616075128317
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          0.8188143372535706,
+          0.7445130348205566,
+          0.03926894813776016
+        ],
+        "cost": 0.8032616075128317
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 1.6231379508972168,
+      "gradient_above_4": 4,
+      "sampled_loss_median": 0.5778729319572449,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "bounded_cg": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/bounded_cg.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            26.053348541259766,
+            26.056657791137695,
+            8.807663917541504
+          ],
+          "cost": 30.899218320846558
+        },
+        {
+          "step": 800,
+          "values": [
+            1.2156776189804077,
+            1.187944769859314,
+            0.09102092683315277
+          ],
+          "cost": 1.2518727041780948
+        },
+        {
+          "step": 1600,
+          "values": [
+            1.1233253479003906,
+            1.0982325077056885,
+            0.06224250793457031
+          ],
+          "cost": 1.1450123071670533
+        },
+        {
+          "step": 2400,
+          "values": [
+            1.0563613176345825,
+            1.017388939857483,
+            0.05590369179844856
+          ],
+          "cost": 1.0676221592351793
+        },
+        {
+          "step": 3200,
+          "values": [
+            1.0291062593460083,
+            1.015700340270996,
+            0.04997172951698303
+          ],
+          "cost": 1.0498877510428428
+        },
+        {
+          "step": 4000,
+          "values": [
+            0.9547349810600281,
+            0.927636981010437,
+            0.07593484967947006
+          ],
+          "cost": 0.9829501483589411
+        },
+        {
+          "step": 4800,
+          "values": [
+            1.0373378992080688,
+            0.9878832101821899,
+            0.06864716112613678
+          ],
+          "cost": 1.0503664933145047
+        },
+        {
+          "step": 5600,
+          "values": [
+            1.0183124542236328,
+            0.9877378940582275,
+            0.08224041759967804
+          ],
+          "cost": 1.048257403820753
+        },
+        {
+          "step": 6400,
+          "values": [
+            0.9083743095397949,
+            0.9772745966911316,
+            0.07337586581707001
+          ],
+          "cost": 0.9831811793148517
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          0.9083743095397949,
+          0.9772745966911316,
+          0.07337586581707001
+        ],
+        "cost": 0.9831811793148517
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 1.661543369293213,
+      "gradient_above_4": 4,
+      "sampled_loss_median": 0.6911096572875977,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "bounded_cg_bands": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/wisig/bounded_cg_bands.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            26.065048217773438,
+            26.068761825561523,
+            8.807862281799316
+          ],
+          "cost": 30.911229276657103
+        },
+        {
+          "step": 800,
+          "values": [
+            1.191132664680481,
+            1.1338645219802856,
+            0.09604543447494507
+          ],
+          "cost": 1.215323582291603
+        },
+        {
+          "step": 1600,
+          "values": [
+            1.114965558052063,
+            1.0537793636322021,
+            0.08175723254680634
+          ],
+          "cost": 1.129338938742876
+        },
+        {
+          "step": 2400,
+          "values": [
+            1.0257681608200073,
+            0.9777592420578003,
+            0.06939411163330078
+          ],
+          "cost": 1.0399304628372192
+        },
+        {
+          "step": 3200,
+          "values": [
+            0.9675406813621521,
+            0.9575757384300232,
+            0.07083730399608612
+          ],
+          "cost": 1.001518727093935
+        },
+        {
+          "step": 4000,
+          "values": [
+            0.9318315386772156,
+            0.9046180248260498,
+            0.08049491792917252
+          ],
+          "cost": 0.9624969866126776
+        },
+        {
+          "step": 4800,
+          "values": [
+            0.9277358651161194,
+            0.9642656445503235,
+            0.08590493351221085
+          ],
+          "cost": 0.9932484682649374
+        },
+        {
+          "step": 5600,
+          "values": [
+            0.8935992121696472,
+            0.871482789516449,
+            0.07572697848081589
+          ],
+          "cost": 0.9241908390074969
+        },
+        {
+          "step": 6400,
+          "values": [
+            0.8853657245635986,
+            0.862099826335907,
+            0.0704169049859047
+          ],
+          "cost": 0.9124620731920003
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          0.8853657245635986,
+          0.862099826335907,
+          0.0704169049859047
+        ],
+        "cost": 0.9124620731920003
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 1.7182891368865967,
+      "gradient_above_4": 3,
+      "sampled_loss_median": 0.6892291307449341,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "shape_local_gain": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-phase-shape-cg-lora-wisig-m1-r01/wisig/shape_local_gain.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            25.798274993896484,
+            25.799571990966797,
+            8.660178184509277
+          ],
+          "cost": 30.562021493911743
+        },
+        {
+          "step": 800,
+          "values": [
+            1.0280264616012573,
+            1.0146759748458862,
+            0.08391106873750687
+          ],
+          "cost": 1.0675023060292006
+        },
+        {
+          "step": 1600,
+          "values": [
+            0.9376271963119507,
+            0.8954002857208252,
+            0.06288167834281921
+          ],
+          "cost": 0.9510986641049385
+        },
+        {
+          "step": 2400,
+          "values": [
+            0.8976311087608337,
+            0.8614888787269592,
+            0.04851570352911949
+          ],
+          "cost": 0.9062436306849122
+        },
+        {
+          "step": 3200,
+          "values": [
+            0.8805298805236816,
+            0.8262597322463989,
+            0.04683154076337814
+          ],
+          "cost": 0.8791521538048983
+        },
+        {
+          "step": 4000,
+          "values": [
+            0.8540626764297485,
+            0.815467119216919,
+            0.04305831342935562
+          ],
+          "cost": 0.8584469702094794
+        },
+        {
+          "step": 4800,
+          "values": [
+            0.8444341421127319,
+            0.8061450719833374,
+            0.04238160699605942
+          ],
+          "cost": 0.8485994908958674
+        },
+        {
+          "step": 5600,
+          "values": [
+            0.8339118361473083,
+            0.8702173829078674,
+            0.045457884669303894
+          ],
+          "cost": 0.877066446095705
+        },
+        {
+          "step": 6400,
+          "values": [
+            0.8102986216545105,
+            0.7761290669441223,
+            0.04115927964448929
+          ],
+          "cost": 0.8158514481037855
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          0.8102986216545105,
+          0.7761290669441223,
+          0.04115927964448929
+        ],
+        "cost": 0.8158514481037855
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        6030,
+        6030,
+        6030
+      ],
+      "gradient_median": 1.3512611389160156,
+      "gradient_above_4": 4,
+      "sampled_loss_median": 0.5555503368377686,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    }
+  },
+  "lora": {
+    "expanded_shape_local": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/expanded_shape_local.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            5.165987968444824,
+            5.189805507659912,
+            1.452933669090271
+          ],
+          "cost": 5.977010256052017
+        },
+        {
+          "step": 800,
+          "values": [
+            2.0141024589538574,
+            2.040599822998047,
+            0.11639147251844406
+          ],
+          "cost": 2.0913664508610963
+        },
+        {
+          "step": 1600,
+          "values": [
+            1.9153211116790771,
+            1.93392014503479,
+            0.07868070155382156
+          ],
+          "cost": 1.9678950142115355
+        },
+        {
+          "step": 2400,
+          "values": [
+            1.9454830884933472,
+            1.947502851486206,
+            0.0510002039372921
+          ],
+          "cost": 1.9745430821552872
+        },
+        {
+          "step": 3200,
+          "values": [
+            1.8422538042068481,
+            1.8429591655731201,
+            0.03060179576277733
+          ],
+          "cost": 1.8594374725595118
+        },
+        {
+          "step": 4000,
+          "values": [
+            1.8250985145568848,
+            1.8320013284683228,
+            0.017585404217243195
+          ],
+          "cost": 1.8382218938320876
+        },
+        {
+          "step": 4800,
+          "values": [
+            1.8113346099853516,
+            1.8081523180007935,
+            0.015326888300478458
+          ],
+          "cost": 1.8181732525583356
+        },
+        {
+          "step": 5600,
+          "values": [
+            1.7837640047073364,
+            1.7872956991195679,
+            0.010034129023551941
+          ],
+          "cost": 1.7910486228764058
+        },
+        {
+          "step": 6400,
+          "values": [
+            1.775816559791565,
+            1.7790958881378174,
+            0.002441536169499159
+          ],
+          "cost": 1.7787990688579156
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          1.775816559791565,
+          1.7790958881378174,
+          0.002441536169499159
+        ],
+        "cost": 1.7787990688579156
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 4.830738544464111,
+      "gradient_above_4": 38,
+      "sampled_loss_median": 1.167740821838379,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "bounded_cg": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/bounded_cg.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            5.63903284072876,
+            5.747673511505127,
+            1.4540417194366455
+          ],
+          "cost": 6.493076121807098
+        },
+        {
+          "step": 800,
+          "values": [
+            2.759258508682251,
+            2.757936954498291,
+            0.14320813119411469
+          ],
+          "cost": 2.837362203747034
+        },
+        {
+          "step": 1600,
+          "values": [
+            2.5576729774475098,
+            2.5726981163024902,
+            0.08324802666902542
+          ],
+          "cost": 2.610971961542964
+        },
+        {
+          "step": 2400,
+          "values": [
+            2.4894466400146484,
+            2.4947712421417236,
+            0.05222558602690697
+          ],
+          "cost": 2.520833013392985
+        },
+        {
+          "step": 3200,
+          "values": [
+            2.4750282764434814,
+            2.4786906242370605,
+            0.034421198070049286
+          ],
+          "cost": 2.495791109278798
+        },
+        {
+          "step": 4000,
+          "values": [
+            2.4981637001037598,
+            2.5129313468933105,
+            0.04112434387207031
+          ],
+          "cost": 2.528165912628174
+        },
+        {
+          "step": 4800,
+          "values": [
+            2.4268698692321777,
+            2.425922393798828,
+            0.015325553715229034
+          ],
+          "cost": 2.434825186058879
+        },
+        {
+          "step": 5600,
+          "values": [
+            2.3929758071899414,
+            2.4034955501556396,
+            0.007574428804218769
+          ],
+          "cost": 2.402401614515111
+        },
+        {
+          "step": 6400,
+          "values": [
+            2.3808836936950684,
+            2.38134503364563,
+            0.0025870581157505512
+          ],
+          "cost": 2.382537245634012
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          2.3808836936950684,
+          2.38134503364563,
+          0.0025870581157505512
+        ],
+        "cost": 2.382537245634012
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 5.883142948150635,
+      "gradient_above_4": 45,
+      "sampled_loss_median": 1.5577991008758545,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "bounded_cg_bands": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01/lora/bounded_cg_bands.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            5.621941089630127,
+            5.729818344116211,
+            1.4538244009017944
+          ],
+          "cost": 6.475483137369156
+        },
+        {
+          "step": 800,
+          "values": [
+            2.6203086376190186,
+            2.64017915725708,
+            0.1117783859372139
+          ],
+          "cost": 2.691722009703517
+        },
+        {
+          "step": 1600,
+          "values": [
+            2.5297775268554688,
+            2.548213005065918,
+            0.09780793637037277
+          ],
+          "cost": 2.5927896309643983
+        },
+        {
+          "step": 2400,
+          "values": [
+            2.6400039196014404,
+            2.6509804725646973,
+            0.08534829318523407
+          ],
+          "cost": 2.6924337573349475
+        },
+        {
+          "step": 3200,
+          "values": [
+            2.4972643852233887,
+            2.5091359615325928,
+            0.029940005391836166
+          ],
+          "cost": 2.519667176343501
+        },
+        {
+          "step": 4000,
+          "values": [
+            2.509432554244995,
+            2.5346946716308594,
+            0.07052230089902878
+          ],
+          "cost": 2.560850878432393
+        },
+        {
+          "step": 4800,
+          "values": [
+            2.4762957096099854,
+            2.490607976913452,
+            0.022950543090701103
+          ],
+          "cost": 2.4960746419616044
+        },
+        {
+          "step": 5600,
+          "values": [
+            2.4419913291931152,
+            2.447704792022705,
+            0.01239361148327589
+          ],
+          "cost": 2.4516645469237117
+        },
+        {
+          "step": 6400,
+          "values": [
+            2.411240339279175,
+            2.4166219234466553,
+            0.0015928923385217786
+          ],
+          "cost": 2.414807222149102
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          2.411240339279175,
+          2.4166219234466553,
+          0.0015928923385217786
+        ],
+        "cost": 2.414807222149102
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        10800,
+        10800,
+        10800
+      ],
+      "gradient_median": 5.279360771179199,
+      "gradient_above_4": 44,
+      "sampled_loss_median": 1.505454421043396,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    },
+    "shape_local_gain": {
+      "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-phase-shape-cg-lora-wisig-m1-r01/lora/shape_local_gain.log",
+      "line_count": 83,
+      "final_logged_step": 6400,
+      "step_logs": 65,
+      "validation": [
+        {
+          "step": 1,
+          "values": [
+            5.3833465576171875,
+            5.406046390533447,
+            1.5504045486450195
+          ],
+          "cost": 6.247418975830078
+        },
+        {
+          "step": 800,
+          "values": [
+            2.0834500789642334,
+            2.099321126937866,
+            0.12001185119152069
+          ],
+          "cost": 2.157392121106386
+        },
+        {
+          "step": 1600,
+          "values": [
+            1.9851889610290527,
+            2.0013222694396973,
+            0.09403115510940552
+          ],
+          "cost": 2.044972750544548
+        },
+        {
+          "step": 2400,
+          "values": [
+            1.8738538026809692,
+            1.8880747556686401,
+            0.04024048522114754
+          ],
+          "cost": 1.9030965460464357
+        },
+        {
+          "step": 3200,
+          "values": [
+            1.8305097818374634,
+            1.836297631263733,
+            0.025352872908115387
+          ],
+          "cost": 1.8473477866500616
+        },
+        {
+          "step": 4000,
+          "values": [
+            1.8249783515930176,
+            1.8238087892532349,
+            0.006549830082803965
+          ],
+          "cost": 1.8279959769686684
+        },
+        {
+          "step": 4800,
+          "values": [
+            1.8122345209121704,
+            1.8106627464294434,
+            -0.00010843601921806112
+          ],
+          "cost": 1.811388993860237
+        },
+        {
+          "step": 5600,
+          "values": [
+            1.786731481552124,
+            1.7989252805709839,
+            -0.00272890436463058
+          ],
+          "cost": 1.7913274836610071
+        },
+        {
+          "step": 6400,
+          "values": [
+            1.775886058807373,
+            1.7819970846176147,
+            -0.006244768388569355
+          ],
+          "cost": 1.7755069490987807
+        }
+      ],
+      "best_eligible": {
+        "step": 6400,
+        "values": [
+          1.775886058807373,
+          1.7819970846176147,
+          -0.006244768388569355
+        ],
+        "cost": 1.7755069490987807
+      },
+      "selected_step": 6400,
+      "view_coverage": [
+        6030,
+        6030,
+        6030
+      ],
+      "gradient_median": 4.309678554534912,
+      "gradient_above_4": 37,
+      "sampled_loss_median": 1.2288581132888794,
+      "warnings": [
+        "/home/szu2070436088/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access Untype"
+      ],
+      "failures": []
+    }
+  }
+}

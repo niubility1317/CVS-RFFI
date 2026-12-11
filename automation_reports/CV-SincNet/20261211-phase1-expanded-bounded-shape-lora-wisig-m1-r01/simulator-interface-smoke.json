@@ -1,0 +1,554 @@
+{
+  "wisig": [
+    {
+      "rows": [
+        {
+          "scene": "practical_high",
+          "shifted": false,
+          "signal_error": 2.563813274144463e-08,
+          "recombination": 2.7074692487971674e-10,
+          "adjoint_error": 4.324930462408613e-16,
+          "old_diagonal_trace_error": 4.147743447471929e-16,
+          "per_sample_iq_orientation_p95": 0.0025933644346215912,
+          "normal_diagonal_approx_error": 0.08622273275801719,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        },
+        {
+          "scene": "practical_high",
+          "shifted": true,
+          "signal_error": 2.484042248835175e-08,
+          "recombination": 2.687634836906483e-10,
+          "adjoint_error": 1.866314600725585e-15,
+          "old_diagonal_trace_error": 5.512969875513692e-16,
+          "per_sample_iq_orientation_p95": 0.0025644105109526496,
+          "normal_diagonal_approx_error": 0.07907074717919668,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786754
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": false,
+          "signal_error": 2.4628209686816296e-08,
+          "recombination": 2.4578933333074815e-10,
+          "adjoint_error": 1.5432305017473799e-15,
+          "old_diagonal_trace_error": 5.293952830077078e-16,
+          "per_sample_iq_orientation_p95": 0.002570766889536997,
+          "normal_diagonal_approx_error": 0.1464536695216762,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786754
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": true,
+          "signal_error": 2.4655638465316302e-08,
+          "recombination": 3.082200494830545e-09,
+          "adjoint_error": 2.467054315789709e-15,
+          "old_diagonal_trace_error": 3.328698371151274e-16,
+          "per_sample_iq_orientation_p95": 0.002584660333040608,
+          "normal_diagonal_approx_error": 0.18085308645134268,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": false,
+          "signal_error": 2.6431059696940783e-08,
+          "recombination": 7.199470464236413e-10,
+          "adjoint_error": 2.6619765159048394e-15,
+          "old_diagonal_trace_error": 5.909032234933726e-16,
+          "per_sample_iq_orientation_p95": 0.0025896065975655434,
+          "normal_diagonal_approx_error": 0.04163225620683837,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786754
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": true,
+          "signal_error": 2.6676281501422968e-08,
+          "recombination": 7.519153077950591e-10,
+          "adjoint_error": 3.5243200551866143e-16,
+          "old_diagonal_trace_error": 4.160205844328255e-16,
+          "per_sample_iq_orientation_p95": 0.0025861049562113606,
+          "normal_diagonal_approx_error": 0.04649384309892221,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786753
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": false,
+          "signal_error": 2.592083833974928e-08,
+          "recombination": 4.698075817266556e-10,
+          "adjoint_error": 4.1089709120226624e-16,
+          "old_diagonal_trace_error": 5.908370232507134e-16,
+          "per_sample_iq_orientation_p95": 0.0025715177678416875,
+          "normal_diagonal_approx_error": 0.1507519094632613,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": true,
+          "signal_error": 2.3586590220156823e-08,
+          "recombination": 4.703242795223161e-10,
+          "adjoint_error": 3.0329372428238607e-16,
+          "old_diagonal_trace_error": 5.231153527638564e-16,
+          "per_sample_iq_orientation_p95": 0.002589383462258893,
+          "normal_diagonal_approx_error": 0.11182798874287168,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786754
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": false,
+          "signal_error": 2.5493093962881126e-08,
+          "recombination": 1.6732080609926925e-08,
+          "adjoint_error": 1.0897406167183056e-15,
+          "old_diagonal_trace_error": 3.9875227572961756e-16,
+          "per_sample_iq_orientation_p95": 0.001389471996171586,
+          "normal_diagonal_approx_error": 0.6155152974475062,
+          "complex_noise_pseudovariance_ratio": 0.002606260182786753
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": true,
+          "signal_error": 2.4356634787524052e-08,
+          "recombination": 5.57038248860664e-10,
+          "adjoint_error": 1.0063458224649364e-15,
+          "old_diagonal_trace_error": 5.748601583224256e-16,
+          "per_sample_iq_orientation_p95": 0.0025926679668423986,
+          "normal_diagonal_approx_error": 0.08842489366810943,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": false,
+          "signal_error": 2.4970979808576274e-08,
+          "recombination": 1.7868920565433655e-08,
+          "adjoint_error": 3.286803113814166e-15,
+          "old_diagonal_trace_error": 4.4137369855179075e-16,
+          "per_sample_iq_orientation_p95": 0.0025482954220529008,
+          "normal_diagonal_approx_error": 0.24120259641388372,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": true,
+          "signal_error": 2.4629210351939813e-08,
+          "recombination": 2.2389908593822838e-08,
+          "adjoint_error": 8.881784197001252e-16,
+          "old_diagonal_trace_error": 4.769991154940425e-16,
+          "per_sample_iq_orientation_p95": 0.0025011309359025896,
+          "normal_diagonal_approx_error": 0.49904562047681156,
+          "complex_noise_pseudovariance_ratio": 0.0026062601827867536
+        }
+      ],
+      "training_gradient_error": 2.0490295428824291e-07
+    },
+    {
+      "rows": [
+        {
+          "scene": "practical_high",
+          "shifted": false,
+          "signal_error": 2.6274606486972823e-08,
+          "recombination": 2.9483324115453513e-10,
+          "adjoint_error": 2.804562095223759e-15,
+          "old_diagonal_trace_error": 3.9441437857515814e-16,
+          "per_sample_iq_orientation_p95": 0.007159184101249619,
+          "normal_diagonal_approx_error": 0.10527987586401766,
+          "complex_noise_pseudovariance_ratio": 0.0072542926742447285
+        },
+        {
+          "scene": "practical_high",
+          "shifted": true,
+          "signal_error": 2.455540323690273e-08,
+          "recombination": 1.4324041952562538e-10,
+          "adjoint_error": 9.841094034700088e-16,
+          "old_diagonal_trace_error": 5.452927046625801e-16,
+          "per_sample_iq_orientation_p95": 0.007217008600857548,
+          "normal_diagonal_approx_error": 0.11344835759600534,
+          "complex_noise_pseudovariance_ratio": 0.0072542926742447285
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": false,
+          "signal_error": 2.4021082593018014e-08,
+          "recombination": 3.3546682098872793e-10,
+          "adjoint_error": 4.623457699525851e-16,
+          "old_diagonal_trace_error": 4.1638345196507105e-16,
+          "per_sample_iq_orientation_p95": 0.007210575931842326,
+          "normal_diagonal_approx_error": 0.053939117982226586,
+          "complex_noise_pseudovariance_ratio": 0.0072542926742447285
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": true,
+          "signal_error": 2.4645111434510854e-08,
+          "recombination": 3.885531896230532e-09,
+          "adjoint_error": 0.0,
+          "old_diagonal_trace_error": 5.330504301838491e-16,
+          "per_sample_iq_orientation_p95": 0.006332024369963046,
+          "normal_diagonal_approx_error": 0.44000911841126966,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": false,
+          "signal_error": 2.4578776751844436e-08,
+          "recombination": 1.5242749284993806e-08,
+          "adjoint_error": 8.627446438354448e-16,
+          "old_diagonal_trace_error": 4.338333633514562e-16,
+          "per_sample_iq_orientation_p95": 0.005715241612713584,
+          "normal_diagonal_approx_error": 0.5720887716764567,
+          "complex_noise_pseudovariance_ratio": 0.00725429267424473
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": true,
+          "signal_error": 2.7278340122322622e-08,
+          "recombination": 1.7533969831617924e-09,
+          "adjoint_error": 0.0,
+          "old_diagonal_trace_error": 3.6790011328963927e-16,
+          "per_sample_iq_orientation_p95": 0.007091444857494345,
+          "normal_diagonal_approx_error": 0.10509515975636816,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": false,
+          "signal_error": 2.4240388391210546e-08,
+          "recombination": 1.5254578156209675e-10,
+          "adjoint_error": 5.259720678331699e-16,
+          "old_diagonal_trace_error": 5.795381665165338e-16,
+          "per_sample_iq_orientation_p95": 0.00720751755206693,
+          "normal_diagonal_approx_error": 0.06705583638212288,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": true,
+          "signal_error": 2.408264456697091e-08,
+          "recombination": 2.3469537424603004e-10,
+          "adjoint_error": 0.0,
+          "old_diagonal_trace_error": 3.7719967007702345e-16,
+          "per_sample_iq_orientation_p95": 0.007194694726714993,
+          "normal_diagonal_approx_error": 0.1397064673733786,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": false,
+          "signal_error": 2.5865099822580448e-08,
+          "recombination": 1.2759373113624406e-08,
+          "adjoint_error": 1.3022675008151454e-16,
+          "old_diagonal_trace_error": 4.805445617176771e-16,
+          "per_sample_iq_orientation_p95": 0.006468856040663847,
+          "normal_diagonal_approx_error": 0.45724999621122936,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": true,
+          "signal_error": 2.4972272212526186e-08,
+          "recombination": 5.381260992365355e-10,
+          "adjoint_error": 1.561612170171356e-15,
+          "old_diagonal_trace_error": 5.865135723300087e-16,
+          "per_sample_iq_orientation_p95": 0.007134944176707541,
+          "normal_diagonal_approx_error": 0.06583749812725903,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": false,
+          "signal_error": 2.6174414403532316e-08,
+          "recombination": 2.433159451697975e-09,
+          "adjoint_error": 4.8045230097576e-16,
+          "old_diagonal_trace_error": 4.229782745073467e-16,
+          "per_sample_iq_orientation_p95": 0.007208744554796558,
+          "normal_diagonal_approx_error": 0.20700823206399332,
+          "complex_noise_pseudovariance_ratio": 0.0072542926742447285
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": true,
+          "signal_error": 2.6396861024117248e-08,
+          "recombination": 1.607119060054174e-08,
+          "adjoint_error": 3.790222112617382e-16,
+          "old_diagonal_trace_error": 5.240704225623181e-16,
+          "per_sample_iq_orientation_p95": 0.007123321177053583,
+          "normal_diagonal_approx_error": 0.4134817459646492,
+          "complex_noise_pseudovariance_ratio": 0.007254292674244729
+        }
+      ],
+      "training_gradient_error": 2.064175575584583e-07
+    }
+  ],
+  "lora": [
+    {
+      "rows": [
+        {
+          "scene": "practical_high",
+          "shifted": false,
+          "signal_error": 2.534976185169853e-08,
+          "recombination": 1.8942013235712096e-10,
+          "adjoint_error": 1.0986269821598568e-15,
+          "old_diagonal_trace_error": 5.291991684510987e-16,
+          "per_sample_iq_orientation_p95": 0.005163584986715808,
+          "normal_diagonal_approx_error": 0.03467104187643751,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_high",
+          "shifted": true,
+          "signal_error": 2.5226386392029798e-08,
+          "recombination": 1.8857639061398146e-10,
+          "adjoint_error": 1.1189323714824714e-15,
+          "old_diagonal_trace_error": 4.2477363319293644e-16,
+          "per_sample_iq_orientation_p95": 0.005164651764779765,
+          "normal_diagonal_approx_error": 0.017301458401983084,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": false,
+          "signal_error": 2.5379190457067696e-08,
+          "recombination": 4.993632174432605e-10,
+          "adjoint_error": 9.321189539586608e-16,
+          "old_diagonal_trace_error": 5.234186761691552e-16,
+          "per_sample_iq_orientation_p95": 0.005156215092401454,
+          "normal_diagonal_approx_error": 0.06102487307136214,
+          "complex_noise_pseudovariance_ratio": 0.005181240271957989
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": true,
+          "signal_error": 2.511745811274195e-08,
+          "recombination": 6.757102100074519e-10,
+          "adjoint_error": 1.5221677638887672e-15,
+          "old_diagonal_trace_error": 5.290618654467606e-16,
+          "per_sample_iq_orientation_p95": 0.00515284378830957,
+          "normal_diagonal_approx_error": 0.06244281526623271,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": false,
+          "signal_error": 2.539499499838879e-08,
+          "recombination": 2.3343562638444837e-09,
+          "adjoint_error": 8.044274398777559e-15,
+          "old_diagonal_trace_error": 4.0317356436872185e-16,
+          "per_sample_iq_orientation_p95": 0.005160876618568337,
+          "normal_diagonal_approx_error": 0.040837925117336686,
+          "complex_noise_pseudovariance_ratio": 0.005181240271957989
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": true,
+          "signal_error": 2.5399671193597804e-08,
+          "recombination": 4.4927583875420396e-10,
+          "adjoint_error": 2.262337834937364e-15,
+          "old_diagonal_trace_error": 4.985156209964954e-16,
+          "per_sample_iq_orientation_p95": 0.005164566412087563,
+          "normal_diagonal_approx_error": 0.012670613190046774,
+          "complex_noise_pseudovariance_ratio": 0.005181240271957991
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": false,
+          "signal_error": 2.538929775108815e-08,
+          "recombination": 2.450460390157616e-10,
+          "adjoint_error": 4.256512166980772e-15,
+          "old_diagonal_trace_error": 4.896829822051326e-16,
+          "per_sample_iq_orientation_p95": 0.00516431897335651,
+          "normal_diagonal_approx_error": 0.015673574919140724,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": true,
+          "signal_error": 2.5391690450955157e-08,
+          "recombination": 3.3950992017750536e-10,
+          "adjoint_error": 3.800147847857441e-15,
+          "old_diagonal_trace_error": 5.2389892256607e-16,
+          "per_sample_iq_orientation_p95": 0.005160733291852679,
+          "normal_diagonal_approx_error": 0.053514028628139004,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": false,
+          "signal_error": 2.5445692556185004e-08,
+          "recombination": 1.0604951583559341e-08,
+          "adjoint_error": 3.1217982700722375e-14,
+          "old_diagonal_trace_error": 3.774148472364215e-16,
+          "per_sample_iq_orientation_p95": 0.004831278728470942,
+          "normal_diagonal_approx_error": 0.34344821598766,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": true,
+          "signal_error": 2.5208759318629234e-08,
+          "recombination": 1.57563473379696e-08,
+          "adjoint_error": 1.4156931187356042e-15,
+          "old_diagonal_trace_error": 4.777786105842968e-16,
+          "per_sample_iq_orientation_p95": 0.004905555922302482,
+          "normal_diagonal_approx_error": 0.2690617440431084,
+          "complex_noise_pseudovariance_ratio": 0.005181240271957989
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": false,
+          "signal_error": 2.5492931897584224e-08,
+          "recombination": 1.6977208971979962e-08,
+          "adjoint_error": 4.9745719629549494e-15,
+          "old_diagonal_trace_error": 4.981151527564579e-16,
+          "per_sample_iq_orientation_p95": 0.005145260505913433,
+          "normal_diagonal_approx_error": 0.0828793573633651,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": true,
+          "signal_error": 2.5579423635608474e-08,
+          "recombination": 1.4398175096630439e-08,
+          "adjoint_error": 4.315328609175657e-15,
+          "old_diagonal_trace_error": 4.512598978777598e-16,
+          "per_sample_iq_orientation_p95": 0.005164594291320265,
+          "normal_diagonal_approx_error": 0.019313204115692227,
+          "complex_noise_pseudovariance_ratio": 0.00518124027195799
+        }
+      ],
+      "training_gradient_error": 2.0221450076705586e-07
+    },
+    {
+      "rows": [
+        {
+          "scene": "practical_high",
+          "shifted": false,
+          "signal_error": 2.5201848778219125e-08,
+          "recombination": 3.090843692099554e-10,
+          "adjoint_error": 7.57420975273103e-16,
+          "old_diagonal_trace_error": 4.473122396499921e-16,
+          "per_sample_iq_orientation_p95": 0.0034808986546504828,
+          "normal_diagonal_approx_error": 0.07695123531916609,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_high",
+          "shifted": true,
+          "signal_error": 2.5286876646145852e-08,
+          "recombination": 1.7336958257896384e-10,
+          "adjoint_error": 4.613907116173138e-15,
+          "old_diagonal_trace_error": 5.32585952404941e-16,
+          "per_sample_iq_orientation_p95": 0.003488284254824423,
+          "normal_diagonal_approx_error": 0.04790692126843757,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": false,
+          "signal_error": 2.528752069587645e-08,
+          "recombination": 2.1648682846375777e-08,
+          "adjoint_error": 1.4633790440873935e-15,
+          "old_diagonal_trace_error": 4.084346177113224e-16,
+          "per_sample_iq_orientation_p95": 0.002538285270301519,
+          "normal_diagonal_approx_error": 0.5828730984040795,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_mid",
+          "shifted": true,
+          "signal_error": 2.5286535696410062e-08,
+          "recombination": 4.5294842876408836e-10,
+          "adjoint_error": 7.803111115695451e-16,
+          "old_diagonal_trace_error": 5.082620452262405e-16,
+          "per_sample_iq_orientation_p95": 0.0034921872422257363,
+          "normal_diagonal_approx_error": 0.007820106854118693,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": false,
+          "signal_error": 2.5209891141961038e-08,
+          "recombination": 3.568579876045419e-10,
+          "adjoint_error": 1.186265187278085e-15,
+          "old_diagonal_trace_error": 5.016734464461785e-16,
+          "per_sample_iq_orientation_p95": 0.0034901527908490996,
+          "normal_diagonal_approx_error": 0.02124951653638086,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_low_suburban",
+          "shifted": true,
+          "signal_error": 2.538293480678162e-08,
+          "recombination": 3.948474325277118e-10,
+          "adjoint_error": 7.985760052484523e-16,
+          "old_diagonal_trace_error": 3.768929854830644e-16,
+          "per_sample_iq_orientation_p95": 0.0034833864494806356,
+          "normal_diagonal_approx_error": 0.06030056916320819,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402035
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": false,
+          "signal_error": 2.5117222290062357e-08,
+          "recombination": 1.7734591573059788e-10,
+          "adjoint_error": 1.7278476489800266e-15,
+          "old_diagonal_trace_error": 4.738021086927321e-16,
+          "per_sample_iq_orientation_p95": 0.003491703829778419,
+          "normal_diagonal_approx_error": 0.011749308303131954,
+          "complex_noise_pseudovariance_ratio": 0.0035028141104020355
+        },
+        {
+          "scene": "practical_high_urban",
+          "shifted": true,
+          "signal_error": 2.513875243711428e-08,
+          "recombination": 2.691955824918324e-10,
+          "adjoint_error": 2.4568686730446602e-15,
+          "old_diagonal_trace_error": 4.473806344461832e-16,
+          "per_sample_iq_orientation_p95": 0.0034862215058276674,
+          "normal_diagonal_approx_error": 0.05122420503626972,
+          "complex_noise_pseudovariance_ratio": 0.0035028141104020355
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": false,
+          "signal_error": 2.5393701168172267e-08,
+          "recombination": 9.5430197077917e-09,
+          "adjoint_error": 1.4488426309860801e-16,
+          "old_diagonal_trace_error": 3.8217537442555344e-16,
+          "per_sample_iq_orientation_p95": 0.003266678618116661,
+          "normal_diagonal_approx_error": 0.31791606916265724,
+          "complex_noise_pseudovariance_ratio": 0.0035028141104020355
+        },
+        {
+          "scene": "practical_mid_urban",
+          "shifted": true,
+          "signal_error": 2.5339051670308237e-08,
+          "recombination": 2.3063916998466993e-08,
+          "adjoint_error": 7.1840617751464685e-16,
+          "old_diagonal_trace_error": 3.7943112361243043e-16,
+          "per_sample_iq_orientation_p95": 0.003079307033618153,
+          "normal_diagonal_approx_error": 0.5315207160860894,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": false,
+          "signal_error": 2.523249444331978e-08,
+          "recombination": 2.73005285045258e-09,
+          "adjoint_error": 2.3723981585481796e-15,
+          "old_diagonal_trace_error": 4.339665226154743e-16,
+          "per_sample_iq_orientation_p95": 0.003427578082228003,
+          "normal_diagonal_approx_error": 0.18912900151947812,
+          "complex_noise_pseudovariance_ratio": 0.0035028141104020364
+        },
+        {
+          "scene": "practical_low_urban",
+          "shifted": true,
+          "signal_error": 2.5129793936054827e-08,
+          "recombination": 1.2116620595747918e-08,
+          "adjoint_error": 1.001815827816816e-13,
+          "old_diagonal_trace_error": 4.081365260296886e-16,
+          "per_sample_iq_orientation_p95": 0.0034804062647947943,
+          "normal_diagonal_approx_error": 0.07987490579363285,
+          "complex_noise_pseudovariance_ratio": 0.003502814110402036
+        }
+      ],
+      "training_gradient_error": 2.04318951538911e-07
+    }
+  ]
+}
