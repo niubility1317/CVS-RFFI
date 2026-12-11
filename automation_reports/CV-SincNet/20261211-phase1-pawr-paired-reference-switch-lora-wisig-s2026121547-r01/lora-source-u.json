@@ -1,0 +1,4300 @@
+{
+  "side": "lora",
+  "train": 1200,
+  "calibration": 360,
+  "holds": [
+    450,
+    450
+  ],
+  "counts_train": [
+    407,
+    3107,
+    86
+  ],
+  "panels": [
+    [
+      {
+        "rows": 450,
+        "native": 444,
+        "pawr": 444,
+        "reference": 444,
+        "previous": 444,
+        "oracle": 3,
+        "both_correct": 423,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 23,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 51,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 70,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 98,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 27,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 125,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 99,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              },
+              "calibrated": {
+                "switches": 117,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  0,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 3
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 401,
+        "pawr": 404,
+        "reference": 402,
+        "previous": 403,
+        "oracle": 11,
+        "both_correct": 341,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  2,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  2,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  2,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 9,
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_native": [
+                  2,
+                  1
+                ],
+                "vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_native": [
+                  3,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  3,
+                  4
+                ],
+                "combined_vs_previous": [
+                  1,
+                  1
+                ],
+                "missed": 10
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_native": [
+                  2,
+                  1
+                ],
+                "vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_native": [
+                  3,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  3,
+                  4
+                ],
+                "combined_vs_previous": [
+                  1,
+                  1
+                ],
+                "missed": 10
+              },
+              "calibrated": {
+                "switches": 13,
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_native": [
+                  3,
+                  2
+                ],
+                "vs_pawr": [
+                  3,
+                  5
+                ],
+                "combined_vs_native": [
+                  4,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  4,
+                  5
+                ],
+                "combined_vs_previous": [
+                  2,
+                  2
+                ],
+                "missed": 9
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  4
+                ],
+                "vs_native": [
+                  3,
+                  4
+                ],
+                "vs_pawr": [
+                  3,
+                  7
+                ],
+                "combined_vs_native": [
+                  4,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  4,
+                  7
+                ],
+                "combined_vs_previous": [
+                  2,
+                  4
+                ],
+                "missed": 9
+              },
+              "calibrated": {
+                "switches": 29,
+                "vs_ref": [
+                  3,
+                  4
+                ],
+                "vs_native": [
+                  4,
+                  4
+                ],
+                "vs_pawr": [
+                  4,
+                  7
+                ],
+                "combined_vs_native": [
+                  5,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  5,
+                  7
+                ],
+                "combined_vs_previous": [
+                  3,
+                  4
+                ],
+                "missed": 8
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  2,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 18,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  2,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 19,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  0
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 350,
+        "pawr": 350,
+        "reference": 348,
+        "previous": 348,
+        "oracle": 12,
+        "both_correct": 265,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 12
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  5
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 12
+              },
+              "calibrated": {
+                "switches": 14,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  5
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 12
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              },
+              "calibrated": {
+                "switches": 11,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              },
+              "calibrated": {
+                "switches": 24,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 6,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              },
+              "calibrated": {
+                "switches": 14,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              },
+              "calibrated": {
+                "switches": 23,
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  0
+                ],
+                "missed": 10
+              }
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "rows": 450,
+        "native": 447,
+        "pawr": 447,
+        "reference": 447,
+        "previous": 447,
+        "oracle": 0,
+        "both_correct": 432,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 35,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 58,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 69,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 98,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 38,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 124,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 99,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              },
+              "calibrated": {
+                "switches": 119,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 413,
+        "pawr": 413,
+        "reference": 413,
+        "previous": 413,
+        "oracle": 11,
+        "both_correct": 361,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 13,
+                "vs_ref": [
+                  0,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  2
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 19,
+                "vs_ref": [
+                  0,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  2
+                ],
+                "missed": 11
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_native": [
+                  2,
+                  2
+                ],
+                "vs_pawr": [
+                  3,
+                  3
+                ],
+                "combined_vs_native": [
+                  3,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  4,
+                  4
+                ],
+                "combined_vs_previous": [
+                  2,
+                  2
+                ],
+                "missed": 9
+              },
+              "calibrated": {
+                "switches": 31,
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_native": [
+                  2,
+                  3
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "combined_vs_native": [
+                  3,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  4,
+                  5
+                ],
+                "combined_vs_previous": [
+                  2,
+                  3
+                ],
+                "missed": 9
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 18,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 0,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 8,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              },
+              "calibrated": {
+                "switches": 18,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "combined_vs_native": [
+                  1,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  2
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 11
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 343,
+        "pawr": 344,
+        "reference": 342,
+        "previous": 342,
+        "oracle": 23,
+        "both_correct": 270,
+        "modes": {
+          "absolute": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 3,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 23
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 7,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 23
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_native": [
+                  1,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  3
+                ],
+                "combined_vs_previous": [
+                  0,
+                  0
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 11,
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_native": [
+                  2,
+                  2
+                ],
+                "vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_native": [
+                  2,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  0
+                ],
+                "missed": 22
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_native": [
+                  2,
+                  3
+                ],
+                "vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_native": [
+                  2,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  1,
+                  1
+                ],
+                "missed": 22
+              },
+              "calibrated": {
+                "switches": 21,
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_native": [
+                  2,
+                  3
+                ],
+                "vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_native": [
+                  2,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  2,
+                  4
+                ],
+                "combined_vs_previous": [
+                  1,
+                  1
+                ],
+                "missed": 22
+              }
+            }
+          },
+          "paired": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 23
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_native": [
+                  0,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  2
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  1,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  0,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  2
+                ],
+                "missed": 22
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  0,
+                  2
+                ],
+                "combined_vs_native": [
+                  0,
+                  1
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  2
+                ],
+                "combined_vs_previous": [
+                  2,
+                  2
+                ],
+                "missed": 21
+              },
+              "calibrated": {
+                "switches": 16,
+                "vs_ref": [
+                  2,
+                  4
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_native": [
+                  0,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_previous": [
+                  2,
+                  4
+                ],
+                "missed": 21
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  4
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_native": [
+                  0,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_previous": [
+                  2,
+                  4
+                ],
+                "missed": 21
+              },
+              "calibrated": {
+                "switches": 33,
+                "vs_ref": [
+                  2,
+                  5
+                ],
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  5
+                ],
+                "combined_vs_native": [
+                  0,
+                  4
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  5
+                ],
+                "combined_vs_previous": [
+                  2,
+                  5
+                ],
+                "missed": 21
+              }
+            }
+          },
+          "protect": {
+            "0.005": {
+              "matched": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 2,
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_native": [
+                  1,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  1,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  1
+                ],
+                "missed": 23
+              }
+            },
+            "0.01": {
+              "matched": {
+                "switches": 4,
+                "vs_ref": [
+                  0,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_native": [
+                  0,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_previous": [
+                  0,
+                  2
+                ],
+                "missed": 23
+              },
+              "calibrated": {
+                "switches": 5,
+                "vs_ref": [
+                  1,
+                  2
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  0,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_previous": [
+                  1,
+                  2
+                ],
+                "missed": 22
+              }
+            },
+            "0.02": {
+              "matched": {
+                "switches": 9,
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  0,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_previous": [
+                  2,
+                  3
+                ],
+                "missed": 21
+              },
+              "calibrated": {
+                "switches": 16,
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  0,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_previous": [
+                  2,
+                  3
+                ],
+                "missed": 21
+              }
+            },
+            "0.05": {
+              "matched": {
+                "switches": 22,
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_native": [
+                  0,
+                  2
+                ],
+                "vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_native": [
+                  0,
+                  2
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  3
+                ],
+                "combined_vs_previous": [
+                  2,
+                  3
+                ],
+                "missed": 21
+              },
+              "calibrated": {
+                "switches": 28,
+                "vs_ref": [
+                  2,
+                  4
+                ],
+                "vs_native": [
+                  0,
+                  3
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_native": [
+                  0,
+                  3
+                ],
+                "combined_vs_pawr": [
+                  0,
+                  4
+                ],
+                "combined_vs_previous": [
+                  2,
+                  4
+                ],
+                "missed": 21
+              }
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "elapsed_seconds": 566.3908515111543,
+  "claim": "Fresh source U pseudo-class only. Reference switches and unchanged legacy edits have separate accounting."
+}

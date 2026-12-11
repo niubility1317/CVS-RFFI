@@ -1,0 +1,6570 @@
+{
+  "side": "wisig",
+  "train": 1200,
+  "calibration": 360,
+  "hold": [
+    450,
+    450
+  ],
+  "panels": [
+    [
+      {
+        "rows": 450,
+        "available": 450,
+        "native": 450,
+        "pawr": 450,
+        "old_reference": 450,
+        "previous": 450,
+        "other_reference_rescue": 0,
+        "oracle_old_reference": 0,
+        "oracle_both_references": 0,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ],
+          [
+            449,
+            449,
+            449,
+            449,
+            449,
+            449
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    5,
+                    2,
+                    6,
+                    1,
+                    8
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    21,
+                    18,
+                    18,
+                    13,
+                    20
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 2,
+                  "windows": 16,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1797,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    55,
+                    41,
+                    51,
+                    45,
+                    33
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 326,
+                  "windows": 2604,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    77,
+                    67,
+                    66,
+                    68,
+                    48
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 263,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    6,
+                    6,
+                    2,
+                    5
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    25,
+                    20,
+                    19,
+                    17,
+                    9
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1797,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    63,
+                    40,
+                    46,
+                    53,
+                    23
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                },
+                "calibrated": {
+                  "writes": 258,
+                  "windows": 2060,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    71,
+                    44,
+                    52,
+                    64,
+                    27
+                  ],
+                  "references": [
+                    186,
+                    264
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    1,
+                    12,
+                    1,
+                    0,
+                    8
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    21,
+                    35,
+                    4,
+                    4,
+                    26
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1798,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    59,
+                    56,
+                    11,
+                    22,
+                    77
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    405,
+                    45
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 214,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    4,
+                    10,
+                    0,
+                    0,
+                    8
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 719,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    18,
+                    18,
+                    1,
+                    9,
+                    44
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1797,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    50,
+                    29,
+                    7,
+                    39,
+                    100
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    241,
+                    209
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "available": 450,
+        "native": 440,
+        "pawr": 440,
+        "old_reference": 440,
+        "previous": 442,
+        "other_reference_rescue": 4,
+        "oracle_old_reference": 2,
+        "oracle_both_references": 5,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            440,
+            441,
+            442,
+            441,
+            440,
+            440
+          ],
+          [
+            234,
+            238,
+            232,
+            234,
+            237,
+            240
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    2,
+                    13,
+                    4,
+                    0,
+                    3
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 28,
+                  "windows": 224,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    17,
+                    4,
+                    0,
+                    4
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    27,
+                    35,
+                    17,
+                    4,
+                    7
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 96,
+                  "windows": 768,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    29,
+                    37,
+                    18,
+                    4,
+                    8
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    79,
+                    56,
+                    50,
+                    14,
+                    26
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 232,
+                  "windows": 1856,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    59,
+                    51,
+                    15,
+                    27
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    2,
+                    13,
+                    4,
+                    0,
+                    3
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 28,
+                  "windows": 224,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    17,
+                    4,
+                    0,
+                    4
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    27,
+                    35,
+                    17,
+                    4,
+                    7
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 96,
+                  "windows": 768,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    29,
+                    37,
+                    18,
+                    4,
+                    8
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    79,
+                    56,
+                    50,
+                    14,
+                    26
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 230,
+                  "windows": 1840,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    79,
+                    58,
+                    51,
+                    15,
+                    27
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    11,
+                    5,
+                    6,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 32,
+                  "windows": 256,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    18,
+                    8,
+                    6,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    23,
+                    17,
+                    1,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 107,
+                  "windows": 856,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    58,
+                    27,
+                    20,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1799,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    90,
+                    57,
+                    49,
+                    14,
+                    15
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 240,
+                  "windows": 1919,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    63,
+                    51,
+                    17,
+                    16
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    11,
+                    5,
+                    6,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 33,
+                  "windows": 264,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    18,
+                    9,
+                    6,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    23,
+                    17,
+                    1,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 107,
+                  "windows": 856,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    58,
+                    27,
+                    20,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1799,
+                  "vs_ref": [
+                    2,
+                    0
+                  ],
+                  "vs_native": [
+                    2,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    90,
+                    57,
+                    49,
+                    14,
+                    15
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 243,
+                  "windows": 1943,
+                  "vs_ref": [
+                    2,
+                    1
+                  ],
+                  "vs_native": [
+                    2,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    64,
+                    51,
+                    19,
+                    16
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "available": 450,
+        "native": 405,
+        "pawr": 405,
+        "old_reference": 405,
+        "previous": 406,
+        "other_reference_rescue": 8,
+        "oracle_old_reference": 2,
+        "oracle_both_references": 11,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            405,
+            406,
+            407,
+            406,
+            405,
+            405
+          ],
+          [
+            185,
+            187,
+            192,
+            191,
+            193,
+            193
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    6,
+                    10,
+                    2,
+                    2,
+                    2
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 18,
+                  "windows": 144,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    9,
+                    2,
+                    2,
+                    2
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    38,
+                    29,
+                    11,
+                    4,
+                    8
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 64,
+                  "windows": 512,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    20,
+                    24,
+                    9,
+                    4,
+                    7
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 1,
+                  "actions": [
+                    0,
+                    75,
+                    58,
+                    40,
+                    19,
+                    33
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 201,
+                  "windows": 1608,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 1,
+                  "actions": [
+                    0,
+                    70,
+                    57,
+                    33,
+                    16,
+                    25
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              2
+            ],
+            "ref_vs_old": [
+              0,
+              2
+            ],
+            "ref_switches": 2,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    6,
+                    10,
+                    2,
+                    2,
+                    2
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 18,
+                  "windows": 144,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    9,
+                    2,
+                    2,
+                    2
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    38,
+                    29,
+                    11,
+                    4,
+                    8
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 64,
+                  "windows": 512,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    20,
+                    24,
+                    9,
+                    4,
+                    7
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 1,
+                  "actions": [
+                    0,
+                    74,
+                    57,
+                    40,
+                    21,
+                    33
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 197,
+                  "windows": 1576,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    1
+                  ],
+                  "same_anchor_missed": 1,
+                  "actions": [
+                    0,
+                    70,
+                    55,
+                    32,
+                    16,
+                    24
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    14,
+                    5,
+                    3,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 17,
+                  "windows": 136,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    13,
+                    2,
+                    2,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 719,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    21,
+                    17,
+                    2,
+                    1
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 79,
+                  "windows": 632,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    44,
+                    17,
+                    16,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1799,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    52,
+                    45,
+                    17,
+                    18
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 224,
+                  "windows": 1791,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    52,
+                    45,
+                    16,
+                    18
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              2
+            ],
+            "ref_vs_old": [
+              0,
+              2
+            ],
+            "ref_switches": 2,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    14,
+                    5,
+                    3,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 19,
+                  "windows": 152,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    13,
+                    4,
+                    2,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 719,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    21,
+                    17,
+                    2,
+                    1
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 79,
+                  "windows": 632,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    44,
+                    17,
+                    16,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1799,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    53,
+                    44,
+                    17,
+                    18
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                },
+                "calibrated": {
+                  "writes": 223,
+                  "windows": 1783,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    2
+                  ],
+                  "vs_pawr": [
+                    1,
+                    2
+                  ],
+                  "vs_previous": [
+                    0,
+                    2
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    93,
+                    52,
+                    44,
+                    16,
+                    18
+                  ],
+                  "references": [
+                    447,
+                    3
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "rows": 450,
+        "available": 450,
+        "native": 449,
+        "pawr": 449,
+        "old_reference": 449,
+        "previous": 449,
+        "other_reference_rescue": 1,
+        "oracle_old_reference": 1,
+        "oracle_both_references": 1,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            449,
+            449,
+            449,
+            449,
+            450,
+            450
+          ],
+          [
+            449,
+            449,
+            449,
+            448,
+            449,
+            449
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    8,
+                    2,
+                    3,
+                    2,
+                    7
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 718,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    25,
+                    21,
+                    14,
+                    10,
+                    20
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1795,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    1,
+                    0
+                  ],
+                  "vs_receive": [
+                    1,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    58,
+                    45,
+                    41,
+                    46,
+                    35
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 326,
+                  "windows": 2601,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    1,
+                    0
+                  ],
+                  "vs_receive": [
+                    1,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    79,
+                    60,
+                    51,
+                    83,
+                    53
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 264,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 175,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    2,
+                    8,
+                    1,
+                    4,
+                    7
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 718,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    18,
+                    23,
+                    8,
+                    28,
+                    13
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1796,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    1,
+                    0
+                  ],
+                  "vs_receive": [
+                    1,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    51,
+                    40,
+                    38,
+                    68,
+                    28
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                },
+                "calibrated": {
+                  "writes": 236,
+                  "windows": 1884,
+                  "vs_ref": [
+                    1,
+                    0
+                  ],
+                  "vs_native": [
+                    1,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    1,
+                    0
+                  ],
+                  "vs_receive": [
+                    1,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    53,
+                    40,
+                    40,
+                    71,
+                    32
+                  ],
+                  "references": [
+                    179,
+                    271
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 175,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    5,
+                    7,
+                    1,
+                    5,
+                    4
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 718,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    20,
+                    39,
+                    5,
+                    7,
+                    19
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1795,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    60,
+                    61,
+                    13,
+                    20,
+                    71
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    413,
+                    37
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 207,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 175,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    10,
+                    1,
+                    4,
+                    4
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 717,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    22,
+                    22,
+                    5,
+                    10,
+                    31
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1795,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 1,
+                  "actions": [
+                    0,
+                    54,
+                    41,
+                    14,
+                    35,
+                    81
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                },
+                "calibrated": {
+                  "writes": 0,
+                  "windows": 0,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    0,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    238,
+                    212
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "available": 450,
+        "native": 436,
+        "pawr": 435,
+        "old_reference": 436,
+        "previous": 436,
+        "other_reference_rescue": 2,
+        "oracle_old_reference": 2,
+        "oracle_both_references": 4,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            436,
+            437,
+            436,
+            436,
+            435,
+            435
+          ],
+          [
+            231,
+            235,
+            233,
+            234,
+            234,
+            237
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    7,
+                    10,
+                    2,
+                    1,
+                    2
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 16,
+                  "windows": 128,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    9,
+                    1,
+                    1,
+                    2
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    32,
+                    31,
+                    11,
+                    4,
+                    12
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 87,
+                  "windows": 696,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    30,
+                    30,
+                    11,
+                    4,
+                    12
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    66,
+                    36,
+                    12,
+                    31
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 228,
+                  "windows": 1824,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    67,
+                    38,
+                    12,
+                    31
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 2,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    7,
+                    10,
+                    2,
+                    1,
+                    2
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                },
+                "calibrated": {
+                  "writes": 16,
+                  "windows": 128,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    3,
+                    9,
+                    1,
+                    1,
+                    2
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    32,
+                    31,
+                    11,
+                    4,
+                    12
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                },
+                "calibrated": {
+                  "writes": 87,
+                  "windows": 696,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    30,
+                    30,
+                    11,
+                    4,
+                    12
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    66,
+                    36,
+                    12,
+                    31
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                },
+                "calibrated": {
+                  "writes": 227,
+                  "windows": 1816,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    1,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    66,
+                    38,
+                    12,
+                    31
+                  ],
+                  "references": [
+                    448,
+                    2
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    15,
+                    2,
+                    5,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 23,
+                  "windows": 184,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    16,
+                    2,
+                    5,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    27,
+                    14,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 92,
+                  "windows": 736,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    50,
+                    27,
+                    15,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    94,
+                    63,
+                    46,
+                    8,
+                    14
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                },
+                "calibrated": {
+                  "writes": 235,
+                  "windows": 1880,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    98,
+                    64,
+                    47,
+                    10,
+                    16
+                  ],
+                  "references": [
+                    450,
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 1,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    15,
+                    2,
+                    5,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 29,
+                  "windows": 232,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    18,
+                    3,
+                    8,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    49,
+                    27,
+                    14,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 93,
+                  "windows": 744,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    51,
+                    27,
+                    15,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    94,
+                    63,
+                    46,
+                    8,
+                    14
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 238,
+                  "windows": 1904,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    99,
+                    65,
+                    47,
+                    10,
+                    17
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "available": 449,
+        "native": 411,
+        "pawr": 409,
+        "old_reference": 411,
+        "previous": 411,
+        "other_reference_rescue": 8,
+        "oracle_old_reference": 0,
+        "oracle_both_references": 8,
+        "oracle_new_physical": 0,
+        "candidate_correct": [
+          [
+            411,
+            411,
+            410,
+            410,
+            410,
+            410
+          ],
+          [
+            191,
+            190,
+            187,
+            189,
+            189,
+            191
+          ]
+        ],
+        "modes": {
+          "iq_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    6,
+                    12,
+                    2,
+                    0,
+                    2
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 12,
+                  "windows": 96,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    4,
+                    7,
+                    0,
+                    0,
+                    1
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    32,
+                    34,
+                    14,
+                    2,
+                    8
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 61,
+                  "windows": 488,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    22,
+                    25,
+                    10,
+                    0,
+                    4
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1797,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    73,
+                    68,
+                    37,
+                    17,
+                    30
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 210,
+                  "windows": 1677,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    71,
+                    63,
+                    34,
+                    16,
+                    26
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          "iq_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              1
+            ],
+            "ref_vs_old": [
+              0,
+              1
+            ],
+            "ref_switches": 7,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    6,
+                    12,
+                    2,
+                    0,
+                    2
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                },
+                "calibrated": {
+                  "writes": 12,
+                  "windows": 96,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    4,
+                    7,
+                    0,
+                    0,
+                    1
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    31,
+                    34,
+                    14,
+                    2,
+                    9
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                },
+                "calibrated": {
+                  "writes": 61,
+                  "windows": 488,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    22,
+                    25,
+                    10,
+                    0,
+                    4
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1793,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    71,
+                    69,
+                    37,
+                    18,
+                    30
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                },
+                "calibrated": {
+                  "writes": 208,
+                  "windows": 1657,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    2,
+                    1
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    70,
+                    63,
+                    34,
+                    16,
+                    25
+                  ],
+                  "references": [
+                    442,
+                    8
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_old_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 0,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 172,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    12,
+                    9,
+                    1,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 13,
+                  "windows": 104,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    6,
+                    7,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 716,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    41,
+                    31,
+                    16,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 73,
+                  "windows": 580,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    35,
+                    24,
+                    12,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1796,
+                  "vs_ref": [
+                    0,
+                    1
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    1
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    81,
+                    77,
+                    41,
+                    14,
+                    12
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                },
+                "calibrated": {
+                  "writes": 208,
+                  "windows": 1660,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    75,
+                    71,
+                    38,
+                    12,
+                    12
+                  ],
+                  "references": [
+                    449,
+                    1
+                  ]
+                }
+              }
+            }
+          },
+          "crossfit_evidence_new_reference": {
+            "ref_vs_native": [
+              0,
+              0
+            ],
+            "ref_vs_old": [
+              0,
+              0
+            ],
+            "ref_switches": 4,
+            "rates": {
+              "0.05": {
+                "matched": {
+                  "writes": 22,
+                  "windows": 176,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    12,
+                    9,
+                    1,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                },
+                "calibrated": {
+                  "writes": 15,
+                  "windows": 120,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    7,
+                    8,
+                    0,
+                    0,
+                    0
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                }
+              },
+              "0.2": {
+                "matched": {
+                  "writes": 90,
+                  "windows": 720,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    40,
+                    32,
+                    16,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                },
+                "calibrated": {
+                  "writes": 72,
+                  "windows": 576,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    34,
+                    24,
+                    12,
+                    1,
+                    1
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                }
+              },
+              "0.5": {
+                "matched": {
+                  "writes": 225,
+                  "windows": 1800,
+                  "vs_ref": [
+                    0,
+                    1
+                  ],
+                  "vs_native": [
+                    0,
+                    1
+                  ],
+                  "vs_pawr": [
+                    1,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    1
+                  ],
+                  "vs_receive": [
+                    0,
+                    1
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    80,
+                    77,
+                    41,
+                    14,
+                    13
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                },
+                "calibrated": {
+                  "writes": 208,
+                  "windows": 1664,
+                  "vs_ref": [
+                    0,
+                    0
+                  ],
+                  "vs_native": [
+                    0,
+                    0
+                  ],
+                  "vs_pawr": [
+                    2,
+                    0
+                  ],
+                  "vs_previous": [
+                    0,
+                    0
+                  ],
+                  "vs_receive": [
+                    0,
+                    0
+                  ],
+                  "vs_donor": [
+                    0,
+                    0
+                  ],
+                  "same_anchor_missed": 0,
+                  "actions": [
+                    0,
+                    75,
+                    71,
+                    38,
+                    12,
+                    12
+                  ],
+                  "references": [
+                    445,
+                    5
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "dose": 0.006,
+  "elapsed_seconds": 299.79601974226534,
+  "claim": "Same-U, same-window, equal-dose counterfactuals; frozen clean pseudo-class only."
+}

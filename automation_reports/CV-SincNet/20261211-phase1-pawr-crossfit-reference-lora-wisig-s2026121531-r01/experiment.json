@@ -1,0 +1,195 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR symmetric reference and cross-fitted channel response",
+  "description": "Symmetric branch references with matched-dose raw and held-window channel proposals; controlled IQ vs channel evidence and independent learned reference selection.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "705023148329fad7de50bb75b84da9bc0dc4d7ba",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same-domain original recovery branches and frozen protected parent. Frozen native classifiers supervise using clean U pseudo labels only. No V or target reads.",
+    "physical_ids_ref": "Fresh native source U, seed 2026121531. Exclude previous entire paired bank and all four 1513 adoption U roles; separate groups and packets per dataset.",
+    "split_id": "2026121531 fresh source U; 1200 rank / 360 calibrate / two 450 held per side",
+    "roles": {
+      "U_s": "1200 fit, 360 unlabeled threshold, two 450 held U. Separate from predecessor fit and assessment pools.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source U pseudo-identity diagnosis, candidate and reference selection only. Old source-V outcomes motivate design but are not ported into training or calibration."
+  },
+  "checkpoint": {
+    "initialization": "Freeze source branches, sample-resolution directional model, existing 20% protected comparison and their readers. Two new symmetric evaluators start from the identical seed.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Predefined two-panel test of separate branch-reference accuracy, oracle correction headroom and paired actual same-RMS edits. Same model/rate positive against corresponding native and PAWR in both sides with clean preserved before new truth-last V consideration."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-crossfit-reference-root",
+    "gpu_policy": "N607 GPU2 WiSig and GPU1 LoRa. One project worker each, preserve other owners.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01 crossfit_reference 2 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop if physical dose/support differs, source roles overlap, mismatched checkpoints/loss or nonfinite outputs. A negative result completes the screen."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/crossfit-reference.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/crossfit-reference.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired endpoint and action oracle headroom, original reference vs learned reference, real edits in nominated 5/20/50% coverage on same mask and .006 per-window dose.",
+      "Same-side native, fixed PAWR and frozen protected 20% baseline. Separate calibration, clean harm, and receive-only and donor-only comparisons."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Symmetric branch references with matched-dose raw and held-window channel proposals; controlled IQ vs channel evidence and independent learned reference selection.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121531,
+        "split": 2026121531,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1531 selects entirely new source U and trains own-side weights, practical replay seed preserved. No V labels in design implementation.",
+      "k": null,
+      "scenario": "Separate native source U clean and two selected practical groups",
+      "optimizer": "AdamW",
+      "lr": 0.00045,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1200 fit x 3 views x 12 waveforms per side, two nets x 2400 updates; 360 unlabeled threshold packs and two 450 held panels.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01 crossfit_reference 2 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/wisig/crossfit-reference.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Symmetric branch references with matched-dose raw and held-window channel proposals; controlled IQ vs channel evidence and independent learned reference selection.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_crossfit_reference.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121531,
+        "split": 2026121531,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1531 selects entirely new source U and trains own-side weights, practical replay seed preserved. No V labels in design implementation.",
+      "k": null,
+      "scenario": "Separate native source U clean and two selected practical groups",
+      "optimizer": "AdamW",
+      "lr": 0.00045,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1200 fit x 3 views x 12 waveforms per side, two nets x 2400 updates; 360 unlabeled threshold packs and two 450 held panels.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01 crossfit_reference 2 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/lora/crossfit-reference.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Odd/even windows do not supply their own channel fitting observations; the operator evaluates candidate perturbations with the reference fit frozen.",
+    "Endpoint switching and quantized same-support local edits are reported separately. No branch identity enters the shared neural evaluator.",
+    "Full-LoRa unused source V currently unavailable; this run uses fresh legal U only."
+  ],
+  "registered_at": "2026-12-11T12:18:41+00:00"
+}
