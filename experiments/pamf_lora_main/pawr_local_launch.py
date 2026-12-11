@@ -1,0 +1,33 @@
+"""Use the same immutable native archive modules as the PAWR utility study."""
+
+from importlib import import_module
+from pathlib import Path
+import runpy
+import sys
+
+
+if __name__ == "__main__":
+    study = sys.argv.pop(1)
+    if study not in ("pawr_local_study", "pawr_local_selector"):
+        raise ValueError("Unknown PAWR study entry point")
+    project = Path(sys.argv.pop(1))
+    release = Path(__file__).resolve().parents[2]
+    roots = project / "releases"
+    methods = [
+        release,
+        roots / "20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02-release",
+        roots / "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r02-release",
+        roots / "20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02-release",
+        roots / "20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02-release",
+        roots / "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02-release",
+    ]
+    replay = roots / "20261207-diagnostic-r168-branch-prefix-lora-wisig-s2026120744-r01-release"
+    teacher = roots / "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release"
+    reader = roots / "20261125-phase1-wisig-native-fir-source-m4-r01-release"
+    sys.path[:0] = list(map(str,(*methods,replay,replay/"code",teacher,teacher/"code",reader)))
+    package = "experiments.pamf_lora_main"
+    for name in ("experiments",package,"experiments.cric_dura_comparison","experiments.pamf_unrolled_restore"):
+        imported=import_module(name)
+        imported.__path__=list(imported.__path__)
+    import_module(package).__path__[:0]=[str(p/"experiments"/"pamf_lora_main") for p in methods]
+    runpy.run_module(f"{package}.{study}",run_name="__main__")
