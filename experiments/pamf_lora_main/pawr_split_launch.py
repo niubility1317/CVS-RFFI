@@ -8,7 +8,7 @@ import sys
 
 if __name__=="__main__":
     study=sys.argv.pop(1)
-    if study not in ("pawr_split_audit","pawr_split_train","pawr_split_opportunity","pawr_split_shortlist","pawr_split_equal_dose","pawr_split_dose_mix","pawr_split_stage_dose","pawr_split_window_margin","pawr_split_clean_projection","pawr_split_margin_direction","pawr_split_group_response","pawr_split_raw_group_response","pawr_split_group_source_v","pawr_split_group_risk","pawr_split_robust_direction","pawr_split_unique_donor","pawr_split_frozen_adoption","pawr_split_frozen_adoption_v","pawr_split_crossfit_reference","pawr_split_reference_switch","pawr_split_donor_fusion","pawr_split_donor_dose_profile","pawr_split_donor_cg","pawr_split_packet_opportunity"):
+    if study not in ("pawr_split_audit","pawr_split_train","pawr_split_opportunity","pawr_split_shortlist","pawr_split_equal_dose","pawr_split_dose_mix","pawr_split_stage_dose","pawr_split_window_margin","pawr_split_clean_projection","pawr_split_margin_direction","pawr_split_group_response","pawr_split_raw_group_response","pawr_split_group_source_v","pawr_split_group_risk","pawr_split_robust_direction","pawr_split_unique_donor","pawr_split_frozen_adoption","pawr_split_frozen_adoption_v","pawr_split_crossfit_reference","pawr_split_reference_switch","pawr_split_donor_fusion","pawr_split_donor_dose_profile","pawr_split_donor_cg","pawr_split_packet_opportunity","pawr_split_symmetric_innovation"):
         raise ValueError("Expected a registered PAWR consistency stage")
     project=Path(sys.argv.pop(1))
     release=Path(__file__).resolve().parents[2]
