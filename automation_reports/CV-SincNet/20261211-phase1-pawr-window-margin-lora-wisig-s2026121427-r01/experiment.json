@@ -1,0 +1,184 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR window-local finite-difference margin training",
+  "description": "Per-window finite difference of frozen own-domain clean-label margin. Learn signed donor or received-IQ corrections, compare equal windows and dose and adaptive edits.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "42f7b8db5589b677b1d07f1a437df6e453b1ba8c",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_window_margin.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen same-domain source branches and IQ reference. Common-support signed 0.15/0.6% local edits, sampled single-window labels. No true U TX.",
+    "physical_ids_ref": "Per domain 1200/360/540 physical source U in fit, calibration and held inspection; held excludes prior dose-mix roles, stage diagnostic and historical 120. No V.",
+    "split_id": "Source U fit/cal retained predefined roles, independent inspection seed 2026121427",
+    "roles": {
+      "U_s": "1200 model fitting, 360 clean cutoff only, 540 held inspection. Source clean pseudo-labels and private frozen offline logits.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Window-learned source U pseudo-identity diagnostic only, no V or target."
+  },
+  "checkpoint": {
+    "initialization": "Frozen own-side PAWR paths, IQ reference and frozen default-head offline teacher. Random-initialized window margin regressor.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Learn candidate ranking from source U only. Calibrate clean-score 99th percentile, evaluate held U after freezing. No source V access."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-window-margin-source-u-root",
+    "gpu_policy": "WiSig GPU4 / LoRa GPU2, one new worker each; no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01 window_margin 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/controller.log 2>&1 &",
+    "stop_rule": "Abort if per-window dose differs, U roles overlap, or runtime error. Negative U diagnostic completes."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/window.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/window.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Fixed windows and actual RMS, received and donor comparison.",
+      "Predicted vs bounded forward margin sign, independent pseudo-identity transition by policy."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Per-window finite difference of frozen own-domain clean-label margin. Learn signed donor or received-IQ corrections, compare equal windows and dose and adaptive edits.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121427,
+        "split": 2026121427,
+        "data": 2026121427,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1427 for held U, initial student, within-window draws. No source V or target TX.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1200 source U x three views, two sampled windows with sixteen signed actions. 2000 AdamW steps; pure source clean cutoff; 540 held U.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01 window_margin 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/wisig/window.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Per-window finite difference of frozen own-domain clean-label margin. Learn signed donor or received-IQ corrections, compare equal windows and dose and adaptive edits.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_window_margin.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121427,
+        "split": 2026121427,
+        "data": 2026121427,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1427 for held U, initial student, within-window draws. No source V or target TX.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1200 source U x three views, two sampled windows with sixteen signed actions. 2000 AdamW steps; pure source clean cutoff; 540 held U.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01 window_margin 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/lora/window.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Same scene and packet, shared support for all directions in each geometry; dose normalized by window input.",
+    "No downstream classification head inference inside a generator. Frozen evaluator only produces truth-blind predictions for scoring.",
+    "Source-U only. The rest of LoRa V remains preserved."
+  ],
+  "registered_at": "2026-12-11T10:02:43+00:00"
+}

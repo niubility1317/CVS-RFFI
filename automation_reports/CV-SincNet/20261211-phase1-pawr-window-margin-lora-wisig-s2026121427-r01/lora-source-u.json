@@ -1,0 +1,913 @@
+{
+  "side": "lora",
+  "train": 1200,
+  "calibration": 360,
+  "held": 540,
+  "views": [
+    {
+      "scene": 0,
+      "reference": 537,
+      "native": 537,
+      "fixed_pawr": 537,
+      "available": 540,
+      "modes": {
+        "received": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.020137837156653404,
+            "sources": {
+              "received": 8640,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 6,
+            "windows": 96,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": -0.013198534958064556,
+            "sources": {
+              "received": 96,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "donor": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.020168354734778404,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 4018,
+              "coarse": 500,
+              "innovation": 4122
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 540,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 9,
+            "windows": 144,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.059966616332530975,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 46,
+              "coarse": 8,
+              "innovation": 90
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 9,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "mean": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.01285028550773859,
+            "sources": {
+              "received": 2757,
+              "aligned_endpoint": 2284,
+              "coarse": 1674,
+              "innovation": 1925
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 540,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 8,
+            "windows": 128,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.10812714695930481,
+            "sources": {
+              "received": 33,
+              "aligned_endpoint": 26,
+              "coarse": 34,
+              "innovation": 35
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 8,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "protected": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.021766243502497673,
+            "sources": {
+              "received": 2240,
+              "aligned_endpoint": 2743,
+              "coarse": 265,
+              "innovation": 3392
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 540,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 12,
+            "windows": 192,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.06544595956802368,
+            "sources": {
+              "received": 54,
+              "aligned_endpoint": 26,
+              "coarse": 4,
+              "innovation": 108
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 12,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "adaptive": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.006434735842049122,
+            "sources": {
+              "received": 2880,
+              "aligned_endpoint": 3588,
+              "coarse": 96,
+              "innovation": 2076
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 540,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 9,
+            "windows": 144,
+            "gain": 0,
+            "harm": 0,
+            "correct": 537,
+            "margin_change": 0.03769143298268318,
+            "sources": {
+              "received": 49,
+              "aligned_endpoint": 33,
+              "coarse": 1,
+              "innovation": 61
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 9,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 1,
+      "reference": 480,
+      "native": 479,
+      "fixed_pawr": 479,
+      "available": 540,
+      "modes": {
+        "received": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 2,
+            "harm": 0,
+            "correct": 482,
+            "margin_change": 0.0015696254558861256,
+            "sources": {
+              "received": 8640,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 106,
+            "windows": 1696,
+            "gain": 0,
+            "harm": 0,
+            "correct": 480,
+            "margin_change": -0.008468405343592167,
+            "sources": {
+              "received": 1696,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "donor": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 3,
+            "harm": 0,
+            "correct": 483,
+            "margin_change": -0.001411148812621832,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 3942,
+              "coarse": 704,
+              "innovation": 3994
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 539,
+                "gain": 3,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 73,
+            "windows": 1168,
+            "gain": 0,
+            "harm": 0,
+            "correct": 480,
+            "margin_change": -0.0005884334095753729,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 432,
+              "coarse": 208,
+              "innovation": 528
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 72,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "mean": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 3,
+            "harm": 0,
+            "correct": 483,
+            "margin_change": 0.0016081061912700534,
+            "sources": {
+              "received": 2818,
+              "aligned_endpoint": 2070,
+              "coarse": 1286,
+              "innovation": 2466
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 539,
+                "gain": 3,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 0,
+            "windows": 0,
+            "gain": 0,
+            "harm": 0,
+            "correct": 480,
+            "margin_change": 0.0,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "protected": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 2,
+            "harm": 0,
+            "correct": 482,
+            "margin_change": -0.003645901335403323,
+            "sources": {
+              "received": 2257,
+              "aligned_endpoint": 2884,
+              "coarse": 314,
+              "innovation": 3185
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 539,
+                "gain": 2,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 80,
+            "windows": 1280,
+            "gain": 0,
+            "harm": 0,
+            "correct": 480,
+            "margin_change": 0.002920395229011774,
+            "sources": {
+              "received": 366,
+              "aligned_endpoint": 355,
+              "coarse": 112,
+              "innovation": 447
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 79,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "adaptive": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 1,
+            "harm": 0,
+            "correct": 481,
+            "margin_change": -7.315300172194839e-05,
+            "sources": {
+              "received": 2038,
+              "aligned_endpoint": 3497,
+              "coarse": 385,
+              "innovation": 2720
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 539,
+                "gain": 1,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 90,
+            "windows": 1440,
+            "gain": 0,
+            "harm": 0,
+            "correct": 480,
+            "margin_change": 0.0006355603691190481,
+            "sources": {
+              "received": 378,
+              "aligned_endpoint": 348,
+              "coarse": 237,
+              "innovation": 477
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 1,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 89,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 2,
+      "reference": 406,
+      "native": 407,
+      "fixed_pawr": 412,
+      "available": 540,
+      "modes": {
+        "received": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 4,
+            "harm": 5,
+            "correct": 405,
+            "margin_change": 0.011956279166042805,
+            "sources": {
+              "received": 8640,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 233,
+            "windows": 3728,
+            "gain": 3,
+            "harm": 3,
+            "correct": 406,
+            "margin_change": -0.0027512062806636095,
+            "sources": {
+              "received": 3728,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "donor": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 3,
+            "harm": 1,
+            "correct": 408,
+            "margin_change": 0.004679128061980009,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 4005,
+              "coarse": 889,
+              "innovation": 3746
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 530,
+                "gain": 2,
+                "harm": 1
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 223,
+            "windows": 3568,
+            "gain": 2,
+            "harm": 0,
+            "correct": 408,
+            "margin_change": -0.002581187756732106,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 1652,
+              "coarse": 550,
+              "innovation": 1366
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 213,
+                "gain": 1,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "mean": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 2,
+            "harm": 1,
+            "correct": 407,
+            "margin_change": 0.008122880943119526,
+            "sources": {
+              "received": 2880,
+              "aligned_endpoint": 1895,
+              "coarse": 1138,
+              "innovation": 2727
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 530,
+                "gain": 1,
+                "harm": 1
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 0,
+            "windows": 0,
+            "gain": 0,
+            "harm": 0,
+            "correct": 406,
+            "margin_change": 0.0,
+            "sources": {
+              "received": 0,
+              "aligned_endpoint": 0,
+              "coarse": 0,
+              "innovation": 0
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 0,
+                "gain": 0,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "protected": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 3,
+            "harm": 1,
+            "correct": 408,
+            "margin_change": 0.004546386655420065,
+            "sources": {
+              "received": 1986,
+              "aligned_endpoint": 3190,
+              "coarse": 463,
+              "innovation": 3001
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 530,
+                "gain": 2,
+                "harm": 1
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 226,
+            "windows": 3616,
+            "gain": 2,
+            "harm": 0,
+            "correct": 408,
+            "margin_change": -0.004996578674763441,
+            "sources": {
+              "received": 749,
+              "aligned_endpoint": 1423,
+              "coarse": 309,
+              "innovation": 1135
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 216,
+                "gain": 1,
+                "harm": 0
+              }
+            }
+          }
+        },
+        "adaptive": {
+          "matched_windows": {
+            "edits": 540,
+            "windows": 8640,
+            "gain": 2,
+            "harm": 1,
+            "correct": 407,
+            "margin_change": 0.001698026550002396,
+            "sources": {
+              "received": 2142,
+              "aligned_endpoint": 3226,
+              "coarse": 641,
+              "innovation": 2631
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 530,
+                "gain": 1,
+                "harm": 1
+              }
+            }
+          },
+          "clean_calibrated": {
+            "edits": 229,
+            "windows": 3664,
+            "gain": 2,
+            "harm": 0,
+            "correct": 408,
+            "margin_change": -0.0025805309414863586,
+            "sources": {
+              "received": 975,
+              "aligned_endpoint": 999,
+              "coarse": 541,
+              "innovation": 1149
+            },
+            "donors": {
+              "dura_reference": {
+                "selected": 10,
+                "gain": 1,
+                "harm": 0
+              },
+              "gain_reference": {
+                "selected": 219,
+                "gain": 1,
+                "harm": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "window_sign_matches": {
+    "('received', 0.0015, 1.0)": [
+      947,
+      1834
+    ],
+    "('received', 0.0015, -1.0)": [
+      955,
+      1814
+    ],
+    "('received', 0.006, 1.0)": [
+      1455,
+      2805
+    ],
+    "('received', 0.006, -1.0)": [
+      1453,
+      2809
+    ],
+    "('aligned_endpoint', 0.0015, 1.0)": [
+      867,
+      1717
+    ],
+    "('aligned_endpoint', 0.0015, -1.0)": [
+      869,
+      1697
+    ],
+    "('aligned_endpoint', 0.006, 1.0)": [
+      1400,
+      2747
+    ],
+    "('aligned_endpoint', 0.006, -1.0)": [
+      1354,
+      2734
+    ],
+    "('coarse', 0.0015, 1.0)": [
+      948,
+      1881
+    ],
+    "('coarse', 0.0015, -1.0)": [
+      933,
+      1885
+    ],
+    "('coarse', 0.006, 1.0)": [
+      1413,
+      2821
+    ],
+    "('coarse', 0.006, -1.0)": [
+      1419,
+      2829
+    ],
+    "('innovation', 0.0015, 1.0)": [
+      959,
+      1935
+    ],
+    "('innovation', 0.0015, -1.0)": [
+      951,
+      1927
+    ],
+    "('innovation', 0.006, 1.0)": [
+      1375,
+      2834
+    ],
+    "('innovation', 0.006, -1.0)": [
+      1431,
+      2844
+    ]
+  },
+  "elapsed_seconds": 1039.9273964678869,
+  "claim": "Frozen clean pseudo-identity on legal source U only. No real TX or source V."
+}
