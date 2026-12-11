@@ -146,8 +146,8 @@ def traces(paths, adapted, y):
     return torch.stack(ends, 1), torch.stack(mids, 1)
 
 
-def source_roles(project, side):
-    bank, fit, _, held, panels = previous.source_roles(project, side)
+def partition_roles(project, side, *, hold_seed=SEED):
+    bank, fit, calibration, held, panels = previous.source_roles(project, side)
     if side == "wisig":
         cg, ratio, s = q.cg, q.ratio, previous.s
         sym, op = ratio.residual.symmetric, ratio.residual.symmetric.opportunity
@@ -157,12 +157,19 @@ def source_roles(project, side):
                 ((450,450),ratio.SEED),((450,450),q.m.previous.spatial.SEED),
                 ((450,450),q.m.previous.SEED),((450,450),q.m.SEED),((450,450),q.stage.SEED),
                 ((450,450),q.SEED),((450,450),s.SEED),((450,450),previous.SEED))
-        held, panels = ratio.adoption.source(project, side, sizes=(450,450), seed=SEED,
+        if hold_seed != SEED:
+            used += (((450,450),SEED),)
+        held, panels = ratio.adoption.source(project, side, sizes=(450,450), seed=hold_seed,
                                             exclude_adoption=True, exclude_partitions=used)
-    train = fit[np.random.default_rng(SEED).permutation(len(fit))[:900]]
     hold_ids = held["physical_u_rows"][np.concatenate(panels)]
-    if not set(bank["physical_u_rows"][train].tolist()).isdisjoint(hold_ids.tolist()):
+    if not set(bank["physical_u_rows"][np.concatenate((fit, calibration))].tolist()).isdisjoint(hold_ids.tolist()):
         raise ValueError("Source fit and held physical IDs overlap")
+    return bank, fit, calibration, held, panels
+
+
+def source_roles(project, side):
+    bank, fit, _, held, panels = partition_roles(project, side)
+    train = fit[np.random.default_rng(SEED).permutation(len(fit))[:900]]
     return bank, train, held, panels
 
 
@@ -221,7 +228,7 @@ def branch_loss(first, final, target, base_first, base_final, clean, *, early):
     return final_loss + .40 * intermediate + trust
 
 
-def train(paths, adapted, data, side):
+def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED):
     from experiments.pamf_r46_cuda_graph.program import StaticAction
 
     d, g = data
@@ -230,10 +237,10 @@ def train(paths, adapted, data, side):
     for key, model in adapted.items():
         path, version = key.split("_")
         source, count = (d, 48) if path == "dura" else (g, 12)
-        rng = torch.Generator().manual_seed(SEED)
+        rng = torch.Generator().manual_seed(seed)
         optimizer = torch.optim.AdamW(model.parameters(), lr=.0005, weight_decay=.01)
         seen = []
-        for step in range(1, STEPS+1):
+        for step in range(1, steps+1):
             ix = torch.randint(len(source[0]), (count,), generator=rng)
             items = tuple(v[ix].cuda() for v in source)
             if path == "dura":
@@ -243,12 +250,16 @@ def train(paths, adapted, data, side):
             else:
                 y, mid, target, original_first, original_final, clean = items
                 first, final = gain_branch(y, mid, innovation, **{version: model})
-            loss = branch_loss(first, final, target, original_first, original_final, clean, early=version=="early")
+            if objective is None:
+                loss = branch_loss(first, final, target, original_first, original_final, clean, early=version=="early")
+            else:
+                loss = objective(y, first, final, target, original_first, original_final, clean,
+                                 early=version=="early", side=side)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 2.)
             optimizer.step()
-            if step in (1, 350, 700, 1050, STEPS):
+            if step in (1, 350, 700, 1050, steps):
                 scalar = float(loss.detach())
                 if not np.isfinite(scalar):
                     raise ValueError("Nonfinite branch objective")
