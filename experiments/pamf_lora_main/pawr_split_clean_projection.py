@@ -37,16 +37,13 @@ def projected(basis, target):
     return (complex_basis*beta.transpose(-1,-2)).sum(-1)
 
 
-def candidates(y,end,mid,anchor,clean):
+def basis_pool(y,end,mid,anchor):
     a, radial, support = stage.directions(y,end,mid,anchor)
     width = radial.shape[-1]
     radius = 2 if width==32 else 0
     rows = torch.arange(len(y),device=y.device)
     receive = y.unflatten(-1,(-1,width))
     ref = a.unflatten(-1,(-1,width))
-    raw = clean.unflatten(-1,(-1,width))
-    reference = fit_without_window(raw,ref)
-    target = reference-ref
     _,phase,_,_ = eq.local.local_alignment(end,width,radius)
     donor_phase = phase[rows,anchor].unflatten(-1,(-1,width))
     relation = receive*ref.conj()
@@ -57,12 +54,20 @@ def candidates(y,end,mid,anchor,clean):
     tangential = torch.stack((1j*ref*receive_phase*active,1j*ref*donor_phase.sin()*active),2)
     radial = radial.transpose(1,2)
     pool = torch.cat((radial,tangential),2)
-    pool = eq.unit_direction(pool)
+    return a,eq.unit_direction(pool),support,eq.power(receive).sqrt()
+
+
+def candidates(y,end,mid,anchor,clean):
+    a,pool,support,norm = basis_pool(y,end,mid,anchor)
+    width = pool.shape[-1]
+    ref = a.unflatten(-1,(-1,width))
+    raw = clean.unflatten(-1,(-1,width))
+    reference = fit_without_window(raw,ref)
+    target = reference-ref
     req = torch.as_tensor((0,4),device=y.device)
     other = torch.as_tensor((1,2,3,5),device=y.device)
     d = torch.stack((projected(pool[:,:,req],target),projected(pool[:,:,other],target),
                      projected(pool,target)),1)
-    norm=eq.power(receive).sqrt()
     result=eq.unit_direction(d)*norm[:,None,:,None]
     cap = (max(DOSES)*result.abs()<=eq.AMP_CAP*ref.abs()[:,None]+1e-8).all(3).all(1)
     support=support&cap&(eq.power(d)>1e-14).all(1)
