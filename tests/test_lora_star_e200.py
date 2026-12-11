@@ -83,3 +83,19 @@ def test_delivery_gpu_candidates_do_not_overlap():
 
     dense, pooled = set(ROWS["dense"][2]), set(ROWS["pool128"][2])
     assert dense and pooled and dense.isdisjoint(pooled)
+
+def test_result_archive_requires_complete_same_row():
+    from experiments.pamf_lora_main.star_b_iq8192_e200_report import check_results
+    source = {"status": "SOURCE_FROZEN", "seed": 2026092702, "epoch": 200,
+              "target_reads": 0, "U_truth_reads": 0}
+    score = {"status": "SCORED_COMPLETE", "run_id": candidate.RUN,
+             "seed": 2026092702, "truth_last": True, "n": 30000}
+    epochs = [{"epoch": i, "U_seen": 32, "U_accepted": 2} for i in range(1, 201)]
+    assert check_results(source, score, epochs, candidate.RUN) == {
+        "active_pl_accepted": 240, "active_pl_exposed": 3840}
+    with pytest.raises(ValueError):
+        check_results(source, score, epochs[:-1], candidate.RUN)
+    with pytest.raises(ValueError):
+        check_results(source, dict(score, run_id=candidate.POOL_RUN), epochs, candidate.RUN)
+    with pytest.raises(ValueError):
+        check_results(dict(source, U_truth_reads=1), score, epochs, candidate.RUN)
