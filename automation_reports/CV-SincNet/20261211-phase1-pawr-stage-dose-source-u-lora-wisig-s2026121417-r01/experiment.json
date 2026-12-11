@@ -1,0 +1,178 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR stage-level signed dose diagnostics on reserved source U",
+  "description": "Source U signed dose response on each dynamically selected anchor. Compare received-only, aligned donor endpoint, donor coarse increment and donor innovation.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "c6049eb9029e15e5928b6542bb06b6cf01d47450",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen same-domain source branches and IQ reference. Common-support signed 0.15/0.3/0.6% local edits. No true U TX.",
+    "physical_ids_ref": "Per domain 720 reserved U disjoint from previous 1200/900/360 and 120 original hold packets. No V.",
+    "split_id": "Independent reserved U seed 2026121417",
+    "roles": {
+      "U_s": "720 reserved own-side packets, frozen same-source clean pseudo-identity only",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source U pseudo-identity transition and margin diagnostic only, no V or target."
+  },
+  "checkpoint": {
+    "initialization": "Frozen own-side PAWR paths, IQ reference and frozen default-head offline teacher. No trainable weights.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Diagnostic only with fixed predeclared amplitudes and directions. No training or score on held V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-stage-dose-source-u-root",
+    "gpu_policy": "WiSig GPU4 / LoRa GPU2, one new worker each; no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01 stage_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/controller.log 2>&1 &",
+    "stop_rule": "Abort if per-window dose differs, U roles overlap, or runtime error. Negative U diagnostic completes."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora/source-u.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Equal actual edited RMS per eligible window, across all signed actions and donations.",
+      "Compare expected score margins and same-clean pseudo-class transitions; stability across doses."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Source U signed dose response on each dynamically selected anchor. Compare received-only, aligned donor endpoint, donor coarse increment and donor innovation.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121417,
+        "data": 2026121417,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1417 draws source U per legal group. No V evaluator, training, support, target or real TX.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "720 source-U packets x 3 views per dataset, no fits",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01 stage_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/wisig/source-u.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Source U signed dose response on each dynamically selected anchor. Compare received-only, aligned donor endpoint, donor coarse increment and donor innovation.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_stage_dose.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121417,
+        "data": 2026121417,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seed 1417 draws source U per legal group. No V evaluator, training, support, target or real TX.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "720 source-U packets x 3 views per dataset, no fits",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01 stage_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/lora/source-u.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Same scene and packet, shared support for all directions in each geometry; dose normalized by window input.",
+    "No downstream classification head inference inside a generator. Frozen evaluator only produces truth-blind predictions for scoring.",
+    "Source-U only. The rest of LoRa V remains preserved."
+  ],
+  "registered_at": "2026-12-11T09:48:10+00:00"
+}

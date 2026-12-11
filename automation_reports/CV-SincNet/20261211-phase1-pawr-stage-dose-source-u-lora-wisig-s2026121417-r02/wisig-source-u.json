@@ -1,0 +1,427 @@
+{
+  "side": "wisig",
+  "packets": 720,
+  "views": [
+    {
+      "view": 0,
+      "editable": 720,
+      "reference_dura": 665,
+      "reference_gain": 55,
+      "stages": {
+        "received": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.0033954705577343702,
+            "signed_preference": 320,
+            "base_correct": 720
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.00758694764226675,
+            "signed_preference": 322,
+            "base_correct": 720
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.01608600839972496,
+            "signed_preference": 322,
+            "base_correct": 720
+          },
+          "all_doses_positive": 309,
+          "all_doses_reverse": 387,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "aligned_endpoint": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.003196755424141884,
+            "signed_preference": 328,
+            "base_correct": 720
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.007131315767765045,
+            "signed_preference": 326,
+            "base_correct": 720
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": 0.015050040557980537,
+            "signed_preference": 325,
+            "base_correct": 720
+          },
+          "all_doses_positive": 316,
+          "all_doses_reverse": 384,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "coarse": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0005566517356783152,
+            "signed_preference": 332,
+            "base_correct": 720
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0011547376634553075,
+            "signed_preference": 334,
+            "base_correct": 720
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.001821640762500465,
+            "signed_preference": 336,
+            "base_correct": 720
+          },
+          "all_doses_positive": 317,
+          "all_doses_reverse": 372,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "innovation": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0003749173483811319,
+            "signed_preference": 333,
+            "base_correct": 720
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0007425394142046571,
+            "signed_preference": 337,
+            "base_correct": 720
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0007482502260245383,
+            "signed_preference": 339,
+            "base_correct": 720
+          },
+          "all_doses_positive": 319,
+          "all_doses_reverse": 368,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        }
+      }
+    },
+    {
+      "view": 1,
+      "editable": 720,
+      "reference_dura": 720,
+      "reference_gain": 0,
+      "stages": {
+        "received": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0019120116485282779,
+            "signed_preference": 357,
+            "base_correct": 705
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 1,
+            "rev_harm": 0,
+            "benefit_margin": -0.0037287832237780094,
+            "signed_preference": 353,
+            "base_correct": 705
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 3,
+            "rev_harm": 0,
+            "benefit_margin": -0.007388480473309755,
+            "signed_preference": 345,
+            "base_correct": 705
+          },
+          "all_doses_positive": 339,
+          "all_doses_reverse": 358,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "aligned_endpoint": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.010528515093028545,
+            "signed_preference": 226,
+            "base_correct": 705
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.020939627662301064,
+            "signed_preference": 227,
+            "base_correct": 705
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 1,
+            "rev_gain": 3,
+            "rev_harm": 0,
+            "benefit_margin": -0.04168957471847534,
+            "signed_preference": 228,
+            "base_correct": 705
+          },
+          "all_doses_positive": 221,
+          "all_doses_reverse": 487,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "coarse": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.008117192424833775,
+            "signed_preference": 270,
+            "base_correct": 705
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.01644231751561165,
+            "signed_preference": 273,
+            "base_correct": 705
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 1,
+            "benefit_margin": -0.03291084244847298,
+            "signed_preference": 272,
+            "base_correct": 705
+          },
+          "all_doses_positive": 264,
+          "all_doses_reverse": 440,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "innovation": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.008642063476145267,
+            "signed_preference": 293,
+            "base_correct": 705
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.017787884920835495,
+            "signed_preference": 296,
+            "base_correct": 705
+          },
+          "0.0060": {
+            "gain": 2,
+            "harm": 0,
+            "rev_gain": 1,
+            "rev_harm": 0,
+            "benefit_margin": -0.03579465672373772,
+            "signed_preference": 299,
+            "base_correct": 705
+          },
+          "all_doses_positive": 287,
+          "all_doses_reverse": 415,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        }
+      }
+    },
+    {
+      "view": 2,
+      "editable": 720,
+      "reference_dura": 719,
+      "reference_gain": 1,
+      "stages": {
+        "received": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.004770888015627861,
+            "signed_preference": 328,
+            "base_correct": 670
+          },
+          "0.0030": {
+            "gain": 2,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.009016492404043674,
+            "signed_preference": 330,
+            "base_correct": 670
+          },
+          "0.0060": {
+            "gain": 3,
+            "harm": 0,
+            "rev_gain": 1,
+            "rev_harm": 0,
+            "benefit_margin": -0.01895233616232872,
+            "signed_preference": 329,
+            "base_correct": 670
+          },
+          "all_doses_positive": 317,
+          "all_doses_reverse": 380,
+          "gain_at_two_or_more": 2,
+          "harm_at_two_or_more": 0
+        },
+        "aligned_endpoint": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.010419443249702454,
+            "signed_preference": 228,
+            "base_correct": 670
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.020922299474477768,
+            "signed_preference": 229,
+            "base_correct": 670
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.04176636412739754,
+            "signed_preference": 229,
+            "base_correct": 670
+          },
+          "all_doses_positive": 223,
+          "all_doses_reverse": 485,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "coarse": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.0075693558901548386,
+            "signed_preference": 260,
+            "base_correct": 670
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.015036175958812237,
+            "signed_preference": 255,
+            "base_correct": 670
+          },
+          "0.0060": {
+            "gain": 1,
+            "harm": 0,
+            "rev_gain": 1,
+            "rev_harm": 1,
+            "benefit_margin": -0.029577530920505524,
+            "signed_preference": 255,
+            "base_correct": 670
+          },
+          "all_doses_positive": 251,
+          "all_doses_reverse": 455,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        },
+        "innovation": {
+          "0.0015": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 0,
+            "rev_harm": 0,
+            "benefit_margin": -0.005951627157628536,
+            "signed_preference": 304,
+            "base_correct": 670
+          },
+          "0.0030": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 1,
+            "rev_harm": 1,
+            "benefit_margin": -0.012048219330608845,
+            "signed_preference": 302,
+            "base_correct": 670
+          },
+          "0.0060": {
+            "gain": 0,
+            "harm": 0,
+            "rev_gain": 2,
+            "rev_harm": 1,
+            "benefit_margin": -0.023732036352157593,
+            "signed_preference": 308,
+            "base_correct": 670
+          },
+          "all_doses_positive": 295,
+          "all_doses_reverse": 403,
+          "gain_at_two_or_more": 0,
+          "harm_at_two_or_more": 0
+        }
+      }
+    }
+  ],
+  "comparison": "Frozen same-source pseudo-identity only, no V or true TX."
+}
