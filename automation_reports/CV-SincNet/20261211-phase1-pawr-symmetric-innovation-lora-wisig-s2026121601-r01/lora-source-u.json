@@ -1,0 +1,6200 @@
+{
+  "side": "lora",
+  "fit": 1500,
+  "calibration": 360,
+  "hold": [
+    450,
+    450
+  ],
+  "dose": 0.006,
+  "actions": [
+    "reference",
+    "own",
+    "peer",
+    "joint",
+    "own_radial",
+    "peer_radial",
+    "joint_radial"
+  ],
+  "policies": [
+    "choose_direction",
+    "choose_joint",
+    "choose_joint_protected"
+  ],
+  "panels": [
+    [
+      {
+        "rows": 450,
+        "native": 443,
+        "dura": 425,
+        "gain": 443,
+        "pawr": 443,
+        "reference": 436,
+        "previous_reference": 443,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 5,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1381,
+                "correct": 437,
+                "vs_native": [
+                  2,
+                  8
+                ],
+                "vs_pawr": [
+                  2,
+                  8
+                ],
+                "vs_previous_ref": [
+                  2,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  12,
+                  1
+                ],
+                "vs_gain_only": [
+                  2,
+                  8
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  22,
+                  0
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  22,
+                  0,
+                  0
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 134,
+                "windows": 8505,
+                "correct": 437,
+                "vs_native": [
+                  2,
+                  8
+                ],
+                "vs_pawr": [
+                  2,
+                  8
+                ],
+                "vs_previous_ref": [
+                  2,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  11,
+                  1
+                ],
+                "vs_gain_only": [
+                  2,
+                  8
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  42,
+                  92
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  14,
+                  0,
+                  54,
+                  63,
+                  3
+                ],
+                "possible": 2
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1400,
+                "correct": 436,
+                "vs_native": [
+                  2,
+                  9
+                ],
+                "vs_pawr": [
+                  2,
+                  9
+                ],
+                "vs_previous_ref": [
+                  2,
+                  9
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  13,
+                  1
+                ],
+                "vs_gain_only": [
+                  2,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  3,
+                  19
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  22
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 127,
+                "windows": 8081,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  1,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  18,
+                  109
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  121
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1402,
+                "correct": 436,
+                "vs_native": [
+                  2,
+                  9
+                ],
+                "vs_pawr": [
+                  2,
+                  9
+                ],
+                "vs_previous_ref": [
+                  2,
+                  9
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  12,
+                  1
+                ],
+                "vs_gain_only": [
+                  2,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  2,
+                  20
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  22
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 132,
+                "windows": 8403,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  15,
+                  117
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  7,
+                  0,
+                  0,
+                  125
+                ],
+                "possible": 1
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5702,
+                "correct": 437,
+                "vs_native": [
+                  2,
+                  8
+                ],
+                "vs_pawr": [
+                  2,
+                  8
+                ],
+                "vs_previous_ref": [
+                  2,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  12,
+                  1
+                ],
+                "vs_gain_only": [
+                  2,
+                  8
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  40,
+                  50
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  7,
+                  0,
+                  45,
+                  38,
+                  0
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 225,
+                "windows": 14283,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  3,
+                  2
+                ],
+                "vs_own": [
+                  0,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  13,
+                  2
+                ],
+                "vs_gain_only": [
+                  2,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  45,
+                  180
+                ],
+                "candidate": [
+                  0,
+                  1,
+                  31,
+                  0,
+                  79,
+                  103,
+                  11
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5729,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  1,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  12,
+                  78
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  3,
+                  0,
+                  0,
+                  87
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 147,
+                "windows": 9353,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  22,
+                  125
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  11,
+                  0,
+                  0,
+                  136
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5733,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  1,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  8,
+                  82
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  3,
+                  0,
+                  0,
+                  87
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 154,
+                "windows": 9800,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  18,
+                  136
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  14,
+                  0,
+                  0,
+                  140
+                ],
+                "possible": 1
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 14283,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  3,
+                  2
+                ],
+                "vs_own": [
+                  0,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  13,
+                  2
+                ],
+                "vs_gain_only": [
+                  2,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  45,
+                  180
+                ],
+                "candidate": [
+                  0,
+                  1,
+                  31,
+                  0,
+                  79,
+                  103,
+                  11
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 288,
+                "windows": 18275,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  3,
+                  2
+                ],
+                "vs_own": [
+                  0,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  13,
+                  2
+                ],
+                "vs_gain_only": [
+                  1,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  53,
+                  235
+                ],
+                "candidate": [
+                  0,
+                  4,
+                  44,
+                  0,
+                  93,
+                  128,
+                  19
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 14305,
+                "correct": 438,
+                "vs_native": [
+                  3,
+                  8
+                ],
+                "vs_pawr": [
+                  3,
+                  8
+                ],
+                "vs_previous_ref": [
+                  3,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  33,
+                  192
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  36,
+                  0,
+                  0,
+                  189
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 264,
+                "windows": 16775,
+                "correct": 438,
+                "vs_native": [
+                  3,
+                  8
+                ],
+                "vs_pawr": [
+                  3,
+                  8
+                ],
+                "vs_previous_ref": [
+                  3,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  34,
+                  230
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  54,
+                  0,
+                  0,
+                  210
+                ],
+                "possible": 2
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 14309,
+                "correct": 437,
+                "vs_native": [
+                  3,
+                  9
+                ],
+                "vs_pawr": [
+                  3,
+                  9
+                ],
+                "vs_previous_ref": [
+                  3,
+                  9
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  10
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  24,
+                  201
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  43,
+                  0,
+                  0,
+                  182
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 278,
+                "windows": 17661,
+                "correct": 438,
+                "vs_native": [
+                  3,
+                  8
+                ],
+                "vs_pawr": [
+                  3,
+                  8
+                ],
+                "vs_previous_ref": [
+                  3,
+                  8
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  14,
+                  1
+                ],
+                "vs_gain_only": [
+                  0,
+                  9
+                ],
+                "ref_choice": [
+                  75,
+                  375
+                ],
+                "active_references": [
+                  29,
+                  249
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  68,
+                  0,
+                  0,
+                  210
+                ],
+                "possible": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 407,
+        "dura": 367,
+        "gain": 407,
+        "pawr": 406,
+        "reference": 407,
+        "previous_reference": 407,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 5,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1404,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  11,
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 18,
+                "windows": 1148,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  18
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  10,
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1406,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  16
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 11,
+                "windows": 703,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  11
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  10
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1402,
+                "correct": 406,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  0,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0,
+                  18
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 13,
+                "windows": 828,
+                "correct": 406,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  0,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  13
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  3,
+                  0,
+                  0,
+                  10
+                ],
+                "possible": 0
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5743,
+                "correct": 408,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  12
+                ],
+                "vs_gain_only": [
+                  2,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  36,
+                  0,
+                  1,
+                  53,
+                  0
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 94,
+                "windows": 5998,
+                "correct": 408,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  12
+                ],
+                "vs_gain_only": [
+                  2,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  94
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  36,
+                  0,
+                  1,
+                  57,
+                  0
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5660,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  11,
+                  0,
+                  0,
+                  79
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 36,
+                "windows": 2296,
+                "correct": 407,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  0,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  36
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  10,
+                  0,
+                  0,
+                  26
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5661,
+                "correct": 406,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  0,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  17,
+                  0,
+                  0,
+                  73
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 43,
+                "windows": 2716,
+                "correct": 406,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  0,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  43
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  14,
+                  0,
+                  0,
+                  29
+                ],
+                "possible": 0
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 14331,
+                "correct": 405,
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  2,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  3
+                ],
+                "vs_ref": [
+                  1,
+                  3
+                ],
+                "vs_own": [
+                  3,
+                  3
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  52,
+                  13
+                ],
+                "vs_gain_only": [
+                  3,
+                  3
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  1,
+                  98,
+                  0,
+                  5,
+                  114,
+                  7
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 200,
+                "windows": 12738,
+                "correct": 405,
+                "vs_native": [
+                  1,
+                  3
+                ],
+                "vs_pawr": [
+                  2,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  3
+                ],
+                "vs_ref": [
+                  1,
+                  3
+                ],
+                "vs_own": [
+                  3,
+                  3
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  52,
+                  13
+                ],
+                "vs_gain_only": [
+                  3,
+                  3
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  200
+                ],
+                "candidate": [
+                  0,
+                  1,
+                  89,
+                  0,
+                  5,
+                  103,
+                  2
+                ],
+                "possible": 2
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 14240,
+                "correct": 409,
+                "vs_native": [
+                  2,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  0
+                ],
+                "vs_previous_ref": [
+                  2,
+                  0
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  5,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  27,
+                  0,
+                  0,
+                  198
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 159,
+                "windows": 10045,
+                "correct": 408,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  4,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  12
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  159
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  20,
+                  0,
+                  0,
+                  139
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 14245,
+                "correct": 408,
+                "vs_native": [
+                  2,
+                  1
+                ],
+                "vs_pawr": [
+                  3,
+                  1
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  2,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  4,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  29,
+                  0,
+                  0,
+                  196
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 170,
+                "windows": 10746,
+                "correct": 407,
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  2,
+                  1
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  3,
+                  0
+                ],
+                "vs_dura_only": [
+                  53,
+                  13
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  170
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  24,
+                  0,
+                  0,
+                  146
+                ],
+                "possible": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 349,
+        "dura": 287,
+        "gain": 349,
+        "pawr": 350,
+        "reference": 349,
+        "previous_reference": 348,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 5,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1407,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  9,
+                  0,
+                  0,
+                  13,
+                  0
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 10,
+                "windows": 639,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  10
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  5,
+                  0,
+                  0,
+                  5,
+                  0
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1400,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0,
+                  18
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 33,
+                "windows": 2104,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  33
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0,
+                  0,
+                  24
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1391,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  16
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 26,
+                "windows": 1642,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  26
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0,
+                  0,
+                  17
+                ],
+                "possible": 0
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5729,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  34,
+                  0,
+                  1,
+                  55,
+                  0
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 80,
+                "windows": 5092,
+                "correct": 349,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  80
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  29,
+                  0,
+                  1,
+                  50,
+                  0
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5731,
+                "correct": 350,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  4,
+                  4
+                ],
+                "vs_previous_ref": [
+                  2,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  0
+                ],
+                "vs_dura_only": [
+                  80,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  41,
+                  0,
+                  0,
+                  49
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 125,
+                "windows": 7962,
+                "correct": 350,
+                "vs_native": [
+                  2,
+                  1
+                ],
+                "vs_pawr": [
+                  5,
+                  5
+                ],
+                "vs_previous_ref": [
+                  3,
+                  1
+                ],
+                "vs_ref": [
+                  2,
+                  1
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  80,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  125
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  65,
+                  0,
+                  0,
+                  60
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5730,
+                "correct": 348,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  3,
+                  5
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  1
+                ],
+                "vs_dura_only": [
+                  78,
+                  17
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  50,
+                  0,
+                  0,
+                  40
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 130,
+                "windows": 8172,
+                "correct": 349,
+                "vs_native": [
+                  2,
+                  2
+                ],
+                "vs_pawr": [
+                  5,
+                  6
+                ],
+                "vs_previous_ref": [
+                  3,
+                  2
+                ],
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  130
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  77,
+                  0,
+                  0,
+                  53
+                ],
+                "possible": 3
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 14101,
+                "correct": 348,
+                "vs_native": [
+                  2,
+                  3
+                ],
+                "vs_pawr": [
+                  5,
+                  7
+                ],
+                "vs_previous_ref": [
+                  3,
+                  3
+                ],
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_own": [
+                  3,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  78,
+                  17
+                ],
+                "vs_gain_only": [
+                  3,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  105,
+                  0,
+                  6,
+                  114,
+                  0
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 228,
+                "windows": 14293,
+                "correct": 348,
+                "vs_native": [
+                  2,
+                  3
+                ],
+                "vs_pawr": [
+                  5,
+                  7
+                ],
+                "vs_previous_ref": [
+                  3,
+                  3
+                ],
+                "vs_ref": [
+                  2,
+                  3
+                ],
+                "vs_own": [
+                  3,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  78,
+                  17
+                ],
+                "vs_gain_only": [
+                  3,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  228
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  107,
+                  0,
+                  6,
+                  115,
+                  0
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 14005,
+                "correct": 349,
+                "vs_native": [
+                  3,
+                  3
+                ],
+                "vs_pawr": [
+                  6,
+                  7
+                ],
+                "vs_previous_ref": [
+                  4,
+                  3
+                ],
+                "vs_ref": [
+                  3,
+                  3
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  83,
+                  0,
+                  0,
+                  142
+                ],
+                "possible": 4
+              },
+              "calibrated": {
+                "writes": 248,
+                "windows": 15466,
+                "correct": 349,
+                "vs_native": [
+                  3,
+                  3
+                ],
+                "vs_pawr": [
+                  6,
+                  7
+                ],
+                "vs_previous_ref": [
+                  4,
+                  3
+                ],
+                "vs_ref": [
+                  3,
+                  3
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  248
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  88,
+                  0,
+                  0,
+                  160
+                ],
+                "possible": 4
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 14003,
+                "correct": 349,
+                "vs_native": [
+                  3,
+                  3
+                ],
+                "vs_pawr": [
+                  6,
+                  7
+                ],
+                "vs_previous_ref": [
+                  4,
+                  3
+                ],
+                "vs_ref": [
+                  3,
+                  3
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  79,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  111,
+                  0,
+                  0,
+                  114
+                ],
+                "possible": 4
+              },
+              "calibrated": {
+                "writes": 258,
+                "windows": 16106,
+                "correct": 349,
+                "vs_native": [
+                  3,
+                  3
+                ],
+                "vs_pawr": [
+                  6,
+                  7
+                ],
+                "vs_previous_ref": [
+                  4,
+                  3
+                ],
+                "vs_ref": [
+                  3,
+                  3
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  1
+                ],
+                "vs_dura_only": [
+                  80,
+                  17
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  258
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  114,
+                  0,
+                  0,
+                  144
+                ],
+                "possible": 4
+              }
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "rows": 450,
+        "native": 444,
+        "dura": 433,
+        "gain": 444,
+        "pawr": 444,
+        "reference": 440,
+        "previous_reference": 444,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 5,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1386,
+                "correct": 439,
+                "vs_native": [
+                  0,
+                  5
+                ],
+                "vs_pawr": [
+                  0,
+                  5
+                ],
+                "vs_previous_ref": [
+                  0,
+                  5
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  10,
+                  3
+                ],
+                "vs_gain_only": [
+                  0,
+                  5
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  21,
+                  1
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  21,
+                  1,
+                  0
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 147,
+                "windows": 9338,
+                "correct": 440,
+                "vs_native": [
+                  1,
+                  5
+                ],
+                "vs_pawr": [
+                  1,
+                  5
+                ],
+                "vs_previous_ref": [
+                  1,
+                  5
+                ],
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  11,
+                  3
+                ],
+                "vs_gain_only": [
+                  1,
+                  6
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  46,
+                  101
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  19,
+                  0,
+                  63,
+                  61,
+                  4
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1401,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  10,
+                  3
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  3,
+                  19
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  22
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 132,
+                "windows": 8402,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  13,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  23,
+                  109
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  10,
+                  0,
+                  0,
+                  122
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1400,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  10,
+                  3
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  3,
+                  19
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  22
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 131,
+                "windows": 8349,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  12,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  11,
+                  120
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  12,
+                  0,
+                  0,
+                  119
+                ],
+                "possible": 1
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5705,
+                "correct": 439,
+                "vs_native": [
+                  0,
+                  5
+                ],
+                "vs_pawr": [
+                  0,
+                  5
+                ],
+                "vs_previous_ref": [
+                  0,
+                  5
+                ],
+                "vs_ref": [
+                  1,
+                  2
+                ],
+                "vs_own": [
+                  0,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  10,
+                  3
+                ],
+                "vs_gain_only": [
+                  0,
+                  6
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  42,
+                  48
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  9,
+                  0,
+                  45,
+                  34,
+                  2
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 226,
+                "windows": 14356,
+                "correct": 440,
+                "vs_native": [
+                  1,
+                  5
+                ],
+                "vs_pawr": [
+                  1,
+                  5
+                ],
+                "vs_previous_ref": [
+                  1,
+                  5
+                ],
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  11,
+                  3
+                ],
+                "vs_gain_only": [
+                  1,
+                  6
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  54,
+                  172
+                ],
+                "candidate": [
+                  0,
+                  3,
+                  40,
+                  0,
+                  78,
+                  94,
+                  11
+                ],
+                "possible": 3
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5735,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  11,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  11,
+                  79
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0,
+                  86
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 152,
+                "windows": 9674,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  1
+                ],
+                "vs_dura_only": [
+                  13,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  28,
+                  124
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  13,
+                  0,
+                  0,
+                  139
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5739,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  11,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  6,
+                  84
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0,
+                  86
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 145,
+                "windows": 9238,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  12,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  13,
+                  132
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  16,
+                  0,
+                  0,
+                  129
+                ],
+                "possible": 1
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 14293,
+                "correct": 440,
+                "vs_native": [
+                  1,
+                  5
+                ],
+                "vs_pawr": [
+                  1,
+                  5
+                ],
+                "vs_previous_ref": [
+                  1,
+                  5
+                ],
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  11,
+                  3
+                ],
+                "vs_gain_only": [
+                  1,
+                  6
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  54,
+                  171
+                ],
+                "candidate": [
+                  0,
+                  3,
+                  39,
+                  0,
+                  78,
+                  94,
+                  11
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 288,
+                "windows": 18283,
+                "correct": 441,
+                "vs_native": [
+                  2,
+                  5
+                ],
+                "vs_pawr": [
+                  2,
+                  5
+                ],
+                "vs_previous_ref": [
+                  2,
+                  5
+                ],
+                "vs_ref": [
+                  3,
+                  2
+                ],
+                "vs_own": [
+                  3,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  0
+                ],
+                "vs_dura_only": [
+                  13,
+                  2
+                ],
+                "vs_gain_only": [
+                  2,
+                  6
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  58,
+                  230
+                ],
+                "candidate": [
+                  0,
+                  8,
+                  50,
+                  1,
+                  90,
+                  123,
+                  16
+                ],
+                "possible": 4
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 14305,
+                "correct": 440,
+                "vs_native": [
+                  0,
+                  4
+                ],
+                "vs_pawr": [
+                  0,
+                  4
+                ],
+                "vs_previous_ref": [
+                  0,
+                  4
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  1
+                ],
+                "vs_peer": [
+                  1,
+                  2
+                ],
+                "vs_dura_only": [
+                  13,
+                  5
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  39,
+                  186
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  40,
+                  0,
+                  0,
+                  185
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 272,
+                "windows": 17283,
+                "correct": 441,
+                "vs_native": [
+                  1,
+                  4
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  4
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  1
+                ],
+                "vs_peer": [
+                  3,
+                  2
+                ],
+                "vs_dura_only": [
+                  14,
+                  5
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  42,
+                  230
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  69,
+                  0,
+                  0,
+                  203
+                ],
+                "possible": 4
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 14309,
+                "correct": 441,
+                "vs_native": [
+                  1,
+                  4
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  4
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  2
+                ],
+                "vs_dura_only": [
+                  13,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  29,
+                  196
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  46,
+                  0,
+                  0,
+                  179
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 293,
+                "windows": 18613,
+                "correct": 441,
+                "vs_native": [
+                  1,
+                  4
+                ],
+                "vs_pawr": [
+                  1,
+                  4
+                ],
+                "vs_previous_ref": [
+                  1,
+                  4
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  2,
+                  0
+                ],
+                "vs_peer": [
+                  4,
+                  2
+                ],
+                "vs_dura_only": [
+                  16,
+                  4
+                ],
+                "vs_gain_only": [
+                  0,
+                  4
+                ],
+                "ref_choice": [
+                  74,
+                  376
+                ],
+                "active_references": [
+                  36,
+                  257
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  84,
+                  0,
+                  0,
+                  209
+                ],
+                "possible": 3
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 403,
+        "dura": 361,
+        "gain": 403,
+        "pawr": 403,
+        "reference": 403,
+        "previous_reference": 402,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 10,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1405,
+                "correct": 402,
+                "vs_native": [
+                  0,
+                  1
+                ],
+                "vs_pawr": [
+                  0,
+                  1
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  55,
+                  15
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  18,
+                  0,
+                  0,
+                  4,
+                  0
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 28,
+                "windows": 1788,
+                "correct": 403,
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  55,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  28
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  22,
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1403,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0,
+                  0,
+                  13
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 7,
+                "windows": 446,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  7
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  6
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1401,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  5,
+                  0,
+                  0,
+                  17
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 12,
+                "windows": 764,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  12
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0,
+                  10
+                ],
+                "possible": 0
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5745,
+                "correct": 403,
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  41,
+                  0,
+                  0,
+                  49,
+                  0
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 80,
+                "windows": 5107,
+                "correct": 403,
+                "vs_native": [
+                  1,
+                  1
+                ],
+                "vs_pawr": [
+                  1,
+                  1
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  1
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  54,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  80
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  36,
+                  0,
+                  0,
+                  44,
+                  0
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5611,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  57,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  18,
+                  0,
+                  0,
+                  72
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 28,
+                "windows": 1785,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  28
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  9,
+                  0,
+                  0,
+                  19
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5608,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  2
+                ],
+                "vs_dura_only": [
+                  57,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  22,
+                  0,
+                  0,
+                  68
+                ],
+                "possible": 2
+              },
+              "calibrated": {
+                "writes": 24,
+                "windows": 1529,
+                "correct": 403,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  0,
+                  0
+                ],
+                "vs_previous_ref": [
+                  1,
+                  0
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  56,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  24
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  18
+                ],
+                "possible": 0
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 14227,
+                "correct": 403,
+                "vs_native": [
+                  2,
+                  2
+                ],
+                "vs_pawr": [
+                  2,
+                  2
+                ],
+                "vs_previous_ref": [
+                  3,
+                  2
+                ],
+                "vs_ref": [
+                  2,
+                  2
+                ],
+                "vs_own": [
+                  2,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  53,
+                  14
+                ],
+                "vs_gain_only": [
+                  2,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  91,
+                  3,
+                  6,
+                  118,
+                  7
+                ],
+                "possible": 5
+              },
+              "calibrated": {
+                "writes": 190,
+                "windows": 11999,
+                "correct": 402,
+                "vs_native": [
+                  1,
+                  2
+                ],
+                "vs_pawr": [
+                  1,
+                  2
+                ],
+                "vs_previous_ref": [
+                  2,
+                  2
+                ],
+                "vs_ref": [
+                  1,
+                  2
+                ],
+                "vs_own": [
+                  1,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  52,
+                  14
+                ],
+                "vs_gain_only": [
+                  1,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  190
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  79,
+                  0,
+                  2,
+                  105,
+                  4
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 14182,
+                "correct": 405,
+                "vs_native": [
+                  2,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  0
+                ],
+                "vs_previous_ref": [
+                  3,
+                  0
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  2,
+                  3
+                ],
+                "vs_dura_only": [
+                  58,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  29,
+                  0,
+                  0,
+                  196
+                ],
+                "possible": 7
+              },
+              "calibrated": {
+                "writes": 146,
+                "windows": 9169,
+                "correct": 404,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  2,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  2
+                ],
+                "vs_dura_only": [
+                  57,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  146
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  22,
+                  0,
+                  0,
+                  124
+                ],
+                "possible": 4
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 14191,
+                "correct": 404,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  2,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  3
+                ],
+                "vs_dura_only": [
+                  57,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  34,
+                  0,
+                  0,
+                  191
+                ],
+                "possible": 6
+              },
+              "calibrated": {
+                "writes": 153,
+                "windows": 9615,
+                "correct": 404,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  0
+                ],
+                "vs_previous_ref": [
+                  2,
+                  0
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  2
+                ],
+                "vs_dura_only": [
+                  57,
+                  14
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  153
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  27,
+                  0,
+                  0,
+                  126
+                ],
+                "possible": 4
+              }
+            }
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "native": 341,
+        "dura": 293,
+        "gain": 341,
+        "pawr": 343,
+        "reference": 341,
+        "previous_reference": 341,
+        "active": 450,
+        "joint_only_oracle": 0,
+        "directions_oracle": 10,
+        "rates": {
+          "0.05": {
+            "choose_direction": {
+              "matched": {
+                "writes": 22,
+                "windows": 1405,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  10,
+                  0,
+                  0,
+                  12,
+                  0
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 10,
+                "windows": 640,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  10
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  4,
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "possible": 0
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 22,
+                "windows": 1405,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  16
+                ],
+                "possible": 0
+              },
+              "calibrated": {
+                "writes": 32,
+                "windows": 2045,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  32
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  8,
+                  0,
+                  0,
+                  24
+                ],
+                "possible": 1
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 22,
+                "windows": 1402,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  22
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  6,
+                  0,
+                  0,
+                  16
+                ],
+                "possible": 1
+              },
+              "calibrated": {
+                "writes": 31,
+                "windows": 1978,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  1
+                ],
+                "vs_dura_only": [
+                  70,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  31
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  14,
+                  0,
+                  0,
+                  17
+                ],
+                "possible": 1
+              }
+            }
+          },
+          "0.2": {
+            "choose_direction": {
+              "matched": {
+                "writes": 90,
+                "windows": 5646,
+                "correct": 342,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  3
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  70,
+                  21
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  29,
+                  0,
+                  4,
+                  57,
+                  0
+                ],
+                "possible": 5
+              },
+              "calibrated": {
+                "writes": 87,
+                "windows": 5456,
+                "correct": 342,
+                "vs_native": [
+                  1,
+                  0
+                ],
+                "vs_pawr": [
+                  2,
+                  3
+                ],
+                "vs_previous_ref": [
+                  2,
+                  1
+                ],
+                "vs_ref": [
+                  1,
+                  0
+                ],
+                "vs_own": [
+                  1,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  70,
+                  21
+                ],
+                "vs_gain_only": [
+                  1,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  87
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  28,
+                  0,
+                  3,
+                  56,
+                  0
+                ],
+                "possible": 5
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 90,
+                "windows": 5742,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  2
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  39,
+                  0,
+                  0,
+                  51
+                ],
+                "possible": 3
+              },
+              "calibrated": {
+                "writes": 117,
+                "windows": 7441,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  3
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  117
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  47,
+                  0,
+                  0,
+                  70
+                ],
+                "possible": 4
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 90,
+                "windows": 5714,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  3
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  90
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  48,
+                  0,
+                  0,
+                  42
+                ],
+                "possible": 4
+              },
+              "calibrated": {
+                "writes": 114,
+                "windows": 7222,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  3
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  114
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  64,
+                  0,
+                  0,
+                  50
+                ],
+                "possible": 5
+              }
+            }
+          },
+          "0.5": {
+            "choose_direction": {
+              "matched": {
+                "writes": 225,
+                "windows": 13979,
+                "correct": 343,
+                "vs_native": [
+                  2,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  3
+                ],
+                "vs_previous_ref": [
+                  3,
+                  1
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  3,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  72,
+                  21
+                ],
+                "vs_gain_only": [
+                  3,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  2,
+                  103,
+                  0,
+                  6,
+                  113,
+                  1
+                ],
+                "possible": 6
+              },
+              "calibrated": {
+                "writes": 231,
+                "windows": 14361,
+                "correct": 343,
+                "vs_native": [
+                  2,
+                  0
+                ],
+                "vs_pawr": [
+                  3,
+                  3
+                ],
+                "vs_previous_ref": [
+                  3,
+                  1
+                ],
+                "vs_ref": [
+                  2,
+                  0
+                ],
+                "vs_own": [
+                  3,
+                  1
+                ],
+                "vs_peer": [
+                  0,
+                  0
+                ],
+                "vs_dura_only": [
+                  72,
+                  21
+                ],
+                "vs_gain_only": [
+                  3,
+                  1
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  231
+                ],
+                "candidate": [
+                  0,
+                  2,
+                  106,
+                  0,
+                  6,
+                  116,
+                  1
+                ],
+                "possible": 6
+              }
+            },
+            "choose_joint": {
+              "matched": {
+                "writes": 225,
+                "windows": 13875,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  5
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  64,
+                  0,
+                  0,
+                  161
+                ],
+                "possible": 8
+              },
+              "calibrated": {
+                "writes": 238,
+                "windows": 14701,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  5
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  238
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  66,
+                  0,
+                  0,
+                  172
+                ],
+                "possible": 8
+              }
+            },
+            "choose_joint_protected": {
+              "matched": {
+                "writes": 225,
+                "windows": 13873,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  0,
+                  5
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  225
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  84,
+                  0,
+                  0,
+                  141
+                ],
+                "possible": 8
+              },
+              "calibrated": {
+                "writes": 247,
+                "windows": 15272,
+                "correct": 341,
+                "vs_native": [
+                  0,
+                  0
+                ],
+                "vs_pawr": [
+                  1,
+                  3
+                ],
+                "vs_previous_ref": [
+                  1,
+                  1
+                ],
+                "vs_ref": [
+                  0,
+                  0
+                ],
+                "vs_own": [
+                  0,
+                  0
+                ],
+                "vs_peer": [
+                  1,
+                  5
+                ],
+                "vs_dura_only": [
+                  71,
+                  22
+                ],
+                "vs_gain_only": [
+                  0,
+                  0
+                ],
+                "ref_choice": [
+                  0,
+                  450
+                ],
+                "active_references": [
+                  0,
+                  247
+                ],
+                "candidate": [
+                  0,
+                  0,
+                  0,
+                  88,
+                  0,
+                  0,
+                  159
+                ],
+                "possible": 8
+              }
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "elapsed_seconds": 838.2870225291699,
+  "claim": "Branch-symmetric own-side source U. Both innovation ablations preserve reference, windows and dose."
+}
