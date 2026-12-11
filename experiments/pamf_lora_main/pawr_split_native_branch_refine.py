@@ -184,7 +184,7 @@ def source_roles(project, side):
 
 
 @torch.no_grad()
-def fit_cache(project, side, paths, bank, rows, batch):
+def fit_cache(project, side, paths, bank, rows, batch, *, reference=None):
     paired = bank["clean"][rows.tolist()]
     dura, gain = [], []
     for v, packets in enumerate(q.prior.prev.source_views(project, side, bank, rows)):
@@ -195,7 +195,12 @@ def fit_cache(project, side, paths, bank, rows, batch):
             gx = net.aligned_reference(observed, target.flatten(-2)) if v else observed
             g0, g1 = gain_branch(observed, mid, innovation)
             clean_flag = torch.full((len(y),), v == 0, device=y.device)
-            gain.append(tuple(z.cpu() for z in (observed, mid, gx, g0, g1, clean_flag)))
+            gain_items = (observed, mid, gx, g0, g1, clean_flag)
+            if reference is not None:
+                shared = reference(y)
+                gain_ref = shared.unflatten(-1, observed.shape[-2:]) * rot.conj() / rms
+                gain_items += (gain_ref,)
+            gain.append(tuple(z.cpu() for z in gain_items))
             if side == "lora":
                 # Rotate the sampled tile offset across packets and simulated views.
                 offsets = (torch.arange(i, i+len(y), device=y.device) + v) % 4
@@ -209,6 +214,9 @@ def fit_cache(project, side, paths, bank, rows, batch):
             d0, d1 = dura_branch(paths.dura, tiles, coarse, action, variance)
             tensors = (tiles, coarse, action.kernel, action.main, action.image, variance, dx, d0, d1,
                        clean_flag.repeat_interleave(len(tiles) // len(y)))
+            if reference is not None:
+                dura_ref = gain_ref.unflatten(-1, (4,256)).gather(2, pick).reshape(-1, 256) if side == "lora" else shared
+                tensors += (dura_ref,)
             dura.append(tuple(z.cpu() for z in tensors))
         print("PAWR_NATIVE_REFINE_CACHE", side, v, len(rows), flush=True)
     return tuple(tuple(torch.cat(z) for z in zip(*rows, strict=True)) for rows in (dura, gain))
@@ -238,7 +246,7 @@ def branch_loss(first, final, target, base_first, base_final, clean, *, early):
     return final_loss + .40 * intermediate + trust
 
 
-def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED):
+def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED, lr=.0005, uses_reference=False):
     from experiments.pamf_r46_cuda_graph.program import StaticAction
 
     d, g = data
@@ -248,11 +256,15 @@ def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED)
         path, version = key.split("_")
         source, count = (d, 48) if path == "dura" else (g, 12)
         rng = torch.Generator().manual_seed(seed)
-        optimizer = torch.optim.AdamW(model.parameters(), lr=.0005, weight_decay=.01)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=.01)
         seen = []
         for step in range(1, steps+1):
             ix = torch.randint(len(source[0]), (count,), generator=rng)
             items = tuple(v[ix].cuda() for v in source)
+            reference_args = {}
+            if uses_reference:
+                reference_args["reference"] = items[-1]
+                items = items[:-1]
             if path == "dura":
                 y, coarse, kernel, main, image, variance, target, original_first, original_final, clean = items
                 action = StaticAction(kernel, main, image)
@@ -264,7 +276,7 @@ def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED)
                 loss = branch_loss(first, final, target, original_first, original_final, clean, early=version=="early")
             else:
                 loss = objective(y, first, final, target, original_first, original_final, clean,
-                                 early=version=="early", side=side)
+                                 early=version=="early", side=side, **reference_args)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 2.)
