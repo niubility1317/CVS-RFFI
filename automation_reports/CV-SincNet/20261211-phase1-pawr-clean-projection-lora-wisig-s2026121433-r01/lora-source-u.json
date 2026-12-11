@@ -1,0 +1,272 @@
+{
+  "side": "lora",
+  "packets": 720,
+  "views": [
+    {
+      "view": 0,
+      "available": 720,
+      "windows": 45706,
+      "reference": 716,
+      "anchor_dura": 0,
+      "anchor_gain": 720,
+      "modes": {
+        "received": {
+          "0.003": {
+            "correct": 717,
+            "gain": 1,
+            "harm": 0,
+            "margin": -0.00818115845322609,
+            "normalized_rx_error_change": -7.779057341394946e-05,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 718,
+            "gain": 2,
+            "harm": 0,
+            "margin": -0.049259960651397705,
+            "normalized_rx_error_change": -0.00013758114073425531,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 717,
+            "gain": 3,
+            "harm": 2,
+            "margin": -0.16074378788471222,
+            "normalized_rx_error_change": -0.00020316227164585143,
+            "physical_help": 720
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 716,
+            "gain": 0,
+            "harm": 0,
+            "margin": -0.006256059277802706,
+            "normalized_rx_error_change": -7.185867434600368e-05,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 717,
+            "gain": 1,
+            "harm": 0,
+            "margin": -0.044823404401540756,
+            "normalized_rx_error_change": -0.00012571735715027899,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 717,
+            "gain": 1,
+            "harm": 0,
+            "margin": -0.19080422818660736,
+            "normalized_rx_error_change": -0.00017943468992598355,
+            "physical_help": 720
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 717,
+            "gain": 1,
+            "harm": 0,
+            "margin": -0.011609416455030441,
+            "normalized_rx_error_change": -7.818665471859276e-05,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 719,
+            "gain": 3,
+            "harm": 0,
+            "margin": -0.05550842732191086,
+            "normalized_rx_error_change": -0.00013837330334354192,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 717,
+            "gain": 3,
+            "harm": 2,
+            "margin": -0.17577426135540009,
+            "normalized_rx_error_change": -0.00020474659686442465,
+            "physical_help": 720
+          }
+        }
+      }
+    },
+    {
+      "view": 1,
+      "available": 720,
+      "windows": 45874,
+      "reference": 653,
+      "anchor_dura": 3,
+      "anchor_gain": 717,
+      "modes": {
+        "received": {
+          "0.003": {
+            "correct": 651,
+            "gain": 0,
+            "harm": 2,
+            "margin": -0.014483385719358921,
+            "normalized_rx_error_change": -0.0012722114333882928,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 651,
+            "gain": 1,
+            "harm": 3,
+            "margin": -0.03578261286020279,
+            "normalized_rx_error_change": -0.002526423428207636,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 652,
+            "gain": 4,
+            "harm": 5,
+            "margin": -0.09603748470544815,
+            "normalized_rx_error_change": -0.004980846308171749,
+            "physical_help": 720
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 650,
+            "gain": 0,
+            "harm": 3,
+            "margin": -0.008234784938395023,
+            "normalized_rx_error_change": -0.002367124194279313,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 651,
+            "gain": 2,
+            "harm": 4,
+            "margin": -0.026727695018053055,
+            "normalized_rx_error_change": -0.00471624918282032,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 653,
+            "gain": 7,
+            "harm": 7,
+            "margin": -0.09641692042350769,
+            "normalized_rx_error_change": -0.009360497817397118,
+            "physical_help": 720
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 651,
+            "gain": 0,
+            "harm": 2,
+            "margin": -0.009869443252682686,
+            "normalized_rx_error_change": -0.0024410653859376907,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 651,
+            "gain": 1,
+            "harm": 3,
+            "margin": -0.030032793059945107,
+            "normalized_rx_error_change": -0.004864130634814501,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 650,
+            "gain": 5,
+            "harm": 8,
+            "margin": -0.10008642077445984,
+            "normalized_rx_error_change": -0.009656261652708054,
+            "physical_help": 720
+          }
+        }
+      }
+    },
+    {
+      "view": 2,
+      "available": 720,
+      "windows": 45933,
+      "reference": 549,
+      "anchor_dura": 15,
+      "anchor_gain": 705,
+      "modes": {
+        "received": {
+          "0.003": {
+            "correct": 547,
+            "gain": 2,
+            "harm": 4,
+            "margin": -0.018724793568253517,
+            "normalized_rx_error_change": -0.0013868540991097689,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 548,
+            "gain": 3,
+            "harm": 4,
+            "margin": -0.04148894548416138,
+            "normalized_rx_error_change": -0.002755708759650588,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 547,
+            "gain": 6,
+            "harm": 8,
+            "margin": -0.09470017999410629,
+            "normalized_rx_error_change": -0.005439417436718941,
+            "physical_help": 720
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 549,
+            "gain": 3,
+            "harm": 3,
+            "margin": -0.0073289223946630955,
+            "normalized_rx_error_change": -0.002686460502445698,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 547,
+            "gain": 3,
+            "harm": 5,
+            "margin": -0.01942131482064724,
+            "normalized_rx_error_change": -0.005354920867830515,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 546,
+            "gain": 5,
+            "harm": 8,
+            "margin": -0.06621011346578598,
+            "normalized_rx_error_change": -0.010637842118740082,
+            "physical_help": 720
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 549,
+            "gain": 3,
+            "harm": 3,
+            "margin": -0.0066571724601089954,
+            "normalized_rx_error_change": -0.002807734301313758,
+            "physical_help": 720
+          },
+          "0.006": {
+            "correct": 547,
+            "gain": 3,
+            "harm": 5,
+            "margin": -0.018462851643562317,
+            "normalized_rx_error_change": -0.00559746939688921,
+            "physical_help": 720
+          },
+          "0.012": {
+            "correct": 545,
+            "gain": 3,
+            "harm": 7,
+            "margin": -0.062145136296749115,
+            "normalized_rx_error_change": -0.011122939176857471,
+            "physical_help": 720
+          }
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 182.04338180786,
+  "claim": "Clean-informed oracle on source-U only. No classifier truth."
+}
