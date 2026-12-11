@@ -1,0 +1,15 @@
+{
+  "arms": ["independent_practical_views", "independent_practical_consistency"],
+  "fit": {
+    "steps": 9600,
+    "batch": 8,
+    "packets_per_side": 10800,
+    "held_per_side": 360,
+    "side_seeds": {"wisig": 2026122321, "lora": 2026122329}
+  },
+  "execution": {
+    "gpus": {"wisig": 3, "lora": 1},
+    "score_panels_per_side": 2,
+    "formal_target": false
+  }
+}

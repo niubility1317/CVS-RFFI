@@ -14,12 +14,12 @@ from .factorized_iq_study import bank
 from .observation_gain_train import SCENES, simulate_packet
 from .prepare_replay_normal_targets import as_tensor, exact_targets
 from .prepare_simulator_phase_targets import RF
+from .repeated_practical_recovery import PROVENANCE
 from .source_pair_consistency_study import NATIVE, PAIR_RUN, covered_indices
 from .trace_dose_iq_model import WINDOW
 
 
 OFFSET = {"wisig": 2026121171, "lora": 2026121179}
-PROVENANCE = "r60_independent_practical_same_packet_v1"
 
 
 def replay(raw, pid, receiver, scene, delay, rf, sampling):
