@@ -32,6 +32,8 @@ from .simulator_supervised_iq import (ARMS as SIMULATOR_ARMS, CURVATURE_SOURCE, 
                                       supervised_loss, training_loss as simulator_training)
 from .repeated_practical_recovery import (ARMS as REPEATED_ARMS, PROVENANCE as REPEATED_SOURCE, Alternate,
                                           RepeatedPracticalRestorer, training_loss as repeated_training)
+from .spectral_precision_iq_model import (ARMS as PRECISION_ARMS, SpectralPrecisionRestorer,
+                                          spectral_loss, training_loss as precision_training)
 from .trace_dose_iq_model import WINDOW as REPLAY_WINDOW
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
@@ -50,11 +52,12 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS + SHAPE_ARMS + BOUNDED_ARMS + SIMULATOR_ARMS + REPEATED_ARMS
+SOLVER_ARMS = (REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS + SHAPE_ARMS + BOUNDED_ARMS
+               + SIMULATOR_ARMS + REPEATED_ARMS + PRECISION_ARMS)
 PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS + SOLVER_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
                     STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS, CLEAN_EFFECT_ARMS,
-                    SHAPE_ARMS, BOUNDED_ARMS, SIMULATOR_ARMS, REPEATED_ARMS)
+                    SHAPE_ARMS, BOUNDED_ARMS, SIMULATOR_ARMS, REPEATED_ARMS, PRECISION_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -73,7 +76,7 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms in (SIMULATOR_ARMS, REPEATED_ARMS):
+    if arms in (SIMULATOR_ARMS, REPEATED_ARMS, PRECISION_ARMS):
         names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_inverse" for name in arms))
     elif arms == BOUNDED_ARMS:
         names = (*names, *(f"{name}_center" for name in arms),
@@ -114,6 +117,10 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm == PRECISION_ARMS[0]:
+        return BoundedRestorer(BOUNDED_ARMS[1])
+    if arm in PRECISION_ARMS[1:]:
+        return SpectralPrecisionRestorer(arm)
     if arm in REPEATED_ARMS:
         return RepeatedPracticalRestorer(arm)
     if arm in SIMULATOR_ARMS:
@@ -174,6 +181,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in PRECISION_ARMS:
+        return precision_training
     if arm in REPEATED_ARMS:
         return repeated_training
     if arm in SIMULATOR_ARMS:
@@ -637,8 +646,11 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms in (SIMULATOR_ARMS, REPEATED_ARMS):
-                outputs.extend(s.raw.write.center * s.raw.scale for s in states)
+            if arms in (SIMULATOR_ARMS, REPEATED_ARMS, PRECISION_ARMS):
+                if arms == PRECISION_ARMS:
+                    outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
+                else:
+                    outputs.extend(s.raw.write.center * s.raw.scale for s in states)
                 outputs.extend(s.inverse * s.raw.scale for s in states)
             elif arms == BOUNDED_ARMS:
                 outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
@@ -792,12 +804,15 @@ def main():
     family.add_argument("--bounded-shape", action="store_true")
     family.add_argument("--simulator-supervised", action="store_true")
     family.add_argument("--independent-practical", action="store_true")
+    family.add_argument("--spectral-solver-precision", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     p.add_argument("--expanded-source", action="store_true")
     a = p.parse_args()
-    if a.independent_practical:
+    if a.spectral_solver_precision:
+        arms = PRECISION_ARMS
+    elif a.independent_practical:
         arms = REPEATED_ARMS
     elif a.simulator_supervised:
         arms = SIMULATOR_ARMS

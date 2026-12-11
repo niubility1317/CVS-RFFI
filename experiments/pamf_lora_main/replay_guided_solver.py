@@ -19,13 +19,14 @@ def advance(y, delay):
     return y + delay * (no_wrap_advance(y, TAIL) - y)
 
 
-def two_updates(action, weight, measurement, prior, initial, ridge, support, normal_diagonal=None):
+def two_updates(action, weight, measurement, prior, initial, ridge, support, normal_diagonal=None, rhs_weight=None):
     """Solve around the learned prior, warm-started by the preceding stage."""
     def apply_normal(v):
         return support * action.adjoint(weight(action.apply(support * v))) + ridge * v
 
     correction = support * (initial - prior)
-    rhs = support * action.adjoint(weight(measurement - action.apply(prior)))
+    rhs_weight = weight if rhs_weight is None else rhs_weight
+    rhs = support * action.adjoint(rhs_weight(measurement - action.apply(prior)))
     residual = rhs - apply_normal(correction)
     scaled = residual if normal_diagonal is None else residual / normal_diagonal
     direction = scaled

@@ -1,0 +1,16 @@
+{
+  "arms": ["matched_fixed_precision", "spectral_rhs_weight", "spectral_normal_weight"],
+  "fit": {
+    "steps": 11520,
+    "batch": 8,
+    "packets_per_side": 10800,
+    "held_per_side": 360,
+    "side_seeds": {"wisig": 2026122321, "lora": 2026122329}
+  },
+  "simulation_supervision": "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+  "execution": {
+    "gpus": {"wisig": [0, 5, 6], "lora": [2, 7, 4]},
+    "score_panels_per_side": 2,
+    "formal_target": false
+  }
+}
