@@ -1,0 +1,118 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-peer-window-support-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "近窗和远窗方向的同剂量独立样点验证",
+  "description": "各侧原 360 个 R60 源 U 留出物理包、每包两个同算子的独立噪声观测。比较近窗匹配、远窗匹配、远窗独立采样复核。评估位置、RMS 与支持区匹配，精确无加扰观测仅用于带内方向评分，不使用发射机身份或识别器。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
+  ],
+  "code": {
+    "commit": "29fa862cd5f6c377394c7f05fe7ff75a2bff9456",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1，CPU only",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-support-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/peer_support_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig 和 LoRa 各自原 360 个 R60 源 U 留出物理包。",
+    "contract_ref": "各自缓存的同包两条独立噪声观察归向同一无新增扰动接收参考。",
+    "physical_ids_ref": "R60 两侧各自 5 RX×0/24 点时移；每格拟合 1,080 包，保留原 36 留出包。",
+    "split_id": "R60 native separate source U and immutable held rows",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅各侧先前按接收机和两个时移分层排除的原 360 留出。",
+      "V": "未访问。",
+      "target": "未访问。"
+    }
+  },
+  "permissions": {
+    "regime": "CPU 源留出机制诊断，无模型更新、识别头、TX、源 V 或目标访问。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无模型。",
+    "sources": [],
+    "selection_rule": "本 run 仅计算同侧模拟器标签，无模型权重或模型选择。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-peer-window-support",
+    "gpu_policy": "纯 CPU，每侧 3 个 Torch 线程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-peer-window-support-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-support-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "不符同侧源域合同、支持掩码不一致或数值异常时停止对应行。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-peer-window-support-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-support-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/wisig/peer.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/lora/peer.pt"
+  ],
+  "metrics_plan": {
+    "primary": "与未修正输入相比，两个固定 RMS 剂量的观测误差下降比例。",
+    "diagnostic": "按物理包成对汇总，比较近窗、远窗及独立复核的远窗。以复核幅相一致性至少 0.85 的远窗作为预登记分组。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_peer_support",
+      "method": "same_dose_cross_fitted_peer_support",
+      "config_ref": "experiments/pamf_lora_main/peer_support_probe.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-support-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/wisig/peer.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121111
+      },
+      "seed_notes": "样本沿用该侧固定留出，评估随机种子仅用于冻结后按包重抽样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/wisig.log",
+      "gpu": null
+    },
+    {
+      "row_id": "lora_peer_support",
+      "method": "same_dose_cross_fitted_peer_support",
+      "config_ref": "experiments/pamf_lora_main/peer_support_probe.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-support-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/lora/peer.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121111
+      },
+      "seed_notes": "样本沿用该侧固定留出，评估随机种子仅用于冻结后按包重抽样。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-support-lora-wisig-r01/lora.log",
+      "gpu": null
+    }
+  ],
+  "registered_at": "2026-12-11T00:46:03+00:00"
+}
