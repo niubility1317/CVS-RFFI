@@ -1,0 +1,4100 @@
+{
+  "side": "wisig",
+  "panels": {
+    "hold0": {
+      "baselines": {
+        "native": [
+          295,
+          292,
+          289,
+          286,
+          286,
+          269,
+          246
+        ],
+        "fixed_pawr": [
+          295,
+          293,
+          289,
+          286,
+          286,
+          269,
+          246
+        ],
+        "parent": [
+          295,
+          292,
+          289,
+          286,
+          286,
+          269,
+          246
+        ]
+      },
+      "arms": {
+        "zero_lag": {
+          "active": 1800,
+          "mean_dose": 0.002986049745231867,
+          "clean_active": 300,
+          "actions": {
+            "donor_amplitude": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                269,
+                245
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.22246941045606228,
+                    0.22234574763757642
+                  ],
+                  "gained": 2,
+                  "lost": 2
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.30694444444444435,
+                  0.16666666666666669
+                ],
+                "gained": 2,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              }
+            },
+            "donor_amplitude_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                269,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.1669449081803005
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_amplitude": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                269,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    -0.11129660545353368,
+                    0.2777777777777778
+                  ],
+                  "gained": 2,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              }
+            },
+            "received_amplitude_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                269,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.1669449081803005
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "donor_phase": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                268,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.16675931072818231,
+                    0.16680800296296114
+                  ],
+                  "gained": 1,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.33333333333333337,
+                  0.2222222222222222
+                ],
+                "gained": 3,
+                "lost": 4
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              }
+            },
+            "donor_phase_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                270,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16703786191536749
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_phase": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                268,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": -1,
+                  "ci95_pp": [
+                    -0.1669449081803005,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -2,
+                "ci95_pp": [
+                  -0.3888888888888889,
+                  0.16666666666666669
+                ],
+                "gained": 2,
+                "lost": 4
+              },
+              "parent": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 1
+              }
+            },
+            "received_phase_reverse": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                269,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 3,
+                "ci95_pp": [
+                  0.0,
+                  0.3888888888888889
+                ],
+                "gained": 3,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 3,
+                  "ci95_pp": [
+                    0.0,
+                    0.38910505836575876
+                  ],
+                  "gained": 3,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 3,
+                "ci95_pp": [
+                  0.0,
+                  0.3888888888888889
+                ],
+                "gained": 3,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.33333333333333337
+                ],
+                "gained": 3,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 3,
+                "ci95_pp": [
+                  0.0,
+                  0.3888888888888889
+                ],
+                "gained": 3,
+                "lost": 0
+              }
+            }
+          }
+        },
+        "integer_lag": {
+          "active": 1800,
+          "mean_dose": 0.0029999997932463884,
+          "clean_active": 300,
+          "actions": {
+            "donor_amplitude": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                269,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    -0.11129660545353368,
+                    0.22271714922048996
+                  ],
+                  "gained": 2,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 1
+              }
+            },
+            "donor_amplitude_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                270,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16703786191536749
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_amplitude": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                268,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    -0.16703786191536749,
+                    0.27839643652561247
+                  ],
+                  "gained": 3,
+                  "lost": 2
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              }
+            },
+            "received_amplitude_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                269,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.1669449081803005
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "donor_phase": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                269,
+                246
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.16666666666666669
+                ],
+                "gained": 2,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "donor_phase_reverse": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                269,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.1669449081803005
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 3
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_phase": {
+              "correct": [
+                295,
+                292,
+                289,
+                286,
+                286,
+                268,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.16675931072818231,
+                    0.16675931072818231
+                  ],
+                  "gained": 1,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.33333333333333337,
+                  0.2222222222222222
+                ],
+                "gained": 3,
+                "lost": 4
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              }
+            },
+            "received_phase_reverse": {
+              "correct": [
+                295,
+                293,
+                289,
+                286,
+                286,
+                269,
+                247
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1798,
+                  "net": 2,
+                  "ci95_pp": [
+                    0.0,
+                    0.27824151363383415
+                  ],
+                  "gained": 2,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 2,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              }
+            }
+          }
+        }
+      },
+      "contrasts": {
+        "zero_lag": {
+          "amplitude": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0
+            },
+            "extra_rescues": 1,
+            "additional_harms": 1
+          },
+          "phase": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": -2,
+              "ci95_pp": [
+                -0.33333333333333337,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 3
+            },
+            "extra_rescues": 1,
+            "additional_harms": 1
+          },
+          "oracle": {
+            "all_repair": 5,
+            "donor_only": 1
+          }
+        },
+        "integer_lag": {
+          "amplitude": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 2
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 2
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "extra_rescues": 1,
+            "additional_harms": 0
+          },
+          "phase": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 1
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2
+            },
+            "extra_rescues": 0,
+            "additional_harms": 0
+          },
+          "oracle": {
+            "all_repair": 5,
+            "donor_only": 1
+          }
+        }
+      }
+    },
+    "hold1": {
+      "baselines": {
+        "native": [
+          293,
+          292,
+          292,
+          284,
+          288,
+          280,
+          247
+        ],
+        "fixed_pawr": [
+          293,
+          292,
+          292,
+          284,
+          288,
+          279,
+          249
+        ],
+        "parent": [
+          293,
+          292,
+          292,
+          284,
+          288,
+          280,
+          248
+        ]
+      },
+      "arms": {
+        "zero_lag": {
+          "active": 1800,
+          "mean_dose": 0.002984828781336546,
+          "clean_active": 300,
+          "actions": {
+            "donor_amplitude": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16685205784204674
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "donor_amplitude_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.2222222222222222
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "received_amplitude": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                289,
+                280,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 2,
+                  "ci95_pp": [
+                    0.0,
+                    0.27793218454697055
+                  ],
+                  "gained": 2,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 3,
+                "ci95_pp": [
+                  0.0,
+                  0.3888888888888889
+                ],
+                "gained": 3,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.33333333333333337
+                ],
+                "gained": 3,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              }
+            },
+            "received_amplitude_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.2222222222222222
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "donor_phase": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                289,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16685205784204674
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "donor_phase_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                279,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.16675931072818231,
+                    0.1667153047989624
+                  ],
+                  "gained": 1,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              }
+            },
+            "received_phase": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                289,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16685205784204674
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_phase_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                287,
+                280,
+                250
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    -0.16675931072818231,
+                    0.2783228481520178
+                  ],
+                  "gained": 3,
+                  "lost": 2
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.3888888888888889
+                ],
+                "gained": 4,
+                "lost": 2
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              }
+            }
+          }
+        },
+        "integer_lag": {
+          "active": 1800,
+          "mean_dose": 0.0029999997932463884,
+          "clean_active": 300,
+          "actions": {
+            "donor_amplitude": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16685205784204674
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "donor_amplitude_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                279,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": -1,
+                  "ci95_pp": [
+                    -0.16685205784204674,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.2777777777777778,
+                  0.1111111111111111
+                ],
+                "gained": 1,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": -1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 1
+              }
+            },
+            "received_amplitude": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                289,
+                279,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    -0.11123470522803114,
+                    0.22246941045606228
+                  ],
+                  "gained": 2,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.33333333333333337
+                ],
+                "gained": 3,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 1
+              }
+            },
+            "received_amplitude_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.2222222222222222
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "donor_phase": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.2222222222222222
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "donor_phase_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                288,
+                279,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.16675931072818231,
+                    0.1667153047989624
+                  ],
+                  "gained": 1,
+                  "lost": 1
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.1111111111111111,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 1
+              }
+            },
+            "received_phase": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                289,
+                280,
+                248
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 1,
+                  "ci95_pp": [
+                    0.0,
+                    0.16685205784204674
+                  ],
+                  "gained": 1,
+                  "lost": 0
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 2,
+                "ci95_pp": [
+                  0.0,
+                  0.2777777777777778
+                ],
+                "gained": 2,
+                "lost": 0
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.2777777777777778
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.16666666666666669
+                ],
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "received_phase_reverse": {
+              "correct": [
+                293,
+                292,
+                292,
+                284,
+                287,
+                280,
+                249
+              ],
+              "parent_same_support": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "direction": {
+                "dura_reference": {
+                  "n": 1799,
+                  "net": 0,
+                  "ci95_pp": [
+                    -0.22234574763757642,
+                    0.22234574763757642
+                  ],
+                  "gained": 2,
+                  "lost": 2
+                },
+                "gain_reference": {
+                  "n": 1,
+                  "net": 0,
+                  "ci95_pp": [
+                    0.0,
+                    0.0
+                  ],
+                  "gained": 0,
+                  "lost": 0
+                }
+              },
+              "native": {
+                "n": 1800,
+                "net": 1,
+                "ci95_pp": [
+                  -0.16666666666666669,
+                  0.33333333333333337
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "fixed_pawr": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              },
+              "parent": {
+                "n": 1800,
+                "net": 0,
+                "ci95_pp": [
+                  -0.2222222222222222,
+                  0.2222222222222222
+                ],
+                "gained": 2,
+                "lost": 2
+              }
+            }
+          }
+        }
+      },
+      "contrasts": {
+        "zero_lag": {
+          "amplitude": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 1
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0
+            },
+            "extra_rescues": 0,
+            "additional_harms": 0
+          },
+          "phase": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.25138888888889394
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2
+            },
+            "extra_rescues": 0,
+            "additional_harms": 0
+          },
+          "oracle": {
+            "all_repair": 4,
+            "donor_only": 0
+          }
+        },
+        "integer_lag": {
+          "amplitude": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": 2,
+              "ci95_pp": [
+                0.0,
+                0.2777777777777778
+              ],
+              "gained": 2,
+              "lost": 0
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 1
+            },
+            "extra_rescues": 0,
+            "additional_harms": 0
+          },
+          "phase": {
+            "positive_vs_reverse": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "donor_vs_same_dose_received": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 1
+            },
+            "reversed_donor_vs_reversed_received": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 2
+            },
+            "extra_rescues": 0,
+            "additional_harms": 0
+          },
+          "oracle": {
+            "all_repair": 4,
+            "donor_only": 0
+          }
+        }
+      }
+    }
+  },
+  "combined": {
+    "baselines": {
+      "native": [
+        588,
+        584,
+        581,
+        570,
+        574,
+        549,
+        493
+      ],
+      "fixed_pawr": [
+        588,
+        585,
+        581,
+        570,
+        574,
+        548,
+        495
+      ],
+      "parent": [
+        588,
+        584,
+        581,
+        570,
+        574,
+        549,
+        494
+      ]
+    },
+    "arms": {
+      "zero_lag": {
+        "active": 3600,
+        "mean_dose": 0.0029854392632842064,
+        "clean_active": 600,
+        "actions": {
+          "donor_amplitude": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              574,
+              549,
+              494
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.1388888888888889
+              ],
+              "gained": 3,
+              "lost": 2
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  -0.08344923504867872,
+                  0.13908205841446453
+                ],
+                "gained": 3,
+                "lost": 2
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.19444444444444445
+              ],
+              "gained": 4,
+              "lost": 2
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.1388888888888889,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 4
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.1388888888888889
+              ],
+              "gained": 3,
+              "lost": 2
+            }
+          },
+          "donor_amplitude_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.08346142504545127
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                0.0,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 0
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 5,
+              "lost": 5
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          "received_amplitude": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              575,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.19444444444444445
+              ],
+              "gained": 4,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 3,
+                "ci95_pp": [
+                  -0.027808676307007785,
+                  0.19476905954368393
+                ],
+                "gained": 4,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 4,
+              "ci95_pp": [
+                0.0,
+                0.25
+              ],
+              "gained": 5,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.2222222222222222
+              ],
+              "gained": 5,
+              "lost": 3
+            },
+            "parent": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.19444444444444445
+              ],
+              "gained": 4,
+              "lost": 1
+            }
+          },
+          "received_amplitude_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.08346142504545127
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                0.0,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 0
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 5,
+              "lost": 5
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          "donor_phase": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              575,
+              548,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  -0.055625474758694955,
+                  0.13896609227348528
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.19444444444444445,
+                0.19444444444444445
+              ],
+              "gained": 6,
+              "lost": 6
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            }
+          },
+          "donor_phase_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  -0.05561735261401557,
+                  0.13890914914636782
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.1388888888888889,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 4
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            }
+          },
+          "received_phase": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              575,
+              548,
+              494
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 0,
+                "ci95_pp": [
+                  -0.08337965536409116,
+                  0.08337965536409116
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1111111111111111
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": -1,
+              "ci95_pp": [
+                -0.20902777777777773,
+                0.16666666666666669
+              ],
+              "gained": 5,
+              "lost": 6
+            },
+            "parent": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 1
+            }
+          },
+          "received_phase_reverse": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              573,
+              549,
+              498
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 4,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.2777777777777778
+              ],
+              "gained": 6,
+              "lost": 2
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 4,
+                "ci95_pp": [
+                  -0.027816411682892908,
+                  0.27793218454697055
+                ],
+                "gained": 6,
+                "lost": 2
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 5,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.3055555555555556
+              ],
+              "gained": 7,
+              "lost": 2
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.25
+              ],
+              "gained": 5,
+              "lost": 2
+            },
+            "parent": {
+              "n": 3600,
+              "net": 4,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.2777777777777778
+              ],
+              "gained": 6,
+              "lost": 2
+            }
+          }
+        }
+      },
+      "integer_lag": {
+        "active": 3600,
+        "mean_dose": 0.0029999997932463884,
+        "clean_active": 600,
+        "actions": {
+          "donor_amplitude": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              574,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 2,
+                "ci95_pp": [
+                  -0.055586436909394105,
+                  0.16680567139282734
+                ],
+                "gained": 3,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.027777777777777776,
+                0.2222222222222222
+              ],
+              "gained": 4,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 3
+            },
+            "parent": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            }
+          },
+          "donor_amplitude_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              494
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 0,
+                "ci95_pp": [
+                  -0.08340283569641367,
+                  0.08337965536409116
+                ],
+                "gained": 1,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": -1,
+              "ci95_pp": [
+                -0.19444444444444445,
+                0.1388888888888889
+              ],
+              "gained": 4,
+              "lost": 5
+            },
+            "parent": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 1
+            }
+          },
+          "received_amplitude": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              575,
+              547,
+              496
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 5,
+              "lost": 3
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 2,
+                "ci95_pp": [
+                  -0.11114198388441232,
+                  0.22234574763757642
+                ],
+                "gained": 5,
+                "lost": 3
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.25
+              ],
+              "gained": 6,
+              "lost": 3
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 3
+            },
+            "parent": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 5,
+              "lost": 3
+            }
+          },
+          "received_amplitude_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  0.0,
+                  0.08346142504545127
+                ],
+                "gained": 1,
+                "lost": 0
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                0.0,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 0
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 5,
+              "lost": 5
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          "donor_phase": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              549,
+              494
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.08333333333333334
+              ],
+              "gained": 1,
+              "lost": 0
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": -1,
+              "ci95_pp": [
+                -0.19444444444444445,
+                0.1388888888888889
+              ],
+              "gained": 4,
+              "lost": 5
+            },
+            "parent": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "donor_phase_reverse": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              574,
+              548,
+              496
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1111111111111111
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  -0.055632823365785816,
+                  0.11129660545353368
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.1388888888888889,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 4
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1111111111111111
+              ],
+              "gained": 2,
+              "lost": 1
+            }
+          },
+          "received_phase": {
+            "correct": [
+              588,
+              584,
+              581,
+              570,
+              575,
+              548,
+              495
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 1,
+                "ci95_pp": [
+                  -0.05561735261401557,
+                  0.13892747985551543
+                ],
+                "gained": 2,
+                "lost": 1
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.16666666666666669
+              ],
+              "gained": 3,
+              "lost": 1
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 0,
+              "ci95_pp": [
+                -0.19444444444444445,
+                0.19444444444444445
+              ],
+              "gained": 6,
+              "lost": 6
+            },
+            "parent": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.1388888888888889
+              ],
+              "gained": 2,
+              "lost": 1
+            }
+          },
+          "received_phase_reverse": {
+            "correct": [
+              588,
+              585,
+              581,
+              570,
+              573,
+              549,
+              496
+            ],
+            "parent_same_support": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.19444444444444445
+              ],
+              "gained": 4,
+              "lost": 2
+            },
+            "direction": {
+              "dura_reference": {
+                "n": 3597,
+                "net": 2,
+                "ci95_pp": [
+                  -0.08335648791330925,
+                  0.19460661662496526
+                ],
+                "gained": 4,
+                "lost": 2
+              },
+              "gain_reference": {
+                "n": 3,
+                "net": 0,
+                "ci95_pp": [
+                  0.0,
+                  0.0
+                ],
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "native": {
+              "n": 3600,
+              "net": 3,
+              "ci95_pp": [
+                -0.05555555555555555,
+                0.2222222222222222
+              ],
+              "gained": 5,
+              "lost": 2
+            },
+            "fixed_pawr": {
+              "n": 3600,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 3
+            },
+            "parent": {
+              "n": 3600,
+              "net": 2,
+              "ci95_pp": [
+                -0.08333333333333334,
+                0.19444444444444445
+              ],
+              "gained": 4,
+              "lost": 2
+            }
+          }
+        }
+      }
+    },
+    "contrasts": {
+      "zero_lag": {
+        "amplitude": {
+          "positive_vs_reverse": {
+            "n": 3600,
+            "net": 0,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 2
+          },
+          "donor_vs_same_dose_received": {
+            "n": 3600,
+            "net": -2,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 3
+          },
+          "reversed_donor_vs_reversed_received": {
+            "n": 3600,
+            "net": 0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0
+          },
+          "extra_rescues": 1,
+          "additional_harms": 1
+        },
+        "phase": {
+          "positive_vs_reverse": {
+            "n": 3600,
+            "net": 0,
+            "ci95_pp": [
+              -0.1388888888888889,
+              0.1388888888888889
+            ],
+            "gained": 3,
+            "lost": 3
+          },
+          "donor_vs_same_dose_received": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.05555555555555555,
+              0.1388888888888889
+            ],
+            "gained": 2,
+            "lost": 1
+          },
+          "reversed_donor_vs_reversed_received": {
+            "n": 3600,
+            "net": -3,
+            "ci95_pp": [
+              -0.2222222222222222,
+              0.05555555555555555
+            ],
+            "gained": 2,
+            "lost": 5
+          },
+          "extra_rescues": 1,
+          "additional_harms": 1
+        },
+        "oracle": {
+          "all_repair": 9,
+          "donor_only": 1
+        }
+      },
+      "integer_lag": {
+        "amplitude": {
+          "positive_vs_reverse": {
+            "n": 3600,
+            "net": 2,
+            "ci95_pp": [
+              -0.08333333333333334,
+              0.19444444444444445
+            ],
+            "gained": 4,
+            "lost": 2
+          },
+          "donor_vs_same_dose_received": {
+            "n": 3600,
+            "net": 0,
+            "ci95_pp": [
+              -0.1388888888888889,
+              0.1388888888888889
+            ],
+            "gained": 3,
+            "lost": 3
+          },
+          "reversed_donor_vs_reversed_received": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.1388888888888889,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 2
+          },
+          "extra_rescues": 1,
+          "additional_harms": 0
+        },
+        "phase": {
+          "positive_vs_reverse": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 2
+          },
+          "donor_vs_same_dose_received": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.1388888888888889,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 2
+          },
+          "reversed_donor_vs_reversed_received": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.1111111111111111
+            ],
+            "gained": 3,
+            "lost": 4
+          },
+          "extra_rescues": 0,
+          "additional_harms": 0
+        },
+        "oracle": {
+          "all_repair": 9,
+          "donor_only": 1
+        }
+      }
+    }
+  }
+}

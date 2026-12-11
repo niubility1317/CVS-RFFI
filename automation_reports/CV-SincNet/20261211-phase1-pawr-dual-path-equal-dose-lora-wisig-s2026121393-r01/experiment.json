@@ -1,0 +1,187 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR equal-dose local donor contribution counterfactual",
+  "description": "Fixed source-only paired dose diagnostic. Equal 0.3% relative edit RMS per common valid window, donor and received-only directions, positive and reverse edits, magnitude and phase.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "5bcea66b6e9f72811cd16b9bc10ef8cd26ba14e6",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen exact same-domain source branches/dynamic reference and frozen evaluator. Shared valid supports.",
+    "physical_ids_ref": "Per domain two new disjoint source V 300/300, no U fits in this probe.",
+    "split_id": "Source V 2026121393/95, within-RX 1394/96",
+    "roles": {
+      "U_s": null,
+      "V": "Two new 300-packet source V per domain, no fitting/selection",
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Development source-only controlled counterfactual of donor direction utility; no target and no learned or deployment claims."
+  },
+  "checkpoint": {
+    "initialization": "Existing domain-matched PAWR paths and dynamic IQ reference; no new fits.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Eight equal-dose actions per geometry and existing baselines fixed before held data. Score independent only after all predictions."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-dual-path-equal-dose-root",
+    "gpu_policy": "WiSig GPU4 / LoRa GPU2, one new worker each; no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01 equal_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/controller.log 2>&1 &",
+    "stop_rule": "Abort if per-window dose differs, artifacts mismatch, runtime error or source manifest overlap. Negative source scoring completes."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold0-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold1-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold0-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold1-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Equal actual edited RMS per eligible window and same packet, positive versus reversed.",
+      "Local donor direction versus received-only direction, paired correct/harm and donor-only additional recoveries.",
+      "General absolute comparisons vs native true branch and frozen PAWR-Net."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Fixed source-only paired dose diagnostic. Equal 0.3% relative edit RMS per common valid window, donor and received-only directions, positive and reverse edits, magnitude and phase.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121393,
+        "data": 2026121393,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Source V 1393/95, physical stratification +1; old scene generator unchanged; no new weights.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fit",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/predict-hold0.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01 equal_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold0-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/hold1-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/wisig/scores.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Fixed source-only paired dose diagnostic. Equal 0.3% relative edit RMS per common valid window, donor and received-only directions, positive and reverse edits, magnitude and phase.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_equal_dose.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121393,
+        "data": 2026121393,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Source V 1393/95, physical stratification +1; old scene generator unchanged; no new weights.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fit",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/predict-hold0.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01 equal_dose 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold0-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/hold1-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/lora/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Same scene and packet, shared support for all directions in each geometry; dose normalized by window input.",
+    "No downstream classification head inference inside a generator. Frozen evaluator only produces truth-blind predictions for scoring.",
+    "Oracle diagnosis; official target access is absent."
+  ],
+  "registered_at": "2026-12-11T09:14:27+00:00"
+}
