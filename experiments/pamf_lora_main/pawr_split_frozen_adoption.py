@@ -25,11 +25,11 @@ FEATURES = group.FEATURES + 128 + len(fixed.ACTIONS) * 4 + 2 * fixed.FEATURES + 
 PHYSICS = 16
 
 
-def partition(ids, keys, known):
+def partition(ids, keys, known, *, sizes=SIZES, seed=SEED):
     choices = []
-    rng = np.random.default_rng(SEED)
-    counts = np.asarray(SIZES) // len(np.unique(keys))
-    if np.any(counts * len(np.unique(keys)) != SIZES):
+    rng = np.random.default_rng(seed)
+    counts = np.asarray(sizes) // len(np.unique(keys))
+    if np.any(counts * len(np.unique(keys)) != sizes):
         raise ValueError("Fit, calibration and held source-U counts must balance over groups")
     for k in np.unique(keys):
         pool = np.setdiff1d(ids[keys == k], known)
@@ -37,12 +37,12 @@ def partition(ids, keys, known):
         choices.append(np.split(pick, counts.cumsum()[:-1]))
     roles = tuple(np.concatenate(g) for g in zip(*choices, strict=True))
     joined = np.concatenate(roles)
-    if tuple(map(len, roles)) != SIZES or len(np.unique(joined)) != len(joined) or np.isin(joined, known).any():
+    if tuple(map(len, roles)) != sizes or len(np.unique(joined)) != len(joined) or np.isin(joined, known).any():
         raise ValueError("New adoption roles must have separate, previously unpaired physical packets")
     return roles
 
 
-def source(project, side):
+def source(project, side, *, sizes=SIZES, seed=SEED, exclude_adoption=False):
     old_bank, _, _ = compact.source(project, side)
     known = np.asarray(old_bank["physical_u_rows"], dtype=np.int64)
     if side == "lora":
@@ -65,7 +65,9 @@ def source(project, side):
         _, keys = np.unique(collection, axis=0, return_inverse=True)
         if samples.shape[1:] != (2, 256) or len(np.unique(keys)) != 15 or not np.isin(known, ids).all():
             raise ValueError("Unexpected WiSig source-U IQ layout or collection groups")
-    parts = partition(ids, keys, known)
+    if exclude_adoption:
+        known = np.concatenate((known, *partition(ids, keys, known)))
+    parts = partition(ids, keys, known, sizes=sizes, seed=seed)
     indexes = np.concatenate(parts)
     values = samples[indexes]
     if side == "wisig":
@@ -75,7 +77,7 @@ def source(project, side):
     if not bool(clean.isfinite().all()):
         raise ValueError("Nonfinite new source-U IQ")
     group_keys = keys[np.searchsorted(ids, indexes)]
-    return dict(clean=clean, physical_u_rows=indexes, source_group_rows=group_keys), np.split(np.arange(len(indexes)), np.cumsum(SIZES)[:-1])
+    return dict(clean=clean, physical_u_rows=indexes, source_group_rows=group_keys), np.split(np.arange(len(indexes)), np.cumsum(sizes)[:-1])
 
 
 def load_rank(project, side):
