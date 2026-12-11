@@ -1,0 +1,65 @@
+"""Publish and independently score the two STAR full-IQ 200-epoch rows."""
+import argparse
+import subprocess
+from pathlib import Path, PurePosixPath
+
+from experiments.cric_dura_comparison.io import read
+from .full_packet_publish import DATA_RUN
+from .publish import release, _quiet_child_options
+from .ra_author_pl_delivery import watch_score as score_frozen_rows
+from .star_b_iq8192_e200 import RUN, POOL_RUN
+
+
+ROWS = {
+    "dense": (RUN, "experiments.pamf_lora_main.star_b_iq8192_e200", [2, 1, 6, 0]),
+    "pool128": (POOL_RUN, "experiments.pamf_lora_main.star_b_iq8192_pool_e200", [4, 7, 5, 3]),
+}
+
+
+def publish(repo, output, context, ssh_config, variant):
+    run_id, runner, gpus = ROWS[variant]
+    ctx = read(context)
+    project = PurePosixPath(ctx["project"])
+    data = project / "releases" / f"{DATA_RUN}-release" / "data"
+    satellite = project / "runs/20261204-phase1-lora-author-w24sat-pl-m3-r01"
+    u_satellite = project / "runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01"
+    external = [
+        str(satellite / "satellite_source.json"), str(satellite / "L_s_satellite_raw.npy"),
+        str(u_satellite / "star_u_satellite_source.json"), str(u_satellite / "U_s_satellite_raw.npy"),
+        ctx["ibrff_model_root"], ctx["sdg_model_root"],
+    ]
+    code_commit = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], **_quiet_child_options()
+    ).decode().strip()
+    runtime = dict(
+        project=str(project), python=ctx["python"], frozen_sources={}, run_id=run_id,
+        code_commit=code_commit, runner=runner,
+        release_root=str(project / "releases" / f"{run_id}-release"),
+        run_root=str(project / "runs" / run_id),
+        source_root=str(data / "source"), target_root=str(data / "target"),
+        satellite_root=str(satellite), u_satellite_root=str(u_satellite),
+        ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
+        external_releases=external, allowed_gpus=gpus,
+        max_compute_processes=8, min_free_mib=8500,
+    )
+    return release(repo, output, runtime, ssh_config)
+
+
+def watch_score(submit, ssh_config, dataset, output, variant):
+    run_id, _, _ = ROWS[variant]
+    return score_frozen_rows(submit, ssh_config, dataset, output,
+                             run_id=run_id, variants=("star_b",))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    actions = parser.add_subparsers(dest="kind", required=True)
+    for name, fields in (("publish", ("repo", "output", "context", "ssh-config")),
+                         ("watch-score", ("submit", "ssh-config", "dataset", "output"))):
+        action = actions.add_parser(name)
+        for field in fields:
+            action.add_argument(f"--{field}", type=Path, required=True)
+        action.add_argument("--variant", choices=ROWS, required=True)
+    args = vars(parser.parse_args())
+    kind = args.pop("kind")
+    {"publish": publish, "watch-score": watch_score}[kind](**args)

@@ -64,7 +64,7 @@ def smoke(config):
     optimizer, domain_optimizer = train._star_optimizers(model,domain,cfg,config)
     model.train()
     loss,accepted = star.objective(model,domain,(clean,sat,labels),
-        (unlabeled,unlabeled_sat,u_receivers),teacher,temperature,41,cfg,labeled_receivers=receivers)
+        (unlabeled,unlabeled_sat,u_receivers),teacher,temperature,cfg.frozen_teacher_epoch + 1,cfg,labeled_receivers=receivers)
     if not torch.isfinite(loss) or int(accepted) != 32:
         raise ValueError("STAR B all-accepted PL smoke failed")
     optimizer.zero_grad(set_to_none=True)
