@@ -16,7 +16,7 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix ]]
+[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix || $phase = stage_dose ]]
 run() {
     local stage=$1 side=$2
     shift 2
@@ -47,6 +47,25 @@ worker() {
 }
 cd "$release"
 pids=()
+if [[ "$phase" = stage_dose ]]; then
+    for side in wisig lora; do
+        gpu=$wisig_gpu
+        if [[ "$side" = lora ]]; then gpu=$lora_gpu; fi
+        CUDA_VISIBLE_DEVICES=$gpu run scan "$side" > "$out/$side/source-u.log" 2>&1 &
+        pids+=("$!")
+    done
+    echo LAUNCHED "${pids[@]}"
+    status=0
+    for pid in "${pids[@]}"; do
+        wait "$pid" || status=1
+    done
+    test "$status" = 0
+    for side in wisig lora; do
+        grep -qx "PAWR_STAGE_DOSE_U_COMPLETE $side" "$out/$side/source-u.log"
+    done
+    echo ALL_SOURCE_U
+    exit 0
+fi
 if [[ "$phase" != audit ]]; then
     audit=$project/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01
     grep -qx ALL_SCORED "$audit/controller.log"
