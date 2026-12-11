@@ -1,0 +1,57 @@
+{
+  "side": "wisig",
+  "packets": [
+    1200,
+    900,
+    360
+  ],
+  "support": {
+    "donor_amplitude": {
+      "gain": 0,
+      "harm": 1
+    },
+    "received_phase_reverse": {
+      "gain": 1,
+      "harm": 2
+    }
+  },
+  "calibration": {
+    "balanced": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.1
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.1
+      }
+    },
+    "protected": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      }
+    }
+  },
+  "seconds": 160.49208266008645
+}

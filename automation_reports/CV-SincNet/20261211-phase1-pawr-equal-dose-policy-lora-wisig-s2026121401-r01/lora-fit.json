@@ -1,0 +1,57 @@
+{
+  "side": "lora",
+  "packets": [
+    1200,
+    900,
+    360
+  ],
+  "support": {
+    "donor_amplitude": {
+      "gain": 13,
+      "harm": 12
+    },
+    "received_phase_reverse": {
+      "gain": 12,
+      "harm": 10
+    }
+  },
+  "calibration": {
+    "balanced": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      }
+    },
+    "protected": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      }
+    }
+  },
+  "seconds": 473.9261331767775
+}
