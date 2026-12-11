@@ -49,14 +49,14 @@ def synthetic_components(x,seed,view):
 
 
 @torch.no_grad()
-def branch_cache(paths,bank,rows,batch,side):
+def branch_cache(paths,bank,rows,batch,side,*,seed=SEED):
     clean=bank["clean"][rows.tolist()]
     d,g=[],[]
     for view in range(3):
         for i in range(0,len(rows),batch):
             x=clean[i:i+batch].cuda()
             y,truth=(x,torch.zeros_like(x[:,None]).expand(-1,2,-1)) if view==0 else synthetic_components(
-                x,SEED+100_003*view+i,view)
+                x,seed+100_003*view+i,view)
             observed,mid,rot,rms,innovation=native.gain_input(paths,y)
             gt=truth.unflatten(-1,observed.shape[-2:])*rot[:,None].conj()/rms[:,None]
             g0,g1=native.gain_branch(observed,mid,innovation)

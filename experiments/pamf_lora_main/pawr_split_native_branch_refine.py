@@ -132,18 +132,27 @@ def pack_dura(y, result, observed, rotation, rms):
 
 
 def traces(paths, adapted, y):
+    return trace_variants(paths,y,(adapted,))[0]
+
+
+def trace_variants(paths,y,adapters):
     observed, mid, rot, rms, innovation = gain_input(paths, y)
     tiles = observed.reshape(-1, 256) if y.shape[-1] != 256 else y
     inputs = dura_input(paths.dura, tiles)
-    ends, mids = [], []
-    for version in (None, *NAMES):
-        d_model = {} if version is None else {version: adapted[f"dura_{version}"]}
-        g_model = {} if version is None else {version: adapted[f"gain_{version}"]}
+    def branch_outputs(d_model,g_model):
         d_mid, d = pack_dura(y, dura_branch(paths.dura, tiles, *inputs, **d_model), observed, rot, rms)
         g_mid, g = gain_branch(observed, mid, innovation, **g_model)
-        ends.append(torch.stack((d, q.dual.complex_from_frames(y, g - observed, rot, rms)), 1))
-        mids.append(torch.stack((d_mid, q.dual.complex_from_frames(y, g_mid - observed, rot, rms)), 1))
-    return torch.stack(ends, 1), torch.stack(mids, 1)
+        return (torch.stack((d,q.dual.complex_from_frames(y,g-observed,rot,rms)),1),
+                torch.stack((d_mid,q.dual.complex_from_frames(y,g_mid-observed,rot,rms)),1))
+
+    base=branch_outputs({}, {})
+    results=[]
+    for adapted in adapters:
+        evolved=[branch_outputs({kind:adapted[f"dura_{kind}"]},{kind:adapted[f"gain_{kind}"]})
+                 for kind in NAMES]
+        end,middle=zip(base,*evolved,strict=True)
+        results.append((torch.stack(end,1),torch.stack(middle,1)))
+    return tuple(results)
 
 
 def partition_roles(project, side, *, hold_seed=SEED, additional_exclusions=()):

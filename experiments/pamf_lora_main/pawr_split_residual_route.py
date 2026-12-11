@@ -109,9 +109,9 @@ def observe(y,state,parent,adapter,model,threshold):
 
 
 @torch.no_grad()
-def describe(y,ref,wave,mask,adoption,cl,threshold,width):
+def describe(y,ref,wave,mask,adoption,cl,threshold,width,*,arms=(3,4,5)):
     h,e,drift=q.cg.cross.crossfit(y,ref,width)
-    d=(wave[:,:,(3,4,5)]-ref[:,None,None]).unflatten(-1,(-1,width))
+    d=(wave[:,:,arms]-ref[:,None,None]).unflatten(-1,(-1,width))
     d=d.permute(0,3,1,2,4)
     applied=mix.linear_measurement(d,h.unflatten(1,(-1,width)))
     residual=e.unflatten(-1,(-1,width))
@@ -226,10 +226,10 @@ def direct(z):
     return gain-1.55*harm+.07*z[...,2]+.075*z[...,3:5].amin(-1)
 
 
-def fit_head(panes,limit,side):
+def fit_head(panes,limit,side,*,option_count=len(OPTIONS),seed=SEED,steps=ROUTE_STEPS):
     f,g,m,a,_,hit,logit=(torch.cat(x) for x in zip(*panes,strict=True))
-    hi=hit.unflatten(1,(len(OPTIONS),3))[:,:,0]
-    l=logit.unflatten(1,(len(OPTIONS),3))
+    hi=hit.unflatten(1,(option_count,3))[:,:,0]
+    l=logit.unflatten(1,(option_count,3))
     move=hi.long()-hi[:,:1].long()
     margin=((l[:,:,0]-l[:,:1,0])/.18).asinh()
     removal=((l[:,:,:1]-l[:,:,1:])/.18).asinh()
@@ -243,9 +243,9 @@ def fit_head(panes,limit,side):
     print("PAWR_RESIDUAL_ROUTE_PRIOR",side,prior.tolist(),"eligible",len(rows),"rare",len(conflict),flush=True)
     model=Route().cuda()
     optimizer=torch.optim.AdamW(model.parameters(),lr=.00042,weight_decay=.013)
-    rng=torch.Generator().manual_seed(SEED)
+    rng=torch.Generator().manual_seed(seed)
     sample=lambda s,n:s[torch.randint(len(s),(n,),generator=rng)]
-    for step in range(1,ROUTE_STEPS+1):
+    for step in range(1,steps+1):
         core=torch.cat((sample(rows,48),sample(enrolled,44)))
         idx=core if not len(conflict) else torch.cat((core,sample(conflict,22)))
         u=model(f[idx].cuda().float(),g[idx].cuda(),m[idx].cuda())
@@ -256,14 +256,14 @@ def fit_head(panes,limit,side):
         mg=F.smooth_l1_loss(u[:n,:,2],margin[core].cuda())
         effect=F.smooth_l1_loss(u[:,:,3:5],removal[idx].cuda())
         score=direct(u)
-        score=score*score.new_tensor((0.,1.,1.,1.))
+        score=torch.cat((torch.zeros_like(score[:,:1]),score[:,1:]),1)
         rank=change[:,:,None]>change[:,None,:]
         pair=(F.softplus(.045+score[:,None,:]-score[:,:,None])*rank).sum()/rank.sum().clamp_min(1)
         loss=ce+.46*mg+.34*effect+.48*pair
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         optimizer.step()
-        if step in (1,800,1600,ROUTE_STEPS):
+        if step in (1,800,1600,steps):
             if not bool(loss.isfinite()):
                 raise ValueError("Nonfinite route objective")
             print("PAWR_RESIDUAL_ROUTE_FIT",side,step,float(loss.detach()),flush=True)
