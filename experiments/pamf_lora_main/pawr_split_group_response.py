@@ -54,10 +54,15 @@ def features(y,end,mid,anchor,a,pool,support,norm):
     return torch.cat((bins_stat,basic,dims,stat),2)
 
 
-def observe(y,paths,parent):
+def extract(y,paths,parent):
     end,mid=paths(y)
     anchor=study.parent_index(y,end,mid,parent)
     a,pool,support,norm=clean.basis_pool(y,end,mid,anchor)
+    return end,mid,anchor,a,pool,support,norm
+
+
+def observe(y,paths,parent):
+    end,mid,anchor,a,pool,support,norm=extract(y,paths,parent)
     return end,anchor,a,pool,support,norm,features(y,end,mid,anchor,a,pool,support,norm)
 
 
@@ -129,14 +134,15 @@ def response_score(gradient,support):
 
 class Recovery(nn.Module):
     """Same-domain IQ-only inference with a single selected joint dose."""
-    def __init__(self,paths,parent,model,cut,dose):
+    def __init__(self,paths,parent,model,cut,dose,observer=observe):
         super().__init__()
         self.paths,self.parent,self.model=paths,parent,model
+        self.observer=observer
         self.register_buffer("cut",torch.as_tensor(cut))
         self.dose=oracle.DOSES.index(dose)
 
     def forward(self,y):
-        _,_,a,pool,s,norm,f=observe(y,self.paths,self.parent)
+        _,_,a,pool,s,norm,f=self.observer(y,self.paths,self.parent)
         d=estimate(self.model,f)
         waves,support=oracle.candidates(y,a,pool,s,norm,d)
         k=2*len(oracle.DOSES)+self.dose
@@ -145,11 +151,11 @@ class Recovery(nn.Module):
 
 
 @torch.no_grad()
-def cutoffs(ranks,paths,parent,bank,rows,batch):
+def cutoffs(ranks,paths,parent,bank,rows,batch,observer=observe):
     data=[]
     for y in bank["clean"][rows.tolist()].split(batch):
         y=y.cuda()
-        _,_,a,pool,s,norm,f=observe(y,paths,parent)
+        _,_,a,pool,s,norm,f=observer(y,paths,parent)
         scores=[]
         for rank in ranks:
             d=estimate(rank,f)
@@ -163,7 +169,7 @@ def cutoffs(ranks,paths,parent,bank,rows,batch):
 
 
 @torch.no_grad()
-def inspect(project,side,paths,parent,ranks,cut,teacher,bank,rows,batch):
+def inspect(project,side,paths,parent,ranks,cut,teacher,bank,rows,batch,observer=observe):
     raw=bank["clean"][rows.tolist()]
     label=torch.cat([teacher(y.cuda()) for y in raw.split(batch)]).argmax(1)
     classes=dual.identity.CLASSES_PER_SIDE[side]
@@ -173,7 +179,7 @@ def inspect(project,side,paths,parent,ranks,cut,teacher,bank,rows,batch):
         records=[]
         for i in range(0,len(rows),batch):
             y=packets[i:i+batch].cuda()
-            end,anchor,a,pool,s,norm,f=observe(y,paths,parent)
+            end,anchor,a,pool,s,norm,f=observer(y,paths,parent)
             grad=[estimate(rank,f) for rank in ranks]
             choices=[oracle.candidates(y,a,pool,s,norm,d) for d in grad]
             common=choices[0][1]&choices[1][1]
