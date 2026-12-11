@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR spatial placement and independent clean-safe admission",
+  "description": "Train PAWR spatial branch allocation with an explicit joint-versus-single utility. Independently train IQ-only packet opportunity, risk and clean protection. Match actual dose and coverage to strong controls.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "b8f814727a28ad7fe0b37b36f8d7a0709ba3c5b8",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_window_policy.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Each side's independently trained frozen restoration heads and frozen default recognition. Same dose and support for all spatial and same-window choices.",
+    "physical_ids_ref": "1589 exact same-side 1800 rank-fit and 1440 gate-fit and 360 IQ cal. WiSig two new 450-packet held panels with 1639/1643 removed. LoRa prior 1613 already exposed held diagnostics; 180 unseen LoRa are still reserved.",
+    "split_id": "WiSig 1653 fresh hold and LoRa replay, independent fit and gate roles from 1589.",
+    "roles": {
+      "U_s": "Own-side clean pseudo identity on fit and held only. Residual IQ plus known synthetic scene clean membership as a fit label. IQ-only calibration, never read source TX truth.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source U diagnostic. No TX, V, target or cross-dataset weights. LoRa physical split exposed."
+  },
+  "checkpoint": {
+    "initialization": "New position and independent adoption heads trained only on same-side source U. Frozen physical and guided 1627 predecessors and adaptive IQ reference.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Compare stable gain vs WiSig original DURA and LoRa formal native real gain, and fixed PAWR, with both matched branch ablations and clean protection. Replayed LoRa cannot authorize formal seven by itself."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-window-policy-root",
+    "gpu_policy": "N607 GPU4 WiSig and GPU5 LoRa, one new worker each, all other owners untouched. GPU7 was ruled out by preflight before release.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01 window_policy 4 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop wrong contract, invalid no-query shape, nonfinite outputs or an unintended dose/window change."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/window-policy.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/window-policy.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Candidate type outcome and paired margin relative to the safer of the two single-branch contexts.",
+      "Exact common 0.6% RMS at 5%, 20%, 50% equal packet counts plus fixed thresholds with optional clean protection floor.",
+      "Both native path controls, fixed PAWR, previous deployed protected policy, per-branch removal and equal-joint fallback, clean errors and coverage."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Train PAWR spatial branch allocation with an explicit joint-versus-single utility. Independently train IQ-only packet opportunity, risk and clean protection. Match actual dose and coverage to strong controls.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121653,
+        "split": 2026121653,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1653 WiSig fresh hold, LoRa repeated 1613 U; 1653/1654 model steps, exact 1589 fitting/calibration.",
+      "k": null,
+      "scenario": "Same-source practical & clean",
+      "optimizer": "AdamW",
+      "lr": 0.00044,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 rank fit, 1440 distinct gate fit, 2500/2400 steps. IQ-only 360 calibration and two 450 packet holds per side.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01 window_policy 4 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/wisig/window-policy.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Train PAWR spatial branch allocation with an explicit joint-versus-single utility. Independently train IQ-only packet opportunity, risk and clean protection. Match actual dose and coverage to strong controls.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_window_policy.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121653,
+        "split": 2026121653,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1653 WiSig fresh hold, LoRa repeated 1613 U; 1653/1654 model steps, exact 1589 fitting/calibration.",
+      "k": null,
+      "scenario": "Same-source practical & clean",
+      "optimizer": "AdamW",
+      "lr": 0.00044,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 rank fit, 1440 distinct gate fit, 2500/2400 steps. IQ-only 360 calibration and two 450 packet holds per side.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01 window_policy 4 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/lora/window-policy.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Clean-floor scores are calibrated using simulated clean IQ only. The learned clean evidence is an admission score, not a runtime scene label.",
+    "All matched ablations retain the selected physical packets, reference, windows and RMS. Clean-floor coverage can differ, recorded separately."
+  ],
+  "registered_at": "2026-12-11T15:10:51+00:00"
+}
