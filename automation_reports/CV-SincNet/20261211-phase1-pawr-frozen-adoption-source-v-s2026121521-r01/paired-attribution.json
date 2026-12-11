@@ -1,0 +1,240 @@
+{
+  "wisig": {
+    "actual_writes": 3721,
+    "ref_vs_native": {
+      "n": 18000,
+      "net": 3,
+      "ci95_pp": [
+        0.0,
+        0.044444444444444446
+      ],
+      "gained": 3,
+      "lost": 0
+    },
+    "edit_vs_ref": {
+      "n": 3721,
+      "net": 15,
+      "ci95_pp": [
+        0.10525254405559692,
+        0.7059500450686602
+      ],
+      "gained": 24,
+      "lost": 9
+    },
+    "donor_vs_receive": {
+      "n": 3721,
+      "net": 7,
+      "ci95_pp": [
+        0.0,
+        0.39657104511094476
+      ],
+      "gained": 11,
+      "lost": 4
+    },
+    "harm_with_safe_control": 2,
+    "both_controls_also_flip": 7,
+    "missed_correct_control": 3,
+    "observed_best_of_three_max_net": 20,
+    "geometry": {
+      "receive": {
+        "edits": 23,
+        "fix": 1,
+        "harm": 0
+      },
+      "donor": {
+        "edits": 1140,
+        "fix": 5,
+        "harm": 1
+      },
+      "joint": {
+        "edits": 697,
+        "fix": 9,
+        "harm": 2
+      },
+      "unique_donor": {
+        "edits": 651,
+        "fix": 3,
+        "harm": 0
+      },
+      "orthogonal_equal": {
+        "edits": 376,
+        "fix": 1,
+        "harm": 3
+      },
+      "orthogonal_weighted": {
+        "edits": 834,
+        "fix": 5,
+        "harm": 3
+      }
+    },
+    "reference": {
+      "dura": {
+        "edits": 3721,
+        "fix": 24,
+        "harm": 9
+      },
+      "gain": {
+        "edits": 0,
+        "fix": 0,
+        "harm": 0
+      }
+    },
+    "scenario": {
+      "practical_high": {
+        "edits": 726,
+        "ref_vs_native": 0,
+        "selected_vs_ref": 3,
+        "selected_vs_native": 3
+      },
+      "practical_mid": {
+        "edits": 689,
+        "ref_vs_native": 1,
+        "selected_vs_ref": 1,
+        "selected_vs_native": 2
+      },
+      "practical_low_suburban": {
+        "edits": 678,
+        "ref_vs_native": 1,
+        "selected_vs_ref": 6,
+        "selected_vs_native": 7
+      },
+      "practical_high_urban": {
+        "edits": 687,
+        "ref_vs_native": 0,
+        "selected_vs_ref": 2,
+        "selected_vs_native": 2
+      },
+      "practical_mid_urban": {
+        "edits": 523,
+        "ref_vs_native": 0,
+        "selected_vs_ref": 4,
+        "selected_vs_native": 4
+      },
+      "practical_low_urban": {
+        "edits": 418,
+        "ref_vs_native": 1,
+        "selected_vs_ref": -1,
+        "selected_vs_native": 0
+      }
+    }
+  },
+  "lora": {
+    "actual_writes": 1117,
+    "ref_vs_native": {
+      "n": 5400,
+      "net": -6,
+      "ci95_pp": [
+        -0.24074074074074076,
+        0.0
+      ],
+      "gained": 3,
+      "lost": 9
+    },
+    "edit_vs_ref": {
+      "n": 1117,
+      "net": -10,
+      "ci95_pp": [
+        -1.9775729281803667,
+        0.09046311024704452
+      ],
+      "gained": 10,
+      "lost": 20
+    },
+    "donor_vs_receive": {
+      "n": 1117,
+      "net": 1,
+      "ci95_pp": [
+        -0.6846531984953771,
+        0.8485731189902574
+      ],
+      "gained": 12,
+      "lost": 11
+    },
+    "harm_with_safe_control": 11,
+    "both_controls_also_flip": 9,
+    "missed_correct_control": 3,
+    "observed_best_of_three_max_net": 4,
+    "geometry": {
+      "receive": {
+        "edits": 100,
+        "fix": 3,
+        "harm": 2
+      },
+      "donor": {
+        "edits": 20,
+        "fix": 0,
+        "harm": 2
+      },
+      "joint": {
+        "edits": 260,
+        "fix": 0,
+        "harm": 0
+      },
+      "unique_donor": {
+        "edits": 263,
+        "fix": 5,
+        "harm": 11
+      },
+      "orthogonal_equal": {
+        "edits": 105,
+        "fix": 0,
+        "harm": 2
+      },
+      "orthogonal_weighted": {
+        "edits": 369,
+        "fix": 2,
+        "harm": 3
+      }
+    },
+    "reference": {
+      "dura": {
+        "edits": 0,
+        "fix": 0,
+        "harm": 0
+      },
+      "gain": {
+        "edits": 1117,
+        "fix": 10,
+        "harm": 20
+      }
+    },
+    "scenario": {
+      "practical_high": {
+        "edits": 297,
+        "ref_vs_native": -1,
+        "selected_vs_ref": 1,
+        "selected_vs_native": 0
+      },
+      "practical_mid": {
+        "edits": 220,
+        "ref_vs_native": 0,
+        "selected_vs_ref": -2,
+        "selected_vs_native": -2
+      },
+      "practical_low_suburban": {
+        "edits": 127,
+        "ref_vs_native": -1,
+        "selected_vs_ref": -3,
+        "selected_vs_native": -4
+      },
+      "practical_high_urban": {
+        "edits": 273,
+        "ref_vs_native": 0,
+        "selected_vs_ref": -3,
+        "selected_vs_native": -3
+      },
+      "practical_mid_urban": {
+        "edits": 133,
+        "ref_vs_native": -2,
+        "selected_vs_ref": -4,
+        "selected_vs_native": -6
+      },
+      "practical_low_urban": {
+        "edits": 67,
+        "ref_vs_native": -2,
+        "selected_vs_ref": 1,
+        "selected_vs_native": -1
+      }
+    }
+  }
+}
