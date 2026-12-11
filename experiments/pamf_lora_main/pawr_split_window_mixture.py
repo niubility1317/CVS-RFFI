@@ -225,6 +225,16 @@ def weighted_basis(coeff,basis):
     return (coeff[...,None]*basis.flatten(2,3)).sum(-2)
 
 
+def branch_proposals(old,new,data,model):
+    coeff,ratio=coefficient(model,data)
+    both=coeff[:,:,0]
+    waves=(weighted_basis(both,old),
+        weighted_basis(both,torch.stack((new[:,:,0],old[:,:,1]),2)),
+        weighted_basis(both,torch.stack((old[:,:,0],new[:,:,1]),2)),
+        weighted_basis(both,new),weighted_basis(coeff[:,:,1],new),weighted_basis(coeff[:,:,2],new))
+    return torch.stack(waves,1),ratio
+
+
 @torch.no_grad()
 def waveforms(refs,physical,old,new,data,scale,support,models):
     ref=refs[:,1]
@@ -232,13 +242,8 @@ def waveforms(refs,physical,old,new,data,scale,support,models):
     ref_block=ref.unflatten(-1,(-1,width))
     all_wave, ratios = [], []
     for name in MIXES:
-        c,ratio=coefficient(models[name] if name in models else None,data)
-        both=c[:,:,0]
-        candidates=(weighted_basis(both,old),
-            weighted_basis(both,torch.stack((new[:,:,0],old[:,:,1]),2)),
-            weighted_basis(both,torch.stack((old[:,:,0],new[:,:,1]),2)),
-            weighted_basis(both,new),weighted_basis(c[:,:,1],new),weighted_basis(c[:,:,2],new))
-        all_wave.append(torch.stack(candidates,1))
+        wave,ratio=branch_proposals(old,new,data,models[name] if name in models else None)
+        all_wave.append(wave)
         ratios.append(ratio)
     basis=torch.stack(all_wave,1)
     units=q.eq.unit_direction(basis)
