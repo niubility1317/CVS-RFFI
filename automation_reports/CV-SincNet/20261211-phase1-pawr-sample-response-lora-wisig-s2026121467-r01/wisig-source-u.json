@@ -1,0 +1,1777 @@
+{
+  "side": "wisig",
+  "train": 1200,
+  "calibration": 360,
+  "held": 540,
+  "views": [
+    {
+      "scene": 0,
+      "reference": 540,
+      "native": 540,
+      "fixed_pawr": 540,
+      "available": 540,
+      "modes": {
+        "group_summary": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.026870204135775566
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.2059599608182907
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.051586735993623734
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.39678654074668884
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 539,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.09344453364610672
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.7245463728904724
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.03283842280507088
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.22419579327106476
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.06322068721055984
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.43142175674438477
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.11775004863739014
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.7744482159614563
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.034289758652448654,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.22039532661437988,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.06631573289632797,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.42059803009033203,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 539,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.12437184900045395,
+                "vs_received": [
+                  1,
+                  1
+                ],
+                "vs_donor": [
+                  0,
+                  1
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    1
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.7535381317138672,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "raw_iq": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 539,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.03063986822962761
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.2155616283416748
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 538,
+                "gain": 0,
+                "harm": 2,
+                "margin": 0.05875552073121071
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.41499194502830505
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 538,
+                "gain": 0,
+                "harm": 2,
+                "margin": 0.10758157819509506
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.7616689801216125
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.03887464851140976
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.24209459125995636
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.0752701386809349
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.46593475341796875
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.13898280262947083
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.8238325119018555
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.0401935912668705,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.23625946044921875,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.07806486636400223,
+                "vs_received": [
+                  2,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.4534337520599365,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4185,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.14530335366725922,
+                "vs_received": [
+                  2,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    480,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    60,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 6,
+                "windows": 48,
+                "correct": 540,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.8030145764350891,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    6,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 1,
+      "reference": 522,
+      "native": 522,
+      "fixed_pawr": 523,
+      "available": 540,
+      "modes": {
+        "group_summary": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.033952027559280396
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.1628422886133194
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.06398947536945343
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.29349571466445923
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.11422792822122574
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.510700523853302
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.05501312017440796
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.24233019351959229
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.10310202836990356
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.43931668996810913
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.1799004226922989
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.7316081523895264
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.057575371116399765,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.26594167947769165,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    38,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.10788755118846893,
+                "vs_received": [
+                  0,
+                  1
+                ],
+                "vs_donor": [
+                  0,
+                  1
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.4801046848297119,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    38,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.19007758796215057,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    2,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 38,
+                "windows": 304,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.8072168827056885,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    38,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "raw_iq": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.04036503657698631
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 522,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.17192025482654572
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.07693161070346832
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.3233172297477722
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.14205271005630493
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.5838863253593445
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.0659620612859726
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 522,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.26746025681495667
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.12570220232009888
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.5018274188041687
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.2256980836391449
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.8854433298110962
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.07226045429706573,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  1,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    2,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.29543963074684143,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  1,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    46,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.13743557035923004,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    2,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.5502130389213562,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    46,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 540,
+                "windows": 4319,
+                "correct": 524,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.24900449812412262,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    540,
+                    2,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 46,
+                "windows": 368,
+                "correct": 523,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.9729981422424316,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    46,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 2,
+      "reference": 495,
+      "native": 495,
+      "fixed_pawr": 497,
+      "available": 538,
+      "modes": {
+        "group_summary": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.022835345938801765
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.09192850440740585
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 495,
+                "gain": 3,
+                "harm": 3,
+                "margin": 0.04420127347111702
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 494,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.17319822311401367
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 4,
+                "harm": 3,
+                "margin": 0.08031675219535828
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 494,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.30452704429626465
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.03650856763124466
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.12120842933654785
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 493,
+                "gain": 2,
+                "harm": 4,
+                "margin": 0.0698830857872963
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 494,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.22317378222942352
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 494,
+                "gain": 3,
+                "harm": 4,
+                "margin": 0.1251107007265091
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 494,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.38233062624931335
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.039706554263830185,
+                "vs_received": [
+                  0,
+                  1
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.13475264608860016,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    36,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 2,
+                "harm": 1,
+                "margin": 0.07613740116357803,
+                "vs_received": [
+                  3,
+                  2
+                ],
+                "vs_donor": [
+                  3,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    2,
+                    1
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.24935835599899292,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  1,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    36,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 4,
+                "harm": 3,
+                "margin": 0.1367691457271576,
+                "vs_received": [
+                  2,
+                  2
+                ],
+                "vs_donor": [
+                  2,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    4,
+                    3
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 36,
+                "windows": 288,
+                "correct": 494,
+                "gain": 0,
+                "harm": 1,
+                "margin": 0.42126449942588806,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    36,
+                    0,
+                    1
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "raw_iq": {
+          "received": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.031353142112493515
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.10649231821298599
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 497,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.06106778606772423
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.20224939286708832
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 497,
+                "gain": 2,
+                "harm": 0,
+                "margin": 0.11581454426050186
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.36978694796562195
+              }
+            }
+          },
+          "donor": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.05156916007399559
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.16098274290561676
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 498,
+                "gain": 3,
+                "harm": 0,
+                "margin": 0.0997907817363739
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.30203375220298767
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 498,
+                "gain": 3,
+                "harm": 0,
+                "margin": 0.18426689505577087
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.5257658958435059
+              }
+            }
+          },
+          "joint": {
+            "0.003": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.05607137084007263,
+                "vs_received": [
+                  1,
+                  1
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 495,
+                "gain": 0,
+                "harm": 0,
+                "margin": 0.17852026224136353,
+                "vs_received": [
+                  0,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    45,
+                    0,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.006": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 498,
+                "gain": 3,
+                "harm": 0,
+                "margin": 0.10885796695947647,
+                "vs_received": [
+                  2,
+                  1
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    3,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.33604517579078674,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    45,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            },
+            "0.012": {
+              "matched": {
+                "edits": 538,
+                "windows": 4304,
+                "correct": 496,
+                "gain": 3,
+                "harm": 2,
+                "margin": 0.20200131833553314,
+                "vs_received": [
+                  2,
+                  3
+                ],
+                "vs_donor": [
+                  0,
+                  2
+                ],
+                "reference_anchor": {
+                  "0": [
+                    538,
+                    3,
+                    2
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "clean_calibrated": {
+                "edits": 45,
+                "windows": 360,
+                "correct": 496,
+                "gain": 1,
+                "harm": 0,
+                "margin": 0.5833439826965332,
+                "vs_received": [
+                  1,
+                  0
+                ],
+                "vs_donor": [
+                  0,
+                  0
+                ],
+                "reference_anchor": {
+                  "0": [
+                    45,
+                    1,
+                    0
+                  ],
+                  "1": [
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 414.45771255809814,
+  "claim": "Held source U with own-side pseudo label, actual matched correction only."
+}

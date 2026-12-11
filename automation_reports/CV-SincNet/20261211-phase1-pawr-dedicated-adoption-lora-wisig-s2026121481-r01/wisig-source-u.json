@@ -1,0 +1,508 @@
+{
+  "side": "wisig",
+  "fit": 900,
+  "calibration": 360,
+  "held": 540,
+  "views": [
+    {
+      "scene": 0,
+      "reference": 540,
+      "native": 540,
+      "fixed_pawr": 540,
+      "supported": 540,
+      "modes": {
+        "gradient_energy": {
+          "0.05": {
+            "calibrated": {
+              "edits": 2,
+              "windows": 16,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 214,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 38,
+              "windows": 302,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 857,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 102,
+              "windows": 810,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2125,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "fitted_risk": {
+          "0.05": {
+            "calibrated": {
+              "edits": 19,
+              "windows": 150,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 214,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 79,
+              "windows": 626,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 857,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 262,
+              "windows": 2073,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2137,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "fitted_risk_clean": {
+          "0.05": {
+            "calibrated": {
+              "edits": 0,
+              "windows": 0,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 214,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 0,
+              "windows": 0,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 857,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 0,
+              "windows": 0,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2137,
+              "correct": 540,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        }
+      },
+      "full_joint": {
+        "edits": 540,
+        "windows": 4217,
+        "correct": 539,
+        "gain": 0,
+        "harm": 1
+      }
+    },
+    {
+      "scene": 1,
+      "reference": 522,
+      "native": 522,
+      "fixed_pawr": 523,
+      "supported": 540,
+      "modes": {
+        "gradient_energy": {
+          "0.05": {
+            "calibrated": {
+              "edits": 26,
+              "windows": 208,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 216,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 96,
+              "windows": 768,
+              "correct": 523,
+              "gain": 1,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 864,
+              "correct": 523,
+              "gain": 1,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 235,
+              "windows": 1880,
+              "correct": 523,
+              "gain": 1,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2160,
+              "correct": 523,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "fitted_risk": {
+          "0.05": {
+            "calibrated": {
+              "edits": 28,
+              "windows": 224,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 216,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 120,
+              "windows": 960,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 864,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 280,
+              "windows": 2240,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2160,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "fitted_risk_clean": {
+          "0.05": {
+            "calibrated": {
+              "edits": 28,
+              "windows": 224,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 27,
+              "windows": 216,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 120,
+              "windows": 960,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 108,
+              "windows": 864,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 281,
+              "windows": 2248,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 270,
+              "windows": 2160,
+              "correct": 522,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        }
+      },
+      "full_joint": {
+        "edits": 540,
+        "windows": 4320,
+        "correct": 523,
+        "gain": 1,
+        "harm": 0
+      }
+    },
+    {
+      "scene": 2,
+      "reference": 495,
+      "native": 495,
+      "fixed_pawr": 497,
+      "supported": 539,
+      "modes": {
+        "gradient_energy": {
+          "0.05": {
+            "calibrated": {
+              "edits": 28,
+              "windows": 224,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 26,
+              "windows": 208,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 126,
+              "windows": 1008,
+              "correct": 496,
+              "gain": 1,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 107,
+              "windows": 856,
+              "correct": 496,
+              "gain": 1,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 273,
+              "windows": 2184,
+              "correct": 495,
+              "gain": 1,
+              "harm": 1
+            },
+            "matched": {
+              "edits": 269,
+              "windows": 2152,
+              "correct": 495,
+              "gain": 1,
+              "harm": 1
+            }
+          }
+        },
+        "fitted_risk": {
+          "0.05": {
+            "calibrated": {
+              "edits": 16,
+              "windows": 128,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 26,
+              "windows": 208,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 79,
+              "windows": 632,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 107,
+              "windows": 856,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 215,
+              "windows": 1720,
+              "correct": 494,
+              "gain": 0,
+              "harm": 1
+            },
+            "matched": {
+              "edits": 269,
+              "windows": 2152,
+              "correct": 494,
+              "gain": 0,
+              "harm": 1
+            }
+          }
+        },
+        "fitted_risk_clean": {
+          "0.05": {
+            "calibrated": {
+              "edits": 16,
+              "windows": 128,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 26,
+              "windows": 208,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.2": {
+            "calibrated": {
+              "edits": 79,
+              "windows": 632,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            },
+            "matched": {
+              "edits": 107,
+              "windows": 856,
+              "correct": 495,
+              "gain": 0,
+              "harm": 0
+            }
+          },
+          "0.5": {
+            "calibrated": {
+              "edits": 215,
+              "windows": 1720,
+              "correct": 494,
+              "gain": 0,
+              "harm": 1
+            },
+            "matched": {
+              "edits": 269,
+              "windows": 2152,
+              "correct": 494,
+              "gain": 0,
+              "harm": 1
+            }
+          }
+        }
+      },
+      "full_joint": {
+        "edits": 539,
+        "windows": 4306,
+        "correct": 495,
+        "gain": 1,
+        "harm": 1
+      }
+    }
+  ],
+  "seconds": 104.68906994722784,
+  "claim": "Disjoint source U only; frozen same-side pseudo-identity."
+}
