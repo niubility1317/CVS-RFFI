@@ -42,7 +42,7 @@ def partition(ids, keys, known, *, sizes=SIZES, seed=SEED):
     return roles
 
 
-def source(project, side, *, sizes=SIZES, seed=SEED, exclude_adoption=False, exclude_partitions=()):
+def source(project, side, *, sizes=SIZES, seed=SEED, exclude_adoption=False, exclude_partitions=(), selected_roles=None):
     old_bank, _, _ = compact.source(project, side)
     known = np.asarray(old_bank["physical_u_rows"], dtype=np.int64)
     if side == "lora":
@@ -70,6 +70,8 @@ def source(project, side, *, sizes=SIZES, seed=SEED, exclude_adoption=False, exc
     for prior_sizes, prior_seed in exclude_partitions:
         known = np.concatenate((known, *partition(ids, keys, known, sizes=prior_sizes, seed=prior_seed)))
     parts = partition(ids, keys, known, sizes=sizes, seed=seed)
+    if selected_roles is not None:
+        parts = tuple(parts[i] for i in selected_roles)
     indexes = np.concatenate(parts)
     values = samples[indexes]
     if side == "wisig":
@@ -79,7 +81,7 @@ def source(project, side, *, sizes=SIZES, seed=SEED, exclude_adoption=False, exc
     if not bool(clean.isfinite().all()):
         raise ValueError("Nonfinite new source-U IQ")
     group_keys = keys[np.searchsorted(ids, indexes)]
-    return dict(clean=clean, physical_u_rows=indexes, source_group_rows=group_keys), np.split(np.arange(len(indexes)), np.cumsum(sizes)[:-1])
+    return dict(clean=clean, physical_u_rows=indexes, source_group_rows=group_keys), np.split(np.arange(len(indexes)), np.cumsum(tuple(map(len, parts)))[:-1])
 
 
 def load_rank(project, side):

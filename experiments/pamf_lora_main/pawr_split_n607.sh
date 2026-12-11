@@ -15,6 +15,9 @@ if [[ "$phase" = frozen_adoption && -n "${PAWR_FROZEN_ADOPTION_SIDE:-}" ]]; then
     [[ $PAWR_FROZEN_ADOPTION_SIDE = wisig || $PAWR_FROZEN_ADOPTION_SIDE = lora ]]
     side_list=("$PAWR_FROZEN_ADOPTION_SIDE")
 fi
+if [[ "$phase" = branch_residual && "${extra[0]:-}" = --reuse-source-fit ]]; then
+    side_list=(lora)
+fi
 release=$(cd "$(dirname "$0")/../.." && pwd)
 py=/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python
 entry=$release/experiments/pamf_lora_main/pawr_split_launch.py

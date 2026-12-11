@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import time
 
+import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -274,7 +275,28 @@ def summarize(hit,windows,score,angle,cut):
         complementary_unique=int((possible&~old_opportunity&refined).sum()),joint_exclusive=exclusive,rates=results)
 
 
-def run(project,side,out,batch):
+def source_roles(project, side, reuse_source_fit):
+    diag=cg.profile
+    op=symmetric.opportunity
+    prior_roles=((cg.cross.SIZES,cg.cross.SEED),(cg.fusion.SIZES,cg.fusion.SEED),
+                 (diag.SIZES,diag.SEED),(cg.SIZES,cg.SEED))
+    exclude=prior_roles+((op.SIZES,op.SEED),(symmetric.SIZES,symmetric.SEED))
+    if not reuse_source_fit:
+        return adoption.source(project,side,sizes=SIZES,seed=SEED,exclude_adoption=True,exclude_partitions=exclude)
+    training,(rank,cal)=adoption.source(project,side,sizes=op.SIZES,seed=op.SEED,exclude_adoption=True,
+        exclude_partitions=prior_roles,selected_roles=(0,2))
+    unseen,hold=adoption.source(project,side,sizes=SIZES[-2:],seed=SEED,exclude_adoption=True,
+        exclude_partitions=exclude)
+    if np.intersect1d(training["physical_u_rows"],unseen["physical_u_rows"]).size:
+        raise ValueError("Reused fit and calibration intersect the new holdouts")
+    n=len(training["clean"])
+    bank=dict(clean=torch.cat((training["clean"],unseen["clean"])),
+        physical_u_rows=np.concatenate((training["physical_u_rows"],unseen["physical_u_rows"])),
+        source_group_rows=np.concatenate((training["source_group_rows"],unseen["source_group_rows"])))
+    return bank,(rank,cal,*tuple(rows+n for rows in hold))
+
+
+def run(project,side,out,batch,reuse_source_fit=False):
     start=time.perf_counter()
     paths,parent=prior.source_parent(project,side)
     recognize=dual.identity.reader(project,side)
@@ -296,11 +318,8 @@ def run(project,side,out,batch):
             raise ValueError("Bad independently trained branch candidate IQ layout")
         del temporary
     print("PAWR_BRANCH_RESIDUAL_REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
-    diag=cg.profile
-    op=symmetric.opportunity
-    exclude=((cg.cross.SIZES,cg.cross.SEED),(cg.fusion.SIZES,cg.fusion.SEED),(diag.SIZES,diag.SEED),
-             (cg.SIZES,cg.SEED),(op.SIZES,op.SEED),(symmetric.SIZES,symmetric.SEED))
-    bank,(train,cal,*hold)=adoption.source(project,side,sizes=SIZES,seed=SEED,exclude_adoption=True,exclude_partitions=exclude)
+    bank,(train,cal,*hold)=source_roles(project,side,reuse_source_fit)
+    print("PAWR_BRANCH_RESIDUAL_SOURCE_ROLES",side,reuse_source_fit,len(train),len(cal),[len(h) for h in hold],flush=True)
     data=cache_fit(project,side,paths,parent,bank,train,batch)
     models=[tuple(fit(data,side,recipe,k) for k in (0,1)) for recipe in RECIPES]
     del data
@@ -313,7 +332,7 @@ def run(project,side,out,batch):
         branches=[[net.state_dict() for net in arm] for arm in models]))
     panels=[evaluate(*args,h,batch,cut=cuts) for h in hold]
     dual.bench.write_json(out/"source-u.json",dict(side=side,fit=len(train),calibration=len(cal),hold=[len(h) for h in hold],
-       panels=panels,dose=DOSE,actions=READOUTS,elapsed_seconds=time.perf_counter()-start,
+       panels=panels,dose=DOSE,actions=READOUTS,reused_fit_and_calibration=reuse_source_fit,elapsed_seconds=time.perf_counter()-start,
        claim="Separate branch heads trained from paired IQ without a reader. Frozen clean pseudo identity for held diagnostics only."))
     print("PAWR_BRANCH_RESIDUAL_U_COMPLETE",side,flush=True)
 
@@ -325,5 +344,6 @@ if __name__=="__main__":
     p.add_argument("project",type=Path)
     p.add_argument("root",type=Path)
     p.add_argument("--batch",type=int,default=12)
+    p.add_argument("--reuse-source-fit",action="store_true")
     a=p.parse_args()
-    run(a.project,a.side,a.root/a.side,a.batch)
+    run(a.project,a.side,a.root/a.side,a.batch,a.reuse_source_fit)
