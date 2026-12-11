@@ -1,0 +1,178 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR same-coverage delay/phase audit",
+  "description": "Exact U calibration replay and matched fixed-candidate V rankings. WiSig short integer joint + interleaved lag agreement; LoRa phase-zero phase-only + packet phase concentration.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "same coverage",
+    "lag consistency",
+    "phase consistency",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+    "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Current user authorizes threshold audit, equal coverage source-V diagnosis, then several separately fitted single-domain selectors. 2026-11-28 same-side teacher grant for authorized U pairs. Formal target test requires stable independent gains on both datasets.",
+  "code": {
+    "commit": "7ebd7f14eba88769235fed6f9a5fdbafe14fed26",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; CPU independent truth-last scoring",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_consistency_audit.py",
+      "experiments/pamf_lora_main/pawr_consistency.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main and LoRa Multi-RX isolated",
+    "representation": "Native complex IQ 256 and 8192",
+    "contract_ref": "Prior same-domain PAWR checkpoints and matched source U and V data contracts",
+    "physical_ids_ref": "120 old held-U; 300+300 frozen diagnostic V per side",
+    "split_id": "exact alignment candidate audit replay panels",
+    "roles": {
+      "U_s": "Previous exact 120 held calibration only",
+      "V": "Two frozen alignment diagnostic panels, not used in fit",
+      "target": null
+    },
+    "leo_config_ref": "Existing source-only practical native replay on archived packet IDs and matched configurations"
+  },
+  "permissions": {
+    "regime": "Source-only offline same-domain teacher and same two branch checkpoints; V only truth-last metrics",
+    "query_use": "No target access",
+    "claim_scope": "Deployment uses IQ only and neither path is preselected; matched coverage diagnosis is not deployment."
+  },
+  "checkpoint": {
+    "initialization": "Frozen r01 identity routing, same-side DURA and real-gain paths, plus exact prior risk and margin-rank selectors for audit only.",
+    "sources": [
+      "20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+      "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "WiSig Tri-SIG-TIME SSL F0 and LoRa W24 E104 for their own legal source U only"
+    ],
+    "contract_check_ref": "Same independent within-dataset branches, previous exact data/teacher contracts",
+    "provenance_verdict": "VERIFIED",
+    "selection_rule": "No fitting. Report old threshold eligibility stages and compare fixed candidates at .5/1/2/5/10/20 percent."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-consistency-audit-root",
+    "gpu_policy": "WiSig GPU4, LoRa GPU0; one added training/prediction worker per assigned GPU; no other owner modifications",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/controller.log 2>&1 &",
+    "stop_rule": "Wrong provenance/physical manifest, nonfinite values, old calibration mismatch, wrong candidate column, or incomplete predictions before scoring. Negative scientific outcomes finish normally."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/calibration.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/audit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/replay-rank.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/fresh-rank.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/calibration.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/audit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/replay-rank.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/fresh-rank.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Equal coverage gains and harms, benefit-vs-harm AUC, risk ranking gains and bootstrap CI",
+      "Exact original native baseline plus fixed PAWR and IQ reference",
+      "Old eligibility cascade and stable candidate adoption"
+    ],
+    "dimensions": [
+      "dataset",
+      "scenario",
+      "physical packet",
+      "panel",
+      "coverage",
+      "method"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Exact U calibration replay and matched fixed-candidate V rankings. WiSig short integer joint + interleaved lag agreement; LoRa phase-zero phase-only + packet phase concentration.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Archived unchanged U split/renderer and V score seed. Audit uses original archived test panels and checkpoints. New V RNG 1311/1313, within-RX selection seed +1. No support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fitting, prior 120 U calibration replay and two 300 V panels",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/calibrate.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/calibration.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/audit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/replay-rank.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/wisig/fresh-rank.npz"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Exact U calibration replay and matched fixed-candidate V rankings. WiSig short integer joint + interleaved lag agreement; LoRa phase-zero phase-only + packet phase concentration.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_consistency_audit.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Archived unchanged U split/renderer and V score seed. Audit uses original archived test panels and checkpoints. New V RNG 1311/1313, within-RX selection seed +1. No support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fitting, prior 120 U calibration replay and two 300 V panels",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/calibrate.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/calibration.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/audit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/replay-rank.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/lora/fresh-rank.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "Source controls and runtime chosen reference remain fixed-method data, no V results enter optimizer.",
+    "Independent focused P0/P1 review and synthetic numerical regression tests executed; no extra approval gates."
+  ],
+  "registered_at": "2026-12-11T02:56:20+00:00"
+}

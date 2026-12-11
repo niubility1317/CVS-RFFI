@@ -1,0 +1,79 @@
+{
+  "risk": {
+    "packets": 240,
+    "any_gain": 12,
+    "any_harm": 155,
+    "top_gain": 3,
+    "top_harm": 3,
+    "positive_top": 0,
+    "activated": 0,
+    "max_score": -0.0003625746467150748,
+    "train_cutoff": 2.0,
+    "thresholds": {
+      "positive_budget": {
+        "count": 0,
+        "best": null
+      },
+      "positive_min_gain": {
+        "count": 0,
+        "best": null
+      },
+      "positive_clean": {
+        "count": 0,
+        "best": null
+      },
+      "without_positive_filter": {
+        "count": 0,
+        "best": null
+      }
+    },
+    "reproduction": {
+      "gained": 0,
+      "lost": 0,
+      "coverage": 0,
+      "clean_edits": 0
+    }
+  },
+  "margin_risk": {
+    "packets": 240,
+    "any_gain": 12,
+    "any_harm": 155,
+    "top_gain": 3,
+    "top_harm": 3,
+    "positive_top": 22,
+    "activated": 0,
+    "max_score": 0.005850776098668575,
+    "train_cutoff": 2.0,
+    "thresholds": {
+      "positive_budget": {
+        "count": 142,
+        "best": {
+          "cut": 0.005850776098668575,
+          "n": 1,
+          "gain": 0,
+          "harm": 0,
+          "clean_harm": 0,
+          "utility": 0.0
+        }
+      },
+      "positive_min_gain": {
+        "count": 0,
+        "best": null
+      },
+      "positive_clean": {
+        "count": 0,
+        "best": null
+      },
+      "without_positive_filter": {
+        "count": 0,
+        "best": null
+      }
+    },
+    "reproduction": {
+      "gained": 0,
+      "lost": 0,
+      "coverage": 0,
+      "clean_edits": 0
+    }
+  }
+}

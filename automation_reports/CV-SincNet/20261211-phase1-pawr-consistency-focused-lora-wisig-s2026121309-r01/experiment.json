@@ -1,0 +1,195 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR one physical action plus expanded legal U",
+  "description": "Same three heads with one physically supported option and unchanged IQ-selected reference. WiSig short-lag joint and LoRa zero-delay phase. Expanded source only train/held calibration, wider positive support, two untouched source V panels.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "same coverage",
+    "lag consistency",
+    "phase consistency",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+    "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+    "20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01",
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Current user authorizes threshold audit, equal coverage source-V diagnosis, then several separately fitted single-domain selectors. 2026-11-28 same-side teacher grant for authorized U pairs. Formal target test requires stable independent gains on both datasets.",
+  "code": {
+    "commit": "d55badb5a8fb22f02d7c30c1523a865c12d7d47d",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; CPU independent truth-last scoring",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_consistency_train.py",
+      "experiments/pamf_lora_main/pawr_consistency.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main and LoRa Multi-RX isolated",
+    "representation": "Native complex IQ 256 and 8192",
+    "contract_ref": "Prior same-domain PAWR checkpoints and matched source U and V data contracts",
+    "physical_ids_ref": "Same-side 1440 fit U including original 720 and 720 new, 480 new disjoint held U, draws balanced per group in verified legal source bank. Two new 300+300 source V beyond all previous runs in this stage.",
+    "split_id": "same legal U banks with seed 2026121321 expanded 1440/480; two new source-V test panels 2026121323/25",
+    "roles": {
+      "U_s": "Same-side 1440 fit+480 held U with own-side teacher. Exclude original 120 prior U calibration from both. Source training 4320 and held calibration 1440 views.",
+      "V": "2x300 entirely source-only, no fitting or threshold use",
+      "target": null
+    },
+    "leo_config_ref": "Existing source-only practical native replay on archived packet IDs and matched configurations"
+  },
+  "permissions": {
+    "regime": "Source-only offline same-domain teacher and same two branch checkpoints; V only truth-last metrics",
+    "query_use": "No target access",
+    "claim_scope": "Deployment uses IQ only and neither path is preselected; matched coverage diagnosis is not deployment."
+  },
+  "checkpoint": {
+    "initialization": "Frozen r01 identity routing, same-side DURA and real-gain paths, plus exact prior risk and margin-rank selectors for audit only.",
+    "sources": [
+      "20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+      "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "WiSig Tri-SIG-TIME SSL F0 and LoRa W24 E104 for their own legal source U only"
+    ],
+    "contract_check_ref": "Same independent within-dataset branches, previous exact data/teacher contracts",
+    "provenance_verdict": "VERIFIED",
+    "selection_rule": "Only one IQ-relative correction available. Fit 1600 steps in each of three same-capacity heads. Expanded 480 U calibration, no arbitrary sign requirement on score; <=10% practical, clean preservation, at least 2 pseudo fixes and positive net. Formal only upon two-sided and two-baseline stable independent gains."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-consistency-train-root",
+    "gpu_policy": "WiSig GPU4, LoRa GPU2. Original unconstrained run keeps its own GPU0/finished GPU4 predictions. Verified free capacity, one new worker per card.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01 focused 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/controller.log 2>&1 &",
+    "stop_rule": "Wrong provenance/physical manifest, nonfinite values, old calibration mismatch, wrong candidate column, or incomplete predictions before scoring. Negative scientific outcomes finish normally."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/consistency.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold0-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold1-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/consistency.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold0-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold1-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Equal coverage gains and harms, benefit-vs-harm AUC, risk ranking gains and bootstrap CI",
+      "Exact original native baseline plus fixed PAWR and IQ reference",
+      "Old eligibility cascade and stable candidate adoption"
+    ],
+    "dimensions": [
+      "dataset",
+      "scenario",
+      "physical packet",
+      "panel",
+      "coverage",
+      "method"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_consistency_train.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_consistency_train.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Same three heads with one physically supported option and unchanged IQ-selected reference. WiSig short-lag joint and LoRa zero-delay phase. Expanded source only train/held calibration, wider positive support, two untouched source V panels.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_consistency_train.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_consistency_train.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121309,
+        "split": 2026121321,
+        "data": 2026121323,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Source subgroup seed 2026121321; per-domain V seeds 2026121323/25 and RX sample seed +1. Original same-domain practical renderer seed 2026121241. No support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW wd .001",
+      "lr": 0.00035,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1440 fit U,480 calibrate; three heads 1600 steps each; independent same-domain teacher.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01 focused 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/consistency.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/train.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold0-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/hold1-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/wisig/scores.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Same three heads with one physically supported option and unchanged IQ-selected reference. WiSig short-lag joint and LoRa zero-delay phase. Expanded source only train/held calibration, wider positive support, two untouched source V panels.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_consistency_train.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_consistency_train.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121309,
+        "split": 2026121321,
+        "data": 2026121323,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Source subgroup seed 2026121321; per-domain V seeds 2026121323/25 and RX sample seed +1. Original same-domain practical renderer seed 2026121241. No support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW wd .001",
+      "lr": 0.00035,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1440 fit U,480 calibrate; three heads 1600 steps each; independent same-domain teacher.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01-release/experiments/pamf_lora_main/pawr_consistency_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01 focused 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/consistency.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/train.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold0-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/hold1-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/lora/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source controls and runtime chosen reference remain fixed-method data, no V results enter optimizer.",
+    "Independent focused P0/P1 review and synthetic numerical regression tests executed; no extra approval gates.",
+    "Activated after reading original run source calibration: all three WiSig and LoRa heads found no eligible cutoff. No original new V truth used for this decision.",
+    "Enlarged physical U and narrowed action space concurrently. Compare deployment outcomes but do not attribute any gain to a single factor.",
+    "P0/P1 audit plus targeted Torch metadata fix verified; direct focused action IQ equals the exact controlled audit candidate, mirror symmetry and 1440/480 partition tested."
+  ],
+  "registered_at": "2026-12-11T03:08:45+00:00"
+}
