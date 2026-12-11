@@ -1,0 +1,316 @@
+{
+  "side": "lora",
+  "rows": 720,
+  "groups": 4,
+  "epsilon": 0.001,
+  "elapsed_seconds": 560.0204386678524,
+  "views": [
+    {
+      "scene": 0,
+      "base": 716,
+      "active": 720,
+      "windows": 45706,
+      "by_mode": {
+        "received": {
+          "0.003": {
+            "correct": 718,
+            "gain": 2,
+            "harm": 0,
+            "mean_margin": 0.422883003950119
+          },
+          "0.006": {
+            "correct": 719,
+            "gain": 3,
+            "harm": 0,
+            "mean_margin": 0.6606707572937012
+          },
+          "0.012": {
+            "correct": 720,
+            "gain": 4,
+            "harm": 0,
+            "mean_margin": 0.7762256860733032
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 718,
+            "gain": 2,
+            "harm": 0,
+            "mean_margin": 0.627930223941803
+          },
+          "0.006": {
+            "correct": 720,
+            "gain": 4,
+            "harm": 0,
+            "mean_margin": 0.8981571793556213
+          },
+          "0.012": {
+            "correct": 720,
+            "gain": 4,
+            "harm": 0,
+            "mean_margin": 0.9549767374992371
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 718,
+            "gain": 2,
+            "harm": 0,
+            "mean_margin": 0.7277942299842834
+          },
+          "0.006": {
+            "correct": 720,
+            "gain": 4,
+            "harm": 0,
+            "mean_margin": 1.0543822050094604
+          },
+          "0.012": {
+            "correct": 720,
+            "gain": 4,
+            "harm": 0,
+            "mean_margin": 1.1512030363082886
+          }
+        }
+      },
+      "paired": {
+        "0.003": {
+          "received": {
+            "gain": 0,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 0,
+            "harm": 0
+          }
+        },
+        "0.006": {
+          "received": {
+            "gain": 1,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 0,
+            "harm": 0
+          }
+        },
+        "0.012": {
+          "received": {
+            "gain": 0,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 0,
+            "harm": 0
+          }
+        }
+      },
+      "dura_reference": 0,
+      "gain_reference": 720
+    },
+    {
+      "scene": 1,
+      "base": 653,
+      "active": 720,
+      "windows": 45760,
+      "by_mode": {
+        "received": {
+          "0.003": {
+            "correct": 662,
+            "gain": 9,
+            "harm": 0,
+            "mean_margin": 0.3306114971637726
+          },
+          "0.006": {
+            "correct": 672,
+            "gain": 19,
+            "harm": 0,
+            "mean_margin": 0.6080107092857361
+          },
+          "0.012": {
+            "correct": 681,
+            "gain": 29,
+            "harm": 1,
+            "mean_margin": 0.9782869815826416
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 671,
+            "gain": 18,
+            "harm": 0,
+            "mean_margin": 0.5546693205833435
+          },
+          "0.006": {
+            "correct": 682,
+            "gain": 29,
+            "harm": 0,
+            "mean_margin": 0.976527214050293
+          },
+          "0.012": {
+            "correct": 693,
+            "gain": 40,
+            "harm": 0,
+            "mean_margin": 1.4620200395584106
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 675,
+            "gain": 22,
+            "harm": 0,
+            "mean_margin": 0.6567897200584412
+          },
+          "0.006": {
+            "correct": 685,
+            "gain": 32,
+            "harm": 0,
+            "mean_margin": 1.1368199586868286
+          },
+          "0.012": {
+            "correct": 694,
+            "gain": 42,
+            "harm": 1,
+            "mean_margin": 1.6680957078933716
+          }
+        }
+      },
+      "paired": {
+        "0.003": {
+          "received": {
+            "gain": 13,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 4,
+            "harm": 0
+          }
+        },
+        "0.006": {
+          "received": {
+            "gain": 13,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 3,
+            "harm": 0
+          }
+        },
+        "0.012": {
+          "received": {
+            "gain": 13,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 2,
+            "harm": 1
+          }
+        }
+      },
+      "dura_reference": 3,
+      "gain_reference": 717
+    },
+    {
+      "scene": 2,
+      "base": 549,
+      "active": 720,
+      "windows": 45847,
+      "by_mode": {
+        "received": {
+          "0.003": {
+            "correct": 561,
+            "gain": 12,
+            "harm": 0,
+            "mean_margin": 0.27223554253578186
+          },
+          "0.006": {
+            "correct": 569,
+            "gain": 20,
+            "harm": 0,
+            "mean_margin": 0.4988427460193634
+          },
+          "0.012": {
+            "correct": 581,
+            "gain": 32,
+            "harm": 0,
+            "mean_margin": 0.8028496503829956
+          }
+        },
+        "donor": {
+          "0.003": {
+            "correct": 563,
+            "gain": 14,
+            "harm": 0,
+            "mean_margin": 0.44776254892349243
+          },
+          "0.006": {
+            "correct": 582,
+            "gain": 33,
+            "harm": 0,
+            "mean_margin": 0.798828661441803
+          },
+          "0.012": {
+            "correct": 597,
+            "gain": 48,
+            "harm": 0,
+            "mean_margin": 1.2185982465744019
+          }
+        },
+        "joint": {
+          "0.003": {
+            "correct": 569,
+            "gain": 20,
+            "harm": 0,
+            "mean_margin": 0.5334421396255493
+          },
+          "0.006": {
+            "correct": 585,
+            "gain": 36,
+            "harm": 0,
+            "mean_margin": 0.9341960549354553
+          },
+          "0.012": {
+            "correct": 605,
+            "gain": 56,
+            "harm": 0,
+            "mean_margin": 1.3874304294586182
+          }
+        }
+      },
+      "paired": {
+        "0.003": {
+          "received": {
+            "gain": 8,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 6,
+            "harm": 0
+          }
+        },
+        "0.006": {
+          "received": {
+            "gain": 16,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 3,
+            "harm": 0
+          }
+        },
+        "0.012": {
+          "received": {
+            "gain": 24,
+            "harm": 0
+          },
+          "donor": {
+            "gain": 10,
+            "harm": 2
+          }
+        }
+      },
+      "dura_reference": 15,
+      "gain_reference": 705
+    }
+  ],
+  "claim": "Source-U teacher-guided basis-space diagnostic, no V or actual TX. No inference policy."
+}
