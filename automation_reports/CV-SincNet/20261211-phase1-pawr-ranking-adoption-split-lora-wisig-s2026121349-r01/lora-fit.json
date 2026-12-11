@@ -1,0 +1,107 @@
+{
+  "side": "lora",
+  "rank_packets": 720,
+  "gate_packets": 360,
+  "calibration_packets": 240,
+  "gate_support": {
+    "legacy": {
+      "gain": 13,
+      "harm": 35
+    },
+    "ordinal": {
+      "gain": 10,
+      "harm": 19
+    },
+    "harm_aware": {
+      "gain": 10,
+      "harm": 19
+    }
+  },
+  "calibration": {
+    "legacy_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 143,
+      "clean_harm": 3
+    },
+    "legacy_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 5,
+      "clean_edits": 230,
+      "clean_harm": 6
+    },
+    "legacy_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 235,
+      "clean_harm": 6
+    },
+    "legacy_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 3,
+      "clean_edits": 237,
+      "clean_harm": 6
+    },
+    "ordinal_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 197,
+      "clean_harm": 2
+    },
+    "ordinal_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 2,
+      "clean_edits": 236,
+      "clean_harm": 5
+    },
+    "ordinal_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 206,
+      "clean_harm": 4
+    },
+    "ordinal_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 1,
+      "clean_edits": 239,
+      "clean_harm": 5
+    },
+    "harm_aware_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 192,
+      "clean_harm": 1
+    },
+    "harm_aware_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 235,
+      "clean_harm": 4
+    },
+    "harm_aware_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 207,
+      "clean_harm": 2
+    },
+    "harm_aware_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 1,
+      "clean_edits": 239,
+      "clean_harm": 4
+    }
+  },
+  "seconds": 568.772489788942
+}

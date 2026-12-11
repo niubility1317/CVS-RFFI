@@ -1,0 +1,107 @@
+{
+  "side": "wisig",
+  "rank_packets": 720,
+  "gate_packets": 360,
+  "calibration_packets": 240,
+  "gate_support": {
+    "legacy": {
+      "gain": 5,
+      "harm": 24
+    },
+    "ordinal": {
+      "gain": 7,
+      "harm": 22
+    },
+    "harm_aware": {
+      "gain": 6,
+      "harm": 23
+    }
+  },
+  "calibration": {
+    "legacy_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 1,
+      "clean_edits": 0,
+      "clean_harm": 0
+    },
+    "legacy_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 4,
+      "clean_edits": 0,
+      "clean_harm": 0
+    },
+    "legacy_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 238,
+      "clean_harm": 0
+    },
+    "legacy_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 238,
+      "clean_harm": 0
+    },
+    "ordinal_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 240,
+      "clean_harm": 0
+    },
+    "ordinal_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 240,
+      "clean_harm": 0
+    },
+    "ordinal_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 0,
+      "clean_harm": 0
+    },
+    "ordinal_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 3,
+      "clean_edits": 240,
+      "clean_harm": 0
+    },
+    "harm_aware_raw_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 240,
+      "clean_harm": 0
+    },
+    "harm_aware_raw_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 240,
+      "clean_harm": 0
+    },
+    "harm_aware_learned_0.01": {
+      "edits": 4,
+      "gain": 0,
+      "harm": 0,
+      "clean_edits": 0,
+      "clean_harm": 0
+    },
+    "harm_aware_learned_0.05": {
+      "edits": 24,
+      "gain": 0,
+      "harm": 3,
+      "clean_edits": 240,
+      "clean_harm": 0
+    }
+  },
+  "seconds": 192.6283577317372
+}
