@@ -1,0 +1,191 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR independent donor information and action ranking",
+  "description": "Orthogonalize donor directions against receive-only amplitude and phase in four packet groups; match actual window edits across six actions and two IQ rankers.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "cdc04ad19a4aba48375ec797c42fe11352d8525d",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen same-source branch weights and clean pseudo identity. Source U only; no V, target or actual TX.",
+    "physical_ids_ref": "Existing disjoint 900 dose-mix adoption U packets for action ranking, 540 window-margin held U each domain. Raw directional teacher fit on independent 1200 U.",
+    "split_id": "Dose-mix / window-margin source U roles 2026121427 and rank seed 2026121501",
+    "roles": {
+      "U_s": "900 fit / 540 inspection each domain, disjoint from original directional fit. No TX truth or V.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source U pseudo-identity and matched actual intervention diagnostic only."
+  },
+  "checkpoint": {
+    "initialization": "Freeze same-domain raw direction parent and two branches; two action rankers start from same random weights.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "For both domains same variant and nonzero rate: joint beats both single directions, both practical views nonnegative vs native, aggregate positive vs both original and fixed PAWR, no clean loss vs native. Then independently validate in V. Action ranking and adoption are distinct; current study locks adoption order."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-unique-donor-root",
+    "gpu_policy": "N607 GPU5 WiSig, GPU7 LoRa, one worker each; preserve other owners.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01 unique_donor 5 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/controller.log 2>&1 &",
+    "stop_rule": "Abort on different window dose, invalid packet role/checkpoint, or systemic runtime error. Complete all diagnostic arms, including negatives. No formal target access."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/unique-donor.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/unique-donor.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "5/20/50/100% common requested coverage, counts of actual writes and windows, paired fixes/harms vs reference, native, fixed PAWR, and each single direction.",
+      "Count correct alternatives missed, avoidable flips, opportunities below matched coverage, DURA/gain reference ablation."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Orthogonalize donor directions against receive-only amplitude and phase in four packet groups; match actual window edits across six actions and two IQ rankers.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121501,
+        "split": 2026121427,
+        "data": 2026121427,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same-day source roles remain separate; rank initial seed fixed 2026121501. No U truth or V.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical views",
+      "optimizer": "AdamW",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "900 same-side U x three views and six exact-dose candidate waveforms, two 2400-step action heads; 540 additional held U x three views.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01 unique_donor 5 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/wisig/unique-donor.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Orthogonalize donor directions against receive-only amplitude and phase in four packet groups; match actual window edits across six actions and two IQ rankers.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_unique_donor.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121501,
+        "split": 2026121427,
+        "data": 2026121427,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same-day source roles remain separate; rank initial seed fixed 2026121501. No U truth or V.",
+      "k": null,
+      "scenario": "source U clean and two stratified practical views",
+      "optimizer": "AdamW",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "900 same-side U x three views and six exact-dose candidate waveforms, two 2400-step action heads; 540 additional held U x three views.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01 unique_donor 5 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/lora/unique-donor.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Same candidate waveforms and common fixed-RMS support to compare margin vs protected rank.",
+    "Coverage order fixed by observed-to-reference discrepancy for all arms. Does not fit a gate or visit V."
+  ],
+  "registered_at": "2026-12-11T11:17:02+00:00"
+}

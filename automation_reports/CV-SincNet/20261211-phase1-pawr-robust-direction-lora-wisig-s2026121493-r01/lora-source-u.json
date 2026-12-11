@@ -1,0 +1,3479 @@
+{
+  "side": "lora",
+  "train": 1200,
+  "held": 540,
+  "groups": {
+    "0": 240,
+    "1": 240,
+    "2": 240,
+    "3": 240,
+    "4": 240
+  },
+  "dose": 0.006,
+  "views": [
+    {
+      "scene": 0,
+      "packets": 540,
+      "available": 540,
+      "reference": 537,
+      "native": 537,
+      "fixed_pawr": 537,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 1705,
+          "modes": {
+            "mean": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 537,
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 537,
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 537,
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 537,
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 537,
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 6812,
+          "modes": {
+            "mean": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                2
+              ],
+              "joint": [
+                0,
+                4
+              ],
+              "correct": 533,
+              "vs_native": [
+                0,
+                4
+              ],
+              "vs_fixed": [
+                0,
+                4
+              ],
+              "vs_receive": [
+                0,
+                4
+              ],
+              "vs_donor": [
+                0,
+                2
+              ],
+              "missed": 0,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                1
+              ],
+              "joint": [
+                0,
+                2
+              ],
+              "correct": 535,
+              "vs_native": [
+                0,
+                2
+              ],
+              "vs_fixed": [
+                0,
+                2
+              ],
+              "vs_receive": [
+                0,
+                3
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                1
+              ],
+              "correct": 536,
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                1,
+                1
+              ],
+              "donor": [
+                0,
+                1
+              ],
+              "joint": [
+                0,
+                1
+              ],
+              "correct": 536,
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                1,
+                2
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                1,
+                1
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 538,
+              "vs_native": [
+                1,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 17039,
+          "modes": {
+            "mean": {
+              "receive": [
+                0,
+                0
+              ],
+              "donor": [
+                0,
+                3
+              ],
+              "joint": [
+                0,
+                5
+              ],
+              "correct": 532,
+              "vs_native": [
+                0,
+                5
+              ],
+              "vs_fixed": [
+                0,
+                5
+              ],
+              "vs_receive": [
+                0,
+                5
+              ],
+              "vs_donor": [
+                0,
+                2
+              ],
+              "missed": 0,
+              "avoidable_harm": 5,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  1
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                2
+              ],
+              "joint": [
+                0,
+                3
+              ],
+              "correct": 534,
+              "vs_native": [
+                0,
+                3
+              ],
+              "vs_fixed": [
+                0,
+                3
+              ],
+              "vs_receive": [
+                0,
+                4
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 3,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  1
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                1
+              ],
+              "joint": [
+                0,
+                2
+              ],
+              "correct": 535,
+              "vs_native": [
+                0,
+                2
+              ],
+              "vs_fixed": [
+                0,
+                2
+              ],
+              "vs_receive": [
+                0,
+                3
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  1
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                1,
+                1
+              ],
+              "donor": [
+                0,
+                2
+              ],
+              "joint": [
+                0,
+                2
+              ],
+              "correct": 535,
+              "vs_native": [
+                0,
+                2
+              ],
+              "vs_fixed": [
+                0,
+                2
+              ],
+              "vs_receive": [
+                1,
+                3
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  1
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                1,
+                1
+              ],
+              "donor": [
+                0,
+                1
+              ],
+              "joint": [
+                1,
+                1
+              ],
+              "correct": 537,
+              "vs_native": [
+                1,
+                1
+              ],
+              "vs_fixed": [
+                1,
+                1
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  1
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 34283,
+          "modes": {
+            "mean": {
+              "receive": [
+                1,
+                3
+              ],
+              "donor": [
+                1,
+                6
+              ],
+              "joint": [
+                1,
+                8
+              ],
+              "correct": 530,
+              "vs_native": [
+                1,
+                8
+              ],
+              "vs_fixed": [
+                1,
+                8
+              ],
+              "vs_receive": [
+                0,
+                5
+              ],
+              "vs_donor": [
+                0,
+                2
+              ],
+              "missed": 0,
+              "avoidable_harm": 5,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  3
+                ],
+                "1": [
+                  0,
+                  1
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                2,
+                3
+              ],
+              "donor": [
+                1,
+                5
+              ],
+              "joint": [
+                1,
+                7
+              ],
+              "correct": 531,
+              "vs_native": [
+                1,
+                7
+              ],
+              "vs_fixed": [
+                1,
+                7
+              ],
+              "vs_receive": [
+                0,
+                5
+              ],
+              "vs_donor": [
+                0,
+                2
+              ],
+              "missed": 1,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  4
+                ],
+                "1": [
+                  0,
+                  1
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                2,
+                3
+              ],
+              "donor": [
+                1,
+                4
+              ],
+              "joint": [
+                1,
+                5
+              ],
+              "correct": 533,
+              "vs_native": [
+                1,
+                5
+              ],
+              "vs_fixed": [
+                1,
+                5
+              ],
+              "vs_receive": [
+                0,
+                3
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  3
+                ],
+                "1": [
+                  0,
+                  1
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                2,
+                4
+              ],
+              "donor": [
+                1,
+                5
+              ],
+              "joint": [
+                1,
+                5
+              ],
+              "correct": 533,
+              "vs_native": [
+                1,
+                5
+              ],
+              "vs_fixed": [
+                1,
+                5
+              ],
+              "vs_receive": [
+                1,
+                3
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  3
+                ],
+                "1": [
+                  0,
+                  1
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                1,
+                2
+              ],
+              "donor": [
+                1,
+                3
+              ],
+              "joint": [
+                2,
+                3
+              ],
+              "correct": 536,
+              "vs_native": [
+                2,
+                3
+              ],
+              "vs_fixed": [
+                2,
+                3
+              ],
+              "vs_receive": [
+                2,
+                2
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  3
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 1,
+      "packets": 540,
+      "available": 540,
+      "reference": 480,
+      "native": 479,
+      "fixed_pawr": 479,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 1728,
+          "modes": {
+            "mean": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                1,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 5,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                1,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 6,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 4,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                1,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 5,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                1,
+                1
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 8,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 6875,
+          "modes": {
+            "mean": {
+              "receive": [
+                2,
+                0
+              ],
+              "donor": [
+                2,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 481,
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                4,
+                2
+              ],
+              "vs_receive": [
+                0,
+                1
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 3,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                2,
+                0
+              ],
+              "donor": [
+                1,
+                0
+              ],
+              "joint": [
+                2,
+                0
+              ],
+              "correct": 482,
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                5,
+                2
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 4,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                2,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                1,
+                1
+              ],
+              "correct": 480,
+              "vs_native": [
+                2,
+                1
+              ],
+              "vs_fixed": [
+                4,
+                3
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 1,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 3,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  1
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                3,
+                0
+              ],
+              "donor": [
+                1,
+                1
+              ],
+              "joint": [
+                2,
+                1
+              ],
+              "correct": 481,
+              "vs_native": [
+                3,
+                1
+              ],
+              "vs_fixed": [
+                5,
+                3
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 3,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  1,
+                  0
+                ],
+                "3": [
+                  0,
+                  1
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                3,
+                1
+              ],
+              "donor": [
+                0,
+                1
+              ],
+              "joint": [
+                3,
+                1
+              ],
+              "correct": 482,
+              "vs_native": [
+                4,
+                1
+              ],
+              "vs_fixed": [
+                6,
+                3
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                3,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 6,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 17143,
+          "modes": {
+            "mean": {
+              "receive": [
+                3,
+                1
+              ],
+              "donor": [
+                3,
+                2
+              ],
+              "joint": [
+                2,
+                1
+              ],
+              "correct": 481,
+              "vs_native": [
+                3,
+                1
+              ],
+              "vs_fixed": [
+                5,
+                3
+              ],
+              "vs_receive": [
+                0,
+                1
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                4,
+                1
+              ],
+              "donor": [
+                2,
+                3
+              ],
+              "joint": [
+                3,
+                2
+              ],
+              "correct": 481,
+              "vs_native": [
+                4,
+                2
+              ],
+              "vs_fixed": [
+                6,
+                4
+              ],
+              "vs_receive": [
+                1,
+                3
+              ],
+              "vs_donor": [
+                2,
+                0
+              ],
+              "missed": 2,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                3,
+                1
+              ],
+              "donor": [
+                1,
+                4
+              ],
+              "joint": [
+                2,
+                3
+              ],
+              "correct": 479,
+              "vs_native": [
+                3,
+                3
+              ],
+              "vs_fixed": [
+                5,
+                5
+              ],
+              "vs_receive": [
+                1,
+                4
+              ],
+              "vs_donor": [
+                4,
+                2
+              ],
+              "missed": 1,
+              "avoidable_harm": 3,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  1
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                4,
+                1
+              ],
+              "donor": [
+                2,
+                6
+              ],
+              "joint": [
+                3,
+                5
+              ],
+              "correct": 478,
+              "vs_native": [
+                4,
+                5
+              ],
+              "vs_fixed": [
+                6,
+                7
+              ],
+              "vs_receive": [
+                0,
+                5
+              ],
+              "vs_donor": [
+                2,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  1,
+                  1
+                ],
+                "3": [
+                  0,
+                  2
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                4,
+                2
+              ],
+              "donor": [
+                3,
+                2
+              ],
+              "joint": [
+                7,
+                2
+              ],
+              "correct": 485,
+              "vs_native": [
+                8,
+                2
+              ],
+              "vs_fixed": [
+                9,
+                3
+              ],
+              "vs_receive": [
+                5,
+                2
+              ],
+              "vs_donor": [
+                4,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  2
+                ],
+                "3": [
+                  2,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 34308,
+          "modes": {
+            "mean": {
+              "receive": [
+                5,
+                1
+              ],
+              "donor": [
+                5,
+                3
+              ],
+              "joint": [
+                4,
+                2
+              ],
+              "correct": 482,
+              "vs_native": [
+                5,
+                2
+              ],
+              "vs_fixed": [
+                6,
+                3
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  0,
+                  1
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                6,
+                1
+              ],
+              "donor": [
+                4,
+                5
+              ],
+              "joint": [
+                5,
+                3
+              ],
+              "correct": 482,
+              "vs_native": [
+                6,
+                3
+              ],
+              "vs_fixed": [
+                7,
+                4
+              ],
+              "vs_receive": [
+                1,
+                4
+              ],
+              "vs_donor": [
+                3,
+                0
+              ],
+              "missed": 2,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  1,
+                  1
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                5,
+                1
+              ],
+              "donor": [
+                3,
+                5
+              ],
+              "joint": [
+                4,
+                4
+              ],
+              "correct": 480,
+              "vs_native": [
+                5,
+                4
+              ],
+              "vs_fixed": [
+                6,
+                5
+              ],
+              "vs_receive": [
+                1,
+                5
+              ],
+              "vs_donor": [
+                4,
+                2
+              ],
+              "missed": 1,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  2
+                ],
+                "4": [
+                  1,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                5,
+                1
+              ],
+              "donor": [
+                4,
+                8
+              ],
+              "joint": [
+                5,
+                5
+              ],
+              "correct": 480,
+              "vs_native": [
+                6,
+                5
+              ],
+              "vs_fixed": [
+                8,
+                7
+              ],
+              "vs_receive": [
+                1,
+                5
+              ],
+              "vs_donor": [
+                4,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  1,
+                  1
+                ],
+                "2": [
+                  1,
+                  1
+                ],
+                "3": [
+                  0,
+                  2
+                ],
+                "4": [
+                  1,
+                  1
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                5,
+                2
+              ],
+              "donor": [
+                5,
+                4
+              ],
+              "joint": [
+                9,
+                4
+              ],
+              "correct": 485,
+              "vs_native": [
+                10,
+                4
+              ],
+              "vs_fixed": [
+                10,
+                4
+              ],
+              "vs_receive": [
+                6,
+                4
+              ],
+              "vs_donor": [
+                4,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 4,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  2
+                ],
+                "3": [
+                  2,
+                  2
+                ],
+                "4": [
+                  2,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene": 2,
+      "packets": 540,
+      "available": 540,
+      "reference": 406,
+      "native": 407,
+      "fixed_pawr": 412,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 1724,
+          "modes": {
+            "mean": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                1,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 407,
+              "vs_native": [
+                1,
+                1
+              ],
+              "vs_fixed": [
+                3,
+                8
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 10,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 406,
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                2,
+                8
+              ],
+              "vs_receive": [
+                0,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 8,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 406,
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                2,
+                8
+              ],
+              "vs_receive": [
+                0,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 9,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                0,
+                0
+              ],
+              "correct": 406,
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                2,
+                8
+              ],
+              "vs_receive": [
+                0,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 12,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                1,
+                0
+              ],
+              "donor": [
+                0,
+                0
+              ],
+              "joint": [
+                1,
+                0
+              ],
+              "correct": 407,
+              "vs_native": [
+                1,
+                1
+              ],
+              "vs_fixed": [
+                3,
+                8
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                1,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 6,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 6905,
+          "modes": {
+            "mean": {
+              "receive": [
+                2,
+                1
+              ],
+              "donor": [
+                5,
+                0
+              ],
+              "joint": [
+                5,
+                0
+              ],
+              "correct": 411,
+              "vs_native": [
+                5,
+                1
+              ],
+              "vs_fixed": [
+                5,
+                6
+              ],
+              "vs_receive": [
+                5,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 6,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                4,
+                0
+              ],
+              "donor": [
+                1,
+                1
+              ],
+              "joint": [
+                3,
+                1
+              ],
+              "correct": 408,
+              "vs_native": [
+                3,
+                2
+              ],
+              "vs_fixed": [
+                3,
+                7
+              ],
+              "vs_receive": [
+                1,
+                3
+              ],
+              "vs_donor": [
+                2,
+                0
+              ],
+              "missed": 2,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 4,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  1
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                4,
+                0
+              ],
+              "donor": [
+                3,
+                1
+              ],
+              "joint": [
+                4,
+                0
+              ],
+              "correct": 410,
+              "vs_native": [
+                4,
+                1
+              ],
+              "vs_fixed": [
+                5,
+                7
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                2,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 5,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  2,
+                  0
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                4,
+                0
+              ],
+              "donor": [
+                2,
+                1
+              ],
+              "joint": [
+                4,
+                1
+              ],
+              "correct": 409,
+              "vs_native": [
+                4,
+                2
+              ],
+              "vs_fixed": [
+                5,
+                8
+              ],
+              "vs_receive": [
+                2,
+                3
+              ],
+              "vs_donor": [
+                3,
+                1
+              ],
+              "missed": 3,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 6,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  1,
+                  1
+                ],
+                "3": [
+                  2,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                3,
+                0
+              ],
+              "donor": [
+                2,
+                1
+              ],
+              "joint": [
+                1,
+                2
+              ],
+              "correct": 405,
+              "vs_native": [
+                1,
+                3
+              ],
+              "vs_fixed": [
+                3,
+                10
+              ],
+              "vs_receive": [
+                0,
+                4
+              ],
+              "vs_donor": [
+                1,
+                3
+              ],
+              "missed": 3,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 3,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 17217,
+          "modes": {
+            "mean": {
+              "receive": [
+                4,
+                2
+              ],
+              "donor": [
+                8,
+                1
+              ],
+              "joint": [
+                7,
+                1
+              ],
+              "correct": 412,
+              "vs_native": [
+                7,
+                2
+              ],
+              "vs_fixed": [
+                7,
+                7
+              ],
+              "vs_receive": [
+                7,
+                3
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 4,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  3,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                5,
+                1
+              ],
+              "donor": [
+                3,
+                2
+              ],
+              "joint": [
+                4,
+                2
+              ],
+              "correct": 408,
+              "vs_native": [
+                4,
+                3
+              ],
+              "vs_fixed": [
+                4,
+                8
+              ],
+              "vs_receive": [
+                2,
+                4
+              ],
+              "vs_donor": [
+                2,
+                1
+              ],
+              "missed": 4,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  3,
+                  2
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                5,
+                1
+              ],
+              "donor": [
+                6,
+                2
+              ],
+              "joint": [
+                7,
+                1
+              ],
+              "correct": 412,
+              "vs_native": [
+                7,
+                2
+              ],
+              "vs_fixed": [
+                7,
+                7
+              ],
+              "vs_receive": [
+                3,
+                1
+              ],
+              "vs_donor": [
+                2,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "missed_below_cutoff": 2,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  4,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                6,
+                1
+              ],
+              "donor": [
+                5,
+                2
+              ],
+              "joint": [
+                7,
+                2
+              ],
+              "correct": 411,
+              "vs_native": [
+                7,
+                3
+              ],
+              "vs_fixed": [
+                7,
+                8
+              ],
+              "vs_receive": [
+                5,
+                5
+              ],
+              "vs_donor": [
+                3,
+                1
+              ],
+              "missed": 5,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  1,
+                  0
+                ],
+                "2": [
+                  3,
+                  2
+                ],
+                "3": [
+                  2,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                4,
+                1
+              ],
+              "donor": [
+                2,
+                3
+              ],
+              "joint": [
+                3,
+                4
+              ],
+              "correct": 405,
+              "vs_native": [
+                3,
+                5
+              ],
+              "vs_fixed": [
+                4,
+                11
+              ],
+              "vs_receive": [
+                1,
+                5
+              ],
+              "vs_donor": [
+                3,
+                3
+              ],
+              "missed": 3,
+              "avoidable_harm": 3,
+              "missed_below_cutoff": 1,
+              "group_joint": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  0,
+                  1
+                ],
+                "2": [
+                  1,
+                  2
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 34376,
+          "modes": {
+            "mean": {
+              "receive": [
+                5,
+                5
+              ],
+              "donor": [
+                9,
+                6
+              ],
+              "joint": [
+                8,
+                5
+              ],
+              "correct": 409,
+              "vs_native": [
+                8,
+                6
+              ],
+              "vs_fixed": [
+                7,
+                10
+              ],
+              "vs_receive": [
+                7,
+                4
+              ],
+              "vs_donor": [
+                1,
+                1
+              ],
+              "missed": 4,
+              "avoidable_harm": 1,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [
+                  2,
+                  2
+                ],
+                "2": [
+                  3,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "signed": {
+              "receive": [
+                6,
+                5
+              ],
+              "donor": [
+                4,
+                7
+              ],
+              "joint": [
+                5,
+                6
+              ],
+              "correct": 405,
+              "vs_native": [
+                5,
+                7
+              ],
+              "vs_fixed": [
+                4,
+                11
+              ],
+              "vs_receive": [
+                3,
+                5
+              ],
+              "vs_donor": [
+                3,
+                1
+              ],
+              "missed": 4,
+              "avoidable_harm": 2,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  0,
+                  2
+                ],
+                "1": [
+                  2,
+                  2
+                ],
+                "2": [
+                  3,
+                  2
+                ],
+                "3": [
+                  0,
+                  0
+                ],
+                "4": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "group_robust": {
+              "receive": [
+                6,
+                4
+              ],
+              "donor": [
+                7,
+                8
+              ],
+              "joint": [
+                8,
+                7
+              ],
+              "correct": 407,
+              "vs_native": [
+                8,
+                8
+              ],
+              "vs_fixed": [
+                7,
+                12
+              ],
+              "vs_receive": [
+                3,
+                4
+              ],
+              "vs_donor": [
+                4,
+                2
+              ],
+              "missed": 2,
+              "avoidable_harm": 3,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  0,
+                  2
+                ],
+                "1": [
+                  2,
+                  3
+                ],
+                "2": [
+                  4,
+                  1
+                ],
+                "3": [
+                  1,
+                  0
+                ],
+                "4": [
+                  1,
+                  1
+                ]
+              }
+            },
+            "group_robust_signed": {
+              "receive": [
+                6,
+                4
+              ],
+              "donor": [
+                6,
+                7
+              ],
+              "joint": [
+                8,
+                7
+              ],
+              "correct": 407,
+              "vs_native": [
+                8,
+                8
+              ],
+              "vs_fixed": [
+                7,
+                12
+              ],
+              "vs_receive": [
+                6,
+                7
+              ],
+              "vs_donor": [
+                4,
+                2
+              ],
+              "missed": 5,
+              "avoidable_harm": 3,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [
+                  1,
+                  3
+                ],
+                "2": [
+                  3,
+                  2
+                ],
+                "3": [
+                  2,
+                  0
+                ],
+                "4": [
+                  1,
+                  0
+                ]
+              }
+            },
+            "frozen_raw": {
+              "receive": [
+                5,
+                5
+              ],
+              "donor": [
+                3,
+                6
+              ],
+              "joint": [
+                4,
+                11
+              ],
+              "correct": 399,
+              "vs_native": [
+                4,
+                12
+              ],
+              "vs_fixed": [
+                4,
+                17
+              ],
+              "vs_receive": [
+                2,
+                9
+              ],
+              "vs_donor": [
+                3,
+                7
+              ],
+              "missed": 3,
+              "avoidable_harm": 8,
+              "missed_below_cutoff": 0,
+              "group_joint": {
+                "0": [
+                  1,
+                  3
+                ],
+                "1": [
+                  1,
+                  3
+                ],
+                "2": [
+                  1,
+                  2
+                ],
+                "3": [
+                  1,
+                  1
+                ],
+                "4": [
+                  0,
+                  2
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 1153.9690167801455,
+  "claim": "Equal support, dose and packet writes based on IQ. Frozen same-side clean pseudo-class, no real TX or deployment threshold."
+}

@@ -1,0 +1,4330 @@
+{
+  "side": "wisig",
+  "train": 900,
+  "held": 540,
+  "dose": 0.006,
+  "views": [
+    {
+      "reference": 540,
+      "native": 540,
+      "fixed": 540,
+      "available": 540,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 214,
+          "modes": {
+            "receive": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                27,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                27,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                27,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                27,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                27,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                27
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                6,
+                0,
+                2,
+                0,
+                18,
+                1
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                3,
+                0,
+                1,
+                1,
+                18,
+                4
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 860,
+          "modes": {
+            "receive": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                108,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                108,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                108,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                108,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                108,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                108
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                18,
+                1,
+                9,
+                0,
+                77,
+                3
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                3,
+                1,
+                7,
+                1,
+                89,
+                7
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 2152,
+          "modes": {
+            "receive": {
+              "correct": 539,
+              "vs_reference": [
+                0,
+                1
+              ],
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 0,
+              "avoidable_harm": 1,
+              "below_coverage": 0,
+              "chosen": [
+                270,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                270,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                270,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                270,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                270,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                270
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                26,
+                1,
+                18,
+                0,
+                212,
+                13
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                4,
+                1,
+                10,
+                3,
+                226,
+                26
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 4308,
+          "modes": {
+            "receive": {
+              "correct": 539,
+              "vs_reference": [
+                0,
+                1
+              ],
+              "vs_native": [
+                0,
+                1
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 0,
+              "avoidable_harm": 1,
+              "below_coverage": 0,
+              "chosen": [
+                540,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                540,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                540,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                540,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                540,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                540
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                71,
+                13,
+                62,
+                2,
+                338,
+                54
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 540,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                0
+              ],
+              "vs_receive": [
+                1,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                10,
+                14,
+                47,
+                15,
+                386,
+                68
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "reference": 522,
+      "native": 522,
+      "fixed": 523,
+      "available": 540,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 216,
+          "modes": {
+            "receive": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                27,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                27,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                27,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                27,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                27,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                27
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                2,
+                1,
+                3,
+                4,
+                15,
+                2
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                1,
+                0,
+                2,
+                6,
+                13,
+                5
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 864,
+          "modes": {
+            "receive": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                108,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                108,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                108,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                108,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                108,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                108
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                11,
+                3,
+                13,
+                14,
+                54,
+                13
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                5,
+                3,
+                9,
+                22,
+                42,
+                27
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 2160,
+          "modes": {
+            "receive": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                270,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                270,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                270,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                270,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                270,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                270
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                22,
+                9,
+                37,
+                23,
+                128,
+                51
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 522,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                0,
+                1
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 2,
+              "chosen": [
+                10,
+                15,
+                30,
+                56,
+                95,
+                64
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 4320,
+          "modes": {
+            "receive": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                540,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                540,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                540,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                540,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                540,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                540
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                33,
+                50,
+                84,
+                53,
+                192,
+                128
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 524,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                0
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                15,
+                55,
+                66,
+                123,
+                146,
+                135
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "reference": 495,
+      "native": 495,
+      "fixed": 497,
+      "available": 540,
+      "rates": {
+        "0.05": {
+          "writes": 27,
+          "windows": 216,
+          "modes": {
+            "receive": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                27,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                27,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                27,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                27,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                27,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                27
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                1,
+                1,
+                3,
+                3,
+                16,
+                3
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                1,
+                0,
+                4,
+                6,
+                13,
+                3
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.2": {
+          "writes": 108,
+          "windows": 864,
+          "modes": {
+            "receive": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                108,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                108,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                108,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                108,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                108,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                108
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                15,
+                4,
+                9,
+                11,
+                50,
+                19
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 0,
+              "avoidable_harm": 0,
+              "below_coverage": 5,
+              "chosen": [
+                8,
+                5,
+                14,
+                18,
+                40,
+                23
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "0.5": {
+          "writes": 270,
+          "windows": 2160,
+          "modes": {
+            "receive": {
+              "correct": 497,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                3
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                1,
+                2
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                270,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                2
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                0,
+                270,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                2
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                0,
+                0,
+                270,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 497,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                2,
+                2
+              ],
+              "vs_receive": [
+                2,
+                2
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                0,
+                0,
+                0,
+                270,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                2
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                270,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                2
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                270
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 495,
+              "vs_reference": [
+                0,
+                0
+              ],
+              "vs_native": [
+                0,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                3
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                0,
+                3
+              ],
+              "missed": 4,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                33,
+                19,
+                34,
+                21,
+                116,
+                47
+              ],
+              "anchor": {
+                "0": [
+                  0,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 497,
+              "vs_reference": [
+                2,
+                0
+              ],
+              "vs_native": [
+                2,
+                0
+              ],
+              "vs_fixed": [
+                2,
+                2
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 1,
+              "chosen": [
+                21,
+                25,
+                34,
+                46,
+                87,
+                57
+              ],
+              "anchor": {
+                "0": [
+                  2,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "1.0": {
+          "writes": 540,
+          "windows": 4312,
+          "modes": {
+            "receive": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                2
+              ],
+              "vs_receive": [
+                0,
+                0
+              ],
+              "vs_donor": [
+                1,
+                2
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                540,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "donor": {
+              "correct": 499,
+              "vs_reference": [
+                4,
+                0
+              ],
+              "vs_native": [
+                4,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                1
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                540,
+                0,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  4,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "correct": 499,
+              "vs_reference": [
+                4,
+                0
+              ],
+              "vs_native": [
+                4,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                1
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                540,
+                0,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  4,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "unique_donor": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                2,
+                1
+              ],
+              "vs_receive": [
+                2,
+                2
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                540,
+                0,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_equal": {
+              "correct": 499,
+              "vs_reference": [
+                4,
+                0
+              ],
+              "vs_native": [
+                4,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                1
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                540,
+                0
+              ],
+              "anchor": {
+                "0": [
+                  4,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orthogonal_weighted": {
+              "correct": 499,
+              "vs_reference": [
+                4,
+                0
+              ],
+              "vs_native": [
+                4,
+                0
+              ],
+              "vs_fixed": [
+                3,
+                1
+              ],
+              "vs_receive": [
+                2,
+                1
+              ],
+              "vs_donor": [
+                0,
+                0
+              ],
+              "missed": 1,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                540
+              ],
+              "anchor": {
+                "0": [
+                  4,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "margin_rank": {
+              "correct": 496,
+              "vs_reference": [
+                1,
+                0
+              ],
+              "vs_native": [
+                1,
+                0
+              ],
+              "vs_fixed": [
+                1,
+                2
+              ],
+              "vs_receive": [
+                0,
+                2
+              ],
+              "vs_donor": [
+                0,
+                3
+              ],
+              "missed": 4,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                74,
+                47,
+                78,
+                45,
+                195,
+                101
+              ],
+              "anchor": {
+                "0": [
+                  1,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "protected_rank": {
+              "correct": 498,
+              "vs_reference": [
+                3,
+                0
+              ],
+              "vs_native": [
+                3,
+                0
+              ],
+              "vs_fixed": [
+                2,
+                1
+              ],
+              "vs_receive": [
+                1,
+                1
+              ],
+              "vs_donor": [
+                0,
+                1
+              ],
+              "missed": 2,
+              "avoidable_harm": 0,
+              "below_coverage": 0,
+              "chosen": [
+                44,
+                54,
+                63,
+                97,
+                157,
+                125
+              ],
+              "anchor": {
+                "0": [
+                  3,
+                  0
+                ],
+                "1": [
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 137.17464349931106,
+  "claim": "Fixed RMS, shared actual edit windows and packets, own-side frozen clean pseudo-label."
+}
