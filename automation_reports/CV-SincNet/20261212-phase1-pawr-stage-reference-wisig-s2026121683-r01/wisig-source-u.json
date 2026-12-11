@@ -1,0 +1,283 @@
+{
+  "side": "wisig",
+  "threshold": [
+    9.956255912780762,
+    9.043185234069824
+  ],
+  "frozen": "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+  "hold": [
+    450,
+    450
+  ],
+  "panels": [
+    [
+      {
+        "rows": 450,
+        "writes": 0,
+        "reference_vs_dura": [
+          0,
+          0
+        ],
+        "reference_vs_pawr": [
+          0,
+          0
+        ],
+        "guards": {
+          "strict": {
+            "switches": 408,
+            "vs_reference": [
+              1,
+              0
+            ],
+            "vs_dura": [
+              1,
+              0
+            ],
+            "vs_pawr": [
+              1,
+              0
+            ]
+          },
+          "relaxed": {
+            "switches": 442,
+            "vs_reference": [
+              1,
+              0
+            ],
+            "vs_dura": [
+              1,
+              0
+            ],
+            "vs_pawr": [
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "writes": 24,
+        "reference_vs_dura": [
+          0,
+          0
+        ],
+        "reference_vs_pawr": [
+          0,
+          1
+        ],
+        "guards": {
+          "strict": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              1
+            ]
+          },
+          "relaxed": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "writes": 145,
+        "reference_vs_dura": [
+          0,
+          0
+        ],
+        "reference_vs_pawr": [
+          0,
+          1
+        ],
+        "guards": {
+          "strict": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              1
+            ]
+          },
+          "relaxed": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    ],
+    [
+      {
+        "rows": 450,
+        "writes": 0,
+        "reference_vs_dura": [
+          0,
+          1
+        ],
+        "reference_vs_pawr": [
+          0,
+          1
+        ],
+        "guards": {
+          "strict": {
+            "switches": 400,
+            "vs_reference": [
+              1,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              0
+            ]
+          },
+          "relaxed": {
+            "switches": 443,
+            "vs_reference": [
+              1,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "writes": 37,
+        "reference_vs_dura": [
+          0,
+          0
+        ],
+        "reference_vs_pawr": [
+          0,
+          0
+        ],
+        "guards": {
+          "strict": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              0
+            ]
+          },
+          "relaxed": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "rows": 450,
+        "writes": 156,
+        "reference_vs_dura": [
+          0,
+          0
+        ],
+        "reference_vs_pawr": [
+          1,
+          2
+        ],
+        "guards": {
+          "strict": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              1,
+              2
+            ]
+          },
+          "relaxed": {
+            "switches": 0,
+            "vs_reference": [
+              0,
+              0
+            ],
+            "vs_dura": [
+              0,
+              0
+            ],
+            "vs_pawr": [
+              1,
+              2
+            ]
+          }
+        }
+      }
+    ]
+  ],
+  "claim": "Exposed WiSig 1673 source U replay, pseudo-class only."
+}
