@@ -99,8 +99,8 @@ class Position(nn.Module):
         self.temporal=nn.Sequential(nn.Conv1d(48,48,3,padding=1),nn.SiLU())
         self.head=nn.Sequential(nn.LayerNorm(154),nn.Linear(154,80),nn.SiLU(),nn.Linear(80,4))
 
-    def forward(self,f,context,support):
-        same=f[:,torch.as_tensor(REFERENCE,device=f.device)]
+    def forward(self,f,context,support,comparison=REFERENCE):
+        same=f[:,torch.as_tensor(comparison,device=f.device)]
         x=self.local(torch.cat((f,(f-same).clamp(-16.,16.)),-1))
         b,a,w,h=x.shape
         grouped=self.temporal(x.reshape(b*a,w,h).transpose(1,2)).transpose(1,2).reshape_as(x)
