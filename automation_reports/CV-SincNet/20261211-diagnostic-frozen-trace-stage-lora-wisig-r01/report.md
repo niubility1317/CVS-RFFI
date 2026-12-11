@@ -3,7 +3,7 @@
 - run_id：`20261211-diagnostic-frozen-trace-stage-lora-wisig-r01`
 - group_id：`evidence-conditioned-recovery`；类别：`diagnostic`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态 ANALYZED。双侧阶段消融评分已完成。
 
 ## 目的与对照
 
@@ -29,8 +29,7 @@
 
 VERIFIED。N607 放行校验后，控制器 PID 3197945，WiSig 和 LoRa 的等待子进程 PID 3197946、3197947。当前两侧按各自父行完成标记等待。解锁后分别核对对应两张卡余量，再自动启动已有源面的预测。
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+两侧预测均先按面板冻结，再由独立源域评分器评分。完整结果见 [WiSig 源域评分](source-scores-wisig.json) 和 [LoRa 源域评分](source-scores-lora.json)。
 
 ## 交接
 

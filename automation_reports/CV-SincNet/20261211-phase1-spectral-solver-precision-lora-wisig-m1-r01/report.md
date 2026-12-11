@@ -3,7 +3,7 @@
 - run_id：`20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01`
 - group_id：`evidence-conditioned-recovery`；类别：`diagnostic`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态 RUNNING。双侧各三版已开始训练。
 
 ## 目的与对照
 
@@ -21,8 +21,7 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+六条训练尚未冻结，源域识别结果待训练完成和独立评分。暂无正式七景结果。
 
 ## 交接
 
