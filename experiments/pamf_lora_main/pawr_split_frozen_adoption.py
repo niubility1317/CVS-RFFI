@@ -123,7 +123,8 @@ def observe(y, paths, parent, direction, rank):
     z, embedding = direction(raw.observation(y, end, mid, anchor, ref, pool, support, norm, info)[-1])
     grad = z.clamp(-7., 7.).sinh() * group.SCALE
     waves, f, supported = fixed.waves(y, ref, pool, support, norm, grad)
-    f = f.half().float()
+    # Unsupported windows carry no ranking evidence. Drop them before FP16 can overflow.
+    f = f.masked_fill(~supported[:, None, :, None], 0.).half().float()
     context = torch.cat((info.mean(1), embedding), 1)
     estimate = rank(f, context, supported)
     values = fixed.utility(estimate, protect=True)
