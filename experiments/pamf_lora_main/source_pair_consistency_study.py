@@ -572,7 +572,7 @@ def smoke(arms):
 
 
 def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=False, shared_geometry=False,
-                    expanded_source=False):
+                    expanded_source=False, device="cuda"):
     result = []
     for arm in arms:
         raw = torch.load(folder / arm / "final.pt", map_location="cpu", weights_only=True)
@@ -587,7 +587,7 @@ def load_candidates(folder, side, seed, arms, *, covered=False, full_coverage=Fa
             raise ValueError("Checkpoint does not contain the registered training-only phase provenance")
         if arm in SOLVER_ARMS and raw.get("normal_supervision") != REPLAY_SOURCE:
             raise ValueError("Checkpoint does not contain the registered training-only normal targets")
-        model = model_for(arm, side, shared_geometry=shared_geometry).cuda().eval()
+        model = model_for(arm, side, shared_geometry=shared_geometry).to(device).eval()
         model.load_state_dict(raw["state"], strict=True)
         result.append(model)
     return result
