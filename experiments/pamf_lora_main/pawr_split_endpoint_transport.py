@@ -27,6 +27,8 @@ COMPONENTS = ("dura_early", "gain_early", "dura_late", "gain_late")
 
 def endpoint_map(delta, before, reference, width, method):
     """Apply a linearized same-packet coordinate map fitted on excluded windows."""
+    if method == "direct":
+        return delta
     b, k, n = before.shape
     start = before.flatten(0, 1)
     edit = delta.flatten(0, 1)
