@@ -146,7 +146,7 @@ def traces(paths, adapted, y):
     return torch.stack(ends, 1), torch.stack(mids, 1)
 
 
-def partition_roles(project, side, *, hold_seed=SEED):
+def partition_roles(project, side, *, hold_seed=SEED, additional_exclusions=()):
     bank, fit, calibration, held, panels = previous.source_roles(project, side)
     if side == "wisig":
         cg, ratio, s = q.cg, q.ratio, previous.s
@@ -159,6 +159,7 @@ def partition_roles(project, side, *, hold_seed=SEED):
                 ((450,450),q.SEED),((450,450),s.SEED),((450,450),previous.SEED))
         if hold_seed != SEED:
             used += (((450,450),SEED),)
+        used += additional_exclusions
         held, panels = ratio.adoption.source(project, side, sizes=(450,450), seed=hold_seed,
                                             exclude_adoption=True, exclude_partitions=used)
     hold_ids = held["physical_u_rows"][np.concatenate(panels)]
