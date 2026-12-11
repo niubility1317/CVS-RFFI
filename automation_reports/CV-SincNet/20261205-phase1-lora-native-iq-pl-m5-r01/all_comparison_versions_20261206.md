@@ -20,22 +20,22 @@
 | [RIEI：Adam 权重衰减 1e-4](E:/type10-7/local_artifacts/20261205-phase1-lora-riei-adamwd-pl-s2026092702-r07/readout/scores-riei-2026092702.json) | 2×256 | 0.95 | 100／E89 | 75.61% | 60.53% | 54.66% |
 | [RIEI：Adam 权重衰减 5e-4](E:/type10-7/local_artifacts/20261206-phase1-lora-riei-adamwd5e4-pl-s2026092702-r15/readout/scores-riei-2026092702.json) | 2×256 | 0.95 | 100／E92 | 65.82% | 56.78% | 52.05% |
 | [RIEI：余弦学习率·200轮](E:/type10-7/local_artifacts/20261206-phase1-lora-riei-cosine-e200-pl-s2026092702-r11/readout/scores-riei-2026092702.json) | 2×256 | 0.95 | 200／E185 | 91.25% | 55.68% | 48.79% |
-| [RIEI：8192](E:/type10-7/local_artifacts/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/readout/scores-riei-2026092702.json) | 2×8192 | 0.95 | 200／E198 | 86.57% | 63.79% | 44.04% |
+| [RIEI：8192【正式版】](E:/type10-7/local_artifacts/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/readout/scores-riei-2026092702.json) | 2×8192 | 0.95 | 200／E198 | 86.57% | 63.79% | 44.04% |
 | [DRIFT：原分离项·调权](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E99 | 43.43% | 38.46% | 39.53% |
 | [DRIFT：原分离项·原权重](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-pl-s2026092702-r05/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E85 | 11.61% | 10.11% | 9.86% |
 | [DRIFT：原分离项·调权·200轮](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-pl060-e200-s2026092702-r09/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E193 | 58.29% | 46.30% | 47.84% |
 | [DRIFT：归一化分离调整初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E89 | 55.36% | 47.27% | 49.04% |
 | [DRIFT：8192·旧阈值版](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/readout/scores-drift-2026092702.json) | 2×8192 | 0.60 | 200／E190 | 91.29% | 86.89% | 85.06% |
-| [DRIFT：8192·现正式版](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/readout/scores-drift-2026092702.json) | 2×8192 | 0.95 | 200／E196 | 91.79% | 86.24% | 85.16% |
+| [DRIFT：8192·PL 0.95【正式版】](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/readout/scores-drift-2026092702.json) | 2×8192 | 0.95 | 200／E196 | 91.79% | 86.24% | 85.16% |
 | [DRIFT：原分离项·学习率2e-4](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-raw-lr2-pl025-s2026092702-r14/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E199 | 56.39% | 48.33% | 49.76% |
 | [DRIFT：原分离项·PL权重0.25](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-raw-pl025-s2026092702-r12/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E195 | 59.64% | 46.84% | 48.07% |
 | [DRIFT：原分离项·RX权重0.5](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-rxce05-pl025-s2026092702-r16/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E189 | 59.79% | 48.98% | 50.58% |
 | [IB-RFF：学习率日程调整](E:/type10-7/local_artifacts/20261205-phase1-lora-ibrff-lrschedule-pl-s2026092702-r08/readout/scores-ibrff-2026092702.json) | 2×256 | 0.95 | 200+200／阶段2:E196 | 87.86% | 63.37% | 57.36% |
 | [IB-RFF：原生输入初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-ibrff-2026092702.json) | 2×256 | 0.95 | 200+200／阶段2:E189 | 69.96% | 58.95% | 56.85% |
 | [IB-RFF：Adam 权重衰减 1e-4](E:/type10-7/local_artifacts/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/readout/scores-ibrff-2026092702.json) | 2×256 | 0.95 | 200+200／阶段2:E188 | 86.68% | 63.76% | 57.59% |
-| [IB-RFF：8192【指定版】](E:/type10-7/local_artifacts/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/readout/scores-ibrff-2026092702.json) | 2×8192 | 0.95 | 200+200／阶段2:E194 | 100.00% | 93.03% | 83.07% |
+| [IB-RFF：8192【正式版】](E:/type10-7/local_artifacts/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/readout/scores-ibrff-2026092702.json) | 2×8192 | 0.95 | 200+200／阶段2:E194 | 100.00% | 93.03% | 83.07% |
 | [SDG：原生输入初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-sdg-2026092702.json) | 2×8192 | 0.95 | 200／E187 | 9.86% | 9.95% | 9.99% |
-| [SDG：原权重·批量32【指定版】](E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/readout/scores-sdg-2026092702.json) | 2×8192 | 0.95 | 200／E190 | 92.50% | 88.57% | 85.17% |
+| [SDG：原权重·批量32【正式版】](E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/readout/scores-sdg-2026092702.json) | 2×8192 | 0.95 | 200／E190 | 92.50% | 88.57% | 85.17% |
 | [SDG：权重 0.1/10·批量32](E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-balanced-pl-s2026092702-r03/readout/scores-sdg-2026092702.json) | 2×8192 | 0.95 | 200／E193 | 96.57% | 92.98% | 88.27% |
 | [STAR B：原生输入初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-star_b-2026092702.json) | 2×256 | 0.90 | 100／E100 | 96.68% | 62.58% | 45.12% |
 | [STAR B：教师冻结第40轮](E:/type10-7/local_artifacts/20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04/readout/scores-star_b-2026092702.json) | 2×256 | 0.90 | 100／E100 | 96.93% | 65.70% | 48.07% |
@@ -74,7 +74,7 @@
 | [源端星地增强，PL 0.80](E:/type10-7/local_artifacts/lora_w24sat_20261204/readout/scores-pl-2026092701.json) | 2026092701 | 112／E108 | 94.79% | 92.42% | 83.94% |
 | [源端星地增强，PL 0.80](E:/type10-7/local_artifacts/lora_w24sat_20261204/readout/scores-pl-2026092702.json) | 2026092702 | 112／E100 | 95.50% | 92.94% | 86.95% |
 | [源端星地增强，PL 0.80](E:/type10-7/local_artifacts/lora_w24sat_20261204/readout/scores-pl-2026092703.json) | 2026092703 | 112／E108 | 96.25% | 94.00% | 87.19% |
-| [源端星地增强，PL 0.95](E:/type10-7/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/readout/scores-pl-2026092702.json) | 2026092702 | 112／E100 | 93.75% | 91.47% | 81.10% |
+| [源端星地增强，PL 0.95【正式版】](E:/type10-7/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/readout/scores-pl-2026092702.json) | 2026092702 | 112／E100 | 93.75% | 91.47% | 81.10% |
 
 无星地增强、PL 0.95 的三个种子在 22,528 次 U 曝光中均接受 0 个伪标签。源端星地增强、PL 0.95 的单种子训练全程接受 1,021／22,528，冻结到 E100 时累计接受 146／5,632。
 

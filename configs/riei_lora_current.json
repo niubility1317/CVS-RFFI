@@ -1,0 +1,67 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "RIEI LoRa formal comparison version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-12 after the results were reported",
+  "formal_comparison": true,
+  "run_id": "20261206-phase1-lora-riei-full8192-pl-s2026092702-r01",
+  "model_seed": 2026092702,
+  "code_commit": "10843fdff7de211828a35377618db080e5aa7abf",
+  "input": {
+    "representation": "native unit-RMS I/Q",
+    "shape": [
+      2,
+      8192
+    ],
+    "sample_rate_hz": 1000000
+  },
+  "method": {
+    "backbone": "RIEI encoder and original jointly trained method heads",
+    "training": "alternating RIEI losses with two Adam optimizers"
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "learning_rate_schedule": "cosine, floor ratio 0.1",
+    "batch_size_labeled": 32,
+    "batch_size_unlabeled": 32,
+    "epochs": 200,
+    "source_satellite_ce_weight": 0.5,
+    "source_satellite_label_smoothing": 0.01,
+    "pl": "ordinary source-U PL",
+    "pl_confidence_threshold": 0.95,
+    "pl_last_epochs": 16
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/stage1.pt",
+    "source_selected_epoch": 198,
+    "selection": "best accuracy then lowest NLL on fixed 500 source-V samples among the final 16 epochs"
+  },
+  "metrics": {
+    "source_l_accuracy": 0.8657142857142858,
+    "source_l_correct": 2424,
+    "source_l_n": 2800,
+    "source_v_accuracy": 0.6379166666666667,
+    "source_v_correct": 7655,
+    "source_v_n": 12000,
+    "target_clean_accuracy": 0.4403666666666667,
+    "target_clean_correct": 13211,
+    "target_clean_n": 30000,
+    "target_clean_macro_f1": 0.4372119826759461,
+    "target_receivers": 15,
+    "training_pl_accepted": 27342,
+    "training_pl_exposed": 44800,
+    "selected_pl_accepted": 23852,
+    "selected_pl_exposed": 39200
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/complete.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/readout/scores-riei-2026092702.json"
+  },
+  "interpretation": "Single seed; target benchmark previously exposed. User designated this version after scores were available. Checkpoint selected using source V.",
+  "status": "SCORED_COMPLETE"
+}

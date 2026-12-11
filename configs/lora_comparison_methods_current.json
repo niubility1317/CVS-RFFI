@@ -1,0 +1,17 @@
+{
+  "schema": "lora_formal_comparison_versions_v1",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "user_confirmation_date": "2026-12-12",
+  "model_seed": 2026092702,
+  "source_satellite_augmentation": true,
+  "pl_confidence_threshold": 0.95,
+  "versions": {
+    "RIEI": "configs/riei_lora_current.json",
+    "IB-RFF": "configs/ibrff_lora_current.json",
+    "SDG": "configs/sdg_lora_current.json",
+    "DRIFT": "configs/drift_lora_current.json",
+    "LoRa paper method": "configs/lora_author_current.json",
+    "STAR B": "configs/star_b_lora_current.json"
+  },
+  "interpretation": "These are completed single-seed versions selected by the user after the target benchmark was exposed; follow the linked configurations for the exact method-specific input and PL mechanism."
+}

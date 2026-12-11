@@ -1,0 +1,68 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "LoRa paper method formal comparison version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-12 after the result was reported",
+  "formal_comparison": true,
+  "run_id": "20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02",
+  "model_seed": 2026092702,
+  "code_commit": "832b888c6b4ba0ac1ec76506f369f0c14d8c1486",
+  "input": {
+    "representation": "author channel-independent spectrogram (CIS) from an 8192-sample I/Q packet",
+    "shape": [
+      52,
+      126
+    ],
+    "source_sample_rate_hz": 1000000
+  },
+  "method": {
+    "backbone": "LoRa paper author architecture with receiver adversary",
+    "source_satellite_views": "two W24 practical satellite draws for each source-L packet"
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "SGD, momentum 0.9",
+    "learning_rate": 0.001,
+    "batch_size_labeled": 64,
+    "batch_size_unlabeled": 16,
+    "epochs": 112,
+    "supervised_epochs": 96,
+    "pl_epochs": 16,
+    "source_satellite_ce_weight": 0.5,
+    "source_satellite_label_smoothing": 0.01,
+    "pl": "ordinary source-U PL",
+    "pl_confidence_threshold": 0.95,
+    "pl_loss_weight": 1
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/best.pt",
+    "source_selected_epoch": 100,
+    "selection": "best source-V accuracy then lowest NLL among epochs 100, 104, 108, 112"
+  },
+  "metrics": {
+    "source_l_accuracy": 0.9375,
+    "source_l_correct": 2625,
+    "source_l_n": 2800,
+    "source_v_accuracy": 0.9146666666666666,
+    "source_v_correct": 10976,
+    "source_v_n": 12000,
+    "target_clean_accuracy": 0.8109666666666666,
+    "target_clean_correct": 24329,
+    "target_clean_n": 30000,
+    "target_clean_macro_f1": 0.8032355124234867,
+    "target_receivers": 15,
+    "training_pl_accepted": 1021,
+    "training_pl_exposed": 22528,
+    "selected_pl_accepted": 146,
+    "selected_pl_exposed": 5632
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/complete.json",
+    "source_l_frozen_eval": "E:/type10-7/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/readout/source_l_frozen_eval.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/readout/scores-pl-2026092702.json"
+  },
+  "interpretation": "Single seed; target benchmark previously exposed. User designated this exact version after scores were available. The three-seed W24-satellite result used PL 0.80 and is separately recorded.",
+  "status": "SCORED_COMPLETE"
+}

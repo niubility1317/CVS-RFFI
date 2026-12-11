@@ -3,7 +3,7 @@
 - run_id：`20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02`
 - group_id：`phase1-lora-comparison-pl095`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：已完成源域冻结、目标 clean 预测和独立评分（详见下文及 events.jsonl）
 
 ## 目的与对照
 
@@ -21,7 +21,7 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+已完成源训练、源验证及目标 clean 评分；准确率和证据见下方独立评分结果。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接
@@ -47,3 +47,7 @@ VERIFIED：N607 源数据和星地缓存试运行通过；调度器 PID 4055024 
 冻结模型源训练集补算 2625/2800（93.75%），验证集 10976/12000（91.47%），目标 clean 24329/30000（81.10%）。冻结 epoch 100，PL0.95。源训练集补算见本地 readout/source_l_frozen_eval.json。
 
 训练集与验证集均对冻结模型按 clean 测量；目标测试为 15 个接收机、30000 个 clean 包的独立 truth-last 评分。
+
+## LoRa 正式对照指定（2026-12-12）
+
+用户指定 LoRa 论文方法：52×126 CIS、源端星地增强、PL 0.95 为该 LoRa 划分的正式对照版本。[正式版本配置](../../../configs/lora_author_current.json) 固定现有单种子 checkpoint 及评分记录。目标基准在指定前已暴露。
