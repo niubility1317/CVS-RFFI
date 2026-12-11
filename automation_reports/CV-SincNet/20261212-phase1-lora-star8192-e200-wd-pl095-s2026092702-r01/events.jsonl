@@ -1,1 +1,2 @@
 {"at": "2026-12-11T17:57:42+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-11T18:04:53+00:00", "status": "REPLACED", "note": "GPU 0 的可用显存瞬时降低导致真实源 smoke OOM；未开始训练。独立 r02 保持相同科学配方并隔离 GPU 候选。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-lora-star8192-e200-wd-pl095-s2026092702-r01/logs/smoke-star_b-2026092702.log"], "row_id": null}

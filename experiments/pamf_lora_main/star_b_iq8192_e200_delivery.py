@@ -11,7 +11,7 @@ from .star_b_iq8192_e200 import RUN, POOL_RUN
 
 
 ROWS = {
-    "dense": (RUN, "experiments.pamf_lora_main.star_b_iq8192_e200", [2, 1, 6, 0]),
+    "dense": (RUN, "experiments.pamf_lora_main.star_b_iq8192_e200", [0, 1, 2, 6]),
     "pool128": (POOL_RUN, "experiments.pamf_lora_main.star_b_iq8192_pool_e200", [4, 7, 5, 3]),
 }
 
@@ -40,7 +40,7 @@ def publish(repo, output, context, ssh_config, variant):
         satellite_root=str(satellite), u_satellite_root=str(u_satellite),
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
-        max_compute_processes=8, min_free_mib=8500,
+        max_compute_processes=8, min_free_mib=10500 if variant == "dense" else 8500,
     )
     return release(repo, output, runtime, ssh_config)
 

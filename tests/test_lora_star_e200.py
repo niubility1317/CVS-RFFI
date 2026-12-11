@@ -76,3 +76,10 @@ def test_pooled_segmented_forward_matches_regular_encoder():
     for (name, a), (other, b) in zip(reference.named_parameters(), segmented.named_parameters()):
         assert name == other
         torch.testing.assert_close(a.grad, b.grad, rtol=2e-4, atol=2e-6)
+
+
+def test_delivery_gpu_candidates_do_not_overlap():
+    from experiments.pamf_lora_main.star_b_iq8192_e200_delivery import ROWS
+
+    dense, pooled = set(ROWS["dense"][2]), set(ROWS["pool128"][2])
+    assert dense and pooled and dense.isdisjoint(pooled)

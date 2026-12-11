@@ -41,3 +41,7 @@
 两行属于预先固定的对照矩阵，各自冻结后依次自动预测 15 个目标接收机的 clean 包，全部预测完成后独立 truth-last 评分；测试结果不用于调整另一行或选模。该目标基准已在历史实验中暴露。先在源域和实际 8192 点 L16/U32 上完成 smoke，再自动进入训练。独立 P0/P1 审查未发现阻断项。
 
 完整历史日志副本：E:/type10-7/local_artifacts/lora_star_full8192_20261212_analysis/previous_runs_logs.json。旧 2×8192 评分：E:/type10-7/local_artifacts/20261206-phase1-lora-star-b-full8192-pl095-s2026092702-r03/readout/scores-star_b-2026092702.json。
+
+## N607 启动核验（2026-12-12）
+
+VERIFIED：GPU 4 真实源 L16/U32 smoke PASS，接受分支 32/32，peak allocated 4,977,895,424 字节；训练 PID 279676。已读回 2×8192、200 epoch、teacher E80、PL 0.95、pool128 的实际配置。独立评分进程在本机后台等待冻结预测。

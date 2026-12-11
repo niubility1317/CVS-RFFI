@@ -7,7 +7,7 @@ from . import native_iq_models as models
 from . import native_iq_sdg_b32 as runner
 from experiments.star_pamf_practical import training as star
 
-RUN = "20261212-phase1-lora-star8192-e200-wd-pl095-s2026092702-r01"
+RUN = "20261212-phase1-lora-star8192-e200-wd-pl095-s2026092702-r02"
 POOL_RUN = "20261212-phase1-lora-star8192-pool128-e200-wd-pl095-s2026092702-r01"
 
 
