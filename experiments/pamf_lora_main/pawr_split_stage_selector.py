@@ -181,14 +181,14 @@ def actions(model,anchor,prior,pane,batch):
 
 
 @torch.no_grad()
-def cache(project,side,state,reader,bank,rows,batch,role):
+def cache(project,side,state,reader,bank,rows,batch,role,view_source=prior.prev.source_views):
     cutoff = cg.cross.previous.cutoff(project,side)
     if role!="cal":
         label = torch.cat([reader(w.cuda()) for w in bank["clean"][rows.tolist()].split(batch)]).argmax(1)
     if role=="held":
         pa,amp,dose,limit = compact.teacher(project,side)
     out = []
-    for view,packets in enumerate(prior.prev.source_views(project,side,bank,rows)):
+    for view,packets in enumerate(view_source(project,side,bank,rows)):
         parts = []
         for i in range(0,len(packets),batch):
             y = packets[i:i+batch].cuda()
@@ -213,7 +213,7 @@ def cache(project,side,state,reader,bank,rows,batch,role):
     return out
 
 
-def assess(pane,chosen,threshold,clean_cut):
+def assess(pane,chosen,threshold,clean_cut,readouts=READOUTS):
     _,_,s,adopt,clean,hit,_ = pane
     raw,ref = hit[:,:2].T
     waves = hit[:,2:2+len(NAMES)]
@@ -234,7 +234,7 @@ def assess(pane,chosen,threshold,clean_cut):
                         ("fixed",allow&(adopt[:,j]>threshold[k,j])))
             for cover,write in selected:
                 page = modes[cover] = {}
-                for i,name in enumerate(READOUTS):
+                for i,name in enumerate(readouts):
                     action = chosen[:,i]
                     selected_wave = waves[row,action]
                     both = write&torch.isin(action,joint)
