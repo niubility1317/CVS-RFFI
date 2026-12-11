@@ -1,0 +1,90 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "STAR B LoRa formal comparison version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-12 after the result was reported",
+  "formal_comparison": true,
+  "run_id": "20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01",
+  "model_seed": 2026092702,
+  "code_commit": "2b32528daf7cd89962e8424b2721203473f5c267",
+  "input": {
+    "representation": "PAMF W24 clean/satellite physical I/Q aperture; 8 chirps with 384 resampled center samples followed by 24 native samples from each edge",
+    "shape": [
+      8,
+      2,
+      432
+    ],
+    "star_input_shape": [
+      2,
+      3456
+    ],
+    "star_iq_fft_encoding_shape": [
+      2,
+      27648
+    ],
+    "source_sample_rate_hz": 1000000,
+    "center_resampled_rate_hz": 384000,
+    "normalization": "W24 per-packet RMS from all eight 384-point centers; the same factor scales native edges",
+    "adapter": "reshape in recorded chirp and within-chirp order, with no additional learned PAMF branch"
+  },
+  "method": {
+    "backbone": "STAR-RFFI WiSig B complex CNN and original jointly trained stochastic classifier",
+    "views": "clean and source-satellite with separate batch-normalization banks",
+    "source_receiver_domain_classifier": true,
+    "source_labeled_cross_rx_identity_weight": 0.2,
+    "pseudo_label_mechanism": "minimum of student and frozen-teacher confidence >= 0.95; student argmax pseudo-label, clean and satellite-view losses",
+    "pseudo_label_weight": 9,
+    "pseudo_satellite_loss_weight": 0.45,
+    "pseudo_loss_budget": 3.87260055
+  },
+  "training": {
+    "initialization": "scratch; no trained checkpoint inheritance",
+    "optimizer": "Adam",
+    "model_learning_rate": 0.001,
+    "domain_learning_rate": 0.01,
+    "model_weight_decay": 0,
+    "batch_size_labeled": 16,
+    "batch_size_unlabeled": 32,
+    "epochs": 100,
+    "source_l_satellite": "two original W24 practical-satellite draws",
+    "source_u_satellite": "existing STAR source-U satellite draw transformed to W24 aperture; TX labels hidden",
+    "source_satellite_ce_weight": 0.68,
+    "pl_confidence_threshold": 0.95,
+    "pl_active_after_epoch": 40,
+    "frozen_teacher_epoch": 40,
+    "labeled_ce_ramp_end_epoch": 55,
+    "labeled_ce_floor": 0.3
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/stage1.pt",
+    "epoch": 100,
+    "selection": "E76-E100 exponential parameter average, followed by source-L clean/satellite batch-normalization re-estimation; teacher temperature calibrated using source V"
+  },
+  "metrics": {
+    "source_l_accuracy": 1,
+    "source_l_correct": 2800,
+    "source_l_n": 2800,
+    "source_v_accuracy": 0.8826666666666667,
+    "source_v_correct": 10592,
+    "source_v_n": 12000,
+    "target_clean_accuracy": 0.8255,
+    "target_clean_correct": 24765,
+    "target_clean_n": 30000,
+    "target_clean_macro_f1": 0.8253768933432137,
+    "target_receivers": 15,
+    "training_pl_accepted": 71450,
+    "training_u_exposed": 560000,
+    "training_pl_acceptance": 0.1275892857142857,
+    "exposure_note": "Total U exposures over all 100 epochs, including the first 40 epochs before the frozen-teacher PL branch becomes active."
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/complete.json",
+    "local_source_complete": "E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/source-complete-star_b-2026092702.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json",
+    "input_adapter": "experiments/pamf_lora_main/star_b_w24_input.py"
+  },
+  "interpretation": "Single seed; clean target benchmark was already exposed. User designated this exact completed version after the target result was available.",
+  "status": "SCORED_COMPLETE"
+}

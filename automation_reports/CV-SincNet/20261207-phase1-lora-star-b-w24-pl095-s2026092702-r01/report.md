@@ -60,3 +60,7 @@ N607 GPU 0：控制器 PID 1185708，训练 PID 1186465；已核对进程工作�
 对照同 seed 的 STAR B 2×8192、PL 0.95：源训练／验证／目标 clean 分别为 100.00%／75.18%／66.23%，目标测试相差 +16.32 个百分点；输入和模型处理长度不同。
 
 [冻结模型源域指标](E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/source-complete-star_b-2026092702.json)；[目标域独立评分](E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json)。
+
+## 2026-12-12 LoRa STAR 正式版本
+
+用户指定本 run 的 STAR B＋W24 输入、PL 0.95 为 LoRa 数据集当前 STAR 正式对照，范围为 `lora_rx5_main_v1:392005`。正式方法、原生 STAR 双置信度机制、E76–E100 平均权重与目标 clean 指标固定在 [STAR LoRa 版本配置](../../../configs/star_b_lora_current.json)。该指定发生在测试结果报告之后，仍为已暴露基准上的单种子结果。

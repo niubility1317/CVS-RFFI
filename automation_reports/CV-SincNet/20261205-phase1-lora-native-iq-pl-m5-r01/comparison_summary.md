@@ -17,9 +17,12 @@
 | IB-RFF 学习率日程调整版 | 2×256 IQ | 57.36% | 15086／53200 | 已完成；源训练／验证 87.86%／63.37% |
 | STAR B 原日程 | 2×256 IQ，经 IQ＋FFT 编码 | 45.12% | 0／560000 | 已完成；PL 零接受 |
 | STAR B 教师预热 40 轮 | 2×256 IQ，经 IQ＋FFT 编码 | 48.07% | 43168／560000 | 已完成；日程调整版 |
+| STAR B＋W24 输入，PL 0.95 | 8×2×432，展平为 2×3456 | **82.55%** | 71450／560000 | 用户指定的 LoRa 正式 STAR 版本 |
 
 SDG 指定版的完整源训练／验证准确率为 92.50%／88.57%，Macro-F1 为 85.11%。监督／对抗权重调整为 0.1／10 的 SDG 独立实验为 88.27%，该结果单独保留，不替换用户指定版。
 
 本表所列版本均已完成评分。PL 接受／曝光按各行实际日志统计；STAR B 的统计覆盖整个训练过程，其他行统计所选 checkpoint 前累计曝光。
 
 来源：[LoRa 论文方法和 W24](../20261204-phase1-lora-author-w24sat-pl-m3-r01/report.md)；[SDG 指定版](../20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/report.md)；[RIEI、DRIFT、IB-RFF 与 STAR B 初版](report.md)；[DRIFT 原权重](../20261205-phase1-lora-drift-raw-pl-s2026092702-r05/report.md)；[DRIFT 调权](../20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/report.md)；[STAR B 延长预热](../20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04/report.md)。
+
+2026-12-12：用户指定 [STAR B＋W24 输入、PL 0.95](../../../configs/star_b_lora_current.json) 为该 LoRa 划分的正式 STAR 对照；其余 STAR 行作为历史版本保留。
