@@ -1,0 +1,178 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR-Net 局部时延相位对齐的逐包候选上限",
+  "description": "29 frozen waveforms: two independent same-domain branches, three previous raw mixtures, and symmetric amplitude/phase/joint edits under four alignment conditions.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "window alignment",
+    "candidate ceiling",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requests candidate-only ceiling and newly corrected packets first. After the two source-V panels pass within a domain, train that domain independently on its legal source-U pairs. Formal target seven scenes only after each domain shows stable positive independent source gains.",
+  "code": {
+    "commit": "4c068269ea36f6df9f1fd4efa6054116f62e49a1",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 CUDA FP32, independent CPU score",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_local_study.py",
+      "experiments/pamf_lora_main/pawr_local_candidates.py"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa Multi-RX",
+    "representation": "Native complex IQ 256 or 8192",
+    "contract_ref": "same-domain PAWR identity routing and prior utility run; unchanged source U/V contracts",
+    "split_id": "300 preceding source-V replay and fresh disjoint 300 source-V each domain",
+    "physical_ids_ref": "Both within-domain five-RX panels, 60 packets per RX. Fresh excludes all prior four utility panels and their predecessor fresh panel.",
+    "roles": {
+      "V": "evaluate-only; 600 physical packets per domain, each clean and six practical",
+      "U_s": "no fit in this stage",
+      "target": null
+    },
+    "leo_config_ref": "same frozen source-V practical simulator as prior study"
+  },
+  "permissions": {
+    "regime": "Source-only frozen waveforms and frozen domain-specific F0/E104 on legal V, no training",
+    "query_use": "No target reads",
+    "claim_scope": "Oracle diagnostics, paired given label after forecast; no deployable gains claimed"
+  },
+  "checkpoint": {
+    "initialization": "Independent same-domain paths read strictly from parent r01 identity_routing.pt; no model changes or head training",
+    "sources": [
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+    ],
+    "contract_check_ref": "Both verified fixed parent and utility run match same domain physical data contract; evaluator same native head.",
+    "provenance_verdict": "VERIFIED",
+    "selection_rule": "Evaluated independently per domain before its selector fit. For both panels of that domain, aligned additions beyond endpoints + raw mixes + equal-count unaligned candidate family must add at least 6 corrections, have packet bootstrap lower CI >0 and span at least 2 practical views. No training selector with V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-local-oracle-root",
+    "gpu_policy": "WiSig GPU1, LoRa GPU0, one new exclusive worker per side, no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/pawr_local_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/controller.log 2>&1 &",
+    "stop_rule": "Invalid source contract, non-finite waveforms, frozen control mismatch, incomplete or overlapping physical predictions, or systemic technical failure. Negative science executes to scoring."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/fresh/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/replay-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/fresh-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/oracle.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/fresh/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/replay-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/fresh-predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/oracle.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "True-label candidate ceilings and unique new repairs versus endpoints, raw grid, equal-count unaligned controls, native and final PAWR",
+      "Matched family paired gains/losses and 95% receiver-stratified physical packet CI",
+      "Clean and low urban, phase coherence and estimated delay"
+    ],
+    "dimensions": [
+      "panel",
+      "domain",
+      "scenario",
+      "reference direction",
+      "correction family",
+      "physical packet"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_local_study.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_local_study.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Frozen 29 waveform candidates from both directions",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_local_study.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_local_study.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121287,
+        "data": 2026121287,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "All pretrained states fixed, no optim/augmentation training or support. Fresh panel random selection per RX uses 2026121288.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 previous + 300 independent source-V, predict batch 16, no training",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/predict-fresh.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/pawr_local_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/fresh/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/replay-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/fresh-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/wisig/oracle.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Frozen 29 waveform candidates from both directions",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_local_study.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_local_study.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026121287,
+        "data": 2026121287,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "All pretrained states fixed, no optim/augmentation training or support. Fresh panel random selection per RX uses 2026121288.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 previous + 300 independent source-V, predict batch 16, no training",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/predict-fresh.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01-release/experiments/pamf_lora_main/pawr_local_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/fresh/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/replay-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/fresh-predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/lora/oracle.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No design approval gate added. Independent single P0/P1 review clean. Local regression checks include integer delay/phase recovery, no artificial edit on identical paths, exchange-equivariance, amplitude and phase invariants and matched scorer columns.",
+    "Both anchors generate all candidate variants. Parent is only a frozen baseline.",
+    "Before scores were available, clarified per-domain candidate selection for training. Formal seven-scene launch still requires both learned policies show stable positive source gains. Candidate waveforms, thresholds, and score matrix unchanged."
+  ],
+  "registered_at": "2026-12-11T02:25:53+00:00"
+}

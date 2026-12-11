@@ -1,0 +1,188 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR-Net 局部对齐候选的独立同域逐包选择",
+  "description": "Fit two same-domain IQ-only selectors on 2 endpoints and 18 aligned candidates. Allow no-change at the IQ-selected parent. Two untouched source-V panels after freezing.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "window alignment",
+    "candidate ceiling",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Stage 1 passed independently on WiSig and LoRa. 2026-11-28 authorization same-side F0/E104 teacher only on its same-domain source U; formal target remains conditional on stable paired gains on both datasets.",
+  "code": {
+    "commit": "f8e6935457838cd192a8e83fd9f9800f08cb20f5",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 CUDA FP32, independent CPU score",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_local_selector.py",
+      "experiments/pamf_lora_main/pawr_local_candidates.py"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa Multi-RX",
+    "representation": "Native complex IQ 256 or 8192",
+    "contract_ref": "same-domain PAWR identity routing and prior utility run; unchanged source U/V contracts",
+    "split_id": "same legal original source U split 720/120; two new sets of 300 source V per side",
+    "physical_ids_ref": "Disjoint source U train/cal, held source V excludes Stage1 and previous panels, each five receivers 60 packets per receiver.",
+    "roles": {
+      "U_s": "same side 720 train / 120 calibrate distinct, each clean plus one suburban and one urban practical render, 2160 / 360 views",
+      "V": "600 unseen-in-these-studies source V physical packets with clean and six practical; no V read in fit",
+      "target": null
+    },
+    "leo_config_ref": "same frozen source-V practical simulator as prior study"
+  },
+  "permissions": {
+    "regime": "Per-side frozen matched teacher to generate source-U class preservation and margin. No raw true TX in optimization. Runtime IQ only.",
+    "query_use": "no target reads",
+    "claim_scope": "Two independent source test panels; no formal target conclusions"
+  },
+  "checkpoint": {
+    "initialization": "same-side r01 category-preserving ranker and independently trained paths strictly frozen. Two random selector initializations.",
+    "sources": [
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "WiSig Tri-SIG-TIME SSL F0; LoRa W24 E104 exact original heads (own dataset only)"
+    ],
+    "provenance_verdict": "VERIFIED prior experiments and same-domain roles",
+    "selection_rule": "Both heads 1600 updates. Independent held-U calibration maximizes gain-1.25 harm with <=10% edits, at least two pseudo gains and no new clean pseudo harm. Formal only if a common selection recipe shows positive net vs original native and fixed PAWR separately on both held panels and both datasets; combined 95% lower bound >0 vs both, no clean count decline on either panel."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-local-selector-root",
+    "gpu_policy": "WiSig GPU1, LoRa GPU0, one new exclusive worker per side, no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release/experiments/pamf_lora_main/pawr_local_selector_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/controller.log 2>&1 &",
+    "stop_rule": "Invalid source contract, non-finite waveforms, frozen control mismatch, incomplete or overlapping physical predictions, or systemic technical failure. Negative science executes to scoring."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/selector.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold0-selector.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold1-selector.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/selector-score.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/selector.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/train.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold0-selector.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold1-selector.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/selector-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Exact main and PAWR paired gains/harms and physical bootstrap CI",
+      "Clean and practical by view, per-panel recurrence",
+      "Edit coverage and decision head comparison"
+    ],
+    "dimensions": [
+      "dataset",
+      "physical IQ",
+      "panel",
+      "scene"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_local_selector.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_local_selector.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Same-source IQ risk and auxiliary clean-class margin ranking; static oracle-supported candidate library",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_local_selector.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/train.json",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121289,
+        "split": 2026121291,
+        "data": 2026121291,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Fit uses same pre-fixed source U split as regret run; render seed 2026121241 inherited original source sampler. 2026121291/93 select two new held source V panels with RX sampling seeds 2026121292/94. No support used.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW wd .001",
+      "lr": 0.00035,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1600 updates each, batch 48 cached views and native teacher forwards at batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release/experiments/pamf_lora_main/pawr_local_selector_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/selector.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/train.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold0-selector.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/hold1-selector.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/wisig/selector-score.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Same-source IQ risk and auxiliary clean-class margin ranking; static oracle-supported candidate library",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_local_selector.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/train.json",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121289,
+        "split": 2026121291,
+        "data": 2026121291,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Fit uses same pre-fixed source U split as regret run; render seed 2026121241 inherited original source sampler. 2026121291/93 select two new held source V panels with RX sampling seeds 2026121292/94. No support used.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW wd .001",
+      "lr": 0.00035,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1600 updates each, batch 48 cached views and native teacher forwards at batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01-release/experiments/pamf_lora_main/pawr_local_selector_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/selector.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/train.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold0-selector.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/hold1-selector.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/lora/selector-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both diagnostic stage gates independently verified before fit. Worker cannot read source V labels or other side data/weights.",
+    "Local test verified both reference orders, runtime chosen IQ equivalence, abstention, gradients and clean-class margin target. Focused P0/P1 review passed."
+  ],
+  "registered_at": "2026-12-11T02:36:33+00:00"
+}
