@@ -1,0 +1,265 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "模拟器反事实监督的正频谱精度与双阶段物理恢复",
+  "description": "固定精度对照、仅右端重加权、法方程两端共同重加权。附加正精度只按时频格搬移可信权重并守恒每帧精度总和。从同包真无噪量、实际余噪、已知算子作用误差学习。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+    "20261211-phase1-expand-exact-supervision-lora-wisig-r01"
+  ],
+  "code": {
+    "commit": "f816b396100a2808b1759ab0725ad4ce30185567",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "experiments/pamf_lora_main/spectral_precision_iq_model.py",
+      "experiments/pamf_lora_main/replay_guided_solver.py",
+      "experiments/pamf_lora_main/source_pair_consistency_study.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig 与 LoRa 各 10,800 个 R60 源 U 拟合包、360 个不变的留出包。",
+    "contract_ref": "两侧原生长度。各自真实已应用星地模拟器相位、探针、无噪与反投影仅作训练监督。",
+    "physical_ids_ref": "分侧按 5 个接收机×两个模拟器时钟位置分配，每格 1080 拟合，原 held 保留。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "本侧已验证 11,160 行相位及反投影标签，R60 无 TX 的配对 IQ。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "拟合F-free，TX-free，无恢复器或对侧权重，仿真器无噪真值仅作训练损失。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "六条独立随机初始化，无既有恢复器或对侧权重。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+        "role": "同侧模拟器标签和原留出排除集"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "同侧精确接收正向与伴随探针"
+      }
+    ],
+    "selection_rule": "同侧三版固定 11520 步、batch 8、原 360 包留出。至少完成全部 32,400 个包视图曝光后，在统一波形损失中选模。其余两侧数据、其他权重与正式观测不进入拟合。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-spectral-solver-precision",
+    "gpu_policy": "WiSig GPU0/5/6，LoRa GPU2/7/4。每卡一条本 run 的训练或预测进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/dispatch/controller.sh",
+    "stop_rule": "输出碰撞、数据或探针不匹配、非有限、真实checkpoint预测不闭合，停止影响行。低分不是故障。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release",
+    "phase_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/phase_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/phase_targets.pt"
+    },
+    "normal_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/normal_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/normal_targets.pt"
+    }
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/matched_fixed_precision/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_rhs_weight/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_normal_weight/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/matched_fixed_precision/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_rhs_weight/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_normal_weight/final.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "分别比较原 DURA v1.0 和正式原生实增益，保留两个物理互斥源 V 面板的逐景与净纠错结果。单种子首轮用于证伪，通过当前源域阈值才用独立样本和种子复验。",
+    "mechanistic_contrasts": "同样本、同阶段对照固定精度、仅右端精度与法方程两端精度。冻结后按同侧 Clean 和六个 Practical 核对中心、反演、最终交付、逐包配对及真实编辑量。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/panel0 --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models --panel 0 --batch 32",
+        "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/panel1 --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models --panel 1 --batch 32"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/panel0 --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models --panel 0 --batch 8",
+        "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/panel1 --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models --panel 1 --batch 8"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row_id": "wisig_matched_fixed_precision_shared_geometry",
+      "method": "matched_fixed_precision_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/matched_fixed_precision/final.pt --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm matched_fixed_precision --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/matched_fixed_precision/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/matched_fixed_precision",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/matched_fixed_precision.log",
+      "gpu": 0
+    },
+    {
+      "row_id": "wisig_spectral_rhs_weight_shared_geometry",
+      "method": "spectral_rhs_weight_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_rhs_weight/final.pt --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm spectral_rhs_weight --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_rhs_weight/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_rhs_weight",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/spectral_rhs_weight.log",
+      "gpu": 5
+    },
+    {
+      "row_id": "wisig_spectral_normal_weight_shared_geometry",
+      "method": "spectral_normal_weight_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_normal_weight/final.pt --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm spectral_normal_weight --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig --seed 2026122321 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_normal_weight/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/models/spectral_normal_weight",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/wisig/spectral_normal_weight.log",
+      "gpu": 6
+    },
+    {
+      "row_id": "lora_matched_fixed_precision_shared_geometry",
+      "method": "matched_fixed_precision_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/matched_fixed_precision/final.pt --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm matched_fixed_precision --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/matched_fixed_precision/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/matched_fixed_precision",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/matched_fixed_precision.log",
+      "gpu": 2
+    },
+    {
+      "row_id": "lora_spectral_rhs_weight_shared_geometry",
+      "method": "spectral_rhs_weight_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_rhs_weight/final.pt --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm spectral_rhs_weight --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_rhs_weight/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_rhs_weight",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/spectral_rhs_weight.log",
+      "gpu": 7
+    },
+    {
+      "row_id": "lora_spectral_normal_weight_shared_geometry",
+      "method": "spectral_normal_weight_shared_geometry",
+      "config_ref": "experiments/pamf_lora_main/spectral_precision_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=4 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_normal_weight/final.pt --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage --arm spectral_normal_weight --batch 8 --steps 11520",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora --seed 2026122329 --spectral-solver-precision --expanded-source --shared-geometry --full-coverage",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_normal_weight/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "同一结构和日程，从本侧随机初始化。10800 拟合和原 360 包独立留出；仅本侧源 V 冻结后评分。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/models/spectral_normal_weight",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-spectral-solver-precision-lora-wisig-m1-r01/lora/spectral_normal_weight.log",
+      "gpu": 4
+    }
+  ],
+  "registered_at": "2026-12-11T01:39:01+00:00"
+}

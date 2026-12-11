@@ -1,0 +1,137 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "冻结阶段相位与实增益的非零等剂量正反向检验",
+  "description": "同一中心，保持同支撑及实际 RMS，估计相位轨迹和实增益两方向分别做正反 0.3%、1.2%。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-simulator-supervised-normal-lora-wisig-m1-r02",
+    "20261211-diagnostic-frozen-trace-stage-lora-wisig-r01"
+  ],
+  "code": {
+    "commit": "08b50cb5f26be104072e509fab038e67a13326b1",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/trace_stage_ablation.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig、LoRa 各两个已有、互斥的 600 包源 V 面板。",
+    "contract_ref": "同一个接收波形、冻结权重和识别头。预测全冻结后独立评分。",
+    "physical_ids_ref": "各侧沿用父版两个源 V 面板的物理ID、接收机和日期原顺序。",
+    "split_id": "The two matched frozen trace-gain source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅作父版训练来历。",
+      "V": "只用于固定剂量冻结评估。",
+      "target": "零访问。"
+    }
+  },
+  "permissions": {
+    "regime": "仅冻结同侧源 V 评估。预测进程不读身份真值。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无训练；每侧只读经固定本侧 U 留出冻结的 trace_gain_cg。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-simulator-supervised-normal-lora-wisig-m1-r02",
+        "role": "本侧原生恢复器、两块冻结源验证面板和独立主对照。"
+      }
+    ],
+    "selection_rule": "冻结与自然剂量消融相同的 trace_gain_cg。可施加 1.2% 的共同子集也用于 0.3%。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-fixed-trace-signed-phase",
+    "gpu_policy": "资源同自然消融。等待本侧自然消融结束并核对显存。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "父行失败、同侧阶段旧预测改变、共享 RMS 误差或预测不全。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "primary": "同一批源 V 以 WiSig 原 DURA v1.0、LoRa 正式原生实增益为主比较。",
+    "diagnostic": "比较非零的真等剂量纯相位与实值增益，以及各自正反方向和零剂量中心。单列作用覆盖和实际剂量。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_nontrivial_phase_gain_dose",
+      "method": "same_support_fixed_signed_dose",
+      "config_ref": "experiments/pamf_lora_main/trace_stage_ablation.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig --forced-doses",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "复用该侧已冻结的单个权重，使用同样的两面板与 600 物理包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/wisig",
+      "gpu": [
+        0,
+        5
+      ]
+    },
+    {
+      "row_id": "lora_nontrivial_phase_gain_dose",
+      "method": "same_support_fixed_signed_dose",
+      "config_ref": "experiments/pamf_lora_main/trace_stage_ablation.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora --forced-doses",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "复用该侧已冻结的单个权重，使用同样的两面板与 600 物理包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-fixed-trace-phase-dose-lora-wisig-r01/lora",
+      "gpu": [
+        2,
+        7
+      ]
+    }
+  ],
+  "registered_at": "2026-12-11T01:19:11+00:00"
+}
