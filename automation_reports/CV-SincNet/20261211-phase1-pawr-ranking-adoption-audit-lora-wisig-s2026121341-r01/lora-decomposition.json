@@ -1,0 +1,667 @@
+{
+  "side": "lora",
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "panels": {
+    "hold0": {
+      "events": {
+        "parent_correct": {
+          "total": 1500,
+          "packets": 297,
+          "scenes": [
+            289,
+            287,
+            270,
+            261,
+            270,
+            220,
+            192
+          ]
+        },
+        "any_repair": {
+          "total": 164,
+          "packets": 125,
+          "scenes": [
+            6,
+            8,
+            12,
+            17,
+            9,
+            49,
+            69
+          ]
+        },
+        "no_candidate_repair": {
+          "total": 136,
+          "packets": 94,
+          "scenes": [
+            5,
+            5,
+            18,
+            22,
+            21,
+            31,
+            39
+          ]
+        },
+        "missed_repair": {
+          "total": 118,
+          "packets": 94,
+          "scenes": [
+            5,
+            5,
+            8,
+            12,
+            6,
+            37,
+            50
+          ]
+        },
+        "repair_top": {
+          "total": 46,
+          "packets": 43,
+          "scenes": [
+            1,
+            3,
+            4,
+            5,
+            3,
+            12,
+            19
+          ]
+        },
+        "repair_vetoed": {
+          "total": 46,
+          "packets": 43,
+          "scenes": [
+            1,
+            3,
+            4,
+            5,
+            3,
+            12,
+            19
+          ]
+        },
+        "repair_adopted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "top_harm": {
+          "total": 82,
+          "packets": 58,
+          "scenes": [
+            1,
+            7,
+            9,
+            14,
+            14,
+            15,
+            23
+          ]
+        },
+        "harm_with_safe_alternative": {
+          "total": 65,
+          "packets": 48,
+          "scenes": [
+            1,
+            6,
+            7,
+            11,
+            13,
+            11,
+            17
+          ]
+        },
+        "harm_adopted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "harm_vetoed": {
+          "total": 82,
+          "packets": 58,
+          "scenes": [
+            1,
+            7,
+            9,
+            14,
+            14,
+            15,
+            23
+          ]
+        },
+        "accepted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "repair_tied_best": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "optimistic_top3": {
+          "total": 81,
+          "packets": 72,
+          "scenes": [
+            2,
+            4,
+            4,
+            8,
+            4,
+            23,
+            38
+          ]
+        },
+        "optimistic_top5": {
+          "total": 110,
+          "packets": 94,
+          "scenes": [
+            4,
+            6,
+            6,
+            10,
+            7,
+            33,
+            48
+          ]
+        }
+      },
+      "baselines": {
+        "native": [
+          289,
+          287,
+          270,
+          264,
+          270,
+          221,
+          193
+        ],
+        "fixed_pawr": [
+          289,
+          288,
+          270,
+          262,
+          269,
+          219,
+          193
+        ],
+        "parent": [
+          289,
+          287,
+          270,
+          261,
+          270,
+          220,
+          192
+        ]
+      }
+    },
+    "hold1": {
+      "events": {
+        "parent_correct": {
+          "total": 1489,
+          "packets": 298,
+          "scenes": [
+            298,
+            282,
+            273,
+            248,
+            271,
+            231,
+            184
+          ]
+        },
+        "any_repair": {
+          "total": 189,
+          "packets": 133,
+          "scenes": [
+            1,
+            13,
+            20,
+            28,
+            17,
+            44,
+            67
+          ]
+        },
+        "no_candidate_repair": {
+          "total": 122,
+          "packets": 95,
+          "scenes": [
+            1,
+            5,
+            7,
+            24,
+            12,
+            25,
+            49
+          ]
+        },
+        "missed_repair": {
+          "total": 139,
+          "packets": 104,
+          "scenes": [
+            1,
+            10,
+            11,
+            22,
+            15,
+            36,
+            45
+          ]
+        },
+        "repair_top": {
+          "total": 50,
+          "packets": 46,
+          "scenes": [
+            0,
+            3,
+            9,
+            6,
+            2,
+            8,
+            22
+          ]
+        },
+        "repair_vetoed": {
+          "total": 50,
+          "packets": 46,
+          "scenes": [
+            0,
+            3,
+            9,
+            6,
+            2,
+            8,
+            22
+          ]
+        },
+        "repair_adopted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "top_harm": {
+          "total": 93,
+          "packets": 66,
+          "scenes": [
+            6,
+            14,
+            17,
+            13,
+            19,
+            12,
+            18
+          ]
+        },
+        "harm_with_safe_alternative": {
+          "total": 84,
+          "packets": 59,
+          "scenes": [
+            6,
+            14,
+            15,
+            12,
+            19,
+            10,
+            14
+          ]
+        },
+        "harm_adopted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "harm_vetoed": {
+          "total": 93,
+          "packets": 66,
+          "scenes": [
+            6,
+            14,
+            17,
+            13,
+            19,
+            12,
+            18
+          ]
+        },
+        "accepted": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "repair_tied_best": {
+          "total": 0,
+          "packets": 0,
+          "scenes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "optimistic_top3": {
+          "total": 86,
+          "packets": 75,
+          "scenes": [
+            0,
+            5,
+            12,
+            9,
+            6,
+            18,
+            36
+          ]
+        },
+        "optimistic_top5": {
+          "total": 127,
+          "packets": 103,
+          "scenes": [
+            0,
+            8,
+            14,
+            17,
+            11,
+            28,
+            49
+          ]
+        }
+      },
+      "baselines": {
+        "native": [
+          298,
+          282,
+          273,
+          248,
+          271,
+          232,
+          185
+        ],
+        "fixed_pawr": [
+          298,
+          282,
+          273,
+          249,
+          271,
+          231,
+          185
+        ],
+        "parent": [
+          298,
+          282,
+          273,
+          248,
+          271,
+          231,
+          184
+        ]
+      }
+    }
+  },
+  "combined": {
+    "parent_correct": {
+      "total": 2989,
+      "packets": 595,
+      "scenes": [
+        587,
+        569,
+        543,
+        509,
+        541,
+        451,
+        376
+      ]
+    },
+    "any_repair": {
+      "total": 353,
+      "packets": 258,
+      "scenes": [
+        7,
+        21,
+        32,
+        45,
+        26,
+        93,
+        136
+      ]
+    },
+    "no_candidate_repair": {
+      "total": 258,
+      "packets": 189,
+      "scenes": [
+        6,
+        10,
+        25,
+        46,
+        33,
+        56,
+        88
+      ]
+    },
+    "missed_repair": {
+      "total": 257,
+      "packets": 198,
+      "scenes": [
+        6,
+        15,
+        19,
+        34,
+        21,
+        73,
+        95
+      ]
+    },
+    "repair_top": {
+      "total": 96,
+      "packets": 89,
+      "scenes": [
+        1,
+        6,
+        13,
+        11,
+        5,
+        20,
+        41
+      ]
+    },
+    "repair_vetoed": {
+      "total": 96,
+      "packets": 89,
+      "scenes": [
+        1,
+        6,
+        13,
+        11,
+        5,
+        20,
+        41
+      ]
+    },
+    "repair_adopted": {
+      "total": 0,
+      "packets": 0,
+      "scenes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "top_harm": {
+      "total": 175,
+      "packets": 124,
+      "scenes": [
+        7,
+        21,
+        26,
+        27,
+        33,
+        27,
+        41
+      ]
+    },
+    "harm_with_safe_alternative": {
+      "total": 149,
+      "packets": 107,
+      "scenes": [
+        7,
+        20,
+        22,
+        23,
+        32,
+        21,
+        31
+      ]
+    },
+    "harm_adopted": {
+      "total": 0,
+      "packets": 0,
+      "scenes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "harm_vetoed": {
+      "total": 175,
+      "packets": 124,
+      "scenes": [
+        7,
+        21,
+        26,
+        27,
+        33,
+        27,
+        41
+      ]
+    },
+    "accepted": {
+      "total": 0,
+      "packets": 0,
+      "scenes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "repair_tied_best": {
+      "total": 0,
+      "packets": 0,
+      "scenes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "optimistic_top3": {
+      "total": 167,
+      "packets": 147,
+      "scenes": [
+        2,
+        9,
+        16,
+        17,
+        10,
+        41,
+        74
+      ]
+    },
+    "optimistic_top5": {
+      "total": 237,
+      "packets": 197,
+      "scenes": [
+        4,
+        14,
+        20,
+        27,
+        18,
+        61,
+        97
+      ]
+    }
+  }
+}

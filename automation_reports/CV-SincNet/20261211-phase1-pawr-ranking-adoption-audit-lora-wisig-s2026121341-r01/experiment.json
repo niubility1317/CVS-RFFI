@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR per-packet missed/harm/veto",
+  "description": "Frozen same-packet candidate decomposition",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "3acce5f1472d9038227e69c4c25b69063a9e6c47",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_audit.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Exact same-domain 20 candidate library, archived native branches and frozen evaluator",
+    "physical_ids_ref": "300+300 exact archived source V per side",
+    "split_id": "same 4 fixed held-V panels",
+    "roles": {
+      "U_s": null,
+      "V": "archive-only exact candidate diagnostic",
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Audit is exact reconstruction, learned gate fixed source thresholds; matched test coverage is paired diagnostic."
+  },
+  "checkpoint": {
+    "initialization": "Strict prior ranked consistency and IQ parent",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "No fitting. Count missed correct option, incorrectly ranked harmful option, accepted or vetoed correct top candidate. Top3/5 tie-optimistic diagnostics only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-ranking-adoption-audit-root",
+    "gpu_policy": "WiSig GPU4 / LoRa GPU2, one new worker each; no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release/experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/controller.log 2>&1 &",
+    "stop_rule": "Missing or changed frozen original trace, nonfinite score, source-role mismatch, overlapping source packets, or incomplete frozen data before independent scoring. Negative outcomes run to completion."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/hold0-counterfactual.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/hold1-counterfactual.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/decomposition.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/hold0-counterfactual.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/hold1-counterfactual.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/decomposition.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "True paired counts relative to original DURA, native real gain, fixed PAWR and IQ parent",
+      "Candidate miss, harmful rank and veto attribution"
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_audit.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_audit.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Frozen same-packet candidate decomposition",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_audit.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_audit.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Audit replay exact archived seed. Fit uses same-side U, source heuristic render seed and new test seeds; no support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fit; 2x300 matched V",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/predict-hold0.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release/experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/hold0-counterfactual.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/hold1-counterfactual.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/wisig/decomposition.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Frozen same-packet candidate decomposition",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_audit.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_audit.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Audit replay exact archived seed. Fit uses same-side U, source heuristic render seed and new test seeds; no support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No fit; 2x300 matched V",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/predict-hold0.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release && nohup bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01-release/experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01 audit </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/hold0-counterfactual.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/hold1-counterfactual.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/lora/decomposition.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One source role per side. All candidate prediction data frozen before independent truth scoring.",
+    "Pre-launch focused P0/P1 review plus direct numerical regression."
+  ],
+  "registered_at": "2026-12-11T08:13:46+00:00"
+}
