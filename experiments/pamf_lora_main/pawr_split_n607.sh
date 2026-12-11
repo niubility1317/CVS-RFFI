@@ -16,7 +16,7 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose ]]
+[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix ]]
 run() {
     local stage=$1 side=$2
     shift 2
@@ -60,6 +60,10 @@ if [[ "$phase" != audit ]]; then
     fi
     if [[ "$phase" = equal_dose ]]; then
         previous=$project/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01
+        grep -qx ALL_SCORED "$previous/controller.log"
+    fi
+    if [[ "$phase" = dose_mix ]]; then
+        previous=$project/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01
         grep -qx ALL_SCORED "$previous/controller.log"
     fi
     for side in wisig lora; do
