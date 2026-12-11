@@ -48,7 +48,7 @@ def directions(y, endpoints, middle, anchor):
     waveform_direction = (reference.abs()[:,None]*torch.expm1(frame))*active.unflatten(-1,(-1,width))[:,None]
     unit = eq.unit_direction(waveform_direction)
     norm = eq.power(y.unflatten(-1, (-1,width))).sqrt()
-    bound = (max(DOSES)*norm[:,None,:,None]*unit.abs() <= eq.AMP_CAP*reference.abs()[:,None]+1e-9).all((1,3))
+    bound = (max(DOSES)*norm[:,None,:,None]*unit.abs() <= eq.AMP_CAP*reference.abs()[:,None]+1e-9).all(3).all(1)
     support = bound & (eq.power(waveform_direction) > 1e-14).all(1) & (norm > 0)
     phasor = torch.polar(torch.ones_like(reference.real),torch.angle(reference))
     delta = unit*norm[:,None,:,None]*support[:,None,:,None]*phasor[:,None]
