@@ -1,0 +1,118 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-repeat-practical-action-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "同一实录 IQ 的独立 Practical 信道重采样",
+  "description": "每侧原 10,800 拟合与 360 保留包。保持包、接收机、场景和裁窗；独立重采样传播及噪声。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
+  ],
+  "code": {
+    "commit": "bc952debed0feca7b4f28ed8f76cdd532c826414",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1，CPU only",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-repeat-practical-action-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/prepare_repeated_practical.py"
+    ]
+  },
+  "data": {
+    "dataset": "各侧原 10,800 源 U 拟合包与原 360 源 U 留出包。",
+    "contract_ref": "每侧增设同包独立传播的两种噪声观察。源录制、原包角色、场景和时移位置保持。",
+    "physical_ids_ref": "R60 两侧各自 5 RX×0/24 点时移；每格拟合 1,080 包，保留原 36 留出包。",
+    "split_id": "R60 native separate source U and immutable held rows",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "仅原已登记的本侧无 TX 标签源配对。",
+      "V": "未访问。",
+      "target": "未访问。"
+    }
+  },
+  "permissions": {
+    "regime": "同侧源 U 模拟数据，零模型、零 TX、零源 V、零正式目标。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无模型。",
+    "sources": [],
+    "selection_rule": "本 run 仅计算同侧模拟器标签，无模型权重或模型选择。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-independent-practical-pairs",
+    "gpu_policy": "纯 CPU，每侧六个回放进程。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-repeat-practical-action-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-repeat-practical-action-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "检测到包改变、行绑定变化、同算子噪声不独立、数值异常或输出存在时停止该侧。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-repeat-practical-action-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-repeat-practical-action-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/wisig/repeated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/lora/repeated.pt"
+  ],
+  "metrics_plan": {
+    "primary": "分别生成 11,160 个同一源实录包的独立 Practical 实例。",
+    "diagnostic": "逐包干净信号比对，报告配对的相位规范、反投影及新无额外噪声观测。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_repeat_practical",
+      "method": "independent_same_packet_practical",
+      "config_ref": "experiments/pamf_lora_main/prepare_repeated_practical.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-repeat-practical-action-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/wisig/repeated.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": 2026121171,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "扰动与噪声独立种子派生偏移 2026121171，虚拟接收机派生种子不变。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/wisig.log",
+      "gpu": null
+    },
+    {
+      "row_id": "lora_repeat_practical",
+      "method": "independent_same_packet_practical",
+      "config_ref": "experiments/pamf_lora_main/prepare_repeated_practical.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-repeat-practical-action-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": null,
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/lora/repeated.pt"
+      ],
+      "seeds": {
+        "model": null,
+        "split": 2026121358,
+        "data": 2026122449,
+        "augmentation": 2026121179,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "扰动与噪声独立种子派生偏移 2026121179，虚拟接收机派生种子不变。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/lora.log",
+      "gpu": null
+    }
+  ],
+  "registered_at": "2026-12-11T00:58:17+00:00"
+}

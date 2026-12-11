@@ -1,0 +1,225 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "独立 Practical 双观测的增广与跨作用一致性",
+  "description": "两个同结构的端到端对照。均以同一物理包的两种独立信道训练，仅后一版额外监督局部幅相跨作用保持。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-simulator-supervised-normal-lora-wisig-m1-r02",
+    "20261211-phase1-repeat-practical-action-lora-wisig-r01"
+  ],
+  "code": {
+    "commit": "71248ba2b5c204382dd61ae666833ec3c1573eab",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_practical_recipe.json",
+      "experiments/pamf_lora_main/repeated_practical_recovery.py"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig 与 LoRa 各 10,800 个 R60 源 U 拟合包、360 个不变的留出包。",
+    "contract_ref": "每侧 10800 拟合和 360 留出包。每个实录源 IQ 有两个独立 Practical 作用，每个作用有两个固定独立噪声观测。",
+    "physical_ids_ref": "分侧按 5 个接收机×两个模拟器时钟位置分配，每格 1080 拟合，原 held 保留。",
+    "split_id": "native side-specific source U paired supervision and held source V panels",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "本侧已验证 11,160 行相位及反投影标签，R60 无 TX 的配对 IQ。",
+      "V": "本侧两个已有V面板复用，只用于验证冻结模型和做同输入机制比较。",
+      "target": "零访问。只有同一结构各侧复验证明稳定正收益后再跑正式。"
+    }
+  },
+  "permissions": {
+    "regime": "仅各自本侧源 U 模拟标签训练，不使用识别权重或 TX 真值。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "四个模型均从随机初始化端到端训练。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-expand-exact-supervision-lora-wisig-r01",
+        "role": "同侧模拟器标签和原留出排除集"
+      },
+      {
+        "ref": "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+        "role": "同侧精确接收正向与伴随探针"
+      },
+      {
+        "ref": "20261211-phase1-repeat-practical-action-lora-wisig-r01",
+        "role": "同侧同包的精确不同信道重采样，仅训练标签。"
+      }
+    ],
+    "selection_rule": "相同源 U 原 360 留出和同一选模代价。完成原三视图 32,400 包次后可冻结。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-independent-practical",
+    "gpu_policy": "WiSig GPU3、LoRa GPU1，各侧单 GPU 串行。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/dispatch/controller.sh",
+    "stop_rule": "同侧绑定不一致、配对缓存缺失、预测错误或非有限即停止该侧。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release",
+    "phase_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/phase_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/phase_targets.pt"
+    },
+    "normal_target_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/wisig/normal_targets.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-expand-exact-supervision-lora-wisig-r01/lora/normal_targets.pt"
+    },
+    "replayed_action_paths": {
+      "wisig": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/wisig/repeated.pt",
+      "lora": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-repeat-practical-action-lora-wisig-r01/lora/repeated.pt"
+    }
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_views/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_consistency/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_views/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/consistent_scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_consistency/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/consistent_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net correct practical",
+      "clean delta",
+      "clustered packet paired 95% CI",
+      "raw IQ NMSE and edit RMS"
+    ],
+    "dimensions": [
+      "dataset",
+      "design",
+      "panel",
+      "scene",
+      "physical packet"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/carrier_band_iq_study.py; experiments/pamf_lora_main/source_pair_consistency_study.py",
+    "selection": "各侧相对原DURA v1.0和正式原生实增益，两个面板分别为正、clean不降且合并95%区间下界正才进入新的源包与种子复验。旧面板诊断不单独授权正式测试。",
+    "diagnostic": "结构、相同独立模拟器视图、曝光、初始化和验证口径匹配。检验加入跨信道同包局部一致性带来的差值。",
+    "mechanistic_contrasts": "分开记录减扰、中心、反演和最终输出。第二第三版同初始化种子、相同拓扑及曝光，检验法方程方向响应的额外收益。",
+    "replicate": "复用来源面板只做诊断。如相对原强对照双面板净增、clean保住和置信区间为正，再新种子/新物理面板。",
+    "frozen_prediction_commands": {
+      "wisig": [
+        "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/panel0 --seed 2026122321 --simulator-supervised --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models --panel 0 --batch 32",
+        "CUDA_VISIBLE_DEVICES=5 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/panel1 --seed 2026122321 --simulator-supervised --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models --panel 1 --batch 32"
+      ],
+      "lora": [
+        "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/panel0 --seed 2026122329 --simulator-supervised --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models --panel 0 --batch 8",
+        "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet predict lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/panel1 --seed 2026122329 --simulator-supervised --expanded-source --shared-geometry --full-coverage --models /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models --panel 1 --batch 8"
+      ]
+    },
+    "primary": "分别对原 DURA v1.0 和正式原生实增益报告配对净纠错及 Clean。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_independent_practical_views",
+      "method": "independent_practical_views",
+      "config_ref": "experiments/pamf_lora_main/independent_practical_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_views/final.pt --seed 2026122321 --independent-practical --shared-geometry --full-coverage --expanded-source --arm independent_practical_views --batch 8 --steps 9600",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig --seed 2026122321 --independent-practical --shared-geometry --full-coverage --expanded-source",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_views/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧原种子独立随机初始化。两个训练版本各用相同 A0/A1、噪声视图和训练顺序。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_views",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/independent_practical_views.log",
+      "gpu": 3
+    },
+    {
+      "row_id": "wisig_independent_practical_consistency",
+      "method": "independent_practical_consistency",
+      "config_ref": "experiments/pamf_lora_main/independent_practical_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_consistency/final.pt --seed 2026122321 --independent-practical --shared-geometry --full-coverage --expanded-source --arm independent_practical_consistency --batch 8 --steps 9600",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score wisig /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig --seed 2026122321 --independent-practical --shared-geometry --full-coverage --expanded-source",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_consistency/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧原种子独立随机初始化。两个训练版本各用相同 A0/A1、噪声视图和训练顺序。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/models/independent_practical_consistency",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/wisig/independent_practical_consistency.log",
+      "gpu": 3
+    },
+    {
+      "row_id": "lora_independent_practical_views",
+      "method": "independent_practical_views",
+      "config_ref": "experiments/pamf_lora_main/independent_practical_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_views/final.pt --seed 2026122329 --independent-practical --shared-geometry --full-coverage --expanded-source --arm independent_practical_views --batch 8 --steps 9600",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora --seed 2026122329 --independent-practical --shared-geometry --full-coverage --expanded-source",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_views/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧原种子独立随机初始化。两个训练版本各用相同 A0/A1、噪声视图和训练顺序。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_views",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/independent_practical_views.log",
+      "gpu": 1
+    },
+    {
+      "row_id": "lora_independent_practical_consistency",
+      "method": "independent_practical_consistency",
+      "config_ref": "experiments/pamf_lora_main/independent_practical_recipe.json",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet fit lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_consistency/final.pt --seed 2026122329 --independent-practical --shared-geometry --full-coverage --expanded-source --arm independent_practical_consistency --batch 8 --steps 9600",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01-release/experiments/pamf_lora_main/evidence_conditioned_launch.py pair_consistency /home/szu2070436088/2510044040/CV-SincNet score lora /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora --seed 2026122329 --independent-practical --shared-geometry --full-coverage --expanded-source",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_consistency/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/consistent_scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "各侧原种子独立随机初始化。两个训练版本各用相同 A0/A1、噪声视图和训练顺序。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/models/independent_practical_consistency",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-independent-practical-consistency-lora-wisig-m1-r01/lora/independent_practical_consistency.log",
+      "gpu": 1
+    }
+  ],
+  "registered_at": "2026-12-11T01:04:16+00:00"
+}

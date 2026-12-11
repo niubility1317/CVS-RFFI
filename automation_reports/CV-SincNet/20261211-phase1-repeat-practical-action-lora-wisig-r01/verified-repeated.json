@@ -1,0 +1,22 @@
+{
+  "wisig": {
+    "fit": 10800,
+    "held": 360,
+    "native": 256,
+    "action_seed": 4052241715,
+    "distinct_clean_observations": 360,
+    "shape_nmse_median": 0.020453687757253647,
+    "phase_difference_rms_median": 5.840038284077309e-05,
+    "sample_noise_correlation_median": 0.00261829630471766
+  },
+  "lora": {
+    "fit": 10800,
+    "held": 360,
+    "native": 8192,
+    "action_seed": 4052241723,
+    "distinct_clean_observations": 360,
+    "shape_nmse_median": 0.9657672643661499,
+    "phase_difference_rms_median": 0.000862854125443846,
+    "sample_noise_correlation_median": 0.0008596141706220806
+  }
+}
