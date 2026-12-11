@@ -3,6 +3,7 @@
 set -euo pipefail
 project=$1
 output=$2
+previous=${3:-}
 release=$(cd "$(dirname "$0")/../.." && pwd)
 py=/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python
 launch=$release/experiments/pamf_lora_main/pawr_regret_launch.py
@@ -22,16 +23,30 @@ run() {
 }
 
 worker() {
-    local side=$1 gpu=$2 panel
+    local side=$1 gpu=$2 panel i
     export CUDA_VISIBLE_DEVICES=$gpu
-    run fit "$side" > "$output/$side/fit.log" 2>&1
-    for panel in panel0 panel1 parent_fresh; do
-        run predict "$side" --panel "$panel" > "$output/$side/predict-$panel.log" 2>&1
-    done
+    if [[ -n "$previous" ]]; then
+        # The original workers retain ownership of their fit and first three panels.
+        for ((i=0;i<360;i++)); do
+            if grep -qs "^PAWR_REGRET_PREDICTION_FROZEN $side parent_fresh$" "$previous/$side/predict-parent_fresh.log"; then break; fi
+            sleep 5
+        done
+        grep -qs "^PAWR_REGRET_FIT_FROZEN $side " "$previous/$side/fit.log"
+        for panel in panel0 panel1 parent_fresh; do
+            grep -qx "PAWR_REGRET_PREDICTION_FROZEN $side $panel" "$previous/$side/predict-$panel.log"
+        done
+        cp "$previous/$side/"{policy.pt,train.json,panel0.npz,panel1.npz,parent_fresh.npz} "$output/$side/"
+    else
+        run fit "$side" > "$output/$side/fit.log" 2>&1
+        for panel in panel0 panel1 parent_fresh; do
+            run predict "$side" --panel "$panel" > "$output/$side/predict-$panel.log" 2>&1
+        done
+    fi
     for ((i=0;i<180;i++)); do
-        if [[ -s "$output/$side/fresh/manifest.npz" ]]; then break; fi
+        if grep -qsx "PAWR_REGRET_FRESH_READY $side" "$output/$side/prepare.log"; then break; fi
         sleep 4
     done
+    grep -qsx "PAWR_REGRET_FRESH_READY $side" "$output/$side/prepare.log"
     test -s "$output/$side/fresh/manifest.npz"
     run predict "$side" --panel fresh > "$output/$side/predict-fresh.log" 2>&1
     echo PREDICTION_COMPLETE "$side"

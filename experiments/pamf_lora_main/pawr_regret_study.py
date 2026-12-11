@@ -170,8 +170,10 @@ def prepare(project, side, out):
     selection = ids[pick], rx[pick], day[pick]
     if len(pick)!=300 or np.isin(selection[0],excluded).any():
         raise ValueError("Additional source-V packets must be previously unused in these experiments")
-    dual.previous.old.prepare(project,side,out/"fresh",selection=selection)
-    dual.bench.save_npz(out/"fresh"/"manifest.npz",side=side,ids=selection[0],rx=selection[1],day=selection[2])
+    folder = out/"fresh"
+    folder.mkdir()
+    dual.previous.old.prepare(project,side,folder,selection=selection)
+    dual.bench.save_npz(folder/"manifest.npz",side=side,ids=selection[0],rx=selection[1],day=selection[2])
     print("PAWR_REGRET_FRESH_READY", side, flush=True)
 
 
