@@ -12,6 +12,7 @@ from . import pawr_local_selector as previous
 local, study, branch = previous.local, previous.study, previous.branch
 MODES = ("factorized", "consistent", "ranked")
 ACTION_NAMES = tuple(local.LABELS[i] for i in previous.COLUMNS)
+FOCUSED_ACTIONS = (*local.ENDPOINTS, "aligned_action")
 
 
 def phase_summary(e):
@@ -94,6 +95,26 @@ def diagnostic(y,c,physics,idx):
     return a,torch.stack((score,component,magnitude),1)
 
 
+def observe_focused(y,paths,parent):
+    endpoints,middle=paths(y)
+    anchor=study.parent_index(y,endpoints,middle,parent)
+    index=torch.arange(len(y),device=y.device)
+    w=y.shape[-1]==256
+    g,t,_,_=local.local_alignment(endpoints,32 if w else 128,2 if w else 0)
+    _,phase,joint=local.capped_scale(endpoints,y,g,t)
+    revision=(joint if w else phase)[index,anchor][:,None]
+    candidates=torch.cat((endpoints,revision),1)
+    evidence=local.evidence(y,candidates)
+    ref=evidence[index,anchor][:,None]
+    features=torch.cat((ref.expand_as(evidence),evidence-ref),2)
+    iq=torch.cat((features.mean(-1),features.std(-1,correction=0),features.amax(-1),features.amin(-1)),2)
+    physics=delay_summary(endpoints) if w else phase_summary(endpoints)
+    own=physics[index,anchor][:,None]
+    other=physics[index,1-anchor][:,None]
+    directional=torch.cat((physics,other),1)
+    return candidates,features,iq,torch.cat((own.expand_as(directional),directional-own),2),physics,anchor
+
+
 class Reader(nn.Module):
     def __init__(self,with_physics):
         super().__init__()
@@ -111,8 +132,10 @@ def expected(logits):
     return flip*(p-1.25*(1-p))
 
 
-def merit(logits,anchor):
+def merit(logits,anchor,focused=False):
     s=expected(logits)
+    if focused:
+        return torch.cat((torch.full_like(s[:,:2],-2.),s[:,2:]),1)
     return s.scatter(1,anchor[:,None],-2.)
 
 
@@ -151,12 +174,14 @@ def choose(best,c,anchor,threshold):
 
 class Recovery(nn.Module):
     """All paths execute; the sample chooses its own reference and correction."""
-    def __init__(self,paths,parent,head,cutoff):
+    def __init__(self,paths,parent,head,cutoff,focused=False):
         super().__init__()
         self.paths,self.parent,self.head=paths,parent,head
         self.cutoff=cutoff
+        self.focused=focused
 
     def forward(self,y):
-        c,_,x,p,_,i=observe(y,self.paths,self.parent)
-        action=choose(merit(self.head(x,p),i),c,i,self.cutoff)
+        run=observe_focused if self.focused else observe
+        c,_,x,p,_,i=run(y,self.paths,self.parent)
+        action=choose(merit(self.head(x,p),i,self.focused),c,i,self.cutoff)
         return branch.selected_iq(c,action)

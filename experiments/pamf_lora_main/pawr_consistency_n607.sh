@@ -3,6 +3,13 @@ set -euo pipefail
 project=$1
 out=$2
 phase=$3
+wisig_gpu=${4:-4}
+lora_gpu=${5:-0}
+flags=()
+if [[ "$phase" = focused ]]; then
+    phase=train
+    flags+=(--focused)
+fi
 release=$(cd "$(dirname "$0")/../.." && pwd)
 py=/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python
 entry=$release/experiments/pamf_lora_main/pawr_consistency_launch.py
@@ -18,7 +25,7 @@ done
 run() {
     local stage=$1 side=$2
     shift 2
-    "$py" -u "$entry" "pawr_consistency_$phase" "$project" "$stage" "$side" "$project" "$out" "$@"
+    "$py" -u "$entry" "pawr_consistency_$phase" "$project" "$stage" "$side" "$project" "$out" "${flags[@]}" "$@"
 }
 
 worker() {
@@ -53,9 +60,9 @@ if [[ "$phase" = train ]]; then
         pids+=("$!")
     done
 fi
-worker wisig 4 > "$out/wisig/controller.log" 2>&1 &
+worker wisig "$wisig_gpu" > "$out/wisig/controller.log" 2>&1 &
 pids+=("$!")
-worker lora 0 > "$out/lora/controller.log" 2>&1 &
+worker lora "$lora_gpu" > "$out/lora/controller.log" 2>&1 &
 pids+=("$!")
 echo LAUNCHED "${pids[@]}"
 status=0

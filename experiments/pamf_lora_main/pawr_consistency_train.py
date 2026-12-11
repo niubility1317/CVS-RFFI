@@ -15,19 +15,22 @@ old, study, previous = model.previous, model.study, audit.PARENT_RUN
 dual, compact, prior = study.dual, study.compact, study.prior
 SCENES = study.SCENES
 SEED, PANEL_SEED, STEPS = 2026121309, 2026121311, 1600
+UNRESTRICTED_RUN = "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01"
+FOCUSED_PANEL_SEED = 2026121323
 PANELS = ("hold0","hold1")
 NAMES = ("native","fixed_pawr","parent",*model.MODES)
 
 
 @torch.no_grad()
-def cache(project,side,paths,parent,reader,bank,rows,batch,keep_iq=False):
+def cache(project,side,paths,parent,reader,bank,rows,batch,keep_iq=False,focused=False):
     classes=dual.identity.CLASSES_PER_SIDE[side]
     clean=torch.cat([reader(x.cuda()) for x in bank["clean"][rows.tolist()].split(batch)])
     result=[]
+    observe=model.observe_focused if focused else model.observe
     for view,received in enumerate(prior.prev.source_views(project,side,bank,rows)):
         for i in range(0,len(rows),batch):
             y=received[i:i+batch].cuda()
-            c,_,x,h,_,idx=model.observe(y,paths,parent)
+            c,_,x,h,_,idx=observe(y,paths,parent)
             logits=study.classified(reader,c,batch,classes)
             target,_,conf=old.payoff(clean[i:i+batch],logits,idx)
             if not bool(x.isfinite().all() and h.isfinite().all() and conf.isfinite().all()):
@@ -72,7 +75,24 @@ def calibrate(score,events,clean_n):
                             max=float(score[clean_n:].max()),positive=int((score[clean_n:]>0).sum()))
 
 
-def fit(project,side,out,batch):
+def expanded_partitions(bank,rows,hold):
+    raw=bank["source_group_rows"]
+    groups=np.asarray(raw.tolist() if torch.is_tensor(raw) else raw)
+    taken=np.concatenate((rows,hold))
+    rng=np.random.default_rng(2026121321)
+    keys=np.unique(groups)
+    added,cal=[],[]
+    requested=1200//len(keys)
+    for key in keys:
+        allowed=np.setdiff1d(np.flatnonzero(groups==key),taken,assume_unique=True)
+        draw=rng.choice(allowed,requested,replace=False)
+        first=720//len(keys)
+        added.append(draw[:first])
+        cal.append(draw[first:])
+    return np.concatenate((rows,*added)),np.concatenate(cal)
+
+
+def fit(project,side,out,batch,focused=False):
     start=time.perf_counter()
     paths,parent=prior.source_parent(project,side)
     teacher=dual.identity.reader(project,side)
@@ -80,9 +100,14 @@ def fit(project,side,out,batch):
     bank,rows,hold=compact.source(project,side)
     if len(rows)!=720 or len(hold)!=120 or np.intersect1d(rows,hold).size:
         raise ValueError("Train and calibration must remain disjoint single-source U")
-    x,ph,target,w,_=cache(project,side,paths,parent,teacher,bank,rows,batch)
-    vx,vph,vt,_,vi,held_iq=cache(project,side,paths,parent,teacher,bank,hold,batch,keep_iq=True)
-    rare,importance=sample_weights(target)
+    if focused:
+        rows,hold=expanded_partitions(bank,rows,hold)
+        if len(rows)!=1440 or len(hold)!=480 or np.intersect1d(rows,hold).size:
+            raise ValueError("Expanded calibration cannot intersect source fitting")
+    x,ph,target,w,_=cache(project,side,paths,parent,teacher,bank,rows,batch,focused=focused)
+    vx,vph,vt,_,vi,held_iq=cache(project,side,paths,parent,teacher,bank,hold,batch,keep_iq=True,focused=focused)
+    labels=target[:,2:] if focused else target
+    rare,importance=sample_weights(labels)
     profiles={}
     saved={}
     train_weights=w*importance
@@ -96,7 +121,9 @@ def fit(project,side,out,batch):
             if len(rare):
                 ix=torch.cat((ix,rare[torch.randint(len(rare),(16,),generator=generator)]))
             pred=head(x[ix].cuda(),ph[ix].cuda())
-            loss=model.loss(pred,target[ix].cuda(),train_weights[ix].cuda(),mode=="ranked")
+            if focused:
+                pred=pred[:,2:]
+            loss=model.loss(pred,labels[ix].cuda(),train_weights[ix].cuda(),mode=="ranked")
             norm=dual.step_update(loss,opt,list(head.parameters()))
             opt.step()
             if step in (1,400,800,1200,1600):
@@ -105,34 +132,40 @@ def fit(project,side,out,batch):
         with torch.no_grad():
             held=[]
             for f,p,i,c,t in zip(vx.split(batch),vph.split(batch),vi.split(batch),held_iq.split(batch),vt.split(batch),strict=True):
-                score=model.merit(head(f.cuda(),p.cuda()),i.cuda())
+                score=model.merit(head(f.cuda(),p.cuda()),i.cuda(),focused)
                 action=prior.prev.route.minimum(-score,c.cuda()).cpu()[:,None]
                 held.append((score.cpu().gather(1,action).squeeze(1),t.gather(1,action).squeeze(1)))
         scores,outcomes=(torch.cat(a) for a in zip(*held,strict=True))
         cut,profile=calibrate(scores,outcomes,len(hold))
         profiles[mode]=dict(profile,cutoff=cut,parameters=sum(p.numel() for p in head.parameters()))
         saved[mode]=dict(state=head.state_dict(),cutoff=cut)
-    compact.save(out/"consistency.pt",dict(side=side,candidate_order=model.ACTION_NAMES,parent=study.PARENT,
+    order=model.FOCUSED_ACTIONS if focused else model.ACTION_NAMES
+    compact.save(out/"consistency.pt",dict(side=side,candidate_order=order,parent=study.PARENT,
                  prior=previous,heads=saved,steps=STEPS))
     dual.bench.write_json(out/"train.json",dict(side=side,fit=len(rows),hold=len(hold),views=len(x),
-        repairable_views=len(rare),gains=int((target>0).sum()),harms=int((target<0).sum()),
+        repairable_views=len(rare),gains=int((labels>0).sum()),harms=int((labels<0).sum()),
         seconds=time.perf_counter()-start,heads=profiles))
     print("PAWR_CONSISTENCY_POLICY_FROZEN",side,profiles,flush=True)
 
 
-def prepare(project,side,out):
+def prepare(project,side,out,focused=False):
     oracle=project/"runs"/old.ORACLE_RUN/side/"fresh"
     prev=project/"runs"/previous/side
     used=(oracle,prev/"hold0",prev/"hold1")
-    study.prepare_panel(project,side,out/"hold0",PANEL_SEED,used)
-    study.prepare_panel(project,side,out/"hold1",PANEL_SEED+2,(*used,out/"hold0"))
+    seed=PANEL_SEED
+    if focused:
+        prior=project/"runs"/UNRESTRICTED_RUN/side
+        used=(*used,prior/"hold0",prior/"hold1")
+        seed=FOCUSED_PANEL_SEED
+    study.prepare_panel(project,side,out/"hold0",seed,used)
+    study.prepare_panel(project,side,out/"hold1",seed+2,(*used,out/"hold0"))
     print("PAWR_CONSISTENCY_HELD_READY",side,flush=True)
 
 
-def models(out,side):
+def models(out,side,focused=False):
     saved=torch.load(out/"consistency.pt",map_location="cpu",weights_only=True)
     if (saved["side"]!=side or saved["parent"]!=study.PARENT or saved["prior"]!=previous
-            or saved["steps"]!=STEPS or tuple(saved["candidate_order"])!=model.ACTION_NAMES
+            or saved["steps"]!=STEPS or tuple(saved["candidate_order"])!=(model.FOCUSED_ACTIONS if focused else model.ACTION_NAMES)
             or tuple(saved["heads"])!=model.MODES):
         raise ValueError("Frozen selector has the wrong source or candidate contract")
     out=[]
@@ -147,11 +180,12 @@ def models(out,side):
 
 
 @torch.no_grad()
-def predict(project,side,out,name,batch):
+def predict(project,side,out,name,batch,focused=False):
     paths,parent=prior.source_parent(project,side)
     reader=dual.identity.reader(project,side)
     control,amp,dose,cap=compact.teacher(project,side)
-    nets=models(out,side)
+    nets=models(out,side,focused)
+    observe=model.observe_focused if focused else model.observe
     folder,ids,rx,day,_=study.panel(project,side,out,name)
     classes=dual.identity.CLASSES_PER_SIDE[side]
     results=[]
@@ -163,8 +197,8 @@ def predict(project,side,out,name,batch):
         chunks=[]
         for i in range(0,len(ids),batch):
             y=dual.io.arr_tensor(wave["raw"][i:i+batch],"cuda:0")
-            c,_,x,phy,_,ref=model.observe(y,paths,parent)
-            z=[model.merit(h(x,phy),ref) for h,_ in nets]
+            c,_,x,phy,_,ref=observe(y,paths,parent)
+            z=[model.merit(h(x,phy),ref,focused) for h,_ in nets]
             ranks=[prior.prev.route.minimum(-value,c) for value in z]
             best=torch.stack([value.gather(1,k[:,None]).squeeze(1) for value,k in zip(z,ranks,strict=True)],1)
             cls=torch.full_like(ref,0 if side=="wisig" else 1)
@@ -245,16 +279,17 @@ def main():
     p.add_argument("root",type=Path)
     p.add_argument("--panel",choices=PANELS)
     p.add_argument("--batch",type=int,default=16)
+    p.add_argument("--focused",action="store_true")
     a=p.parse_args()
     out=a.root/a.side
     if a.stage=="predict":
         if a.panel is None:
             p.error("predict requires --panel")
-        predict(a.project,a.side,out,a.panel,a.batch)
+        predict(a.project,a.side,out,a.panel,a.batch,a.focused)
     elif a.stage=="fit":
-        fit(a.project,a.side,out,a.batch)
+        fit(a.project,a.side,out,a.batch,a.focused)
     elif a.stage=="prepare":
-        prepare(a.project,a.side,out)
+        prepare(a.project,a.side,out,a.focused)
     else:
         score(a.project,a.side,out)
 
