@@ -1,0 +1,215 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR internal DURA and real-gain refinement",
+  "description": "Independently train DURA first-CG prior or second-CG prior and precision, and real-gain pre-refinement spectrum or final bounded quadrature, from IQ pairs on each domain.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01",
+    "20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "20261211-phase1-pawr-marginal-fusion-lora-wisig-s2026121663-r01",
+    "20261212-phase1-pawr-stage-transport-lora-wisig-s2026121673-r01",
+    "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+    "20261212-phase1-pawr-stage-advantage-lora-wisig-s2026121693-r01",
+    "20261212-phase1-pawr-stage-dose-audit-lora-wisig-s2026121701-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "e84f62c474f0be4de8aff1deabf5d0de0e8bd2a3",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Exact same-side pretrained branches, equal actual RMS per window and equal packet coverage, source-only falsification.",
+    "physical_ids_ref": "900 of own 1589 fit 1800. WiSig excludes 1713 and earlier holds. LoRa reserve 180 stays sealed.",
+    "split_id": "1723 fresh WiSig 450+450 source U, exposed 1613 LoRa replay.",
+    "roles": {
+      "U_s": "Same-side paired IQ only fits adapters. Frozen own-side head clean pseudo-class used only during held evaluation.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Existing source-U physical panels only. Between-dose comparison on same observations. No true TX or target."
+  },
+  "checkpoint": {
+    "initialization": "Four zero-output random trainable adapters, independent optimizers and no opposing branch gradients. Frozen same-side native base models.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Evaluate fixed internal and composition variants against both named domain baselines and the original joint direction. No formal target selection from replay."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-native-branch-refine-root",
+    "gpu_policy": "N607 GPU 1 WiSig and 7 LoRa; one per card; preserve other owners.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01 native_branch_refine 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/controller.log 2>&1 &",
+    "stop_rule": "Reject wrong-side checkpoint, nonfinite output, loss, or unequal actual edit dose."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/native-branch-refine.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/native-branch-refine.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Zero adapter parity, learned parameters and normalized paired IQ error.",
+      "Independent endpoints versus original DURA v1.0 or official native real gain and fixed PAWR.",
+      "Both timeline stages, independent upgrades and matched branch ablations at 0.3% per window, 5/20/50% actual coverage.",
+      "New and lost distinct source U correction opportunities, paired repairs and harms, clean validation."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Independently train DURA first-CG prior or second-CG prior and precision, and real-gain pre-refinement spectrum or final bounded quadrature, from IQ pairs on each domain.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121723,
+        "split": 2026121723,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1723 separate role selection; no true TX, no source V or target.",
+      "k": null,
+      "scenario": "Own-source practical and clean",
+      "optimizer": "AdamW",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "900 own source U fit x clean and two practical draws. Four independent 1400-update optimizers per domain. 2x450 source U hold.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01 native_branch_refine 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/wisig/native-branch-refine.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Independently train DURA first-CG prior or second-CG prior and precision, and real-gain pre-refinement spectrum or final bounded quadrature, from IQ pairs on each domain.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_native_branch_refine.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121723,
+        "split": 2026121723,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1723 separate role selection; no true TX, no source V or target.",
+      "k": null,
+      "scenario": "Own-source practical and clean",
+      "optimizer": "AdamW",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "900 own source U fit x clean and two practical draws. Four independent 1400-update optimizers per domain. 2x450 source U hold.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01 native_branch_refine 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/lora/native-branch-refine.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Baseline, only DURA upgraded, only gain upgraded, both upgraded, DURA-only and gain-only all use the same packet and local RMS.",
+    "Amplitude and phase are fixed diagnostic projections for evidence from the branch changes, with no deployed priority branch claimed.",
+    "The working 1713 direction/dose experiment is independent and does not supply this release weights or data beyond the same legal source pool.",
+    "Prior maps can improve IQ without improving TX recognition. This run keeps those metrics separate."
+  ],
+  "registered_at": "2026-12-11T18:06:12+00:00"
+}
