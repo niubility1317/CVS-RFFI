@@ -1,0 +1,16 @@
+{
+  "arms": ["trace_gain_center", "trace_gain_cg", "trace_exact_curvature"],
+  "fit": {
+    "steps": 11520,
+    "batch": 8,
+    "packets_per_side": 10800,
+    "held_per_side": 360,
+    "side_seeds": {"wisig": 2026122321, "lora": 2026122329},
+    "curvature_replay_workers_per_side": 6
+  },
+  "execution": {
+    "gpus": {"wisig": [0, 5, 6], "lora": [2, 7, 4]},
+    "score_panels_per_side": 2,
+    "formal_target": false
+  }
+}

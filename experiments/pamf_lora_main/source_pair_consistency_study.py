@@ -28,6 +28,8 @@ from .shape_preserving_cg import (ARMS as SHAPE_ARMS, PhaseScaledGain, ShapeRest
                                   training_loss as shape_training)
 from .bounded_shape_recovery import (ARMS as BOUNDED_ARMS, BoundedRestorer, recovery_loss,
                                       training_loss as bounded_training)
+from .simulator_supervised_iq import (ARMS as SIMULATOR_ARMS, CURVATURE_SOURCE, SimulatorSupervisedRestorer,
+                                      supervised_loss, training_loss as simulator_training)
 from .trace_dose_iq_model import WINDOW as REPLAY_WINDOW
 from .factorized_iq_restore import blocks
 from .factorized_iq_study import bank as original_bank
@@ -46,11 +48,11 @@ from .shared_basis_iq_model import (ARMS as BASIS_ARMS, SUPPORT_ARMS, BRANCHES, 
 
 PAIR_RUN = "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
 PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS + SHAPE_ARMS + BOUNDED_ARMS
+SOLVER_ARMS = REPLAY_ARMS + NATIVE_WRITE_ARMS + CLEAN_EFFECT_ARMS + SHAPE_ARMS + BOUNDED_ARMS + SIMULATOR_ARMS
 PHASE_ARMS = TRANSPORT_ARMS + TRAJECTORY_ARMS + TRACE_ARMS + DOSE_ARMS + STRUCTURE_ARMS + PEER_ARMS + SOLVER_ARMS
 OVERLAP_FAMILIES = (OVERLAP_ARMS, OVERLAP_GAIN_ARMS, TRANSPORT_ARMS, TRAJECTORY_ARMS, TRACE_ARMS, DOSE_ARMS,
                     STRUCTURE_ARMS, PEER_ARMS, REPLAY_ARMS, NATIVE_WRITE_ARMS, CLEAN_EFFECT_ARMS,
-                    SHAPE_ARMS, BOUNDED_ARMS)
+                    SHAPE_ARMS, BOUNDED_ARMS, SIMULATOR_ARMS)
 PROBE_KEYS = ("action_probe", "probe_forward_target", "probe_adjoint_target")
 MODEL_SEED = 2026121321
 NATIVE = {"wisig": (256, 24), "lora": (8192, 0)}
@@ -69,7 +71,9 @@ def modes(arms, side):
             names = (*names, *(f"{name}_anchor" for name in arms))
     if arms == SUPPORT_ARMS:
         names = (*names, *(f"{name}_observed_support" for name in arms))
-    if arms == BOUNDED_ARMS:
+    if arms == SIMULATOR_ARMS:
+        names = (*names, *(f"{name}_center" for name in arms), *(f"{name}_inverse" for name in arms))
+    elif arms == BOUNDED_ARMS:
         names = (*names, *(f"{name}_center" for name in arms),
                  "expanded_shape_local_fixed003", "bounded_cg_quarter", "bounded_cg_bands_cg_matched",
                  "expanded_shape_local_fixed012", "bounded_cg_at_cap", "bounded_cg_bands_band_matched")
@@ -108,6 +112,8 @@ def modes(arms, side):
 
 
 def model_for(arm, side, *, shared_geometry=False):
+    if arm in SIMULATOR_ARMS:
+        return SimulatorSupervisedRestorer(arm)
     if arm == BOUNDED_ARMS[0]:
         return ShapeRestorer(SHAPE_ARMS[1])
     if arm in BOUNDED_ARMS[1:]:
@@ -164,6 +170,8 @@ def transport_training(model, observed, _second, clean, reference, signal, activ
 
 
 def fit_loss(arm):
+    if arm in SIMULATOR_ARMS:
+        return simulator_training
     if arm in BOUNDED_ARMS:
         return bounded_training
     if arm in SHAPE_ARMS:
@@ -270,6 +278,17 @@ def attach_normal_targets(data, folder, side, use, held):
     return dict(data, exact_push=saved["exact_push"], exact_leverage=saved["exact_leverage"], normal_rows=mapping)
 
 
+def attach_curvature_targets(data, folder, side, use, held):
+    saved = torch.load(str(folder / "curvature_targets.pt"), mmap=True, weights_only=True, map_location="cpu")
+    if ((saved["side"], saved["source"], saved["curvature_source"]) != (side, PAIR_RUN, CURVATURE_SOURCE)
+            or not torch.equal(saved["indices"], torch.cat((use, held)).sort().values)
+            or saved["exact_response"].dtype != torch.complex64
+            or saved["exact_response"].shape != data["exact_push"].shape
+            or not torch.equal(data["exact_push"], saved["exact_push"])):
+        raise ValueError("Mismatched row, gauge, or direction in the exact normal response")
+    return dict(data, exact_response=saved["exact_response"])
+
+
 def delay_labels(data, indices, active, device, covered):
     if covered:
         result = {"delay_target": (data["causal"][indices].bool() & active).to(device)}
@@ -281,6 +300,8 @@ def delay_labels(data, indices, active, device, covered):
                 raise ValueError("Unregistered exact solver row")
             result["exact_push"] = data["exact_push"][rows].to(device)
             result["exact_leverage"] = (data["exact_leverage"][rows] * active[:, None]).to(device)
+            if "exact_response" in data:
+                result["exact_response"] = data["exact_response"][rows].to(device)
         return result
     return {}
 
@@ -307,7 +328,9 @@ def validate(model, data, held, batch, device, *, covered=False):
             y, _, clean, ref, signal, flags, probe, forward, adjoint, dur = batch_data(
                 data, ix, draw, active, device, ends)
             readout_loss = one_loss
-            if isinstance(model, BoundedRestorer):
+            if isinstance(model, SimulatorSupervisedRestorer):
+                readout_loss = supervised_loss
+            elif isinstance(model, BoundedRestorer):
                 readout_loss = recovery_loss
             elif isinstance(model, PhaseScaledGain):
                 readout_loss = shape_loss
@@ -384,6 +407,9 @@ def fit(project, side, out, arm, seed, steps, batch, *, covered=False, full_cove
     if arm in SOLVER_ARMS:
         data = attach_normal_targets(data, out.parents[2], side, use, held)
         print("CONSISTENT_EXACT_NORMAL_SUPERVISION", side, REPLAY_SOURCE, len(use), len(held), flush=True)
+    if arm == SIMULATOR_ARMS[2]:
+        data = attach_curvature_targets(data, out.parents[2], side, use, held)
+        print("CONSISTENT_CURVATURE_SUPERVISION", side, CURVATURE_SOURCE, len(use), len(held), flush=True)
     model = model_for(arm, side, shared_geometry=shared_geometry).to(device)
     batch_loss = fit_loss(arm)
     opt = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.0005)
@@ -458,6 +484,8 @@ def smoke(arms):
             if arm in SOLVER_ARMS:
                 labels["exact_push"] = u
                 labels["exact_leverage"] = torch.zeros(2, n // REPLAY_WINDOW)
+            if arm == SIMULATOR_ARMS[2]:
+                labels["exact_response"] = x
             loss = batch_loss(model, y, .96 * y + .04 * u, x, x, x, active, u, y, x, ends, **labels)
             if not bool(loss.isfinite()):
                 raise RuntimeError("Nonfinite source smoke")
@@ -563,7 +591,10 @@ def predict(project, side, out, weights, batch, panel, seed, arms, *,
                     torch.testing.assert_close(power(blocks(q - s.measured)), power(blocks(q - observed)),
                                                atol=2e-6, rtol=2e-4)
                     outputs.append(observed * s.raw.scale)
-            if arms == BOUNDED_ARMS:
+            if arms == SIMULATOR_ARMS:
+                outputs.extend(s.raw.write.center * s.raw.scale for s in states)
+                outputs.extend(s.inverse * s.raw.scale for s in states)
+            elif arms == BOUNDED_ARMS:
                 outputs.extend(s.raw.write.base.center * s.raw.scale for s in states)
                 for index in (0, 1):
                     outputs.extend(s.raw.write.alternatives[index] * s.raw.scale for s in states)
@@ -713,12 +744,15 @@ def main():
     family.add_argument("--clean-effect", action="store_true")
     family.add_argument("--phase-shape", action="store_true")
     family.add_argument("--bounded-shape", action="store_true")
+    family.add_argument("--simulator-supervised", action="store_true")
     p.add_argument("--geometry-covered", action="store_true")
     p.add_argument("--full-coverage", action="store_true")
     p.add_argument("--shared-geometry", action="store_true")
     p.add_argument("--expanded-source", action="store_true")
     a = p.parse_args()
-    if a.bounded_shape:
+    if a.simulator_supervised:
+        arms = SIMULATOR_ARMS
+    elif a.bounded_shape:
         arms = BOUNDED_ARMS
     elif a.phase_shape:
         arms = SHAPE_ARMS
