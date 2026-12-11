@@ -16,7 +16,7 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist ]]
+[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose ]]
 run() {
     local stage=$1 side=$2
     shift 2
@@ -31,7 +31,9 @@ worker() {
             run predict "$side" --panel "$panel" > "$out/$side/predict-$panel.log" 2>&1
         done
     else
-        run fit "$side" > "$out/$side/fit.log" 2>&1
+        if [[ "$phase" != equal_dose ]]; then
+            run fit "$side" > "$out/$side/fit.log" 2>&1
+        fi
         for ((i=0;i<180;i++)); do
             if grep -qsx "PAWR_SPLIT_HELD_READY $side" "$out/$side/prepare.log"; then break; fi
             sleep 4
@@ -54,6 +56,10 @@ if [[ "$phase" != audit ]]; then
     fi
     if [[ "$phase" = shortlist ]]; then
         previous=$project/runs/20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01
+        grep -qx ALL_SCORED "$previous/controller.log"
+    fi
+    if [[ "$phase" = equal_dose ]]; then
+        previous=$project/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01
         grep -qx ALL_SCORED "$previous/controller.log"
     fi
     for side in wisig lora; do
