@@ -6,6 +6,11 @@ phase=$3
 wisig_gpu=${4:-4}
 lora_gpu=${5:-2}
 extra=("${@:6}")
+side_list=(wisig lora)
+if [[ "$phase" = group_source_v && -n "${PAWR_GROUP_V_SIDE:-}" ]]; then
+    [[ $PAWR_GROUP_V_SIDE = wisig || $PAWR_GROUP_V_SIDE = lora ]]
+    side_list=("$PAWR_GROUP_V_SIDE")
+fi
 release=$(cd "$(dirname "$0")/../.." && pwd)
 py=/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python
 entry=$release/experiments/pamf_lora_main/pawr_split_launch.py
@@ -49,7 +54,7 @@ worker() {
 cd "$release"
 pids=()
 if [[ "$phase" = stage_dose || "$phase" = window_margin || "$phase" = clean_projection || "$phase" = margin_direction || "$phase" = group_response || "$phase" = raw_group_response ]]; then
-    for side in wisig lora; do
+    for side in "${side_list[@]}"; do
         gpu=$wisig_gpu
         if [[ "$side" = lora ]]; then gpu=$lora_gpu; fi
         CUDA_VISIBLE_DEVICES=$gpu run scan "$side" > "$out/$side/source-u.log" 2>&1 &
@@ -67,7 +72,7 @@ if [[ "$phase" = stage_dose || "$phase" = window_margin || "$phase" = clean_proj
     if [[ "$phase" = margin_direction ]]; then marker=PAWR_MARGIN_DIRECTION_U_COMPLETE; fi
     if [[ "$phase" = group_response ]]; then marker=PAWR_GROUP_RESPONSE_U_COMPLETE; fi
     if [[ "$phase" = raw_group_response ]]; then marker=PAWR_RAW_RESPONSE_U_COMPLETE; fi
-    for side in wisig lora; do
+    for side in "${side_list[@]}"; do
         grep -qx "$marker $side" "$out/$side/source-u.log"
     done
     echo ALL_SOURCE_U
@@ -92,23 +97,25 @@ if [[ "$phase" != audit ]]; then
         previous=$project/runs/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01
         grep -qx ALL_SCORED "$previous/controller.log"
     fi
-    for side in wisig lora; do
+    for side in "${side_list[@]}"; do
         grep -qx "PAWR_SPLIT_COUNTERFACTUAL_TRUTH_LAST $side" "$audit/$side/score.log"
         CUDA_VISIBLE_DEVICES= run prepare "$side" > "$out/$side/prepare.log" 2>&1 &
         pids+=("$!")
     done
 fi
-worker wisig "$wisig_gpu" > "$out/wisig/controller.log" 2>&1 &
-pids+=("$!")
-worker lora "$lora_gpu" > "$out/lora/controller.log" 2>&1 &
-pids+=("$!")
+for side in "${side_list[@]}"; do
+    gpu=$wisig_gpu
+    if [[ "$side" = lora ]]; then gpu=$lora_gpu; fi
+    worker "$side" "$gpu" > "$out/$side/controller.log" 2>&1 &
+    pids+=("$!")
+done
 echo LAUNCHED "${pids[@]}"
 status=0
 for pid in "${pids[@]}"; do
     wait "$pid" || status=1
 done
 test "$status" = 0
-for side in wisig lora; do
+for side in "${side_list[@]}"; do
     grep -qx "PREDICTION_COMPLETE $side" "$out/$side/controller.log"
     CUDA_VISIBLE_DEVICES= run score "$side" > "$out/$side/score.log" 2>&1
 done
