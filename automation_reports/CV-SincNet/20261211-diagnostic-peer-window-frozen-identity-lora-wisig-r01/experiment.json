@@ -1,0 +1,136 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01",
+  "group_id": "evidence-conditioned-recovery",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "自适应窗复核后的近窗、远窗及纯实增益识别对照",
+  "description": "单一观测、同一窗口、同覆盖及同剂量比较三种片段修正方向和纯实值增益。",
+  "authorization": "用户要求优化并验证多种完整结构。源域稳定正收益后才可进入正式目标七景。",
+  "tags": [
+    "Phase1",
+    "source-only",
+    "from-scratch",
+    "end-to-end",
+    "physical-real-gain"
+  ],
+  "parent_run_ids": [
+    "20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+    "20261211-diagnostic-peer-window-support-lora-wisig-r01"
+  ],
+  "code": {
+    "commit": "750e0613b498b198c20c7e24a0949a7b99aae962",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI Torch2.1 FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/peer_window_source_v_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "两侧各自两块原 600 包源 V 面板各选 100 包。",
+    "contract_ref": "现成合法源 V 面板各自加扰前 IQ 和原六种 practical 接收。",
+    "physical_ids_ref": "各面板五个源接收机每机按固定面板顺序等距取 20 包。",
+    "split_id": "The two frozen expanded source V panels and fixed receiver subindices.",
+    "representation": "WiSig 256 点 25 MS/s 和 LoRa 8192 点 1 MS/s，complex64",
+    "roles": {
+      "U_s": "只使用已完成的源留出诊断作为设计依据。",
+      "V": "仅冻结头独立评分。",
+      "target": "未访问。"
+    }
+  },
+  "permissions": {
+    "regime": "仅冻结同侧源 V 评估。预测进程不读身份真值。",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "零新增训练。每侧仅读取合法的本侧冻结识别头和已有主基线预测。",
+    "sources": [
+      {
+        "ref": "20261211-phase1-expanded-bounded-shape-lora-wisig-m1-r01",
+        "role": "完整的源面板与精确主基线冻结预测。"
+      }
+    ],
+    "selection_rule": "固定一致性 0.85、最小窗覆盖 10%、两剂量。全视图预测后独立评分。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-peer-window-frozen-identity",
+    "gpu_policy": "WiSig GPU3、LoRa GPU1，各侧单卡顺序预测。",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01",
+    "remote_artifact_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01",
+    "launch_command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release/dispatch/controller.sh",
+    "stop_rule": "源包ID变化、校验不通过、部署额度不匹配、预测缺失时停止对应侧。",
+    "local_log_root": "E:/type10-7/local_artifacts/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/panel0.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/panel1.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "primary": "固定 DURA v1.0 和正式原生实增益为各侧主比较。报告六 Practical 的配对净差。",
+    "diagnostic": "同覆盖同 RMS 比较近窗、远窗、交叉复核远窗、纯幅度，报告 Clean 和窗长采用。",
+    "source_gate": "预登记源域机制验证。无正式目标读取。"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_evidence_selected_peer",
+      "method": "same_support_peer_and_real_gain",
+      "config_ref": "experiments/pamf_lora_main/peer_window_source_v_probe.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release/dispatch/wisig.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet wisig /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122321,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "不训练模型。每面板对各源接收机在固定序列内等距取 20 包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/wisig",
+      "gpu": [
+        3
+      ]
+    },
+    {
+      "row_id": "lora_evidence_selected_peer",
+      "method": "same_support_peer_and_real_gain",
+      "config_ref": "experiments/pamf_lora_main/peer_window_source_v_probe.py",
+      "command": "bash /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release/dispatch/lora.sh",
+      "score_command": "CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01-release/dispatch/dose.py score /home/szu2070436088/2510044040/CV-SincNet lora /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/panel0.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/panel1.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora/scores.json"
+      ],
+      "seeds": {
+        "model": 2026122329,
+        "split": 2026121358,
+        "data": 2026121283,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121287
+      },
+      "seed_notes": "不训练模型。每面板对各源接收机在固定序列内等距取 20 包。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-diagnostic-peer-window-frozen-identity-lora-wisig-r01/lora",
+      "gpu": [
+        1
+      ]
+    }
+  ],
+  "registered_at": "2026-12-11T00:52:32+00:00"
+}
