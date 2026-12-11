@@ -1,0 +1,50 @@
+{
+  "side": "wisig",
+  "rank_packets": 720,
+  "adopt_packets": 720,
+  "cal_packets": 360,
+  "rank": {
+    "upgrades": 89,
+    "downgrades": 97
+  },
+  "calibration": {
+    "top1": "frozen",
+    "relative3": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 1,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.025
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 4,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.025
+      }
+    },
+    "protected5": {
+      "0.01": {
+        "edits": 7,
+        "gain": 0,
+        "harm": 0,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      },
+      "0.05": {
+        "edits": 36,
+        "gain": 0,
+        "harm": 3,
+        "clean_edits": 0,
+        "clean_harm": 0,
+        "clean_cost": 0.0
+      }
+    }
+  },
+  "seconds": 173.42559124482796
+}

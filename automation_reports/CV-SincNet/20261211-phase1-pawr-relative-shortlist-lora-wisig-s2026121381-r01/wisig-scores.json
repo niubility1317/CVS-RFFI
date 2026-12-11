@@ -1,0 +1,2200 @@
+{
+  "side": "wisig",
+  "combined": {
+    "baselines": {
+      "native": [
+        591,
+        587,
+        583,
+        575,
+        583,
+        541,
+        508
+      ],
+      "fixed_pawr": [
+        591,
+        587,
+        584,
+        575,
+        583,
+        541,
+        507
+      ],
+      "parent": [
+        591,
+        587,
+        583,
+        575,
+        583,
+        540,
+        508
+      ]
+    },
+    "endpoints": [
+      [
+        591,
+        587,
+        583,
+        575,
+        583,
+        541,
+        508
+      ],
+      [
+        589,
+        327,
+        327,
+        303,
+        321,
+        248,
+        204
+      ]
+    ],
+    "ranking": {
+      "top1": {
+        "rank_switch": {
+          "edits": 0,
+          "gain": 0,
+          "harm": 0
+        },
+        "repair_available": 35,
+        "correct_first": 35,
+        "wrong_first": 98,
+        "censored_noops": 0
+      },
+      "relative3": {
+        "rank_switch": {
+          "edits": 333,
+          "gain": 9,
+          "harm": 8
+        },
+        "repair_available": 60,
+        "correct_first": 34,
+        "wrong_first": 96,
+        "censored_noops": 0
+      },
+      "protected5": {
+        "rank_switch": {
+          "edits": 77,
+          "gain": 2,
+          "harm": 5
+        },
+        "repair_available": 80,
+        "correct_first": 36,
+        "wrong_first": 102,
+        "censored_noops": 0
+      }
+    },
+    "coverage": {
+      "top1": {
+        "eligible": 3600,
+        "curve": {
+          "0.005": {
+            "n": 3600,
+            "net": 2,
+            "ci95_pp": [
+              0.0,
+              0.1388888888888889
+            ],
+            "gained": 2,
+            "lost": 0,
+            "edited": 18,
+            "sufficient": true
+          },
+          "0.01": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.05555555555555555,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 1,
+            "edited": 36,
+            "sufficient": true
+          },
+          "0.02": {
+            "n": 3600,
+            "net": 2,
+            "ci95_pp": [
+              -0.05555555555555555,
+              0.16666666666666669
+            ],
+            "gained": 3,
+            "lost": 1,
+            "edited": 72,
+            "sufficient": true
+          },
+          "0.05": {
+            "n": 3600,
+            "net": 3,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.2777777777777778
+            ],
+            "gained": 8,
+            "lost": 5,
+            "edited": 180,
+            "sufficient": true
+          },
+          "0.1": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.2777777777777778,
+              0.2222222222222222
+            ],
+            "gained": 11,
+            "lost": 12,
+            "edited": 360,
+            "sufficient": true
+          },
+          "0.2": {
+            "n": 3600,
+            "net": -8,
+            "ci95_pp": [
+              -0.5277777777777778,
+              0.08333333333333334
+            ],
+            "gained": 13,
+            "lost": 21,
+            "edited": 720,
+            "sufficient": true
+          }
+        }
+      },
+      "relative3": {
+        "eligible": 3600,
+        "curve": {
+          "0.005": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              0.0,
+              0.08333333333333334
+            ],
+            "gained": 1,
+            "lost": 0,
+            "edited": 18,
+            "sufficient": true
+          },
+          "0.01": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.08333333333333334,
+              0.1388888888888889
+            ],
+            "gained": 3,
+            "lost": 2,
+            "edited": 36,
+            "sufficient": true
+          },
+          "0.02": {
+            "n": 3600,
+            "net": -1,
+            "ci95_pp": [
+              -0.19444444444444445,
+              0.1388888888888889
+            ],
+            "gained": 4,
+            "lost": 5,
+            "edited": 72,
+            "sufficient": true
+          },
+          "0.05": {
+            "n": 3600,
+            "net": -3,
+            "ci95_pp": [
+              -0.2777777777777778,
+              0.1111111111111111
+            ],
+            "gained": 5,
+            "lost": 8,
+            "edited": 180,
+            "sufficient": true
+          },
+          "0.1": {
+            "n": 3600,
+            "net": -5,
+            "ci95_pp": [
+              -0.4166666666666667,
+              0.1111111111111111
+            ],
+            "gained": 9,
+            "lost": 14,
+            "edited": 360,
+            "sufficient": true
+          },
+          "0.2": {
+            "n": 3600,
+            "net": -11,
+            "ci95_pp": [
+              -0.6111111111111112,
+              0.0
+            ],
+            "gained": 10,
+            "lost": 21,
+            "edited": 720,
+            "sufficient": true
+          }
+        }
+      },
+      "protected5": {
+        "eligible": 3600,
+        "curve": {
+          "0.005": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.05555555555555555,
+              0.1388888888888889
+            ],
+            "gained": 2,
+            "lost": 1,
+            "edited": 18,
+            "sufficient": true
+          },
+          "0.01": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.05555555555555555,
+              0.1388888888888889
+            ],
+            "gained": 2,
+            "lost": 1,
+            "edited": 36,
+            "sufficient": true
+          },
+          "0.02": {
+            "n": 3600,
+            "net": 0,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 2,
+            "edited": 72,
+            "sufficient": true
+          },
+          "0.05": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.1388888888888889,
+              0.19444444444444445
+            ],
+            "gained": 5,
+            "lost": 4,
+            "edited": 180,
+            "sufficient": true
+          },
+          "0.1": {
+            "n": 3600,
+            "net": 1,
+            "ci95_pp": [
+              -0.25,
+              0.2777777777777778
+            ],
+            "gained": 13,
+            "lost": 12,
+            "edited": 360,
+            "sufficient": true
+          },
+          "0.2": {
+            "n": 3600,
+            "net": -4,
+            "ci95_pp": [
+              -0.4166666666666667,
+              0.19444444444444445
+            ],
+            "gained": 14,
+            "lost": 18,
+            "edited": 720,
+            "sufficient": true
+          }
+        }
+      }
+    },
+    "policies": {
+      "top1_0.01": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          584,
+          541,
+          507
+        ],
+        "clean_edits": 0,
+        "edits": 30,
+        "gain": 2,
+        "harm": 1,
+        "native": {
+          "n": 3600,
+          "net": 0,
+          "ci95_pp": [
+            -0.1111111111111111,
+            0.1111111111111111
+          ],
+          "gained": 2,
+          "lost": 2
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": 0,
+          "ci95_pp": [
+            -0.16666666666666669,
+            0.1388888888888889
+          ],
+          "gained": 4,
+          "lost": 4
+        },
+        "parent": {
+          "n": 3600,
+          "net": 1,
+          "ci95_pp": [
+            -0.05555555555555555,
+            0.1111111111111111
+          ],
+          "gained": 2,
+          "lost": 1
+        },
+        "both_endpoints_wrong_repaired": 1,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 25,
+            "gain": 1,
+            "harm": 1
+          },
+          "local_from_gain": {
+            "edits": 5,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      },
+      "top1_0.05": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          584,
+          540,
+          511
+        ],
+        "clean_edits": 0,
+        "edits": 198,
+        "gain": 9,
+        "harm": 5,
+        "native": {
+          "n": 3600,
+          "net": 3,
+          "ci95_pp": [
+            -0.1111111111111111,
+            0.3055555555555556
+          ],
+          "gained": 9,
+          "lost": 6
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": 3,
+          "ci95_pp": [
+            -0.1388888888888889,
+            0.3055555555555556
+          ],
+          "gained": 10,
+          "lost": 7
+        },
+        "parent": {
+          "n": 3600,
+          "net": 4,
+          "ci95_pp": [
+            -0.08333333333333334,
+            0.3201388888888914
+          ],
+          "gained": 9,
+          "lost": 5
+        },
+        "both_endpoints_wrong_repaired": 7,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 186,
+            "gain": 8,
+            "harm": 5
+          },
+          "local_from_gain": {
+            "edits": 12,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      },
+      "relative3_0.01": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          583,
+          540,
+          508
+        ],
+        "clean_edits": 0,
+        "edits": 46,
+        "gain": 3,
+        "harm": 3,
+        "native": {
+          "n": 3600,
+          "net": -1,
+          "ci95_pp": [
+            -0.16666666666666669,
+            0.1111111111111111
+          ],
+          "gained": 3,
+          "lost": 4
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": -1,
+          "ci95_pp": [
+            -0.20902777777777773,
+            0.1388888888888889
+          ],
+          "gained": 5,
+          "lost": 6
+        },
+        "parent": {
+          "n": 3600,
+          "net": 0,
+          "ci95_pp": [
+            -0.1388888888888889,
+            0.1388888888888889
+          ],
+          "gained": 3,
+          "lost": 3
+        },
+        "both_endpoints_wrong_repaired": 1,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 38,
+            "gain": 2,
+            "harm": 3
+          },
+          "local_from_gain": {
+            "edits": 8,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      },
+      "relative3_0.05": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          584,
+          539,
+          506
+        ],
+        "clean_edits": 0,
+        "edits": 234,
+        "gain": 7,
+        "harm": 9,
+        "native": {
+          "n": 3600,
+          "net": -3,
+          "ci95_pp": [
+            -0.3055555555555556,
+            0.1388888888888889
+          ],
+          "gained": 7,
+          "lost": 10
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": -3,
+          "ci95_pp": [
+            -0.33333333333333337,
+            0.15347222222222476
+          ],
+          "gained": 9,
+          "lost": 12
+        },
+        "parent": {
+          "n": 3600,
+          "net": -2,
+          "ci95_pp": [
+            -0.2777777777777778,
+            0.16666666666666669
+          ],
+          "gained": 7,
+          "lost": 9
+        },
+        "both_endpoints_wrong_repaired": 3,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 2,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 218,
+            "gain": 6,
+            "harm": 9
+          },
+          "local_from_gain": {
+            "edits": 14,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      },
+      "protected5_0.01": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          584,
+          540,
+          508
+        ],
+        "clean_edits": 0,
+        "edits": 42,
+        "gain": 2,
+        "harm": 1,
+        "native": {
+          "n": 3600,
+          "net": 0,
+          "ci95_pp": [
+            -0.1111111111111111,
+            0.1111111111111111
+          ],
+          "gained": 2,
+          "lost": 2
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": 0,
+          "ci95_pp": [
+            -0.1388888888888889,
+            0.1388888888888889
+          ],
+          "gained": 4,
+          "lost": 4
+        },
+        "parent": {
+          "n": 3600,
+          "net": 1,
+          "ci95_pp": [
+            -0.05555555555555555,
+            0.1388888888888889
+          ],
+          "gained": 2,
+          "lost": 1
+        },
+        "both_endpoints_wrong_repaired": 1,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 38,
+            "gain": 1,
+            "harm": 1
+          },
+          "local_from_gain": {
+            "edits": 4,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      },
+      "protected5_0.05": {
+        "correct": [
+          591,
+          587,
+          583,
+          575,
+          584,
+          540,
+          511
+        ],
+        "clean_edits": 0,
+        "edits": 198,
+        "gain": 8,
+        "harm": 4,
+        "native": {
+          "n": 3600,
+          "net": 3,
+          "ci95_pp": [
+            -0.1111111111111111,
+            0.2777777777777778
+          ],
+          "gained": 8,
+          "lost": 5
+        },
+        "fixed_pawr": {
+          "n": 3600,
+          "net": 3,
+          "ci95_pp": [
+            -0.1388888888888889,
+            0.3055555555555556
+          ],
+          "gained": 10,
+          "lost": 7
+        },
+        "parent": {
+          "n": 3600,
+          "net": 4,
+          "ci95_pp": [
+            -0.07013888888888886,
+            0.3055555555555556
+          ],
+          "gained": 8,
+          "lost": 4
+        },
+        "both_endpoints_wrong_repaired": 5,
+        "paths": {
+          "dura": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "gain": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "local_from_dura": {
+            "edits": 187,
+            "gain": 7,
+            "harm": 4
+          },
+          "local_from_gain": {
+            "edits": 11,
+            "gain": 1,
+            "harm": 0
+          }
+        }
+      }
+    }
+  },
+  "panels": {
+    "hold0": {
+      "baselines": {
+        "native": [
+          294,
+          293,
+          290,
+          286,
+          290,
+          267,
+          253
+        ],
+        "fixed_pawr": [
+          294,
+          293,
+          291,
+          286,
+          290,
+          267,
+          254
+        ],
+        "parent": [
+          294,
+          293,
+          290,
+          286,
+          290,
+          266,
+          253
+        ]
+      },
+      "endpoints": [
+        [
+          294,
+          293,
+          290,
+          286,
+          290,
+          267,
+          253
+        ],
+        [
+          292,
+          158,
+          167,
+          146,
+          155,
+          127,
+          106
+        ]
+      ],
+      "ranking": {
+        "top1": {
+          "rank_switch": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "repair_available": 23,
+          "correct_first": 23,
+          "wrong_first": 47,
+          "censored_noops": 0
+        },
+        "relative3": {
+          "rank_switch": {
+            "edits": 167,
+            "gain": 6,
+            "harm": 8
+          },
+          "repair_available": 37,
+          "correct_first": 21,
+          "wrong_first": 47,
+          "censored_noops": 0
+        },
+        "protected5": {
+          "rank_switch": {
+            "edits": 32,
+            "gain": 0,
+            "harm": 4
+          },
+          "repair_available": 46,
+          "correct_first": 22,
+          "wrong_first": 50,
+          "censored_noops": 0
+        }
+      },
+      "coverage": {
+        "top1": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 1,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 1,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.3888888888888889
+              ],
+              "gained": 5,
+              "lost": 4,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": 3,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.5555555555555556
+              ],
+              "gained": 9,
+              "lost": 6,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -5,
+              "ci95_pp": [
+                -0.8333333333333334,
+                0.2222222222222222
+              ],
+              "gained": 9,
+              "lost": 14,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        },
+        "relative3": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.33333333333333337,
+                0.16666666666666669
+              ],
+              "gained": 2,
+              "lost": 3,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.33333333333333337
+              ],
+              "gained": 4,
+              "lost": 3,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.3888888888888889,
+                0.5
+              ],
+              "gained": 8,
+              "lost": 7,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -7,
+              "ci95_pp": [
+                -1.0,
+                0.16666666666666669
+              ],
+              "gained": 8,
+              "lost": 15,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        },
+        "protected5": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 1,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.2222222222222222,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 2,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.2777777777777778
+              ],
+              "gained": 3,
+              "lost": 3,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": 3,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.6111111111111112
+              ],
+              "gained": 9,
+              "lost": 6,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -3,
+              "ci95_pp": [
+                -0.6666666666666667,
+                0.2777777777777778
+              ],
+              "gained": 9,
+              "lost": 12,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        }
+      },
+      "policies": {
+        "top1_0.01": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            291,
+            267,
+            252
+          ],
+          "clean_edits": 0,
+          "edits": 22,
+          "gain": 2,
+          "harm": 1,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.2222222222222222,
+              0.2222222222222222
+            ],
+            "gained": 2,
+            "lost": 2
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -2,
+            "ci95_pp": [
+              -0.3888888888888889,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 4
+          },
+          "parent": {
+            "n": 1800,
+            "net": 1,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.2222222222222222
+            ],
+            "gained": 2,
+            "lost": 1
+          },
+          "both_endpoints_wrong_repaired": 1,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 18,
+              "gain": 1,
+              "harm": 1
+            },
+            "local_from_gain": {
+              "edits": 4,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "top1_0.05": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            291,
+            265,
+            257
+          ],
+          "clean_edits": 0,
+          "edits": 118,
+          "gain": 8,
+          "harm": 4,
+          "native": {
+            "n": 1800,
+            "net": 3,
+            "ci95_pp": [
+              -0.2222222222222222,
+              0.5555555555555556
+            ],
+            "gained": 8,
+            "lost": 5
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 1,
+            "ci95_pp": [
+              -0.33333333333333337,
+              0.4444444444444444
+            ],
+            "gained": 7,
+            "lost": 6
+          },
+          "parent": {
+            "n": 1800,
+            "net": 4,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.6111111111111112
+            ],
+            "gained": 8,
+            "lost": 4
+          },
+          "both_endpoints_wrong_repaired": 6,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 113,
+              "gain": 7,
+              "harm": 4
+            },
+            "local_from_gain": {
+              "edits": 5,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "relative3_0.01": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            290,
+            266,
+            253
+          ],
+          "clean_edits": 0,
+          "edits": 29,
+          "gain": 2,
+          "harm": 2,
+          "native": {
+            "n": 1800,
+            "net": -1,
+            "ci95_pp": [
+              -0.2777777777777778,
+              0.16666666666666669
+            ],
+            "gained": 2,
+            "lost": 3
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -3,
+            "ci95_pp": [
+              -0.4444444444444444,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 5
+          },
+          "parent": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.2222222222222222,
+              0.2222222222222222
+            ],
+            "gained": 2,
+            "lost": 2
+          },
+          "both_endpoints_wrong_repaired": 1,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 25,
+              "gain": 1,
+              "harm": 2
+            },
+            "local_from_gain": {
+              "edits": 4,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "relative3_0.05": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            291,
+            266,
+            253
+          ],
+          "clean_edits": 0,
+          "edits": 140,
+          "gain": 6,
+          "harm": 5,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.3888888888888889,
+              0.33333333333333337
+            ],
+            "gained": 6,
+            "lost": 6
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -2,
+            "ci95_pp": [
+              -0.5555555555555556,
+              0.2777777777777778
+            ],
+            "gained": 6,
+            "lost": 8
+          },
+          "parent": {
+            "n": 1800,
+            "net": 1,
+            "ci95_pp": [
+              -0.2777777777777778,
+              0.3888888888888889
+            ],
+            "gained": 6,
+            "lost": 5
+          },
+          "both_endpoints_wrong_repaired": 3,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 2,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 129,
+              "gain": 5,
+              "harm": 5
+            },
+            "local_from_gain": {
+              "edits": 9,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "protected5_0.01": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            291,
+            266,
+            253
+          ],
+          "clean_edits": 0,
+          "edits": 30,
+          "gain": 2,
+          "harm": 1,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.2222222222222222,
+              0.2222222222222222
+            ],
+            "gained": 2,
+            "lost": 2
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -2,
+            "ci95_pp": [
+              -0.4444444444444444,
+              0.1111111111111111
+            ],
+            "gained": 2,
+            "lost": 4
+          },
+          "parent": {
+            "n": 1800,
+            "net": 1,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.2222222222222222
+            ],
+            "gained": 2,
+            "lost": 1
+          },
+          "both_endpoints_wrong_repaired": 1,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 26,
+              "gain": 1,
+              "harm": 1
+            },
+            "local_from_gain": {
+              "edits": 4,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        },
+        "protected5_0.05": {
+          "correct": [
+            294,
+            293,
+            290,
+            286,
+            291,
+            265,
+            255
+          ],
+          "clean_edits": 0,
+          "edits": 115,
+          "gain": 5,
+          "harm": 3,
+          "native": {
+            "n": 1800,
+            "net": 1,
+            "ci95_pp": [
+              -0.2777777777777778,
+              0.3888888888888889
+            ],
+            "gained": 5,
+            "lost": 4
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -1,
+            "ci95_pp": [
+              -0.4444444444444444,
+              0.2777777777777778
+            ],
+            "gained": 5,
+            "lost": 6
+          },
+          "parent": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.4444444444444444
+            ],
+            "gained": 5,
+            "lost": 3
+          },
+          "both_endpoints_wrong_repaired": 3,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 109,
+              "gain": 4,
+              "harm": 3
+            },
+            "local_from_gain": {
+              "edits": 6,
+              "gain": 1,
+              "harm": 0
+            }
+          }
+        }
+      }
+    },
+    "hold1": {
+      "baselines": {
+        "native": [
+          297,
+          294,
+          293,
+          289,
+          293,
+          274,
+          255
+        ],
+        "fixed_pawr": [
+          297,
+          294,
+          293,
+          289,
+          293,
+          274,
+          253
+        ],
+        "parent": [
+          297,
+          294,
+          293,
+          289,
+          293,
+          274,
+          255
+        ]
+      },
+      "endpoints": [
+        [
+          297,
+          294,
+          293,
+          289,
+          293,
+          274,
+          255
+        ],
+        [
+          297,
+          169,
+          160,
+          157,
+          166,
+          121,
+          98
+        ]
+      ],
+      "ranking": {
+        "top1": {
+          "rank_switch": {
+            "edits": 0,
+            "gain": 0,
+            "harm": 0
+          },
+          "repair_available": 12,
+          "correct_first": 12,
+          "wrong_first": 51,
+          "censored_noops": 0
+        },
+        "relative3": {
+          "rank_switch": {
+            "edits": 166,
+            "gain": 3,
+            "harm": 0
+          },
+          "repair_available": 23,
+          "correct_first": 13,
+          "wrong_first": 49,
+          "censored_noops": 0
+        },
+        "protected5": {
+          "rank_switch": {
+            "edits": 45,
+            "gain": 2,
+            "harm": 1
+          },
+          "repair_available": 34,
+          "correct_first": 14,
+          "wrong_first": 52,
+          "censored_noops": 0
+        }
+      },
+      "coverage": {
+        "top1": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.2222222222222222
+              ],
+              "gained": 2,
+              "lost": 1,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": -3,
+              "ci95_pp": [
+                -0.5,
+                0.1111111111111111
+              ],
+              "gained": 2,
+              "lost": 5,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -3,
+              "ci95_pp": [
+                -0.5555555555555556,
+                0.16666666666666669
+              ],
+              "gained": 4,
+              "lost": 7,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        },
+        "relative3": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                -0.16666666666666669,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 1,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.2777777777777778,
+                0.1111111111111111
+              ],
+              "gained": 1,
+              "lost": 2,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": -3,
+              "ci95_pp": [
+                -0.4444444444444444,
+                0.05555555555555555
+              ],
+              "gained": 1,
+              "lost": 4,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": -3,
+              "ci95_pp": [
+                -0.4444444444444444,
+                0.05555555555555555
+              ],
+              "gained": 1,
+              "lost": 4,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -4,
+              "ci95_pp": [
+                -0.5555555555555556,
+                0.05555555555555555
+              ],
+              "gained": 2,
+              "lost": 6,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        },
+        "protected5": {
+          "eligible": 1800,
+          "curve": {
+            "0.005": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "edited": 9,
+              "sufficient": true
+            },
+            "0.01": {
+              "n": 1800,
+              "net": 0,
+              "ci95_pp": [
+                0.0,
+                0.0
+              ],
+              "gained": 0,
+              "lost": 0,
+              "edited": 18,
+              "sufficient": true
+            },
+            "0.02": {
+              "n": 1800,
+              "net": 1,
+              "ci95_pp": [
+                0.0,
+                0.16666666666666669
+              ],
+              "gained": 1,
+              "lost": 0,
+              "edited": 36,
+              "sufficient": true
+            },
+            "0.05": {
+              "n": 1800,
+              "net": 2,
+              "ci95_pp": [
+                -0.1111111111111111,
+                0.33333333333333337
+              ],
+              "gained": 3,
+              "lost": 1,
+              "edited": 90,
+              "sufficient": true
+            },
+            "0.1": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.3888888888888889,
+                0.2777777777777778
+              ],
+              "gained": 4,
+              "lost": 5,
+              "edited": 180,
+              "sufficient": true
+            },
+            "0.2": {
+              "n": 1800,
+              "net": -1,
+              "ci95_pp": [
+                -0.4444444444444444,
+                0.2777777777777778
+              ],
+              "gained": 5,
+              "lost": 6,
+              "edited": 360,
+              "sufficient": true
+            }
+          }
+        }
+      },
+      "policies": {
+        "top1_0.01": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            274,
+            255
+          ],
+          "clean_edits": 0,
+          "edits": 8,
+          "gain": 0,
+          "harm": 0,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              0.0,
+              0.2777777777777778
+            ],
+            "gained": 2,
+            "lost": 0
+          },
+          "parent": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0
+          },
+          "both_endpoints_wrong_repaired": 0,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 7,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_gain": {
+              "edits": 1,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "top1_0.05": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            275,
+            254
+          ],
+          "clean_edits": 0,
+          "edits": 80,
+          "gain": 1,
+          "harm": 1,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.16666666666666669
+            ],
+            "gained": 1,
+            "lost": 1
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.33333333333333337
+            ],
+            "gained": 3,
+            "lost": 1
+          },
+          "parent": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.16666666666666669
+            ],
+            "gained": 1,
+            "lost": 1
+          },
+          "both_endpoints_wrong_repaired": 1,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 73,
+              "gain": 1,
+              "harm": 1
+            },
+            "local_from_gain": {
+              "edits": 7,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "relative3_0.01": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            274,
+            255
+          ],
+          "clean_edits": 0,
+          "edits": 17,
+          "gain": 1,
+          "harm": 1,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.16666666666666669
+            ],
+            "gained": 1,
+            "lost": 1
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.33333333333333337
+            ],
+            "gained": 3,
+            "lost": 1
+          },
+          "parent": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              -0.16666666666666669,
+              0.16666666666666669
+            ],
+            "gained": 1,
+            "lost": 1
+          },
+          "both_endpoints_wrong_repaired": 0,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 13,
+              "gain": 1,
+              "harm": 1
+            },
+            "local_from_gain": {
+              "edits": 4,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "relative3_0.05": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            273,
+            253
+          ],
+          "clean_edits": 0,
+          "edits": 94,
+          "gain": 1,
+          "harm": 4,
+          "native": {
+            "n": 1800,
+            "net": -3,
+            "ci95_pp": [
+              -0.4444444444444444,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 4
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": -1,
+            "ci95_pp": [
+              -0.33333333333333337,
+              0.2222222222222222
+            ],
+            "gained": 3,
+            "lost": 4
+          },
+          "parent": {
+            "n": 1800,
+            "net": -3,
+            "ci95_pp": [
+              -0.4444444444444444,
+              0.05555555555555555
+            ],
+            "gained": 1,
+            "lost": 4
+          },
+          "both_endpoints_wrong_repaired": 0,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 89,
+              "gain": 1,
+              "harm": 4
+            },
+            "local_from_gain": {
+              "edits": 5,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "protected5_0.01": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            274,
+            255
+          ],
+          "clean_edits": 0,
+          "edits": 12,
+          "gain": 0,
+          "harm": 0,
+          "native": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              0.0,
+              0.2777777777777778
+            ],
+            "gained": 2,
+            "lost": 0
+          },
+          "parent": {
+            "n": 1800,
+            "net": 0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "gained": 0,
+            "lost": 0
+          },
+          "both_endpoints_wrong_repaired": 0,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 12,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        },
+        "protected5_0.05": {
+          "correct": [
+            297,
+            294,
+            293,
+            289,
+            293,
+            275,
+            256
+          ],
+          "clean_edits": 0,
+          "edits": 83,
+          "gain": 3,
+          "harm": 1,
+          "native": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.33333333333333337
+            ],
+            "gained": 3,
+            "lost": 1
+          },
+          "fixed_pawr": {
+            "n": 1800,
+            "net": 4,
+            "ci95_pp": [
+              0.0,
+              0.5
+            ],
+            "gained": 5,
+            "lost": 1
+          },
+          "parent": {
+            "n": 1800,
+            "net": 2,
+            "ci95_pp": [
+              -0.1111111111111111,
+              0.33333333333333337
+            ],
+            "gained": 3,
+            "lost": 1
+          },
+          "both_endpoints_wrong_repaired": 2,
+          "paths": {
+            "dura": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "gain": {
+              "edits": 0,
+              "gain": 0,
+              "harm": 0
+            },
+            "local_from_dura": {
+              "edits": 78,
+              "gain": 3,
+              "harm": 1
+            },
+            "local_from_gain": {
+              "edits": 5,
+              "gain": 0,
+              "harm": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "formal": {
+    "top1_0.01": false,
+    "top1_0.05": false,
+    "relative3_0.01": false,
+    "relative3_0.05": false,
+    "protected5_0.01": false,
+    "protected5_0.05": false
+  }
+}

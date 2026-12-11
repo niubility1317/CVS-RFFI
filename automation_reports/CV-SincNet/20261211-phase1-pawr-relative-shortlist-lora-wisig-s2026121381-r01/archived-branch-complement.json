@@ -1,0 +1,686 @@
+{
+  "wisig": [
+    {
+      "each": {
+        "dura": 1682,
+        "real_gain": 834,
+        "phase_zero_amplitude_dura_ref": 1668,
+        "phase_zero_amplitude_gain_ref": 803,
+        "phase_zero_phase_dura_ref": 1659,
+        "phase_zero_phase_gain_ref": 869,
+        "phase_zero_joint_dura_ref": 1647,
+        "phase_zero_joint_gain_ref": 854,
+        "short_integer_amplitude_dura_ref": 1672,
+        "short_integer_amplitude_gain_ref": 806,
+        "short_integer_phase_dura_ref": 1662,
+        "short_integer_phase_gain_ref": 862,
+        "short_integer_joint_dura_ref": 1659,
+        "short_integer_joint_gain_ref": 849,
+        "long_fractional_amplitude_dura_ref": 1665,
+        "long_fractional_amplitude_gain_ref": 803,
+        "long_fractional_phase_dura_ref": 1650,
+        "long_fractional_phase_gain_ref": 867,
+        "long_fractional_joint_dura_ref": 1651,
+        "long_fractional_joint_gain_ref": 844
+      },
+      "events": {
+        "endpoint_dura_only": {
+          "judgments": 875,
+          "packets": 268,
+          "scenes": [
+            132,
+            135,
+            140,
+            144,
+            153,
+            171
+          ]
+        },
+        "endpoint_gain_only": {
+          "judgments": 27,
+          "packets": 22,
+          "scenes": [
+            2,
+            3,
+            4,
+            0,
+            5,
+            13
+          ]
+        },
+        "endpoints_both_wrong": {
+          "judgments": 91,
+          "packets": 51,
+          "scenes": [
+            10,
+            12,
+            7,
+            10,
+            20,
+            32
+          ]
+        },
+        "local_recovers_both_wrong": {
+          "judgments": 38,
+          "packets": 29,
+          "scenes": [
+            4,
+            5,
+            1,
+            5,
+            9,
+            14
+          ]
+        },
+        "local_dura_only": {
+          "judgments": 26,
+          "packets": 22,
+          "scenes": [
+            3,
+            4,
+            1,
+            3,
+            7,
+            8
+          ]
+        },
+        "local_gain_only": {
+          "judgments": 4,
+          "packets": 4,
+          "scenes": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            3
+          ]
+        },
+        "local_both": {
+          "judgments": 8,
+          "packets": 6,
+          "scenes": [
+            1,
+            0,
+            0,
+            2,
+            2,
+            3
+          ]
+        },
+        "first_recovers_both_wrong": {
+          "judgments": 15,
+          "packets": 12,
+          "scenes": [
+            4,
+            3,
+            0,
+            1,
+            4,
+            3
+          ]
+        },
+        "reference_wrong_endpoint_rescue": {
+          "judgments": 27,
+          "packets": 22,
+          "scenes": [
+            2,
+            3,
+            4,
+            0,
+            5,
+            13
+          ]
+        },
+        "first_finds_other_endpoint": {
+          "judgments": 5,
+          "packets": 5,
+          "scenes": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            1
+          ]
+        },
+        "local_rescue_missed": {
+          "judgments": 23,
+          "packets": 20,
+          "scenes": [
+            0,
+            2,
+            1,
+            4,
+            5,
+            11
+          ]
+        },
+        "safe_local_for_harmful_first": {
+          "judgments": 49,
+          "packets": 35,
+          "scenes": [
+            4,
+            5,
+            9,
+            8,
+            12,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "each": {
+        "dura": 1695,
+        "real_gain": 854,
+        "phase_zero_amplitude_dura_ref": 1676,
+        "phase_zero_amplitude_gain_ref": 807,
+        "phase_zero_phase_dura_ref": 1675,
+        "phase_zero_phase_gain_ref": 854,
+        "phase_zero_joint_dura_ref": 1650,
+        "phase_zero_joint_gain_ref": 844,
+        "short_integer_amplitude_dura_ref": 1678,
+        "short_integer_amplitude_gain_ref": 808,
+        "short_integer_phase_dura_ref": 1669,
+        "short_integer_phase_gain_ref": 851,
+        "short_integer_joint_dura_ref": 1655,
+        "short_integer_joint_gain_ref": 836,
+        "long_fractional_amplitude_dura_ref": 1671,
+        "long_fractional_amplitude_gain_ref": 801,
+        "long_fractional_phase_dura_ref": 1660,
+        "long_fractional_phase_gain_ref": 841,
+        "long_fractional_joint_dura_ref": 1660,
+        "long_fractional_joint_gain_ref": 827
+      },
+      "events": {
+        "endpoint_dura_only": {
+          "judgments": 866,
+          "packets": 266,
+          "scenes": [
+            133,
+            136,
+            158,
+            134,
+            151,
+            154
+          ]
+        },
+        "endpoint_gain_only": {
+          "judgments": 25,
+          "packets": 21,
+          "scenes": [
+            0,
+            2,
+            1,
+            3,
+            7,
+            12
+          ]
+        },
+        "endpoints_both_wrong": {
+          "judgments": 80,
+          "packets": 58,
+          "scenes": [
+            5,
+            7,
+            13,
+            5,
+            20,
+            30
+          ]
+        },
+        "local_recovers_both_wrong": {
+          "judgments": 43,
+          "packets": 36,
+          "scenes": [
+            3,
+            3,
+            8,
+            3,
+            11,
+            15
+          ]
+        },
+        "local_dura_only": {
+          "judgments": 25,
+          "packets": 24,
+          "scenes": [
+            0,
+            1,
+            5,
+            2,
+            6,
+            11
+          ]
+        },
+        "local_gain_only": {
+          "judgments": 12,
+          "packets": 11,
+          "scenes": [
+            1,
+            1,
+            3,
+            1,
+            2,
+            4
+          ]
+        },
+        "local_both": {
+          "judgments": 6,
+          "packets": 4,
+          "scenes": [
+            2,
+            1,
+            0,
+            0,
+            3,
+            0
+          ]
+        },
+        "first_recovers_both_wrong": {
+          "judgments": 12,
+          "packets": 11,
+          "scenes": [
+            1,
+            0,
+            3,
+            1,
+            7,
+            0
+          ]
+        },
+        "reference_wrong_endpoint_rescue": {
+          "judgments": 24,
+          "packets": 20,
+          "scenes": [
+            0,
+            2,
+            1,
+            3,
+            7,
+            11
+          ]
+        },
+        "first_finds_other_endpoint": {
+          "judgments": 10,
+          "packets": 8,
+          "scenes": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            3
+          ]
+        },
+        "local_rescue_missed": {
+          "judgments": 31,
+          "packets": 27,
+          "scenes": [
+            2,
+            3,
+            5,
+            2,
+            4,
+            15
+          ]
+        },
+        "safe_local_for_harmful_first": {
+          "judgments": 49,
+          "packets": 31,
+          "scenes": [
+            6,
+            8,
+            13,
+            5,
+            7,
+            10
+          ]
+        }
+      }
+    }
+  ],
+  "lora": [
+    {
+      "each": {
+        "dura": 1300,
+        "real_gain": 1505,
+        "phase_zero_amplitude_dura_ref": 1290,
+        "phase_zero_amplitude_gain_ref": 1478,
+        "phase_zero_phase_dura_ref": 1371,
+        "phase_zero_phase_gain_ref": 1428,
+        "phase_zero_joint_dura_ref": 1377,
+        "phase_zero_joint_gain_ref": 1421,
+        "short_integer_amplitude_dura_ref": 1290,
+        "short_integer_amplitude_gain_ref": 1478,
+        "short_integer_phase_dura_ref": 1370,
+        "short_integer_phase_gain_ref": 1433,
+        "short_integer_joint_dura_ref": 1376,
+        "short_integer_joint_gain_ref": 1420,
+        "long_fractional_amplitude_dura_ref": 1291,
+        "long_fractional_amplitude_gain_ref": 1482,
+        "long_fractional_phase_dura_ref": 1388,
+        "long_fractional_phase_gain_ref": 1401,
+        "long_fractional_joint_dura_ref": 1403,
+        "long_fractional_joint_gain_ref": 1403
+      },
+      "events": {
+        "endpoint_dura_only": {
+          "judgments": 51,
+          "packets": 46,
+          "scenes": [
+            6,
+            5,
+            4,
+            1,
+            14,
+            21
+          ]
+        },
+        "endpoint_gain_only": {
+          "judgments": 256,
+          "packets": 161,
+          "scenes": [
+            18,
+            25,
+            47,
+            30,
+            54,
+            82
+          ]
+        },
+        "endpoints_both_wrong": {
+          "judgments": 244,
+          "packets": 160,
+          "scenes": [
+            7,
+            25,
+            32,
+            29,
+            65,
+            86
+          ]
+        },
+        "local_recovers_both_wrong": {
+          "judgments": 108,
+          "packets": 92,
+          "scenes": [
+            2,
+            7,
+            10,
+            8,
+            34,
+            47
+          ]
+        },
+        "local_dura_only": {
+          "judgments": 23,
+          "packets": 20,
+          "scenes": [
+            0,
+            4,
+            3,
+            3,
+            5,
+            8
+          ]
+        },
+        "local_gain_only": {
+          "judgments": 46,
+          "packets": 42,
+          "scenes": [
+            0,
+            1,
+            4,
+            2,
+            15,
+            24
+          ]
+        },
+        "local_both": {
+          "judgments": 39,
+          "packets": 35,
+          "scenes": [
+            2,
+            2,
+            3,
+            3,
+            14,
+            15
+          ]
+        },
+        "first_recovers_both_wrong": {
+          "judgments": 30,
+          "packets": 30,
+          "scenes": [
+            0,
+            1,
+            3,
+            2,
+            10,
+            14
+          ]
+        },
+        "reference_wrong_endpoint_rescue": {
+          "judgments": 56,
+          "packets": 48,
+          "scenes": [
+            6,
+            5,
+            7,
+            1,
+            15,
+            22
+          ]
+        },
+        "first_finds_other_endpoint": {
+          "judgments": 16,
+          "packets": 15,
+          "scenes": [
+            3,
+            3,
+            2,
+            1,
+            2,
+            5
+          ]
+        },
+        "local_rescue_missed": {
+          "judgments": 78,
+          "packets": 67,
+          "scenes": [
+            2,
+            6,
+            7,
+            6,
+            24,
+            33
+          ]
+        },
+        "safe_local_for_harmful_first": {
+          "judgments": 65,
+          "packets": 48,
+          "scenes": [
+            6,
+            7,
+            11,
+            13,
+            11,
+            17
+          ]
+        }
+      }
+    },
+    {
+      "each": {
+        "dura": 1272,
+        "real_gain": 1491,
+        "phase_zero_amplitude_dura_ref": 1257,
+        "phase_zero_amplitude_gain_ref": 1478,
+        "phase_zero_phase_dura_ref": 1410,
+        "phase_zero_phase_gain_ref": 1408,
+        "phase_zero_joint_dura_ref": 1411,
+        "phase_zero_joint_gain_ref": 1412,
+        "short_integer_amplitude_dura_ref": 1257,
+        "short_integer_amplitude_gain_ref": 1477,
+        "short_integer_phase_dura_ref": 1409,
+        "short_integer_phase_gain_ref": 1408,
+        "short_integer_joint_dura_ref": 1410,
+        "short_integer_joint_gain_ref": 1413,
+        "long_fractional_amplitude_dura_ref": 1259,
+        "long_fractional_amplitude_gain_ref": 1480,
+        "long_fractional_phase_dura_ref": 1407,
+        "long_fractional_phase_gain_ref": 1394,
+        "long_fractional_joint_dura_ref": 1418,
+        "long_fractional_joint_gain_ref": 1402
+      },
+      "events": {
+        "endpoint_dura_only": {
+          "judgments": 68,
+          "packets": 55,
+          "scenes": [
+            9,
+            9,
+            9,
+            8,
+            10,
+            23
+          ]
+        },
+        "endpoint_gain_only": {
+          "judgments": 287,
+          "packets": 170,
+          "scenes": [
+            21,
+            45,
+            50,
+            31,
+            65,
+            75
+          ]
+        },
+        "endpoints_both_wrong": {
+          "judgments": 241,
+          "packets": 169,
+          "scenes": [
+            9,
+            18,
+            43,
+            21,
+            58,
+            92
+          ]
+        },
+        "local_recovers_both_wrong": {
+          "judgments": 119,
+          "packets": 98,
+          "scenes": [
+            4,
+            11,
+            19,
+            9,
+            33,
+            43
+          ]
+        },
+        "local_dura_only": {
+          "judgments": 32,
+          "packets": 30,
+          "scenes": [
+            1,
+            2,
+            6,
+            2,
+            12,
+            9
+          ]
+        },
+        "local_gain_only": {
+          "judgments": 52,
+          "packets": 49,
+          "scenes": [
+            1,
+            3,
+            8,
+            4,
+            13,
+            23
+          ]
+        },
+        "local_both": {
+          "judgments": 35,
+          "packets": 32,
+          "scenes": [
+            2,
+            6,
+            5,
+            3,
+            8,
+            11
+          ]
+        },
+        "first_recovers_both_wrong": {
+          "judgments": 40,
+          "packets": 36,
+          "scenes": [
+            1,
+            6,
+            6,
+            2,
+            8,
+            17
+          ]
+        },
+        "reference_wrong_endpoint_rescue": {
+          "judgments": 70,
+          "packets": 55,
+          "scenes": [
+            9,
+            9,
+            9,
+            8,
+            11,
+            24
+          ]
+        },
+        "first_finds_other_endpoint": {
+          "judgments": 10,
+          "packets": 10,
+          "scenes": [
+            2,
+            3,
+            0,
+            0,
+            0,
+            5
+          ]
+        },
+        "local_rescue_missed": {
+          "judgments": 79,
+          "packets": 67,
+          "scenes": [
+            3,
+            5,
+            13,
+            7,
+            25,
+            26
+          ]
+        },
+        "safe_local_for_harmful_first": {
+          "judgments": 84,
+          "packets": 59,
+          "scenes": [
+            14,
+            15,
+            12,
+            19,
+            10,
+            14
+          ]
+        }
+      }
+    }
+  ]
+}

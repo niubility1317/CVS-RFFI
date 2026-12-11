@@ -1,0 +1,193 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR relative shortlist and conditional adoption",
+  "description": "Re-rank legacy top three or five against the top1 waveform, then independently fit reference-error conditioned adoption. Retain frozen top1 control.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "9998fcf8a7db613985294195ac9a1dab78a0c792",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_shortlist.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Exact same-domain 20 candidate library, archived native branches and frozen evaluator",
+    "physical_ids_ref": "Rank U 720; reserve U adoption 720 and calibration 360 reused from opportunity; within-study roles disjoint. Two disjoint new source V panels of 300 per side.",
+    "split_id": "Original rank U and reserve-U seed 2026121369; source V 2026121383/85",
+    "roles": {
+      "U_s": "720 rank, 720 adoption, 360 cutoff calibration, per side. Clean and two practical IQ per packet. No physical TX truth at fit or calibration.",
+      "V": "two new 300-packet source-V confirmations per domain",
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Audit is exact reconstruction, learned gate fixed source thresholds; matched test coverage is paired diagnostic."
+  },
+  "checkpoint": {
+    "initialization": "Frozen single-domain paths, IQ anchor, consistency reader and conditional top1 adoption. Random relative rank and new adoption heads.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "All arms fixed before held source scoring. Pairwise transition and clean margin ranking; top3 utility and harm-cost top5. Two frozen positive-coverage thresholds estimated only over edited proposal support. Both domains must pass same rule versus native and fixed PAWR before any formal tests."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-relative-shortlist-root",
+    "gpu_policy": "WiSig GPU4 / LoRa GPU2, one new worker each; no other owner changes",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01 shortlist 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/controller.log 2>&1 &",
+    "stop_rule": "Source mismatch, invalid or overlapping physical IDs, nonfinite features/logits, missing prediction files or failure to freeze. Negative results run to completion."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/shortlist.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold0-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold1-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/shortlist.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold0/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold1/manifest.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold0-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold1-policy.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Upgrades/downgrades of old top1, available/captured repairs, native and fixed PAWR effects, endpoint complementarity.",
+      "Exact nonzero 0.5/1/2/5/10/20% coverage and fixed U 1/5% cutoffs. No-op IQ excluded from new cutoffs and matched diagnostics."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Re-rank legacy top three or five against the top1 waveform, then independently fit reference-error conditioned adoption. Retain frozen top1 control.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121381,
+        "split": 2026121369,
+        "data": 2026121383,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Model=1381. Role split inherited from original rank and opportunity-1369. V panels 1383/85, within-RX draws +1; no support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1600 rank steps, then 1200 steps per adoption head, fixed U cutoffs; 720/720/360 independent current U roles",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01 shortlist 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/shortlist.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold0-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/hold1-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/wisig/scores.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Re-rank legacy top three or five against the top1 waveform, then independently fit reference-error conditioned adoption. Retain frozen top1 control.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_shortlist.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121381,
+        "split": 2026121369,
+        "data": 2026121383,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": 2026121123
+      },
+      "seed_notes": "Model=1381. Role split inherited from original rank and opportunity-1369. V panels 1383/85, within-RX draws +1; no support.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1600 rank steps, then 1200 steps per adoption head, fixed U cutoffs; 720/720/360 independent current U roles",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/fit.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01 shortlist 4 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/shortlist.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold0/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold1/manifest.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold0-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/hold1-policy.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/lora/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No primary branch or dataset input in Recovery.forward; independent weights and source role per side.",
+    "Top1 control caches previous thresholds. New cutoff support equals deployment's exact complex equality test.",
+    "One independent P1 review and targeted verification completed. Both true checkpoint smokes first in fit. Test only source V."
+  ],
+  "registered_at": "2026-12-11T08:54:47+00:00"
+}
