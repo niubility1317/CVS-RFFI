@@ -8,7 +8,7 @@ import sys
 
 if __name__=="__main__":
     study=sys.argv.pop(1)
-    if study not in ("pawr_split_audit","pawr_split_train","pawr_split_opportunity","pawr_split_shortlist","pawr_split_equal_dose","pawr_split_dose_mix","pawr_split_stage_dose"):
+    if study not in ("pawr_split_audit","pawr_split_train","pawr_split_opportunity","pawr_split_shortlist","pawr_split_equal_dose","pawr_split_dose_mix","pawr_split_stage_dose","pawr_split_window_margin"):
         raise ValueError("Expected a registered PAWR consistency stage")
     project=Path(sys.argv.pop(1))
     release=Path(__file__).resolve().parents[2]
