@@ -22,7 +22,7 @@ for name in cvs_F_supcon50_clean_20261016_r02 cvs_SIGTIME_RDrop_AF50_20261015_r0
     dir=$project/releases/$name
     PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$dir:$dir/code"
 done
-[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix || $phase = stage_dose || $phase = window_margin || $phase = clean_projection || $phase = margin_direction || $phase = group_response || $phase = raw_group_response || $phase = group_source_v ]]
+[[ $phase = audit || $phase = train || $phase = opportunity || $phase = shortlist || $phase = equal_dose || $phase = dose_mix || $phase = stage_dose || $phase = window_margin || $phase = clean_projection || $phase = margin_direction || $phase = group_response || $phase = raw_group_response || $phase = group_source_v || $phase = group_risk ]]
 run() {
     local stage=$1 side=$2
     shift 2
@@ -53,7 +53,7 @@ worker() {
 }
 cd "$release"
 pids=()
-if [[ "$phase" = stage_dose || "$phase" = window_margin || "$phase" = clean_projection || "$phase" = margin_direction || "$phase" = group_response || "$phase" = raw_group_response ]]; then
+if [[ "$phase" = stage_dose || "$phase" = window_margin || "$phase" = clean_projection || "$phase" = margin_direction || "$phase" = group_response || "$phase" = raw_group_response || "$phase" = group_risk ]]; then
     for side in "${side_list[@]}"; do
         gpu=$wisig_gpu
         if [[ "$side" = lora ]]; then gpu=$lora_gpu; fi
@@ -72,6 +72,7 @@ if [[ "$phase" = stage_dose || "$phase" = window_margin || "$phase" = clean_proj
     if [[ "$phase" = margin_direction ]]; then marker=PAWR_MARGIN_DIRECTION_U_COMPLETE; fi
     if [[ "$phase" = group_response ]]; then marker=PAWR_GROUP_RESPONSE_U_COMPLETE; fi
     if [[ "$phase" = raw_group_response ]]; then marker=PAWR_RAW_RESPONSE_U_COMPLETE; fi
+    if [[ "$phase" = group_risk ]]; then marker=PAWR_GROUP_RISK_U_COMPLETE; fi
     for side in "${side_list[@]}"; do
         grep -qx "$marker $side" "$out/$side/source-u.log"
     done
