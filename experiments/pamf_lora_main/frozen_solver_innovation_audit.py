@@ -25,6 +25,18 @@ SEEDS = {"wisig": 2026122321, "lora": 2026122329}
 CELLS = ("estimated", "exact_measurement", "exact_action", "both_exact")
 
 
+def replay_array(value):
+    # Archived simulator dependencies may have a different NumPy class than Torch.
+    dtype = np.complex64 if value.dtype == torch.complex64 else np.complex128
+    return np.frombuffer(value.numpy().tobytes(), dtype=dtype).reshape(value.shape)
+
+
+def replay_tensor(values, template):
+    dtype = np.complex64 if template.dtype == torch.complex64 else np.complex128
+    array = np.stack(values).astype(dtype, copy=False)
+    return torch.frombuffer(bytearray(array.tobytes()), dtype=template.dtype).reshape_as(template)
+
+
 class ReplayBatch:
     """Evaluate the exact real-linear receive operators in the registered reference gauge."""
 
@@ -32,11 +44,10 @@ class ReplayBatch:
         self.actions = actions
 
     def apply(self, x):
-        return torch.tensor(np.stack([a(v) for a, v in zip(self.actions, x.numpy(), strict=True)]), dtype=x.dtype)
+        return replay_tensor([a(v) for a, v in zip(self.actions, replay_array(x), strict=True)], x)
 
     def adjoint(self, y):
-        return torch.tensor(np.stack([a.adjoint_iq(v) for a, v in zip(self.actions, y.numpy(), strict=True)]),
-                            dtype=y.dtype)
+        return replay_tensor([a.adjoint_iq(v) for a, v in zip(self.actions, replay_array(y), strict=True)], y)
 
 
 def replay(side, raw, reference, observed, signal, packet_ids, receivers, scenes, delayed, policy):
@@ -174,8 +185,8 @@ def audit(project, side, output, *, smoke=False):
         if raw.shape[-1] != NATIVE[side][0]:
             raise ValueError("Wrong native packet width")
         timing = data["causal"][ids].bool()
-        np.testing.assert_array_equal(timing.numpy(), selections[-1][sl].astype(bool))
-        exact = replay(side, *(a.numpy() for a in (raw, ref, y, z)),
+        np.testing.assert_array_equal(timing.tolist(), selections[-1][sl].astype(bool))
+        exact = replay(side, *(replay_array(a) for a in (raw, ref, y, z)),
                        *(v[sl].tolist() for v in selections), policy)
         for arm, net in zip(ARMS, nets, strict=True):
             a, b = (audit_draw(net, y[:, draw], z, ref, timing[:, None], exact) for draw in (0, 1))
@@ -183,8 +194,8 @@ def audit(project, side, output, *, smoke=False):
         if first % 64 == 0 or first + 8 >= len(held):
             print("FROZEN_SOLVER_INNOVATION_ROWS", side, min(first + 8, len(held)), len(held), flush=True)
     report = {"side": side, "fit": len(fit), "held": len(held), "draws": 2, "arms": {}}
-    scene = torch.as_tensor(selections[2])
-    delayed = torch.as_tensor(selections[3]).bool()
+    scene = torch.as_tensor(selections[2].tolist())
+    delayed = torch.as_tensor(selections[3].tolist()).bool()
     for arm, buffers in fields.items():
         values = {k: torch.cat([b[k] for b in buffers]) for k in buffers[0]}
         good = values["matched_clock"]
