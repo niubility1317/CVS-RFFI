@@ -49,6 +49,24 @@ def union(choices, reference, native, pawr):
                 extra_over_both=int((any_keep & ~native & ~pawr).sum()))
 
 
+def factorial(v, center, native):
+    """Attribute changes with all learned coefficients fixed to the full forward pass."""
+    zero = v["base_phase"]
+    d, g = v["natural_g"], v["natural_d"]  # Labels identify the removed term.
+    full = v["full"]
+    code = sum(t.long() << shift for t, shift in zip((zero, d, g, full), (3, 2, 1, 0), strict=True))
+    cells = {f"{i:04b}": n for i, n in enumerate(torch.bincount(code.flatten(), minlength=16).tolist())}
+    both = int(full.sum() - zero.sum())
+    alone_d, alone_g = int(d.sum() - zero.sum()), int(g.sum() - zero.sum())
+    interaction = both - alone_d - alone_g
+    gains = dict(center=int(center.sum()-native.sum()), dose=int(v["base_alone"].sum()-center.sum()),
+                 phase=int(zero.sum()-v["base_alone"].sum()), D=alone_d + interaction/2, G=alone_g + interaction/2)
+    if sum(gains.values()) != int(full.sum()-native.sum()):
+        raise ValueError("Branch allocation does not sum to the original change")
+    return dict(patterns=cells, native_decomposition=gains, interaction=interaction, both=both,
+                new_alone=[alone_d, alone_g], unique_success=cells["0001"], unique_damage=cells["1110"])
+
+
 def describe(v, baselines, side):
     d, g, pawr, guard, previous, center, old, root_d, root_g = baselines.unbind(-1)
     native = d if side == "wisig" else g
@@ -66,6 +84,7 @@ def describe(v, baselines, side):
                         old=old, matched_d=removed_d, matched_g=removed_g,
                         equal_old=v["equal_old"], weak=v["weak"], strong=v["strong"]).items()})
     options = [main, v["weak"], v["strong"], v["equal_old"]]
+    out["factorial"] = factorial(v, center, native)
     out["dose_only"] = union(options, main, native, pawr)
     out["stop_or_dose"] = union([*options, center], main, native, pawr)
     out["removal"] = union([main, removed_d, removed_g], main, native, pawr)
