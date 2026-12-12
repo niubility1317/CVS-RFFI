@@ -10,7 +10,7 @@ import numpy as np
 from .io import read, require, write
 from .episodic_experiment import split_rows
 from .episodic_io import load_task
-from .milkr.prior_fusion import fuse, head_columns
+from .milkr.prior_fusion import head_columns
 from .milkr.scalr_incremental import fit_B, preserve_old
 
 CONFIG = 'configs/pamf_phase2_scalr_incremental_20261213.json'
@@ -18,6 +18,7 @@ CONFIG = 'configs/pamf_phase2_scalr_incremental_20261213.json'
 
 def runtime():
     cfg = read(CONFIG)
+    require(cfg['input_path'] == 'S0Q0', 'Only unprocessed received support and query')
     home = Path.cwd().parents[1]
     old = read(home / 'releases' / (cfg['parent'] + '-release') / 'runtime.json')
     require(old['code_commit'] == cfg['parent_commit'] and old['arm'] == 'R42'
@@ -36,25 +37,26 @@ def _arms(n):
 
 
 def expected(cfg, rx):
-    return {(k, n, arm, f'S{s}Q{q}', cfg['receivers'][rx][str(k)][i])
+    return {(k, n, arm, 'S0Q0', cfg['receivers'][rx][str(k)][i])
             for k in cfg['shots'] for i, n in enumerate([0] + cfg['sessions'])
-            for arm in _arms(n) for s in (0, 1) for q in (0, 1, 2)}
+            for arm in _arms(n)}
 
 
 def _keys(rows):
     return {(r['k'], r['new_count'], r['arm'], r['input_path'], r['split_id']) for r in rows}
 
 
-def _map(reader, engine, bridge, iq, restored, columns, batch):
-    from .r42_suite_worker import _restore, orbit_features
-    if restored:
-        iq = _restore(engine, iq, 'cuda:0', batch, True)
+def _map(reader, bridge, iq, columns, batch):
+    from .r42_suite_worker import orbit_features
     features, _ = orbit_features(reader, iq, 'cuda:0', batch, True)
-    return bridge.transform(features, restored=bool(restored), old_columns=columns)
+    return bridge.transform(features, restored=False, old_columns=columns)
 
 
 def _freeze(cfg, rt):
-    from .r42_suite_worker import initialize, AdaptiveResidualBridge
+    import torch
+    from .io import activate
+    from .trisig_source import load
+    from .teacher_features import AdaptiveResidualBridge
     src = Path(rt['project']) / 'runs' / cfg['parent'] / 'sources' / f"s{cfg['seed']}"
     done, sel = read(src / 'suite_source_complete.json'), read(src / 'source_selection.json')
     require(done['status'] == 'R42_SOURCE_READY' and done['model_seed'] == cfg['seed']
@@ -62,21 +64,24 @@ def _freeze(cfg, rt):
             and all(sel[key] == 0 for key in ('target_reads', 'query_reads', 'U_truth_reads',
                                               'F_updates', 'G_updates', 'source_new_optimizer_updates')),
             'Wrong source-only encoder or model seed')
-    reader, engine = initialize(rt)
+    activate(rt)
+    torch.set_num_threads(1)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    reader = load(rt, cfg['seed'], 'cuda:0')['reader']
     bridge = AdaptiveResidualBridge.load(src / 'source_orbit_cca.npz')
     # Real frozen checkpoint, deterministic synthetic probe, no source replay or query.
     probe = np.random.default_rng(0).normal(size=(2, 2, 256)).astype(np.float32)
-    for restored in (0, 1):
-        f = _map(reader, engine, bridge, probe, restored, list(range(6)), 2)
-        require(f['teacher_probs'].shape == (2, 6) and all(np.isfinite(a).all() for a in f.values()),
-                'Nonfinite real-checkpoint probe')
+    f = _map(reader, bridge, probe, list(range(6)), 2)
+    require(f['teacher_probs'].shape == (2, 6) and all(np.isfinite(a).all() for a in f.values()),
+            'Nonfinite real-checkpoint probe')
     print('NO_QUERY_SMOKE_PASS', cfg['seed'], flush=True)
-    return reader, engine, bridge, sel['K1_rule']
+    return reader, bridge, sel['K1_rule']
 
 
 def _fit(cfg, rt, rx, cap, models, out):
     from .r42_suite_worker import array_bytes
-    reader, engine, bridge, rule = models
+    reader, bridge, rule = models
     states, queries, specs, fits = {}, {}, {}, []
     old = None
     for k in cfg['shots']:
@@ -99,20 +104,19 @@ def _fit(cfg, rt, rx, cap, models, out):
                         'Registration changed previous support or identity mapping')
             specs[k, n] = spec
             queries[k, n] = split_rows(cap, spec)
-            for s in (0, 1):
-                start = perf_counter()
-                f = _map(reader, engine, bridge, task['support_x'][cut:], s, columns, k)
-                mapped = perf_counter()
-                args = (f, task['support_y'][cut:], task['support_ids'][cut:])
-                if n:
-                    state = states[k, previous['new_count'], s].append(*args)
-                else:
-                    state = fit_B(*args, fixed=rule)
-                states[k, n, s] = state
-                elapsed = perf_counter() - mapped
-                fits.append(dict(k=k, n=n, support=s, split_id=sid, new_physical_rows=len(args[1]),
-                                 feature_seconds=mapped-start, fit_seconds=elapsed,
-                                 state_bytes=array_bytes((states[k, 0, s], state)), audit=state.audit))
+            start = perf_counter()
+            f = _map(reader, bridge, task['support_x'][cut:], columns, k)
+            mapped = perf_counter()
+            args = (f, task['support_y'][cut:], task['support_ids'][cut:])
+            if n:
+                state = states[k, previous['new_count']].append(*args)
+            else:
+                state = fit_B(*args, fixed=rule)
+            states[k, n] = state
+            elapsed = perf_counter() - mapped
+            fits.append(dict(k=k, n=n, support=0, split_id=sid, new_physical_rows=len(args[1]),
+                             feature_seconds=mapped-start, fit_seconds=elapsed,
+                             state_bytes=array_bytes((states[k, 0], state)), audit=state.audit))
             previous = spec
             print('FROZEN', rx, k, n, flush=True)
     write(out / 'fits.json', fits)
@@ -137,56 +141,45 @@ def _predict(cfg, rt, root, rx, models):
     pos = np.full(len(bank), -1, np.int64)
     pos[union] = np.arange(len(union))
     require(all((pos[q] >= 0).all() for q in queries.values()), 'Unexpected nonnested complement')
-    rows, raw, timing = [], {}, []
-    old_reference = {}
-    reader, engine, bridge, _ = models
-    for q in (0, 1):
-        start = perf_counter()
-        features = _map(reader, engine, bridge, bank[union], q, columns, rt['batch_size'])
-        mapped = perf_counter()
-        for (k, n, s), state in states.items():
-            indices = queries[k, n]
-            # C needs the frozen B function on *every* candidate, including
-            # future-class observations. Only the B complement is emitted as B.
-            which = pos[indices if n else queries[k, max(cfg['sessions'])]]
-            size = rt['decision_batch']
-            parts = [state.evaluate(subset(features, which[j:j+size])) for j in range(0, len(which), size)]
-            joint, control = [tuple(np.concatenate([p[i][a] for p in parts]) for a in range(2))
-                              for i in (0, 1)]
-            pair = (joint, control)
-            scores = {q: [v[0] for v in pair]}
-            if q == 0:
-                raw[k, n, s] = pair
-            else:
-                scores[2] = [fuse(v0, v1)[0] for v0, v1 in zip(raw.pop((k, n, s)), pair)]
-            for path, (u, control_score) in scores.items():
-                if n:
-                    values = dict(joint=u, source_geometry=control_score,
-                                  protected=preserve_old(u, old_reference[k, s, path][which]))
-                else:
-                    b = np.full((len(union), 6), np.nan)
-                    b[which] = u
-                    old_reference[k, s, path] = b
-                    local = np.full(len(union), -1, np.int64)
-                    local[which] = np.arange(len(which))
-                    keep = local[pos[indices]]
-                    require((keep >= 0).all(), 'B query missing from C complement')
-                    values = dict(joint=u[keep], source_geometry=control_score[keep])
-                for arm, matrix in values.items():
-                    name = f'{arm}-K{k}-N{n}-S{s}Q{path}.npz'
-                    spec = specs[k, n]
-                    pred, restricted = _decisions(matrix, spec['registered_classes'])
-                    np.savez_compressed(out / name, query_indices=indices, predicted_indices=pred.astype(np.int16),
-                                        old_restricted_indices=restricted.astype(np.int16))
-                    rows.append(dict(arm=arm, k=k, new_count=n, stage='C' if n else 'B',
-                                     input_path=f'S{s}Q{path}', split_id=spec['split_id'],
-                                     registered_classes=spec['registered_classes'], prediction=name,
-                                     query_count=len(indices)))
-            print('PREDICTED', rx, k, n, s, q, len(indices), flush=True)
-        timing.append(dict(query_path=q, shared_features_seconds=mapped-start,
-                           all_heads_and_output_seconds=perf_counter()-mapped))
-        del features
-    require(not raw and len(rows) == len(expected(cfg, rx)) and _keys(rows) == expected(cfg, rx),
+    rows, old_reference = [], {}
+    reader, bridge, _ = models
+    start = perf_counter()
+    features = _map(reader, bridge, bank[union], columns, rt['batch_size'])
+    mapped = perf_counter()
+    for (k, n), state in states.items():
+        indices = queries[k, n]
+        # C evaluates the frozen B function on each candidate as part of its
+        # all-class score. Only the old complement is emitted as a B prediction.
+        which = pos[indices if n else queries[k, max(cfg['sessions'])]]
+        size = rt['decision_batch']
+        parts = [state.evaluate(subset(features, which[j:j+size])) for j in range(0, len(which), size)]
+        joint, control = [np.concatenate([p[i][0] for p in parts]) for i in (0, 1)]
+        if n:
+            values = dict(joint=joint, source_geometry=control,
+                          protected=preserve_old(joint, old_reference[k][which]))
+        else:
+            b = np.full((len(union), 6), np.nan)
+            b[which] = joint
+            old_reference[k] = b
+            local = np.full(len(union), -1, np.int64)
+            local[which] = np.arange(len(which))
+            keep = local[pos[indices]]
+            require((keep >= 0).all(), 'B query missing from C complement')
+            values = dict(joint=joint[keep], source_geometry=control[keep])
+        for arm, matrix in values.items():
+            name = f'{arm}-K{k}-N{n}-S0Q0.npz'
+            spec = specs[k, n]
+            pred, restricted = _decisions(matrix, spec['registered_classes'])
+            np.savez_compressed(out / name, query_indices=indices, predicted_indices=pred.astype(np.int16),
+                                old_restricted_indices=restricted.astype(np.int16))
+            rows.append(dict(arm=arm, k=k, new_count=n, stage='C' if n else 'B',
+                             input_path='S0Q0', split_id=spec['split_id'],
+                             registered_classes=spec['registered_classes'], prediction=name,
+                             query_count=len(indices)))
+        print('PREDICTED', rx, k, n, 'S0Q0', len(indices), flush=True)
+    timing = dict(query_path=0, shared_features_seconds=mapped-start,
+                  all_heads_and_output_seconds=perf_counter()-mapped)
+    require(len(rows) == len(expected(cfg, rx)) and _keys(rows) == expected(cfg, rx),
             'Incomplete prediction matrix')
     write(out / 'predictions.json', dict(capsule=capsule, capsule_id=manifest['capsule_id'],
                                         model_seed=cfg['seed'], rows=rows))
@@ -200,15 +193,14 @@ def run():
     cfg, rt, root = runtime()
     root.mkdir(exist_ok=False)
     models = _freeze(cfg, rt)
-    nets = [models[0], models[1].pipeline.model]
-    before = [[a.clone() for a in m.state_dict().values()] for m in nets]
+    before = [a.clone() for a in models[0].state_dict().values()]
     for rx in cfg['receivers']:
         _predict(cfg, rt, root, rx, models)
-    require(all(torch.equal(a, b) for net, saved in zip(nets, before)
-                for a, b in zip(net.state_dict().values(), saved)), 'Frozen F/G state changed')
+    require(all(torch.equal(a, b) for a, b in zip(models[0].state_dict().values(), before)),
+            'Frozen F state changed')
     write(root / 'predictions_complete.json', dict(status='ALL_PREDICTIONS_FIXED',
           receivers=list(cfg['receivers']), peak_cuda_bytes=torch.cuda.max_memory_allocated(),
-          F_updates=0, G_updates=0, query_fit=False, truth_read=False))
+          F_updates=0, G_loaded=False, G_calls=0, query_fit=False, truth_read=False))
     print('ALL_PREDICTIONS_FIXED', flush=True)
 
 

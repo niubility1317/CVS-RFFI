@@ -76,7 +76,7 @@ def test_registration_permutation_and_physical_protocol():
         b.append(dict(f2, teacher_probs=f2['teacher_probs'][:, :-1]), labels, new)
 
 
-def test_pilot_all_paths_and_nested_query_complements(tmp_path, monkeypatch):
+def test_pilot_raw_only_and_nested_query_complements(tmp_path, monkeypatch):
     from experiments.pamf_phase2_practical import scalr_pilot as pilot
     from experiments.pamf_phase2_practical.io import read, write
     cfg = read(pilot.CONFIG)
@@ -103,16 +103,17 @@ def test_pilot_all_paths_and_nested_query_complements(tmp_path, monkeypatch):
             write(cap / 'splits' / (sid + '.json'), dict(fields, k=k, new_count=n, split_id=sid,
                   support_indices=sup.tolist(), query_count=len(reg)-len(sup), registered_classes=classes[:6+n]))
             np.save(cap / 'support_labels' / (sid + '.npy'), np.repeat(np.arange(n+6), k))
-    banks = [example(22, count), example(41, count)]
-    def mapped(reader, engine, bridge, signal, restored, columns, batch):
-        return take(banks[restored], signal[:, 0, 0].astype(int))
+    bank = example(22, count)
+    def mapped(reader, bridge, signal, columns, batch):
+        return take(bank, signal[:, 0, 0].astype(int))
     monkeypatch.setattr(pilot, '_map', mapped)
     rt = dict(data_root=str(root), source_contract=str(root / 'contract.json'), batch_size=32, decision_batch=49)
-    pilot._predict(cfg, rt, tmp_path, rx, (None, None, None, dict(fixed(), ridge=.001)))
+    pilot._predict(cfg, rt, tmp_path, rx, (None, None, dict(fixed(), ridge=.001)))
     out = tmp_path / rx / 'predictions'
-    assert read(out / 'complete.json')['rows'] == 132
+    assert read(out / 'complete.json')['rows'] == 22
     registered = {}
     for row in read(out / 'predictions.json')['rows']:
+        assert row['input_path'] == 'S0Q0'
         with np.load(out / row['prediction']) as pred:
             idx = pred['query_indices']
             assert (idx % 7 >= row['k']).all()
