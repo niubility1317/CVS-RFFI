@@ -1,0 +1,136 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR frozen WiSig 1893 four-panel repeat",
+  "description": "Four new WiSig source-U groups using frozen 1893 upstream consensus weights and IQ-based reference selection.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-upstream-consensus-lora-wisig-s2026121893-r01"
+  ],
+  "replaces_run_id": "20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r01",
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "fd0190f0e275dff89bdf0bec951d59d229b73bd4",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32, source-U pseudo-class diagnostics only.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_upstream_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_upstream_consensus.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_measurement.py",
+      "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main",
+    "representation": "complex IQ 256",
+    "contract_ref": "Same received packet to both full paths. Equal local RMS of two correction directions at input, actual after re-estimation and common power measured again separately on final IQ.",
+    "physical_ids_ref": "WiSig only, exclude all earlier source partitions including 1893 in chronological order.",
+    "split_id": "1903+1904 fresh WiSig four disjoint 450-packet groups, earlier source development panels excluded.",
+    "roles": {
+      "U_s": "Frozen audit of same-packet pseudo-classes. No fitting, no calibration, held additive truth after predictions only.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Strictly frozen WiSig parent model with original threshold, clean fallback and reference selector. Parent WiSig row completed and locally retrieved.",
+    "sources": [
+      "20261212-phase1-pawr-upstream-consensus-lora-wisig-s2026121893-r01",
+      "WiSig paths and WiSig F0 only"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Primary fixed 5% adaptive half + refit. Secondary fixed 5% adaptive with matched terminal RMS. Other rows retained as diagnostics. No replacement or tuning.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-upstream-repeat-root",
+    "gpu_policy": "N607 GPU 0, one inference process for WiSig, no training.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02 upstream_repeat 0 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/controller.log 2>&1 &",
+    "stop_rule": "Stop if checkpoint, threshold, physical exclusion, energy or finite checks fail."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig/source-u.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Quarter, full, adaptive, adaptive half. Each at front, channel refit, matched final local RMS.",
+      "DURA and gain estimates independently at same observed RMS. Additional full path only control on refit.",
+      "DURA v1.0 or formal original native gain, fixed PAWR, locked reference. Corrections, harms, exclusive and per-panel.",
+      "Clean damage, acceptances, gate weights, endpoint choices and switches, additive trace after prediction."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_upstream_repeat.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_upstream_repeat.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Four new WiSig source-U groups using frozen 1893 upstream consensus weights and IQ-based reference selection.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_upstream_repeat.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_upstream_repeat.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121893,
+        "split": 2026121903,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1893 weights, 1903 and 1904 sequential exclusions",
+      "k": null,
+      "scenario": "Source U clean, mixed practical suburban and urban, own source paired clean class audit",
+      "optimizer": "none, frozen inference",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Four WiSig panels, 1800 additional source-U physical packets, three observations each, zero fit steps.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02 upstream_repeat 0 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/wisig/source-u.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Same-side WiSig 1893 result at fixed 5% suggested a positive, precommitted to testing two readouts on independent U. Require positive against both baselines and both directional ablations across groups and no new clean error. No LoRa access, test or V."
+  ],
+  "registered_at": "2026-12-12T04:14:42+00:00"
+}

@@ -1,0 +1,234 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR physical response at emitted reference and equal local RMS controls",
+  "description": "Separate DURA and gain physical sensitivity heads. Fit interaction at emitted reference. Exact direction-preserving matched RMS ablations.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01",
+    "20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "20261211-phase1-pawr-marginal-fusion-lora-wisig-s2026121663-r01",
+    "20261212-phase1-pawr-stage-transport-lora-wisig-s2026121673-r01",
+    "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+    "20261212-phase1-pawr-stage-advantage-lora-wisig-s2026121693-r01",
+    "20261212-phase1-pawr-stage-dose-audit-lora-wisig-s2026121701-r01",
+    "20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "20261212-phase1-pawr-local-direction-refine-lora-wisig-s2026121733-r01",
+    "20261212-phase1-pawr-window-mixture-lora-wisig-s2026121743-r01",
+    "20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+    "20261212-phase1-pawr-component-transfer-lora-wisig-s2026121763-r01",
+    "20261212-phase1-pawr-anchored-turn-lora-wisig-s2026121773-r01",
+    "20261212-phase1-pawr-paired-geometry-lora-wisig-s2026121783-r01",
+    "20261212-phase1-pawr-endpoint-transport-lora-wisig-s2026121793-r01",
+    "20261212-phase1-pawr-branch-utility-lora-wisig-s2026121803-r01",
+    "20261212-phase1-pawr-branch-marginal-lora-wisig-s2026121813-r01",
+    "20261212-phase1-pawr-local-patch-lora-wisig-s2026121823-r01",
+    "20261212-phase1-pawr-axis-repeat-lora-wisig-s2026121833-r01",
+    "20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01",
+    "20261212-phase1-pawr-paired-targets-lora-wisig-s2026121853-r01",
+    "20261212-phase1-pawr-weighted-measurement-lora-wisig-s2026121863-r01",
+    "20261212-phase1-pawr-conditional-measurement-lora-wisig-s2026121873-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "f1abb95dd7236eeb15c7114b07405757896636c9",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_measurement.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same received packet to both full paths. Joint and six isolated alternatives use one cap-feasible local RMS and unchanged directions. Also record joint-only native amplitude output.",
+    "physical_ids_ref": "900 own side source U training physical rows. Exclude earlier holds including 1873 on WiSig; LoRa remaining 180 locked. No source V, test or truth.",
+    "split_id": "1883 fresh WiSig 2x450 source U and LoRa exposed 1613 replay.",
+    "roles": {
+      "U_s": "Train only paired clean and synthetic practical IQ, separately on each side. Same side frozen F clean pseudo class for scoring only.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Same-domain 1873 fit, including 1783/1823/1853/1863 own-domain frozen paths and frozen selector. New branch heads and fusions from scratch.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+      "20261212-phase1-pawr-paired-geometry-lora-wisig-s2026121783-r01",
+      "20261212-phase1-pawr-local-patch-lora-wisig-s2026121823-r01",
+      "20261212-phase1-pawr-axis-repeat-lora-wisig-s2026121833-r01",
+      "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+      "20261212-phase1-pawr-paired-targets-lora-wisig-s2026121853-r01",
+      "20261212-phase1-pawr-weighted-measurement-lora-wisig-s2026121863-r01",
+      "20261212-phase1-pawr-conditional-measurement-lora-wisig-s2026121873-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "No new gate training, fixed 20 and 50 percent, 5 percent and coverage-matched diagnostics. Require both named baselines and marginal benefits of both corrections on both panels, clean preservation and independent confirmation before promotion.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-physical-response-root",
+    "gpu_policy": "N607 WiSig GPU 0 and LoRa GPU 6, one new worker each.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01 physical_response 0 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop on incorrect source roles, mismatched parent, reference mismatch, unequal matched energy, cap violation, nonfinite train or prediction."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/physical-response.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/physical-response.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Original scale 1873, half scale, fixed normalized solver, two learned updates, additive, fitted, paired marginal penalty.",
+      "Common scalar per direction to equal local RMS. Six controls: learned D/G, early D/late G, D shrink/signed gain. Full-scale separate.",
+      "Original DURA v1.0 or formal native gain, fixed PAWR, direct A and 1853 first. Same-panel paired repairs and harms, exclusive gains, clean.",
+      "Actual writes, nontrivial dose, binding caps, mean original and matched RMS, observed reference distribution."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Separate DURA and gain physical sensitivity heads. Fit interaction at emitted reference. Exact direction-preserving matched RMS ablations.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121883,
+        "split": 2026121883,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1883 model and WiSig fresh panels, LoRa 1613 replay.",
+      "k": null,
+      "scenario": "Source U clean, mixed practical suburban and urban, own source paired clean class audit",
+      "optimizer": "AdamW",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1150 steps each isolated branch, then 1050 steps each plain and matched-risk mixer, batch 24, own 900 fit, 2x450 held.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01 physical_response 0 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/wisig/physical-response.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Separate DURA and gain physical sensitivity heads. Fit interaction at emitted reference. Exact direction-preserving matched RMS ablations.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_physical_response.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121883,
+        "split": 2026121883,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1883 model and WiSig fresh panels, LoRa 1613 replay.",
+      "k": null,
+      "scenario": "Source U clean, mixed practical suburban and urban, own source paired clean class audit",
+      "optimizer": "AdamW",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1150 steps each isolated branch, then 1050 steps each plain and matched-risk mixer, batch 24, own 900 fit, 2x450 held.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01 physical_response 0 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-physical-response-lora-wisig-s2026121883-r01/lora/physical-response.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "No manual primary path. Shared IQ evidence for old reference and score. Independent D and gain branch refinements fit in the emitted reference.",
+    "Held simulator hidden state not exposed. No V or target. WiSig fresh; LoRa exposed 1613 replay; 180 held back.",
+    "No alternative sample magnitude redistribution. Direction and cap checks apply to same per-window energy intervention only."
+  ],
+  "registered_at": "2026-12-12T03:48:51+00:00"
+}
