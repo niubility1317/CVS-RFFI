@@ -317,7 +317,7 @@ def summarize(pane, scores, cal, threshold, clean_cut):
     return result
 
 
-def source_roles(project,side,*,seed=SEED,extra_exclusions=()):
+def source_roles(project,side,*,seed=SEED,extra_exclusions=(),full_branch_fit=False):
     exclude=tuple(((450,450),s) for s in (mix.local.SEED,mix.SEED,route.SEED,component.SEED,turn.SEED,
                                         endpoint.geo.SEED,endpoint.SEED,utility.SEED))
     bank,fit,tune,held,panels=native.partition_roles(project,side,hold_seed=seed,additional_exclusions=exclude+extra_exclusions)
@@ -333,6 +333,8 @@ def source_roles(project,side,*,seed=SEED,extra_exclusions=()):
         raise ValueError("Unexpected or overlapping branch, gate, calibration and held physical packets")
     joint={key:torch.cat((bank[key],extra[key])) if torch.is_tensor(bank[key]) else np.concatenate((bank[key],extra[key]))
            for key in ("clean","physical_u_rows","source_group_rows")}
+    if full_branch_fit:
+        return bank, order, joint, len(bank["clean"])+fit_a, tune, held, panels
     gate=np.concatenate((order[1500:],len(bank["clean"])+fit_a))
     return bank, order[:900], joint, gate, tune, held, panels
 
