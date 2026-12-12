@@ -21,6 +21,8 @@ METHODS = ("peer","temporal","spectral","joint","confidence")
 POLICIES = ("unchanged","local","overlap")
 RATES = (.2,.5)
 PRIMARY = ("joint","local")
+FROZEN_RUN = "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01"
+FROZEN_COMMIT = "59c21a51de4f39fb5361b6186d846b7653bcf404"
 
 
 def correlation(a,b):
@@ -248,11 +250,18 @@ def propose(t,h,amount,ref,nets):
     return wave,good,action_features(t,ref,d,g,amount,level)
 
 
+def fitting_mask(order):
+    # N607's Torch build does not have a working NumPy bridge.
+    train=torch.zeros(len(order),dtype=torch.bool)
+    train[torch.tensor(order[:960].tolist(),dtype=torch.long)]=True
+    return train
+
+
 @torch.no_grad()
 def utility_cache(project,side,bank,rows,stack,gate,nets,reader,batch,train):
     # Only the fitting packets ever reach the teacher. Retain the original row
     # order during simulation so the calibration and training draws do not move.
-    clean=bank['clean'][rows[train.numpy()].tolist()]
+    clean=bank['clean'][rows[train.tolist()].tolist()]
     teacher=torch.full((len(rows),),-1,dtype=torch.long)
     teacher[train]=torch.cat([reader(x.cuda()).argmax(1).cpu() for x in clean.split(batch)])
     parts=[]
@@ -287,7 +296,7 @@ def utility_cache(project,side,bank,rows,stack,gate,nets,reader,batch,train):
 
 
 def fit_risk(cache,order):
-    plain,fixed,y,features,target,old,clean=balanced.reorder(cache,order)
+    plain,fixed,y,features,target,old,clean=balanced.reorder(cache,order.tolist())
     train=torch.arange(len(y)).remainder(1200)<960
     test=~train & ~clean
     if not all(torch.equal(t.isfinite().all(1),train) for t in (y,target)):
@@ -451,7 +460,27 @@ def held_groups(project,side):
     return first,second
 
 
-def run(project,side,out):
+def load_frozen(project,side):
+    parent=project/"runs"/FROZEN_RUN
+    if (parent/"CODE_COMMIT").read_text().strip()!=FROZEN_COMMIT:
+        raise ValueError("Unexpected branch training code")
+    saved=torch.load(parent/side/"local.pt",map_location="cpu",weights_only=True)
+    if (saved["side"],saved["seed"],saved["steps"])!=(side,SEED,STEPS):
+        raise ValueError("Incompatible branch checkpoint")
+    logs={k:[] for k in BRANCHES}
+    for line in (parent/side/"source-u.log").read_text(encoding="utf8").splitlines():
+        if line.startswith(f"{TAG}_BRANCH {side} "):
+            _,_,key,step,loss,norm,energy=line.split()
+            logs[key].append([int(step),float(loss),float(norm),float(energy)])
+    if not all(v and v[-1][0]==STEPS for v in logs.values()):
+        raise ValueError("Incomplete branch training")
+    nets=nn.ModuleDict({k:LocalUpdate() for k in BRANCHES})
+    nets.load_state_dict(saved["state"],strict=True)
+    print(TAG+"_REUSED",side,FROZEN_RUN,flush=True)
+    return nets.cuda().eval().requires_grad_(False),logs
+
+
+def run(project,side,out,*,reuse_frozen=False):
     start=time.perf_counter()
     stack,gates=study.load(project,side)
     gate=gates[2]
@@ -460,17 +489,19 @@ def run(project,side,out):
     bank,train,joined,fit,_=weak.roles(project,side)
     groups=held_groups(project,side)
     batch=48 if side=="wisig" else 24
-    cache=branch_cache(project,side,bank,train,stack,batch)
-    nets,logs=nn.ModuleDict(),{}
-    for key,data in zip(BRANCHES,cache,strict=True):
-        nets[key],logs[key]=fit_branch(side,key,data)
-    del cache,data
+    if reuse_frozen:
+        nets,logs=load_frozen(project,side)
+    else:
+        cache=branch_cache(project,side,bank,train,stack,batch)
+        nets,logs=nn.ModuleDict(),{}
+        for key,data in zip(BRANCHES,cache,strict=True):
+            nets[key],logs[key]=fit_branch(side,key,data)
+        del cache,data
     q.compact.save(out/"local.pt",dict(side=side,steps=STEPS,state=nets.state_dict(),seed=SEED))
     print(TAG+"_FROZEN",side,flush=True)
     reader=q.dual.identity.reader(project,side)
     orders,_=balanced.folds(joined["source_group_rows"][fit])
-    train_mask=torch.zeros(len(fit),dtype=torch.bool)
-    train_mask[torch.as_tensor(orders[1][:960])]=True
+    train_mask=fitting_mask(orders[1])
     cache=utility_cache(project,side,joined,fit,stack,gate,nets,reader,batch,train_mask)
     models,cut,info=fit_risk(cache,orders[1])
     q.compact.save(out/"risk.pt",dict(side=side,params=models,cut=cut,fit=960,calibration=240,seed=SEED))
@@ -488,6 +519,7 @@ def run(project,side,out):
     q.dual.bench.write_json(out/"source-u.json",dict(side=side,train=len(train),gate_fit=960,calibration=240,
         hold=[450]*len(results),methods=METHODS,policies=POLICIES,primary=PRIMARY,panels=results,training=logs,
         parameters=params,risk=info,elapsed_seconds=time.perf_counter()-start,
+        reused_branch_run=FROZEN_RUN if reuse_frozen else None,
         claim="Exposed, physically disjoint U cohorts. Same-side clean pseudo-class teachers only after branch freeze."))
     print(TAG+"_U_COMPLETE",side,flush=True)
 
@@ -498,8 +530,9 @@ if __name__=="__main__":
     parser.add_argument("side",choices=("wisig","lora"))
     parser.add_argument("project",type=Path)
     parser.add_argument("run",type=Path)
+    parser.add_argument("--reuse-frozen",action="store_true")
     args=parser.parse_args()
     out=args.run/args.side
     if any(out.glob("*.pt")) or any(out.glob("*.json")):
         raise FileExistsError("Existing separate-utility outputs")
-    run(args.project,args.side,out)
+    run(args.project,args.side,out,reuse_frozen=args.reuse_frozen)
