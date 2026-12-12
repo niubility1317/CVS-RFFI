@@ -54,7 +54,8 @@ def analyze(folder, side):
         if columns is not None and bundle["actions"] != columns:
             raise ValueError("Waveform order changed")
         columns = bundle["actions"]
-        first, second = [torch.stack(c).numpy().astype(np.int32)
+        # The training host has a legacy Torch NumPy bridge. Copy these small Boolean tables.
+        first, second = [np.asarray(torch.stack(c).tolist(), dtype=np.int32)
                          for c in list(zip(*bundle["panels"][1:], strict=True))[:2]]
         for j, model in enumerate(ORDER):
             for name, selection in (("archive", slice(6)), ("redraw", slice(6, 12))):
