@@ -32,7 +32,7 @@ def panels(project,side):
     return groups
 
 
-def draw_views(project,side,bank,rows,index):
+def draw_views(project,side,bank,rows,index,*,start_draw=0):
     api=q.prior.prev.replay
     names=q.dual.bench.SCENES
     clean=bank["clean"][rows.tolist()]
@@ -41,7 +41,7 @@ def draw_views(project,side,bank,rows,index):
          if side=="wisig" else None)
     # Keep severity assignment constant for the three draws on a given packet.
     order=np.random.default_rng(SEED+index).permutation(np.tile(np.arange(3),len(rows)//3))
-    for draw in range(REPEATS):
+    for draw in range(start_draw,start_draw+REPEATS):
         for k in (1,4):
             batch=[]
             for i,row in enumerate(rows.tolist()):
