@@ -75,7 +75,7 @@ def admit(f,valid,gates):
 
 
 @torch.no_grad()
-def factorial(y,stack,*,return_bases=False):
+def factorial(y,stack,*,return_bases=False,return_context=False):
     paths,timer,parent,models = stack
     raw,mid,t,lag = weak.stages(paths,timer,y)
     idx = q.study.parent_index(y,raw,mid,parent)
@@ -100,6 +100,8 @@ def factorial(y,stack,*,return_bases=False):
     # require every arm to implement the same valid windows.
     same = (support==support[:,3:4]).flatten(1).all(1)
     result = raw,ref,idx,waves,f,ok[:,PEER].any(1),same
+    if return_context:
+        return result,(t,mid,fields)
     return (*result,t[:,(2,4)]) if return_bases else result
 
 
