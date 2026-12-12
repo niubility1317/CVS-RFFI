@@ -6,6 +6,7 @@ from statistics import mean
 from .io import read, require, write
 from .scalr_readout import _row, _csv
 from .scalr_orbit_pilot import CONFIG, MARGIN, expected, pilot
+from .scalr_complement_pilot import CONFIG as COMPLEMENT, ONESHOT
 
 
 def load_scores(path, cfg, rx):
@@ -73,6 +74,19 @@ def report(folder, archive, out, config):
                     require(meta['iterations'] > 0 and meta['objective_final'] <= meta['objective_start']
                             and not meta['query_fit'], 'Invalid convergence record')
                     weights.append(dict(rx=rx, k=fit['k'], n=fit['n'], arm=arm, **meta))
+            elif config == ONESHOT:
+                weights.append(dict(rx=rx, k=fit['k'], n=fit['n'], **fit['reference']))
+            elif config == COMPLEMENT and fit['k'] > 1:
+                meta = fit['reference']
+                for key, risk in zip(('membership', 'utility') if fit['n'] else ('B',),
+                                     meta['risk'] or [None], strict=True):
+                    weights.append(dict(rx=rx, k=fit['k'], n=fit['n'], arm=key,
+                        **meta['residual_weights'], scale=risk['scale'] if risk else None,
+                        gap=risk['weight'][0] if risk else None,
+                        margin=risk['weight'][1] if risk else None,
+                        bias=risk['weight'][2] if risk else None,
+                        old_used=risk['informative'][0] if risk else None,
+                        new_used=risk['informative'][1] if risk else None))
             elif fit['calibration']:
                 for name, cal in zip(('calibration_only','full_mean','full'), fit['calibration'], strict=True):
                     weights.append(dict(rx=rx, k=fit['k'], n=fit['n'], arm=name,
@@ -82,7 +96,11 @@ def report(folder, archive, out, config):
     lookup = {(r['rx'],r['k'],r['n'],r['arm']):r for r in data}
     for r in data:
         arm = r['arm']
-        if arm in ('retain_all','retain_relative'):
+        if config == COMPLEMENT and arm in ('membership','utility','full'):
+            arm = 'stack' if arm == 'full' else 'reference'
+            require(abs(r['restricted'] - lookup[r['rx'],r['k'],r['n'],arm]['restricted']) < 1e-10,
+                    'Group adjustment altered the old-only winner')
+        elif arm in ('retain_all','retain_relative'):
             arm = 'ce'
         elif arm == 'within':
             arm = 'full'
@@ -104,12 +122,14 @@ def report(folder, archive, out, config):
             values = [cell[key] for cell in cells]
             row[key] = mean(values) if None not in values else None
         summary.append(row)
-    primary = 'full' if config == CONFIG else 'retain_relative'
+    primary = 'retain_relative' if config == MARGIN else 'full'
+    baseline_b = {CONFIG:'full', MARGIN:'ce', COMPLEMENT:'stack', ONESHOT:'full'}[config]
+    shot = 1 if config == ONESHOT else 5
     diffs = []
     for rx in cfg['receivers']:
         def delta(n, key):
-            arm = primary if n else ('full' if config == CONFIG else 'ce')
-            return 100 * (lookup[rx,5,n,arm][key] - lookup[rx,5,n,'R42'][key])
+            arm = primary if n else baseline_b
+            return 100 * (lookup[rx,shot,n,arm][key] - lookup[rx,shot,n,'R42'][key])
         diffs.append(dict(rx=rx, B_pp=delta(0,'old'), H_pp=delta(20,'H'),
                          old_pp=delta(20,'old'), new_pp=delta(20,'new')))
     m = {key: mean(d[key] for d in diffs) for key in ('B_pp','H_pp','old_pp','new_pp')}
@@ -132,6 +152,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     for name in ('folder','archive','out'):
         parser.add_argument(name,type=Path)
-    parser.add_argument('--margin',action='store_true')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--margin', action='store_const', dest='config', const=MARGIN)
+    group.add_argument('--complement', action='store_const', dest='config', const=COMPLEMENT)
+    group.add_argument('--oneshot', action='store_const', dest='config', const=ONESHOT)
     args = parser.parse_args()
-    report(args.folder, args.archive, args.out, MARGIN if args.margin else CONFIG)
+    report(args.folder, args.archive, args.out, args.config or CONFIG)
