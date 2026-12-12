@@ -23,7 +23,7 @@ def rms(x):
     return cf._power(x).clamp_min(1e-14).sqrt()
 
 
-class Path(nn.Module):
+class CorrectionPath(nn.Module):
     """Single-observation, rotation-equivariant local update with 53 samples of context."""
     def __init__(self, channels):
         super().__init__()
@@ -43,8 +43,8 @@ class Path(nn.Module):
 class Recovery(nn.Module):
     def __init__(self):
         super().__init__()
-        self.common = Path(3)
-        self.arms = nn.ModuleList((Path(5), Path(5)))
+        self.common = CorrectionPath(3)
+        self.arms = nn.ModuleList((CorrectionPath(5), CorrectionPath(5)))
 
     def forward(self, states, ref):
         # Each arm sees the same aligned input, the given reference and only its own stages.
