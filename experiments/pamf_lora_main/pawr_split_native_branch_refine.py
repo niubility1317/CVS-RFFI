@@ -72,8 +72,10 @@ def spectral_features(y, estimate, error, gain):
 def gain_branch(observed, mid, innovation, early=None, late=None):
     if early is None and late is None:
         return mid, mid + innovation(observed, mid)
-    y, x, residual, gain, band = innovation.coefficients(observed, mid)
     model = early if early is not None else late
+    if getattr(model, "uses_magnitude_response", False):
+        return model.restore(observed, mid, innovation)
+    y, x, residual, gain, band = innovation.coefficients(observed, mid)
     f = spectral_features(y, x, residual, gain)
     if getattr(model, "uses_packet_frames", False):
         response = model(f)
@@ -250,7 +252,8 @@ def branch_loss(first, final, target, base_first, base_final, clean, *, early):
     return final_loss + .40 * intermediate + trust
 
 
-def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED, lr=.0005, uses_reference=False):
+def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED, lr=.0005, uses_reference=False,
+          control=None):
     from experiments.pamf_r46_cuda_graph.program import StaticAction
 
     d, g = data
@@ -272,9 +275,16 @@ def train(paths, adapted, data, side, *, objective=None, steps=STEPS, seed=SEED,
             if path == "dura":
                 y, coarse, kernel, main, image, variance, target, original_first, original_final, clean = items
                 action = StaticAction(kernel, main, image)
+                if control is not None:
+                    with torch.no_grad():
+                        original_first, original_final = dura_branch(paths.dura, y, coarse, action, variance,
+                                                                     **{version: control[key]})
                 first, final = dura_branch(paths.dura, y, coarse, action, variance, **{version: model})
             else:
                 y, mid, target, original_first, original_final, clean = items
+                if control is not None:
+                    with torch.no_grad():
+                        original_first, original_final = gain_branch(y, mid, innovation, **{version: control[key]})
                 first, final = gain_branch(y, mid, innovation, **{version: model})
             if objective is None:
                 loss = branch_loss(first, final, target, original_first, original_final, clean, early=version=="early")
