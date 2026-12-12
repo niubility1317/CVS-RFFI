@@ -221,7 +221,7 @@ def run(config=CONFIG):
     print('ALL_PREDICTIONS_FIXED', flush=True)
 
 
-def score(config=CONFIG):
+def score(config=CONFIG, matrix=expected):
     from .episodic_score import run as score_one
     cfg, rt, root = runtime(config)
     require(read(root / 'predictions_complete.json')['status'] == 'ALL_PREDICTIONS_FIXED',
@@ -230,9 +230,9 @@ def score(config=CONFIG):
         pred = root / rx / 'predictions'
         index, done = read(pred / 'predictions.json'), read(pred / 'complete.json')
         require(index['capsule'] == _capsule(cfg, rx) and index['model_seed'] == cfg['seed']
-                and len(index['rows']) == done['rows'] == len(expected(cfg, rx))
+                and len(index['rows']) == done['rows'] == len(matrix(cfg, rx))
                 and done['status'] == 'PREDICTIONS_COMPLETE' and done['truth_read'] is False
-                and done['query_fit'] is False and _keys(index['rows']) == expected(cfg, rx)
+                and done['query_fit'] is False and _keys(index['rows']) == matrix(cfg, rx)
                 and all((pred / r['prediction']).is_file() for r in index['rows']), 'Incomplete pilot')
     for rx in cfg['receivers']:
         score_one(rt, dict(prediction=root / rx / 'predictions', output=root / rx / 'scores'))

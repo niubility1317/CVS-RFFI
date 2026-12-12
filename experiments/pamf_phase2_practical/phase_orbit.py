@@ -60,7 +60,7 @@ def stack_views(phases):
     return {key:np.stack([f[key] for f in phases],axis=1) for key in phases[0]}
 
 
-def extract(reader,raw,device,engine=None,batch=128,*,aggregate=moments,return_phase_logits=False,time_shifts=(0,),phase_eighths=False,fast_transfer=False):
+def extract(reader,raw,device,engine=None,batch=128,*,aggregate=moments,return_phase_logits=False,time_shifts=(0,),phase_eighths=False,fast_transfer=False,all_phase_logits=False):
     import torch
     if fast_transfer:
         from .fast_transfer import to_tensor,to_numpy
@@ -84,7 +84,7 @@ def extract(reader,raw,device,engine=None,batch=128,*,aggregate=moments,return_p
                     phase=rotate_eighth(shifted,quarter) if phase_eighths else rotate(shifted,quarter)
                     f,l=capture(reader,input_tensor(phase))
                     phases.append(dict({key:output_array(value) for key,value in f.items()},fft=spectral))
-                    if shift==0 and (not phase_eighths or quarter%2==0):
+                    if shift==0 and (all_phase_logits or not phase_eighths or quarter%2==0):
                         if return_phase_logits:phase_logits.append(output_array(l))
                         elif quarter==0:logits.append(output_array(l))
             output.append(aggregate(phases))

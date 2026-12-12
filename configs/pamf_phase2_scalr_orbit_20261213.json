@@ -1,0 +1,61 @@
+{
+  "run_id": "20261213-phase2-scalr-orbit-mix-s2026092701-r04",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "episode": "P02/MIX01",
+  "shots": [
+    1,
+    5
+  ],
+  "sessions": [
+    5,
+    10,
+    20
+  ],
+  "receivers": {
+    "1-1": {
+      "1": [
+        "72968d8374ff853edb0f8d26",
+        "7d66dd052810eb251dfb0d00",
+        "d6ddb800b32fc0e98f13328c",
+        "9e4a94bc9c803d660510e308"
+      ],
+      "5": [
+        "d31737bdae9d1874e51dca7f",
+        "e741a20abe594dd389f01f03",
+        "5d0537bb8b5b3e4805012013",
+        "5a5c835df115f46a2eb68dff"
+      ]
+    },
+    "14-7": {
+      "1": [
+        "a036dbc1eee615a60ff2b552",
+        "71d441bbf5d1148496e8dfa5",
+        "4f7f461a6f009ec51a776b77",
+        "090bc09a4b62cd8446cc2c28"
+      ],
+      "5": [
+        "6b75b8afe9ce86444633b8b4",
+        "03dab779a90bf74ceeee0573",
+        "44dfe99787ffdc4e10ef79e0",
+        "157eee6759ae9e33588d22c1"
+      ]
+    },
+    "2-1": {
+      "1": [
+        "9ccba4719468074b4f56883b",
+        "9bb192d891ae68e69535155a",
+        "62b4b199279611356e7c3e52",
+        "722a00fe584706ed033c152a"
+      ],
+      "5": [
+        "6a540c79a73ec2b1e3ddcba2",
+        "7e8c5ac0268b867e5ae1916f",
+        "f136c4b95054508aca6ddde5",
+        "fcaf3ebadb6c446005251e49"
+      ]
+    }
+  },
+  "input_path": "S0Q0"
+}
