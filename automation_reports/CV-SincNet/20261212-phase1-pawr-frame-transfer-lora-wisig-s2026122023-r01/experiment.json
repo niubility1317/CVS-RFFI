@@ -1,0 +1,248 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR repeated draws and frame operators",
+  "description": "Independent source-trained clean-basis, complex spectrum and repeated-frame interference operators with two paired draws.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "2d64fb4e23b94d5984efc84b6bc3abe3795127f5",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "All operators fitted on IQ only. Six separate response fits per domain with matching simulated scenes and two independent draws. 960 same-domain frozen teacher gate labels only after operator freeze, 240 clean IQ cut. No cross-domain sharing.",
+    "physical_ids_ref": "Same 1800 physical U branch fit, disjoint 1200 balanced gate fold 960 plus 240 records. No new held or reserved physical examples.",
+    "split_id": "2013 inherited 12 disjoint groups of 450 physical records. Identical simulator seeds per row for prior comparison. Source U only, diagnostic replay.",
+    "roles": {
+      "U_s": "Paired empirical filters, gating trained on same-domain frozen clean pseudo-class, diagnostic reporting only. No true identity.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Same-domain 1241 D and G and 1933 timer. Empirical operators fitted anew on own 1800 training IQ. 2013 preexisting local updates and original routing held fixed while redesigning branch endpoints.",
+    "sources": [
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "2013 same roles and ancestry. Checked terminal ALL_SOURCE_U, 2013 joint, marginal and coherent weights both sides, COMMIT 8093e230370c26b6cb0e60f496364070acfc8f4e. No target-derived weights or statistics for new training. Benchmark and source exposure reported.",
+    "selection_rule": "Consensus primary and separate original 2013, revised-only and third controls. First score standalone, gains, losses and union. Stable gains over both baselines, protected clean, positive matched/natural/full path effects needed before validation. No formal target in this release.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-frame-transfer-root",
+    "gpu_policy": "N607 WiSig GPU 1, LoRa GPU 6. One new worker each; spare actual capacity checked.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01 frame_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on crossed data role, checkpoint mismatch, failed real no-query smoke, nonfinite waveform, or unequal matched actions. Preserve old artifacts and all other workers."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/operators.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/operators.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-5.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Native, fixed PAWR, 2013 and each path paired gains and losses. Raw and timed pair ceilings, 2 vs 3 path opportunities and third-only gains.",
+      "Separate updated reference, local, adoption, natural, matched and whole path responses. 12 groups and two halves with original clean plus suburban and urban each."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Independent source-trained clean-basis, complex spectrum and repeated-frame interference operators with two paired draws.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122023,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "2026122023, 1241 source roles and first draws, secondary independent paired views, 1973 balanced gates, 2013 locked comparator. Held evaluation seeds 1963 and 1993 replay.",
+      "k": null,
+      "scenario": "Historical U diagnostic only. Matched cohorts and draws. No target access.",
+      "optimizer": "closed-form complex least squares and regularized gate regression",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fit one clean basis and complex per-mode regressions on paired 1800 packets, one clean and two independent draws in each of two matched environments. Ordinary vs replica discrepancy weighted 1.5, covariance penalty .045 and .002. Quarter-dose and full updates, 16 percent endpoint and 50 percent interference cap. Frozen decision supervision 960 x (1+3*12) classifier outputs; 4 balanced delete-one blocks, calibration 98th percentile of 240 held clean disturbance scores. Learned antisymmetric endpoint comparison plus new signed evidence scaled .35. Decisions use IQ only.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01 frame_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/operators.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/wisig/1993-group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Independent source-trained clean-basis, complex spectrum and repeated-frame interference operators with two paired draws.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122023,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "2026122023, 1241 source roles and first draws, secondary independent paired views, 1973 balanced gates, 2013 locked comparator. Held evaluation seeds 1963 and 1993 replay.",
+      "k": null,
+      "scenario": "Historical U diagnostic only. Matched cohorts and draws. No target access.",
+      "optimizer": "closed-form complex least squares and regularized gate regression",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fit one clean basis and complex per-mode regressions on paired 1800 packets, one clean and two independent draws in each of two matched environments. Ordinary vs replica discrepancy weighted 1.5, covariance penalty .045 and .002. Quarter-dose and full updates, 16 percent endpoint and 50 percent interference cap. Frozen decision supervision 960 x (1+3*12) classifier outputs; 4 balanced delete-one blocks, calibration 98th percentile of 240 held clean disturbance scores. Learned antisymmetric endpoint comparison plus new signed evidence scaled .35. Decisions use IQ only.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01 frame_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/operators.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/lora/1993-group-5.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Diagnostic historical replay only. No hidden TX, reserved 180 LoRa, V or target input. Same-side frozen Tri-SIG-TIME SSL F0 or W24 E104 only for gate pseudo-labels and evaluation.",
+    "Fit one clean basis and complex per-mode regressions on paired 1800 packets, one clean and two independent draws in each of two matched environments. Ordinary vs replica discrepancy weighted 1.5, covariance penalty .045 and .002. Quarter-dose and full updates, 16 percent endpoint and 50 percent interference cap.",
+    "Frozen decision supervision 960 x (1+3*12) classifier outputs; 4 balanced delete-one blocks, calibration 98th percentile of 240 held clean disturbance scores. Learned antisymmetric endpoint comparison plus new signed evidence scaled .35. Decisions use IQ only."
+  ],
+  "registered_at": "2026-12-12T09:09:47+00:00"
+}
