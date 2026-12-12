@@ -42,8 +42,11 @@ def analyze(folder, side):
     loc = folder / side
     info = json.loads((loc / "source-u.json").read_text(encoding="utf8"))
     gate_run = info["additional_draws"] == [9, 10, 11]
-    shape_run = gate_run or info["additional_draws"] == [6, 7, 8]
-    if gate_run:
+    reversal = info["additional_draws"] == [12, 13, 14]
+    shape_run = gate_run or reversal or info["additional_draws"] == [6, 7, 8]
+    if reversal:
+        methods, seed = ("sum", "assigned", "protected"), 2026122283
+    elif gate_run:
         methods, seed = ("separate", "interaction", "robust"), 2026122263
     elif shape_run:
         methods, seed = ("common", "shape", "marginal"), 2026122253
@@ -52,7 +55,7 @@ def analyze(folder, side):
     if shape_run and (tuple(info["methods"]) != methods or info["seed"] != seed):
         raise ValueError("Unexpected training arm or seed")
     if (info["side"] != side or (not shape_run and info["additional_draws"] != [3, 4, 5])
-            or info["hold"] != [450]*(6 if side == "wisig" else 2)
+            or info["hold"] != [450]*(1 if reversal else 6 if side == "wisig" else 2)
             or (not shape_run and info["operators"] != {"time_conditional": "conditional", "moment_independent": "independent"})):
         raise ValueError("Unexpected frozen cohort")
     base, actions, geometry = [], [], []

@@ -1,0 +1,1052 @@
+{
+  "side": "wisig",
+  "seed": 2026122273,
+  "parent": "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+  "primary": "pooled",
+  "scales": [
+    1,
+    4,
+    8
+  ],
+  "physical": 960,
+  "fold_train": 720,
+  "hold_per_fold": 240,
+  "rows": 3840,
+  "elapsed_seconds": 171.11687467619777,
+  "peak_bytes": 287534592,
+  "report": {
+    "counts": {
+      "native": 3650,
+      "pawr": 3653,
+      "reference": 3650
+    },
+    "selected_anchors": [
+      3840,
+      0
+    ],
+    "active": 3840,
+    "dose": [
+      0.0016988106031173326,
+      0.0016300322048361218
+    ],
+    "evidence": [
+      [
+        {
+          "changed": 2,
+          "decisive": 2,
+          "same": 2,
+          "opposite": 0,
+          "gained": 2,
+          "lost": 0
+        },
+        {
+          "changed": 11,
+          "decisive": 11,
+          "same": 2,
+          "opposite": 0,
+          "gained": 4,
+          "lost": 7
+        },
+        {
+          "changed": 21,
+          "decisive": 21,
+          "same": 2,
+          "opposite": 0,
+          "gained": 11,
+          "lost": 10
+        }
+      ],
+      [
+        {
+          "changed": 1,
+          "decisive": 1,
+          "same": 1,
+          "opposite": 0,
+          "gained": 1,
+          "lost": 0
+        },
+        {
+          "changed": 13,
+          "decisive": 13,
+          "same": 1,
+          "opposite": 0,
+          "gained": 6,
+          "lost": 7
+        },
+        {
+          "changed": 31,
+          "decisive": 31,
+          "same": 1,
+          "opposite": 0,
+          "gained": 16,
+          "lost": 15
+        }
+      ]
+    ],
+    "by_role": [
+      [
+        [
+          {
+            "changed": 2,
+            "decisive": 2,
+            "same": 2,
+            "opposite": 0,
+            "gained": 2,
+            "lost": 0
+          },
+          {
+            "changed": 11,
+            "decisive": 11,
+            "same": 2,
+            "opposite": 0,
+            "gained": 4,
+            "lost": 7
+          },
+          {
+            "changed": 21,
+            "decisive": 21,
+            "same": 2,
+            "opposite": 0,
+            "gained": 11,
+            "lost": 10
+          }
+        ],
+        [
+          {
+            "changed": 1,
+            "decisive": 1,
+            "same": 1,
+            "opposite": 0,
+            "gained": 1,
+            "lost": 0
+          },
+          {
+            "changed": 13,
+            "decisive": 13,
+            "same": 1,
+            "opposite": 0,
+            "gained": 6,
+            "lost": 7
+          },
+          {
+            "changed": 31,
+            "decisive": 31,
+            "same": 1,
+            "opposite": 0,
+            "gained": 16,
+            "lost": 15
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "changed": 11,
+            "decisive": 11,
+            "same": 11,
+            "opposite": 0,
+            "gained": 5,
+            "lost": 6
+          },
+          {
+            "changed": 42,
+            "decisive": 41,
+            "same": 10,
+            "opposite": 0,
+            "gained": 22,
+            "lost": 20
+          },
+          {
+            "changed": 78,
+            "decisive": 76,
+            "same": 11,
+            "opposite": 0,
+            "gained": 38,
+            "lost": 40
+          }
+        ],
+        [
+          {
+            "changed": 12,
+            "decisive": 12,
+            "same": 12,
+            "opposite": 0,
+            "gained": 6,
+            "lost": 6
+          },
+          {
+            "changed": 39,
+            "decisive": 37,
+            "same": 10,
+            "opposite": 0,
+            "gained": 20,
+            "lost": 19
+          },
+          {
+            "changed": 69,
+            "decisive": 65,
+            "same": 10,
+            "opposite": 0,
+            "gained": 35,
+            "lost": 34
+          }
+        ]
+      ]
+    ],
+    "oracle": {
+      "single_or_pair": 3652,
+      "both": 3652,
+      "choices": 2
+    },
+    "versions": {
+      "nominal": {
+        "arms": [
+          {
+            "n": 2,
+            "right": 1,
+            "positive": 3500
+          },
+          {
+            "n": 1,
+            "right": 1,
+            "positive": 2687
+          }
+        ],
+        "rows": {
+          "20": {
+            "active": 768,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "50": {
+            "active": 1920,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "100": {
+            "active": 3840,
+            "count": 3651,
+            "native": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 3,
+              "delta": -2,
+              "first": 0,
+              "second": -2
+            },
+            "reference": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "veto": {
+            "active": 3393,
+            "count": 3651,
+            "native": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 3,
+              "delta": -2,
+              "first": 0,
+              "second": -2
+            },
+            "reference": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "four": {
+        "arms": [
+          {
+            "n": 2,
+            "right": 1,
+            "positive": 3556
+          },
+          {
+            "n": 1,
+            "right": 1,
+            "positive": 2521
+          }
+        ],
+        "rows": {
+          "20": {
+            "active": 768,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "50": {
+            "active": 1920,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "100": {
+            "active": 3840,
+            "count": 3651,
+            "native": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 3,
+              "delta": -2,
+              "first": 0,
+              "second": -2
+            },
+            "reference": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "veto": {
+            "active": 2733,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "eight": {
+        "arms": [
+          {
+            "n": 2,
+            "right": 1,
+            "positive": 3660
+          },
+          {
+            "n": 1,
+            "right": 1,
+            "positive": 2464
+          }
+        ],
+        "rows": {
+          "20": {
+            "active": 768,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "50": {
+            "active": 1920,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "100": {
+            "active": 3840,
+            "count": 3651,
+            "native": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 3,
+              "delta": -2,
+              "first": 0,
+              "second": -2
+            },
+            "reference": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "veto": {
+            "active": 2371,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "pooled": {
+        "arms": [
+          {
+            "n": 2,
+            "right": 1,
+            "positive": 3614
+          },
+          {
+            "n": 1,
+            "right": 1,
+            "positive": 2567
+          }
+        ],
+        "rows": {
+          "20": {
+            "active": 768,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "50": {
+            "active": 1920,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "100": {
+            "active": 3840,
+            "count": 3651,
+            "native": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 3,
+              "delta": -2,
+              "first": 0,
+              "second": -2
+            },
+            "reference": {
+              "gain": 1,
+              "loss": 0,
+              "delta": 1,
+              "first": 0,
+              "second": 1
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "veto": {
+            "active": 3068,
+            "count": 3650,
+            "native": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "pawr": {
+              "gain": 1,
+              "loss": 4,
+              "delta": -3,
+              "first": 0,
+              "second": -3
+            },
+            "reference": {
+              "gain": 0,
+              "loss": 0,
+              "delta": 0,
+              "first": 0,
+              "second": 0
+            },
+            "natural": [
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              },
+              {
+                "gain": 0,
+                "loss": 0,
+                "delta": 0,
+                "first": 0,
+                "second": 0
+              }
+            ],
+            "exclusive": 0,
+            "exclusive_lost": 0,
+            "folds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

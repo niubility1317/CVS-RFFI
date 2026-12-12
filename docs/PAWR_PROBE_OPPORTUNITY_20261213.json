@@ -1,0 +1,166 @@
+{
+  "wisig": {
+    "n": 3840,
+    "selected": 3650,
+    "same_signed": 3652,
+    "either_reference": 3687,
+    "either_signed": 3689,
+    "swap_gains": 37,
+    "swap_costs": 639,
+    "gains": {
+      "same_sign_only": 0,
+      "switch_only": 35,
+      "either": 2,
+      "switch_and_sign": 2
+    },
+    "both_missed": {
+      "d_alone_only": 0,
+      "g_alone_only": 0,
+      "either_single": 1,
+      "pair_required": 1
+    },
+    "unrecovered": 151,
+    "baselines": {
+      "native": 3650,
+      "pawr": 3653,
+      "reference": 3650
+    },
+    "by_draw": [
+      {
+        "n": 1920,
+        "selected": 1823,
+        "same_signed": 1824,
+        "either_reference": 1840,
+        "either_signed": 1841,
+        "swap_gains": 17,
+        "swap_costs": 312,
+        "gains": {
+          "same_sign_only": 0,
+          "switch_only": 16,
+          "either": 1,
+          "switch_and_sign": 1
+        },
+        "both_missed": {
+          "d_alone_only": 0,
+          "g_alone_only": 0,
+          "either_single": 0,
+          "pair_required": 1
+        },
+        "unrecovered": 79
+      },
+      {
+        "n": 1920,
+        "selected": 1827,
+        "same_signed": 1828,
+        "either_reference": 1847,
+        "either_signed": 1848,
+        "swap_gains": 20,
+        "swap_costs": 327,
+        "gains": {
+          "same_sign_only": 0,
+          "switch_only": 19,
+          "either": 1,
+          "switch_and_sign": 1
+        },
+        "both_missed": {
+          "d_alone_only": 0,
+          "g_alone_only": 0,
+          "either_single": 1,
+          "pair_required": 0
+        },
+        "unrecovered": 72
+      }
+    ],
+    "first_to_second": {
+      "initial": 17,
+      "repeat_gain": 1,
+      "repeat_cost": 3,
+      "both_keep": 9,
+      "both_fail": 4
+    },
+    "side": "wisig",
+    "run": "20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01"
+  },
+  "lora": {
+    "n": 3840,
+    "selected": 3194,
+    "same_signed": 3239,
+    "either_reference": 3335,
+    "either_signed": 3378,
+    "swap_gains": 141,
+    "swap_costs": 565,
+    "gains": {
+      "same_sign_only": 28,
+      "switch_only": 124,
+      "either": 17,
+      "switch_and_sign": 15
+    },
+    "both_missed": {
+      "d_alone_only": 14,
+      "g_alone_only": 2,
+      "either_single": 20,
+      "pair_required": 7
+    },
+    "unrecovered": 462,
+    "baselines": {
+      "native": 3195,
+      "pawr": 3190,
+      "reference": 3194
+    },
+    "by_draw": [
+      {
+        "n": 1920,
+        "selected": 1609,
+        "same_signed": 1632,
+        "either_reference": 1684,
+        "either_signed": 1705,
+        "swap_gains": 75,
+        "swap_costs": 278,
+        "gains": {
+          "same_sign_only": 16,
+          "switch_only": 68,
+          "either": 7,
+          "switch_and_sign": 5
+        },
+        "both_missed": {
+          "d_alone_only": 7,
+          "g_alone_only": 1,
+          "either_single": 10,
+          "pair_required": 3
+        },
+        "unrecovered": 215
+      },
+      {
+        "n": 1920,
+        "selected": 1585,
+        "same_signed": 1607,
+        "either_reference": 1651,
+        "either_signed": 1673,
+        "swap_gains": 66,
+        "swap_costs": 287,
+        "gains": {
+          "same_sign_only": 12,
+          "switch_only": 56,
+          "either": 10,
+          "switch_and_sign": 10
+        },
+        "both_missed": {
+          "d_alone_only": 7,
+          "g_alone_only": 1,
+          "either_single": 10,
+          "pair_required": 4
+        },
+        "unrecovered": 247
+      }
+    ],
+    "first_to_second": {
+      "initial": 75,
+      "repeat_gain": 13,
+      "repeat_cost": 8,
+      "both_keep": 37,
+      "both_fail": 17
+    },
+    "side": "lora",
+    "run": "20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01"
+  }
+}

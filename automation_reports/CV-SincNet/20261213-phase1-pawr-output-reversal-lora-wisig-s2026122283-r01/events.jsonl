@@ -1,0 +1,2 @@
+{"at": "2026-12-12T17:49:22+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-12T17:50:50+00:00", "status": "FAILED", "note": "Original output preserved. Repackage helper under existing pawr_split archive pattern in a new run without changing scientific configuration.", "evidence": ["N607 controller 2279276 and both workers exited before smoke or training. Both logs report ImportError for pawr_output_counterfactual and release lacks module. No predictions or checkpoints."], "row_id": null}

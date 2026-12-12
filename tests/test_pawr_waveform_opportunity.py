@@ -2,11 +2,30 @@ from unittest import TestCase
 
 import torch
 
+from experiments.pamf_lora_main import pawr_branch_cancellation as cancellation
 from experiments.pamf_lora_main import pawr_probe_opportunity as probe
 from experiments.pamf_lora_main import pawr_shape_opportunity as shape
 
 
 class OpportunityTests(TestCase):
+    def test_cancellation_bound_contains_true_signed_cosine(self):
+        rng = torch.Generator().manual_seed(2283)
+        d, g, c = torch.randn(3, 40, 256, dtype=torch.complex64, generator=rng)
+        g[:10] = -.92*d[:10]+.01*g[:10]
+        g[10:20] = .3*d[10:20]
+        c[:20] *= .002
+        def norm(x):
+            return x.abs().square().mean(-1).sqrt()
+        cosine = (d*g.conj()).real.mean(-1)/(norm(d)*norm(g))
+        energies = torch.stack([norm(x) for x in (c+d+g, d, g, c)], -1)
+        eligible, lower, upper = cancellation.bounds(energies)
+        self.assertTrue(eligible.all())
+        self.assertTrue(((lower-1.e-5 <= cosine) & (cosine <= upper+1.e-5)).all())
+        self.assertTrue((upper[:10] < -.5).all())
+        self.assertTrue((lower[10:20] > .9).all())
+        self.assertTrue((cosine[lower > .9001] > .9).all())
+        self.assertTrue((cosine[upper < -1.e-4] < 0).all())
+
     def test_do_not_count_switchable_sign_gains_twice(self):
         current = torch.zeros(6, 9, dtype=torch.bool)
         alternative = torch.zeros_like(current)

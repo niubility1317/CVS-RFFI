@@ -1,0 +1,263 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR signed responses on frozen independent IQ innovations",
+  "description": "Signed response gates for four separate coordinates of frozen V3. Compare main effects, pairwise utility and paired-draw risk.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+    "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "619e4f28a3dbc5175d3f1b41bb76a4ab2ba5bdce",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_shape.py",
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "2253 own-side frozen V3 operators (1800 physical training pairs). Decision calibration exclusively on the same legitimate disjoint 960 pseudo-labeled U records as 2053. Do not use 240 calibration records for gate learning, V, final 180, TX, targets or foreign domain weights.",
+    "physical_ids_ref": "2700 WiSig or 900 LoRa source U in historical 1943, disjoint with 5400 earlier evaluations and 1800 IQ training, 960 decisions, 240 calibration. No source V or last 180 LoRa U.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Frozen 2253 marginal heads. Own-domain W24 E104 or Tri-SIG-TIME SSL F0 clean pseudo-labels and signed merit used to fit decision gates only. Frozen class reader not used at deployment.",
+    "sources": [
+      "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "2253 fa77c7e8395ac937077fb4936ed8d8a4e3a83f74 recorded FROZEN both sides before the gate run, V3 selected as its preregistered primary. All three 2253 networks froze before 2253 replay. No parent evaluation table used as gate fit data. Same source and checkpoint contract, 2193 centered reference. No changes to the running 2253 evaluation.",
+    "selection_rule": "Robust primary. Main-effect and joint gate comparisons. Frozen on training only, no refit after replay. Both domains need positive native and PAWR deltas per repeat, nonnegative clean and positive natural, energy matched, independently recomputed and whole-path effects. Physical U previously exposed, only new channel samples.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-signed-response-root",
+    "gpu_policy": "N607 WiSig GPU 3 and LoRa GPU 2, one process per GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01 signed_response 3 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-1.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-2.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-3.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-4.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-5.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/effects-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/effects-1.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Signed decision gate response vs each native, fixed PAWR, centered 0.3 percent baseline. Joint effects, repeated harms, dose-controlled and whole removals, true IQ and feature residual changes."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Signed response gates for four separate coordinates of frozen V3. Compare main effects, pairwise utility and paired-draw risk.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122263,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2253 marginal frozen. Controller seed 2026122263, historical 2103 severity, new channel draws 9-11, four prespecified source folds.",
+      "k": null,
+      "scenario": "2103 historical source-U matched groups, archive 0-2, channel redraws 9-11.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Ridge 4 on matched decision feature pairs across both reference roles. 960 clean packets, each suburban and urban twice. Each of four 720-packet training folds fits main and pair contrasts. Three posterior choices over 81 sign/omit combinations: separate, interaction, robust. Parent IQ fit and reader frozen. Deployment does not call reader.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01 signed_response 3 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-1.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-2.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-3.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-4.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/wisig/effects-5.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Signed response gates for four separate coordinates of frozen V3. Compare main effects, pairwise utility and paired-draw risk.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122263,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2253 marginal frozen. Controller seed 2026122263, historical 2103 severity, new channel draws 9-11, four prespecified source folds.",
+      "k": null,
+      "scenario": "2103 historical source-U matched groups, archive 0-2, channel redraws 9-11.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Ridge 4 on matched decision feature pairs across both reference roles. 960 clean packets, each suburban and urban twice. Each of four 720-packet training folds fits main and pair contrasts. Three posterior choices over 81 sign/omit combinations: separate, interaction, robust. Parent IQ fit and reader frozen. Deployment does not call reader.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01 signed_response 3 2 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/effects-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/lora/effects-1.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Teacher-aided gate only. Probe 25 signed combinations of 4 fixed waveform coordinates per anchor in each draw. Each coordinate approaches 0.3 percent at high activation with smooth attenuation below 0.1 percent of anchor RMS. Candidate input location chosen only by same-domain frozen 2193 trained comparison.",
+    "Ridge 4 on matched decision feature pairs across both reference roles. 960 clean packets, each suburban and urban twice. Each of four 720-packet training folds fits main and pair contrasts. Three posterior choices over 81 sign/omit combinations: separate, interaction, robust. Parent IQ fit and reader frozen. Deployment does not call reader.",
+    "2103 archive 0-2; new disturbances 9-11 with 2103 severity. Six groups of 450 WiSig and two groups of 450 LoRa. Separate fit/evaluation and weights per domain. Source diagnostic only. First WiSig 2253 source group results were inspected before this follow-up. Gate labels use only the 960 separate decision records."
+  ],
+  "registered_at": "2026-12-12T16:57:50+00:00"
+}

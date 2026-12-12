@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 115 个登记运行，其中 115 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 121 个登记运行，其中 121 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -121,3 +121,9 @@
 | 2223–r01 | PAWR-Net 2223　时域与频带的独立剂量、联合求解及条件估量 | ANALYZED | 时域与频带 B 相对原生在 WiSig 多 6 条，在 LoRa 多 1 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01/report.md) |
 | 2233–r01 | PAWR-Net 2233　相位与包络的独立剂量、联合求解及条件估量 | ANALYZED | 相位与包络 B 在 WiSig 比原 DURA v1.0 多 9 条，比定版多 16 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01/report.md) |
 | 2243–r01 | PAWR-Net 2243　保留参考、撤去基础波形的冻结复验 | ANALYZED | 相位与包络 A 撤基础版在新扰动的 WiSig 较原 DURA v1.0 多保持 3 条，较定版多 9 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/report.md) |
+| 2253–r01 | PAWR-Net 2253　公共分量分离、形状监督与分支边际训练 | ANALYZED | 三版都未达到两侧稳定正收益。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01/report.md) |
+| 2263–r01 | PAWR-Net 2263　四个分量的有符号干预决策 | ANALYZED | V4 在 LoRa 新扰动给出了较清晰的两支互补证据。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01/report.md) |
+| 2273–r01 | PAWR-Net 2273　大幅度训练探测对目标剂量的方向迁移 | ANALYZED | WiSig 保持原参考、只换符号或取舍单支，即使事后逐条选最优也只有 3,652 条，较定版还少 1 条。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/report.md) |
+| 2283–r01 | PAWR-Net 2283　缺少反向噪声分解模块 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r01/report.md) |
+| 2283–r02 | PAWR-Net 2283　命令行路径类型冲突 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r02/report.md) |
+| 2283–r03 | PAWR-Net 2283　用反向噪声分开训练两支的输出修正 | ANALYZED | WiSig 的 V7 在原扰动较原 DURA 多 7 条、较定版多 8 条。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03/report.md) |

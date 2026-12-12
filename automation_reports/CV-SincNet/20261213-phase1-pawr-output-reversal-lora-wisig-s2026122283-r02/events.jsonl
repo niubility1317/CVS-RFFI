@@ -1,0 +1,2 @@
+{"at": "2026-12-12T17:51:37+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-12T17:52:32+00:00", "status": "FAILED", "note": "Correction module shadowed pathlib.Path. Preserve output. Pure class rename and test the real argument parser before identical r03.", "evidence": ["Both workers exited before smoke. Command log reports argument project invalid Path value. Only source-u.log in side directories and no active controller or workers."], "row_id": null}

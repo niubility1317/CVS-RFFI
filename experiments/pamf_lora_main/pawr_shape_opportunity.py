@@ -1,4 +1,4 @@
-"""Explore post hoc ceilings of the fixed source-U waveform predictions from 2253 and 2263.
+"""Explore post hoc ceilings of fixed source-U waveform predictions from 2253, 2263 and 2283.
 
 Analyze the shared disturbance panel jointly. Different redraws stay separate.
 No access to waveforms, classifier weights, labels, or target data.
@@ -50,12 +50,15 @@ def subsets(fixed, actions, labels, side):
                         for key, col in zip(labels, full.T, strict=True)})
 
 
-def load(root, side):
+def load(root, side, *, first_only=False):
     folder = root / side
     meta = json.loads((folder / "source-u.json").read_text(encoding="utf-8"))
     groups, methods = meta["hold"], meta["methods"]
-    if groups != [450]*(6 if side == "wisig" else 2) or meta["side"] != side or len(methods) != 3:
+    pilot = meta["seed"] == 2026122283 and meta["additional_draws"] == [12, 13, 14]
+    if groups != [450]*(1 if pilot else 6 if side == "wisig" else 2) or meta["side"] != side or len(methods) != 3:
         raise ValueError("Unexpected source-U panel")
+    if first_only:
+        groups = groups[:1]
     data, columns = [], None
     for i in range(len(groups)):
         obj = torch.load(folder / f"effects-{i}.pt", map_location="cpu", weights_only=True)
@@ -71,21 +74,36 @@ def load(root, side):
     return fixed, dict(zip(columns, variants.unbind(-1), strict=True)), methods, context
 
 
-def analyze(shape, sign, side):
-    a, b = load(shape, side), load(sign, side)
+def analyze(shape, sign, side, reversal=None):
+    a, b = (load(r, side, first_only=reversal is not None) for r in (shape, sign))
+    runs = [shape, sign]
+    panels = [("archive", 0, [a, b]), ("shape_redraw", 6, [a]), ("sign_redraw", 6, [b])]
+    if reversal is not None:
+        c = load(reversal, side)
+        runs.append(reversal)
+        panels += [("reversal_archive", 0, [c]), ("all_archive", 0, [a, b, c]), ("reversal_redraw", 6, [c])]
     # Match the controls, selected endpoint, eligibility and support flags on every row.
-    if (not torch.equal(a[0][:6], b[0][:6]) or not all(
-            torch.equal(x[:6], y[:6]) for x, y in zip(a[3], b[3], strict=True))
-            or a[1].keys() != b[1].keys()):
-        raise ValueError("The common observations do not align")
-    result = dict(side=side, runs=[shape.name, sign.name], panels={})
-    for key, start, rows in (("archive", 0, [a, b]), ("shape_redraw", 6, [a]), ("sign_redraw", 6, [b])):
+    for item in ([b, c] if reversal is not None else [b]):
+        if (not torch.equal(a[0][:6], item[0][:6]) or not all(
+                torch.equal(x[:6], y[:6]) for x, y in zip(a[3], item[3], strict=True))
+                or a[1].keys() != item[1].keys()):
+            raise ValueError("The common observations do not align")
+    result = dict(side=side, runs=[r.name for r in runs], panels={})
+    for key, start, rows in panels:
         fixed = rows[0][0][start:start+6].flatten(0, 1)
         labels = [name for row in rows for name in row[2]]
         actions = {k: torch.cat([r[1][k][start:start+6].flatten(0, 1) for r in rows], 1) for k in a[1]}
         if not (actions["reference"] == actions["reference"][:, :1]).all() or len(set(labels)) != len(labels):
             raise ValueError("Unmatched references or duplicate models")
         panel = subsets(fixed, actions, labels, side)
+        if key == "all_archive":
+            old, new = actions["full"][:, :6].any(1), actions["full"][:, 6:].any(1)
+            native = fixed[:, 0 if side == "wisig" else 1]
+            extra = new & ~old
+            panel["added_by_last_three"] = dict(
+                new=int(extra.sum()), missed=int((~new & old).sum()),
+                new_beyond_both_baselines=int((extra & ~native & ~fixed[:, 2]).sum()),
+                by_draw=[int(s.sum()) for s in extra.chunk(3)])
         panel["draws"] = []
         for j, fx in enumerate(fixed.chunk(3)):
             pieces = {k: x.chunk(3)[j] for k, x in actions.items()}
@@ -99,6 +117,7 @@ if __name__ == "__main__":
     ap.add_argument("shape", type=Path)
     ap.add_argument("sign", type=Path)
     ap.add_argument("side", choices=("wisig", "lora"))
+    ap.add_argument("--reversal", type=Path, help="Restrict all arms to group zero for the 2283 pilot")
     args = ap.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(analyze(args.shape, args.sign, args.side)))
+    print(json.dumps(analyze(args.shape, args.sign, args.side, args.reversal)))

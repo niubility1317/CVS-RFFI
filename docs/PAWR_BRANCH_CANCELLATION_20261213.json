@@ -1,0 +1,2664 @@
+{
+  "wisig": [
+    {
+      "run": "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "methods": {
+        "common": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6017656964294046,
+            "components": [
+              0.001298471460698092,
+              0.0007791769671696525,
+              0.0006662249694564696,
+              0.0007123672223714953
+            ],
+            "native_gain": 3,
+            "native_loss": 1,
+            "new_vs_both": 3,
+            "harms_both": 0,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 4,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6020536038375459,
+            "components": [
+              0.0012972900488257212,
+              0.0007747761116623246,
+              0.000663800256001712,
+              0.0007161986233943565
+            ],
+            "native_gain": 2,
+            "native_loss": 3,
+            "new_vs_both": 0,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 2,
+                "lost": 4,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 2,
+                "lost": 4,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 2,
+                "lost": 4,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              }
+            }
+          }
+        },
+        "shape": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.5994760880271113,
+            "components": [
+              0.0012817260041692075,
+              0.0007550716033123828,
+              0.0006925120565772234,
+              0.0006904932872450085
+            ],
+            "native_gain": 3,
+            "native_loss": 2,
+            "new_vs_both": 3,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 4,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 4,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 4,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 4,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 0,
+                "lost": 4,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 4,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.5998221187446711,
+            "components": [
+              0.001281621578644622,
+              0.0007521363074659876,
+              0.0006908180490292445,
+              0.0006937150636436001
+            ],
+            "native_gain": 4,
+            "native_loss": 2,
+            "new_vs_both": 0,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 3,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 2,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 3,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              }
+            }
+          }
+        },
+        "marginal": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6066507485988147,
+            "components": [
+              0.001252360841098391,
+              0.0007131341699700167,
+              0.0006693547380645112,
+              0.000681896315244232
+            ],
+            "native_gain": 3,
+            "native_loss": 2,
+            "new_vs_both": 3,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 5,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "natural_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 5,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "matched_g": {
+                "helped": 4,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 5,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16200,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6069810996697277,
+            "components": [
+              0.001252326201374447,
+              0.0007113464948894416,
+              0.0006676769237297035,
+              0.0006841811886674187
+            ],
+            "native_gain": 5,
+            "native_loss": 2,
+            "new_vs_both": 1,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 1,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+      "methods": {
+        "separate": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16191,
+            "negative_lower": 28,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6421417430499056,
+            "components": [
+              0.0015506552989511967,
+              0.0007587378859999965,
+              0.0008384272707677696,
+              0.000817652624095117
+            ],
+            "native_gain": 6,
+            "native_loss": 3,
+            "new_vs_both": 3,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 4,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 3,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 4,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16179,
+            "negative_lower": 25,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6429430569739828,
+            "components": [
+              0.0015493917071597518,
+              0.0007550335041451697,
+              0.000837252149599129,
+              0.0008175571625884222
+            ],
+            "native_gain": 3,
+            "native_loss": 3,
+            "new_vs_both": 2,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 2,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              }
+            }
+          }
+        },
+        "interaction": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16177,
+            "negative_lower": 25,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.640563384011928,
+            "components": [
+              0.0015764605973166666,
+              0.0007742430256634234,
+              0.0008523629442416045,
+              0.0008344472789445992
+            ],
+            "native_gain": 6,
+            "native_loss": 3,
+            "new_vs_both": 3,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 4,
+                "lost": 1,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 3,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 3,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16182,
+            "negative_lower": 25,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.641222602607548,
+            "components": [
+              0.001575090963276085,
+              0.0007702968890777537,
+              0.0008509868133010117,
+              0.000835103450648806
+            ],
+            "native_gain": 3,
+            "native_loss": 3,
+            "new_vs_both": 2,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 2,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              }
+            }
+          }
+        },
+        "robust": {
+          "archive": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16157,
+            "negative_lower": 7,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6547467573286064,
+            "components": [
+              0.0007863264820577254,
+              0.0003504355070263551,
+              0.00038851421866327077,
+              0.00046201304847663297
+            ],
+            "native_gain": 3,
+            "native_loss": 3,
+            "new_vs_both": 2,
+            "harms_both": 2,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 2,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 1,
+                "lost": 3,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          },
+          "redraw": {
+            "n": 16200,
+            "active": 16200,
+            "comparable": 16161,
+            "negative_lower": 6,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.655448043298469,
+            "components": [
+              0.0007870453089336583,
+              0.0003492499826753507,
+              0.00038881809190409173,
+              0.00046270644443954914
+            ],
+            "native_gain": 2,
+            "native_loss": 2,
+            "new_vs_both": 1,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03",
+      "methods": {
+        "sum": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 2082,
+            "strong_lower": 2027,
+            "aligned_lower": 0,
+            "near_cap_024": 10,
+            "norm_ratio": 0.19825692638763925,
+            "components": [
+              0.012626797411314868,
+              0.025231454988587993,
+              0.030681238956620088,
+              0.0077763667165439716
+            ],
+            "native_gain": 9,
+            "native_loss": 2,
+            "new_vs_both": 9,
+            "harms_both": 2,
+            "strong_gain": 2,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 11,
+                "lost": 2,
+                "on_ref_kept": 3,
+                "on_ref_fail": 8,
+                "on_native_fail": 8,
+                "on_both_fail": 8
+              },
+              "matched_d": {
+                "helped": 6,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 4
+              },
+              "matched_g": {
+                "helped": 6,
+                "lost": 5,
+                "on_ref_kept": 4,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_g": {
+                "helped": 7,
+                "lost": 1,
+                "on_ref_kept": 2,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 5
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 2097,
+            "strong_lower": 2044,
+            "aligned_lower": 0,
+            "near_cap_024": 9,
+            "norm_ratio": 0.19524495880889028,
+            "components": [
+              0.012513117789877234,
+              0.02538288611552195,
+              0.030893183517942412,
+              0.0078132562380698
+            ],
+            "native_gain": 5,
+            "native_loss": 7,
+            "new_vs_both": 5,
+            "harms_both": 5,
+            "strong_gain": 2,
+            "strong_loss": 1,
+            "arms": {
+              "natural_d": {
+                "helped": 4,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 12,
+                "lost": 5,
+                "on_ref_kept": 10,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 3,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "matched_g": {
+                "helped": 8,
+                "lost": 4,
+                "on_ref_kept": 5,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_d": {
+                "helped": 4,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_g": {
+                "helped": 9,
+                "lost": 5,
+                "on_ref_kept": 7,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              }
+            }
+          }
+        },
+        "assigned": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 12,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 3,
+            "norm_ratio": 0.7910763860469889,
+            "components": [
+              0.010673369475709344,
+              0.004459625219934861,
+              0.008459976652326683,
+              0.0005726090747042757
+            ],
+            "native_gain": 9,
+            "native_loss": 5,
+            "new_vs_both": 9,
+            "harms_both": 4,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 6,
+                "lost": 6,
+                "on_ref_kept": 1,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 5
+              },
+              "matched_d": {
+                "helped": 5,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 5
+              },
+              "matched_g": {
+                "helped": 9,
+                "lost": 12,
+                "on_ref_kept": 6,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_g": {
+                "helped": 6,
+                "lost": 9,
+                "on_ref_kept": 2,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 4
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 7,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 3,
+            "norm_ratio": 0.7905109451388684,
+            "components": [
+              0.010537309345478812,
+              0.004410119352849304,
+              0.0083406139933073,
+              0.0005790116880854368
+            ],
+            "native_gain": 6,
+            "native_loss": 7,
+            "new_vs_both": 6,
+            "harms_both": 5,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 4,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 6,
+                "lost": 7,
+                "on_ref_kept": 1,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 5
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 0,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "matched_g": {
+                "helped": 13,
+                "lost": 10,
+                "on_ref_kept": 9,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 4
+              },
+              "refit_d": {
+                "helped": 5,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "refit_g": {
+                "helped": 5,
+                "lost": 6,
+                "on_ref_kept": 1,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 4
+              }
+            }
+          }
+        },
+        "protected": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 3,
+            "norm_ratio": 0.7664607490575125,
+            "components": [
+              0.009616656996896145,
+              0.003750319617953479,
+              0.007378148474144163,
+              0.0014183674878343784
+            ],
+            "native_gain": 6,
+            "native_loss": 7,
+            "new_vs_both": 6,
+            "harms_both": 5,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 5,
+                "lost": 7,
+                "on_ref_kept": 2,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 8,
+                "lost": 9,
+                "on_ref_kept": 6,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 4,
+                "lost": 8,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 3,
+            "norm_ratio": 0.7648244940444673,
+            "components": [
+              0.009499602443021204,
+              0.003715219518462955,
+              0.007265368154901942,
+              0.001440042833362693
+            ],
+            "native_gain": 5,
+            "native_loss": 9,
+            "new_vs_both": 5,
+            "harms_both": 6,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 6,
+                "lost": 7,
+                "on_ref_kept": 1,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 5
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 6,
+                "lost": 6,
+                "on_ref_kept": 4,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 1,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 6,
+                "lost": 6,
+                "on_ref_kept": 2,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 4
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "lora": [
+    {
+      "run": "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "methods": {
+        "common": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5399,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.72291613758664,
+            "components": [
+              0.0040200796671279685,
+              0.00048303654440456565,
+              0.001392025411774403,
+              0.0036858592324785057
+            ],
+            "native_gain": 15,
+            "native_loss": 15,
+            "new_vs_both": 8,
+            "harms_both": 11,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 8,
+                "lost": 11,
+                "on_ref_kept": 2,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "natural_g": {
+                "helped": 11,
+                "lost": 16,
+                "on_ref_kept": 8,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 8,
+                "lost": 12,
+                "on_ref_kept": 2,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "matched_g": {
+                "helped": 11,
+                "lost": 20,
+                "on_ref_kept": 9,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 8,
+                "lost": 11,
+                "on_ref_kept": 2,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "refit_g": {
+                "helped": 11,
+                "lost": 17,
+                "on_ref_kept": 8,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 3
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5400,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.7219777878341103,
+            "components": [
+              0.004019900227129391,
+              0.000487238801309744,
+              0.001401518716687591,
+              0.0036791426236245403
+            ],
+            "native_gain": 13,
+            "native_loss": 12,
+            "new_vs_both": 9,
+            "harms_both": 7,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 10,
+                "lost": 9,
+                "on_ref_kept": 2,
+                "on_ref_fail": 8,
+                "on_native_fail": 8,
+                "on_both_fail": 5
+              },
+              "natural_g": {
+                "helped": 11,
+                "lost": 10,
+                "on_ref_kept": 5,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "matched_d": {
+                "helped": 10,
+                "lost": 9,
+                "on_ref_kept": 3,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              },
+              "matched_g": {
+                "helped": 13,
+                "lost": 11,
+                "on_ref_kept": 7,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "refit_d": {
+                "helped": 10,
+                "lost": 9,
+                "on_ref_kept": 2,
+                "on_ref_fail": 8,
+                "on_native_fail": 8,
+                "on_both_fail": 5
+              },
+              "refit_g": {
+                "helped": 11,
+                "lost": 9,
+                "on_ref_kept": 5,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              }
+            }
+          }
+        },
+        "shape": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5399,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6619505222269954,
+            "components": [
+              0.0032773962904135766,
+              0.0006928845778198895,
+              0.0014244248120363556,
+              0.002833810339436295
+            ],
+            "native_gain": 24,
+            "native_loss": 16,
+            "new_vs_both": 16,
+            "harms_both": 13,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 13,
+                "lost": 7,
+                "on_ref_kept": 6,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "natural_g": {
+                "helped": 14,
+                "lost": 9,
+                "on_ref_kept": 4,
+                "on_ref_fail": 10,
+                "on_native_fail": 10,
+                "on_both_fail": 8
+              },
+              "matched_d": {
+                "helped": 14,
+                "lost": 6,
+                "on_ref_kept": 7,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "matched_g": {
+                "helped": 13,
+                "lost": 11,
+                "on_ref_kept": 4,
+                "on_ref_fail": 9,
+                "on_native_fail": 9,
+                "on_both_fail": 7
+              },
+              "refit_d": {
+                "helped": 13,
+                "lost": 7,
+                "on_ref_kept": 6,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "refit_g": {
+                "helped": 14,
+                "lost": 11,
+                "on_ref_kept": 4,
+                "on_ref_fail": 10,
+                "on_native_fail": 10,
+                "on_both_fail": 8
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5400,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6611117274537214,
+            "components": [
+              0.003300852251101147,
+              0.0006968277145427204,
+              0.0014522891429940635,
+              0.0028437642456534645
+            ],
+            "native_gain": 10,
+            "native_loss": 15,
+            "new_vs_both": 8,
+            "harms_both": 9,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 4,
+                "lost": 8,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "natural_g": {
+                "helped": 8,
+                "lost": 8,
+                "on_ref_kept": 4,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 6,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "matched_g": {
+                "helped": 7,
+                "lost": 7,
+                "on_ref_kept": 4,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 4,
+                "lost": 6,
+                "on_ref_kept": 2,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 2
+              },
+              "refit_g": {
+                "helped": 8,
+                "lost": 8,
+                "on_ref_kept": 4,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              }
+            }
+          }
+        },
+        "marginal": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5399,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6631031199353085,
+            "components": [
+              0.0031623230751412885,
+              0.0006789439043545397,
+              0.0013872150115982378,
+              0.002702817401712265
+            ],
+            "native_gain": 22,
+            "native_loss": 14,
+            "new_vs_both": 15,
+            "harms_both": 12,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 12,
+                "lost": 7,
+                "on_ref_kept": 5,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "natural_g": {
+                "helped": 10,
+                "lost": 9,
+                "on_ref_kept": 4,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "matched_d": {
+                "helped": 14,
+                "lost": 8,
+                "on_ref_kept": 7,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "matched_g": {
+                "helped": 12,
+                "lost": 9,
+                "on_ref_kept": 4,
+                "on_ref_fail": 8,
+                "on_native_fail": 8,
+                "on_both_fail": 6
+              },
+              "refit_d": {
+                "helped": 12,
+                "lost": 8,
+                "on_ref_kept": 5,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 7
+              },
+              "refit_g": {
+                "helped": 9,
+                "lost": 9,
+                "on_ref_kept": 4,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 3
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5400,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6622855597314344,
+            "components": [
+              0.003186009526813265,
+              0.0006834846184075879,
+              0.0014133234358073591,
+              0.002713820050231772
+            ],
+            "native_gain": 11,
+            "native_loss": 15,
+            "new_vs_both": 8,
+            "harms_both": 10,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 4,
+                "lost": 5,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "natural_g": {
+                "helped": 8,
+                "lost": 7,
+                "on_ref_kept": 4,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 3,
+                "lost": 6,
+                "on_ref_kept": 1,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 9,
+                "lost": 6,
+                "on_ref_kept": 5,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              },
+              "refit_d": {
+                "helped": 4,
+                "lost": 5,
+                "on_ref_kept": 1,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "refit_g": {
+                "helped": 9,
+                "lost": 7,
+                "on_ref_kept": 5,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+      "methods": {
+        "separate": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5393,
+            "negative_lower": 1,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6520557465764956,
+            "components": [
+              0.0021858988236946766,
+              0.0005983280164610559,
+              0.0012078766322507549,
+              0.0015461142828693546
+            ],
+            "native_gain": 14,
+            "native_loss": 14,
+            "new_vs_both": 10,
+            "harms_both": 11,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 12,
+                "lost": 7,
+                "on_ref_kept": 6,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "natural_g": {
+                "helped": 6,
+                "lost": 12,
+                "on_ref_kept": 0,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 13,
+                "lost": 8,
+                "on_ref_kept": 7,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "matched_g": {
+                "helped": 7,
+                "lost": 12,
+                "on_ref_kept": 2,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 3
+              },
+              "refit_d": {
+                "helped": 15,
+                "lost": 7,
+                "on_ref_kept": 9,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "refit_g": {
+                "helped": 7,
+                "lost": 12,
+                "on_ref_kept": 1,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 3
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5395,
+            "negative_lower": 2,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6517190567268238,
+            "components": [
+              0.002185350012804957,
+              0.0005991770211920107,
+              0.0012068394480730664,
+              0.0015471922335471438
+            ],
+            "native_gain": 15,
+            "native_loss": 10,
+            "new_vs_both": 9,
+            "harms_both": 7,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 13,
+                "lost": 3,
+                "on_ref_kept": 6,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              },
+              "natural_g": {
+                "helped": 10,
+                "lost": 4,
+                "on_ref_kept": 6,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              },
+              "matched_d": {
+                "helped": 12,
+                "lost": 4,
+                "on_ref_kept": 6,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 3
+              },
+              "matched_g": {
+                "helped": 11,
+                "lost": 3,
+                "on_ref_kept": 7,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              },
+              "refit_d": {
+                "helped": 13,
+                "lost": 4,
+                "on_ref_kept": 6,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              },
+              "refit_g": {
+                "helped": 10,
+                "lost": 4,
+                "on_ref_kept": 6,
+                "on_ref_fail": 4,
+                "on_native_fail": 4,
+                "on_both_fail": 3
+              }
+            }
+          }
+        },
+        "interaction": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5391,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6558136964087661,
+            "components": [
+              0.0022319219818702747,
+              0.0006236264617339603,
+              0.0011640350145791223,
+              0.001615625149282377
+            ],
+            "native_gain": 14,
+            "native_loss": 15,
+            "new_vs_both": 10,
+            "harms_both": 10,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 12,
+                "lost": 8,
+                "on_ref_kept": 6,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "natural_g": {
+                "helped": 7,
+                "lost": 15,
+                "on_ref_kept": 0,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              },
+              "matched_d": {
+                "helped": 14,
+                "lost": 10,
+                "on_ref_kept": 8,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "matched_g": {
+                "helped": 9,
+                "lost": 15,
+                "on_ref_kept": 3,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "refit_d": {
+                "helped": 16,
+                "lost": 8,
+                "on_ref_kept": 10,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 5
+              },
+              "refit_g": {
+                "helped": 9,
+                "lost": 15,
+                "on_ref_kept": 2,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5393,
+            "negative_lower": 2,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6557074888946371,
+            "components": [
+              0.0022297857981740748,
+              0.0006219897945931418,
+              0.0011635407111769826,
+              0.001615049533254517
+            ],
+            "native_gain": 12,
+            "native_loss": 11,
+            "new_vs_both": 8,
+            "harms_both": 8,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 11,
+                "lost": 5,
+                "on_ref_kept": 5,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 4
+              },
+              "natural_g": {
+                "helped": 7,
+                "lost": 6,
+                "on_ref_kept": 5,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "matched_d": {
+                "helped": 10,
+                "lost": 7,
+                "on_ref_kept": 5,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 3
+              },
+              "matched_g": {
+                "helped": 8,
+                "lost": 5,
+                "on_ref_kept": 6,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "refit_d": {
+                "helped": 12,
+                "lost": 7,
+                "on_ref_kept": 5,
+                "on_ref_fail": 7,
+                "on_native_fail": 7,
+                "on_both_fail": 4
+              },
+              "refit_g": {
+                "helped": 7,
+                "lost": 5,
+                "on_ref_kept": 5,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              }
+            }
+          }
+        },
+        "robust": {
+          "archive": {
+            "n": 5400,
+            "active": 5399,
+            "comparable": 5353,
+            "negative_lower": 1,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6823069395081494,
+            "components": [
+              0.0005835305892554226,
+              0.00011154821377872062,
+              0.00033862282726671266,
+              0.00040506075489096577
+            ],
+            "native_gain": 4,
+            "native_loss": 6,
+            "new_vs_both": 3,
+            "harms_both": 4,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 3,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 3,
+                "lost": 5,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 2,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 5,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 2,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 3,
+                "lost": 5,
+                "on_ref_kept": 0,
+                "on_ref_fail": 3,
+                "on_native_fail": 3,
+                "on_both_fail": 2
+              }
+            }
+          },
+          "redraw": {
+            "n": 5400,
+            "active": 5400,
+            "comparable": 5373,
+            "negative_lower": 1,
+            "strong_lower": 0,
+            "aligned_lower": 0,
+            "near_cap_024": 0,
+            "norm_ratio": 0.6827306184031997,
+            "components": [
+              0.0005870625096165996,
+              0.00011098965725242675,
+              0.00033853812672123045,
+              0.00041034651167408615
+            ],
+            "native_gain": 2,
+            "native_loss": 6,
+            "new_vs_both": 2,
+            "harms_both": 5,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 2,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 1,
+                "lost": 2,
+                "on_ref_kept": 1,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 2,
+                "lost": 1,
+                "on_ref_kept": 1,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 2,
+                "lost": 0,
+                "on_ref_kept": 2,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03",
+      "methods": {
+        "sum": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2620,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.998824315529296,
+            "components": [
+              0.023992375158187414,
+              0.0056448042359961955,
+              0.003928872780805385,
+              0.014446938806385905
+            ],
+            "native_gain": 4,
+            "native_loss": 1,
+            "new_vs_both": 2,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2612,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.9986337720928888,
+            "components": [
+              0.02399237067680116,
+              0.005649703978043464,
+              0.003929983073310858,
+              0.014445507516739545
+            ],
+            "native_gain": 2,
+            "native_loss": 1,
+            "new_vs_both": 1,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          }
+        },
+        "assigned": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2700,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.9997488828540152,
+            "components": [
+              0.023988276611047764,
+              0.020256109733686405,
+              0.002108894104344977,
+              0.0016292981536524301
+            ],
+            "native_gain": 5,
+            "native_loss": 1,
+            "new_vs_both": 3,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 5,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 5,
+                "on_native_fail": 5,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 2,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 4,
+                "on_ref_kept": 2,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2696,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.999701604077495,
+            "components": [
+              0.023988279242206503,
+              0.020258245258419603,
+              0.00210864641975301,
+              0.0016285477053046365
+            ],
+            "native_gain": 1,
+            "native_loss": 1,
+            "new_vs_both": 1,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 3,
+                "lost": 0,
+                "on_ref_kept": 3,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          }
+        },
+        "protected": {
+          "archive": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2578,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.9985457126519754,
+            "components": [
+              0.023986096203465153,
+              0.020158294419309608,
+              0.002080443545753412,
+              0.0017822917179566705
+            ],
+            "native_gain": 6,
+            "native_loss": 1,
+            "new_vs_both": 3,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 6,
+                "lost": 2,
+                "on_ref_kept": 0,
+                "on_ref_fail": 6,
+                "on_native_fail": 6,
+                "on_both_fail": 3
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 4,
+                "lost": 4,
+                "on_ref_kept": 3,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 8,
+                "lost": 5,
+                "on_ref_kept": 6,
+                "on_ref_fail": 2,
+                "on_native_fail": 2,
+                "on_both_fail": 1
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 1,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          },
+          "redraw": {
+            "n": 2700,
+            "active": 2700,
+            "comparable": 2700,
+            "negative_lower": 0,
+            "strong_lower": 0,
+            "aligned_lower": 2552,
+            "near_cap_024": 2700,
+            "norm_ratio": 0.9983848768829119,
+            "components": [
+              0.02398610226534031,
+              0.020158507438997428,
+              0.0020801711366166945,
+              0.0017862268698970892
+            ],
+            "native_gain": 3,
+            "native_loss": 1,
+            "new_vs_both": 2,
+            "harms_both": 1,
+            "strong_gain": 0,
+            "strong_loss": 0,
+            "arms": {
+              "natural_d": {
+                "helped": 1,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 1,
+                "on_native_fail": 1,
+                "on_both_fail": 1
+              },
+              "natural_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_d": {
+                "helped": 2,
+                "lost": 3,
+                "on_ref_kept": 2,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "matched_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_d": {
+                "helped": 2,
+                "lost": 5,
+                "on_ref_kept": 2,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              },
+              "refit_g": {
+                "helped": 0,
+                "lost": 0,
+                "on_ref_kept": 0,
+                "on_ref_fail": 0,
+                "on_native_fail": 0,
+                "on_both_fail": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

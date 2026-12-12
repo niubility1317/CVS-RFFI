@@ -1,0 +1,5902 @@
+{
+  "wisig": {
+    "side": "wisig",
+    "order": [
+      "loss",
+      "tie",
+      "gain"
+    ],
+    "bootstrap": 20000,
+    "seed": 2026122283,
+    "methods": {
+      "sum": {
+        "native": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              7,
+              431,
+              4
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              7,
+              880,
+              4
+            ],
+            [
+              0,
+              6,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 7,
+            "interval": [
+              0,
+              16
+            ]
+          },
+          "redraw": {
+            "delta": -2,
+            "interval": [
+              -9,
+              5
+            ]
+          },
+          "change": {
+            "delta": -9,
+            "interval": [
+              -19,
+              0
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              1
+            ],
+            [
+              5,
+              426,
+              4
+            ],
+            [
+              0,
+              9,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              874,
+              5
+            ],
+            [
+              0,
+              10,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 8,
+            "interval": [
+              -1,
+              18
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -6,
+              8
+            ]
+          },
+          "change": {
+            "delta": -7,
+            "interval": [
+              -18,
+              4
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              0,
+              3,
+              0
+            ],
+            [
+              6,
+              430,
+              5
+            ],
+            [
+              0,
+              4,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              3,
+              0
+            ],
+            [
+              6,
+              879,
+              5
+            ],
+            [
+              0,
+              5,
+              2
+            ]
+          ],
+          "archive": {
+            "delta": 6,
+            "interval": [
+              -2,
+              15
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -6,
+              8
+            ]
+          },
+          "change": {
+            "delta": -5,
+            "interval": [
+              -15,
+              4
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              442,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              892,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              -2,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              -1,
+              8
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -4,
+              6
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              5,
+              427,
+              7
+            ],
+            [
+              0,
+              8,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              5,
+              875,
+              9
+            ],
+            [
+              0,
+              8,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 9,
+            "interval": [
+              1,
+              18
+            ]
+          },
+          "redraw": {
+            "delta": 7,
+            "interval": [
+              -2,
+              18
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -14,
+              10
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              3,
+              436,
+              3
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              3,
+              886,
+              3
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -1,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -4,
+              6
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -10,
+              4
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              429,
+              6
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              879,
+              6
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 1,
+            "interval": [
+              -5,
+              8
+            ]
+          },
+          "redraw": {
+            "delta": 4,
+            "interval": [
+              -3,
+              12
+            ]
+          },
+          "change": {
+            "delta": 3,
+            "interval": [
+              -6,
+              12
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              441,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              891,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              -2,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": 2,
+            "interval": [
+              -3,
+              7
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -6,
+              6
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              433,
+              6
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              882,
+              7
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 6,
+            "interval": [
+              0,
+              13
+            ]
+          },
+          "redraw": {
+            "delta": 4,
+            "interval": [
+              -4,
+              13
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -11,
+              7
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              2,
+              5,
+              7
+            ],
+            [
+              3,
+              102,
+              75
+            ],
+            [
+              14,
+              76,
+              166
+            ]
+          ],
+          "sector_transition": [
+            [
+              4,
+              12,
+              5
+            ],
+            [
+              10,
+              429,
+              132
+            ],
+            [
+              12,
+              133,
+              163
+            ]
+          ],
+          "archive": {
+            "delta": 402,
+            "interval": [
+              354,
+              450
+            ]
+          },
+          "redraw": {
+            "delta": 386,
+            "interval": [
+              337,
+              435
+            ]
+          },
+          "change": {
+            "delta": -16,
+            "interval": [
+              -68,
+              36
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              433,
+              6
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              882,
+              7
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 6,
+            "interval": [
+              0,
+              13
+            ]
+          },
+          "redraw": {
+            "delta": 4,
+            "interval": [
+              -4,
+              13
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -11,
+              7
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              434,
+              5
+            ],
+            [
+              0,
+              3,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              883,
+              5
+            ],
+            [
+              0,
+              4,
+              2
+            ]
+          ],
+          "archive": {
+            "delta": 7,
+            "interval": [
+              0,
+              15
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              -4,
+              11
+            ]
+          },
+          "change": {
+            "delta": -4,
+            "interval": [
+              -12,
+              4
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              438,
+              2
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              887,
+              3
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -1,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -4,
+              7
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -11,
+              5
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              438,
+              2
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              887,
+              3
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -1,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -4,
+              7
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -10,
+              5
+            ]
+          }
+        }
+      },
+      "assigned": {
+        "native": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              7,
+              427,
+              5
+            ],
+            [
+              0,
+              6,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              7,
+              875,
+              5
+            ],
+            [
+              0,
+              7,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -3,
+              12
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              6
+            ]
+          },
+          "change": {
+            "delta": -5,
+            "interval": [
+              -15,
+              4
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              1
+            ],
+            [
+              5,
+              426,
+              5
+            ],
+            [
+              0,
+              8,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              5,
+              873,
+              6
+            ],
+            [
+              0,
+              9,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 5,
+            "interval": [
+              -3,
+              13
+            ]
+          },
+          "redraw": {
+            "delta": 2,
+            "interval": [
+              -5,
+              9
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -14,
+              7
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              6,
+              428,
+              6
+            ],
+            [
+              0,
+              4,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              6,
+              876,
+              6
+            ],
+            [
+              0,
+              5,
+              2
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              -4,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 2,
+            "interval": [
+              -5,
+              10
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -11,
+              8
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              442,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              892,
+              4
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              -1,
+              8
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -6,
+              6
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              7,
+              427,
+              6
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              7,
+              875,
+              6
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -6,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              6
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -10,
+              8
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              440,
+              4
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              890,
+              4
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              0,
+              9
+            ]
+          },
+          "redraw": {
+            "delta": 4,
+            "interval": [
+              1,
+              8
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -6,
+              6
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              1,
+              9,
+              2
+            ],
+            [
+              9,
+              410,
+              10
+            ],
+            [
+              0,
+              9,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              9,
+              2
+            ],
+            [
+              9,
+              860,
+              10
+            ],
+            [
+              0,
+              9,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -3,
+            "interval": [
+              -12,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              -7,
+              13
+            ]
+          },
+          "change": {
+            "delta": 6,
+            "interval": [
+              -8,
+              20
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              442,
+              5
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              892,
+              5
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": 5,
+            "interval": [
+              1,
+              10
+            ]
+          },
+          "change": {
+            "delta": 2,
+            "interval": [
+              -4,
+              8
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              426,
+              5
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              9,
+              0
+            ],
+            [
+              6,
+              874,
+              5
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -3,
+            "interval": [
+              -10,
+              4
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              5
+            ]
+          },
+          "change": {
+            "delta": 2,
+            "interval": [
+              -8,
+              12
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              3,
+              4,
+              7
+            ],
+            [
+              2,
+              102,
+              73
+            ],
+            [
+              13,
+              77,
+              169
+            ]
+          ],
+          "sector_transition": [
+            [
+              5,
+              12,
+              5
+            ],
+            [
+              9,
+              426,
+              130
+            ],
+            [
+              11,
+              135,
+              167
+            ]
+          ],
+          "archive": {
+            "delta": 412,
+            "interval": [
+              364,
+              461
+            ]
+          },
+          "redraw": {
+            "delta": 393,
+            "interval": [
+              344,
+              443
+            ]
+          },
+          "change": {
+            "delta": -19,
+            "interval": [
+              -72,
+              33
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              426,
+              5
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              9,
+              0
+            ],
+            [
+              6,
+              874,
+              5
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -3,
+            "interval": [
+              -10,
+              4
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              5
+            ]
+          },
+          "change": {
+            "delta": 2,
+            "interval": [
+              -7,
+              12
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              7,
+              427,
+              5
+            ],
+            [
+              0,
+              5,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              7,
+              875,
+              5
+            ],
+            [
+              0,
+              6,
+              2
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -3,
+              12
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -7,
+              7
+            ]
+          },
+          "change": {
+            "delta": -4,
+            "interval": [
+              -14,
+              5
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              446,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              896,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              0,
+              5
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              446,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              896,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              0,
+              5
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        }
+      },
+      "protected": {
+        "native": {
+          "packet_transition": [
+            [
+              1,
+              6,
+              0
+            ],
+            [
+              8,
+              426,
+              4
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              9,
+              874,
+              4
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -8,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": -4,
+            "interval": [
+              -11,
+              3
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -13,
+              7
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              1,
+              6,
+              0
+            ],
+            [
+              5,
+              428,
+              4
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              6,
+              876,
+              4
+            ],
+            [
+              0,
+              6,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -8,
+              8
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              5
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -11,
+              8
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              427,
+              4
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              876,
+              4
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": -2,
+            "interval": [
+              -10,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              5
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -9,
+              11
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              446,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              896,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -4,
+              4
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              6,
+              1
+            ],
+            [
+              7,
+              426,
+              5
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              7,
+              875,
+              6
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -2,
+            "interval": [
+              -9,
+              5
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -8,
+              6
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -9,
+              11
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              447,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              897,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -5,
+              2
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              0,
+              8,
+              1
+            ],
+            [
+              6,
+              422,
+              5
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              9,
+              0
+            ],
+            [
+              6,
+              871,
+              6
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -9,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -7,
+              7
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -10,
+              12
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              446,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              896,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -4,
+              4
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              7,
+              1
+            ],
+            [
+              6,
+              427,
+              5
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              876,
+              6
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -4,
+            "interval": [
+              -11,
+              3
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -7,
+              7
+            ]
+          },
+          "change": {
+            "delta": 4,
+            "interval": [
+              -6,
+              14
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              3,
+              4,
+              7
+            ],
+            [
+              2,
+              103,
+              75
+            ],
+            [
+              12,
+              78,
+              166
+            ]
+          ],
+          "sector_transition": [
+            [
+              5,
+              12,
+              6
+            ],
+            [
+              9,
+              426,
+              132
+            ],
+            [
+              11,
+              136,
+              163
+            ]
+          ],
+          "archive": {
+            "delta": 407,
+            "interval": [
+              359,
+              457
+            ]
+          },
+          "redraw": {
+            "delta": 390,
+            "interval": [
+              341,
+              440
+            ]
+          },
+          "change": {
+            "delta": -17,
+            "interval": [
+              -70,
+              36
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              0,
+              7,
+              1
+            ],
+            [
+              6,
+              427,
+              5
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              6,
+              876,
+              6
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -4,
+            "interval": [
+              -11,
+              3
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -7,
+              7
+            ]
+          },
+          "change": {
+            "delta": 4,
+            "interval": [
+              -6,
+              14
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              8,
+              427,
+              3
+            ],
+            [
+              0,
+              4,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              8,
+              0
+            ],
+            [
+              8,
+              875,
+              3
+            ],
+            [
+              0,
+              5,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": -2,
+            "interval": [
+              -10,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": -4,
+            "interval": [
+              -11,
+              3
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -12,
+              8
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              445,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              895,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -5,
+              2
+            ]
+          },
+          "redraw": {
+            "delta": -2,
+            "interval": [
+              -5,
+              0
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -5,
+              3
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              445,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              895,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -5,
+              2
+            ]
+          },
+          "redraw": {
+            "delta": -2,
+            "interval": [
+              -5,
+              0
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -6,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "assigned_vs_sum": {
+        "packet_transition": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            2,
+            438,
+            3
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            2,
+            888,
+            3
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": -3,
+          "interval": [
+            -8,
+            2
+          ],
+          "gain": 2,
+          "harm": 5,
+          "iq": {
+            "lower": 1444,
+            "same": 0,
+            "gain": 0,
+            "harm": 3,
+            "difference": 0.01103357964893803,
+            "reference": 64.54093211056897
+          },
+          "shape": {
+            "lower": 1533,
+            "same": 0,
+            "gain": 1,
+            "harm": 3,
+            "difference": 0.03256869234610349,
+            "reference": 62.18668034527218
+          },
+          "natural": [
+            1,
+            -9
+          ],
+          "matched": [
+            0,
+            -4
+          ],
+          "refit": [
+            1,
+            -9
+          ]
+        },
+        "redraw": {
+          "delta": 1,
+          "interval": [
+            -3,
+            6
+          ],
+          "gain": 3,
+          "harm": 2,
+          "iq": {
+            "lower": 1425,
+            "same": 0,
+            "gain": 2,
+            "harm": 0,
+            "difference": -0.004887743329163641,
+            "reference": 66.5884427196579
+          },
+          "shape": {
+            "lower": 1561,
+            "same": 0,
+            "gain": 2,
+            "harm": 1,
+            "difference": 0.045463829883374274,
+            "reference": 63.9219979790505
+          },
+          "natural": [
+            0,
+            -8
+          ],
+          "matched": [
+            3,
+            -1
+          ],
+          "refit": [
+            3,
+            -5
+          ]
+        },
+        "change": {
+          "delta": 4,
+          "interval": [
+            -2,
+            11
+          ]
+        }
+      },
+      "protected_vs_assigned": {
+        "packet_transition": [
+          [
+            1,
+            4,
+            0
+          ],
+          [
+            3,
+            440,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            1,
+            4,
+            0
+          ],
+          [
+            3,
+            890,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": -5,
+          "interval": [
+            -11,
+            0
+          ],
+          "gain": 1,
+          "harm": 6,
+          "iq": {
+            "lower": 1563,
+            "same": 0,
+            "gain": 1,
+            "harm": 4,
+            "difference": 0.042940631799865514,
+            "reference": 64.54093211056897
+          },
+          "shape": {
+            "lower": 1531,
+            "same": 1,
+            "gain": 1,
+            "harm": 4,
+            "difference": 0.06782951089553535,
+            "reference": 62.18668034527218
+          },
+          "natural": [
+            -3,
+            -2
+          ],
+          "matched": [
+            -3,
+            2
+          ],
+          "refit": [
+            -3,
+            -1
+          ]
+        },
+        "redraw": {
+          "delta": -3,
+          "interval": [
+            -8,
+            1
+          ],
+          "gain": 1,
+          "harm": 4,
+          "iq": {
+            "lower": 1542,
+            "same": 0,
+            "gain": 1,
+            "harm": 1,
+            "difference": 0.049616777047049254,
+            "reference": 66.5884427196579
+          },
+          "shape": {
+            "lower": 1501,
+            "same": 0,
+            "gain": 1,
+            "harm": 0,
+            "difference": 0.056451779848430306,
+            "reference": 63.9219979790505
+          },
+          "natural": [
+            -3,
+            0
+          ],
+          "matched": [
+            -4,
+            -3
+          ],
+          "refit": [
+            -5,
+            1
+          ]
+        },
+        "change": {
+          "delta": 2,
+          "interval": [
+            -4,
+            8
+          ]
+        }
+      },
+      "protected_vs_sum": {
+        "packet_transition": [
+          [
+            1,
+            7,
+            0
+          ],
+          [
+            5,
+            431,
+            4
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            1,
+            8,
+            0
+          ],
+          [
+            5,
+            880,
+            4
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": -8,
+          "interval": [
+            -17,
+            -1
+          ],
+          "gain": 2,
+          "harm": 10,
+          "iq": {
+            "lower": 1606,
+            "same": 0,
+            "gain": 1,
+            "harm": 4,
+            "difference": 0.053974211448803544,
+            "reference": 64.54093211056897
+          },
+          "shape": {
+            "lower": 1669,
+            "same": 0,
+            "gain": 2,
+            "harm": 3,
+            "difference": 0.10039820324163884,
+            "reference": 62.18668034527218
+          },
+          "natural": [
+            -2,
+            -11
+          ],
+          "matched": [
+            -3,
+            -2
+          ],
+          "refit": [
+            -2,
+            -10
+          ]
+        },
+        "redraw": {
+          "delta": -2,
+          "interval": [
+            -8,
+            4
+          ],
+          "gain": 4,
+          "harm": 6,
+          "iq": {
+            "lower": 1558,
+            "same": 0,
+            "gain": 4,
+            "harm": 1,
+            "difference": 0.04472903371788561,
+            "reference": 66.5884427196579
+          },
+          "shape": {
+            "lower": 1691,
+            "same": 0,
+            "gain": 3,
+            "harm": 2,
+            "difference": 0.10191560973180458,
+            "reference": 63.9219979790505
+          },
+          "natural": [
+            -3,
+            -8
+          ],
+          "matched": [
+            -1,
+            -4
+          ],
+          "refit": [
+            -2,
+            -4
+          ]
+        },
+        "change": {
+          "delta": 6,
+          "interval": [
+            -3,
+            15
+          ]
+        }
+      }
+    },
+    "oracle": {
+      "archive": {
+        "best_full": 2565,
+        "best_shared": 2557,
+        "rescued_above_shared": 10,
+        "missed_shared": 2
+      },
+      "redraw": {
+        "best_full": 2559,
+        "best_shared": 2557,
+        "rescued_above_shared": 7,
+        "missed_shared": 5
+      }
+    }
+  },
+  "lora": {
+    "side": "lora",
+    "order": [
+      "loss",
+      "tie",
+      "gain"
+    ],
+    "bootstrap": 20000,
+    "seed": 2026122283,
+    "methods": {
+      "sum": {
+        "native": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              442,
+              2
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              892,
+              2
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              -1,
+              8
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -2,
+              5
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -8,
+              3
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              2,
+              12,
+              0
+            ],
+            [
+              9,
+              406,
+              9
+            ],
+            [
+              0,
+              10,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              13,
+              0
+            ],
+            [
+              10,
+              853,
+              10
+            ],
+            [
+              0,
+              12,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -13,
+              11
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -9,
+              9
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -13,
+              14
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              1,
+              11,
+              0
+            ],
+            [
+              5,
+              410,
+              9
+            ],
+            [
+              0,
+              14,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              6,
+              858,
+              9
+            ],
+            [
+              0,
+              15,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              -7,
+              14
+            ]
+          },
+          "redraw": {
+            "delta": 4,
+            "interval": [
+              -4,
+              13
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              -12,
+              14
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              448,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              898,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              448,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              898,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              448,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              898,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              23,
+              17,
+              13
+            ],
+            [
+              23,
+              116,
+              54
+            ],
+            [
+              16,
+              63,
+              125
+            ]
+          ],
+          "sector_transition": [
+            [
+              23,
+              36,
+              16
+            ],
+            [
+              50,
+              396,
+              108
+            ],
+            [
+              14,
+              121,
+              136
+            ]
+          ],
+          "archive": {
+            "delta": 276,
+            "interval": [
+              223,
+              329
+            ]
+          },
+          "redraw": {
+            "delta": 251,
+            "interval": [
+              199,
+              304
+            ]
+          },
+          "change": {
+            "delta": -25,
+            "interval": [
+              -79,
+              30
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              448,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              898,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": -2,
+            "interval": [
+              -5,
+              0
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -5,
+              0
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              446,
+              1
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              896,
+              1
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              446,
+              1
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              896,
+              1
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        }
+      },
+      "assigned": {
+        "native": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              442,
+              1
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              892,
+              1
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              0,
+              9
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              -3,
+              3
+            ]
+          },
+          "change": {
+            "delta": -4,
+            "interval": [
+              -10,
+              1
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              2,
+              12,
+              0
+            ],
+            [
+              9,
+              405,
+              9
+            ],
+            [
+              0,
+              11,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              13,
+              0
+            ],
+            [
+              11,
+              851,
+              10
+            ],
+            [
+              0,
+              13,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -12,
+              12
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -11,
+              9
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -16,
+              13
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              1,
+              10,
+              0
+            ],
+            [
+              6,
+              410,
+              9
+            ],
+            [
+              0,
+              14,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              11,
+              0
+            ],
+            [
+              7,
+              858,
+              9
+            ],
+            [
+              0,
+              15,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -6,
+              15
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              -5,
+              12
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -14,
+              12
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              444,
+              0
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              894,
+              0
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              0,
+              9
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": -4,
+            "interval": [
+              -9,
+              0
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              448,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              898,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -2,
+            "interval": [
+              -5,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 2,
+            "interval": [
+              0,
+              5
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              440,
+              3
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              890,
+              3
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -6,
+              4
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "change": {
+            "delta": 4,
+            "interval": [
+              -2,
+              10
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              440,
+              3
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              890,
+              3
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -6,
+              4
+            ]
+          },
+          "redraw": {
+            "delta": 3,
+            "interval": [
+              0,
+              7
+            ]
+          },
+          "change": {
+            "delta": 4,
+            "interval": [
+              -2,
+              10
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              23,
+              17,
+              12
+            ],
+            [
+              24,
+              115,
+              55
+            ],
+            [
+              16,
+              63,
+              125
+            ]
+          ],
+          "sector_transition": [
+            [
+              23,
+              36,
+              15
+            ],
+            [
+              51,
+              394,
+              109
+            ],
+            [
+              14,
+              122,
+              136
+            ]
+          ],
+          "archive": {
+            "delta": 278,
+            "interval": [
+              225,
+              333
+            ]
+          },
+          "redraw": {
+            "delta": 250,
+            "interval": [
+              198,
+              304
+            ]
+          },
+          "change": {
+            "delta": -28,
+            "interval": [
+              -84,
+              26
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              444,
+              0
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              894,
+              0
+            ],
+            [
+              0,
+              5,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              0,
+              9
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": -4,
+            "interval": [
+              -9,
+              0
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "protected": {
+        "native": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              439,
+              3
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              889,
+              3
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 5,
+            "interval": [
+              0,
+              11
+            ]
+          },
+          "redraw": {
+            "delta": 2,
+            "interval": [
+              -2,
+              6
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -10,
+              3
+            ]
+          }
+        },
+        "pawr": {
+          "packet_transition": [
+            [
+              2,
+              11,
+              0
+            ],
+            [
+              9,
+              405,
+              10
+            ],
+            [
+              0,
+              11,
+              2
+            ]
+          ],
+          "sector_transition": [
+            [
+              1,
+              12,
+              0
+            ],
+            [
+              10,
+              852,
+              11
+            ],
+            [
+              0,
+              13,
+              1
+            ]
+          ],
+          "archive": {
+            "delta": 1,
+            "interval": [
+              -11,
+              13
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -9,
+              10
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -14,
+              14
+            ]
+          }
+        },
+        "center": {
+          "packet_transition": [
+            [
+              1,
+              11,
+              0
+            ],
+            [
+              4,
+              410,
+              8
+            ],
+            [
+              0,
+              15,
+              1
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              6,
+              855,
+              10
+            ],
+            [
+              0,
+              17,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 5,
+            "interval": [
+              -6,
+              16
+            ]
+          },
+          "redraw": {
+            "delta": 5,
+            "interval": [
+              -3,
+              13
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              -13,
+              13
+            ]
+          }
+        },
+        "natural_d": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              441,
+              1
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              891,
+              1
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -1,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -9,
+              3
+            ]
+          }
+        },
+        "natural_g": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "matched_d": {
+          "packet_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              3,
+              437,
+              2
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              3,
+              887,
+              2
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              -5,
+              5
+            ]
+          },
+          "redraw": {
+            "delta": -1,
+            "interval": [
+              -6,
+              3
+            ]
+          },
+          "change": {
+            "delta": -1,
+            "interval": [
+              -8,
+              6
+            ]
+          }
+        },
+        "matched_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          }
+        },
+        "refit_d": {
+          "packet_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              430,
+              2
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              880,
+              2
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              -4,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": -3,
+            "interval": [
+              -8,
+              2
+            ]
+          },
+          "change": {
+            "delta": -6,
+            "interval": [
+              -15,
+              2
+            ]
+          }
+        },
+        "refit_g": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              449,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              899,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": -1,
+            "interval": [
+              -3,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 1,
+            "interval": [
+              0,
+              3
+            ]
+          }
+        },
+        "endpoint_g": {
+          "packet_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              430,
+              2
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              880,
+              2
+            ],
+            [
+              0,
+              8,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 3,
+            "interval": [
+              -4,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": -3,
+            "interval": [
+              -8,
+              2
+            ]
+          },
+          "change": {
+            "delta": -6,
+            "interval": [
+              -15,
+              3
+            ]
+          }
+        },
+        "endpoint_d": {
+          "packet_transition": [
+            [
+              23,
+              17,
+              12
+            ],
+            [
+              24,
+              116,
+              55
+            ],
+            [
+              15,
+              60,
+              128
+            ]
+          ],
+          "sector_transition": [
+            [
+              23,
+              37,
+              15
+            ],
+            [
+              49,
+              394,
+              110
+            ],
+            [
+              15,
+              119,
+              138
+            ]
+          ],
+          "archive": {
+            "delta": 278,
+            "interval": [
+              224,
+              332
+            ]
+          },
+          "redraw": {
+            "delta": 254,
+            "interval": [
+              202,
+              306
+            ]
+          },
+          "change": {
+            "delta": -24,
+            "interval": [
+              -77,
+              29
+            ]
+          }
+        },
+        "no_phase": {
+          "packet_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              900,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          }
+        },
+        "shared": {
+          "packet_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              1,
+              439,
+              2
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              1,
+              889,
+              2
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 4,
+            "interval": [
+              -1,
+              10
+            ]
+          },
+          "redraw": {
+            "delta": 1,
+            "interval": [
+              -2,
+              5
+            ]
+          },
+          "change": {
+            "delta": -3,
+            "interval": [
+              -10,
+              3
+            ]
+          }
+        },
+        "no_shared": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              446,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              896,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              -2,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        },
+        "no_base": {
+          "packet_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              446,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "sector_transition": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              896,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "archive": {
+            "delta": 2,
+            "interval": [
+              -2,
+              6
+            ]
+          },
+          "redraw": {
+            "delta": 0,
+            "interval": [
+              0,
+              0
+            ]
+          },
+          "change": {
+            "delta": -2,
+            "interval": [
+              -6,
+              2
+            ]
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "assigned_vs_sum": {
+        "packet_transition": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            446,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            896,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": 1,
+          "interval": [
+            -2,
+            5
+          ],
+          "gain": 2,
+          "harm": 1,
+          "iq": {
+            "lower": 380,
+            "same": 11,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.08348726585973054,
+            "reference": 2949.1189661974204
+          },
+          "shape": {
+            "lower": 44,
+            "same": 0,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.30386310938047245,
+            "reference": 50.68101885842043
+          },
+          "natural": [
+            4,
+            0
+          ],
+          "matched": [
+            -1,
+            -1
+          ],
+          "refit": [
+            0,
+            -1
+          ]
+        },
+        "redraw": {
+          "delta": -1,
+          "interval": [
+            -3,
+            0
+          ],
+          "gain": 0,
+          "harm": 1,
+          "iq": {
+            "lower": 374,
+            "same": 9,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.10022771242074668,
+            "reference": 2932.823606738064
+          },
+          "shape": {
+            "lower": 36,
+            "same": 0,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.34009648054779973,
+            "reference": 58.236148765092366
+          },
+          "natural": [
+            1,
+            0
+          ],
+          "matched": [
+            1,
+            1
+          ],
+          "refit": [
+            4,
+            1
+          ]
+        },
+        "change": {
+          "delta": -2,
+          "interval": [
+            -6,
+            2
+          ]
+        }
+      },
+      "protected_vs_assigned": {
+        "packet_transition": [
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            443,
+            2
+          ],
+          [
+            0,
+            3,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            893,
+            2
+          ],
+          [
+            0,
+            3,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": 1,
+          "interval": [
+            -3,
+            5
+          ],
+          "gain": 3,
+          "harm": 2,
+          "iq": {
+            "lower": 728,
+            "same": 4,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.03600501432083547,
+            "reference": 2949.1189661974204
+          },
+          "shape": {
+            "lower": 2626,
+            "same": 0,
+            "gain": 3,
+            "harm": 1,
+            "difference": 0.28121978481067345,
+            "reference": 50.68101885842043
+          },
+          "natural": [
+            0,
+            0
+          ],
+          "matched": [
+            2,
+            0
+          ],
+          "refit": [
+            4,
+            0
+          ]
+        },
+        "redraw": {
+          "delta": 2,
+          "interval": [
+            0,
+            5
+          ],
+          "gain": 2,
+          "harm": 0,
+          "iq": {
+            "lower": 775,
+            "same": 1,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.028899527387693524,
+            "reference": 2932.823606738064
+          },
+          "shape": {
+            "lower": 2633,
+            "same": 0,
+            "gain": 2,
+            "harm": 0,
+            "difference": 0.3135556355700828,
+            "reference": 58.236148765092366
+          },
+          "natural": [
+            1,
+            0
+          ],
+          "matched": [
+            -1,
+            0
+          ],
+          "refit": [
+            -6,
+            0
+          ]
+        },
+        "change": {
+          "delta": 1,
+          "interval": [
+            -4,
+            6
+          ]
+        }
+      },
+      "protected_vs_sum": {
+        "packet_transition": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            447,
+            1
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "sector_transition": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            897,
+            1
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "archive": {
+          "delta": 2,
+          "interval": [
+            0,
+            5
+          ],
+          "gain": 2,
+          "harm": 0,
+          "iq": {
+            "lower": 223,
+            "same": 1,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.11949228018056601,
+            "reference": 2949.1189661974204
+          },
+          "shape": {
+            "lower": 327,
+            "same": 0,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.022643324569799006,
+            "reference": 50.68101885842043
+          },
+          "natural": [
+            4,
+            0
+          ],
+          "matched": [
+            1,
+            -1
+          ],
+          "refit": [
+            4,
+            -1
+          ]
+        },
+        "redraw": {
+          "delta": 1,
+          "interval": [
+            0,
+            3
+          ],
+          "gain": 1,
+          "harm": 0,
+          "iq": {
+            "lower": 186,
+            "same": 1,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.1291272398084402,
+            "reference": 2932.823606738064
+          },
+          "shape": {
+            "lower": 343,
+            "same": 0,
+            "gain": 0,
+            "harm": 0,
+            "difference": -0.026540844977716915,
+            "reference": 58.236148765092366
+          },
+          "natural": [
+            2,
+            0
+          ],
+          "matched": [
+            0,
+            1
+          ],
+          "refit": [
+            -2,
+            1
+          ]
+        },
+        "change": {
+          "delta": -1,
+          "interval": [
+            -5,
+            2
+          ]
+        }
+      }
+    },
+    "oracle": {
+      "archive": {
+        "best_full": 2269,
+        "best_shared": 2267,
+        "rescued_above_shared": 4,
+        "missed_shared": 2
+      },
+      "redraw": {
+        "best_full": 2230,
+        "best_shared": 2231,
+        "rescued_above_shared": 0,
+        "missed_shared": 1
+      }
+    }
+  }
+}

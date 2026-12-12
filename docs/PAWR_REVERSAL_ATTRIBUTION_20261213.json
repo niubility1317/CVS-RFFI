@@ -1,0 +1,4106 @@
+{
+  "wisig": {
+    "side": "wisig",
+    "run": "20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03",
+    "methods": {
+      "sum": {
+        "archive": {
+          "counts": {
+            "reference": 2555,
+            "shared": 2555,
+            "only_d": 2557,
+            "natural_g": 2553,
+            "only_g": 2560,
+            "natural_d": 2560,
+            "no_shared": 2558,
+            "full": 2562
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                0,
+                -4,
+                0,
+                4
+              ],
+              "credit_sixths": 4,
+              "positive_packets": 7,
+              "negative_packets": 7,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                2,
+                -2,
+                -2,
+                2
+              ],
+              "credit_sixths": 4,
+              "positive_packets": 5,
+              "negative_packets": 7,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                5,
+                5,
+                1,
+                9
+              ],
+              "credit_sixths": 34,
+              "positive_packets": 12,
+              "negative_packets": 6,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 135,
+            "0001": 2,
+            "0010": 1,
+            "0011": 5,
+            "0100": 1,
+            "0101": 1,
+            "0110": 0,
+            "0111": 0,
+            "1000": 0,
+            "1001": 0,
+            "1010": 0,
+            "1011": 4,
+            "1100": 1,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2550
+          },
+          "rescues_over_shared": 8,
+          "losses_to_shared": 1,
+          "interaction_without_shared": -4,
+          "interaction_with_shared": 4,
+          "joint_only": 1,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 1,
+              "loss": 1,
+              "win_by_draw": [
+                1,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                1,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 3,
+              "loss": 0,
+              "win_by_draw": [
+                3,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2565,
+              "extra": 3
+            },
+            "subset": {
+              "retained": 2568,
+              "extra": 6
+            },
+            "endpoints": {
+              "retained": 2600,
+              "extra": 38
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 853,
+                "shared": 852,
+                "only_d": 853,
+                "natural_g": 851,
+                "only_g": 857,
+                "natural_d": 855,
+                "no_shared": 855,
+                "full": 856
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -1,
+                    -2,
+                    -2,
+                    1
+                  ],
+                  "credit_sixths": -4,
+                  "positive_packets": 3,
+                  "negative_packets": 4,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    -1,
+                    -2,
+                    1
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 4,
+                  "negative_packets": 4,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    4,
+                    3,
+                    2,
+                    5
+                  ],
+                  "credit_sixths": 23,
+                  "positive_packets": 9,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 42,
+                "0001": 2,
+                "0010": 1,
+                "0011": 2,
+                "0100": 1,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 2,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 850
+              },
+              "rescues_over_shared": 4,
+              "losses_to_shared": 0,
+              "interaction_without_shared": -2,
+              "interaction_with_shared": 2,
+              "joint_only": 1,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 848,
+                "shared": 848,
+                "only_d": 850,
+                "natural_g": 848,
+                "only_g": 848,
+                "natural_d": 849,
+                "no_shared": 849,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    -2,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    2,
+                    0,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 7,
+                  "positive_packets": 3,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    1,
+                    -1,
+                    2
+                  ],
+                  "credit_sixths": 4,
+                  "positive_packets": 2,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 50,
+                "0001": 0,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 847
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 0,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 854,
+                "shared": 855,
+                "only_d": 854,
+                "natural_g": 854,
+                "only_g": 855,
+                "natural_d": 856,
+                "no_shared": 854,
+                "full": 856
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    2
+                  ],
+                  "credit_sixths": 7,
+                  "positive_packets": 3,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    -1,
+                    -1,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    1,
+                    0,
+                    2
+                  ],
+                  "credit_sixths": 7,
+                  "positive_packets": 3,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 43,
+                "0001": 0,
+                "0010": 0,
+                "0011": 2,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 1,
+                "1101": 0,
+                "1110": 0,
+                "1111": 853
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 1,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2557,
+            "shared": 2552,
+            "only_d": 2551,
+            "natural_g": 2548,
+            "only_g": 2556,
+            "natural_d": 2552,
+            "no_shared": 2554,
+            "full": 2555
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                -5,
+                -3,
+                -4,
+                1
+              ],
+              "credit_sixths": -15,
+              "positive_packets": 5,
+              "negative_packets": 8,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                -6,
+                -4,
+                -2,
+                3
+              ],
+              "credit_sixths": -12,
+              "positive_packets": 5,
+              "negative_packets": 9,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                -1,
+                0,
+                3,
+                7
+              ],
+              "credit_sixths": 15,
+              "positive_packets": 11,
+              "negative_packets": 8,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 138,
+            "0001": 0,
+            "0010": 1,
+            "0011": 5,
+            "0100": 1,
+            "0101": 3,
+            "0110": 0,
+            "0111": 0,
+            "1000": 1,
+            "1001": 0,
+            "1010": 0,
+            "1011": 7,
+            "1100": 4,
+            "1101": 1,
+            "1110": 0,
+            "1111": 2539
+          },
+          "rescues_over_shared": 8,
+          "losses_to_shared": 5,
+          "interaction_without_shared": 4,
+          "interaction_with_shared": 7,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 6,
+              "loss": 3,
+              "win_by_draw": [
+                2,
+                2,
+                2
+              ],
+              "loss_by_draw": [
+                1,
+                0,
+                2
+              ]
+            },
+            "dose": {
+              "retained": 2560,
+              "extra": 5
+            },
+            "subset": {
+              "retained": 2566,
+              "extra": 11
+            },
+            "endpoints": {
+              "retained": 2602,
+              "extra": 47
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 852,
+                "shared": 848,
+                "only_d": 851,
+                "natural_g": 848,
+                "only_g": 852,
+                "natural_d": 850,
+                "no_shared": 851,
+                "full": 851
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -4,
+                    -3,
+                    -2,
+                    0
+                  ],
+                  "credit_sixths": -13,
+                  "positive_packets": 1,
+                  "negative_packets": 6,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -1,
+                    0,
+                    -1,
+                    1
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 2,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    2,
+                    0,
+                    3
+                  ],
+                  "credit_sixths": 8,
+                  "positive_packets": 6,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 47,
+                "0001": 0,
+                "0010": 0,
+                "0011": 3,
+                "0100": 1,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 2,
+                "1100": 1,
+                "1101": 0,
+                "1110": 0,
+                "1111": 845
+              },
+              "rescues_over_shared": 4,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 850,
+                "shared": 850,
+                "only_d": 847,
+                "natural_g": 847,
+                "only_g": 851,
+                "natural_d": 849,
+                "no_shared": 849,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    -2,
+                    1
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 3,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -3,
+                    -3,
+                    -2,
+                    1
+                  ],
+                  "credit_sixths": -9,
+                  "positive_packets": 1,
+                  "negative_packets": 4,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    -1,
+                    2,
+                    3
+                  ],
+                  "credit_sixths": 9,
+                  "positive_packets": 5,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 49,
+                "0001": 0,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 3,
+                "1100": 1,
+                "1101": 1,
+                "1110": 0,
+                "1111": 845
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 4,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 855,
+                "shared": 854,
+                "only_d": 853,
+                "natural_g": 853,
+                "only_g": 853,
+                "natural_d": 853,
+                "no_shared": 854,
+                "full": 854
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 2,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -2,
+                    -1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 2,
+                  "negative_packets": 5,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -2,
+                    -1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 5,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 42,
+                "0001": 0,
+                "0010": 1,
+                "0011": 1,
+                "0100": 0,
+                "0101": 2,
+                "0110": 0,
+                "0111": 0,
+                "1000": 1,
+                "1001": 0,
+                "1010": 0,
+                "1011": 2,
+                "1100": 2,
+                "1101": 0,
+                "1110": 0,
+                "1111": 849
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 3,
+              "interaction_without_shared": 3,
+              "interaction_with_shared": 2,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      },
+      "assigned": {
+        "archive": {
+          "counts": {
+            "reference": 2555,
+            "shared": 2555,
+            "only_d": 2559,
+            "natural_g": 2559,
+            "only_g": 2557,
+            "natural_d": 2556,
+            "no_shared": 2557,
+            "full": 2559
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                0,
+                0,
+                -1,
+                2
+              ],
+              "credit_sixths": 3,
+              "positive_packets": 2,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                4,
+                4,
+                0,
+                3
+              ],
+              "credit_sixths": 18,
+              "positive_packets": 6,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                2,
+                1,
+                -2,
+                0
+              ],
+              "credit_sixths": 3,
+              "positive_packets": 9,
+              "negative_packets": 5,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 135,
+            "0001": 2,
+            "0010": 0,
+            "0011": 3,
+            "0100": 1,
+            "0101": 1,
+            "0110": 0,
+            "0111": 3,
+            "1000": 0,
+            "1001": 0,
+            "1010": 0,
+            "1011": 1,
+            "1100": 5,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2549
+          },
+          "rescues_over_shared": 9,
+          "losses_to_shared": 5,
+          "interaction_without_shared": -4,
+          "interaction_with_shared": -1,
+          "joint_only": 1,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 3,
+              "loss": 6,
+              "win_by_draw": [
+                3,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                4,
+                0,
+                2
+              ]
+            },
+            "dose": {
+              "retained": 2565,
+              "extra": 6
+            },
+            "subset": {
+              "retained": 2566,
+              "extra": 7
+            },
+            "endpoints": {
+              "retained": 2601,
+              "extra": 42
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 853,
+                "shared": 853,
+                "only_d": 855,
+                "natural_g": 855,
+                "only_g": 852,
+                "natural_d": 852,
+                "no_shared": 853,
+                "full": 854
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    2,
+                    2,
+                    1,
+                    2
+                  ],
+                  "credit_sixths": 11,
+                  "positive_packets": 5,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    -2,
+                    -1
+                  ],
+                  "credit_sixths": -7,
+                  "positive_packets": 4,
+                  "negative_packets": 4,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 42,
+                "0001": 2,
+                "0010": 0,
+                "0011": 0,
+                "0100": 1,
+                "0101": 0,
+                "0110": 0,
+                "0111": 2,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 3,
+                "1101": 0,
+                "1110": 0,
+                "1111": 849
+              },
+              "rescues_over_shared": 4,
+              "losses_to_shared": 3,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": 0,
+              "joint_only": 1,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 848,
+                "shared": 848,
+                "only_d": 849,
+                "natural_g": 849,
+                "only_g": 849,
+                "natural_d": 849,
+                "no_shared": 849,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    1,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    1,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 50,
+                "0001": 0,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 848
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 0,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 854,
+                "shared": 854,
+                "only_d": 855,
+                "natural_g": 855,
+                "only_g": 856,
+                "natural_d": 855,
+                "no_shared": 855,
+                "full": 855
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    -1,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    1,
+                    -1,
+                    0
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 4,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 43,
+                "0001": 0,
+                "0010": 0,
+                "0011": 2,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 1,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 2,
+                "1101": 0,
+                "1110": 0,
+                "1111": 852
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 2,
+              "interaction_without_shared": -2,
+              "interaction_with_shared": -1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2557,
+            "shared": 2556,
+            "only_d": 2557,
+            "natural_g": 2557,
+            "only_g": 2553,
+            "natural_d": 2553,
+            "no_shared": 2556,
+            "full": 2556
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                -1,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": -2,
+              "positive_packets": 1,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                0,
+                1,
+                3,
+                3
+              ],
+              "credit_sixths": 10,
+              "positive_packets": 5,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                -4,
+                -3,
+                -1,
+                -1
+              ],
+              "credit_sixths": -14,
+              "positive_packets": 7,
+              "negative_packets": 8,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 137,
+            "0001": 2,
+            "0010": 0,
+            "0011": 3,
+            "0100": 0,
+            "0101": 1,
+            "0110": 0,
+            "0111": 1,
+            "1000": 0,
+            "1001": 0,
+            "1010": 0,
+            "1011": 1,
+            "1100": 6,
+            "1101": 1,
+            "1110": 1,
+            "1111": 2547
+          },
+          "rescues_over_shared": 7,
+          "losses_to_shared": 7,
+          "interaction_without_shared": 3,
+          "interaction_with_shared": 2,
+          "joint_only": 1,
+          "joint_harm": 1,
+          "agreement": {
+            "d": {
+              "gain": 2,
+              "loss": 0,
+              "win_by_draw": [
+                1,
+                0,
+                1
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 4,
+              "loss": 4,
+              "win_by_draw": [
+                2,
+                2,
+                0
+              ],
+              "loss_by_draw": [
+                2,
+                1,
+                1
+              ]
+            },
+            "dose": {
+              "retained": 2561,
+              "extra": 5
+            },
+            "subset": {
+              "retained": 2563,
+              "extra": 7
+            },
+            "endpoints": {
+              "retained": 2603,
+              "extra": 47
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 852,
+                "shared": 851,
+                "only_d": 852,
+                "natural_g": 852,
+                "only_g": 850,
+                "natural_d": 850,
+                "no_shared": 851,
+                "full": 852
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -1,
+                    0,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    1,
+                    1,
+                    2
+                  ],
+                  "credit_sixths": 6,
+                  "positive_packets": 3,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -2,
+                    -1,
+                    -1,
+                    0
+                  ],
+                  "credit_sixths": -6,
+                  "positive_packets": 4,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 45,
+                "0001": 2,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 1,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 3,
+                "1101": 0,
+                "1110": 0,
+                "1111": 848
+              },
+              "rescues_over_shared": 4,
+              "losses_to_shared": 3,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 1,
+              "joint_only": 1,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 850,
+                "shared": 850,
+                "only_d": 849,
+                "natural_g": 849,
+                "only_g": 851,
+                "natural_d": 851,
+                "no_shared": 851,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": -5,
+                  "positive_packets": 0,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    1,
+                    2,
+                    1
+                  ],
+                  "credit_sixths": 7,
+                  "positive_packets": 3,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 48,
+                "0001": 0,
+                "0010": 0,
+                "0011": 2,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 1,
+                "1101": 0,
+                "1110": 1,
+                "1111": 847
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 1
+            },
+            {
+              "counts": {
+                "reference": 855,
+                "shared": 855,
+                "only_d": 856,
+                "natural_g": 856,
+                "only_g": 852,
+                "natural_d": 852,
+                "no_shared": 854,
+                "full": 854
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    1,
+                    2,
+                    2
+                  ],
+                  "credit_sixths": 9,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -3,
+                    -3,
+                    -2,
+                    -2
+                  ],
+                  "credit_sixths": -15,
+                  "positive_packets": 0,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 44,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 2,
+                "1101": 1,
+                "1110": 0,
+                "1111": 852
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      },
+      "protected": {
+        "archive": {
+          "counts": {
+            "reference": 2555,
+            "shared": 2556,
+            "only_d": 2555,
+            "natural_g": 2556,
+            "only_g": 2553,
+            "natural_d": 2554,
+            "no_shared": 2555,
+            "full": 2554
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                1,
+                1,
+                1,
+                -1
+              ],
+              "credit_sixths": 2,
+              "positive_packets": 3,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "credit_sixths": 2,
+              "positive_packets": 3,
+              "negative_packets": 3,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                -2,
+                -2,
+                0,
+                -2
+              ],
+              "credit_sixths": -10,
+              "positive_packets": 7,
+              "negative_packets": 7,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 138,
+            "0001": 0,
+            "0010": 0,
+            "0011": 3,
+            "0100": 0,
+            "0101": 1,
+            "0110": 0,
+            "0111": 2,
+            "1000": 0,
+            "1001": 0,
+            "1010": 1,
+            "1011": 2,
+            "1100": 7,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2546
+          },
+          "rescues_over_shared": 6,
+          "losses_to_shared": 8,
+          "interaction_without_shared": 2,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 4,
+              "loss": 6,
+              "win_by_draw": [
+                3,
+                0,
+                1
+              ],
+              "loss_by_draw": [
+                3,
+                0,
+                3
+              ]
+            },
+            "dose": {
+              "retained": 2561,
+              "extra": 7
+            },
+            "subset": {
+              "retained": 2562,
+              "extra": 8
+            },
+            "endpoints": {
+              "retained": 2597,
+              "extra": 43
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 853,
+                "shared": 853,
+                "only_d": 851,
+                "natural_g": 852,
+                "only_g": 852,
+                "natural_d": 852,
+                "no_shared": 852,
+                "full": 852
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -2,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -5,
+                  "positive_packets": 1,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 4,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 45,
+                "0001": 0,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 1,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 2,
+                "1100": 3,
+                "1101": 0,
+                "1110": 0,
+                "1111": 848
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 3,
+              "interaction_without_shared": 2,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 848,
+                "shared": 849,
+                "only_d": 849,
+                "natural_g": 849,
+                "only_g": 848,
+                "natural_d": 848,
+                "no_shared": 849,
+                "full": 848
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    0,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": -3,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 50,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 1,
+                "1011": 0,
+                "1100": 1,
+                "1101": 0,
+                "1110": 0,
+                "1111": 847
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 854,
+                "shared": 854,
+                "only_d": 855,
+                "natural_g": 855,
+                "only_g": 853,
+                "natural_d": 854,
+                "no_shared": 854,
+                "full": 854
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    1,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 4,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -1,
+                    0,
+                    -1,
+                    -1
+                  ],
+                  "credit_sixths": -5,
+                  "positive_packets": 3,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 43,
+                "0001": 0,
+                "0010": 0,
+                "0011": 2,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 1,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 3,
+                "1101": 0,
+                "1110": 0,
+                "1111": 851
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 3,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": -1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2557,
+            "shared": 2557,
+            "only_d": 2556,
+            "natural_g": 2554,
+            "only_g": 2554,
+            "natural_d": 2553,
+            "no_shared": 2555,
+            "full": 2553
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                0,
+                -2,
+                -1,
+                -2
+              ],
+              "credit_sixths": -7,
+              "positive_packets": 2,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                -1,
+                -3,
+                1,
+                0
+              ],
+              "credit_sixths": -4,
+              "positive_packets": 2,
+              "negative_packets": 3,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                -3,
+                -4,
+                -1,
+                -1
+              ],
+              "credit_sixths": -13,
+              "positive_packets": 6,
+              "negative_packets": 7,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 139,
+            "0001": 1,
+            "0010": 0,
+            "0011": 3,
+            "0100": 0,
+            "0101": 0,
+            "0110": 0,
+            "0111": 0,
+            "1000": 0,
+            "1001": 0,
+            "1010": 1,
+            "1011": 2,
+            "1100": 7,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2547
+          },
+          "rescues_over_shared": 4,
+          "losses_to_shared": 8,
+          "interaction_without_shared": 2,
+          "interaction_with_shared": 3,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 3,
+              "loss": 4,
+              "win_by_draw": [
+                2,
+                0,
+                1
+              ],
+              "loss_by_draw": [
+                1,
+                1,
+                2
+              ]
+            },
+            "dose": {
+              "retained": 2559,
+              "extra": 6
+            },
+            "subset": {
+              "retained": 2562,
+              "extra": 9
+            },
+            "endpoints": {
+              "retained": 2601,
+              "extra": 48
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 852,
+                "shared": 851,
+                "only_d": 851,
+                "natural_g": 850,
+                "only_g": 852,
+                "natural_d": 850,
+                "no_shared": 852,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    -2,
+                    -2
+                  ],
+                  "credit_sixths": -9,
+                  "positive_packets": 0,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -3,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    -1,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 3,
+                  "negative_packets": 3,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 46,
+                "0001": 1,
+                "0010": 0,
+                "0011": 2,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 1,
+                "1011": 0,
+                "1100": 3,
+                "1101": 0,
+                "1110": 0,
+                "1111": 847
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 4,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 850,
+                "shared": 851,
+                "only_d": 850,
+                "natural_g": 850,
+                "only_g": 849,
+                "natural_d": 850,
+                "no_shared": 850,
+                "full": 850
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    -1,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -1,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -3,
+                  "positive_packets": 2,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 48,
+                "0001": 0,
+                "0010": 0,
+                "0011": 1,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 2,
+                "1101": 0,
+                "1110": 0,
+                "1111": 848
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 855,
+                "shared": 855,
+                "only_d": 855,
+                "natural_g": 854,
+                "only_g": 853,
+                "natural_d": 853,
+                "no_shared": 853,
+                "full": 853
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -2,
+                    -2,
+                    -2,
+                    -1
+                  ],
+                  "credit_sixths": -10,
+                  "positive_packets": 1,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 45,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 1,
+                "1100": 2,
+                "1101": 0,
+                "1110": 0,
+                "1111": 852
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "lora": {
+    "side": "lora",
+    "run": "20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03",
+    "methods": {
+      "sum": {
+        "archive": {
+          "counts": {
+            "reference": 2262,
+            "shared": 2265,
+            "only_d": 2262,
+            "natural_g": 2265,
+            "only_g": 2262,
+            "natural_d": 2265,
+            "no_shared": 2262,
+            "full": 2265
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "credit_sixths": 18,
+              "positive_packets": 4,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 1,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 1,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 435,
+            "0001": 0,
+            "0010": 0,
+            "0011": 0,
+            "0100": 0,
+            "0101": 0,
+            "0110": 0,
+            "0111": 0,
+            "1000": 0,
+            "1001": 0,
+            "1010": 0,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2265
+          },
+          "rescues_over_shared": 0,
+          "losses_to_shared": 0,
+          "interaction_without_shared": 0,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2267,
+              "extra": 2
+            },
+            "subset": {
+              "retained": 2266,
+              "extra": 1
+            },
+            "endpoints": {
+              "retained": 2378,
+              "extra": 113
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 763,
+                "shared": 763,
+                "only_d": 762,
+                "natural_g": 763,
+                "only_g": 762,
+                "natural_d": 763,
+                "no_shared": 762,
+                "full": 763
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 4,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 137,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 763
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 750,
+                "shared": 752,
+                "only_d": 751,
+                "natural_g": 752,
+                "only_g": 751,
+                "natural_d": 752,
+                "no_shared": 751,
+                "full": 752
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    2,
+                    1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 8,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 148,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 752
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 749,
+                "shared": 750,
+                "only_d": 749,
+                "natural_g": 750,
+                "only_g": 749,
+                "natural_d": 750,
+                "no_shared": 749,
+                "full": 750
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 6,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 150,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 750
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2228,
+            "shared": 2231,
+            "only_d": 2228,
+            "natural_g": 2229,
+            "only_g": 2228,
+            "natural_d": 2230,
+            "no_shared": 2228,
+            "full": 2229
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                3,
+                1,
+                2,
+                1
+              ],
+              "credit_sixths": 11,
+              "positive_packets": 3,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                0,
+                -2,
+                0,
+                -1
+              ],
+              "credit_sixths": -4,
+              "positive_packets": 0,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                0,
+                -1,
+                0,
+                0
+              ],
+              "credit_sixths": -1,
+              "positive_packets": 0,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 469,
+            "0001": 0,
+            "0010": 0,
+            "0011": 0,
+            "0100": 0,
+            "0101": 0,
+            "0110": 0,
+            "0111": 0,
+            "1000": 1,
+            "1001": 0,
+            "1010": 1,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2229
+          },
+          "rescues_over_shared": 0,
+          "losses_to_shared": 2,
+          "interaction_without_shared": 0,
+          "interaction_with_shared": 1,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 1,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                1,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2230,
+              "extra": 1
+            },
+            "subset": {
+              "retained": 2231,
+              "extra": 2
+            },
+            "endpoints": {
+              "retained": 2356,
+              "extra": 127
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 743,
+                "shared": 744,
+                "only_d": 743,
+                "natural_g": 744,
+                "only_g": 743,
+                "natural_d": 744,
+                "no_shared": 743,
+                "full": 744
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 6,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 156,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 744
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 741,
+                "shared": 743,
+                "only_d": 741,
+                "natural_g": 741,
+                "only_g": 741,
+                "natural_d": 742,
+                "no_shared": 741,
+                "full": 741
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    2,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    -2,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": -4,
+                  "positive_packets": 0,
+                  "negative_packets": 2,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 157,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 1,
+                "1001": 0,
+                "1010": 1,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 741
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 2,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 744,
+                "shared": 744,
+                "only_d": 744,
+                "natural_g": 744,
+                "only_g": 744,
+                "natural_d": 744,
+                "no_shared": 744,
+                "full": 744
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 156,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 744
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      },
+      "assigned": {
+        "archive": {
+          "counts": {
+            "reference": 2262,
+            "shared": 2262,
+            "only_d": 2265,
+            "natural_g": 2266,
+            "only_g": 2262,
+            "natural_d": 2262,
+            "no_shared": 2266,
+            "full": 2266
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "credit_sixths": 1,
+              "positive_packets": 1,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "credit_sixths": 22,
+              "positive_packets": 5,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "credit_sixths": 1,
+              "positive_packets": 1,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 433,
+            "0001": 0,
+            "0010": 0,
+            "0011": 0,
+            "0100": 0,
+            "0101": 5,
+            "0110": 0,
+            "0111": 0,
+            "1000": 0,
+            "1001": 0,
+            "1010": 1,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2261
+          },
+          "rescues_over_shared": 5,
+          "losses_to_shared": 1,
+          "interaction_without_shared": 1,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2267,
+              "extra": 1
+            },
+            "subset": {
+              "retained": 2267,
+              "extra": 1
+            },
+            "endpoints": {
+              "retained": 2378,
+              "extra": 112
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 763,
+                "shared": 763,
+                "only_d": 764,
+                "natural_g": 765,
+                "only_g": 763,
+                "natural_d": 763,
+                "no_shared": 765,
+                "full": 765
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    2,
+                    2,
+                    2
+                  ],
+                  "credit_sixths": 10,
+                  "positive_packets": 3,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 134,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 3,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 1,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 762
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 750,
+                "shared": 750,
+                "only_d": 752,
+                "natural_g": 752,
+                "only_g": 750,
+                "natural_d": 750,
+                "no_shared": 752,
+                "full": 752
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    2,
+                    2,
+                    2,
+                    2
+                  ],
+                  "credit_sixths": 12,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 148,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 2,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 750
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 749,
+                "shared": 749,
+                "only_d": 749,
+                "natural_g": 749,
+                "only_g": 749,
+                "natural_d": 749,
+                "no_shared": 749,
+                "full": 749
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 151,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 749
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2228,
+            "shared": 2228,
+            "only_d": 2228,
+            "natural_g": 2228,
+            "only_g": 2228,
+            "natural_d": 2228,
+            "no_shared": 2228,
+            "full": 2228
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 472,
+            "0001": 0,
+            "0010": 0,
+            "0011": 0,
+            "0100": 0,
+            "0101": 0,
+            "0110": 0,
+            "0111": 0,
+            "1000": 0,
+            "1001": 0,
+            "1010": 0,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2228
+          },
+          "rescues_over_shared": 0,
+          "losses_to_shared": 0,
+          "interaction_without_shared": 0,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2229,
+              "extra": 1
+            },
+            "subset": {
+              "retained": 2228,
+              "extra": 0
+            },
+            "endpoints": {
+              "retained": 2354,
+              "extra": 126
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 743,
+                "shared": 743,
+                "only_d": 743,
+                "natural_g": 743,
+                "only_g": 743,
+                "natural_d": 743,
+                "no_shared": 743,
+                "full": 743
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 157,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 743
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 741,
+                "shared": 741,
+                "only_d": 741,
+                "natural_g": 741,
+                "only_g": 741,
+                "natural_d": 741,
+                "no_shared": 741,
+                "full": 741
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 159,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 741
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 744,
+                "shared": 744,
+                "only_d": 744,
+                "natural_g": 744,
+                "only_g": 744,
+                "natural_d": 744,
+                "no_shared": 744,
+                "full": 744
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 156,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 744
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      },
+      "protected": {
+        "archive": {
+          "counts": {
+            "reference": 2262,
+            "shared": 2263,
+            "only_d": 2264,
+            "natural_g": 2267,
+            "only_g": 2263,
+            "natural_d": 2263,
+            "no_shared": 2265,
+            "full": 2267
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                1,
+                3,
+                0,
+                2
+              ],
+              "credit_sixths": 9,
+              "positive_packets": 5,
+              "negative_packets": 2,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                2,
+                4,
+                2,
+                4
+              ],
+              "credit_sixths": 18,
+              "positive_packets": 7,
+              "negative_packets": 3,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "credit_sixths": 3,
+              "positive_packets": 3,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 430,
+            "0001": 0,
+            "0010": 1,
+            "0011": 0,
+            "0100": 0,
+            "0101": 6,
+            "0110": 0,
+            "0111": 0,
+            "1000": 1,
+            "1001": 0,
+            "1010": 1,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2261
+          },
+          "rescues_over_shared": 6,
+          "losses_to_shared": 2,
+          "interaction_without_shared": 0,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 1,
+              "loss": 1,
+              "win_by_draw": [
+                0,
+                1,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                1,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2269,
+              "extra": 2
+            },
+            "subset": {
+              "retained": 2271,
+              "extra": 4
+            },
+            "endpoints": {
+              "retained": 2379,
+              "extra": 112
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 763,
+                "shared": 763,
+                "only_d": 763,
+                "natural_g": 763,
+                "only_g": 763,
+                "natural_d": 763,
+                "no_shared": 764,
+                "full": 763
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    -1
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 2,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 136,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 1,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 762
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 1,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 750,
+                "shared": 750,
+                "only_d": 752,
+                "natural_g": 753,
+                "only_g": 751,
+                "natural_d": 751,
+                "no_shared": 752,
+                "full": 753
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    1
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 2,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    2,
+                    3,
+                    1,
+                    2
+                  ],
+                  "credit_sixths": 12,
+                  "positive_packets": 3,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    1,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 2,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 146,
+                "0001": 0,
+                "0010": 1,
+                "0011": 0,
+                "0100": 0,
+                "0101": 3,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 750
+              },
+              "rescues_over_shared": 3,
+              "losses_to_shared": 0,
+              "interaction_without_shared": -1,
+              "interaction_with_shared": -1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 749,
+                "shared": 750,
+                "only_d": 749,
+                "natural_g": 751,
+                "only_g": 749,
+                "natural_d": 749,
+                "no_shared": 749,
+                "full": 751
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    2,
+                    0,
+                    2
+                  ],
+                  "credit_sixths": 8,
+                  "positive_packets": 3,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    2
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 2,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 148,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 2,
+                "0110": 0,
+                "0111": 0,
+                "1000": 1,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 749
+              },
+              "rescues_over_shared": 2,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        },
+        "redraw": {
+          "counts": {
+            "reference": 2228,
+            "shared": 2229,
+            "only_d": 2230,
+            "natural_g": 2230,
+            "only_g": 2228,
+            "natural_d": 2229,
+            "no_shared": 2230,
+            "full": 2230
+          },
+          "components": {
+            "shared": {
+              "contexts": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "credit_sixths": 3,
+              "positive_packets": 2,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "dura": {
+              "contexts": [
+                2,
+                1,
+                2,
+                1
+              ],
+              "credit_sixths": 9,
+              "positive_packets": 3,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            },
+            "gain": {
+              "contexts": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "credit_sixths": 0,
+              "positive_packets": 1,
+              "negative_packets": 1,
+              "order_sensitive": 0
+            }
+          },
+          "shared_patterns": {
+            "0000": 469,
+            "0001": 0,
+            "0010": 0,
+            "0011": 0,
+            "0100": 0,
+            "0101": 1,
+            "0110": 0,
+            "0111": 1,
+            "1000": 1,
+            "1001": 0,
+            "1010": 0,
+            "1011": 0,
+            "1100": 0,
+            "1101": 0,
+            "1110": 0,
+            "1111": 2228
+          },
+          "rescues_over_shared": 2,
+          "losses_to_shared": 1,
+          "interaction_without_shared": 0,
+          "interaction_with_shared": 0,
+          "joint_only": 0,
+          "joint_harm": 0,
+          "agreement": {
+            "d": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "g": {
+              "gain": 0,
+              "loss": 0,
+              "win_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "loss_by_draw": [
+                0,
+                0,
+                0
+              ]
+            },
+            "dose": {
+              "retained": 2231,
+              "extra": 1
+            },
+            "subset": {
+              "retained": 2231,
+              "extra": 1
+            },
+            "endpoints": {
+              "retained": 2355,
+              "extra": 125
+            }
+          },
+          "draws": [
+            {
+              "counts": {
+                "reference": 743,
+                "shared": 744,
+                "only_d": 744,
+                "natural_g": 744,
+                "only_g": 743,
+                "natural_d": 744,
+                "no_shared": 744,
+                "full": 744
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "credit_sixths": 3,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 0,
+                  "positive_packets": 0,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 156,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 0,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 744
+              },
+              "rescues_over_shared": 0,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 0,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 741,
+                "shared": 742,
+                "only_d": 742,
+                "natural_g": 742,
+                "only_g": 741,
+                "natural_d": 741,
+                "no_shared": 742,
+                "full": 742
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 2,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    1,
+                    0,
+                    1,
+                    1
+                  ],
+                  "credit_sixths": 5,
+                  "positive_packets": 1,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    -1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -1,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 157,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 1,
+                "0110": 0,
+                "0111": 0,
+                "1000": 1,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 741
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 1,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": 1,
+              "joint_only": 0,
+              "joint_harm": 0
+            },
+            {
+              "counts": {
+                "reference": 744,
+                "shared": 743,
+                "only_d": 744,
+                "natural_g": 744,
+                "only_g": 744,
+                "natural_d": 744,
+                "no_shared": 744,
+                "full": 744
+              },
+              "components": {
+                "shared": {
+                  "contexts": [
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": -2,
+                  "positive_packets": 0,
+                  "negative_packets": 1,
+                  "order_sensitive": 0
+                },
+                "dura": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                },
+                "gain": {
+                  "contexts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "credit_sixths": 1,
+                  "positive_packets": 1,
+                  "negative_packets": 0,
+                  "order_sensitive": 0
+                }
+              },
+              "shared_patterns": {
+                "0000": 156,
+                "0001": 0,
+                "0010": 0,
+                "0011": 0,
+                "0100": 0,
+                "0101": 0,
+                "0110": 0,
+                "0111": 1,
+                "1000": 0,
+                "1001": 0,
+                "1010": 0,
+                "1011": 0,
+                "1100": 0,
+                "1101": 0,
+                "1110": 0,
+                "1111": 743
+              },
+              "rescues_over_shared": 1,
+              "losses_to_shared": 0,
+              "interaction_without_shared": 0,
+              "interaction_with_shared": -1,
+              "joint_only": 0,
+              "joint_harm": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

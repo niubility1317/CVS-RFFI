@@ -1,0 +1,232 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR held-fold sign transfer with enlarged probes",
+  "description": "Within gate-development records only, fit signs on nominal or amplified probes and test on separate folds at nominal dose. Same 2253 frozen V3 temporal and spectral coordinates.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+    "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "4d41618a0dea6cfb1d9894c0ac10b72c1405fe68",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_signed_response.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_shape.py",
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Only the 960 existing own-side gate fit packets. Four groups, 720 train and 240 held per group. Both draws, both sectors and all interventions on a physical packet kept in one role. No extra 2103 physical replay, 240 dedicated calibration not scored, no 180 reserve, source V, target, cross-domain weight or TX.",
+    "physical_ids_ref": "Existing 2053 fit_groups over 960 decision training records per domain only, disjoint from the original 1800 waveform fit and 240 held decision calibration.",
+    "split_id": "2053 fixed four 240-packet gate folds, reused ancestors. No previously unexposed physical validation claim.",
+    "roles": {
+      "U_s": "960 reused source decision development packets. New gate-only four-fold validation.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Frozen 2253 marginal IQ operators, no 2263 fitted gates. Refit paired reference and signed gate scores out of fold. Prior recovery components may have seen these gate training packets. Use only same-domain W24 E104 or Tri-SIG-TIME SSL F0 pseudo-classes and relative merits.",
+    "sources": [
+      "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Frozen 2253 fa77c7e8395ac937077fb4936ed8d8a4e3a83f74 same contract and held-role identity as 2263. Do not load a gate trained on 2263. Source decision diagnosis, not an independent-packet evaluation.",
+    "selection_rule": "Pooled signed response is primary with 100 percent eligible coverage. Compare 1x,4x,8x supervision and 20/50 percent and positive-only decisions. All use original 1x steps when scored. Both domains should improve native, PAWR and chosen reference in each draw with both natural contributions positive before advancing to later independent source checks.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-probe-transfer-root",
+    "gpu_policy": "N607 WiSig GPU 6 and LoRa GPU 3, one process per GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01 probe_transfer 6 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatched roles, wrong source, missing model, failed no-query check, misaligned folds or nonfinite scores. Other owners unchanged."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/oof.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/oof.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "OOF measured sign transfer, paired gain/loss and natural branch effects at a fixed nominal dose, by disturbance and action coverage. No target or independent panel evaluation."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Within gate-development records only, fit signs on nominal or amplified probes and test on separate folds at nominal dose. Same 2253 frozen V3 temporal and spectral coordinates.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122273,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122273
+      },
+      "seed_notes": "2253 primary IQ weights frozen, controller 2026122273, fixed 2053 train folds and 2023 repeat.",
+      "k": null,
+      "scenario": "Training-only out-of-fold diagnostic on previous 2053 decision samples.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Ridge 4 on the same physical training folds. Each model sees 720 training packets per fold. Held fold scored from 240 different records. Disjoint from 1800 trained waveform pairs; prior decision modules are not out of fold. 2 sectors x 2 draws x 2 anchors x 25 probes. Baseline raw native and fixed PAWR.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01 probe_transfer 6 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/wisig/oof.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Within gate-development records only, fit signs on nominal or amplified probes and test on separate folds at nominal dose. Same 2253 frozen V3 temporal and spectral coordinates.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_probe_transfer.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122273,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122273
+      },
+      "seed_notes": "2253 primary IQ weights frozen, controller 2026122273, fixed 2053 train folds and 2023 repeat.",
+      "k": null,
+      "scenario": "Training-only out-of-fold diagnostic on previous 2053 decision samples.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Ridge 4 on the same physical training folds. Each model sees 720 training packets per fold. Held fold scored from 240 different records. Disjoint from 1800 trained waveform pairs; prior decision modules are not out of fold. 2 sectors x 2 draws x 2 anchors x 25 probes. Baseline raw native and fixed PAWR.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01 probe_transfer 6 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-probe-transfer-lora-wisig-s2026122273-r01/lora/oof.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Teacher pseudolabels on same 960 gate packets only, frozen IQ operators. Common term withheld. Up to 0.3, 1.2 or 2.4 percent probe per D/G direction. Same normalized per-arm waveform at 1x for every gate assessment.",
+    "Ridge 4 on the same physical training folds. Each model sees 720 training packets per fold. Held fold scored from 240 different records. Disjoint from 1800 trained waveform pairs; prior decision modules are not out of fold. 2 sectors x 2 draws x 2 anchors x 25 probes. Baseline raw native and fixed PAWR.",
+    "Record all 16 signed transfer and coverage settings without selection. This is a scale and direction training diagnostic triggered by sparse signs in 2263 WiSig. No promotion by choosing the best condition."
+  ],
+  "registered_at": "2026-12-12T17:27:59+00:00"
+}

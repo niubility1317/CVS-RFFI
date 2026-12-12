@@ -1,0 +1,1184 @@
+{
+  "wisig": {
+    "side": "wisig",
+    "runs": [
+      "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01"
+    ],
+    "panels": {
+      "archive": {
+        "n": 16200,
+        "native": 15337,
+        "pawr": 15330,
+        "single_best": 15340,
+        "any_full": 15345,
+        "any_subset": 15349,
+        "baselines_combined": 15349,
+        "extra_full": 5,
+        "extra_subset": 9,
+        "extra_partition": {
+          "common": 3,
+          "d_single_only": 0,
+          "g_single_only": 3,
+          "either_single": 2,
+          "joint_required": 1
+        },
+        "joint_required": 1,
+        "full_joint_required": 0,
+        "every_full_improves": 2,
+        "every_full_loses": 0,
+        "models": {
+          "common": {
+            "count": 15339,
+            "new": 3,
+            "unique_new": 1,
+            "lose_both": 0
+          },
+          "shape": {
+            "count": 15338,
+            "new": 3,
+            "unique_new": 0,
+            "lose_both": 1
+          },
+          "marginal": {
+            "count": 15338,
+            "new": 3,
+            "unique_new": 0,
+            "lose_both": 1
+          },
+          "separate": {
+            "count": 15340,
+            "new": 3,
+            "unique_new": 0,
+            "lose_both": 2
+          },
+          "interaction": {
+            "count": 15340,
+            "new": 3,
+            "unique_new": 0,
+            "lose_both": 2
+          },
+          "robust": {
+            "count": 15337,
+            "new": 2,
+            "unique_new": 0,
+            "lose_both": 2
+          }
+        },
+        "draws": [
+          {
+            "n": 5400,
+            "native": 5109,
+            "pawr": 5106,
+            "single_best": 5110,
+            "any_full": 5111,
+            "any_subset": 5112,
+            "baselines_combined": 5112,
+            "extra_full": 2,
+            "extra_subset": 3,
+            "extra_partition": {
+              "common": 1,
+              "d_single_only": 0,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 0,
+            "every_full_improves": 1,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5109,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "shape": {
+                "count": 5110,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "marginal": {
+                "count": 5110,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "separate": {
+                "count": 5108,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "interaction": {
+                "count": 5108,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "robust": {
+                "count": 5108,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5107,
+            "pawr": 5109,
+            "single_best": 5110,
+            "any_full": 5111,
+            "any_subset": 5112,
+            "baselines_combined": 5113,
+            "extra_full": 1,
+            "extra_subset": 2,
+            "extra_partition": {
+              "common": 0,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 2,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 1,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5108,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "shape": {
+                "count": 5107,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "marginal": {
+                "count": 5107,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "separate": {
+                "count": 5110,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "interaction": {
+                "count": 5110,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "robust": {
+                "count": 5108,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5121,
+            "pawr": 5115,
+            "single_best": 5122,
+            "any_full": 5123,
+            "any_subset": 5125,
+            "baselines_combined": 5124,
+            "extra_full": 2,
+            "extra_subset": 4,
+            "extra_partition": {
+              "common": 2,
+              "d_single_only": 0,
+              "g_single_only": 2,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5122,
+                "new": 1,
+                "unique_new": 1,
+                "lose_both": 0
+              },
+              "shape": {
+                "count": 5121,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "marginal": {
+                "count": 5121,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "separate": {
+                "count": 5122,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "interaction": {
+                "count": 5122,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "robust": {
+                "count": 5121,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              }
+            }
+          }
+        ]
+      },
+      "shape_redraw": {
+        "n": 16200,
+        "native": 15336,
+        "pawr": 15338,
+        "single_best": 15339,
+        "any_full": 15340,
+        "any_subset": 15344,
+        "baselines_combined": 15351,
+        "extra_full": 1,
+        "extra_subset": 1,
+        "extra_partition": {
+          "common": 1,
+          "d_single_only": 0,
+          "g_single_only": 0,
+          "either_single": 0,
+          "joint_required": 0
+        },
+        "joint_required": 0,
+        "full_joint_required": 0,
+        "every_full_improves": 0,
+        "every_full_loses": 0,
+        "models": {
+          "common": {
+            "count": 15335,
+            "new": 0,
+            "unique_new": 0,
+            "lose_both": 2
+          },
+          "shape": {
+            "count": 15338,
+            "new": 0,
+            "unique_new": 0,
+            "lose_both": 1
+          },
+          "marginal": {
+            "count": 15339,
+            "new": 1,
+            "unique_new": 1,
+            "lose_both": 1
+          }
+        },
+        "draws": [
+          {
+            "n": 5400,
+            "native": 5117,
+            "pawr": 5117,
+            "single_best": 5119,
+            "any_full": 5119,
+            "any_subset": 5119,
+            "baselines_combined": 5121,
+            "extra_full": 0,
+            "extra_subset": 0,
+            "extra_partition": {
+              "common": 0,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5118,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "shape": {
+                "count": 5119,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "marginal": {
+                "count": 5119,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5126,
+            "pawr": 5123,
+            "single_best": 5124,
+            "any_full": 5125,
+            "any_subset": 5127,
+            "baselines_combined": 5130,
+            "extra_full": 0,
+            "extra_subset": 0,
+            "extra_partition": {
+              "common": 0,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5124,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "shape": {
+                "count": 5124,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "marginal": {
+                "count": 5124,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5093,
+            "pawr": 5098,
+            "single_best": 5096,
+            "any_full": 5096,
+            "any_subset": 5098,
+            "baselines_combined": 5100,
+            "extra_full": 1,
+            "extra_subset": 1,
+            "extra_partition": {
+              "common": 1,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "common": {
+                "count": 5093,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "shape": {
+                "count": 5095,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "marginal": {
+                "count": 5096,
+                "new": 1,
+                "unique_new": 1,
+                "lose_both": 0
+              }
+            }
+          }
+        ]
+      },
+      "sign_redraw": {
+        "n": 16200,
+        "native": 15368,
+        "pawr": 15356,
+        "single_best": 15368,
+        "any_full": 15369,
+        "any_subset": 15376,
+        "baselines_combined": 15378,
+        "extra_full": 2,
+        "extra_subset": 5,
+        "extra_partition": {
+          "common": 2,
+          "d_single_only": 1,
+          "g_single_only": 1,
+          "either_single": 0,
+          "joint_required": 1
+        },
+        "joint_required": 1,
+        "full_joint_required": 1,
+        "every_full_improves": 1,
+        "every_full_loses": 1,
+        "models": {
+          "separate": {
+            "count": 15368,
+            "new": 2,
+            "unique_new": 0,
+            "lose_both": 2
+          },
+          "interaction": {
+            "count": 15368,
+            "new": 2,
+            "unique_new": 0,
+            "lose_both": 2
+          },
+          "robust": {
+            "count": 15368,
+            "new": 1,
+            "unique_new": 0,
+            "lose_both": 1
+          }
+        },
+        "draws": [
+          {
+            "n": 5400,
+            "native": 5109,
+            "pawr": 5102,
+            "single_best": 5109,
+            "any_full": 5109,
+            "any_subset": 5110,
+            "baselines_combined": 5111,
+            "extra_full": 0,
+            "extra_subset": 0,
+            "extra_partition": {
+              "common": 0,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "separate": {
+                "count": 5108,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "interaction": {
+                "count": 5108,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "robust": {
+                "count": 5109,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5141,
+            "pawr": 5139,
+            "single_best": 5141,
+            "any_full": 5141,
+            "any_subset": 5143,
+            "baselines_combined": 5144,
+            "extra_full": 0,
+            "extra_subset": 2,
+            "extra_partition": {
+              "common": 0,
+              "d_single_only": 1,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "separate": {
+                "count": 5141,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "interaction": {
+                "count": 5141,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              },
+              "robust": {
+                "count": 5141,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              }
+            }
+          },
+          {
+            "n": 5400,
+            "native": 5118,
+            "pawr": 5115,
+            "single_best": 5119,
+            "any_full": 5119,
+            "any_subset": 5123,
+            "baselines_combined": 5123,
+            "extra_full": 2,
+            "extra_subset": 3,
+            "extra_partition": {
+              "common": 2,
+              "d_single_only": 0,
+              "g_single_only": 0,
+              "either_single": 0,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 1,
+            "every_full_improves": 1,
+            "every_full_loses": 1,
+            "models": {
+              "separate": {
+                "count": 5119,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "interaction": {
+                "count": 5119,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "robust": {
+                "count": 5118,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "lora": {
+    "side": "lora",
+    "runs": [
+      "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+      "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01"
+    ],
+    "panels": {
+      "archive": {
+        "n": 5400,
+        "native": 4531,
+        "pawr": 4537,
+        "single_best": 4539,
+        "any_full": 4560,
+        "any_subset": 4582,
+        "baselines_combined": 4561,
+        "extra_full": 21,
+        "extra_subset": 35,
+        "extra_partition": {
+          "common": 19,
+          "d_single_only": 5,
+          "g_single_only": 1,
+          "either_single": 7,
+          "joint_required": 3
+        },
+        "joint_required": 3,
+        "full_joint_required": 2,
+        "every_full_improves": 1,
+        "every_full_loses": 3,
+        "models": {
+          "common": {
+            "count": 4531,
+            "new": 8,
+            "unique_new": 1,
+            "lose_both": 11
+          },
+          "shape": {
+            "count": 4539,
+            "new": 16,
+            "unique_new": 2,
+            "lose_both": 13
+          },
+          "marginal": {
+            "count": 4539,
+            "new": 15,
+            "unique_new": 1,
+            "lose_both": 12
+          },
+          "separate": {
+            "count": 4531,
+            "new": 10,
+            "unique_new": 0,
+            "lose_both": 11
+          },
+          "interaction": {
+            "count": 4530,
+            "new": 10,
+            "unique_new": 0,
+            "lose_both": 10
+          },
+          "robust": {
+            "count": 4529,
+            "new": 3,
+            "unique_new": 0,
+            "lose_both": 4
+          }
+        },
+        "draws": [
+          {
+            "n": 1800,
+            "native": 1527,
+            "pawr": 1531,
+            "single_best": 1533,
+            "any_full": 1537,
+            "any_subset": 1541,
+            "baselines_combined": 1535,
+            "extra_full": 8,
+            "extra_subset": 11,
+            "extra_partition": {
+              "common": 5,
+              "d_single_only": 3,
+              "g_single_only": 0,
+              "either_single": 3,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 1,
+            "models": {
+              "common": {
+                "count": 1525,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 4
+              },
+              "shape": {
+                "count": 1533,
+                "new": 7,
+                "unique_new": 1,
+                "lose_both": 2
+              },
+              "marginal": {
+                "count": 1532,
+                "new": 6,
+                "unique_new": 0,
+                "lose_both": 3
+              },
+              "separate": {
+                "count": 1529,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "interaction": {
+                "count": 1530,
+                "new": 5,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "robust": {
+                "count": 1528,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1499,
+            "pawr": 1505,
+            "single_best": 1504,
+            "any_full": 1513,
+            "any_subset": 1523,
+            "baselines_combined": 1513,
+            "extra_full": 10,
+            "extra_subset": 16,
+            "extra_partition": {
+              "common": 11,
+              "d_single_only": 1,
+              "g_single_only": 0,
+              "either_single": 2,
+              "joint_required": 2
+            },
+            "joint_required": 2,
+            "full_joint_required": 1,
+            "every_full_improves": 1,
+            "every_full_loses": 1,
+            "models": {
+              "common": {
+                "count": 1504,
+                "new": 6,
+                "unique_new": 1,
+                "lose_both": 4
+              },
+              "shape": {
+                "count": 1502,
+                "new": 7,
+                "unique_new": 0,
+                "lose_both": 7
+              },
+              "marginal": {
+                "count": 1502,
+                "new": 8,
+                "unique_new": 1,
+                "lose_both": 6
+              },
+              "separate": {
+                "count": 1499,
+                "new": 5,
+                "unique_new": 0,
+                "lose_both": 7
+              },
+              "interaction": {
+                "count": 1497,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 6
+              },
+              "robust": {
+                "count": 1498,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 2
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1505,
+            "pawr": 1501,
+            "single_best": 1505,
+            "any_full": 1510,
+            "any_subset": 1518,
+            "baselines_combined": 1513,
+            "extra_full": 3,
+            "extra_subset": 8,
+            "extra_partition": {
+              "common": 3,
+              "d_single_only": 1,
+              "g_single_only": 1,
+              "either_single": 2,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 1,
+            "every_full_improves": 0,
+            "every_full_loses": 1,
+            "models": {
+              "common": {
+                "count": 1502,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 3
+              },
+              "shape": {
+                "count": 1504,
+                "new": 2,
+                "unique_new": 1,
+                "lose_both": 4
+              },
+              "marginal": {
+                "count": 1505,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 3
+              },
+              "separate": {
+                "count": 1503,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "interaction": {
+                "count": 1503,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "robust": {
+                "count": 1503,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 1
+              }
+            }
+          }
+        ]
+      },
+      "shape_redraw": {
+        "n": 5400,
+        "native": 4523,
+        "pawr": 4516,
+        "single_best": 4524,
+        "any_full": 4536,
+        "any_subset": 4560,
+        "baselines_combined": 4551,
+        "extra_full": 15,
+        "extra_subset": 32,
+        "extra_partition": {
+          "common": 13,
+          "d_single_only": 4,
+          "g_single_only": 6,
+          "either_single": 5,
+          "joint_required": 4
+        },
+        "joint_required": 4,
+        "full_joint_required": 2,
+        "every_full_improves": 1,
+        "every_full_loses": 4,
+        "models": {
+          "common": {
+            "count": 4524,
+            "new": 9,
+            "unique_new": 5,
+            "lose_both": 7
+          },
+          "shape": {
+            "count": 4518,
+            "new": 8,
+            "unique_new": 0,
+            "lose_both": 9
+          },
+          "marginal": {
+            "count": 4519,
+            "new": 8,
+            "unique_new": 1,
+            "lose_both": 10
+          }
+        },
+        "draws": [
+          {
+            "n": 1800,
+            "native": 1508,
+            "pawr": 1506,
+            "single_best": 1510,
+            "any_full": 1513,
+            "any_subset": 1524,
+            "baselines_combined": 1517,
+            "extra_full": 6,
+            "extra_subset": 14,
+            "extra_partition": {
+              "common": 4,
+              "d_single_only": 3,
+              "g_single_only": 2,
+              "either_single": 3,
+              "joint_required": 2
+            },
+            "joint_required": 2,
+            "full_joint_required": 2,
+            "every_full_improves": 0,
+            "every_full_loses": 1,
+            "models": {
+              "common": {
+                "count": 1510,
+                "new": 5,
+                "unique_new": 3,
+                "lose_both": 3
+              },
+              "shape": {
+                "count": 1507,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "marginal": {
+                "count": 1505,
+                "new": 1,
+                "unique_new": 1,
+                "lose_both": 2
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1514,
+            "pawr": 1507,
+            "single_best": 1514,
+            "any_full": 1517,
+            "any_subset": 1527,
+            "baselines_combined": 1521,
+            "extra_full": 4,
+            "extra_subset": 11,
+            "extra_partition": {
+              "common": 5,
+              "d_single_only": 0,
+              "g_single_only": 3,
+              "either_single": 2,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 1,
+            "models": {
+              "common": {
+                "count": 1513,
+                "new": 2,
+                "unique_new": 1,
+                "lose_both": 1
+              },
+              "shape": {
+                "count": 1512,
+                "new": 2,
+                "unique_new": 0,
+                "lose_both": 3
+              },
+              "marginal": {
+                "count": 1514,
+                "new": 3,
+                "unique_new": 0,
+                "lose_both": 3
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1501,
+            "pawr": 1503,
+            "single_best": 1501,
+            "any_full": 1506,
+            "any_subset": 1509,
+            "baselines_combined": 1513,
+            "extra_full": 5,
+            "extra_subset": 7,
+            "extra_partition": {
+              "common": 4,
+              "d_single_only": 1,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 0,
+            "every_full_improves": 1,
+            "every_full_loses": 2,
+            "models": {
+              "common": {
+                "count": 1501,
+                "new": 2,
+                "unique_new": 1,
+                "lose_both": 3
+              },
+              "shape": {
+                "count": 1499,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 5
+              },
+              "marginal": {
+                "count": 1500,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 5
+              }
+            }
+          }
+        ]
+      },
+      "sign_redraw": {
+        "n": 5400,
+        "native": 4509,
+        "pawr": 4511,
+        "single_best": 4514,
+        "any_full": 4519,
+        "any_subset": 4531,
+        "baselines_combined": 4534,
+        "extra_full": 9,
+        "extra_subset": 18,
+        "extra_partition": {
+          "common": 7,
+          "d_single_only": 7,
+          "g_single_only": 3,
+          "either_single": 0,
+          "joint_required": 1
+        },
+        "joint_required": 1,
+        "full_joint_required": 0,
+        "every_full_improves": 2,
+        "every_full_loses": 4,
+        "models": {
+          "separate": {
+            "count": 4514,
+            "new": 9,
+            "unique_new": 1,
+            "lose_both": 7
+          },
+          "interaction": {
+            "count": 4510,
+            "new": 8,
+            "unique_new": 0,
+            "lose_both": 8
+          },
+          "robust": {
+            "count": 4505,
+            "new": 2,
+            "unique_new": 0,
+            "lose_both": 5
+          }
+        },
+        "draws": [
+          {
+            "n": 1800,
+            "native": 1499,
+            "pawr": 1497,
+            "single_best": 1499,
+            "any_full": 1501,
+            "any_subset": 1506,
+            "baselines_combined": 1507,
+            "extra_full": 4,
+            "extra_subset": 7,
+            "extra_partition": {
+              "common": 3,
+              "d_single_only": 3,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 1,
+            "every_full_loses": 2,
+            "models": {
+              "separate": {
+                "count": 1499,
+                "new": 4,
+                "unique_new": 1,
+                "lose_both": 4
+              },
+              "interaction": {
+                "count": 1497,
+                "new": 3,
+                "unique_new": 0,
+                "lose_both": 5
+              },
+              "robust": {
+                "count": 1496,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 3
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1504,
+            "pawr": 1503,
+            "single_best": 1506,
+            "any_full": 1509,
+            "any_subset": 1513,
+            "baselines_combined": 1513,
+            "extra_full": 1,
+            "extra_subset": 5,
+            "extra_partition": {
+              "common": 2,
+              "d_single_only": 1,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 1
+            },
+            "joint_required": 1,
+            "full_joint_required": 0,
+            "every_full_improves": 0,
+            "every_full_loses": 0,
+            "models": {
+              "separate": {
+                "count": 1506,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "interaction": {
+                "count": 1504,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 1
+              },
+              "robust": {
+                "count": 1504,
+                "new": 0,
+                "unique_new": 0,
+                "lose_both": 0
+              }
+            }
+          },
+          {
+            "n": 1800,
+            "native": 1506,
+            "pawr": 1511,
+            "single_best": 1509,
+            "any_full": 1509,
+            "any_subset": 1512,
+            "baselines_combined": 1514,
+            "extra_full": 4,
+            "extra_subset": 6,
+            "extra_partition": {
+              "common": 2,
+              "d_single_only": 3,
+              "g_single_only": 1,
+              "either_single": 0,
+              "joint_required": 0
+            },
+            "joint_required": 0,
+            "full_joint_required": 0,
+            "every_full_improves": 1,
+            "every_full_loses": 2,
+            "models": {
+              "separate": {
+                "count": 1509,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "interaction": {
+                "count": 1509,
+                "new": 4,
+                "unique_new": 0,
+                "lose_both": 2
+              },
+              "robust": {
+                "count": 1505,
+                "new": 1,
+                "unique_new": 0,
+                "lose_both": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

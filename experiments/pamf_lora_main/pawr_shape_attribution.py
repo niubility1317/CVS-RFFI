@@ -73,7 +73,8 @@ def analyze(root, side):
     folder = root / side
     meta = json.loads((folder / "source-u.json").read_text(encoding="utf8"))
     versions = meta["methods"]
-    if meta["side"] != side or meta["hold"] != [450]*(6 if side == "wisig" else 2):
+    pilot = meta["seed"] == 2026122283 and meta["additional_draws"] == [12, 13, 14]
+    if meta["side"] != side or meta["hold"] != [450]*(1 if pilot else 6 if side == "wisig" else 2):
         raise ValueError("Different cohort")
     groups, names = [], None
     for i in range(len(meta["hold"])):
