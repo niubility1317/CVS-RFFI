@@ -249,7 +249,7 @@ def cross_readout(data,idx,alt,models):
 
 
 def summary(panes,side):
-    base,choices,idx,eligible,use,amount,geo,alt,move=(torch.stack(v) for v in zip(*panes,strict=True))
+    base,choices,idx,eligible,use,amount,geo,alt,orbit_move=(torch.stack(v) for v in zip(*panes,strict=True))
     d,g,pawr,guard,previous,root_d,root_g=base.unbind(2)
     native=d if side=="wisig" else g
     waves=dict(zip(NAMES,choices.unbind(2),strict=True))
@@ -287,7 +287,7 @@ def summary(panes,side):
                       for b,suffix in enumerate(("g","d"))],
         exclusive=int((main&~both).sum()),joint_loss=int((~main&both).sum()),
         center_usage=torch.bincount(alt.flatten(),minlength=2).tolist(),
-        switched=int(((alt!=idx)&eligible).sum()),cycle_movement=move[eligible].double().sum(0).tolist(),
+        switched=int(((alt!=idx)&eligible).sum()),cycle_movement=orbit_move[eligible].double().sum(0).tolist(),
         means=[cmp(waves["plain_d"],waves["pair_d"]),cmp(waves["plain_g"],waves["pair_g"])],
         center_change=cmp(waves["new_cross"],waves["old_cross"]),
         center_matched=centered("only_"),center_whole=centered("endpoint_"),

@@ -65,7 +65,9 @@ class PhaseCycleTest(TestCase):
         used=torch.ones(3,dtype=torch.bool)
         amount=torch.zeros(3,2)
         geo=torch.zeros(3,10,3)
-        result=p.summary([(control,waves,idx,used,used,amount,geo,idx,amount)],"lora")
+        movements=torch.tensor([[.5,1.],[1.,.5],[.25,1.]])
+        result=p.summary([(control,waves,idx,used,used,amount,geo,idx,movements)],"lora")
+        self.assertEqual(result["cycle_movement"],[1.75,2.5])
         self.assertEqual(result["means"][1]["delta"],1)
         self.assertEqual(result["variants"]["plain_g"]["native"]["delta"],3)
 
