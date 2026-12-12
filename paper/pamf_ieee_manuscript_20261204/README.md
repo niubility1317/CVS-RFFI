@@ -12,6 +12,8 @@ pdflatex -jobname=main_revised -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -jobname=main_revised -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The PDF figures and bibliography are included. The ground-to-space overview also includes the selected editable SVG; its landscape and vehicle artwork are embedded raster layers, while its labels, boxes, waveforms, and connectors remain vector elements. The illustration is a conceptual deployment setting; the reported experiments use terrestrial measurements with simulated channels. The source data in `data/` support the tables and plots; rebuilding the quantitative figures additionally requires Python, pandas, and Matplotlib.
+The PDF figures and bibliography are included. Figure 1 is an original vector drawing of a shared set of enrolled transmitters observed by ground receivers and a previously unseen satellite receiver. It illustrates the intended deployment. The evaluation uses terrestrial measurements with simulated impairments. The editable source is `figures/ground_to_space_overview.svg`. To regenerate the SVG, vector PDF, and PNG preview, run `python build_overview.py` with PyQt6, PyMuPDF, and Arial available. Direct edits to the SVG should be exported separately, as the script regenerates all three files.
+
+The source data in `data/` support the tables and plots. Rebuilding quantitative figures additionally requires Python, pandas, and Matplotlib.
 
 The selected PAMF and DURA network figures are included as editable SVGs and publication PDFs. Run `python build_report_figures.py` to redraw the three report-derived figures from the included summaries. Their underlying numerical tables are preserved in `evidence/report_figure_source_tables.tex`. Run `python verify_results.py` and `python verify_phase1_expansion.py` to check the numerical results against the packaged source summaries.

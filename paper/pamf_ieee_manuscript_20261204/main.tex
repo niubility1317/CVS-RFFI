@@ -1,4 +1,5 @@
 \documentclass[journal,10pt]{IEEEtran}
+\ifdefined\pdfminorversion\pdfminorversion=7\fi
 \usepackage{amsmath,amssymb,bm,graphicx,booktabs,array,cite,url}
 \interdisplaylinepenalty=2500
 \newcommand{\sg}{\operatorname{sg}}
@@ -19,49 +20,54 @@ Radio frequency fingerprinting, cross-receiver generalization, semi-supervised l
 \end{IEEEkeywords}
 
 \section{Introduction}
-\begin{figure*}[!t]
-\centering\includegraphics[width=\textwidth]{figures/ground_to_space_overview.pdf}
-\caption{Illustrative ground-to-space setting. Ground source observations support PAMF semi-supervision and paired DURA training; the frozen models are intended for inference on a previously unseen receiver. The satellite, urban and maritime paths, transmitter examples, and waveforms are schematic. The reported experiments use terrestrial recordings with simulated suburban and urban channel conditions.}\label{fig:overview}
-\end{figure*}
+Radio frequency fingerprint identification (RFFI) exploits small differences in transmitter hardware to distinguish devices from their emitted waveforms \cite{rffi_survey}. A satellite can extend monitoring to areas beyond the reach of terrestrial stations \cite{space_review}. Recognizing an emitter previously observed on the ground then requires its fingerprint to remain distinguishable as both the propagation path and the receiving hardware change.
 
-Identifying wireless emitters supports spectrum monitoring, interference management, and device authentication. Conventional identifiers are carried in transmitted messages and depend on the availability and integrity of higher-layer information. Radio frequency fingerprint identification (RFFI) complements these identifiers by exploiting transmitter-specific distortions caused by small manufacturing variations and hardware imperfections \cite{rffi_survey}. Such physical-layer fingerprints can distinguish devices without relying solely on message contents.
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{figures/ground_to_space_overview.pdf}
+\caption{Ground-to-space RF fingerprinting. The arrows trace one transmitter's signal to two receivers. Only ground receivers provide training data. The satellite illustrates the intended deployment. Evaluation uses terrestrial WiSig recordings with simulated space--ground impairments.}\label{fig:overview}
+\end{figure}
 
-Spaceborne receivers can extend radio sensing to remote land and maritime areas where ground infrastructure is sparse \cite{space_review}. Wide-area monitoring from orbit, however, exposes the received signal to propagation conditions that differ from those encountered on the ground. Long paths, changing elevation, blockage, multipath, and motion-related frequency shifts can alter the waveform \cite{ntn}. An identifier trained on ground measurements must therefore retain useful transmitter information when both the propagation path and receiver hardware change. We study enrolled transmitter classes at unseen receivers, with simulated space--ground impairments added to previously recorded terrestrial IQ.
+In Fig.~\ref{fig:overview}, ground receivers collect in-phase and quadrature (IQ) samples from enrolled transmitters. Receiver identities are known, but only some recordings carry transmitter labels. A new receiver must identify the same transmitters without providing data for training or adaptation.
 
-Three challenges shape this task. First, received waveforms jointly reflect transmitter, propagation, and receiver effects; changes in receiving hardware and severe space--ground channel impairments can obscure transmitter information. Second, transmitter identities are costly to assign to large collections of received signals, while the collecting receiver is usually known; unlabeled source recordings can therefore supplement labeled training. Third, onboard computation, memory, and power are constrained. These limits motivate a compact model trained on the ground and used for frozen inference onboard.
+Two ground receivers can record different spectral imbalances and nonlinear responses from the same transmitter. On a satellite link, blockage, multipath, and residual frequency shifts can further obscure these cues \cite{ntn}. We test generalization on held-out WiSig receivers, then simulate space--ground impairments on the same recordings to study restoration.
 
-We address receiver generalization with a physics-aware multibranch fusion (PAMF) identifier. Its temporal, spectral, nonlinear-memory, reference-response, and local path branches provide complementary views of the received waveform; bounded fusion combines these representations for transmitter identification. Receiver-aware semi-supervised source training further uses confident pseudo-identities to form cross-receiver pairs, while a labeled objective constrains unlabeled updates. To mitigate the distinct effects of the simulated space--ground channel, the separately trained dual-stage unrolled restoration architecture (DURA) combines learned priors with an estimated receive operator and reconstructs a waveform for the frozen identifier.
+Our physics-aware multibranch fusion (PAMF) identifier combines temporal and spectral features with nonlinear memory, preamble responses, and local feature trajectories. During semi-supervised training, PAMF pairs unlabeled recordings from different receivers when it assigns both to the same transmitter with high confidence. This requires no additional inference branch.
 
-We evaluate both components on terrestrial measurements with simulated space--ground impairments. The experiments assess receiver generalization and compare channel conditions and restoration using matched test records. Our contributions are as follows.
+An optional dual-stage unrolled restoration architecture (DURA) estimates a receive operator for each impaired window and reconstructs the IQ sequence before identification. DURA learns from pairs of original and synthetically impaired ground recordings, without transmitter labels. This separates the restoration target from the identity decision. Both networks can be trained on the ground and frozen for inference. For resource-constrained receivers, we quantify weight storage and selected operations, leaving latency and power measurements for hardware evaluation.
+
+Our contributions are as follows.
 \begin{enumerate}
-\item We develop a compact multibranch architecture that integrates physics-motivated waveform features and local temporal dynamics for recognition on unseen receivers, supported by receiver-aware semi-supervised source training.
-\item We construct an optional source-trained DURA front end to mitigate simulated space--ground channel impairments and evaluate its effect on frozen identifiers using matched observations.
-\item Matched comparisons show that the nonlinear-memory branch contributes under both supervised and semi-supervised training. Receiver-aware semi-supervision improves clean cross-receiver accuracy, whereas the benefit of waveform restoration depends on the impairment condition and the downstream identifier.
+\item We fuse delayed nonlinear responses with temporal, spectral, preamble, and local path features in a compact identifier. Under shared cross-entropy training, PAMF leads the strongest of twelve generic networks by 7.00 percentage points on clean recordings.
+\item We train a two-stage restoration front end on ground recordings paired with their simulated distortions, allowing a fixed identifier to process either received or restored IQ.
+\item In both training regimes, removing the nonlinear-memory branch produces the largest drop in six-condition mean accuracy among the branch ablations. Semi-supervision improves clean accuracy, while the benefit of restoration varies with the propagation condition and the identifier.
 \end{enumerate}
 
 \newpage
-Fig.~\ref{fig:overview} illustrates the intended ground-training and spaceborne-inference setting.
-
 \section{Related Work}
 \subsection{Domain Generalization}
 Cross-receiver generalization seeks transmitter-discriminative features that transfer across receiving hardware. A common strategy separates receiver-dependent information from the transmitter representation: receiver-independent emitter identification (RIEI) imposes classification and independence constraints, whereas disentangled representation for invariant fingerprint training (DRIFT) combines feature separation with adversarial alignment and receiver-specific consistency \cite{riei,drift}. Adversarial learning has also been used to suppress receiver information while retaining transmitter cues \cite{receiver_agnostic}.
 
 Other approaches regularize the representation without explicitly decomposing it. Balanced domain alignment matches class-conditional features across source receivers \cite{balanced_alignment}, while information-bottleneck-driven radio frequency fingerprinting (IB-RFF) suppresses redundant information without requiring receiver labels \cite{ib}. These methods make different tradeoffs between transmitter discrimination and invariance, as well as different assumptions about source-domain labels.
 
-Channel variation motivates complementary strategies. Single-source domain generalization (SDG) creates virtual domains and uses contrastive alignment to reduce reliance on channel shortcuts \cite{sdg}. Other work exploits nonlinear features with memory effects to strengthen resilience to propagation changes \cite{fu_memory_rffi}. Model-based deep learning also combines learned priors with data-consistency updates in inverse problems \cite{modl}, providing a basis for incorporating a receive operator into restoration. These approaches address complementary aspects of representation learning and signal impairment.
+Channel variation raises a separate question. Single-source domain generalization (SDG) constructs virtual domains and aligns their representations to reduce reliance on channel cues \cite{sdg}. Nonlinear features with memory can also improve identification under changing propagation conditions \cite{fu_memory_rffi}. Both approaches act on the representation used for classification. Model-based reconstruction instead combines a learned prior with a data-consistency step \cite{modl}. This provides a way to process the waveform before it reaches a fixed identifier.
 
 \subsection{Semi-Supervised Learning}
-Semi-supervised learning uses unlabeled signals alongside labeled examples to reduce annotation demands. FixMatch combines confidence-filtered pseudo-labeling (PL) with consistency training across weak and strong augmentations \cite{fixmatch}. For RF fingerprinting, Wang \emph{et al.} develop consistency regularization with signal-specific augmentations \cite{rf_consistency}, while Fu \emph{et al.} combine pseudo-label-based metric learning and virtual adversarial training \cite{rf_metric_adversarial}. Dual-attention feature extraction has also been integrated with semi-supervised metric adversarial learning for few-shot identification \cite{dassma}. Semi-supervised transferable radio frequency fingerprint identification (STAR) studies space--ground cross-receiver generalization \cite{star}. Here, the waveform-specific multibranch architecture is additionally evaluated under shared CE training, while the restoration front end is trained separately for channel-impaired waveforms.
+Semi-supervised learning uses unlabeled signals alongside labeled examples to reduce annotation demands. FixMatch combines confidence-filtered pseudo-labeling (PL) with consistency training across weak and strong augmentations \cite{fixmatch}. For RF fingerprinting, Wang \emph{et al.} develop consistency regularization with signal-specific augmentations \cite{rf_consistency}, while Fu \emph{et al.} combine pseudo-label-based metric learning and virtual adversarial training \cite{rf_metric_adversarial}. Dual-attention feature extraction has also been integrated with semi-supervised metric adversarial learning for few-shot identification \cite{dassma}.
 
-
+Semi-supervised transferable radio frequency fingerprint identification (STAR) addresses the same ground-to-space transfer problem through feature disentanglement and prototype learning \cite{star}. We study which waveform representations transfer when the training objective is held fixed, and whether restoring an impaired observation improves identification when the classifier is held fixed. These comparisons distinguish the contribution of the PAMF architecture from those of semi-supervision and DURA.
 
 \section{Problem Formulation}
-Let $s$ be an emitted baseband signal and $k$ its transmitter identity. A received signal at receiver $r$ can be represented as
+The two reception paths in Fig.~\ref{fig:overview} share the transmitter hardware but differ in propagation and receiver response. Let $s$ be an emitted baseband signal and $k$ its transmitter identity. The observation at receiver $r$ is
 \begin{equation}
  \tilde s_{k,r}[n]=\mathcal R_r\!\left\{(h_{k,r}*\mathcal T_k(s))[n]\right\}+\epsilon_r[n],
  \label{eq:obs}
 \end{equation}
-where $\mathcal T_k$ represents transmitter-dependent distortions, $h_{k,r}$ the propagation channel, $\mathcal R_r$ the receiver chain, and $\epsilon_r$ noise. The received waveform combines these effects: propagation changes the waveform before it reaches the receiver, and receiver impairments further transform the result. Transmitter, channel, and receiver contributions can therefore interact in the observed signal. Their individual effects cannot generally be recovered uniquely from a single observation. The objective is to learn features that retain transmitter-discriminative information despite those coupled variations.
+where $\mathcal T_k$ describes transmitter distortion, $h_{k,r}$ the propagation channel, $\mathcal R_r$ the receiver chain, and $\epsilon_r$ additive noise. Each receiver observes a different combination of these effects. The identification task is to infer $k$ from that combination even when the individual contributions cannot be recovered uniquely.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{figures/pamf_network_selected.pdf}
+\caption{PAMF inference architecture. One in-phase/quadrature (IQ) window supplies the temporal, frequency, power-amplifier (PA)-inspired, and reference-response branches. Three independently projected views share the same intermediate temporal map. Their local descriptors are concatenated and projected before bounded residual fusion with the other features. The gates are learned per-coordinate weights defined by \eqref{eq:fusion}.}\label{fig:pamf}
+\end{figure*}
 
 Let $X\in\mathbb R^{2\times N}$ denote an in-phase/quadrature (IQ) observation, $\ell$ its transmitter class, and $r$ the receiver domain. The source data consist of labeled observations $\mathcal L_s=\{(X_i,\ell_i,r_i)\}$ and unlabeled observations $\mathcal U_s=\{(X_j,r_j)\}$ from source receivers $\mathcal R_s$. The target receiver set $\mathcal R_t$ is disjoint from $\mathcal R_s$, while its transmitter classes belong to the same enrolled set. Domain generalization seeks an identifier trained on source data that predicts the transmitter class at an unseen receiver without using target observations for training or adaptation.
 
@@ -96,20 +102,13 @@ Urban (U) & 7,000 & 0.2 & 56.38\%\\
 \bottomrule\end{tabular}
 \end{table}
 
-Table~\ref{tab:channel} summarizes the evaluation scenarios.
+Table~\ref{tab:channel} shows why equal elevation ranges need not imply comparable propagation conditions. At low elevation, the model assigns a blockage probability of 56.38\% in urban areas and 5.94\% in suburban areas.
 
 \section{Method}
-Fig.~\ref{fig:overview} outlines ground training and inference on an unseen receiver. PAMF learns an architecture and source-domain training scheme for cross-receiver identification. DURA is an optional restoration front end for signals affected by simulated space--ground channels. Both models are frozen before target inference; transmitter identities are used by an independent scorer after predictions are fixed.
-
-\begin{figure*}[!t]
-\centering\includegraphics[width=\textwidth]{figures/pamf_network_selected.pdf}
-\caption{PAMF inference architecture. One in-phase/quadrature (IQ) window supplies the temporal, frequency, power-amplifier (PA)-inspired, and reference-response branches. Three independently projected views share the same intermediate temporal map. Their local descriptors are concatenated and projected before bounded residual fusion with the other features. The gates are learned per-coordinate weights defined by \eqref{eq:fusion}.}\label{fig:pamf}
-\end{figure*}
+PAMF maps a received IQ window directly to an enrolled transmitter identity. When restoration is enabled, DURA first estimates the pre-impairment IQ window and passes it to the same PAMF classifier. We train the two networks separately on source data and freeze both before inference. Target labels enter only the subsequent evaluation.
 
 \subsection{PAMF Identifier}
-PAMF uses a Sinc front end and temporal backbone to extract waveform features from the received IQ window \cite{sinc}. Frequency, nonlinear-memory, and reference-response branches provide complementary representations, while an intermediate temporal feature supplies three local path views. Their features are fused for identification by a jointly trained cosine classifier.
-
-
+Fig.~\ref{fig:pamf} shows how PAMF combines waveform features. A Sinc front end and temporal backbone process the received IQ window \cite{sinc}. Frequency, nonlinear-memory, and reference-response branches provide complementary representations, while an intermediate temporal feature supplies three local path views. A cosine classifier identifies the transmitter from the fused features.
 
 \subsubsection{Physics-Aware Waveform Features}
 The waveform branches draw on complementary properties of received signals. The spectral branch compares power at positive and negative frequencies, their ratio, and mirror asymmetry to characterize spectral imbalance. For complex input $q$, the circularity feature is $\rho=|N^{-1}\sum_n q[n]^2|/(N^{-1}\sum_n|q[n]|^2+10^{-8})$. It joins the 160-dimensional temporal and spectral features in a 321-dimensional fusion input, which is mapped to $f_{\rm TF}$.
@@ -151,15 +150,8 @@ The branches in Fig.~\ref{fig:pamf} form the final feature through bounded, lear
 \end{equation}
 Here $\LN$ denotes layer normalization; $f_{\rm R}$ is normalized within its branch. The figure's gates are $g_{\rm PA}=\tanh(a_{\rm PA})$, $g_{\rm R}=\tanh(a_{\rm R})$, and $g_{\rm S}=0.2\tanh(a_{\rm S})$. They are learned per-coordinate parameters and are fixed at inference; 0.2 is the fixed scale of the SIG-TIME gate. A cosine classifier predicts transmitter identities. The six-class network contains 232,993 parameters.
 
-\begin{figure*}[!t]
-\centering\includegraphics[width=\textwidth]{figures/dura_network_selected.pdf}
-\caption{DURA restoration. The coarse estimate initializes the first stage and enters both learned priors. Both stages use the same estimated receive operator; each stage performs two conjugate-gradient updates. The inset and waveforms are schematic.}\label{fig:dura}
-\end{figure*}
-
 \subsubsection{Semi-Supervised Training}
 During source training, the labeled objective $\mathcal L_L$ combines identity cross-entropy (CE), same-transmitter cross-receiver contrast, and prediction consistency, with simulated channel augmentation applied to labeled data. The unlabeled objective $\mathcal L_U$ uses confidence-filtered pseudo-labels, consistency, contrast, and receiver-aware feature operations to support cross-receiver representation learning.
-
-
 
 Teacher--student methods can stabilize pseudo-labels with an exponential moving average (EMA) of model weights \cite{mean_teacher}. In this implementation, the current model itself supplies the teacher prediction in evaluation mode; no EMA teacher is used. Its stopped-gradient class distribution $\pi_i$ yields a hard label $\hat\ell_i$, accepted when the largest probability is at least 0.95. Eligible partners have the same accepted pseudo-identity and a different source receiver:
 \begin{equation}
@@ -169,6 +161,31 @@ Teacher--student methods can stabilize pseudo-labels with an exponential moving 
  \mathcal P_i&=\{j:\delta_i=\delta_j=1,\;\hat\ell_i=\hat\ell_j,\;r_i\ne r_j\}.
 \end{aligned}\label{eq:pair}
 \end{equation}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{figures/dura_network_selected.pdf}
+\caption{DURA restoration. The coarse estimate initializes the first stage and enters both learned priors. Both stages use the same estimated receive operator; each stage performs two conjugate-gradient updates. The inset and waveforms are schematic.}\label{fig:dura}
+\end{figure*}
+
+\begin{table}[!t]
+\centering\footnotesize
+\textbf{Implementation details}\par\smallskip
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.75in}p{2.52in}}\toprule
+Component & Main setting\\ \midrule
+PAMF input & 256 complex samples; componentwise PA clipping $[-2,2]$; circularity denominator $\epsilon=10^{-8}$.\\
+Local paths & Eight points, permutation $(0,5,3,6,2,1,4,7)$; six learned coordinates plus progress $j/7$ after reordering.\\
+Source training & Epochs 1--13 labeled; 14--20 ordinary PL (threshold 0.95, weight 1); 21--50 receiver-aware semi-supervision (threshold 0.95, unlabeled weight 6). L/U batches 128/256; labeled CE smoothing 0.01; plain PL CE unsmoothed.\\
+Labeled loss & Common, ordinary, channel-augmented, and raw terms have weights 0.5, 0.25, 0.25, and 0.25. All except the channel term use symmetric KL within pairs. Contrast temperature 0.2 and weight $0.1\,\mathrm{clip}((e-5)/10,0,1)$ at epoch $e$.\\
+Channel views & 64 of 128 labeled samples use simulated low-suburban, mid-urban, or low-urban conditions, drawn with equal probability.\\
+Receiver-aware terms & Style-mixing probability 0.5 and Beta$(0.1,0.1)$; feature contrast weight 0.05; extrapolation 0.25; projected unlabeled/labeled gradient norm ratio at most 1.\\
+DURA stages & One shared 64-tap reflection-boundary operator; $\tau=0.11695$; two stages, two warm-started CG steps each. Prior inputs are $y,c,\xi_{t-1}$, normalized $\mathcal A^*(y-\mathcal A\xi_{t-1})$, and $\mathrm{clip}(\log v,-16,4)/8$.\\
+DURA training & Final IQ normalized error $+0.05$ times multiscale STFT error (64, 128, and 256 samples) $+\lambda_d$ times mean stage-alignment error; $\lambda_d$ decreases linearly from 1 to 0.1. Student stages align to teacher stages 2 and 3.\\
+\bottomrule\end{tabular}
+\end{table}
+
+In \eqref{eq:pair}, the collection system supplies the receiver index, while PAMF infers the transmitter identity. A single source receiver gives $\mathcal P_i=\varnothing$ regardless of confidence. Multiple receivers allow pairing across hardware.
+
 For valid pairs, PAMF mixes intermediate feature statistics and extrapolates the fused feature along the difference between features from different receivers:
 \begin{equation}
  z_i^{\rm ext}=z_i+0.25(z_i-z_j).
@@ -185,7 +202,23 @@ The supervised and semi-supervised objectives can produce conflicting update dir
  \qquad g=g_L+\tilde g_U.
 \end{aligned}\label{eq:gradient}
 \end{equation}
-The projection removes the component of $g_U$ that conflicts with the labeled gradient and limits the remaining norm. It is applied separately to the temporal block, classifier, and remaining parameters. If the labeled gradient is negligible, the unlabeled contribution for that group is suppressed; if $\bar g_U=0$, we set $\tilde g_U=0$. The jointly trained classifier is retained for inference.
+We apply the projection separately to the temporal block, the classifier, and all remaining parameters. If the labeled gradient is negligible, the group receives no unlabeled update. If $\bar g_U=0$, we set $\tilde g_U=0$. At inference, PAMF needs only the received IQ window.
+
+\subsection{DURA Restoration}
+Fig.~\ref{fig:dura} shows the optional restoration front end. Given received IQ $y$, a time--frequency coarse network produces $c$. A receive-operator estimator reads $y$ and $c$ and predicts a 64-tap complex finite-impulse-response (FIR) filter, pointwise main and mirror coefficients, and one positive variance $v$ per window. With $H_h$ denoting the estimated FIR operation, the real-linear operator is
+\begin{equation}
+ \mathcal A(\xi)=\rho_{\rm d}\odot H_h(\xi)+\rho_{\rm i}\odot\overline{H_h(\xi)}.
+ \label{eq:operator}
+\end{equation}
+Here $\rho_{\rm d}$ and $\rho_{\rm i}$ are the pointwise main and mirror coefficients. The causal FIR uses a left reflection boundary; the adjoint $\mathcal A^*$ uses the real part of the complex inner product. The operator is estimated once from the current observation and shared across stages; its coefficients are not known channel parameters.
+
+Starting from $\xi_0=c$, each stage combines a learned prior $\mu_t$ with a data-consistency update:
+\begin{equation}
+ \xi_t\approx\arg\min_{\xi}
+ \left(v^{-1}\|y-\mathcal A(\xi)\|^2+\tau^{-2}\|\xi-\mu_t\|^2\right),
+ \label{eq:dura}
+\end{equation}
+The first term measures consistency with the received signal; the second pulls the estimate toward the learned prior, with fixed scale $\tau=0.11695$. The prior receives $y$, $c$, the preceding estimate, the normalized back-projected residual, and the clipped and scaled log-variance. Each stage performs two warm-started conjugate-gradient updates. Both input and output are IQ windows of size $2\times256$.
 
 \begin{table*}[!t]
 \caption{Receiver partitions and source-data settings. L, U, and V are labeled training, unlabeled training, and validation records. Label percentages refer to the training pool; validation labels are additional. Keys s6 and t7 both denote receiver 8-8, which changes role across settings; the six-source setting uses t1--t6 as targets. Five-source common-target results reuse Main-split models. Fixed-budget results use multiple source combinations.}
@@ -233,56 +266,40 @@ PAMF+DURA & $\mathbf{88.33\pm1.00}$ & $\mathbf{79.90\pm0.82}$ & $\mathbf{79.88\p
 \bottomrule\end{tabular}
 \end{table*}
 
-\subsection{DURA Restoration}
-Fig.~\ref{fig:dura} shows the optional restoration front end. Given received IQ $y$, a time--frequency coarse network produces $c$. A receive-operator estimator reads $y$ and $c$ and predicts a 64-tap complex finite-impulse-response (FIR) filter, pointwise main and mirror coefficients, and one positive variance $v$ per window. With $H_h$ denoting the estimated FIR operation, the real-linear operator is
-\begin{equation}
- \mathcal A(\xi)=\rho_{\rm d}\odot H_h(\xi)+\rho_{\rm i}\odot\overline{H_h(\xi)}.
- \label{eq:operator}
-\end{equation}
-Here $\rho_{\rm d}$ and $\rho_{\rm i}$ are the pointwise main and mirror coefficients. The causal FIR uses a left reflection boundary; the adjoint $\mathcal A^*$ uses the real part of the complex inner product. The operator is estimated once from the current observation and shared across stages; its coefficients are not known channel parameters.
-
-
-
-Starting from $\xi_0=c$, each stage combines a learned prior $\mu_t$ with a data-consistency update:
-\begin{equation}
- \xi_t\approx\arg\min_{\xi}
- \left(v^{-1}\|y-\mathcal A(\xi)\|^2+\tau^{-2}\|\xi-\mu_t\|^2\right),
- \label{eq:dura}
-\end{equation}
-The first term measures consistency with the received signal; the second pulls the estimate toward the learned prior, with fixed scale $\tau=0.11695$. The prior receives $y$, $c$, the preceding estimate, the normalized back-projected residual, and the clipped and scaled log-variance. Each stage performs two warm-started conjugate-gradient updates. Both input and output are IQ windows of size $2\times256$.
-
 DURA is trained on source IQ and its synthetically degraded counterparts using waveform reconstruction, spectral consistency, and distillation from a three-stage restoration teacher. The first and second student outputs align with the teacher's second and third outputs. The reconstruction target is the terrestrial received IQ before the simulated space--ground overlay; it already contains the original receiver, channel, and noise effects. Training uses neither transmitter identity labels nor identifier outputs. The estimated operator and learned prior constrain a plausible reconstruction in \eqref{eq:dura}, but the observation does not uniquely identify the separate transmitter, channel, and receiver effects.
 
 The Main-split restorer, denoted DURA-LU, uses both labeled and unlabeled source IQ ($\mathcal L_s+\mathcal U_s$) and is shared by the three identifier seeds.
 
-\begin{table}[!t]
-\centering\footnotesize
-\textbf{Implementation details}\par\smallskip
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{p{.68in}p{2.48in}}\toprule
-Component & Main setting\\ \midrule
-PAMF input & 256 complex samples; componentwise PA clipping $[-2,2]$; circularity denominator $\epsilon=10^{-8}$.\\
-Local paths & Eight points, permutation $(0,5,3,6,2,1,4,7)$; six learned coordinates plus progress $j/7$ after reordering.\\
-Source training & Epochs 1--13 labeled; 14--20 ordinary PL (threshold 0.95, weight 1); 21--50 receiver-aware semi-supervision (threshold 0.95, unlabeled weight 6). L/U batches 128/256; labeled CE smoothing 0.01; plain PL CE unsmoothed.\\
-Labeled loss & Common/ordinary/As/raw terms weighted 0.5/0.25/0.25/0.25; symmetric KL within common, ordinary, and raw pairs. Contrast temperature 0.2 and weight $0.1\,\mathrm{clip}((e-5)/10,0,1)$ at epoch $e$.\\
-As augmentation & 64 of 128 labeled samples use simulated low-suburban, mid-urban, or low-urban conditions, drawn with equal probability.\\
-Receiver-aware terms & Style-mixing probability 0.5 and Beta$(0.1,0.1)$; feature contrast weight 0.05; extrapolation 0.25; projected unlabeled/labeled gradient norm ratio at most 1.\\
-DURA stages & One shared 64-tap reflection-boundary operator; $\tau=0.11695$; two stages, two warm-started CG steps each. Prior inputs are $y,c,\xi_{t-1}$, normalized $\mathcal A^*(y-\mathcal A\xi_{t-1})$, and $\mathrm{clip}(\log v,-16,4)/8$.\\
-DURA training & Final IQ normalized error $+0.05$ times multiscale STFT error (64, 128, and 256 samples) $+\lambda_d$ times mean stage-alignment error; $\lambda_d$ decreases linearly from 1 to 0.1. Student stages align to teacher stages 2 and 3.\\
-\bottomrule\end{tabular}
-\end{table}
-
 \section{Experimental Setup}
 
-
-
-
 \subsection{Data and Evaluation}
+
+We use terrestrial WiSig recordings collected on the ORBIT testbed \cite{wisig,orbit}. Each input is a 256-sample IQ window sampled at 25 MHz, equalized and normalized to unit RMS before the simulated channel is applied. The Main split has five source receivers and seven disjoint target receivers. Training uses days D1--D3. The earlier day D0 is held out.
+
+We distinguish three test populations. The primary cross-receiver test uses 126,000 records from target receivers on D1--D3, the same days used for source training. The date holdout uses 30,000 records from source receivers on D0. The joint holdout uses 42,000 records from target receivers on D0. The ten-class setting uses separate data and models, with 92,597, 31,279, and 30,424 records in these respective populations.
+
+We evaluate each recording without added distortion and under each of the six simulated conditions. Within each identifier seed, we give the six conditions equal weight. We then report the mean and sample standard deviation (SD) across seeds. We compute macro-F1 over transmitter classes before averaging over conditions and seeds. The seven views of a recording share the original IQ samples. For restored inputs, the same DURA model serves all three identifiers, so the SD measures variability across identifier seeds.
+
+For the Main comparison, PAMF follows a fixed 50-epoch schedule, progressing from labeled training to ordinary pseudo-labeling and then the complete unlabeled objective. PAMF models are evaluated at the final epoch of each training run. The three identifier seeds share the data split. During the final stage, 95.22\%--95.38\% of unlabeled training exposures meet the pseudo-label acceptance criterion.
+
+\subsection{Compared Methods}
+Table~\ref{tab:data} specifies the receiver partitions and label budgets. All identifiers train on source recordings only. The Main split supplies 6,300 labeled and 56,700 unlabeled training windows. The 27,000 labeled validation windows are separate from that training pool. The 1\% and 5\% settings change which training windows have transmitter labels while keeping the total pool and the validation set fixed. The receiver partitions instead vary which hardware provides those observations.
+
+RIEI and DRIFT separate transmitter and receiver features \cite{riei,drift}. IB-RFF limits receiver-related redundancy \cite{ib}, SDG aligns virtual channel domains \cite{sdg}, and receiver-agnostic RFFI uses adversarial learning \cite{receiver_agnostic}. STAR combines receiver discrimination and feature orthogonality with confidence-filtered pseudo-labels \cite{star}. The comparisons use project implementations or adaptations under the stated data roles.
+
+RIEI, DRIFT, IB-RFF, and SDG use ordinary pseudo-labeling with a 0.95 confidence threshold and simulated channel augmentation. STAR uses a threshold of 0.90 with augmentation. The receiver-agnostic model uses supervised training with augmentation. We report direct identification separately from the results obtained after adding the same frozen restorer.
+
 \begin{figure*}[!t]
 \centering\includegraphics[width=.91\textwidth]{figures/report_conditions.pdf}
 \caption{Main-split cross-receiver accuracy across clean and simulated conditions. Points show the mean over three identifier seeds, with 126,000 physical records reused per condition. DURA-LU uses one shared restorer. S and U denote suburban and urban; H, M, and L denote high, middle, and low elevation.}
 \label{fig:conditions}
 \end{figure*}
+
+\section{Experimental Results}
+
+Under common cross-entropy training, PAMF leads the strongest generic network by 7.00 percentage points (pp) on clean recordings (Section~\ref{sec:networks}). We first examine how complete systems compare across receiver and channel conditions. To attribute the observed gains, we hold the identifier fixed when testing DURA and match the labeled objective and temporal ordering when testing semi-supervision.
+
+\subsection{Cross-Receiver Identification}
 
 \begin{table*}[!t]
 \caption{Cross-receiver accuracy (\%) across data settings, averaged over three identifier seeds. Each method reports clean accuracy and the mean over six simulated conditions (Six). RIEI, DRIFT, IB-RFF, and SDG use ordinary PL. Source-count settings use six common target receivers; the Main split uses seven.}
@@ -308,29 +325,6 @@ Receiver split 2 & 65.75 & 51.75 & 62.98 & 54.57 & 67.34 & 56.56 & 67.68 & 60.66
 \bottomrule
 \end{tabular}
 \end{table*}
-We use terrestrial WiSig recordings collected on the ORBIT testbed \cite{wisig,orbit}. Each input is a 256-sample IQ window. Before simulated-channel processing, the recordings are equalized and normalized to unit RMS at 25 MHz. The Main split uses five source receivers and seven disjoint target receivers. Training uses days D1--D3; the earlier day D0 is held out. Each evaluation view contains 30,000 records from source receivers on D0, 126,000 from target receivers on D1--D3, and 42,000 from target receivers on D0. The ten-class setting uses separate data and models, with 31,279, 92,597, and 30,424 records in these respective populations. Tables~\ref{tab:data} and \ref{tab:main} summarize the partitions and main comparison.
-
-
-
-
-
-We evaluate the clean view and each simulated-channel view separately. For every identifier seed, we average accuracy over the six channel conditions; we then report the mean and sample standard deviation (SD) across seeds. Macro-F1 is computed across classes and averaged in the same way. Channel views are generated from the same underlying records. When the identifier is repeated with a shared DURA, the reported SD reflects variation across identifiers, while the restorer remains fixed.
-
-For the Main comparison, PAMF follows a fixed 50-epoch schedule, progressing from labeled training to ordinary pseudo-labeling and then the complete unlabeled objective. PAMF models are evaluated at the final epoch of each training run. The three identifier seeds share the data split. During the final stage, 95.22\%--95.38\% of unlabeled training exposures meet the pseudo-label acceptance criterion.
-
-
-
-
-
-
-
-
-\subsection{Compared Methods}
-We compare PAMF with six methods trained on the source data. RIEI separates emitter and receiver features; DRIFT combines feature disentanglement with adversarial learning \cite{riei,drift}. IB-RFF uses an information bottleneck to reduce receiver-related redundancy \cite{ib}, SDG constructs and aligns virtual channel domains \cite{sdg}, and receiver-agnostic RFFI uses adversarial representation learning \cite{receiver_agnostic}. STAR combines receiver-discrimination and feature-orthogonality objectives with confidence-filtered pseudo-labels to learn transferable transmitter representations \cite{star}. RIEI, DRIFT, IB-RFF, and SDG use ordinary pseudo-labeling with a 0.95 confidence threshold and simulated space--ground augmentation. The reported STAR configuration uses its own 0.90 pseudo-label threshold with channel augmentation; the receiver-agnostic result uses supervised training with augmentation. All comparisons use the project implementations or adaptations under the stated data roles.
-
-\section{Experimental Results}
-
-
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=.91\textwidth]{figures/report_source_receivers.pdf}
@@ -338,32 +332,30 @@ We compare PAMF with six methods trained on the source data. RIEI separates emit
 \label{fig:source_count}
 \end{figure*}
 
-\subsection{Comparison under Different Data Settings}
-We first compare identifiers across receiver and data settings, then evaluate DURA on the same impaired observations. The architecture comparison isolates the multibranch design under shared CE training; matched training controls distinguish clean-data semi-supervision from restoration gains. Condition-level and transmitter-level analyses show where these effects vary.
-Table~\ref{tab:main} compares identification on unseen receivers. PAMF achieves 88.29\% clean accuracy and a 71.16\% mean across the six simulated conditions. STAR is the strongest direct comparator on both measures, at 76.17\% and 68.14\%, respectively. PAMF therefore leads by 12.12 percentage points (pp) on clean data and 3.02 pp on the six-condition mean. The smaller advantage under channel impairments motivates the condition-level analysis below. The reported standard deviations describe identifier-seed variation on the fixed benchmark.
+Table~\ref{tab:main} compares the trained identifiers on unseen receivers. Without restoration, PAMF achieves 88.29\% clean accuracy and a 71.16\% mean across the six simulated conditions. STAR is the strongest direct comparator on both measures, at 76.17\% and 68.14\%, respectively. The gap narrows from 12.12 pp on clean recordings to 3.02 pp under simulated impairments. These comparisons reflect differences in both architecture and training.
 
-\begin{figure}[!t]
-\centering\includegraphics[width=\columnwidth]{figures/seven_scenes.pdf}
-\caption{Main-split cross-receiver accuracy before and after DURA-LU. Points and error bars show mean and sample SD over three identifier seeds. Each scene uses 126,000 physical records; the same restorer is shared across seeds.}\label{fig:scenes}
-\end{figure}
+Fig.~\ref{fig:conditions} shows where this gap closes. PAMF leads the direct classifiers in all three suburban conditions and at high urban elevation (U-H). STAR leads at middle and low urban elevations (U-M and U-L). In U-L, PAMF reaches 51.99\% and STAR 60.64\%. This reversal occurs in the environment with the highest modeled blockage probability (Table~\ref{tab:channel}). Blockage, path gain, and multipath vary together, so their individual effects cannot be isolated from this comparison.
 
-Fig.~\ref{fig:conditions} shows that the ranking depends on the propagation condition. Among direct methods, PAMF leads in all three suburban conditions and high-elevation urban (U-H), whereas STAR leads in middle- and low-elevation urban conditions (U-M and U-L). In U-L, PAMF reaches 51.99\% and STAR reaches 60.64\%. The mean advantage therefore coexists with a substantial deficit in the most challenging urban condition.
-
-The D0 holdouts distinguish a date change on seen receivers from a simultaneous change of date and receiver. Under the joint shift, direct PAMF reaches $82.80\%\pm0.93\%$ clean accuracy and $68.81\%\pm0.83\%$ six-condition accuracy. On the 30,000 D0 records per condition from seen source receivers, the six-condition means are 80.63\% for PAMF and 89.97\% for STAR, with clean means of 95.92\% and 97.73\%, respectively. STAR leads on this seen-receiver date holdout, whereas PAMF leads on the Main split with unseen receivers from D1--D3. These results describe different receiver and date populations.
+The D0 holdouts distinguish a change in recording date from a simultaneous change in date and receiver. On unseen receivers and a held-out date, direct PAMF reaches $82.80\%\pm0.93\%$ clean accuracy and $68.81\%\pm0.83\%$ six-condition accuracy. On the 30,000 D0 records per condition from familiar receivers, the six-condition means are 80.63\% for PAMF and 89.97\% for STAR, with clean means of 95.92\% and 97.73\%, respectively. STAR leads on this date holdout, whereas PAMF leads on the Main split with unseen receivers from D1--D3. The reversal matters for the deployment in Fig.~\ref{fig:overview}. A recording from another day on familiar hardware and a recording on a new receiver test different forms of transfer, even when the transmitter identities are unchanged.
 
 Table~\ref{tab:settings} examines receiver partitions, label fractions, source-receiver counts, and a ten-class task. On the two alternative receiver partitions, PAMF reaches 60.35\% and 68.72\%, compared with 61.81\% and 68.07\% for STAR. With 1\% and 5\% of source training records labeled, PAMF reaches 69.86\% and 70.73\%, while STAR reaches 70.44\% and 66.83\%. The 1\% figure refers to the training pool: 630 labeled training records are accompanied by a separate set of 27,000 labeled validation records. In the ten-class setting, which uses separate data and models, PAMF reaches 62.09\% and STAR reaches 70.44\%. The ranking thus depends on the data setting as well as the channel.
+
+Increasing the number of ground receivers also changes the amount and diversity of source data. To keep the evaluation population fixed, Fig.~\ref{fig:source_count} uses six common target receivers. Direct PAMF rises from 46.18\% with one source to 70.42\% with three, then falls to 69.67\% with four. STAR reaches 67.14\% with four sources. The second source makes cross-receiver pairing in \eqref{eq:pair} possible. Each additional receiver also contributes more training data. The five-source point reuses the Main models on six of the seven targets in Table~\ref{tab:main}. The plot also includes receiver-agnostic RFFI, and each restored point uses a restorer matched to that source setting.
+
+To examine receiver diversity under a fixed sample budget, each source configuration uses 1,080 labeled, 10,800 unlabeled, and 1,080 validation records. Each method uses one trained identifier per configuration and the same six target receivers. Results for one to five sources average three receiver combinations; the six-source result uses one. PAMF rises from 51.54\% with one source to 71.12\% with six. STAR reaches 51.14\% and 71.19\%, respectively. The receiver combinations and limited model count constrain interpretation.
+
+We also evaluate the frozen models on RX 24-12, a receiver outside the main and alternative splits but from the same WiSig collection and acquisition dates. Its 20,216 records span six transmitters. Transmitter 14-10 accounts for only 21 records (0.104\%) but contributes one sixth of macro accuracy. We therefore report both mean per-transmitter recall and accuracy weighted by record count. One frozen identifier and one restorer process all observations without target adaptation.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=.94\columnwidth]{figures/seven_scenes.pdf}
+\caption{Main-split cross-receiver accuracy before and after DURA-LU. Points and error bars show mean and sample SD over three identifier seeds. Each scene uses 126,000 physical records; the same restorer is shared across seeds.}\label{fig:scenes}
+\end{figure}
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{figures/report_restoration_transfer.pdf}
 \caption{Cross-identifier restoration transfer on the Main split. Each point is the mean six-condition cross-receiver accuracy over three identifier seeds; one DURA-LU restorer and the same physical records are shared across identifiers.}
 \label{fig:transfer}
 \end{figure}
-
-The source-count comparison in Fig.~\ref{fig:source_count} uses the same six target receivers throughout. Direct PAMF increases from 46.18\% with one source to 70.42\% with three, then reaches 69.67\% with four; at four sources, STAR reaches 67.14\%. With one source receiver, no cross-receiver unlabeled pairs are available. The figure also includes receiver-agnostic RFFI, which is absent from Table~\ref{tab:settings}. Both source composition and the number of training samples change with source count; the restoration curve additionally uses a matched restorer for each setting. The five-source point reuses the Main-split models on six targets, whereas Table~\ref{tab:main} uses seven.
-
-To examine receiver diversity under a fixed sample budget, each source configuration uses 1,080 labeled, 10,800 unlabeled, and 1,080 validation records. Each method uses one trained identifier per configuration and the same six target receivers. Results for one to five sources average three receiver combinations; the six-source result uses one. PAMF rises from 51.54\% with one source to 71.12\% with six. STAR reaches 51.14\% and 71.19\%, respectively. The receiver combinations and limited model count constrain interpretation.
-
-The receiver holdout evaluates frozen PAMF and DURA on RX 24-12, disjoint from the source receivers and absent from four principal compact receiver lists. The receiver belongs to the same WiSig source and three acquisition dates. Its 20,216 records span six transmitters; transmitter 14-10 has only 21 records (0.104\%) but contributes one sixth of macro accuracy. We report per-transmitter macro and sample-weighted accuracy because the classes are imbalanced. The comparison uses one frozen identifier and one restorer, with no target adaptation.
 
 \begin{table}[!t]
 \caption{Held-out RX 24-12. Accuracy (\%) for one frozen identifier and one shared restorer. Macro accuracy is mean per-transmitter recall; weighted accuracy weights records equally. Each view reuses the same 20,216 physical records. Differences use unrounded values.}
@@ -376,7 +368,7 @@ PAMF+DURA & \textbf{82.75} & \textbf{71.67} & \textbf{82.99}\\
 \bottomrule\end{tabular}
 \end{table}
 
-As shown in Table~\ref{tab:heldrx}, DURA increases the six-condition macro accuracy by 5.54 pp, while clean macro accuracy falls by 0.71 pp. The clean macro difference is sensitive to the 21-record class. The restoration effect varies across transmitters: for 8-20, six-condition recall decreases from 87.70\% to 73.68\%. This same-source, single-receiver result complements the Main split and does not measure variation across new receivers or independently retrained models.
+As shown in Table~\ref{tab:heldrx}, DURA increases the six-condition macro accuracy by 5.54 pp, while clean macro accuracy falls by 0.71 pp. The clean difference is sensitive to the 21-record class. The aggregate gain also masks a loss for one transmitter. Specifically, for 8-20, six-condition recall decreases from 87.70\% to 73.68\%. The comparison describes one additional receiver with a fixed identifier and restorer.
 
 \subsection{Restoration and Channel Stress}
 \begin{figure*}[!t]
@@ -385,7 +377,7 @@ As shown in Table~\ref{tab:heldrx}, DURA increases the six-condition macro accur
 \label{fig:architectures}
 \end{figure*}
 
-The restoration comparison uses the same PAMF identifiers and physical records before and after Main-split DURA-LU. Clean accuracy changes little, from 88.29\% to 88.33\%, while the six-condition mean rises from $71.16\%\pm0.41\%$ to $79.90\%\pm0.82\%$, a gain of 8.74 pp. The largest gain occurs in U-L, from 51.99\% to 68.57\%; the restored six-condition macro-F1 is $79.88\%\pm0.82\%$. These SDs describe three identifier seeds evaluated with the same restorer (Fig.~\ref{fig:scenes}). Fig.~\ref{fig:transfer} compares the restorer across identifiers.
+Fig.~\ref{fig:scenes} returns to the seven unseen receivers in the Main split. Processing the same recordings with DURA-LU changes clean PAMF accuracy from 88.29\% to 88.33\%. Across the six simulated conditions, mean accuracy rises from $71.16\%\pm0.41\%$ to $79.90\%\pm0.82\%$, a gain of 8.74 pp. The largest increase occurs in U-L, from 51.99\% to 68.57\%. The restored six-condition macro-F1 is $79.88\%\pm0.82\%$. These SDs describe three identifier seeds evaluated with one shared restorer.
 
 \begin{table}[!t]
 \caption{Restoration-stage comparison on the Main split. Accuracy (\%) is averaged over three PAMF seeds on 126,000 cross-receiver records per view. The internal coarse estimate and one-stage output come from the shared DURA; CoarseOnly is trained separately.}
@@ -403,16 +395,6 @@ CoarseOnly & \textbf{86.65} & \textbf{73.96} & \textbf{57.30}\\
 Two DURA stages & \textbf{88.33} & \textbf{79.90} & \textbf{68.57}\\
 \bottomrule\end{tabular}
 \end{table}
-
-Table~\ref{tab:stages} separates the restoration outputs. The full two-stage output exceeds the first-stage intermediate output by 7.50 pp and the separately trained CoarseOnly output by 5.94 pp on the six-condition mean. The internal coarse estimate alone yields 25.19\%, showing that it is an intermediate representation rather than an adequate standalone replacement for the final output. These results characterize the downstream effect of the two-stage reconstruction in \eqref{eq:operator} and \eqref{eq:dura}. The reported accuracies evaluate restored IQ through PAMF; they do not establish unique recovery of the transmitter waveform or the physical channel. The three identifier seeds share the same DURA, so this comparison does not measure restorer-training variability.
-
-The aggregate U-L gain is uneven across transmitters. Mean recall rises for five classes, including 6-15 from 53.93\% to 94.82\%, but falls for 8-20 from 80.87\% to 66.31\%. Even after restoration, recall for 14-7 is 41.60\%. For 8-20, mean precision and F1 nevertheless increase. The overall gain therefore does not imply a recall improvement for every transmitter.
-
-The same restored observations also allow comparison across frozen identifiers (Fig.~\ref{fig:transfer}). The six-condition mean rises from 55.63\% to 67.58\% for receiver-agnostic RFFI, but changes only from 68.14\% to 67.96\% for STAR. Together with the PAMF result, this comparison shows that the same restoration output affects identifiers differently.
-
-A separate stress experiment uses a frozen PAMF identifier, one DURA, and 3,072 paired cross-receiver physical records per condition. Across four additional simulated realizations, which vary the receiver simulation and per-record channel while reusing these records, the mean six-condition accuracy changes from 72.04\% to 80.96\% after restoration. The four paired gains average 8.92 pp; they measure variation across simulations with fixed models and records. Under a middle-elevation urban stress with 15-kHz residual-frequency-offset standard deviation, direct and restored accuracies are 45.08\% and 45.41\%. Under three-tap Rayleigh fading with sample delays $(0,2,7)$, mean powers $(0.65,0.25,0.10)$, and 14-dB additive-noise SNR, accuracy decreases from 37.30\% to 26.17\% after restoration. These results indicate that restoration gains depend on the simulated conditions.
-
-
 
 \begin{table}[!t]
 \caption{Model size and counted inference operations for one six-class $2\times256$ IQ window. FP32 parameter storage uses four bytes per parameter. Operations are twice the counted convolution and matrix MACs; FFT, normalization, elementwise, path-signature, and other functional operations are only partly covered.}
@@ -439,12 +421,20 @@ Transformer (6 layers) & 18,921,990 & 72.18 & 2,466.78\\
 \bottomrule\end{tabular}
 \end{table}
 
-\subsection{Network Architecture Comparison}
-Fig.~\ref{fig:architectures} compares the three-view PAMF architecture with twelve generic networks using CE training without channel augmentation; Table~\ref{tab:complexity} reports their model size and counted operations. Each architecture is trained for 200 epochs with eight model seeds and evaluated on 126,000 clean observations from unseen receivers. PAMF-CE reaches $82.05\%\pm1.08\%$ accuracy, compared with $75.05\%\pm1.19\%$ for ResNet-50-1D, the strongest generic comparator by mean accuracy. The 7.00-pp difference under the shared training setting supports the cross-receiver value of the multibranch architecture. The accompanying macro-F1 results summarize performance across transmitter classes.
+Table~\ref{tab:stages} separates the restoration outputs. The full two-stage output exceeds the first-stage intermediate output by 7.50 pp and the separately trained CoarseOnly output by 5.94 pp on the six-condition mean. The internal coarse estimate alone yields 25.19\%, showing that it is an intermediate representation rather than an adequate standalone replacement for the final output. These results characterize the downstream effect of the two-stage reconstruction in \eqref{eq:operator} and \eqref{eq:dura}. The reported accuracies evaluate restored IQ through PAMF; they do not establish unique recovery of the transmitter waveform or the physical channel. The three identifier seeds share the same DURA, so this comparison does not measure restorer-training variability.
 
+The aggregate U-L gain is uneven across transmitters. Mean recall rises for five classes, including 6-15 from 53.93\% to 94.82\%, but falls for 8-20 from 80.87\% to 66.31\%. Even after restoration, recall for 14-7 is 41.60\%. For 8-20, mean precision and F1 nevertheless increase. The overall gain therefore does not imply a recall improvement for every transmitter.
 
+The same restored observations also allow comparison across frozen identifiers (Fig.~\ref{fig:transfer}). The six-condition mean rises from 55.63\% to 67.58\% for receiver-agnostic RFFI, but changes only from 68.14\% to 67.96\% for STAR. Together with the PAMF result, this comparison shows that the same restoration output affects identifiers differently.
 
-PAMF has 232,993 parameters and requires 0.89 MiB for FP32 parameters. The two-stage DURA adds 266,951 parameters, giving the combined system 499,944 parameters and 1.91 MiB of FP32 parameters. The combined parameter count is 87.0\% lower than that of ResNet-18-1D. These results support compact model storage, alongside the accuracy gains reported above. The operation counts cover a subset of operators, and target-payload latency and peak memory remain to be measured. Table~\ref{tab:ablation} examines branch contributions under a shorter training budget.
+A separate stress experiment uses a frozen PAMF identifier, one DURA, and 3,072 paired cross-receiver physical records per condition. Across four additional simulated realizations, which vary the receiver simulation and per-record channel while reusing these records, the mean six-condition accuracy changes from 72.04\% to 80.96\% after restoration. The four paired gains average 8.92 pp; they measure variation across simulations with fixed models and records. Under a middle-elevation urban stress with 15-kHz residual-frequency-offset standard deviation, direct and restored accuracies are 45.08\% and 45.41\%. Under three-tap Rayleigh fading with sample delays $(0,2,7)$, mean powers $(0.65,0.25,0.10)$, and 14-dB additive-noise SNR, accuracy decreases from 37.30\% to 26.17\% after restoration. These results indicate that restoration gains depend on the simulated conditions.
+
+\subsection{Network Architecture Comparison}\label{sec:networks}
+Table~\ref{tab:complexity} places the accuracy comparisons in the context of model size. PAMF has 232,993 parameters (0.89 MiB in FP32). The optional DURA front end adds 266,951 parameters (1.02 MiB). Together the networks use 499,944 parameters, 87.0\% fewer than ResNet-18-1D. The combined weight footprint is 1.91 MiB.
+
+The storage advantage does not extend to every operation count. The combined system requires 67.85 million counted operations, compared with 30.69 million for ResNet-18-2D and 62.96 million for ResNet-50-2D. These partial counts leave latency and peak memory on the target hardware undetermined.
+
+The main comparison varies both the identifier and its training objective. To isolate the architecture, we train all thirteen networks in Fig.~\ref{fig:architectures} for 200 epochs with cross-entropy on labeled data and no channel augmentation. We evaluate each network over eight model seeds on 126,000 clean observations from unseen receivers. Three-view PAMF reaches $82.05\%\pm1.08\%$, compared with $75.05\%\pm1.19\%$ for ResNet-50-1D, the strongest generic network by mean accuracy. The 7.00-pp gap is present without pseudo-labels or restoration.
 
 \begin{table}[!t]
 \caption{Structural ablations on unseen receivers after 50 epochs. CE and complete semi-supervised (SSL) training regimes use their respective full structures as references. Both use channel augmentation; CE uses natural order and SSL the fixed traversal, except when SIG-TIME is removed. Bold denotes reference configurations. Mean $\pm$ sample SD over three identifier seeds; percentages.}
@@ -464,6 +454,15 @@ SSL, without SIG-TIME & $82.06\pm0.78$ & $67.32\pm0.67$\\
 SSL, without time coordinate & $87.56\pm0.60$ & $71.62\pm0.70$\\
 \bottomrule\end{tabular}
 \end{table}
+
+\subsection{Ablation Studies}
+Table~\ref{tab:ablation} compares branch removals within two training regimes. Both use channel augmentation, 50 epochs, and three seeds. The CE control uses natural local order, whereas the semi-supervised model uses the fixed traversal. These controls test individual branches under a different training budget from the network comparison in Section~\ref{sec:networks}.
+
+Removing the nonlinear-memory branch produces the largest decrease in six-condition mean accuracy among the reported branch ablations in both regimes, 7.21 pp under CE and 6.78 pp under semi-supervised training. Clean accuracy also falls, from 83.69\% to 78.74\% and from 88.29\% to 83.97\%, respectively. Equation~\eqref{eq:pa} applies amplitude-dependent transformations to delayed samples, and the learned layers combine the resulting responses across delays. The consistent losses support the use of this representation across receivers. Because the input is received IQ, the ablation does not isolate the transmitter's power amplifier.
+
+The other branches have more selective effects. Removing the preamble-response branch affects clean accuracy more than the six-condition mean in both regimes. Under semi-supervised training, removing SIG-TIME reduces clean accuracy from 88.29\% to 82.06\% and the six-condition mean from 71.16\% to 67.32\%. Under CE, the corresponding mean changes from 71.40\% to 70.52\%. The larger loss in the semi-supervised regime includes the removal of the path on which the fixed permutation acts.
+
+Omitting just the progress coordinate preserves the local path and raises the semi-supervised six-condition mean slightly, from 71.16\% to 71.62\%. The comparison distinguishes the contribution of the path representation as a whole from that of its explicit time coordinate.
 
 \begin{table}[!t]
 \caption{Six-condition cross-receiver accuracy (\%) in the augmentation and pseudo-label factorial. Sup denotes supervised training and PL ordinary pseudo-labeling; PAMF controls use natural local order. Bold highlights the PAMF augmentation and PL comparisons. Complete PAMF additionally uses receiver-aware feature operations and fixed traversal (Table~\ref{tab:main}). Means over three seeds.}
@@ -494,37 +493,23 @@ Ordinary PL & 86.04 & 86.08 & 71.05 & 78.52 & 51.98 & 68.05\\
 \bottomrule\end{tabular}
 \end{table}
 
-\subsection{Ablation Studies}
-PAMF-CE uses true-label cross-entropy without unlabeled training; PAMF-Sup uses the complete labeled objective; and PAMF-PL adds ordinary confidence-filtered pseudo-labeling. Unless stated otherwise, these controls use natural local order. Complete PAMF additionally uses the receiver-aware unlabeled objective and fixed local permutation. Table~\ref{tab:ablation} compares branch removals within each training regime. The structural ablations use 50 epochs and three seeds, compared with 200 epochs and eight seeds in the architecture comparison. On clean unseen-receiver data, removing the PA-inspired branch reduces accuracy from 83.69\% to 78.74\% under CE and from 88.29\% to 83.97\% under complete semi-supervised training. Among the reported branch removals, this produces the largest six-condition mean decrease in both regimes: 7.21 pp and 6.78 pp, respectively. The basis in \eqref{eq:pa} represents amplitude-dependent nonlinearities at delayed samples, and learned layers combine the delays to form a complementary feature. Since the branch operates on received IQ, the ablation supports the usefulness of that representation without isolating the transmitter's power-amplifier distortion.
-
-Other removals have smaller or training-dependent effects. Removing the reference-response branch mainly reduces clean accuracy. The semi-supervised configuration without SIG-TIME reaches 82.06\% clean accuracy, compared with 88.29\% for the full configuration; this removal also removes the path on which local permutation acts. Its six-condition mean decreases by 3.8 pp, compared with about 0.9 pp under CE. Removing the time coordinate slightly increases the semi-supervised six-condition mean. These results characterize the tested configurations within each training regime.
-
-
-
-
-
-
-
 Table~\ref{tab:factorial} separates channel augmentation from ordinary pseudo-labeling. For PAMF, augmentation raises supervised six-condition accuracy from 43.48\% to 71.29\%, an increase of 27.80 pp using unrounded values; adding ordinary PL under augmentation changes it to 71.05\%. The corresponding clean means are 85.94\% and 86.04\%. Augmentation has different effects across methods: the supervised RIEI mean decreases, while those of DRIFT, IB-RFF, and SDG increase. Each comparison uses the method's registered objective and budget.
-
-
 
 Table~\ref{tab:training_dura} compares the training controls with the same restoration front end. The supervised control and complete PAMF share the labeled objective and fixed permutation. Their direct clean means are 87.39\% and 88.29\%, respectively, a 0.90-pp increase; with DURA, their clean means are 87.48\% and 88.33\%, respectively. Thus the receiver-aware semi-supervised objective improves clean cross-receiver accuracy in this matched comparison.
 
 Across the six simulated conditions, the supervised and complete PAMF identifiers reach 72.53\% and 71.16\% directly, and 79.51\% and 79.90\% with DURA. The direct semi-supervised mean is 1.36 pp lower than the supervised control, while DURA raises their respective means by 6.98 pp and 8.74 pp. Ordinary PL reaches 71.05\% directly and 78.52\% after restoration; it uses natural order, so its difference from complete PAMF also includes temporal ordering. These comparisons distinguish the observed clean-data benefit of the training objective from the restoration gains on impaired signals.
 
 \section{Discussion}
-Under shared CE training, PAMF's multibranch architecture outperforms the generic networks on clean unseen receivers. Relative to the matched supervised control, semi-supervision adds 0.90 pp on clean data but yields a lower direct six-condition mean. DURA improves both identifiers on impaired signals; source channel augmentation also affects these results.
+The controlled comparisons identify distinct sources of accuracy. PAMF retains a clean advantage with a common CE objective, and removing the nonlinear-memory branch reduces accuracy under both training regimes. The local path features show a different pattern. Removing SIG-TIME has a larger effect under semi-supervised training, while retaining the path and omitting only its time coordinate slightly improves the six-condition mean. The evidence for nonlinear memory is therefore more consistent across these training regimes than the evidence for the time coordinate.
 
-Restoration effects depend on the downstream identifier and impairment. The same DURA output improves PAMF and receiver-agnostic RFFI while leaving STAR nearly unchanged. The U-L aggregate gain coexists with a transmitter-level recall loss, and accuracy falls after restoration under Rayleigh stress. These differences motivate condition- and class-level evaluation.
+The choice of training and restoration also depends on the observation. Unlabeled source data improve clean identification in the matched comparison. Under simulated impairments, channel augmentation accounts for most of the gain in the supervised factorial experiment, and DURA further improves the frozen PAMF identifiers. A higher average after restoration can nevertheless conceal reduced recall for an individual transmitter. The small change for STAR and the loss under Rayleigh fading also show why the front end should be evaluated with the intended classifier and channel.
 
-The evaluation uses terrestrial WiSig recordings with simulated impairments. The four new simulations vary receiver and channel realizations with fixed models and records; the three identifier seeds share one restorer. RX 24-12 is a same-source holdout evaluated with a fixed identifier and imbalanced classes. Future validation should include independent measurements and receivers, independently retrained restorers, spaceborne observations, and target hardware.
-
-
+Our tests pair terrestrial WiSig observations before and after simulated impairments. The additional channel realizations reuse the same records and fixed models, and the three main identifier seeds share one restorer. The RX 24-12 holdout adds one receiver from the same collection. Independent receiver populations, separately trained restorers, and measured satellite links are needed to assess how these gains transfer to deployment.
 
 \section{Conclusion}
-We presented a physics-aware multibranch fusion identifier (PAMF) for cross-receiver radio frequency fingerprint identification (RFFI). Its temporal, spectral, nonlinear-memory, reference-response, and local path representations support identification on unseen receivers. Under matched CE training, the architecture reaches 82.05\% clean accuracy, compared with 75.05\% for the strongest generic network. Receiver-aware semi-supervised training raises the clean mean from 87.39\% to 88.29\% against a matched supervised control. To address simulated space--ground impairments, the frozen DURA front end raises the complete PAMF six-condition mean from 71.16\% to 79.90\%; on that mean, the final output exceeds the first-stage intermediate and separately trained CoarseOnly outputs. The two models together contain 499,944 parameters, requiring 1.91 MiB of FP32 parameter storage. A same-source receiver holdout and repeated simulations add supporting evidence, while class-level and Rayleigh stress results reveal conditions where restoration reduces accuracy. These findings motivate further evaluation on independent data and target hardware.
+PAMF identifies enrolled transmitters at unseen receivers using complementary waveform and local path features. With a common cross-entropy objective, it achieves 82.05\% clean accuracy versus 75.05\% for the strongest generic network. Matched semi-supervised training raises clean accuracy from 87.39\% to 88.29\%, with a lower direct mean under the six simulated impairments. For the same frozen PAMF identifiers, DURA raises that mean from 71.16\% to 79.90\%. The final output exceeds both the first-stage intermediate output and the separately trained CoarseOnly model on this six-condition mean. The two networks together require 1.91 MiB of FP32 weights. The loss under Rayleigh fading makes channel coverage a priority for evaluation on measured satellite links.
 
+\IEEEtriggeratref{13}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
