@@ -100,7 +100,7 @@ def sample(states,ref,clean):
 
 
 @torch.no_grad()
-def cache(project,side,bank,rows,stack,batch):
+def cache(project,side,bank,rows,stack,batch,*,features=sample,tag=TAG):
     clean=bank["clean"][rows.tolist()]
     if len(clean)!=1800:
         raise ValueError("Expected 1800 distinct same-domain waveform records")
@@ -117,9 +117,9 @@ def cache(project,side,bank,rows,stack,batch):
             for i in range(0,len(clean),batch):
                 states=weak.stages(*stack[:2],signal[i:i+batch].cuda())[2]
                 target=clean[i:i+batch].cuda()
-                parts=[sample(states,states[:,j],target) for j in (2,4)]
+                parts=[features(states,states[:,j],target) for j in (2,4)]
                 batches.append(tuple(torch.stack(k,1).cpu() for k in zip(*parts,strict=True)))
-            print(TAG+"_PAIRS",side,view,draw,len(clean),flush=True)
+            print(tag+"_PAIRS",side,view,draw,len(clean),flush=True)
     values=t.n.j.pack(batches)
     if not all(v.shape[:2]==(9000,2) and bool(v.isfinite().all()) for v in values):
         raise ValueError("Invalid same-domain cross-fit samples")
@@ -127,14 +127,14 @@ def cache(project,side,bank,rows,stack,batch):
 
 
 class Estimator(nn.Module):
-    def __init__(self,width):
+    def __init__(self,width,outputs=6):
         super().__init__()
         self.register_buffer("center",torch.zeros(width))
         self.register_buffer("scale",torch.ones(width))
         self.input=nn.Sequential(nn.Linear(width,64),nn.LayerNorm(64),nn.SiLU())
         self.blocks=nn.ModuleList(nn.Sequential(nn.Conv1d(64,64,3,padding=d,dilation=d,groups=8),
             nn.SiLU(),nn.Conv1d(64,64,1)) for d in (1,2,4))
-        self.predict=nn.Sequential(nn.LayerNorm(64),nn.Linear(64,48),nn.SiLU(),nn.Linear(48,12))
+        self.predict=nn.Sequential(nn.LayerNorm(64),nn.Linear(64,48),nn.SiLU(),nn.Linear(48,2*outputs))
         nn.init.zeros_(self.predict[-1].weight)
         nn.init.zeros_(self.predict[-1].bias)
 
@@ -153,12 +153,12 @@ def fold_indices(n):
     return order[:n//2],order[n//2:]
 
 
-def train_one(x,target,weight,ids,seed,steps):
+def train_one(x,target,weight,ids,seed,steps,*,tag=TAG):
     torch.manual_seed(seed)
     n=x.shape[0]//5
     if x.shape[0]!=n*5 or len(ids.unique())!=len(ids) or ids.min()<0 or ids.max()>=n:
         raise ValueError("Invalid paired waveform roles")
-    model=Estimator(x.shape[-1]).to(x.device)
+    model=Estimator(x.shape[-1],target.shape[-1]).to(x.device)
     # Only these physical IDs supply statistics, for both reference roles and all five views.
     members=(ids[None,:]+n*torch.arange(5)[:,None]).reshape(-1).to(x.device)
     sd,mu=torch.std_mean(x[members],dim=(0,1,2))
@@ -189,7 +189,7 @@ def train_one(x,target,weight,ids,seed,steps):
         schedule.step()
         if step in (1,steps//2,steps):
             history.append([step,float(loss.detach())])
-            print(TAG+"_FIT",seed,*history[-1],flush=True)
+            print(tag+"_FIT",seed,*history[-1],flush=True)
     return model.eval().requires_grad_(False),history
 
 
@@ -356,7 +356,8 @@ def summary(panes,side):
 
 
 @torch.no_grad()
-def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models,reader,control,batch,risk,heads):
+def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models,reader,control,batch,risk,heads,
+             *,predict_fn=predict,reduce_fn=summary,tag=TAG):
     classes=q.dual.identity.CLASSES_PER_SIDE[side]
     panels=[]
     for view,signals in enumerate(a.draw_views(project,side,bank,rows,index)):
@@ -369,7 +370,7 @@ def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models
             data=r.grid(y,stack,gate,parent,frame)
             idx=old.routes(data,models,risk)[:,old.ROUTES.index(old.PRIMARY)]
             _,before,use,_,_=old.waveform(data,idx,frame,weights)
-            waves,amount=predict(data,idx,heads)
+            waves,amount=predict_fn(data,idx,heads)
             # Keep the exact precomputed first-step IQ to avoid endpoint subtraction roundoff.
             torch.testing.assert_close(waves[:,1],before[:,0],atol=2e-6,rtol=2e-6)
             waves[:,1]=before[:,0]
@@ -390,13 +391,13 @@ def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models
             chunks.append(tuple(v.cpu() for v in (torch.cat((static,result[:,:4]),1)==target,result[:,4:]==target,
                 idx,enabled,use,amount,measured)))
         panels.append(t.n.j.pack(chunks))
-        print(TAG+"_VIEW",side,index,view,len(rows),flush=True)
+        print(tag+"_VIEW",side,index,view,len(rows),flush=True)
     if len(panels)!=1+2*a.REPEATS:
         raise ValueError("Incomplete simulation schedule")
     cuts=dict(clean=panels[:1],disturbed=panels[1:],suburban=panels[1::2],urban=panels[2::2])
     for j in range(a.REPEATS):
         cuts[f"draw{j+1}"]=panels[1+2*j:3+2*j]
-    return {name:summary(parts,side) for name,parts in cuts.items()}
+    return {name:reduce_fn(parts,side) for name,parts in cuts.items()}
 
 
 def run(project,side,out):
