@@ -8,6 +8,7 @@ from .io import read, require, write
 from . import scalr_pilot as pilot, scalr_orbit_pilot as suite
 
 CONFIG = 'configs/pamf_phase2_scalr_stability_20261213.json'
+CENTROID = 'configs/pamf_phase2_scalr_centroid_20261213.json'
 
 
 def units(cfg):
@@ -18,9 +19,9 @@ def local(cfg, pool):
     return dict(cfg, episode=pool+'/'+cfg['mix'], receivers=cfg['pools'][pool])
 
 
-def run_worker(indices):
+def run_worker(indices, config=CONFIG):
     import torch
-    cfg, rt, root = pilot.runtime(CONFIG)
+    cfg, rt, root = pilot.runtime(config)
     models = pilot._freeze(cfg, rt)
     before = [a.detach().clone() for a in models[0].state_dict().values()]
     for index in indices:
@@ -59,13 +60,15 @@ def verify(cfg, root):
     return peaks
 
 
-def launch():
-    cfg, _, root = pilot.runtime(CONFIG)
+def launch(config=CONFIG):
+    cfg, _, root = pilot.runtime(config)
     devices = os.environ['CUDA_VISIBLE_DEVICES'].split(',')
     require(3 <= len(devices) <= 6 and len(devices)==len(set(devices)), 'Expected 3-6 distinct GPUs')
     root.mkdir(exist_ok=False)
     workers = []
     command = [sys.executable, '-u', '-m', 'experiments.pamf_phase2_practical.scalr_stability_pilot']
+    if config == CENTROID:
+        command.append('--centroid')
     for slot,gpu in enumerate(devices):
         ids = list(range(slot, len(units(cfg)), len(devices)))
         with (root / f'worker{slot}.log').open('x') as log:
@@ -82,9 +85,9 @@ def launch():
     subprocess.run(command + ['score'], check=True)
 
 
-def score():
+def score(config=CONFIG):
     from .episodic_score import run
-    cfg, rt, root = pilot.runtime(CONFIG)
+    cfg, rt, root = pilot.runtime(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Global closure required')
     verify(cfg, root)
     for pool,rx in units(cfg):
@@ -98,10 +101,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['launch','predict','score'])
     parser.add_argument('--indices', nargs='+', type=int)
+    parser.add_argument('--centroid',action='store_true')
     args = parser.parse_args()
+    config = CENTROID if args.centroid else CONFIG
     if args.action == 'launch':
-        launch()
+        launch(config)
     elif args.action == 'score':
-        score()
+        score(config)
     else:
-        run_worker(args.indices)
+        run_worker(args.indices,config)
