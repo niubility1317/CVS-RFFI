@@ -23,3 +23,9 @@
 源端冻结后预测 15 个接收机各 2000 包。仅在每行全部预测冻结后独立评分，单种子 2026092702。
 
     "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe" -u -m experiments.pamf_lora_main.star_b_iq8192_e200_report --root "E:/type10-7" --repo "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010" --ssh-config "E:/type10-7/tools/n607_ssh_config" --dataset "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers" --variants compact-fast aligned-fast
+
+## 启动核验（2026-12-13）
+
+N607 VERIFIED。执行版本 59f616c25d05a29791a7a58eae3773a05c3d8f86，归档传输和编译通过。源 L16/U32 真实数据和权重保存加载通过，测试中的 32 条全接受路径仅用于检查，正式训练阈值为 0.95。已核对 GPU 5、控制器 PID 2123579、训练 PID 2124000 的工作目录、命令、显存和日志增长。
+
+前两轮平均每轮 22.27 秒，含各 500 条 L/V 抽样评估。最终结论采用全 200 轮计时与全量评分。独立后台评分器 PID 53472，按 run 逐行等候 15 个接收机全部预测冻结。见 [启动记录](E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-compact-e200-pl095-s2026092702-r01/launch_readback.json)。
