@@ -1,0 +1,107 @@
+"""Matched MIX02, independent pool/receiver fits. Score only after all predictions."""
+import argparse
+import os
+import subprocess
+import sys
+
+from .io import read, require, write
+from . import scalr_pilot as pilot, scalr_orbit_pilot as suite
+
+CONFIG = 'configs/pamf_phase2_scalr_stability_20261213.json'
+
+
+def units(cfg):
+    return [(pool, rx) for pool, receivers in cfg['pools'].items() for rx in receivers]
+
+
+def local(cfg, pool):
+    return dict(cfg, episode=pool+'/'+cfg['mix'], receivers=cfg['pools'][pool])
+
+
+def run_worker(indices):
+    import torch
+    cfg, rt, root = pilot.runtime(CONFIG)
+    models = pilot._freeze(cfg, rt)
+    before = [a.detach().clone() for a in models[0].state_dict().values()]
+    for index in indices:
+        pool, rx = units(cfg)[index]
+        task = local(cfg, pool)
+        print('BEGIN', pool, rx, flush=True)
+        suite.predict(task, rt, root/pool, rx, models)
+        require(all(torch.equal(a,b) for a,b in zip(before, models[0].state_dict().values())),
+                'Frozen F state changed')
+        write(root/pool/rx/'worker.json', dict(status='FROZEN', rx=rx, episode=task['episode'],
+              F_updates=0, G_loaded=False, G_calls=0, query_fit=False, truth_read=False,
+              peak_cuda_bytes=torch.cuda.max_memory_allocated()))
+        print('FROZEN', pool, rx, flush=True)
+
+
+def verify(cfg, root):
+    peaks = {}
+    for pool,rx in units(cfg):
+        where = root/pool/rx
+        task = local(cfg, pool)
+        worker = read(where/'worker.json')
+        require(worker['status']=='FROZEN' and worker['rx']==rx and worker['episode']==task['episode'],
+                'Unfinished or mismatched receiver')
+        peaks[pool+'-'+rx] = worker['peak_cuda_bytes']
+        path = where/'predictions'
+        done = read(path/'complete.json')
+        index = read(path/'predictions.json')
+        expected = suite.expected(task, rx)
+        require(done['status']=='PREDICTIONS_COMPLETE' and done['query_fit'] is False
+                and done['truth_read'] is False and index['model_seed']==cfg['seed']
+                and index['capsule']==pilot._capsule(task,rx) and done['capsule_id']==index['capsule_id']
+                and len(index['rows'])==done['rows']==len(expected)
+                and pilot._keys(index['rows'])==expected
+                and all((path/r['prediction']).is_file() for r in index['rows']),
+                'Missing or misbound predictions')
+    return peaks
+
+
+def launch():
+    cfg, _, root = pilot.runtime(CONFIG)
+    devices = os.environ['CUDA_VISIBLE_DEVICES'].split(',')
+    require(3 <= len(devices) <= 6 and len(devices)==len(set(devices)), 'Expected 3-6 distinct GPUs')
+    root.mkdir(exist_ok=False)
+    workers = []
+    command = [sys.executable, '-u', '-m', 'experiments.pamf_phase2_practical.scalr_stability_pilot']
+    for slot,gpu in enumerate(devices):
+        ids = list(range(slot, len(units(cfg)), len(devices)))
+        with (root / f'worker{slot}.log').open('x') as log:
+            proc = subprocess.Popen(command+['predict','--indices', *map(str,ids)],
+                 env=dict(os.environ, CUDA_VISIBLE_DEVICES=gpu), stdout=log, stderr=subprocess.STDOUT)
+        workers.append(proc)
+        print('STARTED', slot, gpu, ids, proc.pid, flush=True)
+    status = [proc.wait() for proc in workers]
+    require(not any(status), 'Failed workers: '+str(status))
+    peaks = verify(cfg, root)
+    write(root/'predictions_complete.json', dict(status='ALL_PREDICTIONS_FIXED', units=len(peaks),
+           peak_cuda_bytes=peaks, F_updates=0, G_loaded=False, G_calls=0, query_fit=False, truth_read=False))
+    print('ALL_PREDICTIONS_FIXED', flush=True)
+    subprocess.run(command + ['score'], check=True)
+
+
+def score():
+    from .episodic_score import run
+    cfg, rt, root = pilot.runtime(CONFIG)
+    require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Global closure required')
+    verify(cfg, root)
+    for pool,rx in units(cfg):
+        where = root/pool/rx
+        run(rt, dict(prediction=where/'predictions', output=where/'scores'))
+        print('SCORED', pool, rx, flush=True)
+    print('SCORED_COMPLETE', flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=['launch','predict','score'])
+    parser.add_argument('--indices', nargs='+', type=int)
+    args = parser.parse_args()
+    if args.action == 'launch':
+        launch()
+    elif args.action == 'score':
+        score()
+    else:
+        run_worker(args.indices)
