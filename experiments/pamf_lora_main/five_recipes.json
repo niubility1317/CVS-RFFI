@@ -1,0 +1,88 @@
+{
+  "riei": {
+    "root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01",
+    "commit": "10843fdff7de211828a35377618db080e5aa7abf",
+    "epoch": 198,
+    "checkpoint": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/stage1.pt",
+    "training": {
+      "source_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+      "satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-author-w24sat-pl-m3-r01",
+      "u_satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
+      "ibrff_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-ibrff-author-manysig-s2023-r02/model_source",
+      "sdg_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-sdg-author-wisig-s2023-r01/model_source",
+      "method": "riei",
+      "riei_adam_weight_decay": 0.0001,
+      "gpu_memory_fraction": 0.25,
+      "riei_cosine_schedule": true,
+      "riei_lr_floor_ratio": 0.1,
+      "input_samples": 8192,
+      "riei_activation_checkpoint": true
+    }
+  },
+  "drift": {
+    "root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02",
+    "commit": "832b888c6b4ba0ac1ec76506f369f0c14d8c1486",
+    "epoch": 196,
+    "checkpoint": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/F/drift-2026092702/stage1.pt",
+    "training": {
+      "source_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+      "satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-author-w24sat-pl-m3-r01",
+      "u_satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
+      "ibrff_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-ibrff-author-manysig-s2023-r02/model_source",
+      "sdg_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-sdg-author-wisig-s2023-r01/model_source",
+      "method": "drift",
+      "drift_separation": "raw_negative_squared_distance_sum",
+      "drift_lambda_mse": 0.0002,
+      "drift_lambda_center": 0.01,
+      "drift_lambda_grl": 1,
+      "drift_pl_weight": 0.25,
+      "drift_rx_ce_weight": 0.5,
+      "gpu_memory_fraction": 0.2,
+      "input_samples": 8192,
+      "requested_pl_threshold": 0.95
+    }
+  },
+  "ibrff": {
+    "root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01",
+    "commit": "10843fdff7de211828a35377618db080e5aa7abf",
+    "epoch": 194,
+    "checkpoint": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/stage2.pt",
+    "training": {
+      "source_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+      "satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-author-w24sat-pl-m3-r01",
+      "u_satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
+      "ibrff_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-ibrff-author-manysig-s2023-r02/model_source",
+      "sdg_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-sdg-author-wisig-s2023-r01/model_source",
+      "method": "ibrff",
+      "ibrff_lr_factor": 0.5,
+      "ibrff_lr_patience": 10,
+      "ibrff_lr_min": 0.00001,
+      "gpu_memory_fraction": 0.15,
+      "input_samples": 8192
+    }
+  },
+  "sdg": {
+    "root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+    "commit": "b3c3a198a038efc83ef23830ae91a3ed43adac1c",
+    "epoch": 190,
+    "checkpoint": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/stage1.pt",
+    "training": {
+      "source_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+      "satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-author-w24sat-pl-m3-r01",
+      "u_satellite_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
+      "ibrff_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-ibrff-author-manysig-s2023-r02/model_source",
+      "sdg_model_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261019-phase1-sdg-author-wisig-s2023-r01/model_source",
+      "method": "sdg"
+    }
+  },
+  "author": {
+    "root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02",
+    "commit": "832b888c6b4ba0ac1ec76506f369f0c14d8c1486",
+    "epoch": 100,
+    "checkpoint": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/best.pt",
+    "training": {
+      "source_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+      "variant": "pl"
+    }
+  }
+}
