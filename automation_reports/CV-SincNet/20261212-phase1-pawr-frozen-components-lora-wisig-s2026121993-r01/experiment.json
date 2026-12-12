@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR locked measured-component confirmation on six distinct physical hold groups",
+  "description": "Frozen confirmation on other physical cohorts. First balanced peer gate with weak temporal DURA, paired spectral gain and joint movement at the measured component strength.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "324d81bcf9d3c61c29a8f7354da032448ea72551",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen same-domain 1943 increments, 1973 first balanced gate. Lock balanced/temporal_weak/component from 1983. Distinct physical records, same source-backed IQ scoring only.",
+    "physical_ids_ref": "Do not read final 180 reserved LoRa source records. No V, TX or target. Physical records exposed only in older U work outside this release series. New simulator draws on these records using 1963 procedure.",
+    "split_id": "Historical 1531 1561 1567 source-U held partitions, last two groups of 450. Exclude 1943 to 1983 training, calibration, and all prior panels in these five recent runs.",
+    "roles": {
+      "U_s": "Frozen evaluation only. Paired clean pseudo-class. Historical source U groups with new draws.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "No fitting. Same-side original branches, 1933 IQ timing, 1943 increments and 1973 first balanced threshold and gate. Use only first balanced model for decisions, no majority. IQ-only inference.",
+    "sources": [
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Original same side 1241 paths and reference, F0 or W24 E104 frozen native head, PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same records excluded from 1943-1983 cohorts and fitting. Physically disjoint within this recent campaign. Historical U diagnostic exposures remain.",
+    "selection_rule": "One locked 1983 balanced/temporal_weak/component on both sides. No threshold, strength, or branch choices after exposure. Assess paired differences vs native and fixed PAWR, natural, matched and whole branch losses, clean and stability across groups. Original .006 same direction as mechanism control only.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-frozen-components-root",
+    "gpu_policy": "N607 WiSig GPU 1, LoRa GPU 5. One worker each, verify spare memory and other process occupancy.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01 frozen_components 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on physical overlap, wrong side or fold, mismatched reproduction of 1983 candidate, failed check or nonfinite prediction; keep prior work."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-5.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired agreement and original/fixed PAWR counts. Signed joint vs natural, same-dose, whole-path and same direction full strength losses. Filtered packet counts, physical net histogram, clean damage and per-view groups."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Frozen confirmation on other physical cohorts. First balanced peer gate with weak temporal DURA, paired spectral gain and joint movement at the measured component strength.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121974,
+        "split": 2026121531,
+        "data": 2026121963,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Physical cohort 2026121531/1561/1567, 1963 draw procedure on new records. 1973 first balanced weights; diagnostic smoke seed 2026121993.",
+      "k": null,
+      "scenario": "Historical U, fresh mixed suburban/urban plus clean.",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen paired evaluation of one configuration on 2700 historical U records and 3 views per side, no fitting.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01 frozen_components 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/wisig/group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Frozen confirmation on other physical cohorts. First balanced peer gate with weak temporal DURA, paired spectral gain and joint movement at the measured component strength.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121974,
+        "split": 2026121531,
+        "data": 2026121963,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Physical cohort 2026121531/1561/1567, 1963 draw procedure on new records. 1973 first balanced weights; diagnostic smoke seed 2026121993.",
+      "k": null,
+      "scenario": "Historical U, fresh mixed suburban/urban plus clean.",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen paired evaluation of one configuration on 2700 historical U records and 3 views per side, no fitting.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01 frozen_components 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/lora/group-5.json"
+      ]
+    }
+  ],
+  "notes": [
+    "This is a predeclared confirmation of a single setting selected on the disclosed 1983 comparison. No test-time fitting. Full strength is not used for post-hoc selection.",
+    "1973 first balanced gate 50% threshold, temporal weak and paired spectral, common-support check. Every packet traverses both IQ paths and reference selection learned on own data only.",
+    "Same-side prior 1531/1561/1567 held groups. 1963 channel key procedure with different physical IDs. Physical pairing collapses multiple disturbed views for uncertainty. No true TX or target.",
+    "Prelaunch resource-only amendment. The initial read-only check found GPU 6 at 3699 MiB free. No release or run existed. Use GPU 5 for LoRa; no scientific changes."
+  ],
+  "registered_at": "2026-12-12T07:27:38+00:00"
+}

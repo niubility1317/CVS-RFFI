@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR receiver-balanced gate calibration and crossed branch losses",
+  "description": "Matched-seed balanced and blocked source U gate training, five balanced gate folds and independent 2x2 paired/weak branch ablations at identical action support.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "53067cf9315ed970a7e301b08dadfc73469ec164",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Frozen 1943 same-source independent branches and same exact observation assignments. Only gate refit under 2026-11-28 own-domain frozen F exception. Same teacher exposure across folds.",
+    "physical_ids_ref": "Original view ordering kept during synthesis, then reorder physical indices consistently in all views. Legacy 960/240 order vs 5 balanced 960/240 folds. No reserved U or V.",
+    "split_id": "Historical 1943 1200 gate packets, train 960 calibrate 240 physical rows within each fold. WiSig 6x450, LoRa 2x450 same 1943 held groups.",
+    "roles": {
+      "U_s": "Gate teacher on the same 1200 physical packets. Separate exposed screening only. Reuse 1943 original, matched control and weak perturbation adapters, no new restoration teacher.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Same-domain 1943 branches, IQ reference and timer. Original exact 1943 gate a matched control. Refit one blocked and 5 balanced gates with same random seed. No updates to original branch or classifier weights.",
+    "sources": [
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "Same-side F0 or W24 E104 original head. Fixed PAWR and original paths for same-observation baselines."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same data contract as 1943. Protocol same-domain gate-only pseudo teacher for 960/240. No new data collection.",
+    "selection_rule": "Compare matched-seed blocked vs balanced and majority vote to 1943 cross-frame gate. Require gains over both named references, positive matched removals, clean protection and independent confirmation. No formal targets now.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-balanced-peer-root",
+    "gpu_policy": "N607 WiSig GPU 2, LoRa GPU 3. One worker each. Check live memory and owner before submission.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01 balanced_peer 2 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on wrong physical partitions, checkpoint identity, unbalanced fold, mismatched original and reconstructed peer, numerical failure. No touching other workers."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/balance.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/balance.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Agreement versus original native and fixed PAWR, coverage and paired corrections vs legacy. Natural, matched and full-path ablations.",
+      "Two by two counterfactuals of weak-transfer vs simple paired branch training. Same accepted packets and matched windows in each intervention. Calibration group representation and shift."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Matched-seed balanced and blocked source U gate training, five balanced gate folds and independent 2x2 paired/weak branch ablations at identical action support.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121974,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Group-balanced folds seed 2026121973. All new gate model seeds 2026121974. Inherit frozen 1943 adapters, original disturbances from 1241. No new channel draws.",
+      "k": null,
+      "scenario": "Existing U held records, clean and mixed practical suburban and urban.",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Each rerun gate AdamW 1300 steps batch 64 LR .0008. Seed 2026121974 for each gate. One unshuffled membership, five balanced, all IQ-only inference. The ordered blocked control uses original split but a new matched seed.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01 balanced_peer 2 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/wisig/balance.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Matched-seed balanced and blocked source U gate training, five balanced gate folds and independent 2x2 paired/weak branch ablations at identical action support.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121974,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Group-balanced folds seed 2026121973. All new gate model seeds 2026121974. Inherit frozen 1943 adapters, original disturbances from 1241. No new channel draws.",
+      "k": null,
+      "scenario": "Existing U held records, clean and mixed practical suburban and urban.",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Each rerun gate AdamW 1300 steps batch 64 LR .0008. Seed 2026121974 for each gate. One unshuffled membership, five balanced, all IQ-only inference. The ordered blocked control uses original split but a new matched seed.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01 balanced_peer 2 3 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/lora/balance.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Preserve all packets and disturbances from 1943. Frozen dual branch full models, 1933 timer and the learned reference. Each source trained separately, no manual primary. No TX, V or formal target.",
+    "Each rerun gate AdamW 1300 steps batch 64 LR .0008. Seed 2026121974 for each gate. One unshuffled membership, five balanced, all IQ-only inference. The ordered blocked control uses original split but a new matched seed.",
+    "Preselect 50% calibrated gate policy with cross-frame peer; evaluate 20% diagnostics. Same exact reference and CQ window budget 0.6%. Independent paired vs weak temporal and spectral corrections combined in four arms under original and five-vote adoption."
+  ],
+  "registered_at": "2026-12-12T06:51:25+00:00"
+}

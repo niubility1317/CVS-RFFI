@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR frozen direction and dose reversal on identical support",
+  "description": "Frozen paired counterfactual on 1963 channel draws. Compare joint directions at full, actual component, and half window budgets; cross the weak-transfer losses and the balanced acceptance controls.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "85daacc3e56777bd5be7f0585b9e826d8dc52988",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "No training. Same-side 1943 and 1973 frozen gates and branch fields. Shared procedure, learned reference with no main preset. Use 1963 exact same held U records and draws.",
+    "physical_ids_ref": "1513/1579/1589 last two physical groups, exclusion sets and channel draws exactly as in 1963. Exposed, training-disjoint. No LoRa reserved 180, V or targets.",
+    "split_id": "Earlier source-U hold partitions at 1513, 1579, 1589. Last two partitions each, balanced 450. Separate new channel draws.",
+    "roles": {
+      "U_s": "Fixed analysis only. Same-source clean pseudo-labels after IQ decisions. Frozen curves, no parameter or threshold optimization.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "1943 adapter and original peer gate, original 1241 learned reference, 1933 timer and 1973 balanced gates all own-domain. No fitting. Exact same contracts and cuts, 1963 exposure motivates the contrast.",
+    "sources": [
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "Same-side F0 or W24 E104 original head. Fixed PAWR and original paths for baseline only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Identical to source-U 1963 and 1973. Compare same 1963 disturbed observations to isolate dose and changes in the two branch formulations. No fresh test claim.",
+    "selection_rule": "Primary: under 1943 peer 50% schedule compare both weak at the actual single-component dose vs .006. 0.003 control, alternate weak temporal plus plain spectral training and two balanced gate schedules. Require stable simultaneous improvement over both baselines and positive matched and natural contributions; no official target.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-dose-reversal-root",
+    "gpu_policy": "N607 WiSig GPU 6, LoRa GPU 1. One worker each; verify capacity before submission.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01 dose_reversal 6 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on role overlap, wrong parent or schedule, invalid reference, unequal power or failed predictions. Preserve prior outputs."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-5.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Signed paired counts vs native DURA or formal gain and fixed PAWR, first-group vs all summaries, physical-row paired changes vs identical full direction.",
+      "Natural and dose-matched removals, same packet decisions and window support, exact component/full RMS ratio."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Frozen paired counterfactual on 1963 channel draws. Compare joint directions at full, actual component, and half window budgets; cross the weak-transfer losses and the balanced acceptance controls.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121943,
+        "split": 2026121513,
+        "data": 2026121963,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Keep 1963 channel draws and 1513,1579,1589 source U groups. Original 1943 model with other gates from 1973.",
+      "k": null,
+      "scenario": "Same three views as 1963",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen readout, 2700 previous 1963 source U records per side and three views. No training. Extra classifier calls only for packets admitted by one or more schedules.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01 dose_reversal 6 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/wisig/group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Frozen paired counterfactual on 1963 channel draws. Compare joint directions at full, actual component, and half window budgets; cross the weak-transfer losses and the balanced acceptance controls.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121943,
+        "split": 2026121513,
+        "data": 2026121963,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Keep 1963 channel draws and 1513,1579,1589 source U groups. Original 1943 model with other gates from 1973.",
+      "k": null,
+      "scenario": "Same three views as 1963",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen readout, 2700 previous 1963 source U records per side and three views. No training. Extra classifier calls only for packets admitted by one or more schedules.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01 dose_reversal 6 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/lora/group-5.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No training. Read same 1943 reference, learned timing, calibrated 50 percent gates and same 1963 physical panels. Gate outcomes fixed before class reads. No source V, target or true TX.",
+    "Measure joint at .006, actual natural single-component strength and .003. The component dose is uncapped for exact diagnosis and may exceed .006. Full and half controls use bounded action strengths.",
+    "Alternate comparison uses weak DURA and paired-only gain with the same adopted packets when the window mask agrees. Main both weak directions, actual accepted mask. Branch and gate checkpoints loaded per side."
+  ],
+  "registered_at": "2026-12-12T07:05:57+00:00"
+}

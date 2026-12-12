@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 86 个登记运行，其中 86 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 89 个登记运行，其中 89 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -92,3 +92,6 @@
 | 1943–r01 | PAWR-Net 1943　两支局部修正与微扰传递 | ANALYZED | 跨窗方案在 WiSig 六组的 5,400 条受扰判定上，较原 DURA 多 7 条、较定版多 12 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/report.md) |
 | 1953–r01 | PAWR-Net 1953　同剂量联合训练与局部正交修正 | ANALYZED | 让两条分支在实内积下正交，有时能提高单支消融贡献，但仍未得到兼顾原生、定版和两支贡献的稳定方案。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-rotated-basis-lora-wisig-s2026121953-r01/report.md) |
 | 1963–r01 | PAWR-Net 1963　跨窗修正的冻结复验 | ANALYZED | 两侧撤掉任意一条完整路径都会损失同包保持数，但新增修正还没有同时稳定超过两条基线。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01/report.md) |
+| 1973–r01 | PAWR-Net 1973　分组校准与两支微扰损失的交叉对照 | ANALYZED | 组内均衡使部分阈值的实际覆盖更接近校准目标。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01/report.md) |
+| 1983–r01 | PAWR-Net 1983　修正方向与实际分量剂量的配对对照 | ANALYZED | 原门控、两支微扰的主对照中，WiSig 把联合修正调到单支分量大小后，相对原 0.6% 净少 1 条，LoRa 净多 2 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01/report.md) |
+| 1993–r01 | PAWR-Net 1993　锁定修正方法后换包复验 | ANALYZED | 锁定方案换包以后，WiSig 相对原 DURA 多保持 3 条、相对定版多 6 条，LoRa 相对正式原生实增益少保持 14 条、相对定版少 13 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01/report.md) |
