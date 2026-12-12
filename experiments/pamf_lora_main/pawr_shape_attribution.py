@@ -47,29 +47,55 @@ def attribution(wave):
     return result
 
 
+def consistent_contributions(decisions, names):
+    """Intersect signs on each observation instead of comparing only four aggregate deltas."""
+    x = {k: decisions[..., names.index(k)].astype(bool) for k in names}
+    main = x["full"]
+    result = {}
+    for branch, survivor in (("d", "g"), ("g", "d")):
+        controls = np.stack([x[k+"_"+branch] for k in ("natural", "matched", "refit")]
+                            + [x["endpoint_"+survivor]], -1)
+        win = main & ~controls.any(-1)
+        loss = ~main & controls.all(-1)
+        result[branch] = dict(gain=int(win.sum()), loss=int(loss.sum()),
+                              win_by_draw=win.reshape(3, 2, -1).sum((1, 2)).tolist(),
+                              loss_by_draw=loss.reshape(3, 2, -1).sum((1, 2)).tolist())
+    def upper(keys):
+        available = np.stack([x[k] for k in keys], -1).any(-1)
+        return dict(retained=int(available.sum()), extra=int((available & ~main).sum()))
+    result["dose"] = upper(("full", "half", "equal_old"))
+    result["subset"] = upper(ACTIONS)
+    result["endpoints"] = upper(("full", "endpoint_d", "endpoint_g"))
+    return result
+
+
 def analyze(root, side):
     folder = root / side
     meta = json.loads((folder / "source-u.json").read_text(encoding="utf8"))
     versions = meta["methods"]
     if meta["side"] != side or meta["hold"] != [450]*(6 if side == "wisig" else 2):
         raise ValueError("Different cohort")
-    groups = []
+    groups, names = [], None
     for i in range(len(meta["hold"])):
         group = torch.load(folder / f"effects-{i}.pt", map_location="cpu", weights_only=True)
         if group["group"] != i or group["side"] != side or list(group["methods"]) != versions:
             raise ValueError("Counterfactual alignment error")
-        idx = [group["actions"].index(k) for k in ACTIONS]
-        selected = torch.stack([parts[1] for parts in group["panels"][1:]])[..., idx]
-        if selected.shape != (12, 450, len(versions), 8):
+        if names is not None and group["actions"] != names:
+            raise ValueError("Changed removal columns")
+        names = group["actions"]
+        selected = torch.stack([parts[1] for parts in group["panels"][1:]])
+        if selected.shape != (12, 450, len(versions), len(names)):
             raise ValueError("Incomplete paired decisions")
         groups.append(np.asarray(selected.tolist(), dtype=np.int32))
-    choices = np.concatenate(groups, axis=1)
+    complete = np.concatenate(groups, axis=1)
+    choices = complete[..., [names.index(k) for k in ACTIONS]]
     out = dict(side=side, run=root.name, methods={})
     for j, key in enumerate(versions):
         results = {}
         for panel, s in (("archive", 0), ("redraw", 6)):
             block = choices[s:s+6, :, j]
             item = attribution(block)
+            item["agreement"] = consistent_contributions(complete[s:s+6, :, j], names)
             for action, count in item["counts"].items():
                 if count != sum(g["results"][panel]["methods"][key]["variants"][action]["count"]
                                 for g in meta["panels"]):
