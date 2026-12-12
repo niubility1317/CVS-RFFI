@@ -262,20 +262,23 @@ def collect(project, side, modules, state, paired, reader, bank, rows, batch):
     return views
 
 
-def assess(view, threshold, cut, guard):
+def assess(view, threshold, cut, guard, *, legacy=LEGACY, upgrades=UPGRADES,
+           alternate_parent="tap_ratio_radial", additional_guards=()):
     hit, support, a, cl, rotation = view
+    options = (*legacy, *upgrades)
     available = support.any(1)
-    count = 3 * len(OPTIONS)
-    joint, dura, gain = hit[:, :count].unflatten(1, (len(OPTIONS), 3)).unbind(2)
-    controls = hit[:, count:count+2*len(UPGRADES)]
+    count = 3 * len(options)
+    joint, dura, gain = hit[:, :count].unflatten(1, (len(options), 3)).unbind(2)
+    controls = hit[:, count:count+2*len(upgrades)]
     radial_parent = hit[:, -5]
     raw, ref, native_hit, fixed = hit[:, -4:].T
     every = torch.ones_like(raw)
     cmp = q.ratio.residual.fixed.robust.compare
     standard = cl >= cut
-    fallback = (standard, standard | (cl >= guard[0]), standard | (cl >= guard[1]))
+    fallback = tuple(zip(GUARDS, (standard, standard | (cl >= guard[0]), standard | (cl >= guard[1])), strict=True))
+    fallback += tuple((name, standard | mask) for name, mask in additional_guards)
     base_hit = joint[:, 0]
-    novel = ~joint[:, :len(LEGACY)].any(1) & joint[:, len(LEGACY):].any(1)
+    novel = ~joint[:, :len(legacy)].any(1) & joint[:, len(legacy):].any(1)
     result = dict(rows=len(raw), native=int(native_hit.sum()), pawr=int(fixed.sum()), ref=int(ref.sum()),
                   support=int(available.sum()), windows=int(support.sum()), coverage={})
     for k, rate in enumerate(RATES):
@@ -285,23 +288,23 @@ def assess(view, threshold, cut, guard):
                 possible=int((write & ~base_hit & joint.any(1)).sum()), options={}, replacements={}, guard={})
             usual = torch.where(standard, raw, ref)
             only = write[:, None] & joint & ~dura & ~gain & ~base_hit[:, None]
-            for i, name in enumerate(OPTIONS):
+            for i, name in enumerate(options):
                 out = torch.where(write, joint[:, i], usual)
                 entry["options"][name] = dict(vs_native=cmp(out, native_hit, every), vs_pawr=cmp(out, fixed, every),
                     vs_direct=cmp(joint[:, i], base_hit, write), vs_gain=cmp(joint[:, i], gain[:, i], write),
                     vs_dura=cmp(joint[:, i], dura[:, i], write), joint_only_repairs=int(only[:, i].sum()))
-            for j, name in enumerate(UPGRADES):
-                arm = joint[:, len(LEGACY)+j]
-                same_coordinate = radial_parent if name == "tap_ratio_radial" else base_hit
+            for j, name in enumerate(upgrades):
+                arm = joint[:, len(legacy)+j]
+                same_coordinate = radial_parent if name == alternate_parent else base_hit
                 entry["replacements"][name] = dict(both=cmp(arm, same_coordinate, write),
                     dura=cmp(arm, controls[:, 2*j], write), gain=cmp(arm, controls[:, 2*j+1], write))
-            for g, mask in zip(GUARDS, fallback, strict=True):
+            for g, mask in fallback:
                 added = ~write & mask & ~standard
                 raw_only = torch.where(mask, raw, ref)
                 out = torch.where(write[:, None], joint, raw_only[:, None])
                 entry["guard"][g] = dict(additional_raw=int(added.sum()), vs_usual=cmp(raw, usual, added),
-                    vs_native={n: cmp(x, native_hit, every) for n, x in zip(OPTIONS, out.T, strict=True)},
-                    vs_pawr={n: cmp(x, fixed, every) for n, x in zip(OPTIONS, out.T, strict=True)})
+                    vs_native={n: cmp(x, native_hit, every) for n, x in zip(options, out.T, strict=True)},
+                    vs_pawr={n: cmp(x, fixed, every) for n, x in zip(options, out.T, strict=True)})
             entry["turn_mean"] = rotation[write].mean(0).tolist() if bool(write.any()) else [0., 0.]
     return result
 

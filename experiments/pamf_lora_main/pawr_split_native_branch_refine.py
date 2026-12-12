@@ -100,7 +100,7 @@ def dura_input(branch, y):
     return coarse, action, variance
 
 
-def dura_branch(branch, y, coarse, action, variance, early=None, late=None):
+def dura_branch(branch, y, coarse, action, variance, early=None, late=None, late_solver=None):
     from experiments.pamf_r65_inference.program import reused_map
 
     raw = net.pair(y)
@@ -123,8 +123,11 @@ def dura_branch(branch, y, coarse, action, variance, early=None, late=None):
             guess = guess + .08 * level * net.complex_iq(z[:, :2])
             if model is late:
                 shift = (.40 * z[:, 2]).expm1()
-                current = reused_map(action, guess, current, variance[:, None], adjoint,
-                                     precision_shift=shift, measurement_innovation=residual)
+                if late_solver is None:
+                    current = reused_map(action, guess, current, variance[:, None], adjoint,
+                                         precision_shift=shift, measurement_innovation=residual)
+                else:
+                    current = late_solver(action, guess, current, variance[:, None], residual, shift)
             else:
                 current = reused_map(action, guess, current, variance[:, None], adjoint)
         stages.append(current)
