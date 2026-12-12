@@ -1,0 +1,312 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase2-scalr-raw-mix-s2026092701-r02",
+  "group_id": "phase2-scalr-incremental",
+  "display_name": "SCALR 原始星地接收信号旧类适配与分块增量注册配对试验",
+  "description": "B 阶段物理留出学习核与旧头权重，C 阶段追加支持块并重算先验。比较固定源核、联合竞争、保护旧类排序和历史同条件 R42。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "PAMF",
+    "Phase2",
+    "incremental",
+    "R42"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07"
+  ],
+  "replaces_run_id": "20261213-phase2-scalr-conditional-mix-s2026092701-r01",
+  "authorization": "2026-12-13 用户要求深入优化 Phase2 SCALR 域适应与类增量。仅既有开发集小规模验证，原模型与任务不变。 用户明确要求先跑 S0Q0，支持集和 query 均绕过 DURA，保留历史源映射祖先。",
+  "code": {
+    "commit": "800e44a508e44b1c211e075c52a26602b63a35cb",
+    "checkout": "$WORKSPACE\\code\\worktrees\\standard_ce_baselines_20261010",
+    "environment": "$N607_PYTHON",
+    "cwd": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release"
+  },
+  "data": {
+    "dataset": "$N607_PROJECT/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "eq1 first256 float64 raw -> original FP32 unit-RMS -> fixed practical residual/post_sync/no additional EQ",
+    "contract_ref": "$N607_PROJECT/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-1",
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX01:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX01:14-7"
+    ],
+    "split_id": {
+      "1-1": {
+        "1": [
+          "674e9493e25dae482c99d479",
+          "69681a535915b3e83aaa3bdb",
+          "18b10c9c63a17aad33d9c92d",
+          "98f2c9917fc4c93d96667a8a"
+        ],
+        "5": [
+          "a8384c31d9059a13fd16f1e1",
+          "a32a28b3190fc5946a140d6e",
+          "01a33cc7d19b8648552d6539",
+          "1370a8154ca91804fe8da575"
+        ]
+      },
+      "14-7": {
+        "1": [
+          "0c69ff6e87d8cc1a0de806bd",
+          "1140fab1bfcb26b5b8b84539",
+          "edea61a65a73e2e446e323a0",
+          "56495c9c852b8e036e71ee25"
+        ],
+        "5": [
+          "783cbac55c39b8acb044087b",
+          "323afee0293ef0671b0483d7",
+          "8c14e8ec25ac4034599115e3",
+          "f7e20c15a2b5745fffea5509"
+        ]
+      }
+    },
+    "validation_ref": "$N607_PROJECT/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/capsules/P01/MIX01/{1-1,14-7}",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        1,
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P01"
+      ],
+      "episodes": [
+        "MIX01"
+      ],
+      "receivers": [
+        "1-1",
+        "14-7"
+      ],
+      "model_seeds": [
+        2026092701
+      ],
+      "query": "all registered complement S0Q0"
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "Exposed MIX01 development only. One seed, two receivers. No promotion from query scores."
+  },
+  "checkpoint": {
+    "initialization": "reuse original full source-only Tri-SIG-TIME SSL",
+    "sources": [
+      "$N607_PROJECT/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source",
+      "$N607_PROJECT/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092701/source_orbit_cca.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "MATCHING_SOURCE_ONLY_FROZEN_REUSE",
+    "selection_rule": "R42 r07 s2026092701 Tri-SIG-TIME SSL E50/11100, no DURA at runtime, R40 C4/C8 source encoders, source K1. No new training. Same F0 physical roles as prior R42. No old target states."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-scalr-incremental-20261213",
+    "gpu_policy": "one worker, GPU with greatest free memory at submission, require >=6000MiB; one independent CPU scorer after all predictions",
+    "remote_run_root": "$N607_PROJECT/runs/20261213-phase2-scalr-raw-mix-s2026092701-r02",
+    "remote_log_root": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release",
+    "local_artifact_root": "$WORKSPACE\\local_artifacts\\20261213-phase2-scalr-raw-mix-s2026092701-r02",
+    "launch_command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_pilot launch",
+    "stop_rule": "First protocol, binding, model, nonfinite, output collision or execution failure stops this pilot, preserve files, no selection by target scores."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "<RX>/predictions/fits.json",
+    "<RX>/predictions/predictions.json",
+    "<RX>/scores/metrics.json",
+    "<RX>/scores/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B old macro",
+      "C old/new macro",
+      "H_macro",
+      "class_floor",
+      "macro_f1",
+      "old restricted",
+      "old drop",
+      "fit seconds",
+      "state bytes"
+    ],
+    "dimensions": [
+      "RX",
+      "K",
+      "N",
+      "input_path",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "$N607_PROJECT/runs/20261213-phase2-scalr-raw-mix-s2026092701-r02/*/predictions",
+    "scorer_ref": "experiments.pamf_phase2_practical.episodic_score.run",
+    "primary": "K5 N20 S0Q0 two-receiver equal-weight macro H protected vs paired R42. Old/new evaluated in joint competition; B=joint.",
+    "secondary": "K1 and N5/10; raw received only, joint vs protected, current source_geometry vs joint. Report all cells.",
+    "success": "Exploratory positive only if primary mean H improves >=1 percentage point, both receivers nonnegative H delta, average B and C old each lose <=1 point, average new loses <=1 point. No automatic expansion or selecting an arm after scoring."
+  },
+  "rows": [
+    {
+      "row_id": "P01-MIX01-RX1-1",
+      "method": "SCALR-incremental",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_incremental_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release/configs/pamf_phase2_scalr_incremental_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P01/MIX01/1-1",
+        "split_ids": {
+          "1": [
+            "674e9493e25dae482c99d479",
+            "69681a535915b3e83aaa3bdb",
+            "18b10c9c63a17aad33d9c92d",
+            "98f2c9917fc4c93d96667a8a"
+          ],
+          "5": [
+            "a8384c31d9059a13fd16f1e1",
+            "a32a28b3190fc5946a140d6e",
+            "01a33cc7d19b8648552d6539",
+            "1370a8154ca91804fe8da575"
+          ]
+        },
+        "arms": [
+          "source_geometry",
+          "joint",
+          "protected_C"
+        ],
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0000"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 2323650485907589755,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1,
+        5
+      ],
+      "scenario": "MIX01",
+      "optimizer": "physical OOF simplex by SLSQP + kernel ridge Cholesky",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "B 6K labels and C incremental 5K, 5K, 10K. Source frozen. No optimizer steps on neural models.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-raw-mix-s2026092701-r02/1-1",
+      "log_path": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release/pilot.log",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_pilot launch",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P01-MIX01-RX14-7",
+      "method": "SCALR-incremental",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_incremental_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release/configs/pamf_phase2_scalr_incremental_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P01/MIX01/14-7",
+        "split_ids": {
+          "1": [
+            "0c69ff6e87d8cc1a0de806bd",
+            "1140fab1bfcb26b5b8b84539",
+            "edea61a65a73e2e446e323a0",
+            "56495c9c852b8e036e71ee25"
+          ],
+          "5": [
+            "783cbac55c39b8acb044087b",
+            "323afee0293ef0671b0483d7",
+            "8c14e8ec25ac4034599115e3",
+            "f7e20c15a2b5745fffea5509"
+          ]
+        },
+        "arms": [
+          "source_geometry",
+          "joint",
+          "protected_C"
+        ],
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0001"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 7717069968178060262,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1,
+        5
+      ],
+      "scenario": "MIX01",
+      "optimizer": "physical OOF simplex by SLSQP + kernel ridge Cholesky",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "B 6K labels and C incremental 5K, 5K, 10K. Source frozen. No optimizer steps on neural models.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-raw-mix-s2026092701-r02/14-7",
+      "log_path": "$N607_PROJECT/releases/20261213-phase2-scalr-raw-mix-s2026092701-r02-release/pilot.log",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_pilot launch",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source kernel control uses one inherited bandwidth pair with the source ridge and a half prior; K=1 shares this rule. Protected C preserves the B ordering on received IQ. All 44 new predictions fixed before scoring."
+  ],
+  "registered_at": "2026-12-12T18:28:06+00:00"
+}

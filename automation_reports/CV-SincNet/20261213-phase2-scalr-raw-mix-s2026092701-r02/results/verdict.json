@@ -1,0 +1,41 @@
+{
+  "run": "20261213-phase2-scalr-raw-mix-s2026092701-r02",
+  "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "input": "S0Q0",
+  "primary": [
+    {
+      "rx": "1-1",
+      "H_pp": -1.0383900801965495,
+      "B_pp": 6.112339940539357,
+      "old_pp": -3.510609305869883,
+      "new_pp": 0.7726225127434705
+    },
+    {
+      "rx": "14-7",
+      "H_pp": 1.2343108807384762,
+      "B_pp": 2.5038155456381883,
+      "old_pp": -2.9518846929590947,
+      "new_pp": 4.088457507235976
+    }
+  ],
+  "mean_delta_pp": {
+    "H_pp": 0.09796040027096331,
+    "B_pp": 4.308077743088773,
+    "old_pp": -3.2312469994144886,
+    "new_pp": 2.4305400099897234
+  },
+  "positive": false,
+  "predictions": {
+    "status": "ALL_PREDICTIONS_FIXED",
+    "receivers": [
+      "1-1",
+      "14-7"
+    ],
+    "peak_cuda_bytes": 52971520,
+    "F_updates": 0,
+    "G_loaded": false,
+    "G_calls": 0,
+    "query_fit": false,
+    "truth_read": false
+  }
+}

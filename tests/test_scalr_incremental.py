@@ -146,3 +146,17 @@ def test_old_error_budget_limits_harmful_direction_and_allows_beneficial_shift()
     assert bounded_step(err, -err) == 1
     assert bounded_step(err, err * 0) == 1
     assert bounded_step(err * 0, err) == 0
+
+
+def test_folded_readout_preserves_scores_without_training_factors():
+    from experiments.pamf_phase2_practical.milkr.scalr_constrained import adapt
+    from experiments.pamf_phase2_practical.milkr.scalr_readout import fold
+    f, y, ids, rule = data()
+    b = inc.fit_B(take(f, y < 6), y[y < 6], ids[y < 6], fixed=rule)
+    c = b.append(take(f, y >= 6), y[y >= 6], ids[y >= 6])
+    q = example(711, 13)
+    for state in (b, c, adapt(c, b)):
+        readout = fold(state)
+        assert len(readout.kernels) == 4
+        np.testing.assert_allclose(readout.score(q), state.evaluate(q)[0][0], atol=1e-10)
+        assert all(not a.flags.writeable for _, _, a in readout.kernels)
