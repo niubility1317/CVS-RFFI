@@ -1,0 +1,623 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-five-direct-m15-r01",
+  "group_id": "phase1-lora-five-formal",
+  "display_name": "LoRa 五种对照三种子跨接收机直接识别",
+  "description": "5 种既定对照，10 次从零训练，5 份冻结权重补测，逐行完成 clean 及六种仿真。PAMF 复用原三种子 full_native 直接预测。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "five",
+    "full8192",
+    "pl095",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-lora-riei-full8192-pl-s2026092702-r01",
+    "20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02",
+    "20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01",
+    "20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+    "20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02",
+    "20261125-phase1-lora-w24-formal-both-routes-m3-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-13 用户要求按引用会话 01a24034-6fa9-7000-b0d5-1ebeb3ffd8e5 指定版本加速训练和测试。排除 STAR，W24 输入专属于 PAMF。",
+  "code": {
+    "commit": "29779e683eead2037908924ed784cd837bc48bf8",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off; local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-five-direct-m15-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "源与目标原生 1 MS/s，每包 8192 复数。RIEI、DRIFT、IB-RFF、SDG 逐包 RMS，原作者采用 52×126 CIS。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "L_s 两次全长模拟固定 2026112548。目标 full_native 2026112207 / target / scene / rx / index，同 PAMF。原生 post-sync，无均衡，补偿已知数值时延。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "按原生目标、增强与 PL 0.95 实现。目标只用于冻结预测。",
+    "claim_scope": "同一已暴露划分的配对复现。旧模型按源验证选择，版本指定在旧测试结果公开后。无跨日、在轨和恢复器结论。"
+  },
+  "checkpoint": {
+    "initialization": "701/703 从零，702 仅加载同一方法源域冻结权重作六景预测，复用既有 clean。",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/F/drift-2026092702/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/stage2.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/best.pt"
+    ],
+    "contract_check_ref": "experiments/pamf_lora_main/five_recipes.json 与五份原始 resolved_config、完整源训练结果已对照。",
+    "provenance_verdict": "已核对原训练源角色、物理划分、从零初始化、源域选模、无目标或 U 真值训练。IB-RFF 第二阶段只继承本种子第一阶段。PAMF 仅复用预测。",
+    "selection_rule": "原生 IQ 末 16 轮在固定 500 条源 V 上先按准确率再按 NLL；IB-RFF 第一阶段按最小 NLL。原作者在 E100/104/108/112 比较全源 V 准确率再比 NLL。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex LoRa five 20261213-phase1-lora-five-direct-m15-r01",
+    "gpu_policy": "GPU0–7，每卡最多 1 个本任务，已有训练计入 2 进程上限；MATLAB 仿真计显存和总上下文。按空闲 MiB 排序，RIEI 6200，SDG 5000，DRIFT 4700，IB-RFF 3300，作者及预测 3100。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u -m experiments.pamf_lora_main.five_direct publish E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010 E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/release E:/type10-7/local_artifacts/lora_main_20261121/phase1_runtime_source.json E:/type10-7/tools/n607_ssh_config",
+    "stop_rule": "真实源 smoke 失败、协议/输入不符、非有限值、缓存或 worker 技术失败时停止派发并保留已有结果，健康进程自然完成。无性能停止或重排。"
+  },
+  "expected_artifacts": [
+    "F/{row}/complete.json, resolved_config.json, epochs*.jsonl, checkpoints for 10 new fits",
+    "predictions/{row}/complete.json, source.json, resolved_config.json, 105 npy per row",
+    "readout/scores-*.json, summary.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "PL accepted/exposed",
+      "seconds",
+      "peak GPU",
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u -m experiments.pamf_lora_main.five_score E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "riei-2026092701",
+      "method": "riei PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#riei",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/riei-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"learning_rate_schedule\":\"cosine, floor ratio 0.1\",\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-riei-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-riei-2026092701.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/riei-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092701/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-riei-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "riei-2026092702",
+      "method": "riei PL0.95 + source satellite",
+      "purpose": "reuse clean and predict six",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#riei",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"learning_rate_schedule\":\"cosine, floor ratio 0.1\",\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/predict-riei-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct predict /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/predict-riei-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-riei-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "riei-2026092703",
+      "method": "riei PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#riei",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/riei-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"learning_rate_schedule\":\"cosine, floor ratio 0.1\",\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-riei-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-riei-2026092703.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/riei-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/riei-2026092703/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-riei-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092701",
+      "method": "drift PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#drift",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/drift-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"clean_awgn_db\":[20,40],\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":0.25,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-drift-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-drift-2026092701.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/drift-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092701/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-drift-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092702",
+      "method": "drift PL0.95 + source satellite",
+      "purpose": "reuse clean and predict six",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#drift",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/F/drift-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"clean_awgn_db\":[20,40],\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":0.25,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/predict-drift-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct predict /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/predict-drift-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/F/drift-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-drift-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092703",
+      "method": "drift PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#drift",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/drift-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.0001,\"weight_decay\":0.0001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"clean_awgn_db\":[20,40],\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":0.25,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-drift-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-drift-2026092703.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/drift-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/drift-2026092703/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-drift-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092701",
+      "method": "ibrff PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#ibrff",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/ibrff-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"weight_decay\":0,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"stages\":2,\"epochs_per_stage\":200,\"lr_scheduler\":{\"type\":\"ReduceLROnPlateau\",\"factor\":0.5,\"patience\":10,\"min_lr\":0.00001,\"enabled_from_epoch\":25},\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs_per_stage\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-ibrff-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-ibrff-2026092701.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/ibrff-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092701/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-ibrff-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092702",
+      "method": "ibrff PL0.95 + source satellite",
+      "purpose": "reuse clean and predict six",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#ibrff",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"weight_decay\":0,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"stages\":2,\"epochs_per_stage\":200,\"lr_scheduler\":{\"type\":\"ReduceLROnPlateau\",\"factor\":0.5,\"patience\":10,\"min_lr\":0.00001,\"enabled_from_epoch\":25},\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs_per_stage\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/predict-ibrff-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct predict /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/predict-ibrff-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-ibrff-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092703",
+      "method": "ibrff PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#ibrff",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/ibrff-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"weight_decay\":0,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"stages\":2,\"epochs_per_stage\":200,\"lr_scheduler\":{\"type\":\"ReduceLROnPlateau\",\"factor\":0.5,\"patience\":10,\"min_lr\":0.00001,\"enabled_from_epoch\":25},\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs_per_stage\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-ibrff-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-ibrff-2026092703.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/ibrff-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/ibrff-2026092703/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-ibrff-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092701",
+      "method": "sdg PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#sdg",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/sdg-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-sdg-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-sdg-2026092701.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/sdg-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092701/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-sdg-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092702",
+      "method": "sdg PL0.95 + source satellite",
+      "purpose": "reuse clean and predict six",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#sdg",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/predict-sdg-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct predict /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/predict-sdg-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-sdg-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092703",
+      "method": "sdg PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#sdg",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/sdg-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"Adam\",\"learning_rate\":0.001,\"batch_size_labeled\":32,\"batch_size_unlabeled\":32,\"epochs\":200,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1,\"pl_last_epochs\":16}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-sdg-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-sdg-2026092703.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/sdg-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/sdg-2026092703/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-sdg-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "pl-2026092701",
+      "method": "author PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#author",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/pl-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "SGD, momentum 0.9",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"SGD, momentum 0.9\",\"learning_rate\":0.001,\"batch_size_labeled\":64,\"batch_size_unlabeled\":16,\"epochs\":112,\"supervised_epochs\":96,\"pl_epochs\":16,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-pl-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-pl-2026092701.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/pl-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092701/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-pl-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "pl-2026092702",
+      "method": "author PL0.95 + source satellite",
+      "purpose": "reuse clean and predict six",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#author",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "SGD, momentum 0.9",
+      "lr": 0.001,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"SGD, momentum 0.9\",\"learning_rate\":0.001,\"batch_size_labeled\":64,\"batch_size_unlabeled\":16,\"epochs\":112,\"supervised_epochs\":96,\"pl_epochs\":16,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/predict-pl-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct predict /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/predict-pl-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02/F/pl-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-pl-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "pl-2026092703",
+      "method": "author PL0.95 + source satellite",
+      "purpose": "scratch train and predict seven",
+      "config_ref": "experiments/pamf_lora_main/five_recipes.json#author",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/pl-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "SGD, momentum 0.9",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "{\"initialization\":\"scratch\",\"optimizer\":\"SGD, momentum 0.9\",\"learning_rate\":0.001,\"batch_size_labeled\":64,\"batch_size_unlabeled\":16,\"epochs\":112,\"supervised_epochs\":96,\"pl_epochs\":16,\"source_satellite_ce_weight\":0.5,\"source_satellite_label_smoothing\":0.01,\"pl\":\"ordinary source-U PL\",\"pl_confidence_threshold\":0.95,\"pl_loss_weight\":1}",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/logs/train-pl-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.five_direct train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/configs/train-pl-2026092703.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/F/pl-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/predictions/pl-2026092703/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/readout/scores-pl-2026092703.json"
+      ]
+    }
+  ],
+  "notes": [
+    "固定三种子，先按景计算十类 macro-F1，六景等权均值，再跨模型种子计算均值与样本标准差。不合并同包视图。",
+    "每包对应 7 个测试视图，15 个接收机各 2000 包。仅用 F。",
+    "同一阵列队列优先启动耗时长的 RIEI。缓存固定 L 及两次全长增强，RIEI 可用显存充足时省去梯度重计算，架构和损失相同。"
+  ],
+  "registered_at": "2026-12-12T18:12:45+00:00"
+}
