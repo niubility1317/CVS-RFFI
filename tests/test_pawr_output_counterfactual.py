@@ -3,7 +3,7 @@ from unittest import TestCase
 import numpy as np
 import torch
 
-from experiments.pamf_lora_main import pawr_output_counterfactual as p
+from experiments.pamf_lora_main import pawr_split_output_counterfactual as p
 from leo_practical.channel import Config, ChannelStream, receiver_for_session
 
 

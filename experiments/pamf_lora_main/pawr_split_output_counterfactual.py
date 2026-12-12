@@ -1,4 +1,4 @@
-"""Training-only split of the *output* error under a matched source-noise reversal.
+"""Training-only split of the output error under a matched source-noise reversal.
 
 Each endpoint is evaluated independently on the same three inputs. Neither a
 noiseless view nor its reversal is used by a deployed recovery branch.

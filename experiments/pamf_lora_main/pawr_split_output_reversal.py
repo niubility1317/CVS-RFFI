@@ -6,7 +6,7 @@ import time
 import torch
 from torch import nn
 
-from . import pawr_output_counterfactual as cf
+from . import pawr_split_output_counterfactual as cf
 from . import pawr_split_orthogonal_shape as h
 from . import pawr_split_component_transfer as trace
 
