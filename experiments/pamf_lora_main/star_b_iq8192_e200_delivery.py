@@ -1,4 +1,4 @@
-"""Publish and independently score the two STAR full-IQ 200-epoch rows."""
+"""Publish and independently score the STAR full-IQ 200-epoch rows."""
 import argparse
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -10,9 +10,11 @@ from .ra_author_pl_delivery import watch_score as score_frozen_rows
 from .star_b_iq8192_e200 import RUN, POOL_RUN
 from . import star_b_iq8192_fast as fast
 from . import star_b_iq8192_compact as compact
+from . import star_b_iq8192_plainfft as plain
 
 
 ROWS = {
+    "plainfft-fast": (plain.RUN, "experiments.pamf_lora_main.star_b_iq8192_plainfft", list(range(8))),
     "compact-fast": (compact.RAW, "experiments.pamf_lora_main.star_b_iq8192_compact", [0, 2, 5, 6]),
     "aligned-fast": (compact.ALIGNED, "experiments.pamf_lora_main.star_b_iq8192_aligned", [1, 3, 7]),
     "dense-fast": (fast.RUN, "experiments.pamf_lora_main.star_b_iq8192_fast", [0, 2, 6]),
@@ -46,7 +48,7 @@ def publish(repo, output, context, ssh_config, variant):
         satellite_root=str(satellite), u_satellite_root=str(u_satellite),
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
-        max_compute_processes=8, min_free_mib={"compact-fast": 7500, "aligned-fast": 7500,
+        max_compute_processes=8, min_free_mib={"plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
                                            "pool128": 8500}.get(variant, 10500),
         prefer_idle_gpu=variant.endswith("-fast"),
     )
