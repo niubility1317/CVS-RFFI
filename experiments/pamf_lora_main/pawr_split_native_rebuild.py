@@ -237,18 +237,36 @@ def models_new(paths):
                               peer=RepeatedSubspace()))
 
 
-def sample_roles(project, side):
+def sample_roles(project, side, hold_seed=SEED):
     previous = (parent.marginal.SEED, parent.patch.SEED, parent.axis.SEED, parent.cross.SEED,
                 parent.targets.SEED, parent.previous.SEED, parent.SEED, prior.previous.SEED,
                 prior.study.SEED, *prior.repeat.SEEDS, prior.SEED)
-    excluded = tuple(((450,450), p) for p in previous)
+    earlier = previous if hold_seed==SEED else previous[:previous.index(hold_seed)]
+    excluded = tuple(((450,450), p) for p in earlier)
     bank,train,joined,fit,_,held,panels = parent.marginal.source_roles(
-        project, side, seed=SEED, extra_exclusions=excluded, full_branch_fit=True)
+        project, side, seed=hold_seed, extra_exclusions=excluded, full_branch_fit=True)
     train_ids = set(bank["physical_u_rows"][train].tolist())
     gate_ids = set(joined["physical_u_rows"][fit].tolist())
     if len(train_ids)!=1800 or len(gate_ids)!=1200 or train_ids & gate_ids:
         raise ValueError("Branch and mixer training require disjoint source packets")
     return bank, train, joined, fit, held, panels
+
+
+def replay_roles(project, side):
+    if side!="wisig":
+        raise ValueError("The physical-panel replay is for WiSig only")
+    groups, seen = [], set()
+    for seed in (*prior.repeat.SEEDS, prior.SEED):
+        bank, train, joined, fit, held, panels = sample_roles(project, side, seed)
+        for rows in panels:
+            ids = set(held["physical_u_rows"][rows].tolist())
+            if len(ids)!=450 or seen & ids:
+                raise ValueError("The replay groups must be physically disjoint")
+            seen.update(ids)
+            groups.append((held,rows))
+    if seen.intersection(bank["physical_u_rows"][train].tolist()) or seen.intersection(joined["physical_u_rows"][fit].tolist()):
+        raise ValueError("Replay would overlap source training")
+    return bank, train, joined, fit, groups
 
 
 @torch.no_grad()
@@ -562,14 +580,19 @@ def smoke(side,paths,models,risk):
     print(f"{TAG}_REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
 
-def run(project,side,out):
+def run(project,side,out,*,wisig_replay=False):
     start = time.perf_counter()
     paths,_ = q.prior.source_parent(project,side)
     torch.manual_seed(SEED)
     models = models_new(paths).cuda().eval()
     risk = WaveformRisk().cuda()
     smoke(side,paths,models,risk)
-    bank,train,joined,fit,held,panels = sample_roles(project,side)
+    if wisig_replay:
+        bank,train,joined,fit,groups = replay_roles(project,side)
+    else:
+        bank,train,joined,fit,held,panels = sample_roles(project,side)
+        groups = [(held,rows) for rows in panels]
+    print(f"{TAG}_ROLES",side,len(train),len(fit),len(groups),flush=True)
     batch = 40 if side=="wisig" else 8
     data = training_bank(project,side,bank,train,paths,batch)
     logs,warm = {},nn.ModuleDict()
@@ -590,12 +613,12 @@ def run(project,side,out):
     print(f"{TAG}_SWAP_PASS",side,flush=True)
     # The frozen same-side recognizer is first loaded after every new IQ model is fixed.
     reader = q.dual.identity.reader(project,side)
-    results = [evaluate(project,side,held,rows,paths,models,warm,risk,reader,batch) for rows in panels]
+    results = [evaluate(project,side,held,rows,paths,models,warm,risk,reader,batch) for held,rows in groups]
     params = {k:sum(p.numel() for p in net.parameters()) for k,net in models.items()}
     params["dura_frozen_front"] = sum(p.numel() for p in paths.dura.frozen.parameters())
     params["risk"] = sum(p.numel() for p in risk.parameters())
     q.dual.bench.write_json(out/"source-u.json",dict(side=side,train=len(train),gate_fit=len(fit),
-        hold=[len(r) for r in panels],arms=ARMS,fusions=FUSIONS,panels=results,training=logs,
+        hold=[len(r) for _,r in groups],wisig_replay=wisig_replay,arms=ARMS,fusions=FUSIONS,panels=results,training=logs,
         parameters=params,elapsed_seconds=time.perf_counter()-start,
         claim="Full packet single-domain branch rebuilding. No labels or recognizer gradients in any IQ training."))
     print(f"{TAG}_U_COMPLETE",side,flush=True)
@@ -607,8 +630,9 @@ if __name__=="__main__":
     p.add_argument("side",choices=("wisig","lora"))
     p.add_argument("project",type=Path)
     p.add_argument("run",type=Path)
+    p.add_argument("--wisig-replay",action="store_true")
     args=p.parse_args()
     out=args.run/args.side
     if any(out.glob("*.pt")) or (out/"source-u.json").exists():
         raise FileExistsError("Full-branch output already exists")
-    run(args.project,args.side,out)
+    run(args.project,args.side,out,wisig_replay=args.wisig_replay)

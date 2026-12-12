@@ -7,6 +7,7 @@ wisig_gpu=${4:-4}
 lora_gpu=${5:-2}
 extra=("${@:6}")
 side_list=(wisig lora)
+if [[ "$phase" = native_rebuild && "${extra[0]:-}" = --wisig-replay ]]; then side_list=(wisig); fi
 if [[ "$phase" = upstream_repeat ]]; then side_list=(wisig); fi
 if [[ "$phase" = stage_reference_audit ]]; then side_list=(wisig); fi
 if [[ "$phase" = group_source_v && -n "${PAWR_GROUP_V_SIDE:-}" ]]; then
