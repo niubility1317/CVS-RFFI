@@ -1,0 +1,239 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR continuous intervention values with one independent scoring child per side",
+  "description": "Frozen intervention sweep: continuous clean-class margins with dose curvature, transfer between repeated channel realizations and neighbor averaging.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-tangent-residual-lora-wisig-s2026122123-r01",
+    "20261212-phase1-pawr-directional-dose-lora-wisig-s2026122143-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "3f32fbecc2ee161f1388724d82202df81a886619",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+      "experiments/pamf_lora_main/pawr_split_directional_dose.py",
+      "experiments/pamf_lora_main/pawr_split_directional_dose.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "2143 own-side calculation.pt from exactly 960 source-U decision records and already computed fixed teacher judgments only. Scores of held samples never enter fitting. No new sample or checkpoint from the opposite side.",
+    "physical_ids_ref": "2700 WiSig or 900 LoRa source U in historical 1943, disjoint with 5400 earlier evaluations and 1800 IQ training, 960 decisions, 240 calibration. No source V or last 180 LoRa U.",
+    "split_id": "Same as 2143. IQ features for inference. Held agreement cache opened only by scoring child after choices for the complete side.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Reuse own-side 2143 feature table, signed grid, teacher pseudo-utilities, old frozen joint comparator. All new response regressions fitted on 960 training U only.",
+    "sources": [
+      "20261212-phase1-pawr-tangent-residual-lora-wisig-s2026122123-r01",
+      "20261212-phase1-pawr-directional-dose-lora-wisig-s2026122143-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Verified 2143 ALL_SOURCE_U, decision and calculation archives from e56d826ba766cdf840cc3463b45ebc7e6b844c50 for each side. Same 2103 hold and physical pairing. Prior results visible. No hidden labels or target information.",
+    "selection_rule": "Primary standardized continuous response with quadratic action basis and both marginal contributions. Controls soft, scaled, neighbor mix, 0.3 only, free and exact old joint. Positive results here require actual full-branch waveform validation before advancement.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-continuous-margins-root",
+    "gpu_policy": "N607 WiSig GPU 1 LoRa GPU 7, one new worker each separate from live parent workers.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01 continuous_margins 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/training.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/margins.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-1.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-2.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-3.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-4.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-5.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/training.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/margins.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/choices-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/choices-1.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Old reproduction, native, PAWR, 2113, 2123, 2143 and same-dose action counterfactuals. Marginals D/G, signs, dose, actual counts, 3 repeat paired outcomes by environment."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Frozen intervention sweep: continuous clean-class margins with dose curvature, transfer between repeated channel realizations and neighbor averaging.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122163,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2163 fit on 2143 cached labels only; 2103 fixed replays.",
+      "k": null,
+      "scenario": "Historical 2103 draws, same cached candidates scored after all actions fixed.",
+      "optimizer": "paired ridge 6 and dose basis",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4 delete-one fitting blocks, ridge 6 with pair penalty, raw soft and normalized soft and degree-two response, 96 training neighbors per held packet, 0.5 mix with fitted curve. Fixed physical 2103 exposures. Primary curve score before held agreement read. Examine matched increments only. Full-path removals are not available in the cached menu.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01 continuous_margins 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/training.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/margins.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-1.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-2.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-3.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-4.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/wisig/choices-5.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Frozen intervention sweep: continuous clean-class margins with dose curvature, transfer between repeated channel realizations and neighbor averaging.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_continuous_margins.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122163,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2163 fit on 2143 cached labels only; 2103 fixed replays.",
+      "k": null,
+      "scenario": "Historical 2103 draws, same cached candidates scored after all actions fixed.",
+      "optimizer": "paired ridge 6 and dose basis",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4 delete-one fitting blocks, ridge 6 with pair penalty, raw soft and normalized soft and degree-two response, 96 training neighbors per held packet, 0.5 mix with fitted curve. Fixed physical 2103 exposures. Primary curve score before held agreement read. Examine matched increments only. Full-path removals are not available in the cached menu.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01 continuous_margins 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/training.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/margins.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/choices-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/lora/choices-1.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "No new waveform or teacher inference. Same training 960 pseudo-classes and 3840 x18 same-domain teacher outputs as 2143.",
+    "4 delete-one fitting blocks, ridge 6 with pair penalty, raw soft and normalized soft and degree-two response, 96 training neighbors per held packet, 0.5 mix with fitted curve.",
+    "Fixed physical 2103 exposures. Primary curve score before held agreement read. Examine matched increments only. Full-path removals are not available in the cached menu."
+  ],
+  "registered_at": "2026-12-12T13:19:36+00:00"
+}

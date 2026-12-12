@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 102 个登记运行，其中 102 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 107 个登记运行，其中 107 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -108,3 +108,8 @@
 | 2093–r01 | PAWR-Net 2093　单独测量另一支在同剂量下的修正作用 | ANALYZED | **固定正向新增量使两侧都有损失。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-innovation-tilt-lora-wisig-s2026122093-r01/report.md) |
 | 2103–r01 | PAWR-Net 2103　锁定负向四分之一后的异包复验 | ANALYZED | **预先锁定的 −0.25 未在换包后复现两侧净收益。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01/report.md) |
 | 2113–r01 | PAWR-Net 2113　比较同包重复扰动下两支的最低效用 | ANALYZED | **最低效用模型比原混合比较器少犯了部分换参考错误。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01/report.md) |
+| 2123–r01 | PAWR-Net 2123　在已有复数更新上学习逐窗有符号方向 | ANALYZED | **条件预测学到了波形方向，两条路径的新增量在合成时仍会相互抵消。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-tangent-residual-lora-wisig-s2026122123-r01/report.md) |
+| 2133–r01 | PAWR-Net 2133　分开估计时延、包络与慢变相位 | ANALYZED | **LoRa 出现三条分量都有净贡献的局部证据。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/report.md) |
+| 2143–r01 | PAWR-Net 2143　用同剂量边际收益选择方向与强度 | ANALYZED | **在 WiSig 上，改变类别保持状态的训练和回放事件都很少。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-directional-dose-lora-wisig-s2026122143-r01/report.md) |
+| 2153–r01 | PAWR-Net 2153　保留参考支已有修正，另一支只估计剩余量 | ANALYZED | **补充支在 LoRa 上提供了可测的改善。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-residual-roles-lora-wisig-s2026122153-r01/report.md) |
+| 2163–r01 | PAWR-Net 2163　用连续教师分数估计修正的边际效用 | ANALYZED | **连续分数没有解决双支效用不一致的问题。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-continuous-margins-lora-wisig-s2026122163-r01/report.md) |

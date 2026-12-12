@@ -1,0 +1,230 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR separated time, amplitude and phase fields",
+  "description": "Separate time derivative, radial envelope and smooth phase correction fields. Each trained independently with and without nonlocal recurrence.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "82ca64d7f2f198ca487a19b985b2c5c32524be50",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "On each side, 1800 existing U pairs, two independent channel realizations per sector and both anchor roles. IQ-only waveform fitting. No TX, reader, V, reserve or target use in new fits.",
+    "physical_ids_ref": "2700 WiSig or 900 LoRa source U in historical 1943, disjoint with 5400 earlier evaluations and 1800 IQ training, 960 decisions, 240 calibration. No source V or last 180 LoRa U.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Fresh local and contextual IQ heads in each branch. Same-side frozen 2113 reference plus 2083 internal stage coefficient banks and inherited 2053 menu.",
+    "sources": [
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "2113 completed on both sides with 37ffb3832cc016e845d33bc06678a91a13e94ee4. 2083 same-side 1800 IQ weights and 2113 risk trained on 960 disjoint own-domain U. Prior source routes and held records exposed. Same replay contract, no inherited target or cross-side weights.",
+    "selection_rule": "Primary three updates trained using distant evidence, full window dose. Near only, one path each, remove phase, reverse phase, loose bound and additional energy. Natural, matched and path removals. Require both domains and positive real contributions before new confirmation.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-separated-fields-root",
+    "gpu_policy": "N607 WiSig GPU 6 LoRa GPU 0, one new worker each separate from live parent workers.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01 separated_fields 6 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/fields.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/fields.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/group-1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired pseudo-class changes, both old base controls and native plus PAWR. Post-step projected residual reduction, actual movement, branch standalone margins, unique changes, learned, matched, natural and whole removals.",
+      "Three paired draws by sector and clean. Compare both models on each arm at own and opposite anchors."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Separate time derivative, radial envelope and smooth phase correction fields. Each trained independently with and without nonlocal recurrence.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122133,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2133 base plus field index; 2103 evaluation draws; 2023 replicated training views.",
+      "k": null,
+      "scenario": "2103 historical U with fixed draws. Independent waveform pair roles.",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 pairs x5 repeated observations. 1400 AdamW steps per arm and mode, two 64-record repeated draws and 16 clean records for both anchors. Huber and error consistency. Time derivative, radial and phase paths x2 modes, 20 waveform outputs and frozen controls. 2113 automatic reference, low disturbance bypass. Smooth cap .65, normalize per window. Three natural and three normalized removals, standalone estimates. Same 2103 exposed panel.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01 separated_fields 6 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/fields.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/wisig/group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Separate time derivative, radial envelope and smooth phase correction fields. Each trained independently with and without nonlocal recurrence.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122133,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "2133 base plus field index; 2103 evaluation draws; 2023 replicated training views.",
+      "k": null,
+      "scenario": "2103 historical U with fixed draws. Independent waveform pair roles.",
+      "optimizer": "AdamW",
+      "lr": 0.0015,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 pairs x5 repeated observations. 1400 AdamW steps per arm and mode, two 64-record repeated draws and 16 clean records for both anchors. Huber and error consistency. Time derivative, radial and phase paths x2 modes, 20 waveform outputs and frozen controls. 2113 automatic reference, low disturbance bypass. Smooth cap .65, normalize per window. Three natural and three normalized removals, standalone estimates. Same 2103 exposed panel.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01 separated_fields 6 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/fields.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01/lora/group-1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Revisit exposed historical U panels after 2113. No new teacher labels during operator fitting. Prior decision models used same-side frozen teachers as declared in 2053 and 2113.",
+    "1800 pairs x5 repeated observations. 1400 AdamW steps per arm and mode, two 64-record repeated draws and 16 clean records for both anchors. Huber and error consistency. Time derivative, radial and phase paths x2 modes, 20 waveform outputs and frozen controls.",
+    "2113 automatic reference, low disturbance bypass. Smooth cap .65, normalize per window. Three natural and three normalized removals, standalone estimates. Same 2103 exposed panel."
+  ],
+  "registered_at": "2026-12-12T12:38:37+00:00"
+}

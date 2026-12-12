@@ -1,0 +1,386 @@
+{
+  "fit": {
+    "rows": 3840,
+    "packets": 960,
+    "draws": 2,
+    "sectors": 2,
+    "reference": 3197,
+    "changed": 458,
+    "positive": 146,
+    "vulnerable": 312,
+    "all_doses": 3231,
+    "all_singles": 3338,
+    "any_joint": 3296,
+    "only_joint": 5,
+    "all": 3343,
+    "counts": [
+      3197,
+      3182,
+      3196,
+      3194,
+      3193,
+      3185,
+      3200,
+      3161,
+      3190,
+      3194,
+      3181,
+      3174,
+      3186,
+      3107,
+      3151,
+      3176,
+      3119,
+      3133
+    ],
+    "one_action": 3200,
+    "one_per_packet": 3332,
+    "one_per_packet_and_sector": 3340,
+    "repetition": {
+      "dose_only": {
+        "opportunities": 48,
+        "gain_again": 2,
+        "now_harm": 0,
+        "no_change": 46
+      },
+      "all": {
+        "opportunities": 613,
+        "gain_again": 42,
+        "now_harm": 6,
+        "no_change": 565
+      },
+      "both": {
+        "opportunities": 226,
+        "gain_again": 16,
+        "now_harm": 3,
+        "no_change": 207
+      }
+    },
+    "signed": [
+      {
+        "dose": 0,
+        "base": 3197,
+        "potential": 29,
+        "exclusive": 1,
+        "lost_both_signs": 10,
+        "positive_only": 15,
+        "negative_only": 9,
+        "either": 5,
+        "pos_required": 2,
+        "neg_required": 0
+      },
+      {
+        "dose": 1,
+        "base": 3200,
+        "potential": 58,
+        "exclusive": 3,
+        "lost_both_signs": 18,
+        "positive_only": 29,
+        "negative_only": 16,
+        "either": 13,
+        "pos_required": 1,
+        "neg_required": 2
+      },
+      {
+        "dose": 2,
+        "base": 3186,
+        "potential": 115,
+        "exclusive": 5,
+        "lost_both_signs": 32,
+        "positive_only": 45,
+        "negative_only": 47,
+        "either": 23,
+        "pos_required": 2,
+        "neg_required": 3
+      }
+    ]
+  },
+  "disturbed": {
+    "rows": 5400,
+    "packets": 900,
+    "draws": 3,
+    "sectors": 2,
+    "reference": 4532,
+    "changed": 677,
+    "positive": 225,
+    "vulnerable": 452,
+    "all_doses": 4575,
+    "all_singles": 4751,
+    "any_joint": 4691,
+    "only_joint": 6,
+    "all": 4757,
+    "counts": [
+      4532,
+      4520,
+      4537,
+      4529,
+      4533,
+      4528,
+      4524,
+      4493,
+      4526,
+      4513,
+      4505,
+      4514,
+      4512,
+      4400,
+      4477,
+      4479,
+      4434,
+      4453
+    ],
+    "one_action": 4537,
+    "one_per_packet": 4736,
+    "one_per_packet_and_sector": 4746,
+    "repetition": {
+      "dose_only": {
+        "opportunities": 110,
+        "gain_again": 4,
+        "now_harm": 1,
+        "no_change": 105
+      },
+      "all": {
+        "opportunities": 1796,
+        "gain_again": 106,
+        "now_harm": 34,
+        "no_change": 1656
+      },
+      "both": {
+        "opportunities": 676,
+        "gain_again": 40,
+        "now_harm": 15,
+        "no_change": 621
+      }
+    },
+    "signed": [
+      {
+        "dose": 0,
+        "base": 4532,
+        "potential": 55,
+        "exclusive": 3,
+        "lost_both_signs": 9,
+        "positive_only": 24,
+        "negative_only": 22,
+        "either": 9,
+        "pos_required": 2,
+        "neg_required": 1
+      },
+      {
+        "dose": 1,
+        "base": 4524,
+        "potential": 91,
+        "exclusive": 6,
+        "lost_both_signs": 19,
+        "positive_only": 38,
+        "negative_only": 36,
+        "either": 17,
+        "pos_required": 1,
+        "neg_required": 5
+      },
+      {
+        "dose": 2,
+        "base": 4512,
+        "potential": 178,
+        "exclusive": 6,
+        "lost_both_signs": 45,
+        "positive_only": 82,
+        "negative_only": 65,
+        "either": 31,
+        "pos_required": 1,
+        "neg_required": 7
+      }
+    ]
+  },
+  "suburban": {
+    "rows": 2700,
+    "packets": 900,
+    "draws": 3,
+    "sectors": 1,
+    "reference": 2472,
+    "changed": 334,
+    "positive": 89,
+    "vulnerable": 245,
+    "all_doses": 2488,
+    "all_singles": 2559,
+    "any_joint": 2531,
+    "only_joint": 2,
+    "all": 2561,
+    "counts": [
+      2472,
+      2460,
+      2472,
+      2461,
+      2471,
+      2458,
+      2469,
+      2442,
+      2464,
+      2452,
+      2459,
+      2447,
+      2458,
+      2396,
+      2429,
+      2427,
+      2416,
+      2415
+    ],
+    "one_action": 2472,
+    "one_per_packet": 2559,
+    "one_per_packet_and_sector": 2559,
+    "repetition": {
+      "dose_only": {
+        "opportunities": 42,
+        "gain_again": 0,
+        "now_harm": 0,
+        "no_change": 42
+      },
+      "all": {
+        "opportunities": 682,
+        "gain_again": 48,
+        "now_harm": 10,
+        "no_change": 624
+      },
+      "both": {
+        "opportunities": 244,
+        "gain_again": 20,
+        "now_harm": 5,
+        "no_change": 219
+      }
+    },
+    "signed": [
+      {
+        "dose": 0,
+        "base": 2472,
+        "potential": 20,
+        "exclusive": 2,
+        "lost_both_signs": 7,
+        "positive_only": 10,
+        "negative_only": 8,
+        "either": 2,
+        "pos_required": 2,
+        "neg_required": 0
+      },
+      {
+        "dose": 1,
+        "base": 2469,
+        "potential": 33,
+        "exclusive": 2,
+        "lost_both_signs": 11,
+        "positive_only": 17,
+        "negative_only": 9,
+        "either": 7,
+        "pos_required": 1,
+        "neg_required": 1
+      },
+      {
+        "dose": 2,
+        "base": 2458,
+        "potential": 73,
+        "exclusive": 2,
+        "lost_both_signs": 22,
+        "positive_only": 36,
+        "negative_only": 22,
+        "either": 15,
+        "pos_required": 0,
+        "neg_required": 3
+      }
+    ]
+  },
+  "urban": {
+    "rows": 2700,
+    "packets": 900,
+    "draws": 3,
+    "sectors": 1,
+    "reference": 2060,
+    "changed": 343,
+    "positive": 136,
+    "vulnerable": 207,
+    "all_doses": 2087,
+    "all_singles": 2192,
+    "any_joint": 2160,
+    "only_joint": 4,
+    "all": 2196,
+    "counts": [
+      2060,
+      2060,
+      2065,
+      2068,
+      2062,
+      2070,
+      2055,
+      2051,
+      2062,
+      2061,
+      2046,
+      2067,
+      2054,
+      2004,
+      2048,
+      2052,
+      2018,
+      2038
+    ],
+    "one_action": 2070,
+    "one_per_packet": 2187,
+    "one_per_packet_and_sector": 2187,
+    "repetition": {
+      "dose_only": {
+        "opportunities": 68,
+        "gain_again": 4,
+        "now_harm": 1,
+        "no_change": 63
+      },
+      "all": {
+        "opportunities": 1114,
+        "gain_again": 58,
+        "now_harm": 24,
+        "no_change": 1032
+      },
+      "both": {
+        "opportunities": 432,
+        "gain_again": 20,
+        "now_harm": 10,
+        "no_change": 402
+      }
+    },
+    "signed": [
+      {
+        "dose": 0,
+        "base": 2060,
+        "potential": 35,
+        "exclusive": 1,
+        "lost_both_signs": 2,
+        "positive_only": 14,
+        "negative_only": 14,
+        "either": 7,
+        "pos_required": 0,
+        "neg_required": 1
+      },
+      {
+        "dose": 1,
+        "base": 2055,
+        "potential": 58,
+        "exclusive": 4,
+        "lost_both_signs": 8,
+        "positive_only": 21,
+        "negative_only": 27,
+        "either": 10,
+        "pos_required": 0,
+        "neg_required": 4
+      },
+      {
+        "dose": 2,
+        "base": 2054,
+        "potential": 105,
+        "exclusive": 4,
+        "lost_both_signs": 23,
+        "positive_only": 46,
+        "negative_only": 43,
+        "either": 16,
+        "pos_required": 1,
+        "neg_required": 4
+      }
+    ]
+  }
+}
