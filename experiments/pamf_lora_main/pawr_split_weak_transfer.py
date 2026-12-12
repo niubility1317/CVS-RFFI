@@ -421,16 +421,16 @@ def analyze(h,ref_index,score):
     return raw,pawr,ref,single,wave,top,selector
 
 
-def summarize_pane(side,h,idx,merit,ok,cut):
+def summarize_pane(side,h,idx,merit,ok,cut,*,arm_names=ARMS,mode_names=MODES,phases=("paired","transfer")):
     raw,pawr,ref,single,wave,top,selector = analyze(h,idx,merit)
     native = single[:,0 if side=="wisig" else 1]
     old = single[:,:2].any(1)
     def count(z):
         return dict(count=int(z.sum()),native=compare(z,native),pawr=compare(z,pawr),ref=compare(z,ref))
     rows = {k:{**count(a),"own":compare(a,single[:,int(k.endswith("gain"))]),
-               "novel":int((a & ~old).sum())} for k,a in zip(ARMS,single.T,strict=True)}
+               "novel":int((a & ~old).sum())} for k,a in zip(arm_names,single.T,strict=True)}
     both = {}
-    for name,start in (("timed",2),("paired",3),("transfer",5)):
+    for name,start in (("timed",2),(phases[0],3),(phases[1],5)):
         d,g = (single[:,0],single[:,2]) if start==2 else single[:,start:start+2].unbind(1)
         both[name] = dict(union=int((d|g).sum()),change=compare(d|g,old),
                           d_only=int((d&~g).sum()),g_only=int((g&~d).sum()))
@@ -439,7 +439,7 @@ def summarize_pane(side,h,idx,merit,ok,cut):
     valid = torch.cat((available,available.any(1,True)),1)
     all_merit = torch.cat((merit,merit.max(1,True).values),1)
     result = {}
-    for j,name in enumerate((*MODES,"learned")):
+    for j,name in enumerate((*mode_names,"learned")):
         data = {}
         for target,limit in (("all",None),*((str(r),cut[k,j]) for k,r in enumerate(RATES))):
             adopt = valid[:,j] if limit is None else (valid[:,j] & (all_merit[:,j]>=limit))
