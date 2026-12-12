@@ -54,7 +54,7 @@ def repeat(project, out):
     outputs, used = [], set()
     for seed in SEEDS:
         excluded = tuple(((450, 450), p) for p in earlier)
-        _, _, _, _, bank, panels = parent.marginal.source_roles(project, side, seed=seed, extra_exclusions=excluded)
+        _, _, _, _, _, bank, panels = parent.marginal.source_roles(project, side, seed=seed, extra_exclusions=excluded)
         for rows in panels:
             ids = set(bank["physical_u_rows"][rows].tolist())
             if len(ids)!=450 or not used.isdisjoint(ids):
