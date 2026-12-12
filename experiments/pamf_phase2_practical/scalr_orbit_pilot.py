@@ -21,6 +21,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 
 def solver(cfg):
+    if cfg.get('solver') == 'complement':
+        from .milkr import scalr_complement
+        return scalr_complement
     if cfg.get('solver') == 'margin':
         from .milkr import scalr_margin
         return scalr_margin
@@ -85,7 +88,8 @@ def train(cfg, rt, rx, cap, models, out):
             specs[k, n] = spec
             queries[k, n] = split_rows(cap, spec)
             start = perf_counter()
-            inputs = extract(reader, bridge, task['support_x'][cut:], columns, k)
+            feature_fn = getattr(solver(cfg), 'extract', extract)
+            inputs = feature_fn(reader, bridge, task['support_x'][cut:], columns, k)
             mapped = perf_counter()
             parent = states[k, previous['new_count']] if previous is not None else None
             state = solver(cfg).fit(*inputs, task['support_y'][cut:], task['support_ids'][cut:],
@@ -96,10 +100,11 @@ def train(cfg, rt, rx, cap, models, out):
             for c in getattr(state, 'calibrators', ()):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
+            geometry = state.heads if cfg.get('solver') == 'complement' else state.phase
             fits.append(dict(k=k, n=n, support=0, split_id=sid, added=len(inputs[1]),
-                    physical_rows=len(state.phase.x), feature_seconds=mapped-start, fit_seconds=elapsed,
+                    physical_rows=len(geometry.x), feature_seconds=mapped-start, fit_seconds=elapsed,
                     state_bytes=array_bytes(state), reference=getattr(state, 'reference', state).audit,
-                    tau=state.phase.tau, calibration=calibration, arms=solver(cfg).arms(k, n), query_fit=False))
+                    tau=geometry.tau, calibration=calibration, arms=solver(cfg).arms(k, n), query_fit=False))
             previous = spec
             print('SUPPORT_TRAINED', rx, k, n, len(inputs[1]), round(elapsed, 3), flush=True)
     write(out / 'fits.json', fits)
@@ -123,7 +128,8 @@ def predict(cfg, rt, root, rx, models):
     require(all((pos[q] >= 0).all() for q in queries.values()), 'Unexpected nonnested complement')
     size = rt['decision_batch']
     start = perf_counter()
-    features, x, p = extract(models[0], models[1], bank[union], columns, rt['batch_size'])
+    feature_fn = getattr(solver(cfg), 'extract', extract)
+    features, x, p = feature_fn(models[0], models[1], bank[union], columns, rt['batch_size'])
     mapped = perf_counter()
     rows = []
     for (k, n), state in states.items():
