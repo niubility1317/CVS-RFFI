@@ -346,14 +346,14 @@ def geometry(clean, ref, waves):
     return torch.stack([torch.cat((start, start-evaluate(w)), -1) for w in waves.unbind(1)], 1)
 
 
-def summary(panes, side):
+def summary(panes, side, variants_order=VARIANTS):
     base, variants, idx, eligible, active, missing, energy, overlap, geo = [
         torch.stack(t) for t in zip(*panes, strict=True)]
     refs = dict(native=base[..., 0 if side == "wisig" else 1], pawr=base[..., 2], center=base[..., 3])
     result = dict(rows=idx.numel(), physical=idx.shape[1], active=int(active.sum()), low=int((~eligible).sum()),
                   usage=torch.bincount(idx.flatten(), minlength=2).tolist(),
                   controls={k: int(v.sum()) for k, v in refs.items()}, methods={})
-    for j, kind in enumerate(VARIANTS):
+    for j, kind in enumerate(variants_order):
         choices = dict(zip(ACTIONS, variants[:, :, j].unbind(-1), strict=True))
         full = choices["full"]
         table = {k: dict(count=int(v.sum()), **{name: a.compare(v, h) for name, h in refs.items()})
@@ -388,8 +388,8 @@ def summary(panes, side):
     return result
 
 
-def views(project, side, bank, rows, i):
-    # Reuse the same exact archival panel as 2243. Draws 6-8 are unseen channel realizations.
+def views(project, side, bank, rows, i, start_draw=6):
+    # Reuse the same exact archival panel as 2243. The caller fixes a new draw block.
     location = project/"runs"/prior.PARENTS["time_conditional"][0]/side/f"views-{i}.pt"
     stored = torch.load(location, map_location="cpu", weights_only=True)
     ids = torch.as_tensor(bank["physical_u_rows"][rows].tolist())
@@ -399,7 +399,7 @@ def views(project, side, bank, rows, i):
     if x.shape[:2] != (7, len(rows)) or not torch.equal(x[0], bank["clean"][rows.tolist()]):
         raise ValueError("Archived signal mismatch")
     yield from x
-    fresh = a.draw_views(project, side, bank, rows, i, start_draw=6)
+    fresh = a.draw_views(project, side, bank, rows, i, start_draw=start_draw)
     if not torch.equal(next(fresh), x[0]):
         raise ValueError("Changed clean reference")
     for j, signal in enumerate(fresh):
@@ -409,7 +409,8 @@ def views(project, side, bank, rows, i):
 
 
 @torch.no_grad()
-def evaluate(project, side, out, stack, gate, frame, batch, nets):
+def evaluate(project, side, out, stack, gate, frame, batch, nets, *, predictor=predict,
+             order=VARIANTS, start_draw=6, tag=TAG):
     risk = z.frozen_risk(project, side)
     gate2 = d.pc.load_gate(project, side)
     parent = d.f.load_parent(project, side)
@@ -422,7 +423,7 @@ def evaluate(project, side, out, stack, gate, frame, batch, nets):
         data = d.r.grid(y, stack, gate, parent, frame)
         idx = d.old.routes(data, models, risk)[:, d.old.ROUTES.index(d.old.PRIMARY)]
         alt = d.pc.shifted_reference(data, idx, gate2)
-        waves, missing, energy, overlap = predict(data, alt, nets)
+        waves, missing, energy, overlap = predictor(data, alt, nets)
         base = q.compact.forward(*control, y)
         fixed = q.study.classified(reader, torch.cat((data["raw"], base[:, None]), 1), batch, classes).argmax(2)
         center = u.at(data["menu"][:, :, 2], alt)
@@ -435,14 +436,14 @@ def evaluate(project, side, out, stack, gate, frame, batch, nets):
             preds[enabled] = q.study.classified(reader, extra[enabled], batch, classes).argmax(2)
         if (~enabled).any():
             preds[~enabled] = reader(y[~enabled]).argmax(1)[:, None]
-        choices = preds[:, 1:].unflatten(1, (len(nets), len(ACTIONS)))
+        choices = preds[:, 1:].unflatten(1, (len(order), len(ACTIONS)))
         geo = geometry(clean, ref, waves[:, :, 0])
         return (torch.cat((fixed, preds[:, :1]), 1), choices, alt, enabled, active, missing, energy, overlap, geo)
 
     panels = []
     for i, (bank, rows) in enumerate(a.panels(project, side)):
         panes = []
-        for v, signals in enumerate(views(project, side, bank, rows, i)):
+        for v, signals in enumerate(views(project, side, bank, rows, i, start_draw)):
             if v == 0:
                 clean = signals
                 original = torch.cat([reader(x.cuda()).argmax(1).cpu() for x in clean.split(batch)])
@@ -453,7 +454,7 @@ def evaluate(project, side, out, stack, gate, frame, batch, nets):
             joined[0] = joined[0] == original[:, None]
             joined[1] = joined[1] == original[:, None, None]
             panes.append(tuple(joined))
-            print(TAG+"_VIEW", side, i, v, len(rows), flush=True)
+            print(tag+"_VIEW", side, i, v, len(rows), flush=True)
         if len(panes) != 13:
             raise ValueError("Incomplete repeated signals")
         cuts = {"clean": panes[:1]}
@@ -463,9 +464,9 @@ def evaluate(project, side, out, stack, gate, frame, batch, nets):
                 cuts[f"{key}_{j+1}"] = panes[start+2*j:start+2*j+2]
             for j, sector in enumerate(("suburban", "urban")):
                 cuts[f"{key}_{sector}"] = panes[start+j:start+6:2]
-        record = dict(group=i, results={k: summary(parts, side) for k, parts in cuts.items()})
+        record = dict(group=i, results={k: summary(parts, side, order) for k, parts in cuts.items()})
         q.compact.save(out/f"effects-{i}.pt", dict(side=side, group=i, panels=panes,
-                                                   actions=ACTIONS, methods=VARIANTS))
+                                                   actions=ACTIONS, methods=order))
         q.dual.bench.write_json(out/f"group-{i}.json", record)
         panels.append(record)
     return panels
