@@ -51,8 +51,18 @@ def analyze(run, side):
 
     head = torch.load(run / side / "dose.pt", map_location="cpu", weights_only=True)
     fit = torch.load(run / side / "fit-terms.pt", map_location="cpu", weights_only=True)
+    # The first release saved these two files before a second operator family existed.
+    if (run.name == "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01"
+            and (run / "CODE_COMMIT").read_text().strip() == "27fae2a7dfcde9522956a3cef81823cf03e8c4e9"):
+        if "control" in head or "control" in fit:
+            raise ValueError("Unexpected profile metadata in the original time-band release")
+        control = "fixed2203"
+    else:
+        control = head["control"]
+        if control != fit["control"]:
+            raise ValueError("Basis and dose model do not match")
     if (head["side"] != side or fit["side"] != side or head["seed"] != d.SEED or fit["seed"] != d.SEED
-            or head["control"] != fit["control"] or head["parent"] != d.PARENT
+            or head["parent"] != d.PARENT
             or head["train"] != 1800 or fit["ids"].unique().numel() != 1800 or head["steps"] != d.STEPS):
         raise ValueError("Wrong dose projection source")
     x, gram, target, weight = fit["values"]
@@ -81,7 +91,7 @@ def analyze(run, side):
     bound = 1. + torch.tanh(.8 * (loc.abs() / (scale + .015)).mean(-1))
     length = (delta * (gram @ delta[..., None])[..., 0]).sum(-1).clamp_min(0).sqrt()
     dose = delta * (bound/length.clamp_min(1e-9)).clamp_max(1.)[..., None]
-    report = dict(run=run.name, side=side, control=head["control"], physical=n, folds=list(map(len, folds)),
+    report = dict(run=run.name, side=side, control=control, physical=n, folds=list(map(len, folds)),
                   disturbed=len(x), windows=x.shape[2], anchors={})
     for k, anchor in enumerate(("D", "G")):
         args = [v[:, k].double() for v in (gram, target, loc, dose, weight)]
