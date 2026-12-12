@@ -164,7 +164,8 @@ def observe(y,modules,state,paired,threshold):
 
 
 @torch.no_grad()
-def collect(project,side,modules,state,paired,reader,bank,rows,batch,threshold,role):
+def collect(project,side,modules,state,paired,reader,bank,rows,batch,threshold,role,*,
+            observer=observe,option_count=len(OPTIONS),tag="PAWR_AXIS_REPEAT"):
     clean=bank["clean"][rows.tolist()]
     pseudo=torch.cat([reader(x.cuda()).argmax(1) for x in clean.split(batch)])
     hold=role=="hold"
@@ -176,7 +177,7 @@ def collect(project,side,modules,state,paired,reader,bank,rows,batch,threshold,r
         parts=[]
         for i in range(0,len(rows),batch):
             y=signals[i:i+batch].cuda()
-            refs,waves,controls,f,context,s,a,cl=observe(y,modules,state,paired,threshold)
+            refs,waves,controls,f,context,s,a,cl=observer(y,modules,state,paired,threshold)
             iq=waves.flatten(1,2)
             if hold:
                 native_iq=refs[:,2 if side=="wisig" else 3]
@@ -185,12 +186,12 @@ def collect(project,side,modules,state,paired,reader,bank,rows,batch,threshold,r
             logits=q.study.classified(reader,iq,batch,q.dual.identity.CLASSES_PER_SIDE[side])
             expected=pseudo[i:i+len(y)]
             hit=logits.argmax(2)==expected[:,None]
-            margin=q.cg.fusion.stage.target_margin(logits[:,:3*len(OPTIONS)],expected)
+            margin=q.cg.fusion.stage.target_margin(logits[:,:3*option_count],expected)
             if not bool(margin.isfinite().all() and f.isfinite().all()):
                 raise ValueError("Invalid source repeat-view evidence")
             parts.append(tuple(v.cpu() for v in (f,context,s,a,cl,hit,margin)))
         data.append(tuple(torch.cat(v) for v in zip(*parts,strict=True)))
-        print("PAWR_AXIS_REPEAT_CACHE",side,role,view,len(rows),flush=True)
+        print(f"{tag}_CACHE",side,role,view,len(rows),flush=True)
     return data
 
 
@@ -210,13 +211,13 @@ def repeat_labels(events,margin,valid):
     return target,soft_margin
 
 
-def fit_repeat(data,side,threshold):
+def fit_repeat(data,side,threshold,*,option_count=len(OPTIONS),seed=SEED,steps=STEPS,tag="PAWR_AXIS_REPEAT"):
     f,ctx,s,a,_,hit,m=(torch.stack(x) for x in zip(*data,strict=True))
     views,rows = s.shape[:2]
     if views!=len(SCENES):
         raise ValueError("Expected the same legal physical role in three source views")
     valid=s.any(-1)
-    outcomes,dense=marginal.effects(hit.flatten(0,1),m.flatten(0,1),len(OPTIONS))
+    outcomes,dense=marginal.effects(hit.flatten(0,1),m.flatten(0,1),option_count)
     outcome=outcomes.unflatten(0,(views,rows))
     dense=dense.unflatten(0,(views,rows))
     labels,m_target=repeat_labels(outcome,dense,valid)
@@ -226,12 +227,12 @@ def fit_repeat(data,side,threshold):
     conflict=(valid&(outcome!=0).flatten(2).any(-1)).flatten().nonzero().flatten()
     if not len(fit) or not len(scoped):
         raise ValueError("No active repeat-view fit observations")
-    print("PAWR_AXIS_REPEAT_EVENTS",side,len(fit),len(scoped),len(conflict),flush=True)
+    print(f"{tag}_EVENTS",side,len(fit),len(scoped),len(conflict),flush=True)
     model=marginal.MarginalHead(f.shape[-1]).cuda()
-    rng=torch.Generator().manual_seed(SEED+37)
+    rng=torch.Generator().manual_seed(seed+37)
     opt=torch.optim.AdamW(model.parameters(),lr=.00032,weight_decay=.012)
     sample=lambda p,n:p[torch.randint(len(p),(n,),generator=rng)]
-    for step in range(1,STEPS+1):
+    for step in range(1,steps+1):
         standard=torch.cat((sample(fit,48),sample(scoped,48)))
         idx=torch.cat((standard,sample(conflict,24))) if len(conflict) else standard
         fx,gx,mx,t,margins,r=(x[idx].cuda() for x in flattened)
@@ -249,10 +250,10 @@ def fit_repeat(data,side,threshold):
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(),1.)
         opt.step()
-        if step in (1,700,1400,STEPS):
+        if step in (1,700,1400,steps):
             if not bool(loss.isfinite()):
                 raise ValueError("Nonfinite repeat-view counterfactual loss")
-            print("PAWR_AXIS_REPEAT_FIT",side,step,float(loss.detach()),flush=True)
+            print(f"{tag}_FIT",side,step,float(loss.detach()),flush=True)
     return model.eval().requires_grad_(False)
 
 

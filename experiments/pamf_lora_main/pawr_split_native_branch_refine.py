@@ -75,7 +75,11 @@ def gain_branch(observed, mid, innovation, early=None, late=None):
     y, x, residual, gain, band = innovation.coefficients(observed, mid)
     model = early if early is not None else late
     f = spectral_features(y, x, residual, gain)
-    z = model(f.flatten(0, 1)).unflatten(0, observed.shape[:2]).tanh()
+    if getattr(model, "uses_packet_frames", False):
+        response = model(f)
+    else:
+        response = model(f.flatten(0, 1)).unflatten(0, observed.shape[:2])
+    z = response.tanh()
     if early is not None:
         changed = mid + torch.fft.ifft(.14 * z[..., 0, :] * band * residual, norm="ortho")
         return changed, changed + innovation(observed, changed)
