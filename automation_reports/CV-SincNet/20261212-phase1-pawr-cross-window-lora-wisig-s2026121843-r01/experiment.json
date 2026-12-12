@@ -1,0 +1,226 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR cross-window branch refinements and independent adoption",
+  "description": "Cross-window CG delay and cross-frame spectral gain, with disjoint packet ranking and adoption.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01",
+    "20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01",
+    "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+    "20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01",
+    "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+    "20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01",
+    "20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01",
+    "20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02",
+    "20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01",
+    "20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01",
+    "20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01",
+    "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+    "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+    "20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01",
+    "20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01",
+    "20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01",
+    "20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01",
+    "20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01",
+    "20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01",
+    "20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01",
+    "20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02",
+    "20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01",
+    "20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01",
+    "20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01",
+    "20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01",
+    "20261211-phase1-pawr-marginal-fusion-lora-wisig-s2026121663-r01",
+    "20261212-phase1-pawr-stage-transport-lora-wisig-s2026121673-r01",
+    "20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01",
+    "20261212-phase1-pawr-stage-advantage-lora-wisig-s2026121693-r01",
+    "20261212-phase1-pawr-stage-dose-audit-lora-wisig-s2026121701-r01",
+    "20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01",
+    "20261212-phase1-pawr-local-direction-refine-lora-wisig-s2026121733-r01",
+    "20261212-phase1-pawr-window-mixture-lora-wisig-s2026121743-r01",
+    "20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01",
+    "20261212-phase1-pawr-component-transfer-lora-wisig-s2026121763-r01",
+    "20261212-phase1-pawr-anchored-turn-lora-wisig-s2026121773-r01",
+    "20261212-phase1-pawr-paired-geometry-lora-wisig-s2026121783-r01",
+    "20261212-phase1-pawr-endpoint-transport-lora-wisig-s2026121793-r01",
+    "20261212-phase1-pawr-branch-utility-lora-wisig-s2026121803-r01",
+    "20261212-phase1-pawr-branch-marginal-lora-wisig-s2026121813-r01",
+    "20261212-phase1-pawr-local-patch-lora-wisig-s2026121823-r01",
+    "20261212-phase1-pawr-axis-repeat-lora-wisig-s2026121833-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "d0bd9a10673ce24221d9c80ccb4d377224eef359",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01-release",
+    "environment": "N607 CVS-RFFI Python3.10 Torch2.1 FP32; independent CPU scoring",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_cross_window.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Identical physical packets, applied windows and measured 0.006 RMS. Joint, each sole branch and each single new-module rollback.",
+    "physical_ids_ref": "900 branch fit, 1200 rank fit, 300 separate adoption fit, 360 calibration. Exclude prior WiSig hold including 1833; LoRa 180 remain sealed.",
+    "split_id": "1843 fresh WiSig 2x450 source U and exposed LoRa 1613 replay.",
+    "roles": {
+      "U_s": "Own paired IQ for branch loss; own frozen clean pseudo classes for fit, calibration and held comparisons of decisions.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Exact same-side 1783 contextual native parents. Earlier 1823 and 1833 own-side weights provide legacy comparators only.",
+    "sources": [
+      "20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "same-side WiSig F0 / LoRa W24 E104 exact heads",
+      "20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01",
+      "20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01",
+      "20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01",
+      "20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01",
+      "20261212-phase1-pawr-paired-geometry-lora-wisig-s2026121783-r01",
+      "20261212-phase1-pawr-local-patch-lora-wisig-s2026121823-r01",
+      "20261212-phase1-pawr-axis-repeat-lora-wisig-s2026121833-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Original matching scope and verified source U bank and V artifacts",
+    "selection_rule": "Check new covered repairs and matched removals before judging selection. Require same-policy positive evidence against both named baselines and clean retention in both datasets before independent confirmation.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-cross-window-root",
+    "gpu_policy": "N607 WiSig GPU 1 and LoRa GPU 7, one worker each.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01 cross_window 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop on source role mismatch, checkpoint parity, bad same-dose rendering or nonfinite losses."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/cross-window.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/cross-window.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Compare new full, bounded, first, last and cross-window-supported region directions against exact legacy controls.",
+      "Dual branches and each new-module rollback on identical packets, dose and windows; joint-only recoveries and newly correct packets.",
+      "Ordinary, marginal and multiview rankings; baseline-matched coverage; relative and independently learned adoption.",
+      "W original DURA v1.0 / fixed PAWR; L formal native real gain / fixed PAWR, clean and two practical hold views."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Cross-window CG delay and cross-frame spectral gain, with disjoint packet ranking and adoption.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121843,
+        "split": 2026121843,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1843 seed and fresh WiSig hold; same-side core source roles and LoRa 1613 replay.",
+      "k": null,
+      "scenario": "Three declared source fitting profiles; held clean and two practical",
+      "optimizer": "AdamW",
+      "lr": 0.00024,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4x800 branch stage steps, 3x2150 rank steps, 650 adoption steps; 900/1200/300/360, 2x450 held.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01 cross_window 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/wisig/cross-window.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Cross-window CG delay and cross-frame spectral gain, with disjoint packet ranking and adoption.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_cross_window.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121843,
+        "split": 2026121843,
+        "data": 2026121241,
+        "augmentation": 2026121241,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "1843 seed and fresh WiSig hold; same-side core source roles and LoRa 1613 replay.",
+      "k": null,
+      "scenario": "Three declared source fitting profiles; held clean and two practical",
+      "optimizer": "AdamW",
+      "lr": 0.00024,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "4x800 branch stage steps, 3x2150 rank steps, 650 adoption steps; 900/1200/300/360, 2x450 held.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01 cross_window 1 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/lora/cross-window.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "All supervised branch losses are own-side paired IQ. Frozen clean pseudo classes used only in source decision and evaluation.",
+    "Alternating DURA windows and leave-one-frame-out gain support inferred from one observed packet.",
+    "Rank, adoption and threshold calibration physical roles independent. Three fixed sourced simulation profiles for each rank/adoption packet.",
+    "Previous soft and local options on both datasets. LoRa historical mechanism replay only, WiSig new hold and no target or V."
+  ],
+  "registered_at": "2026-12-12T01:27:37+00:00"
+}
