@@ -49,7 +49,7 @@
 
 | 文件 | 论文位置 | 来源及处理 |
 |---|---|---|
-| figures/ground_to_space_overview.pdf、.svg、.png | Fig. 1，天基跨接收机识别场景 | 依据本文式（1）和源域训练协议原创绘制，脚本为 build_overview.py。借鉴 StarSense 图 1 的单幅场景构图和 STAR 图 1 对地面训练与星上推理的区分。箭头示意同一登记发射机到两类接收机的传播路径，卫星及覆盖区仅表示部署设想。实验使用地面 WiSig 记录与模拟郊区、城区信道。 |
+| figures/ground_to_space_overview.pdf、.svg、.png | Fig. 1，天基跨接收机识别与地面训练 | (a) 新绘的星地场景采用生成式插画底图（1586 × 992），叠加可编辑标注和两条传播路径。卫星表示部署设想，测试使用地面 WiSig 记录和模拟失真。(b) 与 (c) 沿用原图的接收机与发射机矩阵、样本波形、PAMF 半监督路径及 DURA 成对训练图元。矩阵各列仅示意发射机分组，虚线样本的身份对训练隐藏。配对规则见式（7），恢复目标见第 IV-B 节。SVG 为完整源文件，build_overview.py 导出 PDF 和 PNG。 |
 | figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照三视图方法定义与层尺寸记录，补充门和融合表示标注。SVG 与矢量 PDF 均随工程提供；标注脚本为 revise_pamf_figure.py。 |
 | figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 使用用户指定的 DURA-B2-Compact-4x.svg，保留主结构并标明估计算子、阶段、先验输入及CG步骤；完整公式以正文为准。 |
 | figures/report_conditions.pdf | Fig. 4，逐景比较 | 参考用户报告 Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |

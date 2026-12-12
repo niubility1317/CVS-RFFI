@@ -20,26 +20,26 @@ Radio frequency fingerprinting, cross-receiver generalization, semi-supervised l
 \end{IEEEkeywords}
 
 \section{Introduction}
-Radio frequency fingerprint identification (RFFI) exploits small differences in transmitter hardware to distinguish devices from their emitted waveforms \cite{rffi_survey}. A satellite can extend monitoring to areas beyond the reach of terrestrial stations \cite{space_review}. Recognizing an emitter previously observed on the ground then requires its fingerprint to remain distinguishable as both the propagation path and the receiving hardware change.
+Radio frequency fingerprint identification (RFFI) distinguishes emitters by subtle hardware distortions in their signals \cite{rffi_survey}. Satellites extend monitoring beyond the reach of terrestrial stations \cite{space_review}, but a fingerprint learned on the ground must survive changes in both receiver hardware and propagation.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{figures/ground_to_space_overview.pdf}
-\caption{Ground-to-space RF fingerprinting. The arrows trace one transmitter's signal to two receivers. Only ground receivers provide training data. The satellite illustrates the intended deployment. Evaluation uses terrestrial WiSig recordings with simulated space--ground impairments.}\label{fig:overview}
+\caption{Ground-to-space identification. (a) Frozen inference on an unseen satellite receiver, shown with optional DURA restoration. (b) PAMF learns from labeled and unlabeled ground recordings. (c) DURA learns from paired original and impaired waveforms. Tests use terrestrial WiSig recordings with simulated space--ground impairments.}\label{fig:overview}
 \end{figure}
 
-In Fig.~\ref{fig:overview}, ground receivers collect in-phase and quadrature (IQ) samples from enrolled transmitters. Receiver identities are known, but only some recordings carry transmitter labels. A new receiver must identify the same transmitters without providing data for training or adaptation.
+In Fig.~\ref{fig:overview}(a), ground and satellite receivers observe the same transmitter. For each ground recording, the receiver is known, but the transmitter label may be missing. The task is to identify enrolled transmitters on a new receiver without training or adapting on its observations.
 
-Two ground receivers can record different spectral imbalances and nonlinear responses from the same transmitter. On a satellite link, blockage, multipath, and residual frequency shifts can further obscure these cues \cite{ntn}. We test generalization on held-out WiSig receivers, then simulate space--ground impairments on the same recordings to study restoration.
+Receiver responses can alter spectral balance and apparent nonlinearity. Blockage, multipath, and residual frequency shifts further distort satellite observations \cite{ntn}. We test transfer to held-out WiSig receivers, then add simulated link impairments to the same recordings to assess restoration.
 
-Our physics-aware multibranch fusion (PAMF) identifier combines temporal and spectral features with nonlinear memory, preamble responses, and local feature trajectories. During semi-supervised training, PAMF pairs unlabeled recordings from different receivers when it assigns both to the same transmitter with high confidence. This requires no additional inference branch.
+Our physics-aware multibranch fusion (PAMF) identifier combines temporal and spectral features with nonlinear memory, preamble responses, and local feature trajectories. During semi-supervised training [Fig.~\ref{fig:overview}(b)], PAMF pairs unlabeled recordings from different receivers when it confidently assigns both to the same transmitter.
 
-An optional dual-stage unrolled restoration architecture (DURA) estimates a receive operator for each impaired window and reconstructs the IQ sequence before identification. DURA learns from pairs of original and synthetically impaired ground recordings, without transmitter labels. This separates the restoration target from the identity decision. Both networks can be trained on the ground and frozen for inference. For resource-constrained receivers, we quantify weight storage and selected operations, leaving latency and power measurements for hardware evaluation.
+An optional dual-stage unrolled restoration architecture (DURA) learns to recover a ground recording from its impaired counterpart without transmitter labels [Fig.~\ref{fig:overview}(c)]. Both models are trained on the ground and frozen for inference. Limited onboard memory motivates the compact design.
 
 Our contributions are as follows.
 \begin{enumerate}
-\item We fuse delayed nonlinear responses with temporal, spectral, preamble, and local path features in a compact identifier. Under shared cross-entropy training, PAMF leads the strongest of twelve generic networks by 7.00 percentage points on clean recordings.
-\item We train a two-stage restoration front end on ground recordings paired with their simulated distortions, allowing a fixed identifier to process either received or restored IQ.
-\item In both training regimes, removing the nonlinear-memory branch produces the largest drop in six-condition mean accuracy among the branch ablations. Semi-supervision improves clean accuracy, while the benefit of restoration varies with the propagation condition and the identifier.
+\item Under shared cross-entropy training, our compact multibranch identifier surpasses the strongest of twelve generic networks by 7.00 percentage points on clean recordings.
+\item We train a two-stage waveform restorer independently of the classifier and measure its effect on fixed identifiers.
+\item Removing nonlinear memory causes the largest drop in six-condition mean accuracy among branch ablations under both training regimes. Semi-supervision improves clean accuracy, while restoration gains depend on the channel and identifier.
 \end{enumerate}
 
 \newpage
@@ -57,7 +57,7 @@ Semi-supervised learning uses unlabeled signals alongside labeled examples to re
 Semi-supervised transferable radio frequency fingerprint identification (STAR) addresses the same ground-to-space transfer problem through feature disentanglement and prototype learning \cite{star}. We study which waveform representations transfer when the training objective is held fixed, and whether restoring an impaired observation improves identification when the classifier is held fixed. These comparisons distinguish the contribution of the PAMF architecture from those of semi-supervision and DURA.
 
 \section{Problem Formulation}
-The two reception paths in Fig.~\ref{fig:overview} share the transmitter hardware but differ in propagation and receiver response. Let $s$ be an emitted baseband signal and $k$ its transmitter identity. The observation at receiver $r$ is
+The two reception paths in Fig.~\ref{fig:overview}(a) share the transmitter hardware but differ in propagation and receiver response. Let $s$ be an emitted baseband signal and $k$ its transmitter identity. The observation at receiver $r$ is
 \begin{equation}
  \tilde s_{k,r}[n]=\mathcal R_r\!\left\{(h_{k,r}*\mathcal T_k(s))[n]\right\}+\epsilon_r[n],
  \label{eq:obs}

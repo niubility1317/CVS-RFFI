@@ -12,7 +12,7 @@ pdflatex -jobname=main_revised -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -jobname=main_revised -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The PDF figures and bibliography are included. Figure 1 is an original vector drawing of a shared set of enrolled transmitters observed by ground receivers and a previously unseen satellite receiver. It illustrates the intended deployment. The evaluation uses terrestrial measurements with simulated impairments. The editable source is `figures/ground_to_space_overview.svg`. To regenerate the SVG, vector PDF, and PNG preview, run `python build_overview.py` with PyQt6, PyMuPDF, and Arial available. Direct edits to the SVG should be exported separately, as the script regenerates all three files.
+The PDF figures and bibliography are included. Figure 1 combines the intended satellite deployment with the ground training procedures for PAMF and DURA. The evaluation uses terrestrial measurements with simulated impairments. The self-contained source is `figures/ground_to_space_overview.svg`. The illustrated scene is an embedded bitmap. Labels, propagation paths, the receiver-by-transmitter matrix, and both training diagrams are editable vector objects. Edit the SVG, then run `python build_overview.py` with PyQt6, PyMuPDF, Arial, and Cambria Math available to export the PDF and PNG. The exporter leaves the SVG intact.
 
 The source data in `data/` support the tables and plots. Rebuilding quantitative figures additionally requires Python, pandas, and Matplotlib.
 
