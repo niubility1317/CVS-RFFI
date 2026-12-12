@@ -35,6 +35,22 @@ def pack_basis(states,ref,axis,frame,weights,heads):
     return b,width,fields
 
 
+class TimeBand:
+    tag=TAG
+    control="fixed2203"
+    centered_control=True
+    parents=dict(cross=pc.CROSS_RUN,tangent=rr.PARENT,phase=rr.PHASE)
+    features=staticmethod(pack_basis)
+
+    @staticmethod
+    def load(project,side):
+        return rr.dd.frozen(project,side),rr.load_phase(project,side),pc.load_fields(project,side)
+
+    @staticmethod
+    def original(axis,fields,idx):
+        return h.contribution(axis,fields,idx)[0]["phase"]
+
+
 def evidence(states,ref,atoms,width):
     # Each fit sees the received signal, this anchor, and only the corresponding stages.
     x=window(ref)
@@ -74,7 +90,7 @@ def labels(clean,ref,axis,atoms,width):
 
 
 @torch.no_grad()
-def cache(project,side,bank,rows,stack,frame,weights,heads,batch):
+def cache(project,side,bank,rows,stack,frame,weights,heads,batch,profile=TimeBand):
     clean=bank["clean"][rows.tolist()]
     if len(clean)!=1800:
         raise ValueError("Expected only the own-domain 1800 waveform records")
@@ -96,12 +112,12 @@ def cache(project,side,bank,rows,stack,frame,weights,heads,batch):
                 for role in range(2):
                     ref=states[:,2+2*role]
                     axis=window(starts[:,role]-ref)
-                    atoms,width,_=pack_basis(states,ref,axis,frame,weights,heads)
+                    atoms,width,_=profile.features(states,ref,axis,frame,weights,heads)
                     feats=evidence(states,ref,atoms,width)
                     lab,wt=labels(targets,ref,axis,atoms,width)
                     anchors.append((feats,moments(atoms),lab,wt))
                 blocks.append(tuple(torch.stack(col,1).cpu() for col in zip(*anchors,strict=True)))
-            print(TAG+"_PAIRS",side,scene,rep,len(clean),flush=True)
+            print(profile.tag+"_PAIRS",side,scene,rep,len(clean),flush=True)
     items=t.n.j.pack(blocks)
     if any(v.shape[:2]!=(9000,2) or not bool(v.isfinite().all()) for v in items):
         raise ValueError("Nonfinite or incomplete waveform evidence")
@@ -125,7 +141,7 @@ def conditional_features(features,offset):
     return torch.cat((features,offset[...,None]),-1)
 
 
-def train_heads(bank,device="cuda",steps=STEPS):
+def train_heads(bank,device="cuda",steps=STEPS,tag=TAG):
     x,gram,y,w=[v.detach().to(device) for v in bank]
     n=len(x)//5
     folds=c.fold_indices(n)
@@ -136,7 +152,7 @@ def train_heads(bank,device="cuda",steps=STEPS):
     for b,label in enumerate(ARMS):
         models=[]
         for fold,ids in enumerate(folds):
-            member,log=c.train_one(x[...,b,:],y[...,b:b+1],w,ids,SEED+2*b+fold,steps,tag=TAG)
+            member,log=c.train_one(x[...,b,:],y[...,b:b+1],w,ids,SEED+2*b+fold,steps,tag=tag)
             history[f"{label}_{fold}"]=log
             models.append(member)
             idx=(folds[1-fold][None]+torch.arange(5)[:,None]*n).reshape(-1).to(device)
@@ -151,7 +167,7 @@ def train_heads(bank,device="cuda",steps=STEPS):
     for b,label in enumerate(ARMS):
         predictors=conditional_features(x[...,b,:],offset[...,b])
         target=(y-offset)[...,b:b+1]
-        m,log=c.train_one(predictors,target,w,torch.arange(n),SEED+10+b,steps,tag=TAG)
+        m,log=c.train_one(predictors,target,w,torch.arange(n),SEED+10+b,steps,tag=tag)
         members[b].append(m)
         history[f"{label}_conditional"]=log
     return members,history
@@ -199,8 +215,8 @@ def render(atoms,width,dose,budget):
     return components*scale[...,None,None],scale
 
 
-def recover(states,ref,axis,frame,weights,heads,nets):
-    atoms,width,fields=pack_basis(states,ref,axis,frame,weights,heads)
+def recover(states,ref,axis,frame,weights,heads,nets,profile=TimeBand):
+    atoms,width,fields=profile.features(states,ref,axis,frame,weights,heads)
     x=evidence(states,ref,atoms,width)
     gram=moments(atoms)
     estimates=estimate(x,nets)
@@ -244,13 +260,13 @@ def interventions(parts,refit,fixed,axis,solo):
 
 
 @torch.no_grad()
-def predict(data,idx,frame,weights,heads,nets):
+def predict(data,idx,frame,weights,heads,nets,profile=TimeBand,original_idx=None):
     pair=data["pair"]
     starts=data["menu"][:,:,2]
     by_role=[]
     for k in (0,1):
         ref=pair[:,k]
-        by_role.append(recover(data["t"],ref,window(starts[:,k]-ref),frame,weights,heads,nets))
+        by_role.append(recover(data["t"],ref,window(starts[:,k]-ref),frame,weights,heads,nets,profile))
     parts,cut,refit,fixed,fields,coeff=[select_role(v,idx) for v in zip(*by_role,strict=True)]
     ref=u.at(pair,idx)
     axis=window(u.at(starts,idx)-ref)
@@ -266,36 +282,44 @@ def predict(data,idx,frame,weights,heads,nets):
         waves[:,:,7+b]=pair[:,b,None]+by_role[b][2][:,:,1-b].flatten(-2)
     if waves.shape[2]!=len(ACTIONS) or not torch.isfinite(waves).all():
         raise ValueError("Bad counterfactual waveform block")
-    role=h.contribution(axis,fields,idx)[0]
-    fixed2203=ref+role["phase"].flatten(1)
+    if profile.centered_control:
+        fixed=ref+profile.original(axis,fields,idx).flatten(1)
+    else:
+        if original_idx is None:
+            raise ValueError("Original comparator decision required")
+        endpoint=u.at(pair,original_idx)
+        limit=window(u.at(starts,original_idx)-endpoint)
+        original=select_role([role[4] for role in by_role],original_idx)
+        fixed=endpoint+profile.original(limit,original,original_idx).flatten(1)
     energy=magnitude(parts.permute(0,1,3,2,4).flatten(-2))/rms(ref)[:,None,None].clamp_min(1e-8)
     total=magnitude(parts.sum(-2).flatten(-2))/rms(ref)[:,None].clamp_min(1e-8)
     active=magnitude(axis)>1e-8
     ratio=active.sum(-1)[:,None].clamp_min(1.)
     saturation=((cut<1.)&active[:,None]).sum(-1)/ratio
     average=(coeff*active[:,None,:,None]).sum(2)/ratio[...,None]
-    return waves,fixed2203,energy,total,missing,saturation,average
+    return waves,fixed,energy,total,missing,saturation,average
 
 
 BASES=("native","pawr","guard","previous","center","fixed2203")
-def summary(panes,side):
+def summary(panes,side,control_key=TimeBand.control):
     base,choices,old_idx,idx,eligible,old_use,use,energy,total,missing,cut,average,geom=(
         torch.stack(v) for v in zip(*panes,strict=True))
-    d,g,pawr,guard,previous,center,fixed2203,root_d,root_g=base.unbind(2)
+    d,g,pawr,guard,previous,center,fixed,root_d,root_g=base.unbind(2)
     native=d if side=="wisig" else g
-    controls=(native,pawr,guard,previous,center,fixed2203)
+    controls=(native,pawr,guard,previous,center,fixed)
+    labels=(*BASES[:-1],control_key)
     out=dict(rows=native.numel(),physical=native.shape[1],low=int((~eligible).sum()),
              usage=torch.bincount(old_idx.flatten(),minlength=2).tolist(),
              center_usage=torch.bincount(idx.flatten(),minlength=2).tolist(),
              writes=int(old_use.sum()),active_count=int(use.sum()),modes={})
-    out.update({name:int(value.sum()) for name,value in zip(BASES,controls,strict=True)})
+    out.update({name:int(value.sum()) for name,value in zip(labels,controls,strict=True)})
     cmp=a.compare
     active=use&eligible
     for j,key in enumerate(MODES):
         v=dict(zip(ACTIONS,choices[:,:,j].unbind(-1),strict=True))
         main=v["full"]
         def counts(value):
-            return dict(count=int(value.sum()),**{k:cmp(value,h0) for k,h0 in zip(BASES,controls,strict=True)})
+            return dict(count=int(value.sum()),**{k:cmp(value,h0) for k,h0 in zip(labels,controls,strict=True)})
         def effects(k):
             return [cmp(main,v[k+"_d"]),cmp(main,v[k+"_g"])]
         natural=effects("natural")
@@ -335,7 +359,7 @@ def summary(panes,side):
 
 @torch.no_grad()
 def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models,reader,control,batch,risk,gate2,
-             heads,nets,out):
+             heads,nets,out,profile=TimeBand):
     classes=q.dual.identity.CLASSES_PER_SIDE[side]
     panels=[]
     source=[]
@@ -353,7 +377,7 @@ def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models
             alt=pc.shifted_reference(data,idx,gate2)
             start=u.at(data["menu"][:,:,2],alt)
             applied=u.at(data["allow"],alt)
-            waves,fixed,energy,total,missing,cut,average=predict(data,alt,frame,weights,heads,nets)
+            waves,fixed,energy,total,missing,cut,average=predict(data,alt,frame,weights,heads,nets,profile,idx)
             base=q.compact.forward(*control,y)
             static=q.study.classified(reader,torch.cat((data["raw"],base[:,None]),1),batch,classes).argmax(2)
             enabled=data["eligible"]
@@ -372,7 +396,7 @@ def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models
             chunks.append(tuple(v.cpu() for v in (torch.cat((static,result[:,:6]),1)==target,choices,idx,alt,
                 enabled,use,applied,energy,total,missing,cut,average,measured)))
         panels.append(t.n.j.pack(chunks))
-        print(TAG+"_VIEW",side,index,view,len(rows),flush=True)
+        print(profile.tag+"_VIEW",side,index,view,len(rows),flush=True)
     if len(panels)!=1+2*a.REPEATS:
         raise ValueError("Incomplete simulation schedule")
     # Reusable replay material lives only in the source-U run, never in the fit inputs.
@@ -382,10 +406,10 @@ def evaluate(project,side,bank,rows,index,stack,gate,parent,frame,weights,models
     cuts=dict(clean=panels[:1],disturbed=panels[1:],suburban=panels[1::2],urban=panels[2::2])
     for j in range(a.REPEATS):
         cuts[f"draw{j+1}"]=panels[1+2*j:3+2*j]
-    return {name:summary(parts,side) for name,parts in cuts.items()}
+    return {name:summary(parts,side,profile.control) for name,parts in cuts.items()}
 
 
-def run(project,side,out):
+def run(project,side,out,profile=TimeBand):
     started=time.perf_counter()
     stack,gates=u.study.load(project,side)
     gate=gates[2]
@@ -395,27 +419,28 @@ def run(project,side,out):
         frame=old.p.s.parent_models(project,side)
         weights=t.locked(project,side)
         risk=z.frozen_risk(project,side)
-        heads=rr.dd.frozen(project,side),rr.load_phase(project,side),pc.load_fields(project,side)
+        heads=profile.load(project,side)
         y=torch.randn(4,256 if side=="wisig" else 8192,dtype=torch.complex64,device="cuda")
         states=weak.stages(*stack[:2],y)[2]
-        b,width,_=pack_basis(states,states[:,2],.003*window(states[:,2]),frame,weights,heads)
+        b,width,_=profile.features(states,states[:,2],.003*window(states[:,2]),frame,weights,heads)
         features=evidence(states,states[:,2],b,width)
         if not bool(features.isfinite().all()):
             raise ValueError("Invalid no-query features")
-        print(TAG+"_NO_QUERY_PASS",side,flush=True)
+        print(profile.tag+"_NO_QUERY_PASS",side,flush=True)
     bank,train,_,_,_=weak.roles(project,side)
     batch=48 if side=="wisig" else 24
-    samples=cache(project,side,bank,train,stack,frame,weights,heads,batch)
-    q.compact.save(out/"fit-terms.pt",dict(side=side,seed=SEED,
+    samples=cache(project,side,bank,train,stack,frame,weights,heads,batch,profile)
+    q.compact.save(out/"fit-terms.pt",dict(side=side,seed=SEED,control=profile.control,
         ids=torch.as_tensor(bank["physical_u_rows"][train].tolist()),values=samples))
-    nets,history=train_heads(samples)
+    nets,history=train_heads(samples,tag=profile.tag)
     params=[[sum(v.numel() for v in m.parameters()) for m in arm] for arm in nets]
     q.compact.save(out/"dose.pt",dict(side=side,seed=SEED,train=len(train),steps=STEPS,
-        width=samples[0].shape[-1],arms=ARMS,parent=PARENT,models=[[m.state_dict() for m in arm] for arm in nets]))
+        width=samples[0].shape[-1],arms=ARMS,parent=PARENT,control=profile.control,
+        models=[[m.state_dict() for m in arm] for arm in nets]))
     del samples
     gate2=pc.load_gate(project,side)
     frozen=time.perf_counter()-started
-    print(TAG+"_FROZEN",side,frozen,params,flush=True)
+    print(profile.tag+"_FROZEN",side,frozen,params,flush=True)
     groups=a.panels(project,side)
     parent=f.load_parent(project,side)
     models=old.p.comparator(project,side)
@@ -424,11 +449,11 @@ def run(project,side,out):
     summaries=[]
     for i,(bank,rows) in enumerate(groups):
         data=evaluate(project,side,bank,rows,i,stack,gate,parent,frame,weights,models,reader,control,batch,risk,
-                      gate2,heads,nets,out)
+                      gate2,heads,nets,out,profile)
         summaries.append(dict(group=i,results=data))
         q.dual.bench.write_json(out/f"group-{i}.json",summaries[-1])
     q.dual.bench.write_json(out/"source-u.json",dict(side=side,parent=PARENT,train=1800,gate_fit=960,
-        cross=pc.CROSS_RUN,tangent=rr.PARENT,phase=rr.PHASE,seed=SEED,steps=STEPS,history=history,params=params,
+        **profile.parents,seed=SEED,steps=STEPS,history=history,params=params,
         primary=PRIMARY,modes=MODES,actions=ACTIONS,hold=[450]*len(groups),draws=a.REPEATS,panels=summaries,
         train_seconds=frozen,elapsed_seconds=time.perf_counter()-started,peak_bytes=torch.cuda.max_memory_allocated(),
         claim="Exposed same-domain U panels. Projection and dose training uses only paired IQ. The inherited route uses same-side teacher scores."))
