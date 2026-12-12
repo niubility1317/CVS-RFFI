@@ -45,23 +45,24 @@ def segmented_encode_view(encoder, x, view):
     return x
 
 
-def configure():
+def configure(*, cpu_offload=True):
     parent.configure()
     runner.RUN = RUN
     star.encode_view = segmented_encode_view
-    original_objective = star.objective
+    if cpu_offload:
+        original_objective = star.objective
 
-    def objective(*args, **kwargs):
-        with torch.autograd.graph.save_on_cpu(pin_memory=True):
-            return original_objective(*args, **kwargs)
+        def objective(*args, **kwargs):
+            with torch.autograd.graph.save_on_cpu(pin_memory=True):
+                return original_objective(*args, **kwargs)
 
-    star.objective = objective
+        star.objective = objective
     original_config = runner.job_config
 
     def job_config(runtime, kind):
         config = original_config(runtime, kind)
         config['star_segmented_checkpoint'] = True
-        config['star_saved_tensor_cpu_offload'] = True
+        config['star_saved_tensor_cpu_offload'] = cpu_offload
         return config
 
     runner.job_config = job_config

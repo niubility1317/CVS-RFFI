@@ -8,9 +8,12 @@ from .full_packet_publish import DATA_RUN
 from .publish import release, _quiet_child_options
 from .ra_author_pl_delivery import watch_score as score_frozen_rows
 from .star_b_iq8192_e200 import RUN, POOL_RUN
+from . import star_b_iq8192_fast as fast
 
 
 ROWS = {
+    "dense-fast": (fast.RUN, "experiments.pamf_lora_main.star_b_iq8192_fast", [0, 2, 6]),
+    "pool128-fast": (fast.POOL_RUN, "experiments.pamf_lora_main.star_b_iq8192_pool_fast", [3, 5, 7]),
     "dense": (RUN, "experiments.pamf_lora_main.star_b_iq8192_e200", [0, 1, 2, 6]),
     "pool128": (POOL_RUN, "experiments.pamf_lora_main.star_b_iq8192_pool_e200", [4, 7, 5, 3]),
 }
@@ -40,7 +43,8 @@ def publish(repo, output, context, ssh_config, variant):
         satellite_root=str(satellite), u_satellite_root=str(u_satellite),
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
-        max_compute_processes=8, min_free_mib=10500 if variant == "dense" else 8500,
+        max_compute_processes=8, min_free_mib=8500 if variant == "pool128" else 10500,
+        prefer_idle_gpu=variant.endswith("-fast"),
     )
     return release(repo, output, runtime, ssh_config)
 

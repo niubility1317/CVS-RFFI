@@ -11,10 +11,10 @@ RUN = "20261212-phase1-lora-star8192-e200-wd-pl095-s2026092702-r02"
 POOL_RUN = "20261212-phase1-lora-star8192-pool128-e200-wd-pl095-s2026092702-r01"
 
 
-def configure(run_id=RUN, pool_bins=None):
+def configure(run_id=RUN, pool_bins=None, *, cpu_offload=True):
     if (run_id, pool_bins) not in ((RUN, None), (POOL_RUN, 128)):
         raise ValueError("Unregistered STAR B experiment configuration")
-    parent.configure()
+    parent.configure(cpu_offload=cpu_offload)
     runner.RUN = run_id
     # Preserve the STAR B mechanism and relative 100-epoch teacher/CE/EMA
     # timing while extending the requested training budget to 200 epochs.

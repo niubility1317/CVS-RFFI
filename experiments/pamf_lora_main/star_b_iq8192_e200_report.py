@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path, PurePosixPath
 
-from .star_b_iq8192_e200 import RUN, POOL_RUN
+from .star_b_iq8192_e200_delivery import ROWS, watch_score
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 SSH = Path("C:/Program Files/Git/usr/bin/ssh.exe")
@@ -131,22 +131,51 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--ssh-config", type=Path, required=True)
+    parser.add_argument("--variants", nargs="+", choices=ROWS, default=["dense", "pool128"])
+    parser.add_argument("--dataset", type=Path, help="If supplied, own scoring after prediction freezes")
     args = parser.parse_args()
-    pending = {RUN, POOL_RUN}
+    pending = {ROWS[v][0]: v for v in args.variants}
+    if args.dataset and not (args.dataset / "multiple_receiver_test.zip").is_file():
+        raise FileNotFoundError("Independent scoring archive missing")
+    print("STAR_WAITING", list(pending), flush=True)
     while pending:
-        for run_id in list(pending):
+        for run_id, variant in list(pending.items()):
             artifact = args.root / "local_artifacts" / run_id / "readout"
             if not (artifact / "summary.json").is_file():
-                scorer_log = artifact.parent / "scorer.log"
-                if scorer_log.exists() and "Traceback (most recent call last)" in scorer_log.read_text(encoding="utf-8"):
-                    print(f"STAR_SCORER_FAILED {run_id}; inspect scorer.log", flush=True)
-                    pending.remove(run_id)
-                continue
+                if args.dataset is None:
+                    scorer_log = artifact.parent / "scorer.log"
+                    if scorer_log.exists() and "Traceback (most recent call last)" in scorer_log.read_text(encoding="utf-8"):
+                        print(f"STAR_SCORER_FAILED {run_id}; inspect scorer.log", flush=True)
+                        del pending[run_id]
+                    continue
+                submit = artifact.parent / "release/submit.json"
+                if not submit.is_file():
+                    continue
+                try:
+                    state = json.loads(remote_text(args.ssh_config, REMOTE / run_id / "state.json"))
+                except (RuntimeError, json.JSONDecodeError) as exc:
+                    print(f"STAR_STATE_UNAVAILABLE {run_id} {exc!r}", flush=True)
+                    continue
+                if state["status"] == "FAILED":
+                    print(f"STAR_WORKER_FAILED {run_id} {state}", flush=True)
+                    del pending[run_id]
+                    continue
+                if state["status"] != "PREDICTIONS_FROZEN":
+                    continue
+                try:
+                    watch_score(submit, args.ssh_config, args.dataset, artifact, variant)
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                    print(f"STAR_TRANSFER_RETRY {run_id} {exc!r}", flush=True)
+                    continue
+                except Exception as exc:
+                    print(f"STAR_SCORER_FAILED {run_id} {exc!r}", flush=True)
+                    del pending[run_id]
+                    continue
             try:
                 finish(args.root, args.repo, args.ssh_config, run_id)
             except Exception as error:
                 print(f"STAR_ARCHIVE_FAILED {run_id}: {error!r}", flush=True)
-            pending.remove(run_id)
+            del pending[run_id]
         if pending:
             time.sleep(60)
 

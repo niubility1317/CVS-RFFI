@@ -113,7 +113,7 @@ def rx_identity_loss(features, labels, receivers):
 
 
 def objective(model, discriminator, labeled, unlabeled, teacher, temperature, epoch, cfg,
-              *, labeled_receivers=None):
+              *, labeled_receivers=None, teacher_prob=None):
     lx, ls, label = labeled
     ux, us, domain = unlabeled
     align = cfg.cross_rx_identity_weight > 0
@@ -136,8 +136,9 @@ def objective(model, discriminator, labeled, unlabeled, teacher, temperature, ep
         progress = min(1.0, (epoch - cfg.frozen_teacher_epoch) /
                        (cfg.labeled_ce_ramp_end - cfg.frozen_teacher_epoch))
         scale -= (1.0 - cfg.labeled_ce_floor) * progress
-        with torch.no_grad():
-            teacher_prob = (forward(teacher, ux)[1] / temperature).softmax(1)
+        if teacher_prob is None:
+            with torch.no_grad():
+                teacher_prob = (forward(teacher, ux)[1] / temperature).softmax(1)
         pseudo, accepted = pseudo_loss(clean_u, practical_u, teacher_prob, cfg)
     loss = (scale * ce + cfg.pseudo_weight * pseudo + cfg.domain_ce_weight * domain_ce
             + cfg.domain_uniform_weight * domain_kl + cfg.orthogonal_weight * orth)

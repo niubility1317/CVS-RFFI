@@ -27,7 +27,7 @@ def job_config(runtime, kind):
     return config
 
 
-def smoke(config):
+def smoke(config, *, benchmark=None):
     """Exercise native STAR teacher/dual-view PL at actual L16/U32 sizes."""
     base._numerics()
     torch.manual_seed(SEED)
@@ -63,6 +63,9 @@ def smoke(config):
         raise ValueError("STAR B source calibration smoke failed")
     optimizer, domain_optimizer = train._star_optimizers(model,domain,cfg,config)
     model.train()
+    if benchmark is not None:
+        benchmark(config, model, domain, (clean, sat, labels),
+                  (unlabeled, unlabeled_sat, u_receivers), teacher, temperature, receivers, u[:32])
     loss,accepted = star.objective(model,domain,(clean,sat,labels),
         (unlabeled,unlabeled_sat,u_receivers),teacher,temperature,cfg.frozen_teacher_epoch + 1,cfg,labeled_receivers=receivers)
     if not torch.isfinite(loss) or int(accepted) != 32:

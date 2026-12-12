@@ -96,6 +96,15 @@ def _wait_gpu(runtime, state, step):
         gpus = available(runtime["allowed_gpus"], max_compute_processes=runtime["max_compute_processes"],
                          min_free_mib=runtime["min_free_mib"])
         if gpus:
+            if runtime.get("prefer_idle_gpu") and len(gpus) > 1:
+                stats = subprocess.check_output(
+                    ["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.free",
+                     "--format=csv,noheader,nounits"], text=True)
+                load = {}
+                for line in stats.splitlines():
+                    index, busy, free = line.split(",")
+                    load[int(index)] = (int(busy), -int(free))
+                return min(gpus, key=load.get)
             return gpus[0]
         base._write(state, dict(status="WAITING_GPU", step=step, seeds=[SEED], completed=[]), update=True)
         time.sleep(20)

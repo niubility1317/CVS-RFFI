@@ -254,6 +254,22 @@ def _star_optimizers(model, discriminator, cfg, config):
             torch.optim.Adam(discriminator.parameters(), lr=cfg.lr_domain))
 
 
+@torch.no_grad()
+def _star_teacher_cache(teacher, packets, temperature, device, batch_size):
+    """Only the clean, deterministic, frozen-teacher prediction is reusable."""
+    if teacher.training or any(p.requires_grad for p in teacher.parameters()):
+        raise ValueError("STAR probability cache requires a frozen eval teacher")
+    table = []
+    for start in range(0, len(packets), batch_size):
+        iq = sample_iq(packets, slice(start, start + batch_size), "star_b", device)
+        logits = models.identity(teacher, "star_b", iq)
+        table.append((logits.float() / temperature).softmax(1))
+    probs = torch.cat(table)
+    if probs.shape != (len(packets), 10) or not torch.isfinite(probs).all():
+        raise FloatingPointError("Invalid STAR source-U probabilities")
+    return probs
+
+
 def train_star(config, device):
     from copy import deepcopy
     from experiments.practical_full_2x2.cache import probability
@@ -290,12 +306,13 @@ def train_star(config, device):
     opt, domain_opt = _star_optimizers(model, discriminator, cfg, config)
     sampler = common._star_sampler(y, rx, cfg.smooth_batch_seed)
     l_sample, v_sample = _subset(y, rx), _subset(data["V"][1], data["V"][2])
-    teacher = average = None
+    teacher = average = teacher_cache = None
     temperature = 1.
     seen = accepted_total = 0
     started = time.monotonic()
     with (root / "epochs.jsonl").open("x", encoding="utf-8") as log:
         for epoch in range(1, cfg.epochs + 1):
+            epoch_start = time.monotonic()
             model.train()
             sampler.set_epoch(epoch)
             labeled = np.asarray(list(sampler))
@@ -321,7 +338,9 @@ def train_star(config, device):
                 loss, accepted = star.objective(model, discriminator,
                     (lx, ls, base._tensor_labels(y[li], device)),
                     (ux, us, base._tensor_labels(urx[ui], device)), teacher, temperature, epoch, cfg,
-                    labeled_receivers=base._tensor_labels(rx[li], device))
+                    labeled_receivers=base._tensor_labels(rx[li], device),
+                    teacher_prob=(None if teacher_cache is None else
+                                  teacher_cache[torch.tensor(ui.tolist(), device=device)]))
                 if not torch.isfinite(loss):
                     raise FloatingPointError("Nonfinite STAR B loss")
                 loss.backward()
@@ -331,6 +350,9 @@ def train_star(config, device):
                 domain_opt.step()
                 if epoch >= cfg.average_from:
                     average = update_inference_ema(average, model, cfg.average_decay)
+                if config.get("star_cache_frozen_u") and epoch == 1 and step in (24, 99):
+                    print("STAR_FIRST_EPOCH", step + 1, "steps",
+                          round(time.monotonic() - epoch_start, 2), "seconds", flush=True)
                 epoch_seen += len(ui)
                 epoch_accepted += int(accepted)
                 active_l += lc
@@ -343,12 +365,16 @@ def train_star(config, device):
                 _star_reestimate(teacher, x, satellite[0], device)
                 temperature, calibration = _star_calibrate(teacher, data["V"], device)
                 base._write(root / "source_teacher_calibration.json", calibration)
+                if config.get("star_cache_frozen_u"):
+                    teacher_cache = _star_teacher_cache(teacher, u, temperature, device, cfg.unlabeled_batch)
+                    print("STAR_FROZEN_U_CACHE", len(teacher_cache), flush=True)
             train_metrics = validate(model, "star_b", data["L_s"], l_sample, device)
             val_metrics = validate(model, "star_b", data["V"], v_sample, device)
             entry = dict(epoch=epoch, loss=float(np.mean(losses)), train_500=train_metrics,
                          validation_500=val_metrics, U_seen=epoch_seen, U_accepted=epoch_accepted,
                          L_satellite_active=active_l, U_satellite_active=active_u,
-                         probability=p, lr=opt.param_groups[0]["lr"])
+                         probability=p, lr=opt.param_groups[0]["lr"],
+                         seconds=time.monotonic() - epoch_start)
             log.write(json.dumps(entry, allow_nan=False) + "\n")
             log.flush()
             print("NATIVE_IQ_EPOCH", "star_b", seed, 1, epoch,
