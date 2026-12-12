@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 79 个登记运行，其中 79 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 80 个登记运行，其中 80 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -85,3 +85,4 @@
 | 1893–r01 | PAWR-Net 源域实验 1893 · 在重新估计信道前融合干扰 | ANALYZED | WiSig 首批低覆盖半量重估相对原 DURA、定版 PAWR-Net 为 +7、+8，LoRa 同一规则相对正式原生实增益、定版为 −9、−9。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-upstream-consensus-lora-wisig-s2026121893-r01/report.md) |
 | 1903–r01 | PAWR-Net 冻结 WiSig 复验首次执行记录 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r01/report.md) |
 | 1903–r02 | PAWR-Net 前置融合 · WiSig 冻结复验 | ANALYZED | 额外四组不支持前置减扰的首次正收益。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-upstream-repeat-wisig-s2026121903-r02/report.md) |
+| 1913–r01 | PAWR-Net 源域实验 1913 · 两支独有分量与识别翻错 | ANALYZED | 正交分解在 LoRa 改善了加性扰动估计，但两侧的实际恢复识别均未超过对应原生基线和定版 PAWR-Net。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-orthogonal-evidence-lora-wisig-s2026121913-r01/report.md) |
