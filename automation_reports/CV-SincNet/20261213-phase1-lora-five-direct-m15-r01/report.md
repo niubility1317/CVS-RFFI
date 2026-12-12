@@ -3,7 +3,7 @@
 - run_id：`20261213-phase1-lora-five-direct-m15-r01`
 - group_id：`phase1-lora-five-formal`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态为 RUNNING，实时进展见 events.jsonl 和运行读回。
+- 当前登记状态为 RUNNING，已完成 13/15 组对照的独立评分。
 
 ## 目的与对照
 
@@ -21,7 +21,7 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+截至 13 行评分时，DRIFT、IB-RFF、SDG、原作者方法各完成三个种子。RIEI 原 702 完成七景评分，701 和 703 按固定日程训练中。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接
@@ -43,3 +43,7 @@
 **VERIFIED**。发布前重复查询 GitHub 时两次连接超时，均发生在打包之前。已核实本地 HEAD、此前独立读回的远端 OID 及上游引用相同，远端运行目录和归档均不存在。通过项目 publish.release 以同一提交发布，实际调用见 `E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/publish_verified.py`（在工作树根目录以项目 Python 标准输入执行）。传输校验和远端编译通过。
 
 N607 调度器 PID 2334890。RIEI 源域试运行通过，目标读取为 0。GPU 7/0 运行 RIEI，5/1 运行 SDG，3/2 运行 DRIFT，4/6 运行 IB-RFF，各对按 701、703 排列。已核对工作目录、命令行、父进程、显卡、实际 2×8192 输入、PL 阈值 0.95 和全部 8 条首轮日志增长。两份作者模型等待空位。公共六景 CPU 缓存进程 2335328。独立本机评分器 PID 44956。启动证据见 `E:/type10-7/local_artifacts/20261213-phase1-lora-five-direct-m15-r01/all-8-epochs.txt`。
+
+## 首批独立评分
+
+5 个旧种子的 clean 正确数均与既有评分一致。全部新种子保持原预算。PAMF 三份原预测逐景正确数与历史 Full 原生路径一致。DRIFT 六景准确率的三种子离散度较大，三项均保留。最终统一汇总，包含分场景、发射机、接收机与训练时长。
