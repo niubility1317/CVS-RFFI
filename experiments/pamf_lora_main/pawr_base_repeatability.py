@@ -41,9 +41,14 @@ def paired_change(delta, rng):
 def analyze(folder, side):
     loc = folder / side
     info = json.loads((loc / "source-u.json").read_text(encoding="utf8"))
-    shape_run = info["additional_draws"] == [6, 7, 8]
-    methods = ("common", "shape", "marginal") if shape_run else ORDER
-    seed = 2026122253 if shape_run else SEED
+    gate_run = info["additional_draws"] == [9, 10, 11]
+    shape_run = gate_run or info["additional_draws"] == [6, 7, 8]
+    if gate_run:
+        methods, seed = ("separate", "interaction", "robust"), 2026122263
+    elif shape_run:
+        methods, seed = ("common", "shape", "marginal"), 2026122253
+    else:
+        methods, seed = ORDER, SEED
     if shape_run and (tuple(info["methods"]) != methods or info["seed"] != seed):
         raise ValueError("Unexpected training arm or seed")
     if (info["side"] != side or (not shape_run and info["additional_draws"] != [3, 4, 5])
@@ -120,6 +125,31 @@ def analyze(folder, side):
                 best_shared=int(shared.max(-1).sum()),
                 rescued_above_shared=int(((full.max(-1)>0) & (shared.max(-1)==0)).sum()),
                 missed_shared=int(((full.max(-1)==0) & (shared.max(-1)>0)).sum()))
+    if gate_run:
+        # Only the old six views coincide with the preceding study. The later draws differ.
+        reference = folder.parent / info["parent"] / side
+        parent, controls = [], []
+        for i in range(len(info["hold"])):
+            stored = torch.load(reference / f"effects-{i}.pt", weights_only=True, map_location="cpu")
+            if stored["side"] != side or stored["group"] != i or stored["methods"][-1] != "marginal":
+                raise ValueError("Wrong V3 archive")
+            if tuple(stored["actions"]) != tuple(columns):
+                raise ValueError("Inconsistent action families")
+            aux = stored["panels"][1:7]
+            controls.append(np.asarray(torch.stack([t[0] for t in aux]).tolist(), dtype=np.int32))
+            parent.append(np.asarray(torch.stack([t[1][:, -1] for t in aux]).tolist(), dtype=np.int32))
+        if not np.array_equal(fixed[:6], np.concatenate(controls, axis=1)):
+            raise ValueError("Control outcomes differ between the gate and the frozen parent")
+        teacher = np.concatenate(parent, axis=1)
+        data["archive_vs_v3"] = {}
+        for j, name in enumerate(methods):
+            contrasts = {}
+            for i, key in enumerate(columns):
+                delta = wave[:6, :, j, i]-teacher[..., i]
+                contrasts[key] = dict(delta=int(delta.sum()), gain=int((delta>0).sum()),
+                                      harm=int((delta<0).sum()),
+                                      interval=interval(delta.sum(0).reshape(-1, 450), rng, 6))
+            data["archive_vs_v3"][name] = contrasts
     return data
 
 
