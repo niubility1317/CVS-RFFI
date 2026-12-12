@@ -1,0 +1,82 @@
+# PAWR-Net 实验与结果索引
+
+本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
+
+本次检索找到 74 个登记运行，其中 74 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+
+| 实验 | 方案 | 登记状态 | 原报告与摘录 |
+|---|---|---|---|
+| 1171–r01 | PAWR-Net 同域蒸馏与结构化剪枝 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r01/report.md) |
+| 1171–r02 | PAWR-Net 首轮同域蒸馏与结构化剪枝 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-structured-distill-lora-wisig-s2026121171-r02/report.md) |
+| 1183–r01 | PAWR-Net 保留信道算子的 DURA 先验裁剪 | ANALYZED | WiSig D4、D3 相对定版分别少判对 120、135 次。 [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-physical-prior-lora-wisig-s2026121183-r01/report.md) |
+| 1193–r01 | PAWR-Net 主分支保真与动作蒸馏 | ANALYZED | WiSig 原 DURA、定版、前轮紧凑版分别判对 10,137、10,139、10,135。 [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-action-distill-lora-wisig-s2026121193-r01/report.md) |
+| 1207–r01 | PAWR-Net 剂量饱和定向修复 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r01/report.md) |
+| 1207–r02 | PAWR-Net 剂量饱和定向修复 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r02/report.md) |
+| 1207–r03 | PAWR-Net 动作蒸馏的剂量饱和修复 | ANALYZED | 同覆盖下降低高档剂量后净多判对 5 次。 [原报告](../automation_reports/CV-SincNet/20261210-phase1-pawr-ordinal-dose-lora-wisig-s2026121207-r03/report.md) |
+| 1217–r01 | PAWR-Net 配对 clean 波形排序诊断 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261211-diagnostic-pawr-paired-waveform-choice-lora-wisig-s2026121217-r01/report.md) |
+| 1217–r01 | PAWR-Net 无固定主分支的逐包恢复选择 | PARTIAL |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r01/report.md) |
+| 1217–r02 | PAWR-Net 无预设主分支的逐包恢复选择 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-packet-branch-selector-lora-wisig-s2026121217-r02/report.md) |
+| 1241–r01 | PAWR-Net 同域识别保真与共同候选验证 | PARTIAL |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01/report.md) |
+| 1241–r02 | PAWR-Net 无固定主分支实验 | ANALYZED | 同域保真监督大幅减少了上轮误切换。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r02/report.md) |
+| 1261–r01 | PAWR-Net 逐包学习纠错收益与误修正风险 | PARTIAL |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r01/report.md) |
+| 1261–r02 | PAWR-Net 逐包纠错收益与误修正风险 | ANALYZED | 阈值在校准包上取纠错数减 1.25 倍翻错数最大的正值，限制受扰采纳比例不超过 10%，要求至少纠正两次且无 clean 教师标签翻错。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-benefit-risk-lora-wisig-s2026121261-r02/report.md) |
+| 1281–r01 | PAWR-Net 局部窗口对齐和候选上限 | ANALYZED | 增量的 95% 区间依次为 +0.44 至 +1.28、+0.17 至 +0.78、+1.17 至 +2.28、+1.33 至 +2.61 个百分点。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-local-alignment-oracle-lora-wisig-s2026121281-r01/report.md) |
+| 1289–r01 | PAWR-Net 局部对齐候选的逐包选择 | ANALYZED | 风险版估计纠错、持平、翻错的概率，以纠错概率减 1.25 倍翻错概率作效用。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-local-selector-lora-wisig-s2026121289-r01/report.md) |
+| 1301–r01 | PAWR-Net 一致性诊断与零采纳复现 | ANALYZED | 旧风险头的效用为纠错概率减 1.25 倍翻错概率。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-consistency-audit-lora-wisig-s2026121301-r01/report.md) |
+| 1309–r01 | PAWR-Net 单候选选择与扩大源域校准 | ANALYZED | 扩大源 U 后，WiSig 的一致性与一致性排序分别有 3、2 个满足受扰覆盖上限、至少两次伪纠错且 clean 无伪翻错的阈值，LoRa 有 110、111 个。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-consistency-focused-lora-wisig-s2026121309-r01/report.md) |
+| 1309–r01 | PAWR-Net 一致性选择头独立训练 | ANALYZED | 条件方向训练中纠错权重为 4，推理从该条件 logits 扣回 log(4)。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-consistency-selector-lora-wisig-s2026121309-r01/report.md) |
+| 1341–r01 | PAWR-Net 多候选逐包反事实 | ANALYZED | 排序仅找到了 WiSig 31.8%、LoRa 27.2% 的可用纠错。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-ranking-adoption-audit-lora-wisig-s2026121341-r01/report.md) |
+| 1349–r01 | PAWR-Net 候选排序与采纳分离 | ANALYZED | 实际效用是纠错概率减 1.5 倍翻错概率。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-ranking-adoption-split-lora-wisig-s2026121349-r01/report.md) |
+| 1369–r01 | PAWR-Net 参考错误条件化采纳 | ANALYZED | LoRa 旧采纳名义 1% 修改 575 个 clean 包，判对 581/600，相比主基线少 12 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-opportunity-adoption-lora-wisig-s2026121369-r01/report.md) |
+| 1381–r01 | PAWR-Net 短名单复选与条件化采纳 | ANALYZED | 五名保护复选的 WiSig 实际采纳 198 次，相对 IQ 参考纠回 8 次、翻错 4 次。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-relative-shortlist-lora-wisig-s2026121381-r01/report.md) |
+| 1393–r01 | 0.3% 局部等剂量的两支互补检验 | ANALYZED | 另一支正向幅度较反向多对 16 次，两个面板分别 +6、+10，配对 95% 区间为 +0.083 至 +0.806 个百分点。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-dual-path-equal-dose-lora-wisig-s2026121393-r01/report.md) |
+| 1401–r01 | 0.3% 等剂量双候选的排序与采纳 | ANALYZED | 前 20% 固定实际覆盖范围内，学习选择新增纠错最多 1 次。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-equal-dose-policy-lora-wisig-s2026121401-r01/report.md) |
+| 1417–r01 | DURA 和实增益中间修正的有符号剂量响应 | REPLACED |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r01/report.md) |
+| 1417–r02 | DURA 和实增益中间修正的有符号剂量响应 | ANALYZED | 下表为保持冻结本侧分类器的 clean 伪类别的净纠错，三个数字按 0.15%／0.3%／0.6% 给出。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-stage-dose-source-u-lora-wisig-s2026121417-r02/report.md) |
+| 1427–r01 | 窗口级连续边界监督的双支恢复 | ANALYZED | 上一轮等剂量选择复验表明，0.3% 的硬纠错标签在 WiSig 中极少。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-window-margin-lora-wisig-s2026121427-r01/report.md) |
+| 1433–r01 | 同剂量的接收、供体与联合修正方向诊断 | ANALYZED | 以下为冻结 clean 伪类别的净纠错，按 0.3%／0.6%／1.2% 给出。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-clean-projection-lora-wisig-s2026121433-r01/report.md) |
+| 1441–r01 | 按身份边界探测同剂量双支修正方向 | ANALYZED | 三臂在共用等量窗口选 0.3%、0.6%、1.2% 的预定剂量，核验真实 I/Q 写回后记录纠错和翻错。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-identity-direction-lora-wisig-s2026121441-r01/report.md) |
+| 1453–r01 | 仅输入 IQ 的分组身份边界响应训练 | ANALYZED | 写回全部支持窗时，clean 纠回 1、翻错 3。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-iq-group-response-lora-wisig-s2026121453-r01/report.md) |
+| 1467–r01 | 采样点级 IQ 的双支响应预测 | ANALYZED | 相对同支持接收方向净 +1，相对仅另一支方向持平。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-sample-response-lora-wisig-s2026121467-r01/report.md) |
+| 1473–r01 | WiSig 逐采样点响应模型的独立源域验证 | ANALYZED | 联合方向实际写回 17,990 次受扰和 3,000 个 clean IQ，和原 DURA v1.0 的配对纠错／翻错为 39／37，对定版 PAWR-Net 为 47／37，95% 配对区间分别为 −0.089 至 +0.108 百分点、−0.050 至 +0.161 百分点。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-sample-wisig-source-v-s2026121473-r01/report.md) |
+| 1481–r01 | 冻结方向之后独立学习采纳 | ANALYZED | 分组方向源 U 检查的 LoRa 方向回归 0.6% 纠回 16 次、翻错 13 次，但按 clean 响应幅度阈值，实际受扰包全拒绝。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-dedicated-adoption-lora-wisig-s2026121481-r01/report.md) |
+| 1493–r01 | PAWR-Net 按采集分组的方向训练 | ANALYZED | LoRa 的组均值在 20% 写回时为 6／0，对正式原生实增益、定版 PAWR-Net 分别净增 6、1，同时丢失 4 条 clean 正确。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-robust-direction-lora-wisig-s2026121493-r01/report.md) |
+| 1501–r01 | PAWR-Net 去除重复方向后的候选排序 | ANALYZED | 固定采用该独立成分为 9 次纠回、5 次翻错，单靠去重未给出保护头的收益。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-unique-donor-lora-wisig-s2026121501-r01/report.md) |
+| 1513–r01 | PAWR-Net 冻结排序后的独立采纳实验 | ANALYZED | 按公式“预计纠回减去 2.5 倍预计翻错”比较，同时结合短剂量的识别间隔变化训练。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-frozen-adoption-lora-wisig-s2026121513-r01/report.md) |
+| 1513–r02 | PAWR-Net 冻结排序后采纳 · WiSig 技术重跑 | ANALYZED | 5% 固定校准阈值下，冻结排序分数实际写回 110 次，纠回 1 次、翻错 0 次，较两主基线各多 2 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-frozen-adoption-wisig-s2026121513-r02/report.md) |
+| 1521–r01 | PAWR-Net 冻结保护排序的独立源 V 复验 | ANALYZED | WiSig 两份面板较原 DURA v1.0 各净增 7、11 条，较定版 PAWR-Net 各增 9、10 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-frozen-adoption-source-v-s2026121521-r01/report.md) |
+| 1531–r01 | PAWR-Net 对称参考与留窗信道修正 | ANALYZED | 对冻结结果追加分解发现，LoRa 的自动参考在 5,400 次受扰判定中有 47 次用 DURA 输出，纠回 3 次、翻错 9 次，这些包均未另行写回。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-crossfit-reference-lora-wisig-s2026121531-r01/report.md) |
+| 1547–r01 | PAWR-Net 同包参考切换反事实 | ANALYZED | 训练 3,600 次可比观测中，直接换到另一参考的纠回／翻错为 WiSig 38／1,081、LoRa 86／407。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-paired-reference-switch-lora-wisig-s2026121547-r01/report.md) |
+| 1561–r01 | PAWR-Net 受约束的供体方向融合 | ANALYZED | LoRa 在相同的 900 次实际写回下，两折一致性融合保留原供体的 6 次纠回，并将翻错从 9 降到 5。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-donor-fusion-lora-wisig-s2026121561-r01/report.md) |
+| 1567–r01 | PAWR-Net 同剂量总量的窗口分配反事实 | ANALYZED | 下表使用同一批 360 次真实写回，纠回／翻错相对原 IQ 自选参考。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-donor-dose-profile-lora-wisig-s2026121567-r01/report.md) |
+| 1579–r01 | PAWR-Net 实增益创新接入 DURA 共轭梯度更新 | ANALYZED | WiSig 原 DURA v1.0、定版 PAWR-Net、上一版保护采纳分别判对 1,687、1,687、1,689 条受扰观测。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-donor-cg-lora-wisig-s2026121579-r01/report.md) |
+| 1589–r01 | PAWR-Net 逐包纠错机会与方向排序 | ANALYZED | WiSig 原 DURA v1.0、定版 PAWR-Net、上一版保护策略分别判对 1,702、1,700、1,704 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-packet-opportunity-lora-wisig-s2026121589-r01/report.md) |
+| 1601–r01 | PAWR-Net 两支创新联合求解 | ANALYZED | WiSig 单支 DURA 判对 1,708 条，实增益判对 860 条，定版 PAWR-Net 判对 1,715 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-symmetric-innovation-lora-wisig-s2026121601-r01/report.md) |
+| 1613–r01 | PAWR-Net 分支独立的互补残差训练 | ANALYZED | WiSig 原 DURA v1.0 判对 1,715 条，定版 PAWR-Net 判对 1,717 条。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r01/report.md) |
+| 1613–r02 | PAWR-Net 互补残差训练的 LoRa 单侧恢复 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-branch-residual-lora-wisig-s2026121613-r02/report.md) |
+| 1627–r01 | PAWR-Net 按另一支修正后的识别余量训练局部方向 | ANALYZED | WiSig 原 DURA v1.0 和定版 PAWR-Net 分别判对 1,715、1,717 条受扰观测。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-guided-branch-lora-wisig-s2026121627-r01/report.md) |
+| 1639–r01 | PAWR-Net 同剂量配比学习与采纳分离 | ANALYZED | WiSig 原 DURA v1.0、定版 PAWR-Net 与上一版保护策略分别判对 1,703、1,703、1,703 条受扰观测。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-ratio-fusion-lora-wisig-s2026121639-r01/report.md) |
+| 1643–r01 | PAWR-Net 分窗修正与同窗混合对照 | ANALYZED | WiSig 原 DURA v1.0 判对 1,715/1,800，定版 PAWR-Net 判对 1,714/1,800。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-window-allocation-lora-wisig-s2026121643-r01/report.md) |
+| 1653–r01 | PAWR-Net 分窗融合与独立采纳 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-window-policy-lora-wisig-s2026121653-r01/report.md) |
+| 1663–r01 | PAWR-Net 双边际排序和连续分窗候选 | ANALYZED | 连续配比及幅相分工为 LoRa 扩大了真实候选空间，未给 WiSig 增加可纠错观测。 [原报告](../automation_reports/CV-SincNet/20261211-phase1-pawr-marginal-fusion-lora-wisig-s2026121663-r01/report.md) |
+| 1673–r01 | PAWR-Net 两支中间阶段修正对照 | ANALYZED | 双早步固定阈值在两个独立物理组分别较原 DURA v1.0 多判对 4 条和 3 条，两个新独占纠错均进入写回。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-transport-lora-wisig-s2026121673-r01/report.md) |
+| 1681–r01 | PAWR-Net 阶段选择和 clean 参考保护 | ANALYZED | 两侧尚未通过同一读出的稳定性与独立复验，正式七景未启动。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-selector-lora-wisig-s2026121681-r01/report.md) |
+| 1683–r01 | WiSig 已曝光源域的 clean 参考定点复验 | ANALYZED |  [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-reference-wisig-s2026121683-r01/report.md) |
+| 1693–r01 | PAWR-Net 同包融合切换训练 | ANALYZED | LoRa 在相同 50% 写回条件下获得了本轮学习切换的正增量，两项单支消融均为正。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-advantage-lora-wisig-s2026121693-r01/report.md) |
+| 1701–r01 | PAWR-Net 同方向同覆盖的剂量反事实 | ANALYZED | 三档的候选纠错上限依次为 3、4、7。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-dose-audit-lora-wisig-s2026121701-r01/report.md) |
+| 1713–r01 | PAWR-Net 方向与分档剂量的联合学习 | ANALYZED | 训练损失包括相对 0.6% 按残余分窗的改对和翻错、识别 margin 差、相邻剂量的 margin 增量、移除任一分支的 margin 差、跨窗对齐后的波形收益，以及同包不同候选的成对排序损失。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-stage-dose-policy-lora-wisig-s2026121713-r01/report.md) |
+| 1723–r01 | PAWR-Net 分支内部恢复改进 | ANALYZED | 在这次同剂量比较中，直接改善整段波形拟合没有带来稳定的识别收益，WiSig 的候选纠错空间也未扩大。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-native-branch-refine-lora-wisig-s2026121723-r01/report.md) |
+| 1733–r01 | PAWR-Net 局部修正方向训练与融合 | ANALYZED | 在 WiSig，靠跨窗残差选方向时，同剂量消融出现两个分支均有贡献的观测。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-local-direction-refine-lora-wisig-s2026121733-r01/report.md) |
+| 1743–r01 | PAWR-Net 跨窗响应引导的连续双支融合 | ANALYZED | 原 DURA v1.0 判对 1,714/1,800，定版 PAWR-Net 判对 1,713/1,800。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-window-mixture-lora-wisig-s2026121743-r01/report.md) |
+| 1753–r01 | PAWR-Net 分窗与连续融合的逐包取舍 | ANALYZED | 分窗在固定 50% 档的 872 条写回中较两个基线分别净少 1、2 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-residual-route-lora-wisig-s2026121753-r01/report.md) |
+| 1763–r01 | PAWR-Net 附加噪声与信道形变的独立修正 | ANALYZED | 把源配对扰动拆开训练后，两个数据集的实际候选集合都覆盖了更多错包。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-component-transfer-lora-wisig-s2026121763-r01/report.md) |
+| 1773–r01 | PAWR-Net 等剂量局部转向与分支细化 | ANALYZED | 相同外层写回和剂量下，两个数据集均观察到原分窗及部分改进方法同时优于各自纯支路消融。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-anchored-turn-lora-wisig-s2026121773-r01/report.md) |
+| 1783–r01 | PAWR-Net 配对形状约束与双支原生更新 | ANALYZED | LoRa 在历史源域回放中确立了上下文版 A 的双内核收益，两支的真实写回方向各有用。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-paired-geometry-lora-wisig-s2026121783-r01/report.md) |
+| 1793–r01 | PAWR-Net 分支端点坐标与共享参考对齐 | ANALYZED | 直接 A 复用同侧 1783 内核，在相同结构下让两侧相对各自两条基线均有正的总体结果。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-endpoint-transport-lora-wisig-s2026121793-r01/report.md) |
+| 1803–r01 | PAWR-Net 分支效用学习与连续融合 | ANALYZED | 配对波形或形状相对改善作为连续融合的唯一监督，不能稳定转成双支识别收益。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-branch-utility-lora-wisig-s2026121803-r01/report.md) |
+| 1813–r01 | PAWR-Net 同剂量双支边际监督与采纳 | ANALYZED | 用冻结识别头的反事实训练后，WiSig 与 LoRa 的双支边际排序在固定 50% 阈值下均相对两条主基线总体为正，移除任一支均有净损失。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-branch-marginal-lora-wisig-s2026121813-r01/report.md) |
+| 1823–r01 | PAWR-Net 同剂量局部替换与分支反事实 | ANALYZED | 固定局部新内核比整包启用更能保留 LoRa 的双支益处。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-local-patch-lora-wisig-s2026121823-r01/report.md) |
+| 1833–r01 | PAWR-Net 幅相分工与同包多扰动训练 | ANALYZED | 等切换数下，同包多扰动监督在 LoRa 将相对直接 A 的结果由 2 改对、1 翻错改善到 3 改对、0 翻错。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-axis-repeat-lora-wisig-s2026121833-r01/report.md) |
+| 1843–r01 | PAWR-Net 跨窗恢复与独立采纳 | ANALYZED | 两侧均未出现这批新增跨窗模块带来的独有纠错。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-cross-window-lora-wisig-s2026121843-r01/report.md) |
+| 1853–r01 | PAWR-Net 回波与带内幅度分开拟合 | ANALYZED | 配对目标分开训练后，LoRa 的首段联合候选在固定 20% 阈值显示两条新模块各自有正边际，相对直接 A 净多判对 1 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-paired-targets-lora-wisig-s2026121853-r01/report.md) |
+| 1863–r01 | PAWR-Net 晚步测量加权与独立参考保护 | ANALYZED | 晚步测量精度在 LoRa 提供了少量联合独占纠错，并在 WiSig 取得相对同批直接 A 的正边际。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-weighted-measurement-lora-wisig-s2026121863-r01/report.md) |
