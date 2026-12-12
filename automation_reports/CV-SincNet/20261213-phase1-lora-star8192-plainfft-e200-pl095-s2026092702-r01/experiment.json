@@ -1,0 +1,163 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01",
+  "group_id": "phase1-lora-star8192-plainfft-e200",
+  "display_name": "LoRa STAR B 原始 8192 点 IQ 加等长普通 FFT，恢复原采样与学习率",
+  "description": "每包完整 IQ 和整包普通 FFT 沿长度拼接。取消补零和空槽，恢复原分层采样和主学习率，保留 E200 无池化版骨干、原头、源端星地增强和双置信度 PL。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "star_b",
+    "full8192",
+    "e200",
+    "pl095",
+    "source_satellite",
+    "plain_fft",
+    "plainfft-fast"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "用户明确选择原始 8192 点 IQ 加整包普通 FFT，删除多余补零并恢复原采样和学习率。沿用既有授权在 N607 后台单种子训练 200 轮并独立测试。",
+  "code": {
+    "commit": "26f1a5a8c695a6f9b3066e0bd3c2b08e1a65219c",
+    "checkout": "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "每包 2×8192 单位 RMS 原始 IQ，内部串接本包 8192 点正交归一化复数 FFT，首卷积 2×16384。无空槽、补零、时域校相、逐啁啾相对谱或频带裁剪。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "STAR B sourced only from registered L/U. Dual confidence 0.95, teacher E80 with V calibration, CE ramp to E110, E151–E200 EMA, dual BN. Frozen teacher probability cached for clean U only.",
+    "claim_scope": "单种子 2026092702；既有已暴露 LoRa 跨接收机划分；完整 2×8192 原始 IQ；源星地增强和 STAR 双置信度 PL 0.95。"
+  },
+  "checkpoint": {
+    "initialization": "scratch, no previously trained checkpoint",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch initialization, same VALIDATED_ONCE source split; no old checkpoint inheritance.",
+    "selection_rule": "固定 E151–E200 指数参数平均，随后 source-L 重估双 BN；教师 E80 冻结后以 source-V 校准温度；训练后完整 source L/V 评估。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex LoRa STAR B plain FFT E200",
+    "gpu_policy": "N607 GPU 0 至 7 选一张，要求实际空闲显存至少 7500 MiB，按既有共享授权选取较低负载卡。本次仅一个 worker，训练和预测顺序运行。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01",
+    "launch_command": "\"C:/Users/lh594/.conda/envs/ssr-gpu/python.exe\" -u -m experiments.pamf_lora_main.star_b_iq8192_e200_delivery publish --repo \"E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/release\" --context \"E:/type10-7/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"E:/type10-7/tools/n607_ssh_config\" --variant plainfft-fast",
+    "stop_rule": "仅在本 run 的源数据协议、真实源 smoke、训练进程、非有限 loss 或冻结预测技术错误时停止；保留所有其他 owner 与历史产物。"
+  },
+  "expected_artifacts": [
+    "actual-source L16/U32 accepted-PL checkpoint smoke",
+    "source-frozen checkpoint, resolved config, source_teacher_gate.json and 200 logged epochs",
+    "15 × 2000 held-out receiver clean predictions",
+    "independent truth-last scores, final-analysis.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L/V accuracy and NLL",
+      "PL teacher eligibility and accepted/exposed",
+      "target clean accuracy and macro F1",
+      "per TX and RX accuracy",
+      "seconds per epoch, full training time and peak GPU allocation"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/predictions",
+    "scorer_ref": "\"C:/Users/lh594/.conda/envs/ssr-gpu/python.exe\" -u -m experiments.pamf_lora_main.star_b_iq8192_e200_report --root \"E:/type10-7\" --repo \"E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --ssh-config \"E:/type10-7/tools/n607_ssh_config\" --dataset \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --variants plainfft-fast"
+  },
+  "rows": [
+    {
+      "row_id": "star_b-2026092702",
+      "method": "每包 2×8192 单位 RMS 原始 IQ，内部串接本包 8192 点正交归一化复数 FFT，首卷积 2×16384。无空槽、补零、时域校相、逐啁啾相对谱或频带裁剪。 STAR B 原复数骨干及分类头、源域分离、跨接收机对比、双 BN、源端星地增强、双置信度 PL 0.95。",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/star_b_iq8192_plainfft.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/F/star_b-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Original stratified L cycle and U order use 92001, source-view activation uses 91001. Model, split and cached source augmentation seeds retained. No support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs, 175 steps per epoch, L16/U32. Original StratifiedCycleSampler. Adam model lr 0.001, domain lr 0.01, model weight decay 0.0001. E80 frozen teacher with source-V calibration, E81 PL, E110 CE ramp end, E151–200 inference EMA. Training convolutions BF16, FP32 head and evaluation, cached frozen-U probabilities, no activation recomputation.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/F/star_b-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/logs/train-star_b-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.star_b_iq8192_plainfft train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/configs/train-star_b-2026092702.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/F/star_b-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/predictions/star_b-2026092702/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-plainfft-e200-pl095-s2026092702-r01/F/star_b-2026092702/source_teacher_gate.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One fresh seed, one prespecified E200 row. Exposed benchmark. SDG 85.17% and user expectation 86–87% are descriptive comparisons only. No checkpoint, seed, stopping or retry decision uses target scores. Retain prior STAR versions."
+  ],
+  "registered_at": "2026-12-12T18:00:35+00:00"
+}
