@@ -1,4 +1,4 @@
-"""Cross-draw repeatability from already frozen 2243 correctness flags only."""
+"""Cross-draw repeatability and feature diagnostics from frozen source flags."""
 import argparse
 import json
 from pathlib import Path
@@ -41,11 +41,16 @@ def paired_change(delta, rng):
 def analyze(folder, side):
     loc = folder / side
     info = json.loads((loc / "source-u.json").read_text(encoding="utf8"))
-    if (info["side"] != side or info["additional_draws"] != [3, 4, 5]
+    shape_run = info["additional_draws"] == [6, 7, 8]
+    methods = ("common", "shape", "marginal") if shape_run else ORDER
+    seed = 2026122253 if shape_run else SEED
+    if shape_run and (tuple(info["methods"]) != methods or info["seed"] != seed):
+        raise ValueError("Unexpected training arm or seed")
+    if (info["side"] != side or (not shape_run and info["additional_draws"] != [3, 4, 5])
             or info["hold"] != [450]*(6 if side == "wisig" else 2)
-            or info["operators"] != {"time_conditional": "conditional", "moment_independent": "independent"}):
+            or (not shape_run and info["operators"] != {"time_conditional": "conditional", "moment_independent": "independent"})):
         raise ValueError("Unexpected frozen cohort")
-    base, actions = [], []
+    base, actions, geometry = [], [], []
     columns = None
     for i in range(len(info["hold"])):
         bundle = torch.load(loc / f"effects-{i}.pt", weights_only=True, map_location="cpu")
@@ -57,7 +62,11 @@ def analyze(folder, side):
         # The training host has a legacy Torch NumPy bridge. Copy these small Boolean tables.
         first, second = [np.asarray(torch.stack(c).tolist(), dtype=np.int32)
                          for c in list(zip(*bundle["panels"][1:], strict=True))[:2]]
-        for j, model in enumerate(ORDER):
+        if shape_run:
+            if tuple(bundle["methods"]) != methods:
+                raise ValueError("Wrong shape method order")
+            geometry.append(np.asarray(torch.stack([v[8] for v in bundle["panels"][1:]]).tolist()))
+        for j, model in enumerate(methods):
             for name, selection in (("archive", slice(6)), ("redraw", slice(6, 12))):
                 target = info["panels"][i]["results"][name]["methods"][model]["variants"]
                 expected = [target[k]["count"] for k in columns]
@@ -67,15 +76,50 @@ def analyze(folder, side):
         actions.append(second)
     fixed = np.concatenate(base, axis=1)
     wave = np.concatenate(actions, axis=1)
-    rng = np.random.default_rng(SEED)
-    data = dict(side=side, order=["loss", "tie", "gain"], bootstrap=REPLICATES, seed=SEED, methods={})
-    for j, model in enumerate(ORDER):
+    rng = np.random.default_rng(seed)
+    data = dict(side=side, order=["loss", "tie", "gain"], bootstrap=REPLICATES, seed=seed, methods={})
+    for j, model in enumerate(methods):
         options = {k: wave[..., j, i] for i, k in enumerate(columns)}
         references = dict(native=fixed[..., 0 if side == "wisig" else 1], pawr=fixed[..., 2], center=fixed[..., 3])
+        extra = ("shared", "no_shared", "no_base") if shape_run else ("phase_only", "plus_base")
         for label in ("natural_d", "natural_g", "matched_d", "matched_g", "refit_d", "refit_g",
-                      "endpoint_g", "endpoint_d", "phase_only", "plus_base", "no_phase"):
+                      "endpoint_g", "endpoint_d", "no_phase", *extra):
             references[label] = options[label]
         data["methods"][model] = {label: paired_change(options["full"]-x, rng) for label, x in references.items()}
+    if shape_run:
+        data["comparisons"] = {}
+        geo = np.concatenate(geometry, axis=1)
+        for j, k in ((1, 0), (2, 1), (2, 0)):
+            label = f"{methods[j]}_vs_{methods[k]}"
+            main = wave[..., j, columns.index("full")]
+            other = wave[..., k, columns.index("full")]
+            change = main - other
+            table = paired_change(change, rng)
+            for name, rows in (("archive", slice(6)), ("redraw", slice(6, 12))):
+                current = change[rows]
+                table[name].update(gain=int((current > 0).sum()), harm=int((current < 0).sum()))
+                for ix, feature in enumerate(("iq", "shape")):
+                    # Each model uses the same reference. More reduction means less actual error.
+                    delta = geo[rows, :, j, 2+ix] - geo[rows, :, k, 2+ix]
+                    better = delta > 0
+                    table[name][feature] = dict(lower=int(better.sum()), same=int((delta == 0).sum()),
+                        gain=int((better & (current > 0)).sum()), harm=int((better & (current < 0)).sum()),
+                        difference=float(delta.sum()), reference=float(geo[rows, :, j, ix].sum()))
+                for family in ("natural", "matched", "refit"):
+                    arm = [columns.index(family+"_"+branch) for branch in ("d", "g")]
+                    delta = (wave[rows, :, j, :][..., arm] - wave[rows, :, k, :][..., arm])
+                    # Joint output gain minus the gain still present after removing a component.
+                    table[name][family] = (current[..., None]-delta).sum((0, 1)).tolist()
+            data["comparisons"][label] = table
+        data["oracle"] = {}
+        for key, rows in (("archive", slice(6)), ("redraw", slice(6, 12))):
+            arrays = wave[rows]
+            full = arrays[..., columns.index("full")]
+            shared = arrays[..., columns.index("shared")]
+            data["oracle"][key] = dict(best_full=int(full.max(-1).sum()),
+                best_shared=int(shared.max(-1).sum()),
+                rescued_above_shared=int(((full.max(-1)>0) & (shared.max(-1)==0)).sum()),
+                missed_shared=int(((full.max(-1)==0) & (shared.max(-1)>0)).sum()))
     return data
 
 

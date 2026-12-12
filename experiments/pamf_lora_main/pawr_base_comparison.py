@@ -14,6 +14,7 @@ VERSIONS = ("time_conditional", "moment_independent")
 PANELS = ("archive", "redraw")
 ARMS = ("natural", "matched", "recompute", "whole")
 CONTROLS = ("native", "pawr", "center")
+BASE_FACTORS = (("phase", "no_phase"), ("base_removed", "plus_base"))
 
 
 def load(side, root=ROOT):
@@ -26,7 +27,7 @@ def load(side, root=ROOT):
     return [p["results"] for p in data["panels"]]
 
 
-def combine(groups, version, test=False):
+def combine(groups, version, test=False, factors=BASE_FACTORS):
     parts = [row["methods"][version] for row in groups]
 
     def total(key, values=parts):
@@ -58,18 +59,18 @@ def combine(groups, version, test=False):
                 raise ValueError(f"Wrong intervention {key} / {name}")
             effects.append(value)
         out[key] = effects
-    for k, alt in (("phase", "no_phase"), ("base_removed", "plus_base")):
+    for k, alt in factors:
         out[k] = effect((v[k] for v in parts), test)
         if out[k]["delta"] != table["full"]["count"] - table[alt]["count"]:
             raise ValueError(f"Wrong signal factor {k}")
     return out
 
 
-def summary(groups, version):
-    records = {k: combine([p[k] for p in groups], version, k in PANELS) for k in groups[0]}
+def summary(groups, version, factors=BASE_FACTORS):
+    records = {k: combine([p[k] for p in groups], version, k in PANELS, factors) for k in groups[0]}
     for name in PANELS:
         g = records[name]
-        g["groups"] = [combine([p[name]], version) for p in groups]
+        g["groups"] = [combine([p[name]], version, factors=factors) for p in groups]
         for key, item in g["variants"].items():
             for subset in (("1", "2", "3"), ("suburban", "urban")):
                 if item["count"] != sum(records[f"{name}_{k}"]["variants"][key]["count"] for k in subset):
