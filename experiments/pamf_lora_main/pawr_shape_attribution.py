@@ -74,6 +74,7 @@ def analyze(root, side):
     meta = json.loads((folder / "source-u.json").read_text(encoding="utf8"))
     versions = meta["methods"]
     pilot = meta["seed"] == 2026122283 and meta["additional_draws"] == [12, 13, 14]
+    pilot |= meta["seed"] in (2026122293, 2026122303) and meta["additional_draws"] == [15, 16, 17]
     if meta["side"] != side or meta["hold"] != [450]*(1 if pilot else 6 if side == "wisig" else 2):
         raise ValueError("Different cohort")
     groups, names = [], None

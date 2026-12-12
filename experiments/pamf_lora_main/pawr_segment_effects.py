@@ -1,0 +1,133 @@
+"""Paired source outcomes for packet projection and segment signs. No model or IQ input."""
+import argparse
+from pathlib import Path
+import json
+
+import torch
+
+
+PREVIOUS = (
+    "20261213-phase1-pawr-orthogonal-shape-lora-wisig-s2026122253-r01",
+    "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+    "20261213-phase1-pawr-output-reversal-lora-wisig-s2026122283-r03",
+)
+PROJECTED = "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01"
+CODED = "20261213-phase1-pawr-coded-segments-lora-wisig-s2026122303-r01"
+
+
+def read(directory, side):
+    folder = directory / side
+    meta = json.loads((folder/"source-u.json").read_text(encoding="utf8"))
+    obj = torch.load(folder/"effects-0.pt", weights_only=True, map_location="cpu")
+    if (meta["side"] != side or obj["side"] != side or obj["group"] != 0 or len(obj["panels"]) != 13
+            or list(obj["methods"]) != meta["methods"] or meta["archive_seed"] != 2026122103):
+        raise ValueError("Expected group zero, original controls and recorded decision fields")
+    fixed, outputs, role, eligible, support = [torch.stack([v[k] for v in obj["panels"]]) for k in range(5)]
+    if outputs.shape != (13, 450, 3, 18) or outputs.dtype != torch.bool:
+        raise ValueError("Incomplete paired Boolean predictions")
+    choices = dict(zip(obj["actions"], outputs.unbind(-1), strict=True))
+    if not (choices["reference"] == choices["reference"][..., :1]).all():
+        raise ValueError("Different reference choices in the same row")
+    return meta, (fixed, role, eligible, support, choices["reference"][..., 0]), choices
+
+
+def delta(actual, other):
+    diff = actual.int()-other.int()
+    return dict(gain=int((diff > 0).sum()), loss=int((diff < 0).sum()), delta=int(diff.sum()),
+                repeats=diff.reshape(3, 2, 450).sum((1, 2)).tolist(),
+                sectors=diff.reshape(3, 2, 450).sum((0, 2)).tolist())
+
+
+def gains(full, alternatives, native, pawr, ref):
+    """All four withdrawals must agree on the very same example."""
+    rescued = full & ~alternatives.any(-1)
+    damaged = ~full & alternatives.all(-1)
+    return dict(all_four=int(rescued.sum()), lost_four=int(damaged.sum()),
+                novel=int((rescued & ~native & ~pawr).sum()), new_to_ref=int((rescued & ~ref).sum()),
+                ref_already=int((rescued & ref).sum()),
+                damage_both=int((damaged & native & pawr).sum()),
+                draw_gain=rescued.reshape(3, 2, 450).sum((1, 2)).tolist(),
+                draw_loss=damaged.reshape(3, 2, 450).sum((1, 2)).tolist())
+
+
+def audit(wave, native, pawr):
+    full, ref = wave["full"], wave["reference"]
+    result = dict(count=int(full.sum()), new_both=int((full & ~native & ~pawr).sum()),
+                  harm_both=int((~full & native & pawr).sum()),
+                  reference=delta(full, ref), shared=delta(full, wave["shared"]),
+                  synergy=int((full & ~wave["shared"] & ~wave["natural_d"] & ~wave["natural_g"]).sum()))
+    for label, peer in (("d", "g"), ("g", "d")):
+        removed = [wave[f"{k}_{label}"] for k in ("natural", "matched", "refit")]
+        removed.append(wave[f"endpoint_{peer}"])
+        credit = gains(full, torch.stack(removed, -1), native, pawr, ref)
+        credit["natural"] = delta(full, removed[0])
+        credit["natural_saved_before"] = int((full & ~removed[0] & ref).sum())
+        credit["natural_novel"] = int((full & ~removed[0] & ~native & ~pawr).sum())
+        credit["matched_vs_refit"] = int((removed[1] != removed[2]).sum())
+        result[label] = credit
+    return result
+
+
+def summary(runs, side, include_codes):
+    selected = [*PREVIOUS, PROJECTED]+([CODED] if include_codes else [])
+    records = [read(runs/key, side) for key in selected]
+    ref = records[3][1]
+    if records[3][0]["additional_draws"] != [15, 16, 17]:
+        raise ValueError("Unregistered disturbance block")
+    for i, (meta, controls, _) in enumerate(records):
+        stop = 7 if i < 3 else 13
+        if any(not torch.equal(t[:stop], u[:stop]) for t, u in zip(ref, controls, strict=True)):
+            raise ValueError("Controls, selected reference or support masks are not paired")
+        if i >= 3 and meta["additional_draws"] != [15, 16, 17]:
+            raise ValueError("Different redraw settings")
+    if include_codes and records[4][0]["parent"] != PROJECTED:
+        raise ValueError("Unmatched projected waveform parent")
+    out = dict(side=side, inputs=selected, panels={})
+    for scope, rows in (("archive", slice(1, 7)), ("redraw", slice(7, 13))):
+        fixed = ref[0][rows]
+        native = fixed[..., 0 if side == "wisig" else 1]
+        pawr = fixed[..., 2]
+        before = native | pawr
+        all_wave, table = [], {}
+        for i, (meta, _, waves) in enumerate(records):
+            if i < 3 and scope == "redraw":
+                continue
+            all_wave.append(waves["full"][rows])
+            for j, mode in enumerate(meta["methods"]):
+                v = f"V{1+3*i+j}"
+                info = meta["panels"][0]["results"][scope]["methods"][mode]
+                current = {k: z[rows, :, j] for k, z in waves.items()}
+                item = audit(current, native, pawr)
+                if item["count"] != info["variants"]["full"]["count"] or item["new_both"] != info["new"]:
+                    raise ValueError("Mismatch with archived retention and novel credit")
+                if i >= 3:
+                    item["versus_V12"] = delta(current["full"], records[3][2]["full"][rows, :, 2])
+                    if i == 4:
+                        item["versus_V13"] = delta(current["full"], records[4][2]["full"][rows, :, 0])
+                    if scope == "archive":
+                        for k, prev, pos in (("V4", 1, 0), ("V8", 2, 1)):
+                            item["versus_"+k] = delta(current["full"], records[prev][2]["full"][rows, :, pos])
+                table[v] = item
+        unions = {}
+        bank = torch.zeros_like(native)
+        for i, waves in enumerate(all_wave):
+            family = i if scope == "archive" else i+3
+            cover = waves.any(-1)
+            key = f"V{3*family+1}-V{3*family+3}"
+            unions[key] = dict(group=int(cover.sum()), previous=int(bank.sum()),
+                               adds=int((cover & ~bank).sum()), missed=int((~cover & bank).sum()),
+                               novel=int((cover & ~bank & ~before).sum()), best=int(waves.sum((0, 1)).max()))
+            bank |= cover
+        out["panels"][scope] = dict(models=table, unions=unions, reachable=int(bank.sum()),
+                                   native=int(native.sum()), pawr=int(pawr.sum()), both_miss=int((~before).sum()))
+    return out
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs", type=Path)
+    parser.add_argument("side", choices=("wisig", "lora"))
+    parser.add_argument("--coded", action="store_true")
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    print(json.dumps(summary(args.runs, args.side, args.coded)))
