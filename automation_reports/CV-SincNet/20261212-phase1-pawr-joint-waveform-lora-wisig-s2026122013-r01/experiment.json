@@ -1,0 +1,249 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR jointly trained temporal and spectral updates",
+  "description": "Joint normalized temporal and spectral directions with differentiable branch removals and phase trajectory targets.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "8093e230370c26b6cb0e60f496364070acfc8f4e",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same-side IQ only for all three pairs of response networks. Two hypothetical endpoints per physical packet, no classifier or utility conditioning while training. Frozen own-side 1973 adoption and 2003 reference after training.",
+    "physical_ids_ref": "1800 same domain source U fit, 960 plus 240 roles inherited from prior decisions; all excluded from held groups. No V, hidden TX, reserved LoRa 180, or target records.",
+    "split_id": "Same 12 groups as 2003, 1963 then 1993, each 450 source U physical packets. Previously exposed diagnostic samples.",
+    "roles": {
+      "U_s": "IQ-only source paired training. Diagnostic scoring by agreement with same-source frozen clean predictions only. Three versions fit before any evaluation.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Each variant starts from the same random 2026122013 initialization per domain. Frozen native 1241 paths, 1933 timing, 1943 increments. After training, own-domain 2003 timed_smooth risk.pt and 1973 first balanced gate. Independent reference control uses exact 2003 r01 local.pt.",
+    "sources": [
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same records and upstream provenance as 2003. Both risk.pt checked after CALIBRATED and immutable local.pt after FROZEN. Parent evaluation not a checkpoint source. No target feedback. Prior benchmark exposure.",
+    "selection_rule": "Primary marginal objective, joint-only and coherent target controls. Fixed preexisting 1973 threshold and 2003 timed_smooth route for both domains. Require both independent module, matched, natural and whole contributions positive with stable paired gain over native and PAWR plus clean retention before fresh validation. No formal targets in this run.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-joint-waveform-root",
+    "gpu_policy": "N607 WiSig GPU 0, LoRa GPU 1. One new worker each with sufficient memory verified.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01 joint_waveform 0 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on crossed roles, wrong inherited checkpoint, failed counterfactual smoke, unequal intervention RMS, nonfinite tensors or parent reconstruction error. Preserve every output."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/joint.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/marginal.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/coherent.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/joint.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/marginal.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/coherent.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-5.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Source U clean pseudo-class agreement minus native, PAWR, learned reference, historical independent controls. Paired physical-record histograms.",
+      "Joint, marginal and coherent, full path, matched RMS, natural, single upgrade reversions. Compare on the same windows and adoption."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Joint normalized temporal and spectral directions with differentiable branch removals and phase trajectory targets.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122013,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Per-side joint pair seed 2026122013 shared by the three initializations. Branch IQ views as 1241. 1973 balanced gate and 2003 timed_smooth. 1513,1579,1589 and 1531,1561,1567 held groups.",
+      "k": null,
+      "scenario": "Replayed source U only. Same physical inputs and draws as 1963 and 1993.",
+      "optimizer": "AdamW",
+      "lr": 0.0012,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Three separately initialized pairs per side, 1800 AdamW steps each, batch 64, LR .0012 to .00001. Both end references trained without classifier supervision. Composition loss and frozen control deficits. Coherent target adds 0.5 of the packet trajectory difference. Training dose from each hypothetical endpoint independently. Inference reuses the old component RMS for all variants, alongside previously chosen timing-aware reference and unchanged old adoption. No endpoint selection from domain names.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01 joint_waveform 0 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/joint.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/marginal.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/coherent.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/wisig/1993-group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Joint normalized temporal and spectral directions with differentiable branch removals and phase trajectory targets.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122013,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Per-side joint pair seed 2026122013 shared by the three initializations. Branch IQ views as 1241. 1973 balanced gate and 2003 timed_smooth. 1513,1579,1589 and 1531,1561,1567 held groups.",
+      "k": null,
+      "scenario": "Replayed source U only. Same physical inputs and draws as 1963 and 1993.",
+      "optimizer": "AdamW",
+      "lr": 0.0012,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Three separately initialized pairs per side, 1800 AdamW steps each, batch 64, LR .0012 to .00001. Both end references trained without classifier supervision. Composition loss and frozen control deficits. Coherent target adds 0.5 of the packet trajectory difference. Training dose from each hypothetical endpoint independently. Inference reuses the old component RMS for all variants, alongside previously chosen timing-aware reference and unchanged old adoption. No endpoint selection from domain names.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01 joint_waveform 0 1 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/joint.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/marginal.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/coherent.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01/lora/1993-group-5.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Mechanism only. First WiSig results and initial LoRa groups of 2003 already observed. All samples have prior exposure. Both 2003 calibration artifacts frozen before this preregistration.",
+    "Three separately initialized pairs per side, 1800 AdamW steps each, batch 64, LR .0012 to .00001. Both end references trained without classifier supervision. Composition loss and frozen control deficits. Coherent target adds 0.5 of the packet trajectory difference.",
+    "Training dose from each hypothetical endpoint independently. Inference reuses the old component RMS for all variants, alongside previously chosen timing-aware reference and unchanged old adoption. No endpoint selection from domain names."
+  ],
+  "registered_at": "2026-12-12T08:13:58+00:00"
+}

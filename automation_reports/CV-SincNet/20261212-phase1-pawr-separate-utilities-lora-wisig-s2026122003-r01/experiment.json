@@ -1,0 +1,243 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR separate endpoint risk and local waveform utility",
+  "description": "New time and spectrum filter dictionaries and separate exchangeable endpoint risk versus local action utility. Match all local geometries on the same windows and doses.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "59c21a51de4f39fb5361b6186d846b7653bcf404",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Both original same-domain endpoints, 1933 timer, 1943 fields and 1973 first balanced gate preserved. IQ-only new restoration learning; own-domain U frozen recognition only after both branch updates frozen, to label decision utility.",
+    "physical_ids_ref": "1800 same source branch fit, 960 same source balanced utility and 240 calibration. Exclude both from 12 held groups. No additional LoRa reserved or source V records.",
+    "split_id": "Exactly 12 separate source U groups of 450 per domain in the order 1963 then 1993. Reuse both complete exposed panels and same 1963 draw procedure; no retuning from held.",
+    "roles": {
+      "U_s": "Primary endpoint smooth signed risk on two timing-aware hypotheses and independently fitted local utility. Full 1963 and 1993 replay diagnostic. Per-side clean pseudo-class and margin for gate supervision only.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Both branches and IQ reference from 1241 own domain via the exact 1993 route. Same-domain 1933 timer, 1943 independent local models, 1973 first balanced gate. Two new local response regressors start from random weights. New endpoint and local utilities learned separately on reserved 960 U gate records.",
+    "sources": [
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Own 1241 routes and F0 or W24 E104 frozen heads, fixed PAWR comparator only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same roles and source ancestry as 1993. No new data or classifier. Original historical baselines have benchmark exposure. Distinct source cohorts used for mechanism audit only.",
+    "selection_rule": "Primary new joint on the independent local threshold around the learned smooth timing-aware reference. Contrast old, reference-only, former support, overlap, confidence and single module swaps. Require joint positive relative to original and PAWR on both sides, positive natural, matched, full path contributions and clean protection for subsequent validation. No target access now.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-separate-utilities-root",
+    "gpu_policy": "N607 WiSig GPU 1, LoRa GPU 5. One additional worker each with spare memory verified.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01 separate_utilities 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on role collision, wrong source checkpoint, failed 1993 smoke, nonfinite branch or comparison, or unequal action dose. Preserve all outputs and unrelated jobs."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/risk.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/risk.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-5.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired signed changes and physical-record histograms relative to original native, PAWR and 1993 frozen comparison. Clean, suburban, urban and both together.",
+      "Untimed and timed selectors, smooth vs conditional. Common-support peer and two crossed branch controls, joint and confidence. Natural, same RMS, whole path and incremental contributions."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "New time and spectrum filter dictionaries and separate exchangeable endpoint risk versus local action utility. Match all local geometries on the same windows and doses.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122003,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "New D and G seeds 2026122003/04. Branch IQ views 1241. Balanced 1973 first gate roles. 1513 1579 1589 then 1531 1561 1567 holdouts, same disturbance draws as 1963 and 1993.",
+      "k": null,
+      "scenario": "Same physical inputs and draws as 1963 and 1993, source U only",
+      "optimizer": "AdamW",
+      "lr": 0.0012,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Two local networks independently trained 1800 AdamW steps batch 64 LR .0012 to .00001 per side on six-atom IQ risk. Identical observed views and separate weights. Each packet paired against both native time-aligned bases. Ridge signed comparison, no branch ID/intercept, strengths 3 and .18. Separate local/adoption fits at 2 and .4. 50% threshold calibrated on 240 disjoint U. Preserve 1993 schedule as a distinct arm. Five waveforms per schedule, same window budget.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01 separate_utilities 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/risk.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/wisig/1993-group-5.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "New time and spectrum filter dictionaries and separate exchangeable endpoint risk versus local action utility. Match all local geometries on the same windows and doses.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122003,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "New D and G seeds 2026122003/04. Branch IQ views 1241. Balanced 1973 first gate roles. 1513 1579 1589 then 1531 1561 1567 holdouts, same disturbance draws as 1963 and 1993.",
+      "k": null,
+      "scenario": "Same physical inputs and draws as 1963 and 1993, source U only",
+      "optimizer": "AdamW",
+      "lr": 0.0012,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Two local networks independently trained 1800 AdamW steps batch 64 LR .0012 to .00001 per side on six-atom IQ risk. Identical observed views and separate weights. Each packet paired against both native time-aligned bases. Ridge signed comparison, no branch ID/intercept, strengths 3 and .18. Separate local/adoption fits at 2 and .4. 50% threshold calibrated on 240 disjoint U. Preserve 1993 schedule as a distinct arm. Five waveforms per schedule, same window budget.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01 separate_utilities 1 5 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/risk.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1963-group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01/lora/1993-group-5.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Pre-exposed panels. Use no TX, V, target, simulator trace or cross-domain data. Same-side F only for pseudo-labels and marginal teaching of gating after restoration freeze, not an inference argument.",
+    "Two local networks independently trained 1800 AdamW steps batch 64 LR .0012 to .00001 per side on six-atom IQ risk. Identical observed views and separate weights. Each packet paired against both native time-aligned bases.",
+    "Ridge signed comparison, no branch ID/intercept, strengths 3 and .18. Separate local/adoption fits at 2 and .4. 50% threshold calibrated on 240 disjoint U. Preserve 1993 schedule as a distinct arm. Five waveforms per schedule, same window budget."
+  ],
+  "registered_at": "2026-12-12T07:53:29+00:00"
+}
