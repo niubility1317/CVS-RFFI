@@ -1,0 +1,187 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR paired temporal and spectral increments with weak-transfer control",
+  "description": "Independent temporal and spectral stage increments with matched-control weak response transfer. Single-domain IQ per run, no manual primary branch.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "c08e60c21907f9be22c90ee27e73d5c7fae21f81",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same received IQ to two original paths and two same-source increments, old order-equivariant ranker estimates reference. Fixed and native comparators scored after freeze.",
+    "physical_ids_ref": "1800 branch fit, 960 gate fit, 240 coverage calibration. Disjoint replay groups of 450: WiSig 6, LoRa 2. Same groups as 1933. Independent LoRa 180 untouched.",
+    "split_id": "Same disjoint held groups as 1923. WiSig 1903/1904/1913 replay and LoRa 1613 replay.",
+    "roles": {
+      "U_s": "IQ-only branch training, factual and micro-perturbed twins use identical channel draws. After branch freeze: own-domain frozen F supplies pseudo-labels for gate only. No new recognition head.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Previous source role simulated native practical, no new target data or class map"
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Same-domain 1241 original branches and learned IQ reference only, same-domain 1933 timing from identical 1800 source roles. No 1933 restoration weights or selection. Both increment models initialized randomly, paired versus weak loss with identical initialization.",
+    "sources": [
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02",
+      "Own frozen F0 or W24 E104, original head. Legacy fixed PAWR as comparator only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Identical 1933 U registration. Preserve original designated methods as exposed mechanism replay. Timer side and original path side checked on load. No clean generalization claim.",
+    "selection_rule": "All single branch and five paired readouts including equal dose, learned choice, full and 20/50% calibrated coverage. Require gains on both domains vs native plus PAWR, both positive removals, clean control and independent confirmation. No formal targets now.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-weak-transfer-root",
+    "gpu_policy": "N607 WiSig GPU 1, LoRa GPU 6. One additional worker per GPU, check process usage and memory at launch.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01 weak_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/controller.log 2>&1 &",
+    "stop_rule": "Do not continue affected worker on a role overlap, wrong branch provenance, unmatched dose, failed order swap, invalid losses, nonfinite output or a failed controller check. Keep other runs and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/dura-increments.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/gain-increments.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/iq-utility.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/dura-increments.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/gain-increments.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/iq-utility.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Standalone and joint agreement against own clean pseudo-labels, native and fixed PAWR paired counts, joint-only, missed, natural and equal-dose plus whole-path ablation counts.",
+      "Weak probe projection, squared direction error and orthogonal energy on first held group. Timing unchanged counts. Per view, per group writes and clean flips."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Independent temporal and spectral stage increments with matched-control weak response transfer. Single-domain IQ per run, no manual primary branch.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026121943,
+        "split": 2026121903,
+        "data": 2026121241,
+        "augmentation": 2026121943,
+        "support": null,
+        "evaluation": 2026122843
+      },
+      "seed_notes": "DURA 2026121943, gain 2026121944; held match 1933. 1933 same-domain timing only. Held weak probe seed 2026122843.",
+      "k": null,
+      "scenario": "Source U clean, mixed suburban and mixed urban. Single-domain replay.",
+      "optimizer": "AdamW",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Each branch control and regularized variant 1450 AdamW steps, LR .0004 cosine to 8e-6. WiSig batch 32 pairs, LoRa 6. Weak intervention normalized 0.018 before packet normalization. Same-channel replay, one factual phase map per window. DURA temporal and gain STFT increments each get own first and final stages. Paired, transfer, amplitude, other-frame consensus at .006, transfer at .012, learned gate. Opposite-fold frame affinities. Shared unordered ranker selects initial reference. Coverage via 240 disjoint calibration packets; score all attempts including full. Gate 1300 steps batch 64 LR .0008 with marginal utility and natural/clean targets. Whole removals freeze the selected schedule.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01 weak_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/dura-increments.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/gain-increments.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/wisig/iq-utility.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Independent temporal and spectral stage increments with matched-control weak response transfer. Single-domain IQ per run, no manual primary branch.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026121943,
+        "split": 2026121613,
+        "data": 2026121241,
+        "augmentation": 2026121943,
+        "support": null,
+        "evaluation": 2026122843
+      },
+      "seed_notes": "DURA 2026121943, gain 2026121944; held match 1933. 1933 same-domain timing only. Held weak probe seed 2026122843.",
+      "k": null,
+      "scenario": "Source U clean, mixed suburban and mixed urban. Single-domain replay.",
+      "optimizer": "AdamW",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Each branch control and regularized variant 1450 AdamW steps, LR .0004 cosine to 8e-6. WiSig batch 32 pairs, LoRa 6. Weak intervention normalized 0.018 before packet normalization. Same-channel replay, one factual phase map per window. DURA temporal and gain STFT increments each get own first and final stages. Paired, transfer, amplitude, other-frame consensus at .006, transfer at .012, learned gate. Opposite-fold frame affinities. Shared unordered ranker selects initial reference. Coverage via 240 disjoint calibration packets; score all attempts including full. Gate 1300 steps batch 64 LR .0008 with marginal utility and natural/clean targets. Whole removals freeze the selected schedule.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01 weak_transfer 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/dura-increments.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/gain-increments.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/lora/iq-utility.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Protocol 2026-11-28 own-domain gate teacher. No F, V, target, TX labels or hidden traces in restoration branch fitting. Original same-side branches evaluated on every input. All learned actions use IQ only at inference.",
+    "Each branch control and regularized variant 1450 AdamW steps, LR .0004 cosine to 8e-6. WiSig batch 32 pairs, LoRa 6. Weak intervention normalized 0.018 before packet normalization. Same-channel replay, one factual phase map per window. DURA temporal and gain STFT increments each get own first and final stages.",
+    "Paired, transfer, amplitude, other-frame consensus at .006, transfer at .012, learned gate. Opposite-fold frame affinities. Shared unordered ranker selects initial reference. Coverage via 240 disjoint calibration packets; score all attempts including full. Gate 1300 steps batch 64 LR .0008 with marginal utility and natural/clean targets. Whole removals freeze the selected schedule."
+  ],
+  "registered_at": "2026-12-12T06:18:09+00:00"
+}

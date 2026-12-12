@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 83 个登记运行，其中 83 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 86 个登记运行，其中 86 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -89,3 +89,6 @@
 | 1923–r01 | PAWR-Net 1923 · 重建三种完整恢复器 | PARTIAL | LoRa 新三支产生了新增可纠正观测，第三支提供 40 条旧两支和其他新分支都遗漏的机会。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-native-rebuild-lora-wisig-s2026121923-r01/report.md) |
 | 1923–r02 | PAWR-Net 1923 · 三支完整恢复器的 WiSig 六组回放 | ANALYZED | 这批独立训练的三条新支路都未超过原 DURA 或定版 PAWR-Net。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-native-rebuild-wisig-s2026121923-r02/report.md) |
 | 1933–r01 | PAWR-Net 1933 · 在配对 clean 的时间坐标上训练整包恢复 | ANALYZED | 两侧所有 8 组回放中，新三支正确集合都比原有两支扩大。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01/report.md) |
+| 1943–r01 | PAWR-Net 1943　两支局部修正与微扰传递 | ANALYZED | 跨窗方案在 WiSig 六组的 5,400 条受扰判定上，较原 DURA 多 7 条、较定版多 12 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01/report.md) |
+| 1953–r01 | PAWR-Net 1953　同剂量联合训练与局部正交修正 | ANALYZED | 让两条分支在实内积下正交，有时能提高单支消融贡献，但仍未得到兼顾原生、定版和两支贡献的稳定方案。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-rotated-basis-lora-wisig-s2026121953-r01/report.md) |
+| 1963–r01 | PAWR-Net 1963　跨窗修正的冻结复验 | ANALYZED | 两侧撤掉任意一条完整路径都会损失同包保持数，但新增修正还没有同时稳定超过两条基线。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01/report.md) |
