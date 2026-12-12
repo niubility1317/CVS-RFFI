@@ -14,13 +14,14 @@ from .full_packet_publish import DATA_RUN
 from .publish import release, release_commit
 from .scoring import macro_f1
 from .tri_clean95 import (
+    W24_FAST_ROWS, W24_FAST_RUN,
     ANCHOR_ROWS, ANCHOR_RUN, BUDGET_RUN, CHIRP_READ_ROWS, CHIRP_READ_RUN, COVERAGE_ROWS, COVERAGE_RUN, DRIFT_RUN, EDGE_ROWS, EDGE_RUN, NOISE_RUN, QUICK_RUN, ROWS, RUN, SCRATCH_ROWS, SCRATCH_RUN,
     PHASE_JOINT_ROWS, PHASE_JOINT_RUN, PHASE_ROWS, PHASE_RUN, PHYSICS_ROWS, PHYSICS_RUN, ROBUST_ROWS, ROBUST_RUN, SEED,
     NATIVE_BAND_ROWS, NATIVE_BAND_RUN, NATIVE_RAW48_ROWS, NATIVE_RAW48_RUN, NATIVE_RAW_ROWS, NATIVE_RAW_RUN, NATIVE_JITTER_ROWS, NATIVE_JITTER_RUN, NATIVE_REPL32_ROWS, NATIVE_REPL32_RUN, NATIVE_RX_ROWS, NATIVE_RX_RUN, NATIVE_LAG_ROWS, NATIVE_LAG_RUN, NATIVE_WIDE_ROWS, NATIVE_WIDE_RUN, NATIVE_BOUNDARY_ROWS, NATIVE_BOUNDARY_RUN, GROUP_CAP_ROWS, GROUP_CAP_RUN, RTL_GATE_ROWS, RTL_GATE_RUN, TAIL_AVERAGE_ROWS, TAIL_AVERAGE_RUN, GROUP_FUSION_ROWS, GROUP_FUSION_RUN, PAIR_MARGIN_ROWS, PAIR_MARGIN_RUN, RANK_WEIGHT_ROWS, RANK_WEIGHT_RUN, RTL_ROWS, RTL_RUN, TIMEFREQ_RUN, TIMING_ROWS, TIMING_RUN, TRANSFER_RUN,
 )
 
 
-QUALIFIED_ROWS={ROBUST_RUN:ROBUST_ROWS,PHASE_RUN:PHASE_ROWS,ANCHOR_RUN:ANCHOR_ROWS,
+QUALIFIED_ROWS={W24_FAST_RUN:W24_FAST_ROWS,ROBUST_RUN:ROBUST_ROWS,PHASE_RUN:PHASE_ROWS,ANCHOR_RUN:ANCHOR_ROWS,
                 TIMING_RUN:TIMING_ROWS,PHASE_JOINT_RUN:PHASE_JOINT_ROWS,RTL_RUN:RTL_ROWS,
                 PHYSICS_RUN:PHYSICS_ROWS,COVERAGE_RUN:COVERAGE_ROWS,CHIRP_READ_RUN:CHIRP_READ_ROWS,
                 PAIR_MARGIN_RUN:PAIR_MARGIN_ROWS,RANK_WEIGHT_RUN:RANK_WEIGHT_ROWS,
@@ -32,6 +33,7 @@ QUALIFIED_ROWS={ROBUST_RUN:ROBUST_ROWS,PHASE_RUN:PHASE_ROWS,ANCHOR_RUN:ANCHOR_RO
 
 
 def publish(repo, output, context, ssh_config, quick=False, transfer=False, scratch=False, timefreq=False,
+            w24_fast=False,
             noise=False,drift=False,budget=False,edge=False,robust=False,headphase=False,
             anchor=False,timing=False,phasejoint=False,rtl=False,physics=False,coverage=False,chirpread=False,pairmargin=False,rankweight=False,groupfusion=False,tailaverage=False,rtlgate=False,groupcap=False,nativeboundary=False,nativewide=False,nativelag=False,nativerx=False,nativerepl32=False,nativejitter=False,nativeraw=False,nativeraw48=False,nativeband=False):
     ctx=read(context)
@@ -43,12 +45,15 @@ def publish(repo, output, context, ssh_config, quick=False, transfer=False, scra
              (robust,ROBUST_RUN),(edge,EDGE_RUN),(budget,BUDGET_RUN),
              (drift,DRIFT_RUN),(noise,NOISE_RUN),(timefreq,TIMEFREQ_RUN),(scratch,SCRATCH_RUN),
              (transfer,TRANSFER_RUN),(quick,QUICK_RUN))
-    name=next((name for enabled,name in studies if enabled),RUN)
+    name=W24_FAST_RUN if w24_fast else next((name for enabled,name in studies if enabled),RUN)
     rt.update(run_id=name,code_commit=release_commit(repo),runner='experiments.pamf_lora_main.tri_clean95',
               release_root=str(project/'releases'/f'{name}-release'),run_root=str(project/'runs'/name),
               parent_root=str(parent),source_root=str(native/'source'),
               native_target_root=str(native/'target'),target_views=str(native/'target'),
               allowed_gpus=[3,5,6,7,0,1,2,4],max_workers=6,max_compute_processes=12)
+    if w24_fast:
+        rt.update(scratch=True,w24_fast=True,fixed_clean_cache=str(project/'runs'/NATIVE_WIDE_RUN/'clean_cache'),
+                  allowed_gpus=[1,5,7,3,2,0,4,6],max_workers=2,max_compute_processes=6,min_free_mib=10240)
     if scratch or timefreq or noise or drift or budget:
         rt.update(scratch=True,fixed_clean_cache=str(project/'runs'/RUN/'clean_cache'),
                   max_workers=4)
@@ -211,6 +216,7 @@ if __name__=='__main__':
         for k in fields:p.add_argument('--'+k,type=Path,required=True)
         if command=='publish':
             study=p.add_mutually_exclusive_group()
+            study.add_argument('--w24-fast',action='store_true')
             study.add_argument('--quick',action='store_true')
             study.add_argument('--transfer',action='store_true')
             study.add_argument('--scratch',action='store_true')

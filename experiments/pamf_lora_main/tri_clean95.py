@@ -3,6 +3,7 @@ import argparse
 from functools import partial
 from math import cos, pi
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -236,7 +237,11 @@ def clean_model(rt,root,c,row,device):
 
 
 def study(rt):
+    if rt.get('w24_fast') and not rt.get('scratch'):
+        raise ValueError('W24 input experiments require random initialization')
     if rt.get('scratch'):
+        if rt.get('w24_fast'):
+            return W24_FAST_ROWS,112,16
         if rt.get('native_band_study'):
             return NATIVE_BAND_ROWS,112,16
         if rt.get('native_raw48_study'):
@@ -382,6 +387,11 @@ NATIVE_WIDE_ROWS={
     'phase_native16': dict(ANCHOR_ROWS['phase_anchor'],native_edges=True,edge_points=16),
     'phase_native24': dict(ANCHOR_ROWS['phase_anchor'],native_edges=True,edge_points=24),
 }
+W24_FAST_RUN='20261213-phase1-lora-pamf-w24-fast-s2026092702-r01'
+W24_FAST_ROWS={
+    'w24_slope': dict(NATIVE_WIDE_ROWS['phase_native24'],receiver_noise=0.),
+    'w24_slope_noise': dict(NATIVE_WIDE_ROWS['phase_native24'],receiver_noise=.008),
+}
 NATIVE_RAW_RUN='20261125-phase1-lora-pamf-tri-clean-nativerawwarm98-s2026092702-r01'
 NATIVE_RAW_ROWS={
     'phase_native24_raw': dict(NATIVE_WIDE_ROWS['phase_native24'],warm_raw_ce=.25),
@@ -467,7 +477,7 @@ def on_local(rt):
 
 
 def row_names(rt):
-    if not on_local(rt):
+    if not on_local(rt) or rt.get('w24_fast'):
         return tuple(study(rt)[0])
     if rt.get('noise_study'):
         return ('small_noise',)
@@ -655,6 +665,9 @@ def labeled_shift_views(packets,row):
 
 
 def labeled_training_views(packets,row):
+    if 'receiver_noise' in row:
+        from .w24_fast import receiver_views
+        return receiver_views(packets,row['receiver_noise'],SEED+17)
     if row.get('timing_jitter'):
         return labeled_shift_views(packets,row)
     scales=row.get('native_band_augmentation')
@@ -706,7 +719,7 @@ def smoke(rt):
         if shifted:
             if any(z.shape!=grid.shape or np.array_equal(z,grid) for z in shifted):
                 raise ValueError('Physical source training augmentation is missing')
-            if row.get('native_timing_offset') or row.get('native_band_augmentation'):
+            if row.get('native_timing_offset') or row.get('native_band_augmentation') or rt.get('w24_fast'):
                 grid[:2]=shifted[0][:2]
                 grid[2:4]=shifted[1][2:4]
         if row.get('two_rate'):
@@ -742,6 +755,16 @@ def smoke(rt):
         loss.backward()
         norm=float(torch.nn.utils.clip_grad_norm_(f.parameters(),5.,error_if_nonfinite=True))
         if norm<=0 or n!=len(y):raise ValueError('Failed real clean Tri gradient check')
+        if rt.get('w24_fast'):
+            from io import BytesIO
+            buf=BytesIO()
+            torch.save(f.state_dict(),buf)
+            buf.seek(0)
+            f.load_state_dict(torch.load(buf,map_location='cpu',weights_only=True),strict=True)
+            f.zero_grad(set_to_none=True)
+            _,_,kept=fast_repl(f,a,y,rx,a,rx,1,row,force=y)
+            if kept!=len(y):raise ValueError('W24 packed training smoke failed')
+            torch.nn.utils.clip_grad_norm_(f.parameters(),5.,error_if_nonfinite=True)
         records[name]=dict(t,gradient=norm)
         if row.get('tail_average'):
             state=f.state_dict()
@@ -776,7 +799,20 @@ def scratch_repl_lr_factor(step,warm,decay_end):
     return 1/30.+(.25-1/30.)*.5*(1+cos(pi*phase))
 
 
+def fast_repl(f,x,y,rx,u,ur,step,row,force=None):
+    from .w24_fast import packed_views, grouped_backward
+    f.train()
+    lab,_=labeled_loss(f,x,x,y,rx,step,ordinary_std=row['ordinary_std'],
+                       clean_anchor_weight=row['clean_anchor_weight'],view_runner=packed_views)
+    unlab,_,keep,_=unlabeled_loss(f,u,ur,step,3.,ordinary_std=row['ordinary_std'],
+                                  forced_pseudo=force,view_runner=packed_views)
+    grouped_backward(lab,unlab,trainable(f))
+    return lab.detach(),unlab.detach(),int(keep.sum())
+
+
 def train(rt,name):
+    started=time.perf_counter()
+    fast=rt.get('w24_fast',False)
     root=Path(rt['run_root'])
     source,_,c=source_handles(rt)
     rows,epochs,u_count=study(rt)
@@ -809,14 +845,14 @@ def train(rt,name):
     shifts=()
     native_timing=row.get('native_timing_offset')
     native_band=row.get('native_band_augmentation')
-    if row.get('timing_jitter') or native_band:
+    if row.get('timing_jitter') or native_band or fast:
         original=native(source,'L_s',len(yn))
         shifts=tuple(tensor(view,device) for view in labeled_training_views(original,row))
         lgen=torch.Generator(device=device).manual_seed(SEED+11)
     ur=tensor(labels(source,c,'U_s'),device)
     vy,vr=(tensor(a,device) for a in labels(source,c,'V'))
     rate=row.get('lr',3e-4)
-    opt=torch.optim.AdamW(f.parameters(),lr=rate,weight_decay=5e-4)
+    opt=torch.optim.AdamW(f.parameters(),lr=rate,weight_decay=5e-4,**({'fused':True} if fast else {}))
     if rt.get('scratch'):
         warm=row['warmup']*STEPS
         decay_end=row.get('decay_end_epoch',epochs)*STEPS
@@ -852,12 +888,21 @@ def train(rt,name):
         if any(rt.get(k) for k in ('anchor_study','timing_study','phase_joint_study','rtl_study','physics_study','coverage_study','chirpread_study','pairmargin_study','rankweight_study','groupfusion_study','tailaverage_study','rtlgate_study','groupcap_study','nativeboundary_study','nativewide_study','native_lag_study','native_rx_study','native_repl32_study','native_jitter_study','native_raw_study','native_raw48_study','native_band_study')):
             validation_epochs.update((32,48,64,80,88))
     select_from=row.get('select_from_epoch',0)
+    if fast:
+        from .w24_fast import WarmGraph
+        graph=WarmGraph(f)
+        validation_epochs={32,64,96,100,104,108,112}
     snapshots=row.get('tail_average',())
     averaged_state=None
     averaged_epochs=[]
     with (out/'epochs.jsonl').open('x',encoding='utf8') as log:
         for epoch in range(1,epochs+1):
+            epoch_start=time.perf_counter()
             use_u=epoch>warmup
+            if fast and epoch==warmup+1:
+                del graph,shifts
+                shifts=()
+                torch.cuda.empty_cache()
             warm_raw_ce=warm_raw_weight(row,epoch)
             if covered_u is None:
                 order=torch.randperm(len(u),device=device,generator=ugen)[:STEPS*u_count].reshape(STEPS,u_count)
@@ -868,13 +913,25 @@ def train(rt,name):
             boundary_pair_total=0.
             shift_count=0
             raw_total=0.
-            for b,pos in zip(batches(yn,rn,rng),ui,strict=True):
-                i=tensor(b,device)
+            indices=batches(yn,rn,rng)
+            if fast:
+                indices=tensor(np.concatenate(list(indices)),device).split(32)
+            for b,pos in zip(indices,ui,strict=True):
+                i=b if fast else tensor(b,device)
                 source_weight=rank_weights[i] if rank_weights is not None else None
                 step+=1
                 opt.zero_grad(set_to_none=True)
                 ux,urb=(u[pos],ur[pos]) if use_u else (None,None)
-                if rt.get('scratch') and not use_u:
+                if fast and not use_u:
+                    f.train()
+                    draw=torch.rand(len(i),device=device,generator=lgen)[:,None,None,None]
+                    labeled=torch.where(draw<.25,shifts[0][i],x[i])
+                    labeled=torch.where(draw>.75,shifts[1][i],labeled)
+                    shift_count+=((draw<.25)|(draw>.75)).sum()
+                    lab,unlab,a=graph(labeled,y[i]),0.,0
+                elif fast:
+                    lab,unlab,a=fast_repl(f,x[i],y[i],rx[i],ux,urb,step,row)
+                elif rt.get('scratch') and not use_u:
                     f.train()
                     labeled=x[i]
                     if shifts:
@@ -900,7 +957,8 @@ def train(rt,name):
                     boundary_pair_loss,_=native_boundary_receiver_loss(f,x[i],y[i],rx[i])
                     loss=loss+native_rx_weight*boundary_pair_loss
                     boundary_pair_total+=float(boundary_pair_loss.detach())
-                loss.backward()
+                if not fast:
+                    loss.backward()
                 torch.nn.utils.clip_grad_norm_(f.parameters(),5.,error_if_nonfinite=True)
                 opt.step()
                 sch.step()
@@ -914,6 +972,8 @@ def train(rt,name):
                 rec['source_l_shifted_examples']=int(shift_count)
             if native_band:
                 rec['source_l_band_scaled_examples']=int(shift_count)
+            if fast:
+                rec.update(source_l_augmented=int(shift_count),update_seconds=time.perf_counter()-epoch_start)
             if native_rx_weight:
                 rec['native_rx_loss']=boundary_pair_total/STEPS
             if epoch in snapshots:
@@ -928,6 +988,10 @@ def train(rt,name):
                 if eligible and (best['epoch']==0 and rt.get('scratch') or key(rec['V'])>key(best)):
                     best=rec['V'] | {'epoch':epoch}
                     torch.save(f.state_dict(),path)
+            if fast:
+                rec.update(epoch_seconds=time.perf_counter()-epoch_start,
+                           elapsed_seconds=time.perf_counter()-started,
+                           peak_mib=torch.cuda.max_memory_allocated()/2**20)
             log.write(json.dumps(rec,allow_nan=False)+'\n');log.flush()
             print('LORA_CLEAN95',name,epoch,step,rec.get('V',{}).get('accuracy'),accepted,flush=True)
     if step!=epochs*STEPS:
@@ -987,11 +1051,11 @@ def dispatch(rt):
     screens=('quick','transfer','timefreq','noise_study','drift_study','budget_study')
     gated_study=any(rt.get(k) for k in ('robust_study','phase_study','anchor_study','timing_study',
                                        'phase_joint_study','rtl_study','physics_study','coverage_study','chirpread_study','pairmargin_study','rankweight_study','groupfusion_study','tailaverage_study','rtlgate_study','groupcap_study','nativeboundary_study','nativewide_study','native_lag_study','native_rx_study','native_repl32_study','native_jitter_study','native_raw_study','native_raw48_study','native_band_study'))
-    if (gated_study or any(rt.get(k) for k in ('noise_study','drift_study','budget_study','edge_study'))) and not rt.get('scratch'):
+    if (gated_study or rt.get('w24_fast') or any(rt.get(k) for k in ('noise_study','drift_study','budget_study','edge_study'))) and not rt.get('scratch'):
         raise ValueError('The clean input comparisons require random initialization')
     root.mkdir(exist_ok=False)
     state=root/'state.json'
-    fields=tuple(k for k in ('local_parent','local_only','quick','transfer','scratch','timefreq',
+    fields=tuple(k for k in ('w24_fast','local_parent','local_only','quick','transfer','scratch','timefreq',
                              'noise_study','drift_study','budget_study','edge_study','robust_study','phase_study','anchor_study',
                              'timing_study','phase_joint_study','rtl_study','physics_study','coverage_study','chirpread_study','pairmargin_study','rankweight_study','groupfusion_study','tailaverage_study','rtlgate_study','groupcap_study','nativeboundary_study','nativewide_study','native_lag_study','native_rx_study','native_repl32_study','native_jitter_study','native_raw_study','native_raw48_study','native_band_study',
                              'fixed_clean_cache') if k in rt)
@@ -1011,7 +1075,7 @@ def dispatch(rt):
         tested=[] if source_only else list(dict.fromkeys(['control',ranking[0]]))
         best=evidence[ranking[0]]
         goal_met=best['correct']>=TARGET_SOURCE_ACCURACY*best['n']
-        if gated_study:
+        if gated_study or rt.get('w24_fast'):
             goal_met=best['n']==12000 and best['correct']>=ROBUST_SOURCE_CORRECT
             tested=[ranking[0]] if goal_met and not source_only else []
         write(root/'selection.json',dict(names=tested,rank=ranking,source=evidence,target_reads=0,goal_met=goal_met))

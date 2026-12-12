@@ -155,11 +155,11 @@ def clean_source_ce(logits,y,rx,rtl_weight=1.,pair_margin_weight=0.,source_weigh
 
 def labeled_loss(model,x,practical,y,rx,step,*,mechanism=None,ordinary_std=.015,
                  joint_rx_weight=0.,clean_anchor_weight=0.,rtl_weight=1.,pair_margin_weight=0.,
-                 source_weight=None):
+                 source_weight=None,view_runner=None):
     ordinary=ordinary_iq(x,ordinary_std)
     use=(torch.arange(len(x),device=x.device)+step)%2==0
     mixed=torch.where(use[:,None,None,None],practical,ordinary)
-    outputs=six_views(model,x,mixed,ordinary,None)
+    outputs=(view_runner or six_views)(model,x,mixed,ordinary,None)
     accepted=torch.ones_like(use)
     aux=mean_contrast(outputs,y,rx,accepted)
     loss,detail=mechanism_loss(*(p[0] for p in outputs),y,accepted,use,aux,**(mechanism or {}))
@@ -181,7 +181,7 @@ def repl_acceptance(confidence,rx,rtl_threshold=.95):
 
 
 def unlabeled_loss(model,x,rx,step,weight,*,forced_pseudo=None,practical=None,practical_valid=None,
-                   mechanism=None,ordinary_std=.015,rtl_threshold=.95):
+                   mechanism=None,ordinary_std=.015,rtl_threshold=.95,view_runner=None):
     model.eval()
     with torch.no_grad():
         probabilities=model(x)[0].softmax(1)
@@ -208,7 +208,7 @@ def unlabeled_loss(model,x,rx,step,weight,*,forced_pseudo=None,practical=None,pr
             ordinary=torch.where(exposure[:,None,None,None],practical,ordinary)
         mixed=torch.where(use[:,None,None,None],x,ordinary)
     model.train()
-    outputs=six_views(model,x,mixed,ordinary,style)
+    outputs=(view_runner or six_views)(model,x,mixed,ordinary,style)
     shallow=mean_contrast(outputs,y,rx,accepted)
     loss,detail=mechanism_loss(*(p[0] for p in outputs),y,accepted,use,shallow,**(mechanism or {}))
     joint=mean_contrast(outputs,y,rx,accepted,joint=True)
