@@ -36,8 +36,9 @@ class StratifiedCycleSampler(Sampler):
 def update_inference_ema(ema, student, decay):
     if ema is None:
         ema=copy.deepcopy(student).eval();ema.requires_grad_(False);return ema
+    source_state = student.state_dict()
     for key,target in ema.state_dict().items():
-        source=student.state_dict()[key]
+        source=source_state[key]
         if target.is_floating_point() or target.is_complex():target.lerp_(source,1-decay)
         else:target.copy_(source)
     return ema.eval()

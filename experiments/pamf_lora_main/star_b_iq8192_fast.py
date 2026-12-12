@@ -49,7 +49,7 @@ def _replay_bank(enc, view):
             setattr(bn, attr, value)
 
 
-def fast_view(enc, x, view):
+def fast_view(enc, x, view, *, recompute=True):
     if not enc.training or not torch.is_grad_enabled():
         return encode_view(enc, x, view)
 
@@ -70,8 +70,11 @@ def fast_view(enc, x, view):
     # Only the convolutional trunk runs in mixed precision. No stochastic
     # operations occur in the checkpointed prefix. The head remains outside.
     with torch.autocast('cuda', dtype=torch.bfloat16, enabled=x.is_cuda, cache_enabled=False):
-        z = checkpoint(early, x, use_reentrant=False, preserve_rng_state=False,
-                       context_fn=lambda: (nullcontext(), _replay_bank(enc, view)))
+        if recompute:
+            z = checkpoint(early, x, use_reentrant=False, preserve_rng_state=False,
+                           context_fn=lambda: (nullcontext(), _replay_bank(enc, view)))
+        else:
+            z = early(x)
         with view_context(enc, view):
             z = layer(z, '4', True)
             z = layer(z, '5')

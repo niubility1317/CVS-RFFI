@@ -367,6 +367,14 @@ def train_star(config, device):
                 base._write(root / "source_teacher_calibration.json", calibration)
                 if config.get("star_cache_frozen_u"):
                     teacher_cache = _star_teacher_cache(teacher, u, temperature, device, cfg.unlabeled_batch)
+                    if config.get("star_paired_labeled"):
+                        confidence, pseudo_id = teacher_cache.max(dim=1)
+                        eligible = confidence >= cfg.pseudo_threshold
+                        base._write(root / "source_teacher_gate.json", dict(
+                            epoch=epoch, threshold=cfg.pseudo_threshold, temperature=temperature,
+                            u_count=len(teacher_cache), teacher_eligible=int(eligible.sum()),
+                            eligible_predictions=torch.bincount(pseudo_id[eligible], minlength=10).tolist(),
+                            target_reads=0, U_truth_reads=0))
                     print("STAR_FROZEN_U_CACHE", len(teacher_cache), flush=True)
             train_metrics = validate(model, "star_b", data["L_s"], l_sample, device)
             val_metrics = validate(model, "star_b", data["V"], v_sample, device)
