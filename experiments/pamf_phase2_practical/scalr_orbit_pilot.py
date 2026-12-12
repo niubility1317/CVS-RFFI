@@ -17,6 +17,14 @@ from .r42_suite_worker import _decisions, array_bytes, subset
 from .teacher_features import probabilities
 
 CONFIG = 'configs/pamf_phase2_scalr_orbit_20261213.json'
+MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
+
+
+def solver(cfg):
+    if cfg.get('solver') == 'margin':
+        from .milkr import scalr_margin
+        return scalr_margin
+    return method
 
 
 def _moments(phases):
@@ -50,7 +58,7 @@ def extract(reader, bridge, iq, columns, batch, device='cuda:0'):
 def expected(cfg, rx):
     return {(k, n, a, 'S0Q0', cfg['receivers'][rx][str(k)][i])
             for k in cfg['shots'] for i, n in enumerate([0] + cfg['sessions'])
-            for a in method.arms(k, n)}
+            for a in solver(cfg).arms(k, n)}
 
 
 def train(cfg, rt, rx, cap, models, out):
@@ -80,18 +88,18 @@ def train(cfg, rt, rx, cap, models, out):
             inputs = extract(reader, bridge, task['support_x'][cut:], columns, k)
             mapped = perf_counter()
             parent = states[k, previous['new_count']] if previous is not None else None
-            state = method.fit(*inputs, task['support_y'][cut:], task['support_ids'][cut:],
+            state = solver(cfg).fit(*inputs, task['support_y'][cut:], task['support_ids'][cut:],
                                rule, parent, states.get((k, 0)))
             elapsed = perf_counter() - mapped
             states[k, n] = state
             calibration = []
-            for c in state.calibrators:
+            for c in getattr(state, 'calibrators', ()):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
             fits.append(dict(k=k, n=n, support=0, split_id=sid, added=len(inputs[1]),
-                    physical_rows=len(state.reference.y), feature_seconds=mapped-start, fit_seconds=elapsed,
-                    state_bytes=array_bytes(state), reference=state.reference.audit, tau=state.phase.tau,
-                    calibration=calibration, arms=method.arms(k, n), query_fit=False))
+                    physical_rows=len(state.phase.x), feature_seconds=mapped-start, fit_seconds=elapsed,
+                    state_bytes=array_bytes(state), reference=getattr(state, 'reference', state).audit,
+                    tau=state.phase.tau, calibration=calibration, arms=solver(cfg).arms(k, n), query_fit=False))
             previous = spec
             print('SUPPORT_TRAINED', rx, k, n, len(inputs[1]), round(elapsed, 3), flush=True)
     write(out / 'fits.json', fits)
@@ -122,7 +130,7 @@ def predict(cfg, rt, root, rx, models):
         spec = specs[k, n]
         indices = queries[k, n]
         which = pos[indices]
-        arms = method.arms(k, n)
+        arms = solver(cfg).arms(k, n)
         predictions = {a: np.empty((len(indices), 2), np.int16) for a in arms}
         for i in range(0, len(which), size):
             take = which[i:i+size]
@@ -147,9 +155,9 @@ def predict(cfg, rt, root, rx, models):
           decision_and_write_s=perf_counter()-mapped))
 
 
-def run():
+def run(config=CONFIG):
     import torch
-    cfg, rt, root = pilot.runtime(CONFIG)
+    cfg, rt, root = pilot.runtime(config)
     root.mkdir(exist_ok=False)
     models = pilot._freeze(cfg, rt)
     probe = np.random.default_rng(0).normal(size=(2, 2, 256)).astype(np.float32)
@@ -169,11 +177,15 @@ def run():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['predict', 'score', 'launch'])
-    action = parser.parse_args().action
+    parser.add_argument('--margin', action='store_true')
+    args = parser.parse_args()
+    action = args.action
+    config = MARGIN if args.margin else CONFIG
     if action == 'launch':
         for step in ('predict', 'score'):
-            subprocess.run([sys.executable, '-u', '-m', __spec__.name, step], check=True)
+            subprocess.run([sys.executable, '-u', '-m', __spec__.name, step]
+                           + (['--margin'] if args.margin else []), check=True)
     elif action == 'predict':
-        run()
+        run(config)
     else:
-        pilot.score(CONFIG, matrix=expected)
+        pilot.score(config, matrix=expected)
