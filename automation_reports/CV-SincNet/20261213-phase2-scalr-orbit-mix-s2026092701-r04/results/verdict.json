@@ -1,0 +1,49 @@
+{
+  "run": "20261213-phase2-scalr-orbit-mix-s2026092701-r04",
+  "baseline": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "primary": "full",
+  "per_receiver": [
+    {
+      "rx": "1-1",
+      "B_pp": 3.4077044112989174,
+      "H_pp": -0.34697037522426477,
+      "old_pp": -0.39641302744390927,
+      "new_pp": -0.3065626196002258
+    },
+    {
+      "rx": "14-7",
+      "B_pp": 11.012843403507254,
+      "H_pp": -1.2824102369914714,
+      "old_pp": -4.284179960140211,
+      "new_pp": 0.8893627343891652
+    },
+    {
+      "rx": "2-1",
+      "B_pp": 1.4322654299953053,
+      "H_pp": -1.0799312345352141,
+      "old_pp": -3.7297201332116225,
+      "new_pp": 1.143405212237214
+    }
+  ],
+  "mean_delta_pp": {
+    "B_pp": 5.284271081600492,
+    "H_pp": -0.9031039489169834,
+    "old_pp": -2.803437706931914,
+    "new_pp": 0.5754017756753845
+  },
+  "positive": false,
+  "prediction_closure": {
+    "status": "ALL_PREDICTIONS_FIXED",
+    "receivers": [
+      "1-1",
+      "14-7",
+      "2-1"
+    ],
+    "peak_cuda_bytes": 52971520,
+    "F_updates": 0,
+    "G_loaded": false,
+    "G_calls": 0,
+    "query_fit": false,
+    "truth_read": false
+  }
+}

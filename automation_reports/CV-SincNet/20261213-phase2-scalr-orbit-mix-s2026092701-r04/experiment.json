@@ -1,0 +1,420 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase2-scalr-orbit-mix-s2026092701-r04",
+  "group_id": "phase2-scalr-orbit",
+  "display_name": "SCALR 相位差约束与新旧类分层校准八版对照",
+  "description": "对相同接收 IQ 计算奇偶 C4 相位核，分别拟合身份均值与零目标相位差。用物理留出学习组内身份与组间竞争的独立判别规则。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "PAMF",
+    "Phase2",
+    "incremental",
+    "R42",
+    "SCALR-orbit"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261213-phase2-scalr-bounded-mix-s2026092701-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-13 用户要求深入优化 SCALR，给出多版优化方案并训练测试验证。沿用 S0Q0，支持与查询均绕过 DURA，冻结原 F 和源端映射。",
+  "code": {
+    "commit": "e7fa2b6b6a65ecaa6046fdf0e38677c7c51fd881",
+    "checkout": "$WORKSPACE\\code\\worktrees\\standard_ce_baselines_20261010",
+    "environment": "$N607_PYTHON",
+    "cwd": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release"
+  },
+  "data": {
+    "dataset": "$N607_PROJECT/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "eq1 first256 float64 raw -> original FP32 unit-RMS -> fixed practical residual/post_sync/no additional EQ",
+    "contract_ref": "$N607_PROJECT/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-1",
+      "14-7",
+      "2-1"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX01:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX01:14-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX01:2-1"
+    ],
+    "split_id": {
+      "1-1": {
+        "1": [
+          "72968d8374ff853edb0f8d26",
+          "7d66dd052810eb251dfb0d00",
+          "d6ddb800b32fc0e98f13328c",
+          "9e4a94bc9c803d660510e308"
+        ],
+        "5": [
+          "d31737bdae9d1874e51dca7f",
+          "e741a20abe594dd389f01f03",
+          "5d0537bb8b5b3e4805012013",
+          "5a5c835df115f46a2eb68dff"
+        ]
+      },
+      "14-7": {
+        "1": [
+          "a036dbc1eee615a60ff2b552",
+          "71d441bbf5d1148496e8dfa5",
+          "4f7f461a6f009ec51a776b77",
+          "090bc09a4b62cd8446cc2c28"
+        ],
+        "5": [
+          "6b75b8afe9ce86444633b8b4",
+          "03dab779a90bf74ceeee0573",
+          "44dfe99787ffdc4e10ef79e0",
+          "157eee6759ae9e33588d22c1"
+        ]
+      },
+      "2-1": {
+        "1": [
+          "9ccba4719468074b4f56883b",
+          "9bb192d891ae68e69535155a",
+          "62b4b199279611356e7c3e52",
+          "722a00fe584706ed033c152a"
+        ],
+        "5": [
+          "6a540c79a73ec2b1e3ddcba2",
+          "7e8c5ac0268b867e5ae1916f",
+          "f136c4b95054508aca6ddde5",
+          "fcaf3ebadb6c446005251e49"
+        ]
+      }
+    },
+    "validation_ref": "$N607_PROJECT/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/capsules/P02/MIX01/{1-1,14-7,2-1}",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        1,
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P02"
+      ],
+      "episodes": [
+        "MIX01"
+      ],
+      "receivers": [
+        "1-1",
+        "14-7",
+        "2-1"
+      ],
+      "model_seeds": [
+        2026092701
+      ],
+      "query": "all registered complement S0Q0"
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "P02/MIX01 development, distinct physical pool from r02/r03. Historical R42 exposure. Frozen F and source mapping, train and test on S0Q0."
+  },
+  "checkpoint": {
+    "initialization": "reuse original full source-only Tri-SIG-TIME SSL",
+    "sources": [
+      "$N607_PROJECT/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source",
+      "$N607_PROJECT/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092701/source_orbit_cca.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "MATCHING_SOURCE_ONLY_FROZEN_REUSE",
+    "selection_rule": "R42 r07 s2026092701 Tri-SIG-TIME SSL E50/11100, no DURA at runtime, R40 C4/C8 source encoders, source K1. No new training. Same F0 physical roles as prior R42. No old target states."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-scalr-orbit-20261213",
+    "gpu_policy": "one worker, GPU with greatest free memory at submission, require >=6000MiB; one independent CPU scorer after all predictions",
+    "remote_run_root": "$N607_PROJECT/runs/20261213-phase2-scalr-orbit-mix-s2026092701-r04",
+    "remote_log_root": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release",
+    "local_artifact_root": "$WORKSPACE\\local_artifacts\\20261213-phase2-scalr-orbit-mix-s2026092701-r04",
+    "launch_command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_orbit_pilot launch",
+    "stop_rule": "First protocol, binding, model, nonfinite, output collision or execution failure stops this pilot, preserve files, no selection by target scores."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "<RX>/predictions/fits.json",
+    "<RX>/predictions/predictions.json",
+    "<RX>/scores/metrics.json",
+    "<RX>/scores/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B old macro",
+      "C old/new macro",
+      "H_macro",
+      "class_floor",
+      "macro_f1",
+      "old restricted",
+      "old drop",
+      "fit seconds",
+      "state bytes"
+    ],
+    "dimensions": [
+      "RX",
+      "K",
+      "N",
+      "input_path",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "$N607_PROJECT/runs/20261213-phase2-scalr-orbit-mix-s2026092701-r04/*/predictions",
+    "scorer_ref": "experiments.pamf_phase2_practical.episodic_score.run",
+    "primary": "K5 N20 full vs archive R42 on identical P02 S0Q0 splits; macro H per RX then average. Also compare same-run r03 joint reference.",
+    "secondary": "All K1 and K5 N5/10/20. M vs D, rank-only, boundary-only, no phase, mean vs full. Old/new errors, macro F1, minimum recall, prior and incoming classes.",
+    "success": "Mean H improves >=1pp against R42; each RX H nonnegative delta, B and C old and C new average per-side drop <=1pp. No automatic promotion. Incremental evidence relative to same-run reference reported separately."
+  },
+  "rows": [
+    {
+      "row_id": "P02-MIX01-RX1-1",
+      "method": "SCALR-orbit",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_orbit_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/configs/pamf_phase2_scalr_orbit_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX01/1-1",
+        "split_ids": {
+          "1": [
+            "72968d8374ff853edb0f8d26",
+            "7d66dd052810eb251dfb0d00",
+            "d6ddb800b32fc0e98f13328c",
+            "9e4a94bc9c803d660510e308"
+          ],
+          "5": [
+            "d31737bdae9d1874e51dca7f",
+            "e741a20abe594dd389f01f03",
+            "5d0537bb8b5b3e4805012013",
+            "5a5c835df115f46a2eb68dff"
+          ]
+        },
+        "arms_K1": [
+          "reference",
+          "mean",
+          "contrast"
+        ],
+        "arms_K5": [
+          "reference",
+          "mean",
+          "contrast",
+          "calibration_only",
+          "full_mean",
+          "full",
+          "within_C",
+          "boundary_C"
+        ],
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0161"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 6293364042411687493,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1,
+        5
+      ],
+      "scenario": "MIX01",
+      "optimizer": "block Cholesky kernel ridge; K5 physical cross-fit simplex SLSQP and balanced L-BFGS-B log loss on old-new margins",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "K1 and K5 independent; B 6K labels, C adds 5K,5K,10K. C4 even/odd and C8 from 8 forwards per record. No gradient update of F/G.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-orbit-mix-s2026092701-r04/1-1",
+      "log_path": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/pilot.log",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_orbit_pilot launch",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P02-MIX01-RX14-7",
+      "method": "SCALR-orbit",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_orbit_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/configs/pamf_phase2_scalr_orbit_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX01/14-7",
+        "split_ids": {
+          "1": [
+            "a036dbc1eee615a60ff2b552",
+            "71d441bbf5d1148496e8dfa5",
+            "4f7f461a6f009ec51a776b77",
+            "090bc09a4b62cd8446cc2c28"
+          ],
+          "5": [
+            "6b75b8afe9ce86444633b8b4",
+            "03dab779a90bf74ceeee0573",
+            "44dfe99787ffdc4e10ef79e0",
+            "157eee6759ae9e33588d22c1"
+          ]
+        },
+        "arms_K1": [
+          "reference",
+          "mean",
+          "contrast"
+        ],
+        "arms_K5": [
+          "reference",
+          "mean",
+          "contrast",
+          "calibration_only",
+          "full_mean",
+          "full",
+          "within_C",
+          "boundary_C"
+        ],
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0162"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 9814763244122700595,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1,
+        5
+      ],
+      "scenario": "MIX01",
+      "optimizer": "block Cholesky kernel ridge; K5 physical cross-fit simplex SLSQP and balanced L-BFGS-B log loss on old-new margins",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "K1 and K5 independent; B 6K labels, C adds 5K,5K,10K. C4 even/odd and C8 from 8 forwards per record. No gradient update of F/G.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-orbit-mix-s2026092701-r04/14-7",
+      "log_path": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/pilot.log",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_orbit_pilot launch",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P02-MIX01-RX2-1",
+      "method": "SCALR-orbit",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_orbit_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/configs/pamf_phase2_scalr_orbit_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX01/2-1",
+        "split_ids": {
+          "1": [
+            "9ccba4719468074b4f56883b",
+            "9bb192d891ae68e69535155a",
+            "62b4b199279611356e7c3e52",
+            "722a00fe584706ed033c152a"
+          ],
+          "5": [
+            "6a540c79a73ec2b1e3ddcba2",
+            "7e8c5ac0268b867e5ae1916f",
+            "f136c4b95054508aca6ddde5",
+            "fcaf3ebadb6c446005251e49"
+          ]
+        },
+        "arms_K1": [
+          "reference",
+          "mean",
+          "contrast"
+        ],
+        "arms_K5": [
+          "reference",
+          "mean",
+          "contrast",
+          "calibration_only",
+          "full_mean",
+          "full",
+          "within_C",
+          "boundary_C"
+        ],
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0163"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 1470505941144237586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1,
+        5
+      ],
+      "scenario": "MIX01",
+      "optimizer": "block Cholesky kernel ridge; K5 physical cross-fit simplex SLSQP and balanced L-BFGS-B log loss on old-new margins",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "K1 and K5 independent; B 6K labels, C adds 5K,5K,10K. C4 even/odd and C8 from 8 forwards per record. No gradient update of F/G.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-orbit-mix-s2026092701-r04/2-1",
+      "log_path": "$N607_PROJECT/releases/20261213-phase2-scalr-orbit-mix-s2026092701-r04-release/pilot.log",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_orbit_pilot launch",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "6 old identities, new classes append 5 + 5 + 10. One query complement per stage. B K1 3 arms, C K1 3, B K5 6, C K5 8. All 126 predictions fixed before independent scoring.",
+    "R42 reuses existing same-split metrics after closure. Prior r02/r03 fitted target states and scores are not inputs."
+  ],
+  "registered_at": "2026-12-12T19:10:30+00:00"
+}

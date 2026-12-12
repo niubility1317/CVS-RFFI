@@ -1,0 +1,49 @@
+{
+  "run": "20261213-phase2-scalr-margin-mix-s2026092701-r05",
+  "baseline": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "primary": "retain_relative",
+  "per_receiver": [
+    {
+      "rx": "1-1",
+      "B_pp": 1.2744480757729049,
+      "H_pp": -3.810588611842458,
+      "old_pp": -3.706777366081959,
+      "new_pp": -3.8538782560577687
+    },
+    {
+      "rx": "14-7",
+      "B_pp": 10.404713088369633,
+      "H_pp": -3.5362542687032983,
+      "old_pp": -1.2459061381004388,
+      "new_pp": -4.884502230744159
+    },
+    {
+      "rx": "2-1",
+      "B_pp": -0.6803491369938297,
+      "H_pp": -5.800162577017975,
+      "old_pp": -6.3256248865048,
+      "new_pp": -5.351836721418479
+    }
+  ],
+  "mean_delta_pp": {
+    "B_pp": 3.6662706757162358,
+    "H_pp": -4.382335152521244,
+    "old_pp": -3.7594361302290658,
+    "new_pp": -4.696739069406802
+  },
+  "positive": false,
+  "prediction_closure": {
+    "status": "ALL_PREDICTIONS_FIXED",
+    "receivers": [
+      "1-1",
+      "14-7",
+      "2-1"
+    ],
+    "peak_cuda_bytes": 52971520,
+    "F_updates": 0,
+    "G_loaded": false,
+    "G_calls": 0,
+    "query_fit": false,
+    "truth_read": false
+  }
+}
