@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 112 个登记运行，其中 112 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 114 个登记运行，其中 114 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -118,3 +118,5 @@
 | 2193–r01 | PAWR-Net 2193　四向相位响应与参考偏差校正 | ANALYZED | 参考重估改善了 WiSig，未能改善 LoRa。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01/report.md) |
 | 2203–r01 | PAWR-Net 2203　时域与频带两种修正在同一参考上的联合使用 | ANALYZED | 主方案在 WiSig 三次均增加，LoRa 第三次仍少 1 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-coupled-operators-lora-wisig-s2026122203-r01/report.md) |
 | 2213–r01 | PAWR-Net 2213　逐包参考与补充方向的符号干预 | ANALYZED | 角色决定的反向修正有明显的域间差异。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-role-contrast-lora-wisig-s2026122213-r01/report.md) |
+| 2223–r01 | PAWR-Net 2223　时域与频带的独立剂量、联合求解及条件估量 | ANALYZED | 时域与频带 B 相对原生在 WiSig 多 6 条，在 LoRa 多 1 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01/report.md) |
+| 2233–r01 | PAWR-Net 2233　相位与包络的独立剂量、联合求解及条件估量 | ANALYZED | 相位与包络 B 在 WiSig 比原 DURA v1.0 多 9 条，比定版多 16 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01/report.md) |
