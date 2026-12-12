@@ -410,7 +410,7 @@ def views(project, side, bank, rows, i, start_draw=6):
 
 @torch.no_grad()
 def evaluate(project, side, out, stack, gate, frame, batch, nets, *, predictor=predict,
-             order=VARIANTS, start_draw=6, tag=TAG):
+             order=VARIANTS, start_draw=6, tag=TAG, group_limit=None):
     risk = z.frozen_risk(project, side)
     gate2 = d.pc.load_gate(project, side)
     parent = d.f.load_parent(project, side)
@@ -442,6 +442,8 @@ def evaluate(project, side, out, stack, gate, frame, batch, nets, *, predictor=p
 
     panels = []
     for i, (bank, rows) in enumerate(a.panels(project, side)):
+        if i == group_limit:
+            break
         panes = []
         for v, signals in enumerate(views(project, side, bank, rows, i, start_draw)):
             if v == 0:
