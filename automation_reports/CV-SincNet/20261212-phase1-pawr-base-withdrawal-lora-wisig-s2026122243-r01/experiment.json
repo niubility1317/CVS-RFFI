@@ -1,0 +1,257 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR frozen independent branch contributions without the base addition",
+  "description": "Withhold the original additive step in 2223 C and 2233 A. Keep the learned reference, waveform coefficients and caps. Compare both paths on archived and new channel draws.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "a0a91743610368d7a3b06b4091f5a3de3973a448",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "2103 exposed U panel, exact historical IQ from 2223 and 3 new paired channel draws. Same severity per physical packet. Both domains frozen independently, no new fitting on these outputs. No V, last 180 LoRa U, TX labels or targets.",
+    "physical_ids_ref": "2700 WiSig or 900 LoRa source U in historical 1943, disjoint with 5400 earlier evaluations and 1800 IQ training, 960 decisions, 240 calibration. No source V or last 180 LoRa U.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "2223 conditional and 2233 independent doses with same-domain original operators. Use 2193 source-only reference and no manual primary. Original step participates in coefficients and clipping, then its waveform is removed.",
+    "sources": [
+      "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+      "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+      "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+      "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "2223 27fae2a7dfcde9522956a3cef81823cf03e8c4e9 and 2233 4f6fd79dce00a945468c1deb5bf7375ca94359c7 each from 1800 same-side U pairs. Same 2053 source gate cache on separate 960 fit packets, 240 calibration, inherited 2113 and 2083 stages. Pseudo-labels in frozen gate only. Selected after both historical aggregate baseline gains and positive natural branch withdrawals, before additional draws.",
+    "selection_rule": "2223 C primary, 2233 A paired comparison. No tuning on these results. Each needs positive per-draw changes on both domains vs native and PAWR, nonnegative clean and both positive natural, matched, re-solved and whole endpoint effects. Same exposed physical U, new draws are not independent packets. No target access.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-base-withdrawal-root",
+    "gpu_policy": "N607 WiSig GPU 1 LoRa GPU 6, one per card.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01 base_withdrawal 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-1.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-2.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-2.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-3.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-3.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-4.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-4.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-5.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-5.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/effects-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/group-1.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/effects-1.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean and paired retention vs own native and PAWR, archived vs redraw changes, natural / window energy matched / independently recomputed / full endpoint contributions. Active and missing doses. Phase and base interventions and exclusive rescues."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Withhold the original additive step in 2223 C and 2233 A. Keep the learned reference, waveform coefficients and caps. Compare both paths on archived and new channel draws.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122223,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "No training. Parent dose seed 2026122223, severity seed 2026122103. Draw indices 0 through 5, with 0-2 reused exactly.",
+      "k": null,
+      "scenario": "2103 paired same historical U. Archive 0-2, fresh channel 3-5.",
+      "optimizer": "frozen",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Exact 2103 historical group records and severity. Verify archived controls, three historical repetitions plus 3 new repetitions (indices 3,4,5) in each environment. 6 x 450 WiSig, 2 x 450 LoRa. Same clean. No local re-training. Two frozen operators, 15 waveform readouts each.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01 base_withdrawal 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-1.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-2.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-2.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-3.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-3.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-4.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-4.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/group-5.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/wisig/effects-5.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Withhold the original additive step in 2223 C and 2233 A. Keep the learned reference, waveform coefficients and caps. Compare both paths on archived and new channel draws.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122223,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "No training. Parent dose seed 2026122223, severity seed 2026122103. Draw indices 0 through 5, with 0-2 reused exactly.",
+      "k": null,
+      "scenario": "2103 paired same historical U. Archive 0-2, fresh channel 3-5.",
+      "optimizer": "frozen",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Exact 2103 historical group records and severity. Verify archived controls, three historical repetitions plus 3 new repetitions (indices 3,4,5) in each environment. 6 x 450 WiSig, 2 x 450 LoRa. Same clean. No local re-training. Two frozen operators, 15 waveform readouts each.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01 base_withdrawal 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/effects-0.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/group-1.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01/lora/effects-1.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Both previously exposed no_base choices have natural two-arm benefits on both sides and aggregate native and PAWR gains. Their repeated gains did not pass. No independent-packet or official claim.",
+    "Exact 2103 historical group records and severity. Verify archived controls, three historical repetitions plus 3 new repetitions (indices 3,4,5) in each environment. 6 x 450 WiSig, 2 x 450 LoRa. Same clean. No local re-training. Two frozen operators, 15 waveform readouts each.",
+    "Full output is the original no_base readout. The original basis influences estimates and scales, but its existing correction is excluded. Independent role controls remove one predictor before the solve. Shared eligibility stays fixed."
+  ],
+  "registered_at": "2026-12-12T15:49:08+00:00"
+}
