@@ -75,7 +75,7 @@ def admit(f,valid,gates):
 
 
 @torch.no_grad()
-def factorial(y,stack):
+def factorial(y,stack,*,return_bases=False):
     paths,timer,parent,models = stack
     raw,mid,t,lag = weak.stages(paths,timer,y)
     idx = q.study.parent_index(y,raw,mid,parent)
@@ -99,7 +99,8 @@ def factorial(y,stack):
     # Analyze the original policy on all valid packets. For waveform comparisons,
     # require every arm to implement the same valid windows.
     same = (support==support[:,3:4]).flatten(1).all(1)
-    return raw,ref,idx,waves,f,ok[:,PEER].any(1),same
+    result = raw,ref,idx,waves,f,ok[:,PEER].any(1),same
+    return (*result,t[:,(2,4)]) if return_bases else result
 
 
 def statistics(h,idx,adopt,same,side):
