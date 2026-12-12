@@ -132,14 +132,14 @@ def describe(y,ref,wave,mask,adoption,cl,threshold,width,*,arms=(3,4,5)):
     return f.permute(0,2,1,3).clamp(-24.,24.).half(),context.float()
 
 
-def fit_views(project,side,bank,rows):
+def fit_views(project,side,bank,rows,*,scenes=None):
     """Additional legal source-U draws for the newly independent routing role."""
     prev=q.prior.prev
     clean=bank["clean"][rows.tolist()]
     signals=[np.asarray(x.tolist(),dtype=np.complex64) for x in clean]
     r=prev.replay
     simulator=r.archive_channel(project/"releases"/r.WISIG_GENERATOR/"code"/"leo_practical"/"channel.py") if side=="wisig" else None
-    for scene in q.dual.bench.SCENES[1:]:
+    for scene in q.dual.bench.SCENES[1:] if scenes is None else scenes:
         output=[]
         for packet,i in zip(signals,rows.tolist(),strict=True):
             group=bank["source_group_rows"][i]
