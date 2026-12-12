@@ -21,6 +21,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 
 def solver(cfg):
+    if cfg.get('solver') == 'oneshot':
+        from .milkr import scalr_oneshot
+        return scalr_oneshot
     if cfg.get('solver') == 'complement':
         from .milkr import scalr_complement
         return scalr_complement
@@ -100,11 +103,15 @@ def train(cfg, rt, rx, cap, models, out):
             for c in getattr(state, 'calibrators', ()):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
-            geometry = state.heads if cfg.get('solver') == 'complement' else state.phase
+            if cfg.get('solver') == 'oneshot':
+                physical_rows, tau = len(state.source.y), state.source.experts[0].tau
+            else:
+                geometry = state.heads if cfg.get('solver') == 'complement' else state.phase
+                physical_rows, tau = len(geometry.x), geometry.tau
             fits.append(dict(k=k, n=n, support=0, split_id=sid, added=len(inputs[1]),
-                    physical_rows=len(geometry.x), feature_seconds=mapped-start, fit_seconds=elapsed,
+                    physical_rows=physical_rows, feature_seconds=mapped-start, fit_seconds=elapsed,
                     state_bytes=array_bytes(state), reference=getattr(state, 'reference', state).audit,
-                    tau=geometry.tau, calibration=calibration, arms=solver(cfg).arms(k, n), query_fit=False))
+                    tau=tau, calibration=calibration, arms=solver(cfg).arms(k, n), query_fit=False))
             previous = spec
             print('SUPPORT_TRAINED', rx, k, n, len(inputs[1]), round(elapsed, 3), flush=True)
     write(out / 'fits.json', fits)

@@ -1,0 +1,43 @@
+{
+  "run_id": "20261213-phase2-scalr-innovation-mix-s2026092701-r07",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "episode": "P03/MIX01",
+  "shots": [
+    1
+  ],
+  "sessions": [
+    5,
+    10,
+    20
+  ],
+  "receivers": {
+    "1-1": {
+      "1": [
+        "d32547e3fea7da6744445eda",
+        "74adb4e0b24ef25da122ae6e",
+        "abd66cb357a8a81010b000df",
+        "fd9e7f10be22006d961b9535"
+      ]
+    },
+    "14-7": {
+      "1": [
+        "49fcd68e82efda3e56414f2e",
+        "d97bd30a76a7a01710fc284a",
+        "f66de445110a3674c2719f6f",
+        "a440f22ee4021ad11e829003"
+      ]
+    },
+    "2-1": {
+      "1": [
+        "1d9ac89db46ed55ff899604f",
+        "984020e7c3cf0cc8630dc802",
+        "d76c994e83cac8ea4e7dd304",
+        "78a1a09fcbbcba616bce8a62"
+      ]
+    }
+  },
+  "input_path": "S0Q0",
+  "solver": "oneshot"
+}
