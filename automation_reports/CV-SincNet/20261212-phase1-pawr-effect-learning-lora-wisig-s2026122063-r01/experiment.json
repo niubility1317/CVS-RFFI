@@ -1,0 +1,257 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR direct vs interaction supervision on frozen paired candidate tables",
+  "description": "Shared response networks with factorized marginal and interaction labels. No new IQ queries.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "e228200d42e4c7face68a24e464805e0f5d4f63b",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Per domain load only 2053 fit.pt for gate training. Parent archive decisions checked in real no-query smoke; 2053 IQ inputs for all held predictions; separate child reads archived scores only after all selections frozen.",
+    "physical_ids_ref": "Original 1800 per-domain operators retained. Independent 960 gate records, four balanced folds. 240 held IQ calibration from 2023 unchanged, no new threshold. No held data in training.",
+    "split_id": "Exact 2053 U roles and assignments including 12 disjoint held cohorts. Source pseudo-class only, no V, new identities, reserved LoRa or target.",
+    "roles": {
+      "U_s": "Exact parent frame and local candidates, 2053 IQ feature cache and paired pseudo-class labels from frozen default heads. New ranking/adoption fits.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Identical same-domain generator and hardware groups. Independently permuted severity 2026121963 plus group. WiSig peer-replay-2026121963-{physical} and LoRa 196300000+physical draw keys."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "New response networks from matched random initialization 2026122063 plus fold. Frozen 2053 inputs from same-side trained 1241 through 2033. No extra teacher evaluation.",
+    "sources": [
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "2053 source contract and assignments unchanged. Require 2053 ALL_SOURCE_U, e163ddb554762bd9d0735a29c5dbc28cd595fc12 and source-specific fit/conditional and feature files. No opposite-side or target ancestry added.",
+    "selection_rule": "Primary effects route and effects action. Direct, cautious, old routes; seven preexisting actions and three learned policies. Stable gains in both batches against native and PAWR plus branch attribution and clean before fresh replication. No official target access.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-effect-learning-root",
+    "gpu_policy": "N607 WiSig GPU 1 LoRa GPU 6, one worker each, sequential child scorer does not use GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01 effect_learning 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/controller.log 2>&1 &",
+    "stop_rule": "Abort affected worker on mismatched cache metadata, source roles, nonfinite training or scores, missing choice, archive or paired control. Preserve other jobs."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/quality.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/training.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-0-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-1-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-2-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-3-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-4-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-5-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-0-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-1-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-2-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-3-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-4-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-5-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/quality.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/training.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-0-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-1-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-2-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-3-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-4-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-5-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-0-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-1-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-2-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-3-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-4-choices.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-5-choices.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired gains and harms against native, fixed PAWR, 2013 and 2033. Relative reference effect, local and frame interaction, exact action coverage per group.",
+      "Four IQ-only selectors with ten readouts, no oracle branch selection. Exact replay arithmetic from 2053 frozen table, no held feedback into training."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Shared response networks with factorized marginal and interaction labels. No new IQ queries.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122063,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Per-fold common random seed 2026122063 + index for each of two competing models. 2053 input tables.",
+      "k": null,
+      "scenario": "Exposed source U replay only, identical old scores for exact computed actions.",
+      "optimizer": "AdamW",
+      "lr": 0.0014,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Two shared MLPs, 4 balanced delete-one folds each, 750 AdamW steps with 96 matched pairs, LR .0014 cosine to .000015 wd .018. Direct vs decomposed 6 contrasts with change/harm penalty and stability; marginal effects, shared sigmoid reliability. Both branches evaluated. Before reading any held scored table freeze all action indices and route choices. The scoring child only opens choices, flags and parent same-domain agreement tables for each physical view. Previously exposed 2053 scores are not training labels.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01 effect_learning 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/quality.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/training.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-0-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-1-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-2-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-3-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-4-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1963-5-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-0-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-1-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-2-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-3-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-4-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/wisig/1993-5-choices.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Shared response networks with factorized marginal and interaction labels. No new IQ queries.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_effect_learning.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122063,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026121963
+      },
+      "seed_notes": "Per-fold common random seed 2026122063 + index for each of two competing models. 2053 input tables.",
+      "k": null,
+      "scenario": "Exposed source U replay only, identical old scores for exact computed actions.",
+      "optimizer": "AdamW",
+      "lr": 0.0014,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Two shared MLPs, 4 balanced delete-one folds each, 750 AdamW steps with 96 matched pairs, LR .0014 cosine to .000015 wd .018. Direct vs decomposed 6 contrasts with change/harm penalty and stability; marginal effects, shared sigmoid reliability. Both branches evaluated. Before reading any held scored table freeze all action indices and route choices. The scoring child only opens choices, flags and parent same-domain agreement tables for each physical view. Previously exposed 2053 scores are not training labels.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01 effect_learning 1 6 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/quality.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/training.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-0-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-1-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-2-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-3-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-4-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1963-5-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-0-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-1-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-2-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-3-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-4-choices.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/lora/1993-5-choices.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Historical mechanism only. Parent uses frozen F0/W24 E104 clean pseudo-labels on source U. No training data or threshold sharing. Candidate membership and waveform corrections identical to 2053.",
+    "Two shared MLPs, 4 balanced delete-one folds each, 750 AdamW steps with 96 matched pairs, LR .0014 cosine to .000015 wd .018. Direct vs decomposed 6 contrasts with change/harm penalty and stability; marginal effects, shared sigmoid reliability. Both branches evaluated.",
+    "Before reading any held scored table freeze all action indices and route choices. The scoring child only opens choices, flags and parent same-domain agreement tables for each physical view. Previously exposed 2053 scores are not training labels."
+  ],
+  "registered_at": "2026-12-12T11:36:49+00:00"
+}

@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 95 个登记运行，其中 95 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 102 个登记运行，其中 102 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -101,3 +101,10 @@
 | 2023–r01 | PAWR-Net 2023　同包重复扰动与三条独立波形路径 | ANALYZED | 2023 的主方案在 WiSig 比原 DURA v1.0 多保持 15 条，在 LoRa 比正式原生实增益少保持 9 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01/report.md) |
 | 2033–r01 | PAWR-Net 2033　相同修正能量下的正反方向与幅度保护 | ANALYZED | 条件选择使两域的两条独立支路在前后半批均获得正增量，组合结果仍未在两侧同时跨过原生和定版基线。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01/report.md) |
 | 2043–r01 | PAWR-Net 2043　保留参考方向并提取另一支的独立幅度分量 | ANALYZED | 2043 的 1.2% 正交补充在 WiSig 较原 DURA v1.0 多保持 22 条，在 LoRa 较正式原生实增益少保持 18 条。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-complementary-envelope-lora-wisig-s2026122043-r01/report.md) |
+| 2053–r01 | PAWR-Net 2053　先应用另一支修正，再估计本支剩余响应 | ANALYZED | **优先保留混合参考加固定复数 0.3% 作为对照。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01/report.md) |
+| 2063–r01 | PAWR-Net 2063　同包两次扰动下的分项效用学习 | ANALYZED | **主要损失来自整包比较。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-effect-learning-lora-wisig-s2026122063-r01/report.md) |
+| 2073–r01 | PAWR-Net 2073　重训两支复数修正算子并控制 clean 相关分量 | ANALYZED | **舍弃全量消除与 clean 相关分量的做法。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-protected-operators-lora-wisig-s2026122073-r01/report.md) |
+| 2083–r01 | PAWR-Net 2083　在共同参考上重训两支波形估计 | ANALYZED | **撤支和新增信息需要分别衡量。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01/report.md) |
+| 2093–r01 | PAWR-Net 2093　单独测量另一支在同剂量下的修正作用 | ANALYZED | **固定正向新增量使两侧都有损失。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-innovation-tilt-lora-wisig-s2026122093-r01/report.md) |
+| 2103–r01 | PAWR-Net 2103　锁定负向四分之一后的异包复验 | ANALYZED | **预先锁定的 −0.25 未在换包后复现两侧净收益。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01/report.md) |
+| 2113–r01 | PAWR-Net 2113　比较同包重复扰动下两支的最低效用 | ANALYZED | **最低效用模型比原混合比较器少犯了部分换参考错误。 [原报告](../automation_reports/CV-SincNet/20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01/report.md) |
