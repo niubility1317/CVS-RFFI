@@ -313,7 +313,7 @@ def paired_loss(y, first, out, target, old, clean):
     return ((after + torch.where(clean, .10, .025)*change)/(base+.02)).mean()
 
 
-def fit_branch(paths, model, name, data, side, batch):
+def fit_branch(paths, model, name, data, side, batch, *, objective=None, timer=None):
     clean, signals, teacher = data
     warm, total = STEPS[name]
     old = list(model.original())
@@ -339,6 +339,8 @@ def fit_branch(paths, model, name, data, side, batch):
         if step%5==0:
             y, _ = prior.study.synthesized(x, SEED+step*37, 1+(step//5)%2)
             with torch.no_grad():
+                if timer is not None:
+                    y = timer(y)
                 baseline = y if name=="peer" else paths(y)[0][:, BRANCHES.index(name)]
             identity = torch.zeros(len(y),dtype=torch.bool,device=y.device)
         else:
@@ -349,7 +351,8 @@ def fit_branch(paths, model, name, data, side, batch):
             identity = (view==0).cuda()
         inputs = None if name=="peer" else acquisition(paths,y)
         first,out = model(paths,y,inputs)
-        loss = paired_loss(y,first,out,pair_target(y,x),baseline,identity)
+        loss = (paired_loss(y,first,out,pair_target(y,x),baseline,identity) if objective is None
+                else objective(y,first,out,x,baseline,identity))
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True)
