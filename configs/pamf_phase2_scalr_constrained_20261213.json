@@ -1,0 +1,36 @@
+{
+  "run_id": "20261213-phase2-scalr-bounded-mix-s2026092701-r03",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "episode": "P01/MIX01",
+  "shots": [
+    5
+  ],
+  "sessions": [
+    5,
+    10,
+    20
+  ],
+  "receivers": {
+    "1-1": {
+      "5": [
+        "a8384c31d9059a13fd16f1e1",
+        "a32a28b3190fc5946a140d6e",
+        "01a33cc7d19b8648552d6539",
+        "1370a8154ca91804fe8da575"
+      ]
+    },
+    "14-7": {
+      "5": [
+        "783cbac55c39b8acb044087b",
+        "323afee0293ef0671b0483d7",
+        "8c14e8ec25ac4034599115e3",
+        "f7e20c15a2b5745fffea5509"
+      ]
+    }
+  },
+  "input_path": "S0Q0",
+  "constrained": true,
+  "comparison_run": "20261213-phase2-scalr-raw-mix-s2026092701-r02"
+}

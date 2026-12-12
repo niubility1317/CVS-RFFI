@@ -14,10 +14,11 @@ from .milkr.prior_fusion import head_columns
 from .milkr.scalr_incremental import fit_B, preserve_old
 
 CONFIG = 'configs/pamf_phase2_scalr_incremental_20261213.json'
+CONSTRAINED = 'configs/pamf_phase2_scalr_constrained_20261213.json'
 
 
-def runtime():
-    cfg = read(CONFIG)
+def runtime(config):
+    cfg = read(config)
     require(cfg['input_path'] == 'S0Q0', 'Only unprocessed received support and query')
     home = Path.cwd().parents[1]
     old = read(home / 'releases' / (cfg['parent'] + '-release') / 'runtime.json')
@@ -32,14 +33,16 @@ def _capsule(cfg, rx):
     return 'capsules/' + cfg['episode'] + '/' + rx
 
 
-def _arms(n):
+def _arms(cfg, n):
+    if cfg.get('constrained'):
+        return ('balanced', 'bounded', 'bounded_protected') if n else ()
     return ('source_geometry', 'joint', 'protected') if n else ('source_geometry', 'joint')
 
 
 def expected(cfg, rx):
     return {(k, n, arm, 'S0Q0', cfg['receivers'][rx][str(k)][i])
             for k in cfg['shots'] for i, n in enumerate([0] + cfg['sessions'])
-            for arm in _arms(n)}
+            for arm in _arms(cfg, n)}
 
 
 def _keys(rows):
@@ -110,6 +113,9 @@ def _fit(cfg, rt, rx, cap, models, out):
             args = (f, task['support_y'][cut:], task['support_ids'][cut:])
             if n:
                 state = states[k, previous['new_count']].append(*args)
+                if cfg.get('constrained'):
+                    from .milkr.scalr_constrained import adapt
+                    state = adapt(state, states[k, 0])
             else:
                 state = fit_B(*args, fixed=rule)
             states[k, n] = state
@@ -152,15 +158,26 @@ def _predict(cfg, rt, root, rx, models):
         # all-class score. Only the old complement is emitted as a B prediction.
         which = pos[indices if n else queries[k, max(cfg['sessions'])]]
         size = rt['decision_batch']
-        parts = [state.evaluate(subset(features, which[j:j+size])) for j in range(0, len(which), size)]
-        joint, control = [np.concatenate([p[i][0] for p in parts]) for i in (0, 1)]
+        batches = (subset(features, which[j:j+size]) for j in range(0, len(which), size))
+        if n and cfg.get('constrained'):
+            from .milkr.scalr_constrained import evaluate
+            parts = [evaluate(state, batch) for batch in batches]
+            joint, control = [np.concatenate([p[i] for p in parts]) for i in (0, 1)]
+        else:
+            parts = [state.evaluate(batch) for batch in batches]
+            joint, control = [np.concatenate([p[i][0] for p in parts]) for i in (0, 1)]
         if n:
-            values = dict(joint=joint, source_geometry=control,
-                          protected=preserve_old(joint, old_reference[k][which]))
+            protected = preserve_old(joint, old_reference[k][which])
+            if cfg.get('constrained'):
+                values = dict(bounded=joint, balanced=control, bounded_protected=protected)
+            else:
+                values = dict(joint=joint, source_geometry=control, protected=protected)
         else:
             b = np.full((len(union), 6), np.nan)
             b[which] = joint
             old_reference[k] = b
+            if cfg.get('constrained'):
+                continue  # B is unchanged. Reuse its paired scores only in offline analysis.
             local = np.full(len(union), -1, np.int64)
             local[which] = np.arange(len(which))
             keep = local[pos[indices]]
@@ -188,9 +205,9 @@ def _predict(cfg, rt, root, rx, models):
                                      query_fit=False, query_times=timing))
 
 
-def run():
+def run(config=CONFIG):
     import torch
-    cfg, rt, root = runtime()
+    cfg, rt, root = runtime(config)
     root.mkdir(exist_ok=False)
     models = _freeze(cfg, rt)
     before = [a.clone() for a in models[0].state_dict().values()]
@@ -204,9 +221,9 @@ def run():
     print('ALL_PREDICTIONS_FIXED', flush=True)
 
 
-def score():
+def score(config=CONFIG):
     from .episodic_score import run as score_one
-    cfg, rt, root = runtime()
+    cfg, rt, root = runtime(config)
     require(read(root / 'predictions_complete.json')['status'] == 'ALL_PREDICTIONS_FIXED',
             'Scoring requires all predictions')
     for rx in cfg['receivers']:
@@ -225,11 +242,15 @@ def score():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['predict', 'score', 'launch'])
-    action = parser.parse_args().action
+    parser.add_argument('--constrained', action='store_true')
+    args = parser.parse_args()
+    action = args.action
+    config = CONSTRAINED if args.constrained else CONFIG
     if action == 'launch':
         for step in ('predict', 'score'):
-            subprocess.run([sys.executable, '-u', '-m', __spec__.name, step], check=True)
+            subprocess.run([sys.executable, '-u', '-m', __spec__.name, step]
+                           + (['--constrained'] if args.constrained else []), check=True)
     elif action == 'predict':
-        run()
+        run(config)
     else:
-        score()
+        score(config)

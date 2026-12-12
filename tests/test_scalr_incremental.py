@@ -122,3 +122,27 @@ def test_pilot_raw_only_and_nested_query_complements(tmp_path, monkeypatch):
                 registered[key] = pred['predicted_indices']
             if row['arm'] == 'protected':
                 assert np.array_equal(pred['old_restricted_indices'][idx < 42], registered[key])
+
+    second = read(pilot.CONSTRAINED)
+    pilot._predict(second, rt, tmp_path / 'second', rx, (None, None, dict(fixed(), ridge=.001)))
+    folder = tmp_path / 'second' / rx / 'predictions'
+    rows = read(folder / 'predictions.json')['rows']
+    assert len(rows) == 9 and all(r['stage'] == 'C' and r['k'] == 5 for r in rows)
+    for r in rows:
+        if r['arm'] == 'bounded_protected':
+            with np.load(folder / r['prediction']) as z:
+                assert np.array_equal(z['old_restricted_indices'][z['query_indices'] < 42], registered[5, 'S0Q0'])
+    for fit in read(folder / 'fits.json')[1:]:
+        a = fit['audit']
+        assert 0 <= a['step'] <= 1 and a['old_final'] <= a['old_limit'] + 1e-10
+
+
+def test_old_error_budget_limits_harmful_direction_and_allows_beneficial_shift():
+    from experiments.pamf_phase2_practical.milkr.scalr_constrained import bounded_step
+    err = np.ones((30, 26))
+    step = bounded_step(err, 2 * err)
+    assert 0 < step < 1
+    assert np.isclose((1 + 2 * step)**2, 1 + 1 / len(err))
+    assert bounded_step(err, -err) == 1
+    assert bounded_step(err, err * 0) == 1
+    assert bounded_step(err * 0, err) == 0
