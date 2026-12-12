@@ -1,4 +1,4 @@
-"""Read-only separability diagnostics for opposite endpoints, without fitting a switch.
+"""Read-only separability diagnostics for switching endpoints and withdrawing the base.
 
 The score computer receives only relative IQ movements, applied coefficients and the
 learned reference role. Outcome flags are used after ranking, only for paired tabulation.
@@ -43,7 +43,7 @@ def frequency(mask):
 
 def compare(scores, mask, main, alternate):
     if ((~mask) & (main != alternate)).any():
-        raise ValueError("Opposite endpoints differ on a bypassed packet")
+        raise ValueError("Actions differ on a bypassed packet")
     wins = alternate & ~main
     losses = main & ~alternate
     wi, lo = [x.reshape(3, 2, -1).sum(0) for x in (wins, losses)]
@@ -77,7 +77,7 @@ def compare(scores, mask, main, alternate):
 
 def audit(run, side):
     summary = json.loads((run / side / "source-u.json").read_text(encoding="utf8"))
-    output = dict(run=run.name, side=side, modes={})
+    output = dict(run=run.name, side=side, modes={}, base_removal={})
     groups = []
     for i in range(len(summary["hold"])):
         entry = torch.load(run / side / f"effects-{i}.pt", map_location="cpu", weights_only=True)
@@ -96,6 +96,14 @@ def audit(run, side):
                                   for g in summary["panels"]):
             raise ValueError("Full model differs from the frozen replay")
         output["modes"][name] = compare(scores, valid, main, other)
+        # Keep the endpoint and the actual D/G/phase components fixed. The two actions without
+        # a branch measure its natural contribution after withdrawing the base at the same time.
+        zero = actions["no_base"]
+        scored = compare(scores, valid, main, zero)
+        scored["natural"] = [int(zero.sum() - actions[k].sum())
+                             for k in ("no_base_and_time", "no_base_and_gain")]
+        scored["with_base"] = [int(main.sum() - actions[k].sum()) for k in ("natural_d", "natural_g")]
+        output["base_removal"][name] = scored
     return output
 
 
