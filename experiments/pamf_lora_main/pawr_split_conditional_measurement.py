@@ -308,7 +308,7 @@ def direction_menu(d, g, sd, sg, change, first_mask):
 
 
 @torch.no_grad()
-def observe(y, modules, state, paired):
+def observe(y, modules, state, paired, *, return_basis=False):
     reference, old, history, source, late, old_precision, gain_model, trust = modules
     base, prior, patches, trained = native.trace_variants(state[0], y, (reference, old, history, source))
     end, mid = base
@@ -344,6 +344,11 @@ def observe(y, modules, state, paired):
             result = native.pack_dura(y, (value,), obs, rotation, rms)[0]
             changes[name] = (result-original).unflatten(-1, (-1, width))
         store_change("neither", plain)
+        if return_basis:
+            # DURA-only sensitivity to shrinking its own measurement innovation.
+            shorter = reused_map(action, proposal, current, var, action.adjoint(.75*residual),
+                                 precision_shift=shift, measurement_innovation=.75*residual)
+            store_change("shrink", shorter)
         store_change("prior_precision", previous.weighted_cg(action, proposal, current, var, residual, shift, bands=old_bands))
         alpha, beta = trust(current, residual, var, mean, bands)
         alpha_beta.extend((alpha.reshape(len(y), -1).mean(1), beta.reshape(len(y), -1).mean(1)))
@@ -367,7 +372,10 @@ def observe(y, modules, state, paired):
     exact_scale = ref[:, None] + extra
     relative = q.eq.power(extra).sqrt() / q.eq.power(y).clamp_min(1e-7).sqrt()[:, None]
     # Diagnostics only: predicted noise, trust factors and natural-scale output use no clean information.
-    return refs, wave, exact_scale, relative, common, score[:, 1], clean, raw_mean, torch.stack(alpha_beta, 1)
+    result = refs, wave, exact_scale, relative, common, score[:, 1], clean, raw_mean, torch.stack(alpha_beta, 1)
+    if return_basis:
+        return result, (d, changes["shrink"] - changes["neither"], g, -raw_mean.unflatten(-1, (-1, width)))
+    return result
 
 
 def measure_noise(y, actual, estimate):
