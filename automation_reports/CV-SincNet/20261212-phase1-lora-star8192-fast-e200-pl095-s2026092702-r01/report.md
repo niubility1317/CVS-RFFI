@@ -23,3 +23,16 @@
 本机后台评分与归档命令为
 
     "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe" -u -m experiments.pamf_lora_main.star_b_iq8192_e200_report --root "E:/type10-7" --repo "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010" --ssh-config "E:/type10-7/tools/n607_ssh_config" --dataset "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers" --variants dense pool128 dense-fast pool128-fast
+
+## 启动与执行速度（2026-12-12）
+
+N607 已核验版本 9d5bde100a6c324e56e29b096e268856b9d584e8，归档传输 VERIFIED，远端编译与实际源数据烟测通过。控制器 PID 1150559，训练进程 PID 1151624，训练在 GPU 6 运行。已核对工作目录、命令、显存与日志增长。原始实验继续，独立评分器负责这四个 run 的完整冻结预测及归档。
+
+| 同卡训练步骤 | 耗时中位数 | 峰值分配显存 |
+| --- | ---: | ---: |
+| 原实现 | 2.879 秒 | 4.92 GiB |
+| 加速实现 | 0.505 秒 | 3.23 GiB |
+
+真实源批次的训练步骤加速比为 5.70 倍，峰值分配显存下降 34.2%。此处为同卡短测，按 E100 损失日程运行，不含冻结教师概率的一次性生成、整轮数据读取与验证。训练首轮耗时 88.2 秒，已含 175 步更新及源 L/V 各 500 条的抽样评估。共享负载和后续半监督、参数平均阶段均会影响用时。
+
+[真实批次计时](E:/type10-7/local_artifacts/20261212-phase1-lora-star8192-fast-e200-pl095-s2026092702-r01/step_benchmark.json) · [启动读回](E:/type10-7/local_artifacts/20261212-phase1-lora-star8192-fast-e200-pl095-s2026092702-r01/launch_readback.json) · [首轮记录](E:/type10-7/local_artifacts/20261212-phase1-lora-star8192-fast-e200-pl095-s2026092702-r01/first_epoch.json)
