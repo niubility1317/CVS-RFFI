@@ -1,0 +1,128 @@
+"""Read-only paired post-scoring. Run from a released pilot directory; emit aggregates only."""
+import gzip
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def dump_unit(cfg, rt, root, pool, rx):
+    base = Path(rt['data_root'])
+    capsule = f"capsules/{pool}/{cfg['mix']}/{rx}"
+    manifest = read(base/capsule/'manifest.json')
+    cap_id = manifest['capsule_id']
+    seed = cfg['seed']
+    where = root/pool/rx
+    archive = root.parent/cfg['parent']/'tasks'/f"s{seed}-c{rt['capsules'].index(capsule):04d}"
+    current = where/'predictions'
+    old = archive/'predictions'/rx
+    for folder in (current,old):
+        closed = read(folder/'complete.json')
+        require(closed['status']=='PREDICTIONS_COMPLETE' and closed['truth_read'] is False
+                and closed['query_fit'] is False and closed['capsule_id']==cap_id, 'Missing freeze')
+        header = read(folder/'predictions.json')
+        require(header['capsule']==capsule and header['model_seed']==seed
+                and header['capsule_id']==cap_id, 'Wrong prediction source')
+
+    def load_scores(path):
+        require(read(path/'complete.json')['status']=='SCORED_COMPLETE','Unfinished score')
+        result = read(path/'metrics.json')
+        require(result['truth_last'] and not result['target_feedback'] and result['capsule_id']==cap_id
+                and result['model_seed']==seed, 'Score context mismatch')
+        return result['rows']
+
+    results = load_scores(where/'scores')
+    records = load_scores(archive/'scores'/rx)
+    expected = {sid for ids in cfg['pools'][pool][rx].values() for sid in ids}
+    refs = {r['split_id']: r for r in records if r['arm']=='R42' and r['input_path']=='S0Q0'}
+    require(set(r['split_id'] for r in results)==expected and expected<=refs.keys(), 'Wrong split')
+    fits = read(current/'fits.json')
+    require(len(results)==sum(len(f['arms']) for f in fits),'Score row count mismatch')
+    stats, transitions = [], []
+    with np.load(base/'score_only'/pool/cfg['mix']/(rx+'.npz')) as truth:
+        labels = truth['labels']
+    for sid in sorted(expected):
+        ref = refs[sid]
+        k, n = ref['k'], ref['new_count']
+        existing = [r for r in results if r['split_id']==sid]
+        require({r['arm'] for r in existing} == set(next(f['arms'] for f in fits if f['split_id']==sid)),
+                'Ablation labels differ')
+        rows = {'R42':ref, **{r['arm']:r for r in existing}}
+        query, estimates = None, {}
+        for name, row in rows.items():
+            require(row['registered_classes']==ref['registered_classes'] and row['input_path']=='S0Q0'
+                    and row['k']==k and row['new_count']==n and row['stage']==ref['stage'],
+                    'Unmatched registration or input')
+            folder = old if name=='R42' else current
+            with np.load(folder/row['prediction']) as pred:
+                indices = pred['query_indices']
+                if query is None:
+                    query, y = indices, labels[indices]
+                require(np.array_equal(indices,query),'Physical query order differs')
+                estimates[name] = pred['predicted_indices']
+            m = row['metrics']
+            require(int((estimates[name]==y).sum())==m['correct']
+                    and m['class_counts']==ref['metrics']['class_counts'], 'Wrong paired score')
+            matrix = np.asarray(m['confusion'])
+            count = matrix.sum(1)
+            recall = m['class_recall']
+            previous = {0:0,5:0,10:5,20:10}[n]
+            detail = {axis:{v:[a['count'],a['macro_accuracy']] for v,a in row['by_'+axis].items()}
+                      for axis in ('day','scene')}
+            detail['class'] = {tx:[int(c),r] for tx,c,r in zip(ref['registered_classes'],count,recall)}
+            stats.append(dict(pool=pool,rx=rx,k=k,n=n,arm=name,query=len(y),correct=m['correct'],
+                      old=m['old_macro_accuracy'],new=m['new_macro_accuracy'],H=m['H_macro'],
+                      F1=m['macro_f1'],floor=m['class_floor'],restricted=row.get('old_restricted_macro'),
+                      past_new=np.mean(recall[6:6+previous]) if previous else None,
+                      added=np.mean(recall[6+previous:]) if n else None,
+                      old_to_new=np.mean(matrix[:6,6:].sum(1)/count[:6]) if n else None,
+                      new_to_old=np.mean(matrix[6:,:6].sum(1)/count[6:]) if n else None,
+                      detail=detail))
+        contrasts = [('R42',name) for name in estimates if name!='R42']
+        controls = [('membership','utility'),('utility','stable'),('local','local_stable'),
+                    ('stable','local_stable'),('local_stable','harmonic'),('reference','memory'),
+                    ('memory','session'),('local_stable','full'),('reference','full'),
+                    ('reference','shrink'),('reference','stable_prior'),('trust','stable_prior'),
+                    ('prototype','debias'),('whiten','whiten_debias'),('prototype','whiten')]
+        contrasts.extend((a,b) for a,b in controls if a in rows and b in rows)
+        for a,b in contrasts:
+            first, second = estimates[a], estimates[b]
+            gain = (first!=y)&(second==y)
+            harm = (first==y)&(second!=y)
+            same_group = np.array_equal(first<6,second<6)
+            if n and (a,b) in [('reference','memory'),('memory','session'),('local_stable','full')]:
+                require(same_group, 'Rank-only comparison changed group')
+            transitions.append(dict(pool=pool,rx=rx,k=k,n=n,control=a,arm=b,
+                corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
+                old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
+                group_switched=int(((first<6)!=(second<6)).sum())))
+    return dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
+
+
+def main(config):
+    cfg = read(Path('configs')/config)
+    root = Path.cwd().parents[1]/'runs'/cfg['run_id']
+    rt = read(root.parents[1]/'releases'/(cfg['parent']+'-release')/'runtime.json')
+    closed = read(root/'predictions_complete.json')
+    require(closed['status']=='ALL_PREDICTIONS_FIXED' and not closed['G_loaded'] and
+            closed['G_calls']==0 and not closed['query_fit'], 'Raw-only frozen predictions required')
+    jobs = [(pool,rx) for pool,entries in cfg['pools'].items() for rx in entries]
+    require(len(jobs)==closed['units'] and all(
+        read(root/pool/rx/'scores/complete.json')['status']=='SCORED_COMPLETE' for pool,rx in jobs),
+        'Finish the original scorer first')
+    output = {pool+'-'+rx:dump_unit(cfg, rt, root, pool, rx) for pool,rx in jobs}
+    sys.stdout.buffer.write(gzip.compress(json.dumps(output,allow_nan=False).encode('utf-8')))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
