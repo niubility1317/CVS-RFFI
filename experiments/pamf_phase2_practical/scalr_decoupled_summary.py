@@ -1,4 +1,4 @@
-"""Offline R10 tables. Input is the aggregate gzip emitted by scalr_stability_readout."""
+"""Offline R10/R11 tables from the aggregate gzip emitted by scalr_stability_readout."""
 from collections import defaultdict
 import csv
 import gzip
@@ -27,8 +27,10 @@ def aggregate(raw):
     for unit,item in raw.items():
         pool,rx = unit.split('-',1)
         by = {(r['n'],r['arm']):r for r in item['rows']}
-        if len(by)!=66 or len(item['rows'])!=66:
-            raise ValueError('Expected 62 predictions and 4 reference results per unit')
+        counter = (20,'guard') in by
+        expected = 47 if counter else 66
+        if len(by)!=expected or len(item['rows'])!=expected:
+            raise ValueError('Incomplete pilot or reference results')
         for (n,arm),row in by.items():
             r = dict(row)
             axes = r.pop('detail')
@@ -59,6 +61,12 @@ def aggregate(raw):
                 d = {k:a[k] for k in ('old_weight','new_weight','old_agreement','new_agreement')}
                 for variant in ('protected','uniform'):
                     d.update({variant+'_'+k:v for k,v in a[variant].items()})
+                if counter:
+                    d.update({k:a[k] for k in ('local_scale','allocation','held_old','held_new',
+                                                'local_old','local_new','shared_vote_new')})
+                    d.update({'cap_'+k:v for k,v in a['cap'].items()})
+                    for variant,params in a['steps'].items():
+                        d.update({variant+'_'+k:v for k,v in params.items()})
                 cal.append(dict(pool=pool,rx=rx,k=5,n=n,**d))
     def groups(rows,keys):
         out = defaultdict(list)
@@ -85,13 +93,17 @@ def aggregate(raw):
             for label in sorted({r[axis] for r in rows}):
                 v[axis+'_'+label] = mean(r['delta_pp'] for r in rows if r[axis]==label)
         a,b = lookup[n,key['control']],lookup[n,key['arm']]
-        for m in ('old','new','displacement','restricted','F1'):
+        for m in ('old','new','displacement','restricted','F1','old_to_new','new_to_old'):
             v[m+'_pp'] = 100*(b[m]-a[m]) if b[m] is not None else None
         effects.append(v)
     main = next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'R42','full'))
     B_pp = 100*(lookup[0,'B_R']['old']-lookup[0,'R42']['old'])
     checks = dict(H=main['delta_pp']>=1,rx=min(x for k,x in main.items() if k.startswith('rx_'))>=0,
                   recall=min(B_pp,main['old_pp'],main['new_pp'])>=-1,displacement=main['displacement_pp']<0)
+    if (20,'guard') in lookup:
+        direct = next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'guard','full'))
+        checks.update(new_recovery=direct['new_pp']>0 and direct['new_to_old_pp']<0,
+                      old_retained=direct['old_pp']>=-1.)
     return (dict(summary=summary,paired=cells,breakdown=detail,cost=cost,calibration=cal,
                  switches=switches,effects=effects),
             dict(primary=main,B_pp=B_pp,checks=checks,passed=all(checks.values())))

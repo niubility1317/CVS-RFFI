@@ -70,7 +70,7 @@ def dump_unit(cfg, rt, root, pool, rx):
                     query, y = indices, labels[indices]
                 require(np.array_equal(indices,query),'Physical query order differs')
                 estimates[name] = pred['predicted_indices']
-                if cfg.get('solver')=='decoupled':
+                if cfg.get('solver') in ('decoupled','counter'):
                     restricted[name] = pred['old_restricted_indices']
             m = row['metrics']
             require(int((estimates[name]==y).sum())==m['correct']
@@ -110,6 +110,12 @@ def dump_unit(cfg, rt, root, pool, rx):
                               ('uniform','full'),('uncapped','full'),('URR','GRR'),('URW','GRW'),
                               ('GRR','full'),('GRW','full'),('RRR','full'),('WWW','full'),
                               ('URR','full')])
+        if cfg.get('solver')=='counter' and n:
+            contrasts.extend((a,b) for a in ('URP','guard') for b in estimates
+                             if b not in ('R42','URP',a))
+            contrasts.extend((a,'full') for a in estimates if a not in ('R42','full'))
+            contrasts.extend([('raw_veto','veto'),('veto','stage_veto'),('stage','stage_veto')])
+            contrasts = list(dict.fromkeys(contrasts))
         for a,b in contrasts:
             first, second = estimates[a], estimates[b]
             gain = (first!=y)&(second==y)
@@ -121,13 +127,19 @@ def dump_unit(cfg, rt, root, pool, rx):
                 corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
                 old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
                 group_switched=int(((first<6)!=(second<6)).sum())))
-            if cfg.get('solver')=='decoupled':
+            if cfg.get('solver') in ('decoupled','counter'):
                 da = (y<6)&(restricted[a]==y)&(first>=6)
                 db = (y<6)&(restricted[b]==y)&(second>=6)
                 transitions[-1].update(displaced_before=int(da.sum()),displaced_after=int(db.sum()),
                     recovered=int((da&(second==y)).sum()),evicted=int((db&(first==y)).sum()),
                     old_rank_changes=int(((y<6)&(restricted[a]!=restricted[b])).sum()),
                     new_corrected=int(gain[y>=6].sum()),new_lost=int(harm[y>=6].sum()))
+                if cfg.get('solver')=='counter':
+                    if a!='R42':
+                        require(np.array_equal(restricted[a],restricted[b]) and
+                                np.array_equal(first==second,(first<6)==(second<6)),
+                                'Counter intervention changed within-group ranks')
+                    continue
                 if (a,b) in [('URP','full'),('URR','GRR'),('URW','GRW'),('URP','uniform'),
                              ('URP','uncapped')]:
                     require(not np.any((first<6)&(second>=6)) and not harm[y<6].any()
