@@ -199,7 +199,8 @@ def audit(records):
         for j, key in enumerate(VARIANTS):
             x, y = cosine[block, :, j][ok], agreement[block, :, j][ok]
             result[name][key] = dict(active=len(x), dose_error=float(err[block, :, j].amax()),
-                                     cos_to_parent=x.mean(0).tolist(), cos_arms=float(y.mean()),
+                                     cos_to_parent=x.mean(0).tolist() if len(x) else None,
+                                     cos_arms=float(y.mean()) if len(y) else None,
                                      opposed=int((y < -.5).sum()), aligned=int((y > .9).sum()))
     return result
 

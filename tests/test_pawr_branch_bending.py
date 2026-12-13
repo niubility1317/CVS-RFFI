@@ -6,6 +6,18 @@ from experiments.pamf_lora_main import pawr_split_branch_bending as m
 
 
 class BranchBending(TestCase):
+    def test_no_active_clean_has_no_defined_cosine(self):
+        import json
+        n = 13*450
+        active = torch.ones(n, dtype=torch.bool)
+        active[:450] = False
+        audit = m.audit([(active, torch.zeros(n, 4), torch.ones(n, 4, 2), torch.ones(n, 4))])
+        json.dumps(audit, allow_nan=False)
+        for key in m.VARIANTS:
+            self.assertIsNone(audit["clean"][key]["cos_arms"])
+            self.assertIsNone(audit["clean"][key]["cos_to_parent"])
+            self.assertEqual(audit["redraw"][key]["active"], 2700)
+
     def setUp(self):
         torch.set_num_threads(2)
         torch.manual_seed(42)
