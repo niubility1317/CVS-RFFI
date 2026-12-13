@@ -58,7 +58,7 @@ def dump_unit(cfg, rt, root, pool, rx):
         require({r['arm'] for r in existing} == set(next(f['arms'] for f in fits if f['split_id']==sid)),
                 'Ablation labels differ')
         rows = {'R42':ref, **{r['arm']:r for r in existing}}
-        query, estimates = None, {}
+        query, estimates, restricted = None, {}, {}
         for name, row in rows.items():
             require(row['registered_classes']==ref['registered_classes'] and row['input_path']=='S0Q0'
                     and row['k']==k and row['new_count']==n and row['stage']==ref['stage'],
@@ -70,6 +70,8 @@ def dump_unit(cfg, rt, root, pool, rx):
                     query, y = indices, labels[indices]
                 require(np.array_equal(indices,query),'Physical query order differs')
                 estimates[name] = pred['predicted_indices']
+                if cfg.get('solver')=='decoupled':
+                    restricted[name] = pred['old_restricted_indices']
             m = row['metrics']
             require(int((estimates[name]==y).sum())==m['correct']
                     and m['class_counts']==ref['metrics']['class_counts'], 'Wrong paired score')
@@ -95,6 +97,19 @@ def dump_unit(cfg, rt, root, pool, rx):
                     ('reference','shrink'),('reference','stable_prior'),('trust','stable_prior'),
                     ('prototype','debias'),('whiten','whiten_debias'),('prototype','whiten')]
         contrasts.extend((a,b) for a,b in controls if a in rows and b in rows)
+        if cfg.get('solver')=='decoupled' and n:
+            # Each pair changes exactly one factor, except comparisons to full.
+            for g in 'RWU':
+                contrasts.extend((g+'R'+a, g+'W'+a) for a in 'RW')
+                contrasts.extend((g+a+'R', g+a+'W') for a in 'RW')
+            for o in 'RW':
+                for j in 'RW':
+                    contrasts.extend(('R'+o+j,b+o+j) for b in 'WU')
+            contrasts.extend([('RRR','RRP'),('RRP','URP'),('URR','URP'),('URW','URP'),
+                              ('URP','UPP'),('URP','uniform'),('URP','uncapped'),('URP','full'),
+                              ('uniform','full'),('uncapped','full'),('URR','GRR'),('URW','GRW'),
+                              ('GRR','full'),('GRW','full'),('RRR','full'),('WWW','full'),
+                              ('URR','full')])
         for a,b in contrasts:
             first, second = estimates[a], estimates[b]
             gain = (first!=y)&(second==y)
@@ -106,6 +121,20 @@ def dump_unit(cfg, rt, root, pool, rx):
                 corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
                 old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
                 group_switched=int(((first<6)!=(second<6)).sum())))
+            if cfg.get('solver')=='decoupled':
+                da = (y<6)&(restricted[a]==y)&(first>=6)
+                db = (y<6)&(restricted[b]==y)&(second>=6)
+                transitions[-1].update(displaced_before=int(da.sum()),displaced_after=int(db.sum()),
+                    recovered=int((da&(second==y)).sum()),evicted=int((db&(first==y)).sum()),
+                    old_rank_changes=int(((y<6)&(restricted[a]!=restricted[b])).sum()),
+                    new_corrected=int(gain[y>=6].sum()),new_lost=int(harm[y>=6].sum()))
+                if (a,b) in [('URP','full'),('URR','GRR'),('URW','GRW'),('URP','uniform'),
+                             ('URP','uncapped')]:
+                    require(not np.any((first<6)&(second>=6)) and not harm[y<6].any()
+                            and not gain[y>=6].any(), 'One-sided correction invariant failed')
+                if (a,b) in [('URP','UPP'),('URR','URP'),('URW','URP'),('GRR','full'),
+                             ('GRW','full')] or (len(a)==len(b)==3 and a[0]==b[0] and a[0] in 'RWU'):
+                    require(same_group, 'Rank-only comparison changed assignment')
     return dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
 
 

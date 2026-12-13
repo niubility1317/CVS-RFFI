@@ -9,6 +9,7 @@ from . import scalr_pilot as pilot, scalr_orbit_pilot as suite
 
 CONFIG = 'configs/pamf_phase2_scalr_stability_20261213.json'
 CENTROID = 'configs/pamf_phase2_scalr_centroid_20261213.json'
+DECOUPLED = 'configs/pamf_phase2_scalr_decoupled_20261213.json'
 
 
 def units(cfg):
@@ -69,6 +70,8 @@ def launch(config=CONFIG):
     command = [sys.executable, '-u', '-m', 'experiments.pamf_phase2_practical.scalr_stability_pilot']
     if config == CENTROID:
         command.append('--centroid')
+    elif config == DECOUPLED:
+        command.append('--decoupled')
     for slot,gpu in enumerate(devices):
         ids = list(range(slot, len(units(cfg)), len(devices)))
         with (root / f'worker{slot}.log').open('x') as log:
@@ -101,9 +104,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['launch','predict','score'])
     parser.add_argument('--indices', nargs='+', type=int)
-    parser.add_argument('--centroid',action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--centroid',action='store_true')
+    mode.add_argument('--decoupled',action='store_true')
     args = parser.parse_args()
-    config = CENTROID if args.centroid else CONFIG
+    config = DECOUPLED if args.decoupled else CENTROID if args.centroid else CONFIG
     if args.action == 'launch':
         launch(config)
     elif args.action == 'score':
