@@ -7,3 +7,4 @@
 |名称|记录类型|证据入口|
 |---|---|---|
 |CVS 无增强轻量架构与常见网络基准|managed_run|[打开](../../automation_reports/CV-SincNet/20261001-phase1-cvs-clean-architecture-manysig-m32-r01/report.md)|
+|实验一：相似参数量下的网络架构对比|managed_run|[打开](../../automation_reports/CV-SincNet/20261213-phase1-pamf-ce-parameter-matched-m16-r01/report.md)|

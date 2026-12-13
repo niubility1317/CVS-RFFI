@@ -9,3 +9,4 @@
 |纯CE正常遍历：batch256/512/1024/2048速度与泛化对照|managed_run|[打开](../../automation_reports/CV-SincNet/20261009-phase1-ce-singlepass-batch-manysig-m4-r01/report.md)|
 |纯CE正常遍历：batch256/512/1024/2048速度与泛化对照|managed_run|[打开](../../automation_reports/CV-SincNet/20261009-phase1-ce-singlepass-batch-manysig-m4-r02/report.md)|
 |纯CE正常遍历：batch256/512/1024/2048速度与泛化对照|managed_run|[打开](../../automation_reports/CV-SincNet/20261009-phase1-ce-singlepass-batch-manysig-m4-r03/report.md)|
+|实验一：相似参数量下的网络架构对比|managed_run|[打开](../../automation_reports/CV-SincNet/20261213-phase1-pamf-ce-parameter-matched-m16-r01/report.md)|

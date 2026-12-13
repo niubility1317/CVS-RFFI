@@ -235,6 +235,10 @@
 |[ecrs](by_method/ecrs.md)|1|
 |[fedcvs](by_method/fedcvs.md)|1|
 
+## 本次实验
+
+[实验一　相似参数量下的网络架构对比](../automation_reports/CV-SincNet/20261213-phase1-pamf-ce-parameter-matched-m16-r01/report.md)
+
 ## 最近记录入口
 
 |名称|类型|报告/原目录|

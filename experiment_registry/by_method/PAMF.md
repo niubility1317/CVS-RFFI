@@ -8,3 +8,4 @@
 |---|---|---|
 |PAMF八种子原源域验证集发射机召回率诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261019-phase1-pamf-source-class-manysig-m8-r01/report.md)|
 |PAMF八种子原源域验证集发射机召回率诊断|managed_run|[打开](../../automation_reports/CV-SincNet/20261019-phase1-pamf-source-class-manysig-m8-r02/report.md)|
+|实验一：相似参数量下的网络架构对比|managed_run|[打开](../../automation_reports/CV-SincNet/20261213-phase1-pamf-ce-parameter-matched-m16-r01/report.md)|
