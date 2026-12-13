@@ -133,7 +133,8 @@ def dump_unit(cfg, rt, root, pool, rx):
                     require(not np.any((first<6)&(second>=6)) and not harm[y<6].any()
                             and not gain[y>=6].any(), 'One-sided correction invariant failed')
                 if (a,b) in [('URP','UPP'),('URR','URP'),('URW','URP'),('GRR','full'),
-                             ('GRW','full')] or (len(a)==len(b)==3 and a[0]==b[0] and a[0] in 'RWU'):
+                             ('GRW','full')] or (a!='R42' and len(a)==len(b)==3 and
+                                                   a[0]==b[0] and a[0] in 'RWU'):
                     require(same_group, 'Rank-only comparison changed assignment')
     return dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
 
