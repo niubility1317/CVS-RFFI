@@ -49,5 +49,11 @@ def test_mask_counter_keeps_same_draws():
 def test_official_anchor():
     cfg = json.loads((Path(__file__).parents[1] / "configs/star_b_lora_current.json").read_text())
     assert cfg["run_id"] == extension.compact.ALIGNED
-    assert cfg["metrics"]["target_clean_correct"] == 26508
+    assert cfg["reference_run"]["metrics"]["target_clean_correct"] == 26508
+    from statistics import mean, stdev
+    rows = cfg["per_seed"]
+    assert [row["seed"] for row in rows] == cfg["model_seeds"] == [2026092701, 2026092702, 2026092703]
+    scores = [row["target_clean_correct"] / 30000 for row in rows]
+    assert cfg["metrics"]["target_clean_accuracy"] == pytest.approx(mean(scores))
+    assert cfg["metrics"]["target_clean_accuracy_sample_sd"] == pytest.approx(stdev(scores))
     assert set(cfg["validation_run_ids"]) == {cfg["run_id"], *extension.SEEDS}

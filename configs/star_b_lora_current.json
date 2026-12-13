@@ -2,7 +2,7 @@
   "schema": "comparison_method_definition_v1",
   "name": "STAR B LoRa formal comparison version",
   "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
-  "selected_by": "User designation 2026-12-13 following completed single-seed evaluation",
+  "selected_by": "User designation 2026-12-13 following completed three-seed validation",
   "formal_comparison": true,
   "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
   "model_seed": 2026092702,
@@ -61,23 +61,24 @@
     "selection": "E151-E200 inference EMA, then source-L re-estimation of both BN banks. Frozen E80 teacher temperature calibrated on source V."
   },
   "metrics": {
-    "source_l_accuracy": 1,
-    "source_l_correct": 2800,
-    "source_l_n": 2800,
-    "source_v_accuracy": 0.88325,
-    "source_v_correct": 10599,
-    "source_v_n": 12000,
-    "target_clean_accuracy": 0.8836,
-    "target_clean_correct": 26508,
-    "target_clean_n": 30000,
-    "target_clean_macro_f1": 0.8831752349793085,
+    "seed_count": 3,
+    "aggregation": "unweighted mean and sample standard deviation across model seeds (ddof=1)",
+    "source_l_n_per_seed": 2800,
+    "source_v_n_per_seed": 12000,
+    "target_clean_n_per_seed": 30000,
     "target_receivers": 15,
-    "training_pl_accepted": 197685,
-    "training_u_exposed": 1120000,
-    "training_pl_acceptance": 0.17650446428571429,
-    "exposure_note": "Training totals include E1-E80. Active PL covers E81-E200.",
-    "active_pl_exposed": 672000,
-    "active_pl_acceptance": 0.29417410714285713
+    "source_l_accuracy": 1,
+    "source_l_accuracy_sample_sd": 0,
+    "source_v_accuracy": 0.8872777777777777,
+    "source_v_accuracy_sample_sd": 0.007121140930226555,
+    "target_clean_accuracy": 0.8917666666666667,
+    "target_clean_accuracy_sample_sd": 0.009285532354750105,
+    "target_clean_macro_f1": 0.8916736827931654,
+    "target_clean_macro_f1_sample_sd": 0.009375725083272266,
+    "training_seconds": 4390.928054308829,
+    "training_seconds_sample_sd": 523.709459359023,
+    "active_pl_acceptance": 0.33114930555555555,
+    "active_pl_acceptance_sample_sd": 0.11203663772332746
   },
   "evidence": {
     "experiment_report": "automation_reports/CV-SincNet/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/report.md",
@@ -86,14 +87,91 @@
     "local_source_complete": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/source-complete.json",
     "independent_truth_last_score": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json",
     "input_adapter": "experiments/pamf_lora_main/star_b_iq8192_aligned.py",
-    "encoding": "experiments/pamf_lora_main/star_b_iq8192_compact.py"
+    "encoding": "experiments/pamf_lora_main/star_b_iq8192_compact.py",
+    "three_seed_validation": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/three-seed-validation.json"
   },
-  "interpretation": "Designated single-seed result on a previously exposed target benchmark. Three-seed validation includes this seed and two independent scratch runs.",
+  "interpretation": "The official LoRa STAR B result is the three-seed mean and sample SD. The single run ID, checkpoint and code commit identify the original seed 2026092702 for reproduction. Its published score was reused. The other two seeds were trained from scratch on the same split. The target benchmark was previously exposed.",
   "status": "SCORED_COMPLETE",
   "previous_run_id": "20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01",
   "validation_run_ids": [
     "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01",
     "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
     "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01"
+  ],
+  "model_seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "reference_run": {
+    "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
+    "model_seed": 2026092702,
+    "code_commit": "59f616c25d05a29791a7a58eae3773a05c3d8f86",
+    "metrics": {
+      "source_l_accuracy": 1,
+      "source_l_correct": 2800,
+      "source_l_n": 2800,
+      "source_v_accuracy": 0.88325,
+      "source_v_correct": 10599,
+      "source_v_n": 12000,
+      "target_clean_accuracy": 0.8836,
+      "target_clean_correct": 26508,
+      "target_clean_n": 30000,
+      "target_clean_macro_f1": 0.8831752349793085,
+      "target_receivers": 15,
+      "training_pl_accepted": 197685,
+      "training_u_exposed": 1120000,
+      "training_pl_acceptance": 0.17650446428571429,
+      "exposure_note": "Training totals include E1-E80. Active PL covers E81-E200.",
+      "active_pl_exposed": 672000,
+      "active_pl_acceptance": 0.29417410714285713
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 2026092701,
+      "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01",
+      "reused": false,
+      "train": 1,
+      "validation": 0.8830833333333333,
+      "clean": 0.8898333333333334,
+      "macro_f1": 0.890114592882516,
+      "seconds": 4091.1965392366983,
+      "active_pl": 0.24227380952380953,
+      "target_clean_correct": 26695,
+      "code_commit": "7586d38977acead1306aa5469a0647807f839bb7",
+      "report": "automation_reports/CV-SincNet/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/report.md",
+      "analysis": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/readout/final-analysis.json"
+    },
+    {
+      "seed": 2026092702,
+      "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
+      "reused": true,
+      "train": 1,
+      "validation": 0.88325,
+      "clean": 0.8836,
+      "macro_f1": 0.8831752349793085,
+      "seconds": 4995.648032421712,
+      "active_pl": 0.29417410714285713,
+      "target_clean_correct": 26508,
+      "code_commit": "59f616c25d05a29791a7a58eae3773a05c3d8f86",
+      "report": "automation_reports/CV-SincNet/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/report.md",
+      "analysis": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/final-analysis.json"
+    },
+    {
+      "seed": 2026092703,
+      "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01",
+      "reused": false,
+      "train": 1,
+      "validation": 0.8955,
+      "clean": 0.9018666666666667,
+      "macro_f1": 0.9017312205176715,
+      "seconds": 4085.9395912680775,
+      "active_pl": 0.457,
+      "target_clean_correct": 27056,
+      "code_commit": "7586d38977acead1306aa5469a0647807f839bb7",
+      "report": "automation_reports/CV-SincNet/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01/report.md",
+      "analysis": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01/readout/final-analysis.json"
+    }
   ]
 }
