@@ -1,4 +1,4 @@
-"""Offline R10-R13 tables from the aggregate gzip emitted by scalr_stability_readout."""
+"""Offline R10-R14 tables from the aggregate gzip emitted by scalr_stability_readout."""
 from collections import defaultdict
 import csv
 import gzip
@@ -29,7 +29,8 @@ def aggregate(raw):
         by = {(r['n'],r['arm']):r for r in item['rows']}
         counter = (20,'guard') in by
         gain_pilot = (20,'r11') in by
-        expected = 59 if (20,'r12') in by else 53 if gain_pilot else 47 if counter else 66
+        expected = (65 if (20,'r13') in by else 59 if (20,'r12') in by
+                    else 53 if gain_pilot else 47 if counter else 66)
         if len(by)!=expected or len(item['rows'])!=expected:
             raise ValueError('Incomplete pilot or reference results')
         for (n,arm),row in by.items():
@@ -71,6 +72,7 @@ def aggregate(raw):
                     if gain_pilot:
                         d.update(a['gain'])
                         d.update(a.get('persistence',{}))
+                        d.update(a.get('actions',{}))
                 cal.append(dict(pool=pool,rx=rx,k=5,n=n,**d))
     def groups(rows,keys):
         out = defaultdict(list)
@@ -111,7 +113,14 @@ def aggregate(raw):
     B_pp = 100*(lookup[0,'B_R']['old']-lookup[0,'R42']['old'])
     checks = dict(H=main['delta_pp']>=1,rx=min(x for k,x in main.items() if k.startswith('rx_'))>=0,
                   recall=min(B_pp,main['old_pp'],main['new_pp'])>=-1,displacement=main['displacement_pp']<0)
-    if (20,'r12') in lookup:
+    if (20,'r13') in lookup:
+        def change(control):
+            return next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,control,'full'))
+        direct = change('parallel')
+        checks.update(better_H=direct['delta_pp']>0,better_net=direct['net']>0,
+                      old_retained=direct['old_pp']>=-1.,new_retained=direct['new_pp']>=-1.,
+                      useful_switches=change('stage_veto')['switch_gain']>change('stage_veto')['switch_harm'])
+    elif (20,'r12') in lookup:
         def change(control):
             return next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,control,'full'))
         direct,both = change('r12'),change('both_rank')

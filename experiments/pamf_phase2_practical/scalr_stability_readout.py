@@ -97,7 +97,7 @@ def dump_unit(cfg, rt, root, pool, rx):
                     query, y = indices, labels[indices]
                 require(np.array_equal(indices,query),'Physical query order differs')
                 estimates[name] = pred['predicted_indices']
-                if cfg.get('solver') in ('decoupled','counter','gain','persistence'):
+                if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions'):
                     restricted[name] = pred['old_restricted_indices']
             m = row['metrics']
             require(int((estimates[name]==y).sum())==m['correct']
@@ -117,7 +117,7 @@ def dump_unit(cfg, rt, root, pool, rx):
                       old_to_new=np.mean(matrix[:6,6:].sum(1)/count[:6]) if n else None,
                       new_to_old=np.mean(matrix[6:,:6].sum(1)/count[6:]) if n else None,
                       detail=detail))
-        if cfg.get('solver')=='persistence':
+        if cfg.get('solver') in ('persistence','actions'):
             history[n] = query,ref['registered_classes'],estimates
         contrasts = [('R42',name) for name in estimates if name!='R42']
         controls = [('membership','utility'),('utility','stable'),('local','local_stable'),
@@ -161,6 +161,15 @@ def dump_unit(cfg, rt, root, pool, rx):
                               ('rx','rx_pair'),('rx','rx_history'),('pair','rx_pair'),
                               ('pair','pair_history'),('history','rx_history'),('history','pair_history')])
             contrasts = list(dict.fromkeys(contrasts))
+        if cfg.get('solver')=='actions' and n:
+            contrasts.extend((a,b) for a in ('stage_veto','r12','both_rank','parallel','r13')
+                             for b in estimates if b not in ('R42',a))
+            contrasts.extend((a,'full') for a in estimates if a not in ('R42','full'))
+            contrasts.extend([('identity_rank','graph_rank'),('graph_rank','rank_safe'),
+                              ('graph_rank','graph_parallel'),('graph_parallel','no_risk'),
+                              ('switch_value','switch_safe'),('prior_only','no_graph'),
+                              ('no_graph','no_risk'),('full','open_value')])
+            contrasts = list(dict.fromkeys(contrasts))
         for a,b in contrasts:
             first, second = estimates[a], estimates[b]
             gain = (first!=y)&(second==y)
@@ -172,19 +181,30 @@ def dump_unit(cfg, rt, root, pool, rx):
                 corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
                 old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
                 group_switched=int(((first<6)!=(second<6)).sum())))
-            if cfg.get('solver') in ('decoupled','counter','gain','persistence'):
+            if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions'):
                 da = (y<6)&(restricted[a]==y)&(first>=6)
                 db = (y<6)&(restricted[b]==y)&(second>=6)
                 transitions[-1].update(displaced_before=int(da.sum()),displaced_after=int(db.sum()),
                     recovered=int((da&(second==y)).sum()),evicted=int((db&(first==y)).sum()),
                     old_rank_changes=int(((y<6)&(restricted[a]!=restricted[b])).sum()),
                     new_corrected=int(gain[y>=6].sum()),new_lost=int(harm[y>=6].sum()))
-                if cfg.get('solver') in ('gain','persistence'):
+                if cfg.get('solver') in ('gain','persistence','actions'):
                     switch = (first<6)!=(second<6)
                     transitions[-1].update(switch_gain=int((switch&gain).sum()),
                         switch_harm=int((switch&harm).sum()),
                         switch_neither=int((switch&~gain&~harm).sum()),
                         rank_gain=int((~switch&gain).sum()),rank_harm=int((~switch&harm).sum()))
+                    if cfg.get('solver')=='actions':
+                        if a=='stage_veto' and b in ('graph_rank','identity_rank','rank_safe'):
+                            require(same_group,'Rank-only policy changed group')
+                        if a=='parallel' and b=='graph_parallel':
+                            require(same_group,'Fixed gate changed group')
+                        if a=='stage_veto' and b in ('prior_only','switch_value','switch_safe',
+                                                     'no_graph','no_risk','full','open_value'):
+                            ceiling = 'r11' if b=='open_value' else 'parallel'
+                            require(not np.any(switch&((first>=6)|(estimates[ceiling]<6))),
+                                    'Policy moved outside its proposal set')
+                        continue
                     if cfg.get('solver')=='persistence':
                         if a=='both_rank' and b not in ('guard','URP','stage_veto','r11','r12','rank_gate'):
                             require(np.array_equal(restricted[a],restricted[b])

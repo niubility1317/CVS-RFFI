@@ -21,6 +21,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 
 def solver(cfg):
+    if cfg.get('solver') == 'actions':
+        from .milkr import scalr_actions
+        return scalr_actions
     if cfg.get('solver') == 'persistence':
         from .milkr import scalr_persistence
         return scalr_persistence
@@ -121,7 +124,8 @@ def train(cfg, rt, rx, cap, models, out):
             for c in getattr(state, 'calibrators', ()):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
-            if cfg.get('solver') in ('oneshot', 'stability', 'centroid', 'decoupled', 'counter', 'gain', 'persistence'):
+            if cfg.get('solver') in ('oneshot', 'stability', 'centroid', 'decoupled', 'counter',
+                                      'gain', 'persistence', 'actions'):
                 physical_rows, tau = len(state.source.y), state.source.experts[0].tau
             else:
                 geometry = state.heads if cfg.get('solver') == 'complement' else state.phase

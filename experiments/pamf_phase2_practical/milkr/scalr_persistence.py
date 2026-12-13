@@ -160,14 +160,19 @@ class State:
         return self.core.source
 
     def evaluate(self,features,x,p):
-        core = self.core
         if self.previous is None:
-            return core.evaluate(features,x,p)
+            return self.core.evaluate(features,x,p)
+        return self.decisions(features)[0]
+
+    def decisions(self,features):
+        """Return C-stage controls and candidate evidence from one forward pass."""
+        core = self.core
         b = core.anchor.evaluate(features)[0][0]
         l,h,gaps,z,loc,distance,w,cross = _inputs(core,features,b)
         left,right,fl,fh = _rerank(core,l,h,loc)
         orig = gain.design(l,h,gaps,z,loc,w,fh)
-        raw_mask = gain._credible(core.models[2].probabilities(orig))
+        prob = core.models[2].probabilities(orig)
+        raw_mask = gain._credible(prob)
         geom = gain._geometry(core.geometry,cross,left,right)
         values = _design(left,right,gaps,distance,geom,w,fl,fh,core.scale)
         former,strength = _history(self.previous,core,features,b)
@@ -182,7 +187,7 @@ class State:
                    rank_gate=d._compose(l,right,gated(raw_mask)),
                    parallel=d._compose(left,right,gated(raw_mask)))
         out.update({key:d._compose(left,right,gated(mask)) for key,mask in masks.items()})
-        return out
+        return out,(l,h,gaps,loc,prob)
 
 
 def fit(features,x,p,y,ids,fixed,previous=None,anchor=None):
