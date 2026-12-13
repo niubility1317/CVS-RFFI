@@ -1,0 +1,211 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-pamf-w24-fast-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF W24 输入频响与训练加速",
+  "description": "原 W24 单种子与物理划分，检验前 96 轮 L 原生波形的微弱频响倾斜、叠加轻噪声对识别精度的影响，比较等预算运行时间。保留 16 轮完整 REPL。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "PAMF",
+    "W24"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求保留 PAMF 核心，优化 LoRa W24 输入和参数、提高识别率并加速训练。",
+  "code": {
+    "commit": "0cb18eaf0a6f08e22bef27ff49c2d81c67dea68b",
+    "checkout": "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "N607 RTX 3090 PyTorch 2.1.0+cu121, FP32, TF32 off, local ssr-gpu PyTorch 2.10+cu128",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "384 samples + 2×24 native edges per chirp, 8 chirps at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "label_map_ref": "experiments/pamf_lora_main/data.py#CLASSES 31–40",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "7% L, 63% U, 30% V",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "support_query_ref": null,
+    "leo_config_ref": null,
+    "validation_status": "VALIDATED_ONCE",
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "V_screen": 12000,
+    "views_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/clean_cache/384-all8-nativeedges24",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "源验证只用于选模。源冠军达到 98% 后只读 clean IQ 推理，目标真值仅独立评分。",
+    "external_method_exception": null,
+    "claim_scope": "Previously exposed LoRa clean single-seed development benchmark. No cross-day claim.",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "contract_check_ref": null,
+    "provenance_verdict": "No checkpoint inheritance. Original W24 input cache only. Full source-V correct then lower NLL across both rows. One winner if >=11760.",
+    "selection_rule": "Compare identical full source V at E100/104/108/112, maximize correct then minimize NLL. Freeze each row, select one winner using those same source metrics. Independently predict clean only when the selected row reaches 11760/12000. No prior checkpoint."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex W24 fast 20261213",
+    "gpu_policy": "1,5,7,3,2,0,4,6 in order, >=10240 MiB free, <6 compute contexts, one worker per card, max two workers",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -u -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010 --output E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/release --context E:/type10-7/local_artifacts/lora_packet_pilot_20261122/full_v1/dura_calibration_source_r01_context.json --ssh-config E:/type10-7/tools/n607_ssh_config --w24-fast",
+    "stop_rule": "Protocol, split, output collision, invalid gradient, smoke or execution failure, missing legal predictions or scoring mismatch. Preserve partial artifacts and other owners. Low accuracy does not stop training.",
+    "score_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -u -m experiments.pamf_lora_main.tri_clean95_delivery score --submit E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/release/submit.json --output E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/readout --dataset \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --ssh-config E:/type10-7/tools/n607_ssh_config"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "U exposure",
+      "elapsed_seconds",
+      "update_seconds",
+      "peak_mib",
+      "L input exposure",
+      "per-RX/Tx paired repairs and harms"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "w24_slope",
+      "method": "LoRa PAMF-Tri W24 REPL",
+      "purpose": "Native smooth slope +/-0.045j first difference, 25% each sign, per-component relative noise 0.0, E1-96 L only.",
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#W24_FAST_ROWS.w24_slope",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/configs/train-w24_slope.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "No support. Source L sampler 721, U permutation model seed, sign choice +11, native noise +17. Historical physical target order unchanged.",
+      "k": null,
+      "scenario": "clean direct, 15 × 2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0003,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "L32 last16, U16, 96L+16REPL, 88 steps/epoch. lr 3e-4 to 7.5e-5 to 1e-5, wd 5e-4. Same checkpoint eligibility E100/104/108/112.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/F/w24_slope",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/logs/train-w24_slope.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.tri_clean95 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/configs/train-w24_slope.json w24_slope",
+      "expected_artifacts": [
+        "epochs.jsonl",
+        "initial.json",
+        "best.pt",
+        "complete.json"
+      ],
+      "updates": 9856
+    },
+    {
+      "row_id": "w24_slope_noise",
+      "method": "LoRa PAMF-Tri W24 REPL",
+      "purpose": "Native smooth slope +/-0.045j first difference, 25% each sign, per-component relative noise 0.008, E1-96 L only.",
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#W24_FAST_ROWS.w24_slope_noise",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/configs/train-w24_slope_noise.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "No support. Source L sampler 721, U permutation model seed, sign choice +11, native noise +17. Historical physical target order unchanged.",
+      "k": null,
+      "scenario": "clean direct, 15 × 2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0003,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "L32 last16, U16, 96L+16REPL, 88 steps/epoch. lr 3e-4 to 7.5e-5 to 1e-5, wd 5e-4. Same checkpoint eligibility E100/104/108/112.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/F/w24_slope_noise",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/logs/train-w24_slope_noise.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.tri_clean95 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-w24-fast-s2026092702-r01/configs/train-w24_slope_noise.json w24_slope_noise",
+      "expected_artifacts": [
+        "epochs.jsonl",
+        "initial.json",
+        "best.pt",
+        "complete.json"
+      ],
+      "updates": 9856
+    }
+  ],
+  "notes": [
+    "Phase1 no support / satellite / calendar day. Both rows start from scratch. No test feedback. Source 98% eligibility criterion retained. Baseline clean 28146/30000, macro-F1 93.8243%. Goal improve baseline and reduce time, 95% stretch."
+  ],
+  "registered_at": "2026-12-12T18:15:37+00:00"
+}
