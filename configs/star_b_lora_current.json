@@ -2,30 +2,28 @@
   "schema": "comparison_method_definition_v1",
   "name": "STAR B LoRa formal comparison version",
   "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
-  "selected_by": "User designation on 2026-12-12 after the result was reported",
+  "selected_by": "User designation 2026-12-13 following completed single-seed evaluation",
   "formal_comparison": true,
-  "run_id": "20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01",
+  "run_id": "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
   "model_seed": 2026092702,
-  "code_commit": "2b32528daf7cd89962e8424b2721203473f5c267",
+  "code_commit": "59f616c25d05a29791a7a58eae3773a05c3d8f86",
   "input": {
-    "representation": "PAMF W24 clean/satellite physical I/Q aperture; 8 chirps with 384 resampled center samples followed by 24 native samples from each edge",
+    "representation": "Full packet IQ with shared per-position phase rotation after chirp drift correction and an appended relative complex spectrum",
     "shape": [
-      8,
       2,
-      432
+      8192
     ],
     "star_input_shape": [
       2,
-      3456
+      8192
     ],
     "star_iq_fft_encoding_shape": [
       2,
-      27648
+      9216
     ],
     "source_sample_rate_hz": 1000000,
-    "center_resampled_rate_hz": 384000,
-    "normalization": "W24 per-packet RMS from all eight 384-point centers; the same factor scales native edges",
-    "adapter": "reshape in recorded chirp and within-chirp order, with no additional learned PAMF branch"
+    "normalization": "Packet RMS, in-band relative FFT residuals with denominator offset 0.18 and real/imaginary RMS scaling",
+    "adapter": "8 chirps x 1024 native samples, plus 8 x 128 centered relative FFT bins"
   },
   "method": {
     "backbone": "STAR-RFFI WiSig B complex CNN and original jointly trained stochastic classifier",
@@ -40,51 +38,62 @@
   "training": {
     "initialization": "scratch; no trained checkpoint inheritance",
     "optimizer": "Adam",
-    "model_learning_rate": 0.001,
+    "model_learning_rate": 0.0005,
     "domain_learning_rate": 0.01,
-    "model_weight_decay": 0,
+    "model_weight_decay": 0.0001,
     "batch_size_labeled": 16,
     "batch_size_unlabeled": 32,
-    "epochs": 100,
-    "source_l_satellite": "two original W24 practical-satellite draws",
-    "source_u_satellite": "existing STAR source-U satellite draw transformed to W24 aperture; TX labels hidden",
+    "epochs": 200,
+    "source_l_satellite": "Two cached full-packet source L draws",
+    "source_u_satellite": "One cached full-packet source U draw with TX labels hidden",
     "source_satellite_ce_weight": 0.68,
     "pl_confidence_threshold": 0.95,
-    "pl_active_after_epoch": 40,
-    "frozen_teacher_epoch": 40,
-    "labeled_ce_ramp_end_epoch": 55,
-    "labeled_ce_floor": 0.3
+    "pl_active_after_epoch": 80,
+    "frozen_teacher_epoch": 80,
+    "labeled_ce_ramp_end_epoch": 110,
+    "labeled_ce_floor": 0.3,
+    "sampler": "8 TX, 2 distinct RX per TX, 175 batches per epoch",
+    "inference_ema_from": 151
   },
   "checkpoint": {
-    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/stage1.pt",
-    "epoch": 100,
-    "selection": "E76-E100 exponential parameter average, followed by source-L clean/satellite batch-normalization re-estimation; teacher temperature calibrated using source V"
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/F/star_b-2026092702/stage1.pt",
+    "epoch": 200,
+    "selection": "E151-E200 inference EMA, then source-L re-estimation of both BN banks. Frozen E80 teacher temperature calibrated on source V."
   },
   "metrics": {
     "source_l_accuracy": 1,
     "source_l_correct": 2800,
     "source_l_n": 2800,
-    "source_v_accuracy": 0.8826666666666667,
-    "source_v_correct": 10592,
+    "source_v_accuracy": 0.88325,
+    "source_v_correct": 10599,
     "source_v_n": 12000,
-    "target_clean_accuracy": 0.8255,
-    "target_clean_correct": 24765,
+    "target_clean_accuracy": 0.8836,
+    "target_clean_correct": 26508,
     "target_clean_n": 30000,
-    "target_clean_macro_f1": 0.8253768933432137,
+    "target_clean_macro_f1": 0.8831752349793085,
     "target_receivers": 15,
-    "training_pl_accepted": 71450,
-    "training_u_exposed": 560000,
-    "training_pl_acceptance": 0.1275892857142857,
-    "exposure_note": "Total U exposures over all 100 epochs, including the first 40 epochs before the frozen-teacher PL branch becomes active."
+    "training_pl_accepted": 197685,
+    "training_u_exposed": 1120000,
+    "training_pl_acceptance": 0.17650446428571429,
+    "exposure_note": "Training totals include E1-E80. Active PL covers E81-E200.",
+    "active_pl_exposed": 672000,
+    "active_pl_acceptance": 0.29417410714285713
   },
   "evidence": {
-    "experiment_report": "automation_reports/CV-SincNet/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/report.md",
-    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/resolved_config.json",
-    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/F/star_b-2026092702/complete.json",
-    "local_source_complete": "E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/source-complete-star_b-2026092702.json",
-    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json",
-    "input_adapter": "experiments/pamf_lora_main/star_b_w24_input.py"
+    "experiment_report": "automation_reports/CV-SincNet/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/F/star_b-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/F/star_b-2026092702/complete.json",
+    "local_source_complete": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/source-complete.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/scores-star_b-2026092702.json",
+    "input_adapter": "experiments/pamf_lora_main/star_b_iq8192_aligned.py",
+    "encoding": "experiments/pamf_lora_main/star_b_iq8192_compact.py"
   },
-  "interpretation": "Single seed; clean target benchmark was already exposed. User designated this exact completed version after the target result was available.",
-  "status": "SCORED_COMPLETE"
+  "interpretation": "Designated single-seed result on a previously exposed target benchmark. Three-seed validation includes this seed and two independent scratch runs.",
+  "status": "SCORED_COMPLETE",
+  "previous_run_id": "20261207-phase1-lora-star-b-w24-pl095-s2026092702-r01",
+  "validation_run_ids": [
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01",
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01"
+  ]
 }

@@ -13,5 +13,6 @@
     "LoRa paper method": "configs/lora_author_current.json",
     "STAR B": "configs/star_b_lora_current.json"
   },
-  "interpretation": "These are completed single-seed versions selected by the user after the target benchmark was exposed; follow the linked configurations for the exact method-specific input and PL mechanism."
+  "interpretation": "Single-seed reference results on an exposed benchmark. STAR B now uses phase-aligned IQ and relative spectra. Its separate three-seed validation includes the registered reference.",
+  "star_confirmation_date": "2026-12-13"
 }

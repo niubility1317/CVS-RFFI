@@ -244,8 +244,9 @@ def _star_calibrate(model, validation, device):
 
 
 def _star_view(clean, satellite, probability, rng):
-    active = torch.tensor((rng.random(len(clean)) < probability).tolist(), device=clean.device)
-    return torch.where(active[:, None, None], satellite, clean), int(active.sum())
+    mask = rng.random(len(clean)) < probability
+    active = torch.tensor(mask.tolist(), device=clean.device)
+    return torch.where(active[:, None, None], satellite, clean), int(mask.sum())
 
 
 def _star_optimizers(model, discriminator, cfg, config):
@@ -354,10 +355,13 @@ def train_star(config, device):
                     print("STAR_FIRST_EPOCH", step + 1, "steps",
                           round(time.monotonic() - epoch_start, 2), "seconds", flush=True)
                 epoch_seen += len(ui)
-                epoch_accepted += int(accepted)
+                epoch_accepted += accepted.detach()
                 active_l += lc
                 active_u += uc
-                losses.append(float(loss.detach()))
+                losses.append(loss.detach())
+            # Transfer diagnostics once per epoch, leaving the finite-loss check per step.
+            losses = torch.stack(losses).cpu().tolist()
+            epoch_accepted = int(epoch_accepted)
             seen += epoch_seen
             accepted_total += epoch_accepted
             if epoch == cfg.frozen_teacher_epoch:

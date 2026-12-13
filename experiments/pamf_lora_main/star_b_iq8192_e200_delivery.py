@@ -11,9 +11,13 @@ from .star_b_iq8192_e200 import RUN, POOL_RUN
 from . import star_b_iq8192_fast as fast
 from . import star_b_iq8192_compact as compact
 from . import star_b_iq8192_plainfft as plain
+from .star_b_iq8192_aligned_seeds import SEEDS
 
 
 ROWS = {
+    **{f"aligned-s{seed % 100:02d}-fast": (run_id, "experiments.pamf_lora_main.star_b_iq8192_aligned_seeds",
+                                         [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
+       for run_id, seed in SEEDS.items()},
     "plainfft-fast": (plain.RUN, "experiments.pamf_lora_main.star_b_iq8192_plainfft", list(range(8))),
     "compact-fast": (compact.RAW, "experiments.pamf_lora_main.star_b_iq8192_compact", [0, 2, 5, 6]),
     "aligned-fast": (compact.ALIGNED, "experiments.pamf_lora_main.star_b_iq8192_aligned", [1, 3, 7]),
@@ -49,7 +53,7 @@ def publish(repo, output, context, ssh_config, variant):
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
         max_compute_processes=8, min_free_mib={"plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
-                                           "pool128": 8500}.get(variant, 10500),
+                                           "pool128": 8500}.get(variant, 7500 if run_id in SEEDS else 10500),
         prefer_idle_gpu=variant.endswith("-fast"),
     )
     return release(repo, output, runtime, ssh_config)

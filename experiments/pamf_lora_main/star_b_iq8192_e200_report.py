@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path, PurePosixPath
 
-from .star_b_iq8192_e200_delivery import ROWS, watch_score
+from .star_b_iq8192_e200_delivery import ROWS, watch_score, SEEDS
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 SSH = Path("C:/Program Files/Git/usr/bin/ssh.exe")
@@ -31,12 +31,13 @@ def remote_text(ssh_config, path):
 
 
 def check_results(source, score, epochs, run_id):
-    if (source.get("status") != "SOURCE_FROZEN" or source.get("seed") != SEED
+    seed = SEEDS.get(run_id, SEED)
+    if (source.get("status") != "SOURCE_FROZEN" or source.get("seed") != seed
             or source.get("epoch") != 200 or source.get("target_reads")
             or source.get("U_truth_reads")):
         raise ValueError("Expected a source-only 200-epoch frozen STAR model")
     if (score.get("status") != "SCORED_COMPLETE" or score.get("run_id") != run_id
-            or score.get("seed") != SEED or not score.get("truth_last")
+            or score.get("seed") != seed or not score.get("truth_last")
             or score.get("n") != 30000):
         raise ValueError("Expected the same independently scored 30000-packet row")
     if [row["epoch"] for row in epochs] != list(range(1, 201)):
@@ -49,9 +50,10 @@ def check_results(source, score, epochs, run_id):
 
 
 def finish(root, repo, ssh_config, run_id):
+    seed = SEEDS.get(run_id, SEED)
     artifact = root / "local_artifacts" / run_id / "readout"
-    score = json.loads((artifact / f"scores-star_b-{SEED}.json").read_text(encoding="utf-8"))
-    folder = REMOTE / run_id / "F" / f"star_b-{SEED}"
+    score = json.loads((artifact / f"scores-star_b-{seed}.json").read_text(encoding="utf-8"))
+    folder = REMOTE / run_id / "F" / f"star_b-{seed}"
     source_text = remote_text(ssh_config, folder / "complete.json")
     epochs_text = remote_text(ssh_config, folder / "epochs.jsonl")
     source = json.loads(source_text)
@@ -61,7 +63,7 @@ def finish(root, repo, ssh_config, run_id):
         path = artifact / name
         if not path.exists():
             path.write_text(content, encoding="utf-8")
-    result = dict(run_id=run_id, seed=SEED, source=source, target=score, **active)
+    result = dict(run_id=run_id, seed=seed, source=source, target=score, **active)
     result_file = artifact / "final-analysis.json"
     if not result_file.exists():
         result_file.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -126,6 +128,36 @@ def finish(root, repo, ssh_config, run_id):
         print(f"GIT_REMOTE_UNKNOWN {head}: {error!r}", flush=True)
 
 
+def summarize_aligned(root):
+    from statistics import mean, stdev
+    from .star_b_iq8192_compact import ALIGNED
+    rows = []
+    for rid, seed in sorted({**SEEDS, ALIGNED: SEED}.items()):
+        path = root / "local_artifacts" / rid / "readout" / "final-analysis.json"
+        if not path.is_file():
+            return
+        data = json.loads(path.read_text(encoding="utf-8"))
+        source, target = data["source"], data["target"]
+        if (data["run_id"] != rid or target["run_id"] != rid or source["seed"] != seed
+                or target["seed"] != seed or source["epoch"] != 200 or target["n"] != 30000
+                or not target["truth_last"] or target["status"] != "SCORED_COMPLETE"
+                or data["active_pl_exposed"] != 672000):
+            raise ValueError("Unexpected STAR validation row")
+        rows.append(dict(seed=seed, run_id=rid, reused=rid == ALIGNED,
+                         train=source["train"]["accuracy"], validation=source["validation"]["accuracy"],
+                         clean=target["accuracy"], macro_f1=target["macro_f1"], seconds=source["seconds"],
+                         active_pl=data["active_pl_accepted"] / data["active_pl_exposed"]))
+    metrics = {}
+    for key in ("train", "validation", "clean", "macro_f1", "seconds", "active_pl"):
+        values = [row[key] for row in rows]
+        metrics[key] = dict(mean=mean(values), sample_sd=stdev(values))
+    output = root / "local_artifacts" / ALIGNED / "readout" / "three-seed-validation.json"
+    if not output.exists():
+        with output.open("x", encoding="utf-8") as stream:
+            json.dump(dict(rows=rows, metrics=metrics), stream, indent=2)
+    print("STAR_THREE_SEEDS", output, metrics["clean"], flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
@@ -178,6 +210,8 @@ def main():
             del pending[run_id]
         if pending:
             time.sleep(60)
+    if any(ROWS[v][0] in SEEDS for v in args.variants):
+        summarize_aligned(args.root)
 
 
 if __name__ == "__main__":
