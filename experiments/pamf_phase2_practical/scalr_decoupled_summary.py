@@ -135,7 +135,10 @@ def aggregate(raw):
 
 def main(source,dest):
     with gzip.open(source,'rt',encoding='utf-8') as f:
-        data,verdict = aggregate(json.load(f))
+        raw = json.load(f)
+    data,verdict = aggregate(raw)
+    if 'retention' in next(iter(raw.values())):
+        data['retention'] = [row for item in raw.values() for row in item['retention']]
     dest.mkdir(exist_ok=False)
     for name,rows in data.items():
         with (dest/(name+'.csv')).open('x',encoding='utf-8',newline='') as f:

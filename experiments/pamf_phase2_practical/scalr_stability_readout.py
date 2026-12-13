@@ -16,6 +16,33 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def longitudinal(history,labels,pool,rx):
+    """Within a scored cell, follow only identical physical IDs registered earlier."""
+    rows = []
+    for before,after in ((0,5),(5,10),(10,20)):
+        q0,classes,old = history[before]
+        q1,now,current = history[after]
+        require(classes==now[:len(classes)], 'Previous identity order changed')
+        common,i,j = np.intersect1d(q0,q1,return_indices=True)
+        require(len(common)==len(q0) and np.all(labels[common]<len(classes)),
+                'Previous query cohort is not nested')
+        for arm,pred in current.items():
+            prior = old[arm if before or arm=='R42' else 'B_R'][i]
+            latest = pred[j]
+            for region,keep in [('old',labels[common]<6),('past_new',labels[common]>=6)]:
+                if not keep.any():
+                    continue
+                a,b,y = prior[keep],latest[keep],labels[common][keep]
+                correct,final = a==y,b==y
+                rows.append(dict(pool=pool,rx=rx,k=5,previous=before,n=after,arm=arm,
+                    cohort=region,query=len(y),before_correct=int(correct.sum()),
+                    after_correct=int(final.sum()),retained=int((correct&final).sum()),
+                    lost=int((correct&~final).sum()),regained=int((~correct&final).sum()),
+                    lost_to_added=int((correct&(b>=len(classes))).sum()),
+                    changed=int((a!=b).sum())))
+    return rows
+
+
 def dump_unit(cfg, rt, root, pool, rx):
     base = Path(rt['data_root'])
     capsule = f"capsules/{pool}/{cfg['mix']}/{rx}"
@@ -48,7 +75,7 @@ def dump_unit(cfg, rt, root, pool, rx):
     require(set(r['split_id'] for r in results)==expected and expected<=refs.keys(), 'Wrong split')
     fits = read(current/'fits.json')
     require(len(results)==sum(len(f['arms']) for f in fits),'Score row count mismatch')
-    stats, transitions = [], []
+    stats, transitions, history = [], [], {}
     with np.load(base/'score_only'/pool/cfg['mix']/(rx+'.npz')) as truth:
         labels = truth['labels']
     for sid in sorted(expected):
@@ -90,6 +117,8 @@ def dump_unit(cfg, rt, root, pool, rx):
                       old_to_new=np.mean(matrix[:6,6:].sum(1)/count[:6]) if n else None,
                       new_to_old=np.mean(matrix[6:,:6].sum(1)/count[6:]) if n else None,
                       detail=detail))
+        if cfg.get('solver')=='persistence':
+            history[n] = query,ref['registered_classes'],estimates
         contrasts = [('R42',name) for name in estimates if name!='R42']
         controls = [('membership','utility'),('utility','stable'),('local','local_stable'),
                     ('stable','local_stable'),('local_stable','harmonic'),('reference','memory'),
@@ -188,7 +217,10 @@ def dump_unit(cfg, rt, root, pool, rx):
                              ('GRW','full')] or (a!='R42' and len(a)==len(b)==3 and
                                                    a[0]==b[0] and a[0] in 'RWU'):
                     require(same_group, 'Rank-only comparison changed assignment')
-    return dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
+    result = dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
+    if history:
+        result['retention'] = longitudinal(history,labels,pool,rx)
+    return result
 
 
 def main(config):
