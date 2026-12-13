@@ -19,7 +19,7 @@ def _normalize(z):
     return z * z.square().mean(dim=(1, 2), keepdim=True).clamp_min(1e-10).rsqrt()
 
 
-def encode(x, *, aligned):
+def encode(x, *, aligned, taper_time=False):
     """All statistics are local to one preamble. Both slots use all eight chirps."""
     if x.ndim != 3 or x.shape[1:] != (2, 8192):
         raise ValueError("Expected complete 2x8192 LoRa IQ")
@@ -37,8 +37,14 @@ def encode(x, *, aligned):
     relative = (band - ref) * ref.conj() / (ref.abs().square() + .18)
     relative = torch.complex(_normalize(relative.real), _normalize(relative.imag))
     if aligned:
-        # One unit rotation per sample location, shared by all chirps. The
-        # original envelope and all 8192 temporal samples are retained.
+        if taper_time:
+            # Leave the relative spectrum untouched. Remove out-of-band noise
+            # from the time view before estimating its shared phase.
+            k = torch.arange(1024, device=x.device)
+            distance = torch.minimum(k, 1024 - k)
+            ramp = ((distance - 80) / 16).clamp(0, 1)
+            weight = 0.5 * (1 + torch.cos(torch.pi * ramp))
+            corrected = torch.fft.ifft(spectrum * weight, dim=-1, norm="ortho")
         common = corrected.mean(1, keepdim=True)
         iq = corrected * (common.conj() / common.abs().clamp_min(1e-6))
     features = torch.cat((iq.flatten(1), relative.flatten(1)), -1)

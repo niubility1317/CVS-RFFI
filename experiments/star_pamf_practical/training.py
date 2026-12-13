@@ -46,6 +46,7 @@ class Recipe:
     domain_uniform_weight: float = 0.10
     orthogonal_weight: float = 0.01
     cross_rx_identity_weight: float = 0.0
+    cross_rx_both_views: bool = False
 
 
 RECIPE = Recipe()
@@ -67,12 +68,12 @@ def forward(model, x, bank="clean", stochastic=False):
     return features, model.classifier(features[:, 128:], stochastic=stochastic)
 
 
-def paired_forward(model, clean, practical):
+def paired_forward(model, clean, practical, *, both_views=False):
     clean_features = encode_view(model.encoder, encode_iq(clean), "clean")
     practical_features = encode_view(model.encoder, encode_iq(practical), "sg")
     features = torch.cat((clean_features, practical_features))
     logits = model.classifier(features[:, 128:], stochastic=True)
-    return clean_features, logits.chunk(2)
+    return (features if both_views else clean_features), logits.chunk(2)
 
 
 def batch(pair, indices, rng, p, device):
@@ -119,7 +120,8 @@ def objective(model, discriminator, labeled, unlabeled, teacher, temperature, ep
     align = cfg.cross_rx_identity_weight > 0
     if align and labeled_receivers is None:
         raise ValueError("Cross-receiver identity loss requires labeled source receiver IDs")
-    labeled_features, (clean_l, practical_l) = paired_forward(model, lx, ls)
+    labeled_features, (clean_l, practical_l) = paired_forward(
+        model, lx, ls, both_views=cfg.cross_rx_both_views)
     feature, (clean_u, practical_u) = paired_forward(model, ux, us)
     ce = F.cross_entropy(clean_l, label) + cfg.satellite_ce_weight * F.cross_entropy(practical_l, label)
     relevant, invariant = feature[:, :128], feature[:, 128:]
@@ -143,6 +145,11 @@ def objective(model, discriminator, labeled, unlabeled, teacher, temperature, ep
     loss = (scale * ce + cfg.pseudo_weight * pseudo + cfg.domain_ce_weight * domain_ce
             + cfg.domain_uniform_weight * domain_kl + cfg.orthogonal_weight * orth)
     if align:
+        if cfg.cross_rx_both_views:
+            # Features are ordered [clean batch, satellite batch]. Same-RX
+            # copies remain excluded by rx_identity_loss.
+            label = label.repeat(2)
+            labeled_receivers = labeled_receivers.repeat(2)
         loss = loss + cfg.cross_rx_identity_weight * rx_identity_loss(
             labeled_features[:, 128:], label, labeled_receivers)
     return loss, accepted

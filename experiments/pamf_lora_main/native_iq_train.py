@@ -224,9 +224,11 @@ def _star_reestimate(model, clean, satellite, device):
                 layer.reset_bank()
                 layer.momentum = None
                 layer.train()
-            for start in range(0, len(clean), 16):
-                ids = order[start:start + 16]
-                model.encoder(encode_iq(sample_iq(packets, ids, "star_b", device)))
+            draws = packets if isinstance(packets, tuple) else (packets,)
+            for draw in draws:
+                for start in range(0, len(clean), 16):
+                    ids = order[start:start + 16]
+                    model.encoder(encode_iq(sample_iq(draw, ids, "star_b", device)))
     for layer in banks:
         layer.momentum = .1
     model.eval()
@@ -319,7 +321,7 @@ def train_star(config, device):
             labeled = np.asarray(list(sampler))
             unlabeled = np.random.default_rng(cfg.smooth_batch_seed + epoch).permutation(len(u))
             rng = np.random.default_rng(cfg.practical_application_seed + epoch)
-            p = probability((epoch - 1) / cfg.epochs)
+            p = 1.0 if config.get("star_sg_always_active") else probability((epoch - 1) / cfg.epochs)
             factor = smooth_lr_factor(epoch, cfg)
             opt.param_groups[0]["lr"] = cfg.lr_model * factor
             domain_opt.param_groups[0]["lr"] = cfg.lr_domain * factor
@@ -394,7 +396,8 @@ def train_star(config, device):
                   "PL", epoch_accepted, "/", epoch_seen, flush=True)
     if average is None:
         raise RuntimeError("Missing STAR B E76-E100 EMA")
-    _star_reestimate(average, x, satellite[0], device)
+    draws = (satellite[0], satellite[1]) if config.get("star_sg_both_draws") else satellite[0]
+    _star_reestimate(average, x, draws, device)
     train_full = validate(average, "star_b", data["L_s"], np.arange(len(x)), device)
     validation = validate(average, "star_b", data["V"], np.arange(len(data["V"][0])), device)
     common._save(root / "stage1.pt", average, config, 1, cfg.epochs, validation, seen, accepted_total)

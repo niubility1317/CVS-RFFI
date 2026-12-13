@@ -92,6 +92,12 @@ def finish(root, repo, ssh_config, run_id):
         f"PL 启用后接受/曝光 {active['active_pl_accepted']}/{active['active_pl_exposed']}。"
         "结果为单种子；目标基准此前已暴露。\n"
     )
+    if "six" in score:
+        note += (f"\n六景等权平均准确率 {score['six']:.2%}，Macro-F1 {score['six_f1']:.2%}。"
+                 "全部 105 份预测冻结后评分。\n\n| 场景 | 正确数 | 准确率 | Macro-F1 |\n"
+                 "| --- | ---: | ---: | ---: |\n")
+        for view, row in score["views"].items():
+            note += f"| {view} | {row['correct']} | {row['accuracy']:.2%} | {row['macro_f1']:.2%} |\n"
     report.write_text(original + note, encoding="utf-8")
     marker = str(result_file)
     record = [sys.executable, str(root / "tools/experiment_registry.py"), "record", run_id,
