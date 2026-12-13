@@ -16,6 +16,9 @@ PERSISTENCE = 'configs/pamf_phase2_scalr_persistence_20261213.json'
 ACTIONS = 'configs/pamf_phase2_scalr_actions_20261213.json'
 SHORTLIST = 'configs/pamf_phase2_scalr_shortlist_20261213.json'
 RISK = 'configs/pamf_phase2_scalr_risk_20261213.json'
+DUAL = {1:'configs/pamf_phase2_scalr_dual_20261213.json',
+        2:'configs/pamf_phase2_scalr_dual_20261213_02.json',
+        3:'configs/pamf_phase2_scalr_dual_20261213_03.json'}
 SHORTLIST_REPLICAS = {2:'configs/pamf_phase2_scalr_shortlist_20261213_02.json',
                       3:'configs/pamf_phase2_scalr_shortlist_20261213_03.json'}
 
@@ -88,6 +91,8 @@ def launch(config=CONFIG):
         command.append('--persistence')
     elif config == ACTIONS:
         command.append('--actions')
+    elif config in DUAL.values():
+        command.extend(['--dual', str(next(k for k,v in DUAL.items() if v==config))])
     elif config == RISK:
         command.append('--risk')
     elif config == SHORTLIST:
@@ -136,10 +141,11 @@ if __name__ == '__main__':
     mode.add_argument('--actions',action='store_true')
     mode.add_argument('--shortlist',action='store_true')
     mode.add_argument('--risk',action='store_true')
+    mode.add_argument('--dual',type=int,choices=tuple(DUAL))
     mode.add_argument('--shortlist-replica',type=int,choices=tuple(SHORTLIST_REPLICAS))
     args = parser.parse_args()
     config = (SHORTLIST_REPLICAS[args.shortlist_replica] if args.shortlist_replica
-              else RISK if args.risk else SHORTLIST if args.shortlist else ACTIONS if args.actions
+              else DUAL[args.dual] if args.dual else RISK if args.risk else SHORTLIST if args.shortlist else ACTIONS if args.actions
               else PERSISTENCE if args.persistence else GAIN if args.gain
               else COUNTER if args.counter else DECOUPLED if args.decoupled
               else CENTROID if args.centroid else CONFIG)

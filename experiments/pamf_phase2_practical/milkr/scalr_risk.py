@@ -52,7 +52,7 @@ def evidence(core, features, previous_count):
     return left, right, gap, np.column_stack((shared, history))
 
 
-def held_evidence(core, fixed, previous_count):
+def held_evidence(core, fixed, previous_count, capture=None):
     """Leave one physical shot per identity out of the entire R13 stack."""
     y, ids = core.source.y, np.asarray(core.source.ids)
     x = np.empty((len(y), 9))
@@ -70,6 +70,8 @@ def held_evidence(core, fixed, previous_count):
             raise ValueError('Reordered physical support')
         inner, _ = g.register(joint, take(train), anchor, fixed)
         l, r, gap[held], x[held] = evidence(inner, take(held), previous_count)
+        if capture is not None:
+            capture(held, inner, l, r, gap[held], x[held])
         winner[held] = np.where(y[held] < OLD, l.argmax(1), OLD+r.argmax(1))
         fold[held] = j
     return x, gap, y < OLD, winner == y, fold

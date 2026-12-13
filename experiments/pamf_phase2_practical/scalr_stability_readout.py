@@ -112,6 +112,26 @@ def boundary_rows(pool,rx,n,y,estimates,restricted,new):
     return result
 
 
+def validity_rows(pool,rx,n,y,estimates,old,new,prob,prevalence):
+    """Frozen probability calibration, separately for all records and proposed changes."""
+    valid = (y==old)|(y==new)
+    require(prob.shape==y.shape and np.all((prob>=0)&(prob<=1)), 'Bad validity probabilities')
+    bins = np.minimum((prob*10).astype(int),9)
+    prior = estimates['parallel']
+    results = []
+    for key in ('all','hybrid','uncertain','dual','full'):
+        subset = np.ones(len(y),bool) if key=='all' else estimates[key]!=prior
+        for j in range(10):
+            keep = subset & (bins==j)
+            if not keep.any():
+                continue
+            p,t = prob[keep],valid[keep]
+            results.append(dict(pool=pool,rx=rx,n=n,subset=key,bin=j,count=len(p),
+                predicted=float(p.sum()),observed=int(t.sum()),sse=float(np.sum((p-t)**2)),
+                prior_sse=float(np.sum((prevalence-t)**2))))
+    return results
+
+
 def dump_unit(cfg, rt, root, pool, rx):
     base = Path(rt['data_root'])
     capsule = f"capsules/{pool}/{cfg['mix']}/{rx}"
@@ -145,7 +165,7 @@ def dump_unit(cfg, rt, root, pool, rx):
     fits = read(current/'fits.json')
     require(len(results)==sum(len(f['arms']) for f in fits),'Score row count mismatch')
     stats, transitions, history, coverage = [], [], {}, []
-    boundary = []
+    boundary,validity = [],[]
     with np.load(base/'score_only'/pool/cfg['mix']/(rx+'.npz')) as truth:
         labels = truth['labels']
     for sid in sorted(expected):
@@ -170,9 +190,11 @@ def dump_unit(cfg, rt, root, pool, rx):
                 estimates[name] = pred['predicted_indices']
                 if cfg.get('solver')=='shortlist' and n and name=='parallel':
                     candidates = pred['candidates']
-                if cfg.get('solver')=='risk' and n and name=='parallel':
+                if cfg.get('solver') in ('risk','dual') and n and name=='parallel':
                     candidates = pred['new_restricted_indices']
-                if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist','risk'):
+                    if cfg.get('solver')=='dual':
+                        prob = pred['winner_validity']
+                if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist','risk','dual'):
                     restricted[name] = pred['old_restricted_indices']
             m = row['metrics']
             require(int((estimates[name]==y).sum())==m['correct']
@@ -192,10 +214,15 @@ def dump_unit(cfg, rt, root, pool, rx):
                       old_to_new=np.mean(matrix[:6,6:].sum(1)/count[:6]) if n else None,
                       new_to_old=np.mean(matrix[6:,:6].sum(1)/count[6:]) if n else None,
                       detail=detail))
-        if cfg.get('solver') in ('persistence','actions','shortlist','risk'):
+        if cfg.get('solver') in ('persistence','actions','shortlist','risk','dual'):
             history[n] = query,ref['registered_classes'],estimates
-        if cfg.get('solver')=='risk' and n:
+        if cfg.get('solver') in ('risk','dual') and n:
             boundary.extend(boundary_rows(pool,rx,n,y,estimates,restricted,candidates))
+            if cfg.get('solver')=='dual':
+                fit = next(f for f in fits if f['split_id']==sid)
+                prevalence = fit['reference']['dual']['support_valid']
+                validity.extend(validity_rows(pool,rx,n,y,estimates,restricted['parallel'],
+                                              candidates,prob,prevalence))
         if cfg.get('solver')=='shortlist' and n:
             coverage.extend(shortlist_rows(pool,rx,n,y,candidates,estimates))
         contrasts = [('R42',name) for name in estimates if name!='R42']
@@ -264,6 +291,13 @@ def dump_unit(cfg, rt, root, pool, rx):
             contrasts.extend([('membership','actionable'),('actionable','conditional_cohort'),
                               ('conditional_cohort','joint'),('joint','budget'),('joint','consensus')])
             contrasts = list(dict.fromkeys(contrasts))
+        if cfg.get('solver')=='dual' and n:
+            contrasts.extend((a,b) for a in ('parallel','actionable','protect','r16','hybrid')
+                             for b in estimates if b not in ('R42',a))
+            contrasts.extend((a,'full') for a in estimates if a not in ('R42','full'))
+            contrasts.extend([('uncertain','dual'),('pooled','dual'),('uncertain','weak'),
+                              ('rank_only','hybrid'),('expected','uncertain')])
+            contrasts = list(dict.fromkeys(contrasts))
         for a,b in contrasts:
             first, second = estimates[a], estimates[b]
             gain = (first!=y)&(second==y)
@@ -275,20 +309,20 @@ def dump_unit(cfg, rt, root, pool, rx):
                 corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
                 old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
                 group_switched=int(((first<6)!=(second<6)).sum())))
-            if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist','risk'):
+            if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist','risk','dual'):
                 da = (y<6)&(restricted[a]==y)&(first>=6)
                 db = (y<6)&(restricted[b]==y)&(second>=6)
                 transitions[-1].update(displaced_before=int(da.sum()),displaced_after=int(db.sum()),
                     recovered=int((da&(second==y)).sum()),evicted=int((db&(first==y)).sum()),
                     old_rank_changes=int(((y<6)&(restricted[a]!=restricted[b])).sum()),
                     new_corrected=int(gain[y>=6].sum()),new_lost=int(harm[y>=6].sum()))
-                if cfg.get('solver') in ('gain','persistence','actions','shortlist','risk'):
+                if cfg.get('solver') in ('gain','persistence','actions','shortlist','risk','dual'):
                     switch = (first<6)!=(second<6)
                     transitions[-1].update(switch_gain=int((switch&gain).sum()),
                         switch_harm=int((switch&harm).sum()),
                         switch_neither=int((switch&~gain&~harm).sum()),
                         rank_gain=int((~switch&gain).sum()),rank_harm=int((~switch&harm).sum()))
-                    if cfg.get('solver')=='risk':
+                    if cfg.get('solver') in ('risk','dual'):
                         if a!='R42':
                             require(np.array_equal(switch,first!=second),'Non-boundary correction')
                         continue
@@ -346,6 +380,8 @@ def dump_unit(cfg, rt, root, pool, rx):
         result['coverage'] = coverage
     if boundary:
         result['boundary'] = boundary
+    if validity:
+        result['validity'] = validity
     return result
 
 
