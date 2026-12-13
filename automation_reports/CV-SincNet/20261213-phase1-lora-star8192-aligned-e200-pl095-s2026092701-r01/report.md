@@ -19,3 +19,7 @@
 N607 VERIFIED。单归档传输、远端编译、真实源 L16/U32 权重回读通过。控制器 PID 3503897，训练 PID 3504294，GPU 6。已核对父子关系、工作目录、命令、显存与增长日志。前 2 轮平均 19.74 秒，完整耗时以训练收尾为准。
 
 独立评分器 PID 34480。三行全部完成后汇总至 `E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/readout/three-seed-validation.json`。见[启动记录](E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/launch_readback.json)和[发布记录](E:/type10-7/local_artifacts/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/release/submit.json)。
+
+## 自动评分完成
+
+200 轮训练完成；源训练 2800/2800（100.00%），源验证 10597/12000（88.31%）。冻结 15 个目标接收机的 30000 条 clean 预测后独立评分：26695/30000（88.98%），Macro-F1 89.01%。PL 启用后接受/曝光 162808/672000。结果为单种子；目标基准此前已暴露。
