@@ -81,3 +81,19 @@ def test_raw_matrix(tmp_path):
         runner.verify(cfg,tmp_path)
     with pytest.raises(ValueError,match='K=5'):
         m.arms(1,5)
+
+
+def test_first_session_history_links_follow_the_available_intervention():
+    from experiments.pamf_phase2_practical.scalr_stability_readout import longitudinal
+    labels=np.arange(26)
+    bank={}
+    for n in (0,5,10,20):
+        q=labels[:6+n][::-1]
+        bank[n]=q,list(range(len(q))),{name:q.copy() for name in m.arms(5,n)}
+    bank[5][2]['history'][-1]=3
+    rows=longitudinal(bank,labels,'P','R')
+    matched={r['arm']:r for r in rows if r['n']==10 and r['cohort']=='old'}
+    assert matched['history_old']['before_correct']==5
+    assert matched['history_old']['regained']==1
+    assert matched['history_new']['before_correct']==6
+    assert matched['history_new']['regained']==0

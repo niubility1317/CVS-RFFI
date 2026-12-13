@@ -27,7 +27,12 @@ def longitudinal(history,labels,pool,rx):
         require(len(common)==len(q0) and np.all(labels[common]<len(classes)),
                 'Previous query cohort is not nested')
         for arm,pred in current.items():
-            prior = old[arm if before or arm=='R42' else 'B_R'][i]
+            prior_arm = arm if before or arm=='R42' else 'B_R'
+            if before==5 and arm in ('history_old','history_new'):
+                # No earlier new cohort at N5. The old-only intervention is
+                # exactly history, and the new-only intervention is parallel.
+                prior_arm = 'history' if arm=='history_old' else 'parallel'
+            prior = old[prior_arm][i]
             latest = pred[j]
             for region,keep in [('old',labels[common]<6),('past_new',labels[common]>=6)]:
                 if not keep.any():
