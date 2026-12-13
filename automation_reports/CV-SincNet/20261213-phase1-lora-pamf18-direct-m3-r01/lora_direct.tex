@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Cross-receiver identification on LoRa without restoration. Results are percentages (mean $\pm$ sample standard deviation over three model seeds). The six simulated conditions are weighted equally. Bold indicates the highest mean in each column. STAR uses simulated channel augmentation during training. PAMF does not.}
+\label{tab:lora_direct}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+Identifier & Clean accuracy & Six-condition accuracy & Six-condition macro-F1 \\
+\hline
+RIEI + PL & $57.56 \pm 18.98$ & $46.58 \pm 14.10$ & $44.40 \pm 15.78$ \\
+DRIFT + PL & $88.42 \pm 4.31$ & $\mathbf{69.29 \pm 5.86}$ & $\mathbf{70.07 \pm 5.39}$ \\
+IB-RFF + PL & $84.19 \pm 1.28$ & $49.02 \pm 3.03$ & $49.03 \pm 3.06$ \\
+SDG + PL & $87.40 \pm 2.05$ & $65.69 \pm 1.12$ & $65.58 \pm 1.90$ \\
+Receiver-agnostic RFFI + PL & $83.83 \pm 2.55$ & $63.57 \pm 1.61$ & $63.10 \pm 2.06$ \\
+STAR & $89.18 \pm 0.93$ & $53.05 \pm 1.82$ & $51.89 \pm 1.84$ \\
+PAMF & $\mathbf{94.60 \pm 0.23}$ & $62.53 \pm 0.50$ & $62.25 \pm 0.49$ \\
+\hline
+\end{tabular}
+\end{table*}
