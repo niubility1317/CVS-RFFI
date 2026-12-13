@@ -1,0 +1,863 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase2-scalr-dual-mix02-s2026092701-r17",
+  "group_id": "phase2-scalr-dual",
+  "display_name": "SCALR R17 可纠正概率、成对损失和双向风险控制",
+  "description": "固定 R13 排序，分开估计候选可纠正性和换组优势，通过双向误伤预算和弱旧类保护控制挤出。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "PAMF",
+    "Phase2",
+    "incremental",
+    "R42",
+    "SCALR-dual"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261213-phase2-scalr-persistence-mix02-s2026092701-r13",
+    "20261213-phase2-scalr-risk-mix02-s2026092701-r16"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户明确要求 R17，多版直接训练测试，暂不接入 DURA。",
+  "code": {
+    "commit": "8780b69770a1a893be270dacdb54c98719a3111d",
+    "checkout": "$WORKSPACE\\code\\worktrees\\standard_ce_baselines_20261010",
+    "environment": "$N607_PYTHON",
+    "cwd": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release"
+  },
+  "data": {
+    "dataset": "$N607_PROJECT/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "eq1 first256 float64 raw -> original FP32 unit-RMS -> fixed practical residual/post_sync/no additional EQ",
+    "contract_ref": "$N607_PROJECT/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-1",
+      "14-7",
+      "2-1"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX02:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX02:14-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX02:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:14-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:14-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:2-1"
+    ],
+    "split_id": {
+      "P01": {
+        "1-1": {
+          "5": [
+            "2364c11912f41a8ae6bc5cfb",
+            "ac2a57207546120e22780f9f",
+            "90a29e2474af819ed7782ab1",
+            "5501c66eb5a1018d42a5da00"
+          ]
+        },
+        "14-7": {
+          "5": [
+            "e0866cb77b493c913c580412",
+            "c05d28e45862a3794d0d5630",
+            "018ea45655e6e1ad21b26fad",
+            "779027b540712a1edf6ff318"
+          ]
+        },
+        "2-1": {
+          "5": [
+            "31a28d81e36520705a9756e8",
+            "b455946a0d4862f2b195a14d",
+            "792c98117f14d2182d1ff0d4",
+            "2476788eb10421ce436feecf"
+          ]
+        }
+      },
+      "P02": {
+        "1-1": {
+          "5": [
+            "f21f37638a9d10d5993a6287",
+            "496f1b6fa69cd113d23ced35",
+            "1b47cbfb2f6fc435df9a27da",
+            "14bd358585ad420b7e68586b"
+          ]
+        },
+        "14-7": {
+          "5": [
+            "61d92f193ea0b6959eb6895f",
+            "4e8a1612ee3215e8b0950142",
+            "fcd4d54d5800bb67e80107bf",
+            "548187270d13faeb014e670c"
+          ]
+        },
+        "2-1": {
+          "5": [
+            "8029a0dda8a13dd80a5d48fb",
+            "43a23b6bcb404296d7100ce8",
+            "2b8c222cd63a421c31b801bf",
+            "69e6a03c756383ddb0e5bb3e"
+          ]
+        }
+      },
+      "P03": {
+        "1-1": {
+          "5": [
+            "f83c073b33de9c51ae7961ac",
+            "cc377222bf60af00f5486c54",
+            "a056a1206a0109b8c1bf7eb0",
+            "7f7b7f716964c4426caa8b42"
+          ]
+        },
+        "14-7": {
+          "5": [
+            "3c5acf8cb5ff56d724e3b539",
+            "6f5a471a82f04167a53adfdd",
+            "f2a34ce5bd45bd91f87c69f2",
+            "854a6def84a55706cfe1c319"
+          ]
+        },
+        "2-1": {
+          "5": [
+            "ef9f9b390f13bc4fde875d50",
+            "8009e230d9f1a02f3521a965",
+            "c4de785fefe8128cf7b5955e",
+            "b25abdae928af0816734f181"
+          ]
+        }
+      }
+    },
+    "validation_ref": "$N607_PROJECT/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "$N607_PROJECT/runs/20261029-phase2-threepool-episodes-s2026102901-r01/capsules/{P01,P02,P03}/MIX02/{1-1,14-7,2-1}",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "episodes": [
+        "MIX02"
+      ],
+      "receivers": [
+        "1-1",
+        "14-7",
+        "2-1"
+      ],
+      "model_seeds": [
+        2026092701
+      ],
+      "query": "all registered complement S0Q0"
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "3 pools x 3 receiver MIX02 development. Disjoint raw IDs across pools; repeated observations possible across MIX01/02 within each pool. Historical exposure. S0Q0 only."
+  },
+  "checkpoint": {
+    "initialization": "reuse original full source-only Tri-SIG-TIME SSL",
+    "sources": [
+      "$N607_PROJECT/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source",
+      "$N607_PROJECT/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092701/source_orbit_cca.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "MATCHING_SOURCE_ONLY_FROZEN_REUSE",
+    "selection_rule": "R42 r07 s2026092701 Tri-SIG-TIME SSL E50/11100, no DURA at runtime, R40 C4/C8 source encoders, source K1. No new source training. Same F0 physical roles as prior R42. No old target states."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-scalr-dual-20261213",
+    "gpu_policy": "N607 3-6 GPUs from 0,1,2,3,4,7 with >=5500 MiB free, 1 additional worker per eligible device, <=2 visible training/prediction workers total per GPU. CPU scoring after global closure.",
+    "remote_run_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17",
+    "remote_log_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17",
+    "local_artifact_root": "$WORKSPACE\\local_artifacts\\20261213-phase2-scalr-dual-mix02-s2026092701-r17",
+    "launch_command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "<pool>/<RX>/predictions/fits.json",
+    "<pool>/<RX>/predictions/predictions.json",
+    "<pool>/<RX>/scores/metrics.json",
+    "<pool>/<RX>/scores/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "old and new macro recall",
+      "H_macro",
+      "macro F1",
+      "class floor",
+      "displacement",
+      "history retention",
+      "change count, harm and benefit by cohort",
+      "validity calibration",
+      "null switches",
+      "fit and state cost"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/*/*/predictions",
+    "scorer_ref": "experiments.pamf_phase2_practical.episodic_score.run",
+    "primary": "K5 N20 full vs R42 and R13 parallel, S0Q0. Nine paired cells.",
+    "secondary": "R16 controls and R17 variants at all increments. Brier score of joint winner validity, null switch rate, old extraction loss, class floor, conditional risk, prior cohorts and cost.",
+    "success": "N20 H >= +1pp vs R42, RX means nonnegative, B old C20 old/new drops <=1pp, lower N20 displacement vs R42. Relative to parallel, H and net correct improve at N20, displacement falls N20 and never rises at N5/10. Each C new recall drop <=0.5pp. Both group winners fixed. Only full pass permits 02 and 03. No test feedback."
+  },
+  "rows": [
+    {
+      "row_id": "P01-MIX02-RX1-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P01/MIX02/1-1",
+        "split_ids": {
+          "5": [
+            "2364c11912f41a8ae6bc5cfb",
+            "ac2a57207546120e22780f9f",
+            "90a29e2474af819ed7782ab1",
+            "5501c66eb5a1018d42a5da00"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0007",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 4746307018038072660,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P01/1-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P01-MIX02-RX14-7",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P01/MIX02/14-7",
+        "split_ids": {
+          "5": [
+            "e0866cb77b493c913c580412",
+            "c05d28e45862a3794d0d5630",
+            "018ea45655e6e1ad21b26fad",
+            "779027b540712a1edf6ff318"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0008",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 15185755052546276674,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P01/14-7",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P01-MIX02-RX2-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P01/MIX02/2-1",
+        "split_ids": {
+          "5": [
+            "31a28d81e36520705a9756e8",
+            "b455946a0d4862f2b195a14d",
+            "792c98117f14d2182d1ff0d4",
+            "2476788eb10421ce436feecf"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0009",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 1562670595522039962,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P01/2-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX1-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/1-1",
+        "split_ids": {
+          "5": [
+            "f21f37638a9d10d5993a6287",
+            "496f1b6fa69cd113d23ced35",
+            "1b47cbfb2f6fc435df9a27da",
+            "14bd358585ad420b7e68586b"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0168",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 8701517562316802021,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P02/1-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX14-7",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/14-7",
+        "split_ids": {
+          "5": [
+            "61d92f193ea0b6959eb6895f",
+            "4e8a1612ee3215e8b0950142",
+            "fcd4d54d5800bb67e80107bf",
+            "548187270d13faeb014e670c"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0169",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 7698352629541825410,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P02/14-7",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX2-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/2-1",
+        "split_ids": {
+          "5": [
+            "8029a0dda8a13dd80a5d48fb",
+            "43a23b6bcb404296d7100ce8",
+            "2b8c222cd63a421c31b801bf",
+            "69e6a03c756383ddb0e5bb3e"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0170",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P02/2-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX1-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/1-1",
+        "split_ids": {
+          "5": [
+            "f83c073b33de9c51ae7961ac",
+            "cc377222bf60af00f5486c54",
+            "a056a1206a0109b8c1bf7eb0",
+            "7f7b7f716964c4426caa8b42"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0329",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 5265708172909568630,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P03/1-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX14-7",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/14-7",
+        "split_ids": {
+          "5": [
+            "3c5acf8cb5ff56d724e3b539",
+            "6f5a471a82f04167a53adfdd",
+            "f2a34ce5bd45bd91f87c69f2",
+            "854a6def84a55706cfe1c319"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0330",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 110507823027406589,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P03/14-7",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX2-1",
+      "method": "SCALR-dual",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261213.json",
+      "resolved_config_ref": "$N607_PROJECT/releases/20261213-phase2-scalr-dual-mix02-s2026092701-r17-release/configs/pamf_phase2_scalr_dual_20261213.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/2-1",
+        "split_ids": {
+          "5": [
+            "ef9f9b390f13bc4fde875d50",
+            "8009e230d9f1a02f3521a965",
+            "c4de785fefe8128cf7b5955e",
+            "b25abdae928af0816734f181"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0331",
+        "arms_B": [
+          "B_R"
+        ],
+        "arms_C": [
+          "parallel",
+          "actionable",
+          "protect",
+          "r16",
+          "rank_only",
+          "hybrid",
+          "expected",
+          "uncertain",
+          "pooled",
+          "dual",
+          "weak",
+          "old_only",
+          "new_only",
+          "no_valid",
+          "no_pair",
+          "full"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "Outer 5-fold physical leave-out over entire R13 stack. Logistic validity and convex point-plus-pair loss by L-BFGS; per-direction ceilings from delete-fold harmful switches. No F updates.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/P03/2-1",
+      "log_path": "$N607_PROJECT/runs/20261213-phase2-scalr-dual-mix02-s2026092701-r17/worker<slot>.log (slot from pilot.log indices)",
+      "command": "$N607_PYTHON -u -m experiments.pamf_phase2_practical.scalr_stability_pilot launch --dual 1",
+      "expected_artifacts": [
+        "predictions/complete.json",
+        "scores/metrics.json",
+        "scores/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One seed MIX02, B1 + 16 arms x 3 stages, 49 rows per cell. 441 files globally frozen before independent scoring. Frozen parallel includes both group winners and a predicted correctness probability. No historical target state."
+  ],
+  "registered_at": "2026-12-13T08:56:38+00:00"
+}
