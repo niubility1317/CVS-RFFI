@@ -1,0 +1,353 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-riei-stability-s2026092702-m6-r01",
+  "group_id": "lora-riei-stability",
+  "display_name": "LoRa RIEI 702 解耦权重、启用时机和第二步学习率对照",
+  "description": "原模型与两步 Adam、完整 IQ、源星地增强不变。六条独立训练，另以同轮快照诊断末 16 轮 PL。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "riei",
+    "stability",
+    "seed702"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-lora-riei-full8192-pl-s2026092702-r01",
+    "20261213-phase1-lora-five-direct-m15-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求保持 RIEI 网络和核心机制，以 2026092702 并行加速训练并给出七景对照。",
+  "code": {
+    "commit": "c3f4adc078c6c825fb0c669e93176858ced2fa6f",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python PyTorch 2.1 CUDA 12.1. BF16 training conv, FP32 heads, loss and eval.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "2×8192 native IQ with original per-packet RMS",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "L_s 两次全长模拟固定 2026112548。目标 full_native 2026112207 / target / scene / rx / index，同 PAMF。原生 post-sync，无均衡，补偿已知数值时延。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "claim_scope": "已曝光 LoRa 划分，固定 702 的探索对比，目标不选模，不推断跨种子稳定性。"
+  },
+  "checkpoint": {
+    "initialization": "six scratch fits, one matched noPL diagnostic resumed with optimizer and sampler state from fast epoch 184",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/fast/e184.pt"
+    ],
+    "contract_check_ref": "同一 392005 L/U/V 角色。原 E198 只在独立 smoke 加载。",
+    "provenance_verdict": "原权重随机初始化、源验证选择，训练无目标读取。E184 来自本次纯源 fast 未读目标，分叉保持母模型和优化器。",
+    "selection_rule": "E185–200, highest fixed stratified source V500 accuracy then lowest NLL. Score full L/V and all 7 target views."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261213-phase1-lora-riei-stability-s2026092702-m6-r01",
+    "gpu_policy": "0–7，至少 9000 MiB 空闲，每卡最多一条本实验，计入其他训练后至多两条。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 - < E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/publish.py (cwd E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010)",
+    "stop_rule": "源 smoke、协议、非有限值、训练或预测技术失败停止派发，保留当前运行及产物。性能不触发重跑。"
+  },
+  "expected_artifacts": [
+    "epoch logs, stage best.pt, source complete, E184 diagnostic fork",
+    "7 × 105 views frozen",
+    "seven independent scores + original comparison"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "PL accepted/exposed",
+      "seconds",
+      "peak GPU",
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.riei_stability collect E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "fast",
+      "method": "RIEI fast",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/fast/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 1.2 after epoch 0; encoder second step lr ×1; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/fast",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/fast.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json fast",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/fast/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/fast/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-fast.json"
+      ]
+    },
+    {
+      "row_id": "w03",
+      "method": "RIEI w03",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w03/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 0.3 after epoch 0; encoder second step lr ×1; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w03",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/w03.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json w03",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w03/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/w03/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-w03.json"
+      ]
+    },
+    {
+      "row_id": "w06",
+      "method": "RIEI w06",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w06/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 0.6 after epoch 0; encoder second step lr ×1; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w06",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/w06.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json w06",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/w06/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/w06/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-w06.json"
+      ]
+    },
+    {
+      "row_id": "delay30",
+      "method": "RIEI delay30",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/delay30/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 1.2 after epoch 30; encoder second step lr ×1; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/delay30",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/delay30.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json delay30",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/delay30/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/delay30/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-delay30.json"
+      ]
+    },
+    {
+      "row_id": "lr25",
+      "method": "RIEI lr25",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/lr25/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 1.2 after epoch 0; encoder second step lr ×0.25; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/lr25",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/lr25.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json lr25",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/lr25/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/lr25/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-lr25.json"
+      ]
+    },
+    {
+      "row_id": "combined",
+      "method": "RIEI combined",
+      "purpose": "fixed optimizer comparison",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/combined/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 0.6 after epoch 30; encoder second step lr ×0.25; PL .95 last 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/combined",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/combined.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json combined",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/combined/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/combined/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-combined.json"
+      ]
+    },
+    {
+      "row_id": "noPL",
+      "method": "RIEI noPL",
+      "purpose": "paired no PL diagnostic",
+      "config_ref": "experiments/pamf_lora_main/riei_stability.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/noPL/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two fused Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 16,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs cumulative, L32, sat .5, LS .01. MI and IE 1.2 after epoch 0; encoder second step lr ×1; same E184 fork no PL",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/noPL",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/logs/noPL.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_stability chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-riei-stability-s2026092702-m6-r01-release/runtime.json noPL",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/F/noPL/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/predictions/noPL/complete.json",
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-riei-stability-s2026092702-m6-r01/readout/scores-noPL.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-13T14:19:20+00:00"
+}

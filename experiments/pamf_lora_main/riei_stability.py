@@ -14,7 +14,7 @@ from . import native_iq_train as native, native_iq_models as models, ra_author_p
 from .native_iq_full8192_adapter import iq_tensor
 from .five_direct import slots, read, write, TARGET, VIEWS, LIMIT, RUN as PREVIOUS
 
-RUN = '20261213-phase1-lora-riei-stability-s2026092702-m6-r01'
+RUN = '20261213-phase1-lora-riei-stability-s2026092702-m6-r02'
 MODULE = 'experiments.pamf_lora_main.riei_stability'
 SEED = 2026092702
 # MI and cross entropy coefficients, first epoch without disentanglement through
@@ -72,7 +72,7 @@ def kernels(model):
 
 def optim(model):
     def adam(params):
-        return torch.optim.Adam(params,lr=1e-4,weight_decay=1e-4,fused=True)
+        return torch.optim.Adam(params,lr=1e-4,weight_decay=1e-4,fused=False,foreach=False)
     return adam(list(model.ec.parameters())+list(model.rc.parameters())),adam(model.fed.parameters())
 
 
@@ -339,8 +339,11 @@ def dispatch(rt,path):
         time.sleep(15)
     cfg=root/'configs/smoke.json'
     write(cfg,job(rt,'smoke'))
-    subprocess.run([sys.executable,'-u','-m',MODULE,'smoke',str(cfg),'fast'],
-                   env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(available[0])),check=True)
+    smoke_run=subprocess.run([sys.executable,'-u','-m',MODULE,'smoke',str(cfg),'fast'],
+                   env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(available[0])))
+    if smoke_run.returncode:
+        write(state,dict(status='FAILED',errors=['smoke']),state=True)
+        raise RuntimeError('Source smoke failed')
     running,pending,done,failed={},list(ARMS),[],[]
     while running or pending:
         for g,(arm,p) in list(running.items()):
