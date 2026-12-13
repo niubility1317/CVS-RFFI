@@ -1,4 +1,4 @@
-"""Offline R10/R11 tables from the aggregate gzip emitted by scalr_stability_readout."""
+"""Offline R10-R12 tables from the aggregate gzip emitted by scalr_stability_readout."""
 from collections import defaultdict
 import csv
 import gzip
@@ -28,7 +28,8 @@ def aggregate(raw):
         pool,rx = unit.split('-',1)
         by = {(r['n'],r['arm']):r for r in item['rows']}
         counter = (20,'guard') in by
-        expected = 47 if counter else 66
+        gain_pilot = (20,'r11') in by
+        expected = 53 if gain_pilot else 47 if counter else 66
         if len(by)!=expected or len(item['rows'])!=expected:
             raise ValueError('Incomplete pilot or reference results')
         for (n,arm),row in by.items():
@@ -67,6 +68,8 @@ def aggregate(raw):
                     d.update({'cap_'+k:v for k,v in a['cap'].items()})
                     for variant,params in a['steps'].items():
                         d.update({variant+'_'+k:v for k,v in params.items()})
+                    if gain_pilot:
+                        d.update(a['gain'])
                 cal.append(dict(pool=pool,rx=rx,k=5,n=n,**d))
     def groups(rows,keys):
         out = defaultdict(list)
@@ -89,6 +92,13 @@ def aggregate(raw):
         v = dict(key,delta_pp=mean(d),wins=sum(x>0 for x in d),losses=sum(x<0 for x in d),
                  worst_pp=min(d))
         v.update({k:sum(r[k] for r in rows) for k in COUNTS})
+        if 'switch_neither' in rows[0]:
+            for m in ('switch_gain','switch_harm','switch_neither','rank_gain','rank_harm'):
+                v[m] = sum(r[m] for r in rows)
+            if (v['group_switched']!=v['switch_gain']+v['switch_harm']+v['switch_neither']
+                    or v['corrected']!=v['switch_gain']+v['rank_gain']
+                    or v['lost']!=v['switch_harm']+v['rank_harm']):
+                raise ValueError('Switch and rank counts do not balance')
         for axis in ('pool','rx'):
             for label in sorted({r[axis] for r in rows}):
                 v[axis+'_'+label] = mean(r['delta_pp'] for r in rows if r[axis]==label)
@@ -100,7 +110,14 @@ def aggregate(raw):
     B_pp = 100*(lookup[0,'B_R']['old']-lookup[0,'R42']['old'])
     checks = dict(H=main['delta_pp']>=1,rx=min(x for k,x in main.items() if k.startswith('rx_'))>=0,
                   recall=min(B_pp,main['old_pp'],main['new_pp'])>=-1,displacement=main['displacement_pp']<0)
-    if (20,'guard') in lookup:
+    if (20,'r11') in lookup:
+        def change(arm):
+            return next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'stage_veto',arm))
+        direct,proposal = change('full'),change('r11')
+        checks.update(old_retained=direct['old_pp']>=-1.,useful_switches=direct['net']>0,
+                      fewer_neither=direct['switch_neither']<proposal['switch_neither'],
+                      better_H=direct['delta_pp']>0)
+    elif (20,'guard') in lookup:
         direct = next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'guard','full'))
         checks.update(new_recovery=direct['new_pp']>0 and direct['new_to_old_pp']<0,
                       old_retained=direct['old_pp']>=-1.)
