@@ -1,5 +1,6 @@
 """Source-augmented six-block PAMF, native Full LoRa test."""
 from pathlib import Path
+import json
 import os
 import sys
 import time
@@ -7,7 +8,7 @@ import subprocess
 import numpy as np
 from .five_direct import SEEDS, TARGET, VIEWS, LIMIT, slots, read, write, RUN as PRIOR
 
-RUN = '20261213-phase1-lora-pamf18-sat-m3-r01'
+RUN = '20261213-phase1-lora-pamf18-sat-m3-r02'
 MOD = 'experiments.pamf_lora_main.pamf18_sat'
 
 
@@ -295,7 +296,6 @@ def collect(workspace, dataset):
     conn = [_ssh_program(),'-F',str(workspace/'tools/n607_ssh_config'),'-T','-o','BatchMode=yes',
             '-o','ConnectTimeout=10','N607']
     while True:
-        import json
         state = json.loads(subprocess.check_output([*conn, f'cat {folder}/state.json'],
             timeout=25, **_quiet_child_options()))
         for seed in state.get('completed',[]):
