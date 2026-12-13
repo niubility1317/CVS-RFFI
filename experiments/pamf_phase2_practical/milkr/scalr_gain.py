@@ -28,6 +28,8 @@ class Pairs:
     indices: np.ndarray
     slope: np.ndarray
     bias: np.ndarray
+    gram: np.ndarray
+    class_rows: np.ndarray
 
     def margin(self,cross,a,b):
         take = self.indices[a,b]
@@ -67,7 +69,7 @@ def pairs(G,y):
     index[a,b] = index[b,a] = ids
     alpha[a,b],alpha[b,a] = weights,-weights
     bias[a,b],bias[b,a] = offset,-offset
-    return Pairs(index,alpha,bias)
+    return Pairs(index,alpha,bias,G,rows)
 
 
 def _pairs(source):

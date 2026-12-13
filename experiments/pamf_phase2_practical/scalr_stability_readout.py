@@ -43,6 +43,42 @@ def longitudinal(history,labels,pool,rx):
     return rows
 
 
+def shortlist_rows(pool,rx,n,y,bank,estimates):
+    """Conditional group coverage and realized coverage are different quantities."""
+    ref = estimates['parallel']
+    routed = (ref<6)==(y<6)
+    require(bank.shape==(len(y),12),'Missing candidate rows')
+    for j,cut in ((0,0),(6,6)):
+        ids = bank[:,j:j+5]
+        require(np.all((ids>=cut)&(ids<(6 if j==0 else n+6))) and
+                np.all(np.diff(np.sort(ids,axis=1),axis=1)>0),'Invalid shortlist')
+    require(np.array_equal(ref,np.where(ref<6,bank[:,0],bank[:,6])),'Candidate winner mismatch')
+    ranks = np.where((y<6)[:,None],bank[:,:5],bank[:,6:11])
+    k = np.where(y<6,bank[:,5],bank[:,11])
+    require(np.all((k>=2)&(k<=5)),'Bad candidate width')
+    pos = np.where(ranks==y[:,None],np.arange(1,6),6).min(1)
+    previous = {5:0,10:5,20:10}[n]
+    for label,sel in [('old',y<6),('new',y>=6),('past_new',(y>=6)&(y<6+previous)),
+                      ('added',y>=6+previous)]:
+        if not sel.any():
+            continue
+        def count(mask):
+            return int((sel&mask).sum())
+        base = dict(pool=pool,rx=rx,n=n,cohort=label,query=int(sel.sum()),
+                    routed=count(routed),mean_width=float(k[sel].mean()))
+        for name,width in [('1',1),('2',2),('3',3),('5',5),('adaptive',k)]:
+            base['hit_'+name] = count(pos<=width)
+            base['reachable_'+name] = count((pos<=width)&routed)
+        require(base['reachable_1']==count(ref==y),'Wrong top-one count')
+        for arm,answer in estimates.items():
+            if arm in ('R42','guard','URP','stage_veto','r11','both_rank','r12'):
+                continue
+            good = (ref!=y)&(answer==y)
+            yield dict(**base,arm=arm,correct=count(answer==y),from_second=count(good&(pos==2)),
+                       from_deep=count(good&(pos>=3)&(pos<=5)),from_beyond=count(good&(pos==6)),
+                       lost=count((ref==y)&(answer!=y)))
+
+
 def dump_unit(cfg, rt, root, pool, rx):
     base = Path(rt['data_root'])
     capsule = f"capsules/{pool}/{cfg['mix']}/{rx}"
@@ -75,7 +111,7 @@ def dump_unit(cfg, rt, root, pool, rx):
     require(set(r['split_id'] for r in results)==expected and expected<=refs.keys(), 'Wrong split')
     fits = read(current/'fits.json')
     require(len(results)==sum(len(f['arms']) for f in fits),'Score row count mismatch')
-    stats, transitions, history = [], [], {}
+    stats, transitions, history, coverage = [], [], {}, []
     with np.load(base/'score_only'/pool/cfg['mix']/(rx+'.npz')) as truth:
         labels = truth['labels']
     for sid in sorted(expected):
@@ -86,6 +122,7 @@ def dump_unit(cfg, rt, root, pool, rx):
                 'Ablation labels differ')
         rows = {'R42':ref, **{r['arm']:r for r in existing}}
         query, estimates, restricted = None, {}, {}
+        candidates = None
         for name, row in rows.items():
             require(row['registered_classes']==ref['registered_classes'] and row['input_path']=='S0Q0'
                     and row['k']==k and row['new_count']==n and row['stage']==ref['stage'],
@@ -97,7 +134,9 @@ def dump_unit(cfg, rt, root, pool, rx):
                     query, y = indices, labels[indices]
                 require(np.array_equal(indices,query),'Physical query order differs')
                 estimates[name] = pred['predicted_indices']
-                if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions'):
+                if cfg.get('solver')=='shortlist' and n and name=='parallel':
+                    candidates = pred['candidates']
+                if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist'):
                     restricted[name] = pred['old_restricted_indices']
             m = row['metrics']
             require(int((estimates[name]==y).sum())==m['correct']
@@ -117,8 +156,10 @@ def dump_unit(cfg, rt, root, pool, rx):
                       old_to_new=np.mean(matrix[:6,6:].sum(1)/count[:6]) if n else None,
                       new_to_old=np.mean(matrix[6:,:6].sum(1)/count[6:]) if n else None,
                       detail=detail))
-        if cfg.get('solver') in ('persistence','actions'):
+        if cfg.get('solver') in ('persistence','actions','shortlist'):
             history[n] = query,ref['registered_classes'],estimates
+        if cfg.get('solver')=='shortlist' and n:
+            coverage.extend(shortlist_rows(pool,rx,n,y,candidates,estimates))
         contrasts = [('R42',name) for name in estimates if name!='R42']
         controls = [('membership','utility'),('utility','stable'),('local','local_stable'),
                     ('stable','local_stable'),('local_stable','harmonic'),('reference','memory'),
@@ -170,6 +211,15 @@ def dump_unit(cfg, rt, root, pool, rx):
                               ('switch_value','switch_safe'),('prior_only','no_graph'),
                               ('no_graph','no_risk'),('full','open_value')])
             contrasts = list(dict.fromkeys(contrasts))
+        if cfg.get('solver')=='shortlist' and n:
+            contrasts.extend((a,b) for a in ('stage_veto','both_rank','parallel','local','history')
+                             for b in estimates if b not in ('R42',a))
+            contrasts.extend((a,'full') for a in estimates if a not in ('R42','full'))
+            contrasts.extend([('pair2','pair3'),('pair2','pair5'),('pair2','pair_auto'),
+                              ('pair_auto','local'),('isotropic','hetero'),('hetero','local'),
+                              ('stable','full'),('history_hard','history'),
+                              ('local','full_raw'),('full_raw','full')])
+            contrasts = list(dict.fromkeys(contrasts))
         for a,b in contrasts:
             first, second = estimates[a], estimates[b]
             gain = (first!=y)&(second==y)
@@ -181,19 +231,23 @@ def dump_unit(cfg, rt, root, pool, rx):
                 corrected=int(gain.sum()),lost=int(harm.sum()),changed=int((first!=second).sum()),
                 old_corrected=int(gain[y<6].sum()),old_lost=int(harm[y<6].sum()),
                 group_switched=int(((first<6)!=(second<6)).sum())))
-            if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions'):
+            if cfg.get('solver') in ('decoupled','counter','gain','persistence','actions','shortlist'):
                 da = (y<6)&(restricted[a]==y)&(first>=6)
                 db = (y<6)&(restricted[b]==y)&(second>=6)
                 transitions[-1].update(displaced_before=int(da.sum()),displaced_after=int(db.sum()),
                     recovered=int((da&(second==y)).sum()),evicted=int((db&(first==y)).sum()),
                     old_rank_changes=int(((y<6)&(restricted[a]!=restricted[b])).sum()),
                     new_corrected=int(gain[y>=6].sum()),new_lost=int(harm[y>=6].sum()))
-                if cfg.get('solver') in ('gain','persistence','actions'):
+                if cfg.get('solver') in ('gain','persistence','actions','shortlist'):
                     switch = (first<6)!=(second<6)
                     transitions[-1].update(switch_gain=int((switch&gain).sum()),
                         switch_harm=int((switch&harm).sum()),
                         switch_neither=int((switch&~gain&~harm).sum()),
                         rank_gain=int((~switch&gain).sum()),rank_harm=int((~switch&harm).sum()))
+                    if cfg.get('solver')=='shortlist':
+                        if a=='parallel' and b not in ('URP','guard','stage_veto','both_rank','r11','r12'):
+                            require(same_group,'Shortlist changed decision group')
+                        continue
                     if cfg.get('solver')=='actions':
                         if a=='stage_veto' and b in ('graph_rank','identity_rank','rank_safe'):
                             require(same_group,'Rank-only policy changed group')
@@ -240,6 +294,8 @@ def dump_unit(cfg, rt, root, pool, rx):
     result = dict(rows=stats, changes=transitions, fits=fits, timings=read(current/'complete.json'))
     if history:
         result['retention'] = longitudinal(history,labels,pool,rx)
+    if coverage:
+        result['coverage'] = coverage
     return result
 
 

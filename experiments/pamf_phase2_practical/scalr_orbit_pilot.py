@@ -21,6 +21,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 
 def solver(cfg):
+    if cfg.get('solver') == 'shortlist':
+        from .milkr import scalr_shortlist
+        return scalr_shortlist
     if cfg.get('solver') == 'actions':
         from .milkr import scalr_actions
         return scalr_actions
@@ -125,7 +128,7 @@ def train(cfg, rt, rx, cap, models, out):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
             if cfg.get('solver') in ('oneshot', 'stability', 'centroid', 'decoupled', 'counter',
-                                      'gain', 'persistence', 'actions'):
+                                      'gain', 'persistence', 'actions', 'shortlist'):
                 physical_rows, tau = len(state.source.y), state.source.experts[0].tau
             else:
                 geometry = state.heads if cfg.get('solver') == 'complement' else state.phase
@@ -167,16 +170,22 @@ def predict(cfg, rt, root, rx, models):
         which = pos[indices]
         arms = solver(cfg).arms(k, n)
         predictions = {a: np.empty((len(indices), 2), np.int16) for a in arms}
+        candidates = (np.empty((len(indices),12),np.int16)
+                      if cfg.get('solver')=='shortlist' and n else None)
         for i in range(0, len(which), size):
             take = which[i:i+size]
-            values = state.evaluate(subset(features, take), x[take], p[take])
+            if candidates is None:
+                values = state.evaluate(subset(features, take), x[take], p[take])
+            else:
+                values, candidates[i:i+size] = state.decisions(subset(features,take))
             require(set(values) == set(arms), 'Unexpected ablation')
             for name, score in values.items():
                 predictions[name][i:i+size] = np.column_stack(_decisions(score, spec['registered_classes']))
         for name, array in predictions.items():
             path = f'{name}-K{k}-N{n}-S0Q0.npz'
+            extra = dict(candidates=candidates) if candidates is not None and name=='parallel' else {}
             np.savez_compressed(out / path, query_indices=indices, predicted_indices=array[:, 0],
-                                old_restricted_indices=array[:, 1])
+                                old_restricted_indices=array[:, 1], **extra)
             rows.append(dict(arm=name, k=k, new_count=n, stage='C' if n else 'B', input_path='S0Q0',
                     split_id=spec['split_id'], registered_classes=spec['registered_classes'],
                     prediction=path, query_count=len(indices)))

@@ -1,4 +1,4 @@
-"""Offline R10-R14 tables from the aggregate gzip emitted by scalr_stability_readout."""
+"""Offline R10-R15 tables from the aggregate gzip emitted by scalr_stability_readout."""
 from collections import defaultdict
 import csv
 import gzip
@@ -29,7 +29,7 @@ def aggregate(raw):
         by = {(r['n'],r['arm']):r for r in item['rows']}
         counter = (20,'guard') in by
         gain_pilot = (20,'r11') in by
-        expected = (65 if (20,'r13') in by else 59 if (20,'r12') in by
+        expected = (66 if (20,'pair_auto') in by else 65 if (20,'r13') in by else 59 if (20,'r12') in by
                     else 53 if gain_pilot else 47 if counter else 66)
         if len(by)!=expected or len(item['rows'])!=expected:
             raise ValueError('Incomplete pilot or reference results')
@@ -73,6 +73,7 @@ def aggregate(raw):
                         d.update(a['gain'])
                         d.update(a.get('persistence',{}))
                         d.update(a.get('actions',{}))
+                        d.update(a.get('shortlist',{}))
                 cal.append(dict(pool=pool,rx=rx,k=5,n=n,**d))
     def groups(rows,keys):
         out = defaultdict(list)
@@ -113,7 +114,12 @@ def aggregate(raw):
     B_pp = 100*(lookup[0,'B_R']['old']-lookup[0,'R42']['old'])
     checks = dict(H=main['delta_pp']>=1,rx=min(x for k,x in main.items() if k.startswith('rx_'))>=0,
                   recall=min(B_pp,main['old_pp'],main['new_pp'])>=-1,displacement=main['displacement_pp']<0)
-    if (20,'r13') in lookup:
+    if (20,'pair_auto') in lookup:
+        direct = next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'parallel','full'))
+        checks.update(better_H=direct['delta_pp']>0,better_net=direct['net']>0,
+                      old_retained=direct['old_pp']>=-1.,new_retained=direct['new_pp']>=-1.,
+                      fixed_boundary=direct['group_switched']==0)
+    elif (20,'r13') in lookup:
         def change(control):
             return next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,control,'full'))
         direct = change('parallel')
@@ -148,6 +154,8 @@ def main(source,dest):
     data,verdict = aggregate(raw)
     if 'retention' in next(iter(raw.values())):
         data['retention'] = [row for item in raw.values() for row in item['retention']]
+    if 'coverage' in next(iter(raw.values())):
+        data['coverage'] = [row for item in raw.values() for row in item['coverage']]
     dest.mkdir(exist_ok=False)
     for name,rows in data.items():
         with (dest/(name+'.csv')).open('x',encoding='utf-8',newline='') as f:
