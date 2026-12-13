@@ -34,10 +34,25 @@ ROWS['joint_lr'] = dict(ROWS['joint'], lr=.0006)
 ROWS['joint_noise'] = dict(ROWS['joint'], ordinary_std=.015)
 DETAIL_RUN = '20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01'
 DETAIL_ROWS = {name:dict(DEFAULT,mode=name) for name in dsp.DETAIL}
+TUNE_RUN = '20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01'
+# The unperturbed 3e-4 cell is the existing detail/full run.
+TUNE_ROWS = {
+    'full_lr': dict(DETAIL_ROWS['full'], lr=.0006),
+    'full_jitter': dict(DETAIL_ROWS['full'], warm_std=.06),
+    'full_lr_jitter': dict(DETAIL_ROWS['full'], lr=.0006, warm_std=.06),
+    'full_lr_strong': dict(DETAIL_ROWS['full'], lr=.0006, warm_std=.15),
+}
 
 
 def matrix(rt):
-    return DETAIL_ROWS if Path(rt['run_root']).name == DETAIL_RUN else ROWS
+    return {DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS}.get(Path(rt['run_root']).name, ROWS)
+
+
+def warm_input(x, row, gen):
+    std = row.get('warm_std',0.)
+    if std == 0.:
+        return x
+    return x + std*torch.randn(x.shape,generator=gen,device=x.device,dtype=x.dtype)
 
 
 class Reader(torch.nn.Module):
@@ -79,7 +94,7 @@ def smoke(rt):
     seed_all(SEED)
     model = Reader('cpu')
     rows = {}
-    modes = dsp.DETAIL if matrix(rt) is DETAIL_ROWS else dsp.MODES
+    modes = tuple(dict.fromkeys(row['mode'] for row in matrix(rt).values()))
     for mode in modes:
         inputs, (y,rx) = source_inputs(rt, 'L_s', mode, 64)
         norm = dsp.calibration(inputs)
@@ -94,11 +109,17 @@ def smoke(rt):
     indices = next(batches(y, rx, np.random.default_rng(721)))[:8]
     source = Path(rt['source_root'])
     packet = native(source, 'L_s', len(y))[indices]
-    mode = 'hybrid' if matrix(rt) is DETAIL_ROWS else 'joint'
+    example = next(reversed(matrix(rt)))
+    row = matrix(rt)[example]
+    mode = row['mode']
     raw = dsp.encode(dsp.aperture(packet), mode)
     xx = tensor(dsp.normalize(raw, dsp.calibration(raw)))
     yy, rr = tensor(y[indices]), tensor(rx[indices])
-    lab, u, kept = fast_repl(model, xx, yy, rr, xx, rr, 1, matrix(rt)[mode], force=yy)
+    if row.get('warm_std'):
+        noisy = warm_input(xx,row,torch.Generator().manual_seed(SEED+11))
+        if torch.equal(noisy,xx) or not torch.isfinite(model(noisy)[0]).all():
+            raise ValueError('Invalid L training jitter')
+    lab, u, kept = fast_repl(model, xx, yy, rr, xx, rr, 1, row, force=yy)
     norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 5., error_if_nonfinite=True)
     if kept != len(yy) or norm <= 0 or not torch.isfinite(lab+u):
         raise ValueError('Invalid W24 REPL smoke')
@@ -143,6 +164,7 @@ def train(rt, name):
                    warm=WARM*STEPS,decay_end=EPOCHS*STEPS))
     rng = np.random.default_rng(721)
     gen = torch.Generator(device='cuda:0').manual_seed(SEED)
+    noise_gen = torch.Generator(device='cuda:0').manual_seed(SEED+11)
     initial = clean_validation(f,v,vy,vr)
     write(out/'initial.json',dict(V=initial,prepare_seconds=ready-t0))
     started = time.monotonic()
@@ -164,7 +186,7 @@ def train(rt, name):
                 step += 1
                 opt.zero_grad(set_to_none=True)
                 if not joint:
-                    lab = graph(x[i],y[i])
+                    lab = graph(warm_input(x[i],row,noise_gen),y[i])
                 else:
                     lab, unlab, n = fast_repl(f,x[i],y[i],rx[i],u[pos],ur[pos],step,row)
                     su += float(unlab)

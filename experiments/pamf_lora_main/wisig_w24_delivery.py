@@ -17,15 +17,15 @@ from .publish import release, release_commit
 from .scoring import macro_f1
 from .tri_clean95 import NATIVE_WIDE_RUN, NATIVE_WIDE_ROWS
 from .tri_clean95_delivery import frozen_predictions
-from .wisig_w24 import RUN, ROWS, SEED, DETAIL_RUN, DETAIL_ROWS
+from .wisig_w24 import RUN, ROWS, SEED, DETAIL_RUN, DETAIL_ROWS, TUNE_RUN, TUNE_ROWS
 
 
-def publish(repo, output, context, ssh_config, detail=False):
+def publish(repo, output, context, ssh_config, detail=False, tune=False):
     ctx = read(context)
     rt = {k:ctx[k] for k in ('project','python','frozen_sources')}
     project = PurePosixPath(rt['project'])
     data = project/'releases'/f'{DATA_RUN}-release'/'data'
-    run = DETAIL_RUN if detail else RUN
+    run = TUNE_RUN if tune else DETAIL_RUN if detail else RUN
     rt.update(run_id=run,code_commit=release_commit(repo),runner='experiments.pamf_lora_main.wisig_w24',
               release_root=str(project/'releases'/f'{run}-release'),run_root=str(project/'runs'/run),
               parent_root=str(project/'runs'/DATA_RUN),source_root=str(data/'source'),
@@ -33,6 +33,8 @@ def publish(repo, output, context, ssh_config, detail=False):
               allowed_gpus=[6,4,3,1,5,0,2,7],max_workers=6,max_compute_processes=6,min_free_mib=4096)
     if detail:
         rt.update(allowed_gpus=[4,3,1,6,0,5,2,7],min_free_mib=6144,max_workers=4)
+    if tune:
+        rt.update(allowed_gpus=[1,5,2,7], min_free_mib=5120, max_workers=4)
     release(repo,output,rt,ssh_config)
 
 
@@ -83,9 +85,9 @@ def paired(truth, old, pred):
 def score(submit, output, dataset, ssh_config, baseline):
     root = read(submit)['run_root']
     run = PurePosixPath(root).name
-    if run not in (RUN,DETAIL_RUN):
+    if run not in (RUN,DETAIL_RUN,TUNE_RUN):
         raise ValueError('Wrong W24 release')
-    rows = DETAIL_ROWS if run == DETAIL_RUN else ROWS
+    rows = {RUN:ROWS,DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS}[run]
     conn = ['ssh','-F',str(ssh_config),'-T','-o','BatchMode=yes','-o','ConnectTimeout=10','N607']
     output.mkdir(exist_ok=False,parents=True)
     old = frozen_predictions(baseline,['phase_native24'],qualified_rows=NATIVE_WIDE_ROWS)['phase_native24']
@@ -128,7 +130,9 @@ if __name__ == '__main__':
                         ('score',('submit','output','dataset','ssh-config','baseline'))]:
         p = commands.add_parser(name)
         if name == 'publish':
-            p.add_argument('--detail',action='store_true')
+            variant = p.add_mutually_exclusive_group()
+            variant.add_argument('--detail',action='store_true')
+            variant.add_argument('--tune',action='store_true')
         for field in fields:
             p.add_argument('--'+field,type=Path,required=True)
     kwargs = vars(parser.parse_args())

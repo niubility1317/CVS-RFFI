@@ -29,6 +29,17 @@ def test_detail_plan_and_original_plan_stay_separate():
     assert set(run.matrix({'run_root':run.RUN})).isdisjoint(dsp.DETAIL)
 
 
+def test_supervised_jitter_uses_separate_rng_and_preserves_cached_input():
+    import torch
+    x = torch.zeros(8,6,2,256)
+    g = torch.Generator().manual_seed(45)
+    state = torch.random.get_rng_state()
+    assert run.warm_input(x,run.TUNE_ROWS['full_lr'],g) is x
+    out = run.warm_input(x,run.TUNE_ROWS['full_lr_jitter'],g)
+    assert not x.any() and .058 < out.std().item() < .062
+    assert torch.equal(torch.random.get_rng_state(),state)
+
+
 def test_missing_edges_and_invalid_packets_fail():
     with pytest.raises(ValueError,match='W24'):
         dsp.encode(np.zeros((1,8,2,384)),'phase')
