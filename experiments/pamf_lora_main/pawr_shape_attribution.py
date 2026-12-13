@@ -76,6 +76,7 @@ def analyze(root, side):
     pilot = meta["seed"] == 2026122283 and meta["additional_draws"] == [12, 13, 14]
     pilot |= meta["seed"] in (2026122293, 2026122303) and meta["additional_draws"] == [15, 16, 17]
     pilot |= meta["seed"] == 2026122323 and meta["additional_draws"] == [18, 19, 20]
+    pilot |= meta["seed"] in (2026122333, 2026122343) and meta["additional_draws"] == [21, 22, 23]
     if meta["side"] != side or meta["hold"] != [450]*(1 if pilot else 6 if side == "wisig" else 2):
         raise ValueError("Different cohort")
     groups, names = [], None

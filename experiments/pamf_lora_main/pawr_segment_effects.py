@@ -23,7 +23,7 @@ def read(directory, side):
             or list(obj["methods"]) != meta["methods"] or meta["archive_seed"] != 2026122103):
         raise ValueError("Expected group zero, original controls and recorded decision fields")
     fixed, outputs, role, eligible, support = [torch.stack([v[k] for v in obj["panels"]]) for k in range(5)]
-    if outputs.shape != (13, 450, 3, 18) or outputs.dtype != torch.bool:
+    if outputs.shape != (13, 450, len(meta["methods"]), 18) or outputs.dtype != torch.bool:
         raise ValueError("Incomplete paired Boolean predictions")
     choices = dict(zip(obj["actions"], outputs.unbind(-1), strict=True))
     if not (choices["reference"] == choices["reference"][..., :1]).all():
@@ -123,17 +123,77 @@ def summary(runs, side, include_codes):
     return out
 
 
+def migration(full, before, reference):
+    """Partition paired changes by the state before any correction."""
+    return dict(repaired=int((full & ~before & reference).sum()),
+                newly_rescued=int((full & ~before & ~reference).sum()),
+                newly_harmed=int((~full & before & reference).sum()),
+                lost_rescue=int((~full & before & ~reference).sum()))
+
+
+def envelope(bend, gates, ref, native, pawr):
+    """Partition realized new rescues and new damage without choosing on these flags."""
+    if not torch.equal(bend[..., 0], gates[..., 0]):
+        raise ValueError("Different V17 anchors")
+    parent = bend[..., 0]
+    matrix = torch.cat((bend[..., 1:], gates[..., 1:]), -1)
+    results = {}
+    for name, need, outcome in (("gained", ~parent, matrix), ("lost", parent, ~matrix)):
+        valid = outcome & need[..., None]
+        subset = valid.sum(-1)
+        b, g = valid[..., :3].any(-1), valid[..., 3:].any(-1)
+        changed = subset > 0
+        both = (~native & ~pawr) if name == "gained" else (native & pawr)
+        results[name] = dict(affected=int(changed.sum()), packets=int(changed.any(0).sum()),
+                             reference_retained=int((changed & ref).sum()), both_baselines=int((changed & both).sum()),
+                             wave_only=int((b & ~g).sum()), decision_only=int((g & ~b).sum()),
+                             overlap=int((b & g).sum()), all_six=int((subset == 6).sum()),
+                             sole_method=(valid & (subset == 1)[..., None]).sum((0, 1)).tolist())
+    results["parent_harm"] = int((~parent & ref).sum())
+    results["unresolved_harm"] = int((~parent & ref & ~matrix.any(-1)).sum())
+    results["new_room"] = int((~parent & ~ref & matrix.any(-1)).sum())
+    results["kept_by_parent"] = int(parent.sum())
+    results["any_of_seven"] = int((parent | matrix.any(-1)).sum())
+    results["all_seven"] = int((parent & matrix.all(-1)).sum())
+    return results
+
+
 def private_directions(directory, side):
     """Compare direction expansion and dose changes on the same observations."""
     meta, inputs, waves = read(directory, side)
-    if (meta["seed"] != 2026122323 or meta["methods"] != ["single", "expanded", "marginal"]
-            or meta["parent"] != PROJECTED or meta["additional_draws"] != [18, 19, 20]):
+    v17 = "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01"
+    seed = meta["seed"]
+    methods = {2026122323: ["single", "expanded", "marginal"],
+               2026122333: ["expanded", "individual", "protected", "paired"],
+               2026122343: ["expanded", "independent", "factorial", "guarded"]}[seed]
+    followup = seed != 2026122323
+    if (meta["methods"] != methods or meta["parent"] != (v17 if followup else PROJECTED)
+            or meta["additional_draws"] != ([21, 22, 23] if followup else [18, 19, 20])):
         raise ValueError("Unexpected private-direction study")
     result = dict(side=side, run=directory.name, panels={})
+    bend = None
+    if followup:
+        _, initial, baseline = read(directory.parent/v17, side)
+        if any(not torch.equal(x[:7], y[:7]) for x, y in zip(initial, inputs, strict=True)):
+            raise ValueError("V17 archived controls or action support changed")
+        if any(not torch.equal(old[:7, :, 1], waves[k][:7, :, 0]) for k, old in baseline.items()):
+            raise ValueError("Archived V17 wave interventions changed")
+        if seed == 2026122343:
+            peer = directory.parent/"20261213-phase1-pawr-branch-bending-lora-wisig-s2026122333-r02"/side/"effects-0.pt"
+            if peer.exists():
+                _, aligned, bend = read(peer.parent.parent, side)
+                if any(not torch.equal(x, y) for x, y in zip(aligned, inputs, strict=True)):
+                    raise ValueError("Nonmatching control observations")
+                if any(not torch.equal(t[:, :, 0], waves[k][:, :, 0]) for k, t in bend.items()):
+                    raise ValueError("Different V17 replay")
+                result["aligned"] = peer.parent.parent.name
     for scope, rows in (("archive", slice(1, 7)), ("redraw", slice(7, 13))):
         fixed = inputs[0][rows]
         native, pawr = fixed[..., 0 if side == "wisig" else 1], fixed[..., 2]
         result["panels"][scope] = table = {}
+        if bend is not None:
+            result.setdefault("envelope", {})[scope] = envelope(
+                bend["full"][rows], waves["full"][rows], waves["reference"][rows, :, 0], native, pawr)
         for j, mode in enumerate(meta["methods"]):
             wave = {k: x[rows, :, j] for k, x in waves.items()}
             table[mode] = item = audit(wave, native, pawr)
@@ -149,6 +209,16 @@ def private_directions(directory, side):
                                    for d, g in ((1, 0), (0, 1), (1, 1), (0, 0))]
             if j:
                 item["previous"] = delta(full, waves["full"][rows, :, j-1])
+            if followup:
+                item["versus_v17"] = {}
+                for key in ("full", "natural_g", "natural_d", "matched_g", "matched_d", "refit_g", "refit_d"):
+                    old = waves[key][rows, :, 0]
+                    item["versus_v17"][key] = dict(**delta(wave[key], old),
+                                                   **migration(wave[key], old, shared))
+                item["harms"] = [int((~full & shared & (only_d == d) & (only_g == g)).sum())
+                                 for d, g in ((0, 1), (1, 0), (0, 0), (1, 1))]
+                if sum(item["harms"]) != item["shared"]["loss"]:
+                    raise ValueError("Damage partition not exhaustive")
             stored = meta["panels"][0]["results"][scope]["methods"][mode]
             if (item["count"] != stored["variants"]["full"]["count"] or item["new_both"] != stored["new"]
                     or sum(item["rescues"]) != item["shared"]["gain"]):

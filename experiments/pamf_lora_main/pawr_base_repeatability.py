@@ -44,9 +44,14 @@ def analyze(folder, side):
     gate_run = info["additional_draws"] == [9, 10, 11]
     reversal = info["additional_draws"] == [12, 13, 14]
     private = info["additional_draws"] == [18, 19, 20]
-    packet = private or info["additional_draws"] == [15, 16, 17]
+    followup = info["additional_draws"] == [21, 22, 23]
+    packet = private or followup or info["additional_draws"] == [15, 16, 17]
     shape_run = gate_run or reversal or packet or info["additional_draws"] == [6, 7, 8]
-    if private:
+    if followup:
+        seed = info["seed"]
+        methods = {2026122333: ("expanded", "individual", "protected", "paired"),
+                   2026122343: ("expanded", "independent", "factorial", "guarded")}[seed]
+    elif private:
         methods, seed = ("single", "expanded", "marginal"), 2026122323
     elif packet:
         seed = info["seed"]
@@ -105,7 +110,8 @@ def analyze(folder, side):
     if shape_run:
         data["comparisons"] = {}
         geo = np.concatenate(geometry, axis=1)
-        for j, k in ((1, 0), (2, 1), (2, 0)):
+        contrasts = [(j, k) for j in range(1, len(methods)) for k in range(j-1, -1, -1)]
+        for j, k in contrasts:
             label = f"{methods[j]}_vs_{methods[k]}"
             main = wave[..., j, columns.index("full")]
             other = wave[..., k, columns.index("full")]

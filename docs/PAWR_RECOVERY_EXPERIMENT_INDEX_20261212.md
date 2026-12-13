@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 125 个登记运行，其中 125 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 130 个登记运行，其中 130 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -131,3 +131,8 @@
 | 2303–r01 | PAWR-Net 2303　分段正负干预与同剂量决策 | ANALYZED | 在 LoRa 的 2,700 条新增扰动中，V14 较正式原生实增益多 6 条、较定版多 4 条，对原生三次为 +1／+3／+2，对定版为 +1／+1／+2。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-coded-segments-lora-wisig-s2026122303-r01/report.md) |
 | 2313–r01 | PAWR-Net 2313　V14 的方向、位置与剂量分离对照 | ANALYZED | 两侧均逐条复现原决策。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-sign-location-lora-wisig-s2026122313-r01/report.md) |
 | 2323–r01 | PAWR-Net 2323　分别学习两支内部的修正方向和逐包幅度 | ANALYZED | V17 在四组回放均有正的分支边际贡献。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/report.md) |
+| 2333–r01 | PAWR-Net 2333 首份登记 | REPLACED |  [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-branch-bending-lora-wisig-s2026122333-r01/report.md) |
+| 2333–r02 | PAWR-Net 2333　固定剂量下的分支内部波形调整 | ANALYZED | V21 在归档两侧均与 V17 保持总数相同。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-branch-bending-lora-wisig-s2026122333-r02/report.md) |
+| 2343–r01 | PAWR-Net 2343　按包估计两支合用的收益和损伤 | ANALYZED | V23 在 LoRa 两批均较 V17 新引入 12 条损伤，并各丢失 8 条旧挽回。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-factorial-risk-lora-wisig-s2026122343-r01/report.md) |
+| 2353–r01 | PAWR-Net 2353 首轮补测　逐包比较维度错误 | FAILED |  [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r01/report.md) |
+| 2353–r02 | PAWR-Net 2353　V21 原失败回放与单支更新对照 | ANALYZED | 第 18 至 20 次与原 V17 记录逐条对齐，两侧旧结果差异为零。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/report.md) |

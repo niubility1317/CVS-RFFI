@@ -1,0 +1,4948 @@
+{
+  "wisig": {
+    "run": "20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+    "side": "wisig",
+    "differences": {
+      "previous_baselines": 0,
+      "previous_waveforms": 0,
+      "previous_choice": 0,
+      "previous_enabled": 0,
+      "previous_active": 0,
+      "clean_baselines": 0,
+      "clean_waveforms": 0,
+      "clean_choice": 0,
+      "clean_enabled": 0,
+      "clean_active": 0
+    },
+    "panels": {
+      "archive": {
+        "rows": 2700,
+        "controls": {
+          "native": 2555,
+          "pawr": 2554,
+          "reference": 2555,
+          "v17": 2560
+        },
+        "v17": {
+          "native": {
+            "net": 5,
+            "interval": [
+              0,
+              10
+            ],
+            "gains": 6,
+            "harms": 1,
+            "positive_packets": 6,
+            "negative_packets": 1,
+            "repeats": [
+              2,
+              2,
+              1
+            ]
+          },
+          "pawr": {
+            "net": 6,
+            "interval": [
+              -1,
+              14
+            ],
+            "gains": 9,
+            "harms": 3,
+            "positive_packets": 8,
+            "negative_packets": 3,
+            "repeats": [
+              1,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 5,
+            "interval": [
+              0,
+              10
+            ],
+            "gains": 6,
+            "harms": 1,
+            "positive_packets": 6,
+            "negative_packets": 1,
+            "repeats": [
+              2,
+              2,
+              1
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2560,
+          "d": {
+            "consistent": 2,
+            "damaged": 1,
+            "new_both": 1,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  0,
+                  9
+                ],
+                "gains": 5,
+                "harms": 1,
+                "positive_packets": 5,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -3,
+                  7
+                ],
+                "gains": 4,
+                "harms": 2,
+                "positive_packets": 4,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -3,
+                  7
+                ],
+                "gains": 4,
+                "harms": 2,
+                "positive_packets": 4,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              {
+                "net": 413,
+                "interval": [
+                  364,
+                  464
+                ],
+                "gains": 454,
+                "harms": 41,
+                "positive_packets": 260,
+                "negative_packets": 13,
+                "repeats": [
+                  139,
+                  136,
+                  138
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 2,
+            "damaged": 0,
+            "new_both": 2,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 0,
+                "positive_packets": 4,
+                "negative_packets": 0,
+                "repeats": [
+                  3,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 5,
+          "hurt_both": 1
+        },
+        "v21": {
+          "native": {
+            "net": 5,
+            "interval": [
+              1,
+              10
+            ],
+            "gains": 5,
+            "harms": 0,
+            "positive_packets": 5,
+            "negative_packets": 0,
+            "repeats": [
+              2,
+              2,
+              1
+            ]
+          },
+          "pawr": {
+            "net": 6,
+            "interval": [
+              0,
+              13
+            ],
+            "gains": 8,
+            "harms": 2,
+            "positive_packets": 7,
+            "negative_packets": 2,
+            "repeats": [
+              1,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 5,
+            "interval": [
+              1,
+              10
+            ],
+            "gains": 5,
+            "harms": 0,
+            "positive_packets": 5,
+            "negative_packets": 0,
+            "repeats": [
+              2,
+              2,
+              1
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              -3,
+              3
+            ],
+            "gains": 1,
+            "harms": 1,
+            "positive_packets": 1,
+            "negative_packets": 1,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2560,
+          "d": {
+            "consistent": 2,
+            "damaged": 1,
+            "new_both": 1,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  0,
+                  9
+                ],
+                "gains": 5,
+                "harms": 1,
+                "positive_packets": 5,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 413,
+                "interval": [
+                  364,
+                  463
+                ],
+                "gains": 453,
+                "harms": 40,
+                "positive_packets": 260,
+                "negative_packets": 13,
+                "repeats": [
+                  139,
+                  136,
+                  138
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 0,
+            "new_both": 2,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 4,
+          "hurt_both": 0
+        }
+      },
+      "prior": {
+        "rows": 2700,
+        "controls": {
+          "native": 2554,
+          "pawr": 2554,
+          "reference": 2554,
+          "v17": 2558
+        },
+        "v17": {
+          "native": {
+            "net": 4,
+            "interval": [
+              1,
+              8
+            ],
+            "gains": 4,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              1,
+              3,
+              0
+            ]
+          },
+          "pawr": {
+            "net": 4,
+            "interval": [
+              -1,
+              10
+            ],
+            "gains": 5,
+            "harms": 1,
+            "positive_packets": 4,
+            "negative_packets": 1,
+            "repeats": [
+              0,
+              4,
+              0
+            ]
+          },
+          "reference": {
+            "net": 4,
+            "interval": [
+              1,
+              8
+            ],
+            "gains": 4,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              1,
+              3,
+              0
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2558,
+          "d": {
+            "consistent": 1,
+            "damaged": 0,
+            "new_both": 1,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  7
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 2,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  7
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 2,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 390,
+                "interval": [
+                  341,
+                  440
+                ],
+                "gains": 436,
+                "harms": 46,
+                "positive_packets": 235,
+                "negative_packets": 15,
+                "repeats": [
+                  148,
+                  128,
+                  114
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 0,
+            "new_both": 1,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 2,
+          "hurt_both": 0
+        },
+        "v21": {
+          "native": {
+            "net": 4,
+            "interval": [
+              1,
+              8
+            ],
+            "gains": 4,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              1,
+              3,
+              0
+            ]
+          },
+          "pawr": {
+            "net": 4,
+            "interval": [
+              -1,
+              10
+            ],
+            "gains": 5,
+            "harms": 1,
+            "positive_packets": 4,
+            "negative_packets": 1,
+            "repeats": [
+              0,
+              4,
+              0
+            ]
+          },
+          "reference": {
+            "net": 4,
+            "interval": [
+              1,
+              8
+            ],
+            "gains": 4,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              1,
+              3,
+              0
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2558,
+          "d": {
+            "consistent": 0,
+            "damaged": 0,
+            "new_both": 0,
+            "consistent_packets": 0,
+            "effect": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  6
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  6
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 390,
+                "interval": [
+                  341,
+                  439
+                ],
+                "gains": 436,
+                "harms": 46,
+                "positive_packets": 235,
+                "negative_packets": 15,
+                "repeats": [
+                  148,
+                  128,
+                  114
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 2,
+            "damaged": 0,
+            "new_both": 0,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 2,
+          "hurt_both": 0
+        },
+        "adapter_d": {
+          "net": 0,
+          "interval": [
+            0,
+            0
+          ],
+          "gains": 0,
+          "harms": 0,
+          "positive_packets": 0,
+          "negative_packets": 0,
+          "repeats": [
+            0,
+            0,
+            0
+          ]
+        },
+        "adapter_g": {
+          "net": 0,
+          "interval": [
+            0,
+            0
+          ],
+          "gains": 0,
+          "harms": 0,
+          "positive_packets": 0,
+          "negative_packets": 0,
+          "repeats": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "training_replay": {
+        "rows": 2700,
+        "controls": {
+          "native": 2574,
+          "pawr": 2574,
+          "reference": 2574,
+          "v17": 2574
+        },
+        "v17": {
+          "native": {
+            "net": 0,
+            "interval": [
+              -3,
+              3
+            ],
+            "gains": 1,
+            "harms": 1,
+            "positive_packets": 1,
+            "negative_packets": 1,
+            "repeats": [
+              1,
+              0,
+              -1
+            ]
+          },
+          "pawr": {
+            "net": 0,
+            "interval": [
+              -4,
+              4
+            ],
+            "gains": 2,
+            "harms": 2,
+            "positive_packets": 2,
+            "negative_packets": 2,
+            "repeats": [
+              2,
+              0,
+              -2
+            ]
+          },
+          "reference": {
+            "net": 0,
+            "interval": [
+              -3,
+              3
+            ],
+            "gains": 1,
+            "harms": 1,
+            "positive_packets": 1,
+            "negative_packets": 1,
+            "repeats": [
+              1,
+              0,
+              -1
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2574,
+          "d": {
+            "consistent": 1,
+            "damaged": 0,
+            "new_both": 0,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 425,
+                "interval": [
+                  378,
+                  474
+                ],
+                "gains": 462,
+                "harms": 37,
+                "positive_packets": 263,
+                "negative_packets": 13,
+                "repeats": [
+                  157,
+                  140,
+                  128
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 1,
+            "damaged": 3,
+            "new_both": 1,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": -2,
+                "interval": [
+                  -6,
+                  2
+                ],
+                "gains": 1,
+                "harms": 3,
+                "positive_packets": 1,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -6,
+                  3
+                ],
+                "gains": 2,
+                "harms": 3,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -5,
+                  3
+                ],
+                "gains": 2,
+                "harms": 3,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -5,
+                  3
+                ],
+                "gains": 2,
+                "harms": 3,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -1
+                ]
+              }
+            ]
+          },
+          "new_both": 1,
+          "hurt_both": 1
+        },
+        "v21": {
+          "native": {
+            "net": 1,
+            "interval": [
+              -2,
+              5
+            ],
+            "gains": 2,
+            "harms": 1,
+            "positive_packets": 2,
+            "negative_packets": 1,
+            "repeats": [
+              1,
+              0,
+              0
+            ]
+          },
+          "pawr": {
+            "net": 1,
+            "interval": [
+              -3,
+              5
+            ],
+            "gains": 3,
+            "harms": 2,
+            "positive_packets": 3,
+            "negative_packets": 2,
+            "repeats": [
+              2,
+              0,
+              -1
+            ]
+          },
+          "reference": {
+            "net": 1,
+            "interval": [
+              -2,
+              4
+            ],
+            "gains": 2,
+            "harms": 1,
+            "positive_packets": 2,
+            "negative_packets": 1,
+            "repeats": [
+              1,
+              0,
+              0
+            ]
+          },
+          "v17": {
+            "net": 1,
+            "interval": [
+              0,
+              3
+            ],
+            "gains": 1,
+            "harms": 0,
+            "positive_packets": 1,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              1
+            ]
+          },
+          "count": 2575,
+          "d": {
+            "consistent": 1,
+            "damaged": 0,
+            "new_both": 0,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 425,
+                "interval": [
+                  377,
+                  473
+                ],
+                "gains": 461,
+                "harms": 36,
+                "positive_packets": 263,
+                "negative_packets": 12,
+                "repeats": [
+                  157,
+                  142,
+                  126
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 1,
+            "damaged": 3,
+            "new_both": 1,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": -2,
+                "interval": [
+                  -6,
+                  2
+                ],
+                "gains": 1,
+                "harms": 3,
+                "positive_packets": 1,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -6,
+                  2
+                ],
+                "gains": 1,
+                "harms": 3,
+                "positive_packets": 1,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -6,
+                  2
+                ],
+                "gains": 1,
+                "harms": 3,
+                "positive_packets": 1,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -6,
+                  2
+                ],
+                "gains": 1,
+                "harms": 3,
+                "positive_packets": 1,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              }
+            ]
+          },
+          "new_both": 2,
+          "hurt_both": 1
+        }
+      },
+      "fresh": {
+        "rows": 2700,
+        "controls": {
+          "native": 2547,
+          "pawr": 2547,
+          "reference": 2547,
+          "v17": 2552
+        },
+        "v17": {
+          "native": {
+            "net": 5,
+            "interval": [
+              1,
+              11
+            ],
+            "gains": 5,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              2,
+              1,
+              2
+            ]
+          },
+          "pawr": {
+            "net": 5,
+            "interval": [
+              -2,
+              12
+            ],
+            "gains": 8,
+            "harms": 3,
+            "positive_packets": 7,
+            "negative_packets": 3,
+            "repeats": [
+              0,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 5,
+            "interval": [
+              1,
+              11
+            ],
+            "gains": 5,
+            "harms": 0,
+            "positive_packets": 4,
+            "negative_packets": 0,
+            "repeats": [
+              2,
+              1,
+              2
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2552,
+          "d": {
+            "consistent": 3,
+            "damaged": 0,
+            "new_both": 2,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  -1,
+                  10
+                ],
+                "gains": 5,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  2,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  9
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  9
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 397,
+                "interval": [
+                  347,
+                  449
+                ],
+                "gains": 435,
+                "harms": 38,
+                "positive_packets": 240,
+                "negative_packets": 15,
+                "repeats": [
+                  143,
+                  119,
+                  135
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 0,
+            "new_both": 0,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 0,
+                "positive_packets": 4,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  2,
+                  1
+                ]
+              }
+            ]
+          },
+          "new_both": 4,
+          "hurt_both": 0
+        },
+        "v21": {
+          "native": {
+            "net": 1,
+            "interval": [
+              -3,
+              6
+            ],
+            "gains": 3,
+            "harms": 2,
+            "positive_packets": 3,
+            "negative_packets": 2,
+            "repeats": [
+              0,
+              0,
+              1
+            ]
+          },
+          "pawr": {
+            "net": 1,
+            "interval": [
+              -5,
+              8
+            ],
+            "gains": 6,
+            "harms": 5,
+            "positive_packets": 6,
+            "negative_packets": 5,
+            "repeats": [
+              -2,
+              0,
+              3
+            ]
+          },
+          "reference": {
+            "net": 1,
+            "interval": [
+              -3,
+              5
+            ],
+            "gains": 3,
+            "harms": 2,
+            "positive_packets": 3,
+            "negative_packets": 2,
+            "repeats": [
+              0,
+              0,
+              1
+            ]
+          },
+          "v17": {
+            "net": -4,
+            "interval": [
+              -10,
+              0
+            ],
+            "gains": 0,
+            "harms": 4,
+            "positive_packets": 0,
+            "negative_packets": 3,
+            "repeats": [
+              -2,
+              -1,
+              -1
+            ]
+          },
+          "count": 2548,
+          "d": {
+            "consistent": 2,
+            "damaged": 0,
+            "new_both": 1,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 0,
+                "interval": [
+                  -5,
+                  5
+                ],
+                "gains": 3,
+                "harms": 3,
+                "positive_packets": 3,
+                "negative_packets": 3,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -5,
+                  3
+                ],
+                "gains": 2,
+                "harms": 3,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  -1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -5,
+                  3
+                ],
+                "gains": 2,
+                "harms": 3,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  -1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 394,
+                "interval": [
+                  343,
+                  446
+                ],
+                "gains": 433,
+                "harms": 39,
+                "positive_packets": 240,
+                "negative_packets": 16,
+                "repeats": [
+                  141,
+                  118,
+                  135
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 1,
+            "damaged": 3,
+            "new_both": 0,
+            "consistent_packets": 1,
+            "effect": [
+              {
+                "net": 0,
+                "interval": [
+                  -6,
+                  5
+                ],
+                "gains": 3,
+                "harms": 3,
+                "positive_packets": 3,
+                "negative_packets": 2,
+                "repeats": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  3
+                ],
+                "gains": 2,
+                "harms": 4,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  3
+                ],
+                "gains": 2,
+                "harms": 4,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  3
+                ],
+                "gains": 2,
+                "harms": 4,
+                "positive_packets": 2,
+                "negative_packets": 3,
+                "repeats": [
+                  -2,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 2,
+          "hurt_both": 2
+        },
+        "adapter_d": {
+          "net": -2,
+          "interval": [
+            -5,
+            0
+          ],
+          "gains": 0,
+          "harms": 2,
+          "positive_packets": 0,
+          "negative_packets": 2,
+          "repeats": [
+            -1,
+            -1,
+            0
+          ]
+        },
+        "adapter_g": {
+          "net": -2,
+          "interval": [
+            -5,
+            0
+          ],
+          "gains": 0,
+          "harms": 2,
+          "positive_packets": 0,
+          "negative_packets": 2,
+          "repeats": [
+            -2,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled": {
+        "rows": 10800,
+        "controls": {
+          "native": 10230,
+          "pawr": 10229,
+          "reference": 10230,
+          "v17": 10244
+        },
+        "v17": {
+          "native": {
+            "net": 14,
+            "interval": [
+              5,
+              24
+            ],
+            "gains": 16,
+            "harms": 2,
+            "positive_packets": 14,
+            "negative_packets": 2,
+            "repeats": [
+              2,
+              2,
+              1,
+              1,
+              3,
+              0,
+              1,
+              0,
+              -1,
+              2,
+              1,
+              2
+            ]
+          },
+          "pawr": {
+            "net": 15,
+            "interval": [
+              3,
+              28
+            ],
+            "gains": 24,
+            "harms": 9,
+            "positive_packets": 20,
+            "negative_packets": 9,
+            "repeats": [
+              1,
+              1,
+              4,
+              0,
+              4,
+              0,
+              2,
+              0,
+              -2,
+              0,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 14,
+            "interval": [
+              5,
+              24
+            ],
+            "gains": 16,
+            "harms": 2,
+            "positive_packets": 14,
+            "negative_packets": 2,
+            "repeats": [
+              2,
+              2,
+              1,
+              1,
+              3,
+              0,
+              1,
+              0,
+              -1,
+              2,
+              1,
+              2
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 10244,
+          "d": {
+            "consistent": 7,
+            "damaged": 1,
+            "new_both": 4,
+            "consistent_packets": 7,
+            "effect": [
+              {
+                "net": 11,
+                "interval": [
+                  4,
+                  19
+                ],
+                "gains": 13,
+                "harms": 2,
+                "positive_packets": 11,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  2,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1,
+                  0,
+                  0,
+                  2,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 9,
+                "interval": [
+                  2,
+                  17
+                ],
+                "gains": 13,
+                "harms": 4,
+                "positive_packets": 10,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 9,
+                "interval": [
+                  2,
+                  17
+                ],
+                "gains": 13,
+                "harms": 4,
+                "positive_packets": 10,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 1625,
+                "interval": [
+                  1479,
+                  1776
+                ],
+                "gains": 1787,
+                "harms": 162,
+                "positive_packets": 380,
+                "negative_packets": 10,
+                "repeats": [
+                  139,
+                  136,
+                  138,
+                  148,
+                  128,
+                  114,
+                  157,
+                  140,
+                  128,
+                  143,
+                  119,
+                  135
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 9,
+            "damaged": 3,
+            "new_both": 4,
+            "consistent_packets": 9,
+            "effect": [
+              {
+                "net": 9,
+                "interval": [
+                  2,
+                  16
+                ],
+                "gains": 12,
+                "harms": 3,
+                "positive_packets": 11,
+                "negative_packets": 2,
+                "repeats": [
+                  3,
+                  1,
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  1,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -1,
+                  15
+                ],
+                "gains": 11,
+                "harms": 4,
+                "positive_packets": 10,
+                "negative_packets": 2,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  -1,
+                  0,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  0,
+                  15
+                ],
+                "gains": 11,
+                "harms": 4,
+                "positive_packets": 10,
+                "negative_packets": 2,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  -1,
+                  0,
+                  2,
+                  1
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -1,
+                  15
+                ],
+                "gains": 11,
+                "harms": 4,
+                "positive_packets": 10,
+                "negative_packets": 2,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  -1,
+                  0,
+                  2,
+                  1
+                ]
+              }
+            ]
+          },
+          "new_both": 12,
+          "hurt_both": 2
+        },
+        "v21": {
+          "native": {
+            "net": 11,
+            "interval": [
+              3,
+              20
+            ],
+            "gains": 14,
+            "harms": 3,
+            "positive_packets": 13,
+            "negative_packets": 3,
+            "repeats": [
+              2,
+              2,
+              1,
+              1,
+              3,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          "pawr": {
+            "net": 12,
+            "interval": [
+              0,
+              25
+            ],
+            "gains": 22,
+            "harms": 10,
+            "positive_packets": 19,
+            "negative_packets": 10,
+            "repeats": [
+              1,
+              1,
+              4,
+              0,
+              4,
+              0,
+              2,
+              0,
+              -1,
+              -2,
+              0,
+              3
+            ]
+          },
+          "reference": {
+            "net": 11,
+            "interval": [
+              3,
+              20
+            ],
+            "gains": 14,
+            "harms": 3,
+            "positive_packets": 13,
+            "negative_packets": 3,
+            "repeats": [
+              2,
+              2,
+              1,
+              1,
+              3,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          "v17": {
+            "net": -3,
+            "interval": [
+              -9,
+              2
+            ],
+            "gains": 2,
+            "harms": 5,
+            "positive_packets": 2,
+            "negative_packets": 4,
+            "repeats": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              -2,
+              -1,
+              -1
+            ]
+          },
+          "count": 10241,
+          "d": {
+            "consistent": 5,
+            "damaged": 1,
+            "new_both": 2,
+            "consistent_packets": 5,
+            "effect": [
+              {
+                "net": 7,
+                "interval": [
+                  0,
+                  15
+                ],
+                "gains": 11,
+                "harms": 4,
+                "positive_packets": 9,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  2,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -1,
+                  12
+                ],
+                "gains": 9,
+                "harms": 4,
+                "positive_packets": 8,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  -1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -1,
+                  12
+                ],
+                "gains": 9,
+                "harms": 4,
+                "positive_packets": 8,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  -1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 1622,
+                "interval": [
+                  1475,
+                  1774
+                ],
+                "gains": 1783,
+                "harms": 161,
+                "positive_packets": 379,
+                "negative_packets": 11,
+                "repeats": [
+                  139,
+                  136,
+                  138,
+                  148,
+                  128,
+                  114,
+                  157,
+                  142,
+                  126,
+                  141,
+                  118,
+                  135
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 7,
+            "damaged": 6,
+            "new_both": 3,
+            "consistent_packets": 6,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  -5,
+                  13
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 9,
+                "negative_packets": 5,
+                "repeats": [
+                  3,
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -9,
+                  9
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 7,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -9,
+                  9
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 7,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -9,
+                  9
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 7,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "new_both": 10,
+          "hurt_both": 3
+        }
+      }
+    }
+  },
+  "lora": {
+    "run": "20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+    "side": "lora",
+    "differences": {
+      "previous_baselines": 0,
+      "previous_waveforms": 0,
+      "previous_choice": 0,
+      "previous_enabled": 0,
+      "previous_active": 0,
+      "clean_baselines": 0,
+      "clean_waveforms": 0,
+      "clean_choice": 0,
+      "clean_enabled": 0,
+      "clean_active": 0
+    },
+    "panels": {
+      "archive": {
+        "rows": 2700,
+        "controls": {
+          "native": 2262,
+          "pawr": 2266,
+          "reference": 2262,
+          "v17": 2272
+        },
+        "v17": {
+          "native": {
+            "net": 10,
+            "interval": [
+              0,
+              20
+            ],
+            "gains": 19,
+            "harms": 9,
+            "positive_packets": 19,
+            "negative_packets": 9,
+            "repeats": [
+              3,
+              4,
+              3
+            ]
+          },
+          "pawr": {
+            "net": 6,
+            "interval": [
+              -7,
+              19
+            ],
+            "gains": 23,
+            "harms": 17,
+            "positive_packets": 20,
+            "negative_packets": 15,
+            "repeats": [
+              0,
+              0,
+              6
+            ]
+          },
+          "reference": {
+            "net": 10,
+            "interval": [
+              0,
+              20
+            ],
+            "gains": 19,
+            "harms": 9,
+            "positive_packets": 19,
+            "negative_packets": 9,
+            "repeats": [
+              3,
+              4,
+              3
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2272,
+          "d": {
+            "consistent": 8,
+            "damaged": 3,
+            "new_both": 4,
+            "consistent_packets": 8,
+            "effect": [
+              {
+                "net": 6,
+                "interval": [
+                  -2,
+                  14
+                ],
+                "gains": 11,
+                "harms": 5,
+                "positive_packets": 11,
+                "negative_packets": 5,
+                "repeats": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "net": 10,
+                "interval": [
+                  2,
+                  19
+                ],
+                "gains": 14,
+                "harms": 4,
+                "positive_packets": 13,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  1,
+                  7
+                ]
+              },
+              {
+                "net": 10,
+                "interval": [
+                  2,
+                  19
+                ],
+                "gains": 14,
+                "harms": 4,
+                "positive_packets": 13,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  1,
+                  7
+                ]
+              },
+              {
+                "net": 10,
+                "interval": [
+                  2,
+                  19
+                ],
+                "gains": 14,
+                "harms": 4,
+                "positive_packets": 13,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  1,
+                  7
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 4,
+            "damaged": 3,
+            "new_both": 2,
+            "consistent_packets": 4,
+            "effect": [
+              {
+                "net": 6,
+                "interval": [
+                  -2,
+                  15
+                ],
+                "gains": 11,
+                "harms": 5,
+                "positive_packets": 10,
+                "negative_packets": 5,
+                "repeats": [
+                  2,
+                  4,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -6,
+                  12
+                ],
+                "gains": 12,
+                "harms": 9,
+                "positive_packets": 10,
+                "negative_packets": 8,
+                "repeats": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -6,
+                  12
+                ],
+                "gains": 12,
+                "harms": 9,
+                "positive_packets": 10,
+                "negative_packets": 8,
+                "repeats": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 270,
+                "interval": [
+                  219,
+                  321
+                ],
+                "gains": 371,
+                "harms": 101,
+                "positive_packets": 201,
+                "negative_packets": 47,
+                "repeats": [
+                  110,
+                  83,
+                  77
+                ]
+              }
+            ]
+          },
+          "new_both": 12,
+          "hurt_both": 8
+        },
+        "v21": {
+          "native": {
+            "net": 10,
+            "interval": [
+              1,
+              20
+            ],
+            "gains": 16,
+            "harms": 6,
+            "positive_packets": 15,
+            "negative_packets": 6,
+            "repeats": [
+              3,
+              5,
+              2
+            ]
+          },
+          "pawr": {
+            "net": 6,
+            "interval": [
+              -7,
+              19
+            ],
+            "gains": 22,
+            "harms": 16,
+            "positive_packets": 19,
+            "negative_packets": 16,
+            "repeats": [
+              0,
+              1,
+              5
+            ]
+          },
+          "reference": {
+            "net": 10,
+            "interval": [
+              1,
+              20
+            ],
+            "gains": 16,
+            "harms": 6,
+            "positive_packets": 15,
+            "negative_packets": 6,
+            "repeats": [
+              3,
+              5,
+              2
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              -8,
+              8
+            ],
+            "gains": 8,
+            "harms": 8,
+            "positive_packets": 7,
+            "negative_packets": 8,
+            "repeats": [
+              0,
+              1,
+              -1
+            ]
+          },
+          "count": 2272,
+          "d": {
+            "consistent": 10,
+            "damaged": 5,
+            "new_both": 2,
+            "consistent_packets": 10,
+            "effect": [
+              {
+                "net": 5,
+                "interval": [
+                  -4,
+                  14
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 7,
+                "repeats": [
+                  -2,
+                  1,
+                  6
+                ]
+              },
+              {
+                "net": 8,
+                "interval": [
+                  -2,
+                  19
+                ],
+                "gains": 15,
+                "harms": 7,
+                "positive_packets": 13,
+                "negative_packets": 7,
+                "repeats": [
+                  0,
+                  0,
+                  8
+                ]
+              },
+              {
+                "net": 8,
+                "interval": [
+                  -2,
+                  19
+                ],
+                "gains": 15,
+                "harms": 7,
+                "positive_packets": 13,
+                "negative_packets": 7,
+                "repeats": [
+                  0,
+                  0,
+                  8
+                ]
+              },
+              {
+                "net": 8,
+                "interval": [
+                  -2,
+                  19
+                ],
+                "gains": 15,
+                "harms": 7,
+                "positive_packets": 13,
+                "negative_packets": 7,
+                "repeats": [
+                  0,
+                  0,
+                  8
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 2,
+            "damaged": 2,
+            "new_both": 1,
+            "consistent_packets": 2,
+            "effect": [
+              {
+                "net": 5,
+                "interval": [
+                  -2,
+                  13
+                ],
+                "gains": 9,
+                "harms": 4,
+                "positive_packets": 8,
+                "negative_packets": 4,
+                "repeats": [
+                  1,
+                  5,
+                  -1
+                ]
+              },
+              {
+                "net": 8,
+                "interval": [
+                  0,
+                  17
+                ],
+                "gains": 14,
+                "harms": 6,
+                "positive_packets": 12,
+                "negative_packets": 5,
+                "repeats": [
+                  2,
+                  3,
+                  3
+                ]
+              },
+              {
+                "net": 8,
+                "interval": [
+                  0,
+                  17
+                ],
+                "gains": 14,
+                "harms": 6,
+                "positive_packets": 12,
+                "negative_packets": 5,
+                "repeats": [
+                  2,
+                  3,
+                  3
+                ]
+              },
+              {
+                "net": 260,
+                "interval": [
+                  213,
+                  309
+                ],
+                "gains": 357,
+                "harms": 97,
+                "positive_packets": 197,
+                "negative_packets": 45,
+                "repeats": [
+                  106,
+                  85,
+                  69
+                ]
+              }
+            ]
+          },
+          "new_both": 11,
+          "hurt_both": 5
+        }
+      },
+      "prior": {
+        "rows": 2700,
+        "controls": {
+          "native": 2279,
+          "pawr": 2278,
+          "reference": 2277,
+          "v17": 2274
+        },
+        "v17": {
+          "native": {
+            "net": -5,
+            "interval": [
+              -16,
+              6
+            ],
+            "gains": 13,
+            "harms": 18,
+            "positive_packets": 13,
+            "negative_packets": 17,
+            "repeats": [
+              -7,
+              -2,
+              4
+            ]
+          },
+          "pawr": {
+            "net": -4,
+            "interval": [
+              -18,
+              10
+            ],
+            "gains": 23,
+            "harms": 27,
+            "positive_packets": 23,
+            "negative_packets": 25,
+            "repeats": [
+              -9,
+              0,
+              5
+            ]
+          },
+          "reference": {
+            "net": -3,
+            "interval": [
+              -14,
+              8
+            ],
+            "gains": 13,
+            "harms": 16,
+            "positive_packets": 13,
+            "negative_packets": 15,
+            "repeats": [
+              -7,
+              -1,
+              5
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2274,
+          "d": {
+            "consistent": 10,
+            "damaged": 6,
+            "new_both": 5,
+            "consistent_packets": 10,
+            "effect": [
+              {
+                "net": 6,
+                "interval": [
+                  -2,
+                  14
+                ],
+                "gains": 12,
+                "harms": 6,
+                "positive_packets": 11,
+                "negative_packets": 5,
+                "repeats": [
+                  0,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  13
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  13
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  13
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  0,
+                  6
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 4,
+            "damaged": 1,
+            "new_both": 2,
+            "consistent_packets": 4,
+            "effect": [
+              {
+                "net": 1,
+                "interval": [
+                  -6,
+                  8
+                ],
+                "gains": 7,
+                "harms": 6,
+                "positive_packets": 7,
+                "negative_packets": 6,
+                "repeats": [
+                  -3,
+                  2,
+                  2
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  12
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 10,
+                "negative_packets": 6,
+                "repeats": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  12
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 10,
+                "negative_packets": 6,
+                "repeats": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 264,
+                "interval": [
+                  212,
+                  317
+                ],
+                "gains": 375,
+                "harms": 111,
+                "positive_packets": 199,
+                "negative_packets": 57,
+                "repeats": [
+                  80,
+                  90,
+                  94
+                ]
+              }
+            ]
+          },
+          "new_both": 13,
+          "hurt_both": 14
+        },
+        "v21": {
+          "native": {
+            "net": -14,
+            "interval": [
+              -26,
+              -3
+            ],
+            "gains": 11,
+            "harms": 25,
+            "positive_packets": 9,
+            "negative_packets": 22,
+            "repeats": [
+              -10,
+              -3,
+              -1
+            ]
+          },
+          "pawr": {
+            "net": -13,
+            "interval": [
+              -28,
+              1
+            ],
+            "gains": 21,
+            "harms": 34,
+            "positive_packets": 20,
+            "negative_packets": 32,
+            "repeats": [
+              -12,
+              -1,
+              0
+            ]
+          },
+          "reference": {
+            "net": -12,
+            "interval": [
+              -23,
+              -1
+            ],
+            "gains": 11,
+            "harms": 23,
+            "positive_packets": 9,
+            "negative_packets": 20,
+            "repeats": [
+              -10,
+              -2,
+              0
+            ]
+          },
+          "v17": {
+            "net": -9,
+            "interval": [
+              -17,
+              -1
+            ],
+            "gains": 4,
+            "harms": 13,
+            "positive_packets": 4,
+            "negative_packets": 13,
+            "repeats": [
+              -3,
+              -1,
+              -5
+            ]
+          },
+          "count": 2265,
+          "d": {
+            "consistent": 7,
+            "damaged": 14,
+            "new_both": 5,
+            "consistent_packets": 7,
+            "effect": [
+              {
+                "net": -7,
+                "interval": [
+                  -17,
+                  3
+                ],
+                "gains": 8,
+                "harms": 15,
+                "positive_packets": 8,
+                "negative_packets": 14,
+                "repeats": [
+                  -5,
+                  -2,
+                  0
+                ]
+              },
+              {
+                "net": -5,
+                "interval": [
+                  -16,
+                  6
+                ],
+                "gains": 12,
+                "harms": 17,
+                "positive_packets": 11,
+                "negative_packets": 16,
+                "repeats": [
+                  -4,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": -5,
+                "interval": [
+                  -16,
+                  6
+                ],
+                "gains": 12,
+                "harms": 17,
+                "positive_packets": 11,
+                "negative_packets": 16,
+                "repeats": [
+                  -4,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": -5,
+                "interval": [
+                  -16,
+                  6
+                ],
+                "gains": 12,
+                "harms": 17,
+                "positive_packets": 11,
+                "negative_packets": 16,
+                "repeats": [
+                  -4,
+                  0,
+                  -1
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 4,
+            "damaged": 0,
+            "new_both": 2,
+            "consistent_packets": 4,
+            "effect": [
+              {
+                "net": -1,
+                "interval": [
+                  -9,
+                  7
+                ],
+                "gains": 7,
+                "harms": 8,
+                "positive_packets": 7,
+                "negative_packets": 8,
+                "repeats": [
+                  -3,
+                  3,
+                  -1
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -8,
+                  8
+                ],
+                "gains": 7,
+                "harms": 7,
+                "positive_packets": 6,
+                "negative_packets": 7,
+                "repeats": [
+                  -1,
+                  -1,
+                  2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -8,
+                  8
+                ],
+                "gains": 7,
+                "harms": 7,
+                "positive_packets": 6,
+                "negative_packets": 7,
+                "repeats": [
+                  -1,
+                  -1,
+                  2
+                ]
+              },
+              {
+                "net": 248,
+                "interval": [
+                  198,
+                  298
+                ],
+                "gains": 355,
+                "harms": 107,
+                "positive_packets": 189,
+                "negative_packets": 54,
+                "repeats": [
+                  74,
+                  85,
+                  89
+                ]
+              }
+            ]
+          },
+          "new_both": 10,
+          "hurt_both": 22
+        },
+        "adapter_d": {
+          "net": -2,
+          "interval": [
+            -9,
+            5
+          ],
+          "gains": 4,
+          "harms": 6,
+          "positive_packets": 3,
+          "negative_packets": 6,
+          "repeats": [
+            -2,
+            1,
+            -1
+          ]
+        },
+        "adapter_g": {
+          "net": -2,
+          "interval": [
+            -7,
+            3
+          ],
+          "gains": 2,
+          "harms": 4,
+          "positive_packets": 2,
+          "negative_packets": 4,
+          "repeats": [
+            -2,
+            0,
+            0
+          ]
+        }
+      },
+      "training_replay": {
+        "rows": 2700,
+        "controls": {
+          "native": 2253,
+          "pawr": 2248,
+          "reference": 2252,
+          "v17": 2252
+        },
+        "v17": {
+          "native": {
+            "net": -1,
+            "interval": [
+              -12,
+              11
+            ],
+            "gains": 15,
+            "harms": 16,
+            "positive_packets": 11,
+            "negative_packets": 14,
+            "repeats": [
+              2,
+              3,
+              -6
+            ]
+          },
+          "pawr": {
+            "net": 4,
+            "interval": [
+              -10,
+              18
+            ],
+            "gains": 25,
+            "harms": 21,
+            "positive_packets": 22,
+            "negative_packets": 20,
+            "repeats": [
+              2,
+              6,
+              -4
+            ]
+          },
+          "reference": {
+            "net": 0,
+            "interval": [
+              -11,
+              12
+            ],
+            "gains": 15,
+            "harms": 15,
+            "positive_packets": 11,
+            "negative_packets": 13,
+            "repeats": [
+              3,
+              3,
+              -6
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2252,
+          "d": {
+            "consistent": 10,
+            "damaged": 10,
+            "new_both": 7,
+            "consistent_packets": 8,
+            "effect": [
+              {
+                "net": 1,
+                "interval": [
+                  -8,
+                  11
+                ],
+                "gains": 12,
+                "harms": 11,
+                "positive_packets": 8,
+                "negative_packets": 9,
+                "repeats": [
+                  3,
+                  4,
+                  -6
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -6,
+                  17
+                ],
+                "gains": 15,
+                "harms": 10,
+                "positive_packets": 10,
+                "negative_packets": 9,
+                "repeats": [
+                  1,
+                  5,
+                  -1
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -6,
+                  17
+                ],
+                "gains": 15,
+                "harms": 10,
+                "positive_packets": 10,
+                "negative_packets": 9,
+                "repeats": [
+                  1,
+                  5,
+                  -1
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -6,
+                  17
+                ],
+                "gains": 15,
+                "harms": 10,
+                "positive_packets": 10,
+                "negative_packets": 9,
+                "repeats": [
+                  1,
+                  5,
+                  -1
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 1,
+            "new_both": 2,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 0,
+                "interval": [
+                  -7,
+                  7
+                ],
+                "gains": 7,
+                "harms": 7,
+                "positive_packets": 7,
+                "negative_packets": 7,
+                "repeats": [
+                  2,
+                  1,
+                  -3
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -8,
+                  8
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 8,
+                "negative_packets": 8,
+                "repeats": [
+                  0,
+                  1,
+                  -1
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -8,
+                  8
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 8,
+                "negative_packets": 8,
+                "repeats": [
+                  0,
+                  1,
+                  -1
+                ]
+              },
+              {
+                "net": 258,
+                "interval": [
+                  204,
+                  313
+                ],
+                "gains": 370,
+                "harms": 112,
+                "positive_packets": 202,
+                "negative_packets": 55,
+                "repeats": [
+                  95,
+                  74,
+                  89
+                ]
+              }
+            ]
+          },
+          "new_both": 11,
+          "hurt_both": 14
+        },
+        "v21": {
+          "native": {
+            "net": 4,
+            "interval": [
+              -7,
+              16
+            ],
+            "gains": 18,
+            "harms": 14,
+            "positive_packets": 15,
+            "negative_packets": 13,
+            "repeats": [
+              4,
+              4,
+              -4
+            ]
+          },
+          "pawr": {
+            "net": 9,
+            "interval": [
+              -5,
+              23
+            ],
+            "gains": 27,
+            "harms": 18,
+            "positive_packets": 24,
+            "negative_packets": 17,
+            "repeats": [
+              4,
+              7,
+              -2
+            ]
+          },
+          "reference": {
+            "net": 5,
+            "interval": [
+              -6,
+              17
+            ],
+            "gains": 18,
+            "harms": 13,
+            "positive_packets": 15,
+            "negative_packets": 12,
+            "repeats": [
+              5,
+              4,
+              -4
+            ]
+          },
+          "v17": {
+            "net": 5,
+            "interval": [
+              -4,
+              15
+            ],
+            "gains": 14,
+            "harms": 9,
+            "positive_packets": 14,
+            "negative_packets": 9,
+            "repeats": [
+              2,
+              1,
+              2
+            ]
+          },
+          "count": 2257,
+          "d": {
+            "consistent": 13,
+            "damaged": 10,
+            "new_both": 10,
+            "consistent_packets": 11,
+            "effect": [
+              {
+                "net": 5,
+                "interval": [
+                  -5,
+                  16
+                ],
+                "gains": 15,
+                "harms": 10,
+                "positive_packets": 12,
+                "negative_packets": 9,
+                "repeats": [
+                  5,
+                  4,
+                  -4
+                ]
+              },
+              {
+                "net": 6,
+                "interval": [
+                  -5,
+                  19
+                ],
+                "gains": 17,
+                "harms": 11,
+                "positive_packets": 13,
+                "negative_packets": 10,
+                "repeats": [
+                  3,
+                  4,
+                  -1
+                ]
+              },
+              {
+                "net": 6,
+                "interval": [
+                  -5,
+                  19
+                ],
+                "gains": 17,
+                "harms": 11,
+                "positive_packets": 13,
+                "negative_packets": 10,
+                "repeats": [
+                  3,
+                  4,
+                  -1
+                ]
+              },
+              {
+                "net": 6,
+                "interval": [
+                  -5,
+                  19
+                ],
+                "gains": 17,
+                "harms": 11,
+                "positive_packets": 13,
+                "negative_packets": 10,
+                "repeats": [
+                  3,
+                  4,
+                  -1
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 5,
+            "damaged": 1,
+            "new_both": 1,
+            "consistent_packets": 4,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  -3,
+                  12
+                ],
+                "gains": 8,
+                "harms": 4,
+                "positive_packets": 7,
+                "negative_packets": 4,
+                "repeats": [
+                  5,
+                  -1,
+                  0
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  12
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 9,
+                "negative_packets": 6,
+                "repeats": [
+                  5,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  13
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 9,
+                "negative_packets": 6,
+                "repeats": [
+                  5,
+                  0,
+                  -1
+                ]
+              },
+              {
+                "net": 252,
+                "interval": [
+                  201,
+                  304
+                ],
+                "gains": 354,
+                "harms": 102,
+                "positive_packets": 196,
+                "negative_packets": 52,
+                "repeats": [
+                  89,
+                  72,
+                  91
+                ]
+              }
+            ]
+          },
+          "new_both": 14,
+          "hurt_both": 11
+        }
+      },
+      "fresh": {
+        "rows": 2700,
+        "controls": {
+          "native": 2259,
+          "pawr": 2265,
+          "reference": 2259,
+          "v17": 2267
+        },
+        "v17": {
+          "native": {
+            "net": 8,
+            "interval": [
+              -2,
+              19
+            ],
+            "gains": 16,
+            "harms": 8,
+            "positive_packets": 14,
+            "negative_packets": 8,
+            "repeats": [
+              1,
+              3,
+              4
+            ]
+          },
+          "pawr": {
+            "net": 2,
+            "interval": [
+              -9,
+              13
+            ],
+            "gains": 19,
+            "harms": 17,
+            "positive_packets": 18,
+            "negative_packets": 16,
+            "repeats": [
+              -3,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 8,
+            "interval": [
+              -2,
+              19
+            ],
+            "gains": 16,
+            "harms": 8,
+            "positive_packets": 14,
+            "negative_packets": 8,
+            "repeats": [
+              1,
+              3,
+              4
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 2267,
+          "d": {
+            "consistent": 11,
+            "damaged": 4,
+            "new_both": 9,
+            "consistent_packets": 10,
+            "effect": [
+              {
+                "net": 6,
+                "interval": [
+                  -3,
+                  15
+                ],
+                "gains": 12,
+                "harms": 6,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -4,
+                  14
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 7,
+                "repeats": [
+                  3,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -4,
+                  14
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 7,
+                "repeats": [
+                  3,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -4,
+                  14
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 7,
+                "repeats": [
+                  3,
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 0,
+            "new_both": 2,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 5,
+                "interval": [
+                  -1,
+                  12
+                ],
+                "gains": 8,
+                "harms": 3,
+                "positive_packets": 8,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  3,
+                  1
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -1,
+                  10
+                ],
+                "gains": 6,
+                "harms": 2,
+                "positive_packets": 6,
+                "negative_packets": 2,
+                "repeats": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -1,
+                  10
+                ],
+                "gains": 6,
+                "harms": 2,
+                "positive_packets": 6,
+                "negative_packets": 2,
+                "repeats": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 274,
+                "interval": [
+                  226,
+                  322
+                ],
+                "gains": 374,
+                "harms": 100,
+                "positive_packets": 210,
+                "negative_packets": 48,
+                "repeats": [
+                  84,
+                  89,
+                  101
+                ]
+              }
+            ]
+          },
+          "new_both": 12,
+          "hurt_both": 6
+        },
+        "v21": {
+          "native": {
+            "net": 2,
+            "interval": [
+              -9,
+              13
+            ],
+            "gains": 14,
+            "harms": 12,
+            "positive_packets": 13,
+            "negative_packets": 11,
+            "repeats": [
+              1,
+              2,
+              -1
+            ]
+          },
+          "pawr": {
+            "net": -4,
+            "interval": [
+              -16,
+              9
+            ],
+            "gains": 18,
+            "harms": 22,
+            "positive_packets": 17,
+            "negative_packets": 20,
+            "repeats": [
+              -3,
+              0,
+              -1
+            ]
+          },
+          "reference": {
+            "net": 2,
+            "interval": [
+              -9,
+              13
+            ],
+            "gains": 14,
+            "harms": 12,
+            "positive_packets": 13,
+            "negative_packets": 11,
+            "repeats": [
+              1,
+              2,
+              -1
+            ]
+          },
+          "v17": {
+            "net": -6,
+            "interval": [
+              -14,
+              2
+            ],
+            "gains": 4,
+            "harms": 10,
+            "positive_packets": 4,
+            "negative_packets": 9,
+            "repeats": [
+              0,
+              -1,
+              -5
+            ]
+          },
+          "count": 2261,
+          "d": {
+            "consistent": 10,
+            "damaged": 10,
+            "new_both": 8,
+            "consistent_packets": 9,
+            "effect": [
+              {
+                "net": -1,
+                "interval": [
+                  -11,
+                  9
+                ],
+                "gains": 10,
+                "harms": 11,
+                "positive_packets": 9,
+                "negative_packets": 10,
+                "repeats": [
+                  1,
+                  1,
+                  -3
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -11,
+                  8
+                ],
+                "gains": 10,
+                "harms": 12,
+                "positive_packets": 9,
+                "negative_packets": 12,
+                "repeats": [
+                  1,
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -12,
+                  8
+                ],
+                "gains": 10,
+                "harms": 12,
+                "positive_packets": 9,
+                "negative_packets": 12,
+                "repeats": [
+                  1,
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -12,
+                  8
+                ],
+                "gains": 10,
+                "harms": 12,
+                "positive_packets": 9,
+                "negative_packets": 12,
+                "repeats": [
+                  1,
+                  -1,
+                  -2
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 3,
+            "damaged": 1,
+            "new_both": 0,
+            "consistent_packets": 3,
+            "effect": [
+              {
+                "net": 4,
+                "interval": [
+                  -3,
+                  11
+                ],
+                "gains": 7,
+                "harms": 3,
+                "positive_packets": 6,
+                "negative_packets": 2,
+                "repeats": [
+                  2,
+                  0,
+                  2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -10,
+                  10
+                ],
+                "gains": 10,
+                "harms": 10,
+                "positive_packets": 9,
+                "negative_packets": 9,
+                "repeats": [
+                  0,
+                  -2,
+                  2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -10,
+                  10
+                ],
+                "gains": 10,
+                "harms": 10,
+                "positive_packets": 9,
+                "negative_packets": 9,
+                "repeats": [
+                  0,
+                  -2,
+                  2
+                ]
+              },
+              {
+                "net": 263,
+                "interval": [
+                  216,
+                  310
+                ],
+                "gains": 362,
+                "harms": 99,
+                "positive_packets": 210,
+                "negative_packets": 48,
+                "repeats": [
+                  82,
+                  87,
+                  94
+                ]
+              }
+            ]
+          },
+          "new_both": 11,
+          "hurt_both": 10
+        },
+        "adapter_d": {
+          "net": -4,
+          "interval": [
+            -11,
+            2
+          ],
+          "gains": 3,
+          "harms": 7,
+          "positive_packets": 3,
+          "negative_packets": 6,
+          "repeats": [
+            1,
+            -1,
+            -4
+          ]
+        },
+        "adapter_g": {
+          "net": -3,
+          "interval": [
+            -10,
+            4
+          ],
+          "gains": 4,
+          "harms": 7,
+          "positive_packets": 4,
+          "negative_packets": 6,
+          "repeats": [
+            0,
+            -1,
+            -2
+          ]
+        }
+      },
+      "pooled": {
+        "rows": 10800,
+        "controls": {
+          "native": 9053,
+          "pawr": 9057,
+          "reference": 9050,
+          "v17": 9065
+        },
+        "v17": {
+          "native": {
+            "net": 12,
+            "interval": [
+              -12,
+              37
+            ],
+            "gains": 63,
+            "harms": 51,
+            "positive_packets": 44,
+            "negative_packets": 35,
+            "repeats": [
+              3,
+              4,
+              3,
+              -7,
+              -2,
+              4,
+              2,
+              3,
+              -6,
+              1,
+              3,
+              4
+            ]
+          },
+          "pawr": {
+            "net": 8,
+            "interval": [
+              -22,
+              38
+            ],
+            "gains": 90,
+            "harms": 82,
+            "positive_packets": 58,
+            "negative_packets": 53,
+            "repeats": [
+              0,
+              0,
+              6,
+              -9,
+              0,
+              5,
+              2,
+              6,
+              -4,
+              -3,
+              1,
+              4
+            ]
+          },
+          "reference": {
+            "net": 15,
+            "interval": [
+              -9,
+              39
+            ],
+            "gains": 63,
+            "harms": 48,
+            "positive_packets": 44,
+            "negative_packets": 34,
+            "repeats": [
+              3,
+              4,
+              3,
+              -7,
+              -1,
+              5,
+              3,
+              3,
+              -6,
+              1,
+              3,
+              4
+            ]
+          },
+          "v17": {
+            "net": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "gains": 0,
+            "harms": 0,
+            "positive_packets": 0,
+            "negative_packets": 0,
+            "repeats": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": 9065,
+          "d": {
+            "consistent": 39,
+            "damaged": 23,
+            "new_both": 25,
+            "consistent_packets": 30,
+            "effect": [
+              {
+                "net": 19,
+                "interval": [
+                  0,
+                  40
+                ],
+                "gains": 47,
+                "harms": 28,
+                "positive_packets": 31,
+                "negative_packets": 20,
+                "repeats": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  0,
+                  6,
+                  3,
+                  4,
+                  -6,
+                  2,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 25,
+                "interval": [
+                  4,
+                  48
+                ],
+                "gains": 53,
+                "harms": 28,
+                "positive_packets": 36,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  1,
+                  7,
+                  -1,
+                  0,
+                  6,
+                  1,
+                  5,
+                  -1,
+                  3,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 25,
+                "interval": [
+                  4,
+                  48
+                ],
+                "gains": 53,
+                "harms": 28,
+                "positive_packets": 36,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  1,
+                  7,
+                  -1,
+                  0,
+                  6,
+                  1,
+                  5,
+                  -1,
+                  3,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 25,
+                "interval": [
+                  4,
+                  48
+                ],
+                "gains": 53,
+                "harms": 28,
+                "positive_packets": 36,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  1,
+                  7,
+                  -1,
+                  0,
+                  6,
+                  1,
+                  5,
+                  -1,
+                  3,
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 14,
+            "damaged": 5,
+            "new_both": 8,
+            "consistent_packets": 13,
+            "effect": [
+              {
+                "net": 12,
+                "interval": [
+                  -3,
+                  28
+                ],
+                "gains": 33,
+                "harms": 21,
+                "positive_packets": 29,
+                "negative_packets": 20,
+                "repeats": [
+                  2,
+                  4,
+                  0,
+                  -3,
+                  2,
+                  2,
+                  2,
+                  1,
+                  -3,
+                  1,
+                  3,
+                  1
+                ]
+              },
+              {
+                "net": 11,
+                "interval": [
+                  -4,
+                  26
+                ],
+                "gains": 36,
+                "harms": 25,
+                "positive_packets": 32,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  1,
+                  0,
+                  0,
+                  1,
+                  3,
+                  0,
+                  1,
+                  -1,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 11,
+                "interval": [
+                  -4,
+                  26
+                ],
+                "gains": 36,
+                "harms": 25,
+                "positive_packets": 32,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  1,
+                  0,
+                  0,
+                  1,
+                  3,
+                  0,
+                  1,
+                  -1,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "net": 1066,
+                "interval": [
+                  911,
+                  1225
+                ],
+                "gains": 1490,
+                "harms": 424,
+                "positive_packets": 304,
+                "negative_packets": 74,
+                "repeats": [
+                  110,
+                  83,
+                  77,
+                  80,
+                  90,
+                  94,
+                  95,
+                  74,
+                  89,
+                  84,
+                  89,
+                  101
+                ]
+              }
+            ]
+          },
+          "new_both": 48,
+          "hurt_both": 42
+        },
+        "v21": {
+          "native": {
+            "net": 2,
+            "interval": [
+              -22,
+              26
+            ],
+            "gains": 59,
+            "harms": 57,
+            "positive_packets": 39,
+            "negative_packets": 35,
+            "repeats": [
+              3,
+              5,
+              2,
+              -10,
+              -3,
+              -1,
+              4,
+              4,
+              -4,
+              1,
+              2,
+              -1
+            ]
+          },
+          "pawr": {
+            "net": -2,
+            "interval": [
+              -32,
+              29
+            ],
+            "gains": 88,
+            "harms": 90,
+            "positive_packets": 54,
+            "negative_packets": 56,
+            "repeats": [
+              0,
+              1,
+              5,
+              -12,
+              -1,
+              0,
+              4,
+              7,
+              -2,
+              -3,
+              0,
+              -1
+            ]
+          },
+          "reference": {
+            "net": 5,
+            "interval": [
+              -19,
+              29
+            ],
+            "gains": 59,
+            "harms": 54,
+            "positive_packets": 39,
+            "negative_packets": 33,
+            "repeats": [
+              3,
+              5,
+              2,
+              -10,
+              -2,
+              0,
+              5,
+              4,
+              -4,
+              1,
+              2,
+              -1
+            ]
+          },
+          "v17": {
+            "net": -10,
+            "interval": [
+              -30,
+              9
+            ],
+            "gains": 30,
+            "harms": 40,
+            "positive_packets": 26,
+            "negative_packets": 31,
+            "repeats": [
+              0,
+              1,
+              -1,
+              -3,
+              -1,
+              -5,
+              2,
+              1,
+              2,
+              0,
+              -1,
+              -5
+            ]
+          },
+          "count": 9055,
+          "d": {
+            "consistent": 40,
+            "damaged": 39,
+            "new_both": 25,
+            "consistent_packets": 31,
+            "effect": [
+              {
+                "net": 2,
+                "interval": [
+                  -20,
+                  24
+                ],
+                "gains": 45,
+                "harms": 43,
+                "positive_packets": 31,
+                "negative_packets": 30,
+                "repeats": [
+                  -2,
+                  1,
+                  6,
+                  -5,
+                  -2,
+                  0,
+                  5,
+                  4,
+                  -4,
+                  1,
+                  1,
+                  -3
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -18,
+                  33
+                ],
+                "gains": 54,
+                "harms": 47,
+                "positive_packets": 37,
+                "negative_packets": 36,
+                "repeats": [
+                  0,
+                  0,
+                  8,
+                  -4,
+                  0,
+                  -1,
+                  3,
+                  4,
+                  -1,
+                  1,
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -18,
+                  33
+                ],
+                "gains": 54,
+                "harms": 47,
+                "positive_packets": 37,
+                "negative_packets": 36,
+                "repeats": [
+                  0,
+                  0,
+                  8,
+                  -4,
+                  0,
+                  -1,
+                  3,
+                  4,
+                  -1,
+                  1,
+                  -1,
+                  -2
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -18,
+                  33
+                ],
+                "gains": 54,
+                "harms": 47,
+                "positive_packets": 37,
+                "negative_packets": 36,
+                "repeats": [
+                  0,
+                  0,
+                  8,
+                  -4,
+                  0,
+                  -1,
+                  3,
+                  4,
+                  -1,
+                  1,
+                  -1,
+                  -2
+                ]
+              }
+            ]
+          },
+          "g": {
+            "consistent": 14,
+            "damaged": 4,
+            "new_both": 4,
+            "consistent_packets": 12,
+            "effect": [
+              {
+                "net": 12,
+                "interval": [
+                  -5,
+                  30
+                ],
+                "gains": 31,
+                "harms": 19,
+                "positive_packets": 24,
+                "negative_packets": 17,
+                "repeats": [
+                  1,
+                  5,
+                  -1,
+                  -3,
+                  3,
+                  -1,
+                  5,
+                  -1,
+                  0,
+                  2,
+                  0,
+                  2
+                ]
+              },
+              {
+                "net": 12,
+                "interval": [
+                  -7,
+                  32
+                ],
+                "gains": 41,
+                "harms": 29,
+                "positive_packets": 30,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  3,
+                  3,
+                  -1,
+                  -1,
+                  2,
+                  5,
+                  0,
+                  -1,
+                  0,
+                  -2,
+                  2
+                ]
+              },
+              {
+                "net": 12,
+                "interval": [
+                  -7,
+                  32
+                ],
+                "gains": 41,
+                "harms": 29,
+                "positive_packets": 30,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  3,
+                  3,
+                  -1,
+                  -1,
+                  2,
+                  5,
+                  0,
+                  -1,
+                  0,
+                  -2,
+                  2
+                ]
+              },
+              {
+                "net": 1023,
+                "interval": [
+                  876,
+                  1172
+                ],
+                "gains": 1428,
+                "harms": 405,
+                "positive_packets": 306,
+                "negative_packets": 74,
+                "repeats": [
+                  106,
+                  85,
+                  69,
+                  74,
+                  85,
+                  89,
+                  89,
+                  72,
+                  91,
+                  82,
+                  87,
+                  94
+                ]
+              }
+            ]
+          },
+          "new_both": 46,
+          "hurt_both": 48
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR V21 paired intervention and individual adapter swaps",
+  "description": "Reproduce earlier V17 failure on draws 18-20, compare frozen V21, replace individual branch adapters at matched dose, replay also 24-26.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-branch-bending-lora-wisig-s2026122333-r02",
+    "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+    "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "125f400e21941626b10cf9c3b4434c97110dcd31",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "experiments/pamf_lora_main/pawr_split_branch_bending.py",
+      "experiments/pamf_lora_main/pawr_split_sign_location.py",
+      "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "experiments/pamf_lora_main/pawr_split_coded_segments.py",
+      "experiments/pamf_lora_main/pawr_split_packet_projection.py",
+      "experiments/pamf_lora_main/pawr_split_output_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_output_counterfactual.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_shape.py",
+      "experiments/pamf_lora_main/pawr_split_component_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same-domain 2293 decorrelated and local IQ operators frozen after 1800 paired physical U training. V21 used that same 1800 packet role for IQ adapters. No new training. Frozen 2323 V17 directions from 960 disjoint historical decision packets. Both noise signs and endpoints grouped. No use of the separate 240 calibration packets in new fitting. First group of 2103 exposed U panel archive and additional draws on the same historical physical U. No source V, held last 180 LoRa U, TX labels, target or opposite-domain data.",
+    "physical_ids_ref": "Historical source U group zero of 2103 per side, 450 packets disjoint from 1800 waveform, 960 decision, 240 calibration and prior 5400 evaluations. All relevant source roles checked by existing helpers.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Same 2103 draw_views, original exposed 18-20 and new 24-26. Same severity order and same 450 packets as 2323 and 2333."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "2333 r02 paired.pt at e806b48c3d5312fda4a266ea18ebaf9f8c0814d1. Frozen 2323 decisions.pt at a0bdad9935dd809b82b746e972972a324c3c30ea from the same side. Frozen 2293 decorrelated.pt and local.pt at commit 519e826776500d207df8d7c7f6ba044a16be8144. Frozen own-side teachers WiSig Tri-SIG-TIME SSL F0 and LoRa W24 E104 for decisions. No classifier at deployment. Existing 2193 source-only comparison and 2223 archive.",
+    "sources": [
+      "20261213-phase1-pawr-branch-bending-lora-wisig-s2026122333-r02",
+      "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+      "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+      "20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Frozen same-side restoration modules and 2023 operator menu verified in 2243 a0a91743610368d7a3b06b4091f5a3de3973a448. 2113 seed/parent and 2053 source-only gate cache checked by native loaders. Prior 960 decision evidence from own-side frozen pseudo-label teachers only as disclosed. Prior 2323 direction gate exposes same-side pseudo-label supervision. Prior V21 was trained with paired IQ on the 1800 waveform packets. This diagnostic uses exposed 2323,2333 development results.",
+    "selection_rule": "Frozen V21 primary and V17 control; same-dose replace only D or G adapter. Repeat matched on 18-20 with additional 24-26. No promotion based on selected example.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-adapter-swap-root",
+    "gpu_policy": "N607 WiSig GPU 1 and LoRa GPU 0, one process per GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02 adapter_swap 1 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/interventions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/interventions.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same-packet source pseudo-class retention relative to native, PAWR and centered basis. Paired harms, rescues, independent endpoint withdrawal, matched dose and natural components, actual nonlinear shape and IQ residual changes, branch overlap and dose."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Reproduce earlier V17 failure on draws 18-20, compare frozen V21, replace individual branch adapters at matched dose, replay also 24-26.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122333,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Frozen V21, same 2103 generator as 2323. Compare original 18-20 and new 24-26.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Original 18-20, additional channel draws 24-26.",
+      "optimizer": "frozen, no fit",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Known 18-20 selected for historical V17 LoRa reversal. Replay 24-26 for replication on same 450 packets. Control seed 2026122353; V21 trained as 2026122333 and V17 as 2026122323 on each side. No distinct evaluation packets. No held LoRa 180, V or target.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02 adapter_swap 1 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/wisig/interventions.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Reproduce earlier V17 failure on draws 18-20, compare frozen V21, replace individual branch adapters at matched dose, replay also 24-26.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122333,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Frozen V21, same 2103 generator as 2323. Compare original 18-20 and new 24-26.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Original 18-20, additional channel draws 24-26.",
+      "optimizer": "frozen, no fit",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Known 18-20 selected for historical V17 LoRa reversal. Replay 24-26 for replication on same 450 packets. Control seed 2026122353; V21 trained as 2026122333 and V17 as 2026122323 on each side. No distinct evaluation packets. No held LoRa 180, V or target.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02 adapter_swap 1 0 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-adapter-swap-lora-wisig-s2026122353-r02/lora/interventions.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Fix 2353 r01 failure before writing results: pair each action row with same-packet teacher prediction. No fitting. Source-only frozen V17 and V21. For V17 and V21 assess natural, matched, recomputed and opposite endpoint withdrawals, plus two single adapter swaps, same IQ both arms, learned reference unchanged, 0.3 percent per active window.",
+    "Known 18-20 selected for historical V17 LoRa reversal. Replay 24-26 for replication on same 450 packets. Control seed 2026122353; V21 trained as 2026122333 and V17 as 2026122323 on each side. No distinct evaluation packets. No held LoRa 180, V or target.",
+    "No retraining or change to frozen weights. Verify prior V17 flags against retained 2323 source outcomes."
+  ],
+  "registered_at": "2026-12-13T15:24:13+00:00"
+}
