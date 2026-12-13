@@ -91,18 +91,22 @@ class SpectralPair(nn.Module):
         self.mode = mode
         self.paths = nn.ModuleList((Field(), Field()))
 
+    def directions(self, states, ref):
+        return 1j, 1.
+
     def forward(self, states, ref):
         spec, key, angle, weights = basis(states, ref, self.mode)
         # Real coefficients along i*Z and Z give orthogonal updates under the real IQ inner product.
         axis = key/(key.abs().square()+.0025).sqrt()
         values = []
+        directions = self.directions(states, ref)
         for j, head in enumerate(self.paths):
             coeff = head(spec[:, [0, 1+2*j, 2+2*j]], key, weights)
             value = axis*coeff
             # Drop the scalar packet gain/rotation while retaining window-dependent corrections.
             proj = (key.conj()*value).real.mean((-2, -1), keepdim=True)
             value = value-key*(proj/key.abs().square().mean((-2, -1), keepdim=True).clamp_min(1.e-10))
-            values.append(value*1j if j == 0 else value)
+            values.append(value*directions[j])
         updates = torch.fft.ifft(torch.stack(values, 1), norm="ortho")*angle[:, None].conj()
         return updates*r.rms(ref)[:, None, :, None], weights
 
@@ -122,9 +126,9 @@ def objective(pred, ref, err):
     return cost+.015*(penalty-gain.mean())
 
 
-def fit(values, mode, count):
+def fit(values, mode, count, network=SpectralPair, tag=TAG):
     torch.manual_seed(SEED)
-    net = SpectralPair(mode).cuda()
+    net = network(mode).cuda()
     rng = torch.Generator().manual_seed(SEED)
     optimizer = torch.optim.AdamW(net.parameters(), lr=.001, weight_decay=.01)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=2.e-5)
@@ -142,7 +146,7 @@ def fit(values, mode, count):
         schedule.step()
         if step in (1, 600, 1200, 1800, STEPS):
             history.append([step, float(loss.detach())])
-            print(TAG+"_FIT", mode, *history[-1], flush=True)
+            print(tag+"_FIT", mode, *history[-1], flush=True)
     return net.eval().requires_grad_(False), history
 
 
@@ -193,11 +197,11 @@ def predict(data, choice, models):
     return waves, error, attention, energies
 
 
-def compare(fixed, hits, side):
+def compare(fixed, hits, side, variants=VARIANTS):
     native, pawr, ref = fixed[..., 0 if side == "wisig" else 1], fixed[..., 2], fixed[..., 3]
     controls = dict(native=native, pawr=pawr, reference=ref, v17=hits[..., 0, 0])
     result = dict(rows=ref.numel(), controls={k: int(x.sum()) for k, x in controls.items()}, methods={})
-    for j, key in enumerate(VARIANTS):
+    for j, key in enumerate(variants):
         wave = hits[..., j, :]
         full = wave[..., 0]
         table = dict(count=int(full.sum()), **{k: contrast(full, x) for k, x in controls.items()})
@@ -227,7 +231,7 @@ def views(project, side, bank, rows):
 
 
 @torch.no_grad()
-def run(project, side, out):
+def run(project, side, out, *, network=SpectralPair, variants=VARIANTS, tag=TAG, measure_angle=False):
     begin = time.perf_counter()
     torch.manual_seed(SEED)
     stack, gates = u.study.load(project, side)
@@ -242,16 +246,16 @@ def run(project, side, out):
     if not torch.equal(data["t"][:, (2, 4)], data["pair"]):
         raise ValueError("Changed branch order")
     trial = predict(data, torch.tensor([0, 1, 0], device=fake.device),
-                    (parent, [SpectralPair(k).cuda() for k in VARIANTS[1:]]))
+                    (parent, [network(k).cuda() for k in variants[1:]]))
     if trial[0].shape[1:3] != (4, 14) or not all(torch.isfinite(z).all() for z in trial):
         raise ValueError("Invalid spectral replay")
-    print(TAG+"_NO_QUERY_PASS", side, flush=True)
+    print(tag+"_NO_QUERY_PASS", side, flush=True)
     bank, ids, _, _, _ = h.weak.roles(project, side)
     values, stats = r.prepare(project, side, bank, ids, stack, batch)
     nets, history = [], {}
     with torch.enable_grad():
-        for kind in VARIANTS[1:]:
-            model, log = fit(values, kind, 24 if side == "wisig" else 6)
+        for kind in variants[1:]:
+            model, log = fit(values, kind, 24 if side == "wisig" else 6, network, tag)
             nets.append(model)
             history[kind] = log
             q.compact.save(out/f"{kind}.pt", dict(side=side, mode=kind, seed=SEED, train=len(ids),
@@ -259,8 +263,9 @@ def run(project, side, out):
     del values
     models = parent, nets
     elapsed = time.perf_counter()-begin
-    params = sum(x.numel() for x in nets[0].parameters())
-    print(TAG+"_FROZEN", side, elapsed, params, flush=True)
+    sizes = {key: sum(x.numel() for x in net.parameters()) for key, net in zip(variants[1:], nets, strict=True)}
+    params = sizes if measure_angle else sizes[variants[1]]
+    print(tag+"_FROZEN", side, elapsed, params, flush=True)
     risk = h.z.frozen_risk(project, side)
     route = d.old.p.comparator(project, side)
     gate2 = d.pc.load_gate(project, side)
@@ -275,6 +280,8 @@ def run(project, side, out):
         ref = u.at(data["pair"], choice)
         enabled, active = data["eligible"], u.at(data["allow"], choice)
         tests, error, attention, energy = predict(data, choice, models)
+        if measure_angle:
+            attention = nets[-1].angle(data["t"], ref).reshape(-1).rad2deg()
         base = q.compact.forward(*control, y)
         fixed = torch.cat((data["raw"], base[:, None]), 1)
         fixed = q.study.classified(reader, fixed, batch, classes).argmax(2)
@@ -297,26 +304,31 @@ def run(project, side, out):
         result[0] = classify_matches(result[0], original)
         result[1] = classify_matches(result[1], original)
         record.append(tuple(result))
-        print(TAG+"_VIEW", side, i, len(wave), flush=True)
+        print(tag+"_VIEW", side, i, len(wave), flush=True)
     fixed, hits, choices, enabled, active, error, attention, energy = [
         torch.stack(vs) for vs in zip(*record, strict=True)]
-    if hits.shape != (13, 450, len(VARIANTS)*len(ACTIONS)):
+    if hits.shape != (13, 450, len(variants)*len(ACTIONS)):
         raise ValueError("Missing matched actions")
-    hits = hits.unflatten(-1, (len(VARIANTS), len(ACTIONS)))
+    hits = hits.unflatten(-1, (len(variants), len(ACTIONS)))
     q.compact.save(out/"interventions.pt", dict(side=side, seed=SEED, parent=PARENT,
-                   names=VARIANTS, actions=ACTIONS, fixed=fixed, hits=hits, choice=choices,
-                   enabled=enabled, active=active, attention=attention, energy=energy))
+                   names=variants, actions=ACTIONS, fixed=fixed, hits=hits, choice=choices,
+                   enabled=enabled, active=active, energy=energy,
+                   **{("angle" if measure_angle else "attention"): attention}))
     results = {}
     for label, region in (("clean", slice(1)), ("prior", slice(1, 7)), ("redraw", slice(7, 13))):
-        results[label] = compare(fixed[region], hits[region], side)
+        results[label] = compare(fixed[region], hits[region], side, variants)
         valid = active[region]
         results[label].update(active=int(valid.sum()), dose_error=float(error[region].amax()),
                               references=torch.bincount(choices[region].flatten(), minlength=2).tolist(),
-                              remote_weight=attention[region][valid].mean(0).tolist() if valid.any() else None,
                               energies=energy[region][valid].mean(0).tolist() if valid.any() else None)
+        obs = attention[region][valid]
+        if measure_angle:
+            results[label]["degrees"] = torch.quantile(obs, torch.tensor([.1, .5, .9])).tolist() if len(obs) else None
+        else:
+            results[label]["remote_weight"] = obs.mean(0).tolist() if len(obs) else None
     q.dual.bench.write_json(out/"source-u.json", dict(side=side, seed=SEED, parent=PARENT, train=len(ids),
-        hold=[450], primary=PRIMARY, archive_seed=h.a.SEED, additional_draws=[27, 28, 29], prior_draws=[18, 19, 20],
-        methods=VARIANTS, results=results, elapsed_seconds=time.perf_counter()-begin, history=history,
+        hold=[450], primary=variants[-1], archive_seed=h.a.SEED, additional_draws=[27, 28, 29], prior_draws=[18, 19, 20],
+        methods=variants, results=results, elapsed_seconds=time.perf_counter()-begin, history=history,
         training_views=stats, params=params, steps=STEPS, training_seconds=elapsed, dose=DOSE,
         peak_bytes=torch.cuda.max_memory_allocated()))
 
