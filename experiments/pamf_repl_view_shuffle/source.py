@@ -54,15 +54,15 @@ def assert_structure(model,c,*,added_parameters=0):
         raise ValueError('Shared fixed endpoint-preserving temporal permutation required')
     return dict(view_count=views,parameters=count,order=orders[0],projection=list(pool.output_projection.weight.shape))
 
-def train(c):
-    validate_config(c)
+def train(c, *, validator=validate_config, installer=installed):
+    validator(c)
     from experiments.cric_dura_comparison.f_train import train as segment
     root=Path(c['output_root']);root.mkdir(parents=True,exist_ok=False);write(root/'resolved_config.json',c)
     previous=None;segments=[];states=[];started=time.monotonic()
     for epochs,offset in ((20,0),(10,20),(20,30)):
         folder=root/f'segment{epochs+offset}';cfg=dict(c,output_root=str(folder),segment_epochs=epochs,epoch_offset=offset,step_offset=offset*222,parent_source=previous)
         holder={}
-        with installed(cfg,holder,offset>=20):segment(cfg)
+        with installer(cfg,holder,offset>=20):segment(cfg)
         if offset>=20:
             state=holder['objective'].state_dict()
             if state['calls']!=epochs*222 or state['EMA_updates'] or state['U_truth_read'] or state['student_views']!=6*state['seen']:
