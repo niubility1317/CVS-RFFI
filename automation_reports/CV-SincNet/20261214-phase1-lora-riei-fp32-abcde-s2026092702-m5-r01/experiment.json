@@ -1,0 +1,289 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01",
+  "group_id": "riei-lora-fp32-abcde",
+  "display_name": "LoRa RIEI 702 原始 FP32 五组优化与七景对比",
+  "description": "A 延迟30、B 延迟60、C 渐进解耦、D 同 A 权重重估 BN、E 均衡采样。原 FP32 两步 Adam、源增强、PL 和七景。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "riei",
+    "fp32",
+    "abcde"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-lora-riei-full8192-pl-s2026092702-r01",
+    "20261213-phase1-lora-five-direct-m15-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定种子 2026092702 并行 A 至 E，保持原始 FP32 与结构、核心机制，比较训练、验证与七景。",
+  "code": {
+    "commit": "f6256a489cf8628fa7aabe0d4263c02352642197",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python PyTorch 2.1.0 cu121, FP32, TF32 disabled, no autocast",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "2×8192 native IQ with original per-packet RMS",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "L_s 两次全长模拟固定 2026112548。目标 full_native 2026112207 / target / scene / rx / index，同 PAMF。原生 post-sync，无均衡，补偿已知数值时延。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "claim_scope": "既有开发基准单模型种子对照。按源验证选择，目标只评分。"
+  },
+  "checkpoint": {
+    "initialization": "A/B/C/E scratch, D frozen A with source BN only.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/A/best.pt"
+    ],
+    "contract_check_ref": "共用原 392005、同一物理角色、源 L 增强两份。原 702 E198 只在独立 source smoke 读取。",
+    "provenance_verdict": "原模型从零训练，源 V 选择，无目标或 U 真值训练。D 只继承本次 A 的源域冻结结果。",
+    "selection_rule": "最高源验证固定500样本正确数，同分最小 NLL，E185–200。D 固定 A 的轮次。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01",
+    "gpu_policy": "N607 0–7，每卡一条本任务，已有训练计入两进程，初始至少 12600 MiB。A 源冻结后 D 与预测并行。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 - < E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/publish.py (cwd E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010)",
+    "stop_rule": "源 smoke、协议、非有限值、训练或预测技术失败停止派发，保留当前运行及产物。性能不触发重跑。"
+  },
+  "expected_artifacts": [
+    "A/B/C/E 200 epoch logs",
+    "A-E source selected checkpoint, full L/V",
+    "5 × 105 frozen predictions, independent scores"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "PL accepted/exposed",
+      "seconds",
+      "peak GPU",
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.riei_fp32 collect E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "riei-A",
+      "method": "RIEI FP32 A",
+      "purpose": "E1–30 TX+RX CE and satellite CE, then full MI/IE 1.2",
+      "config_ref": "experiments/pamf_lora_main/riei_fp32.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/A/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two original Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "E1–30 TX+RX CE and satellite CE, then full MI/IE 1.2. L32, 8192 IQ, SAT .5, PL .95 E185–200. Only A and D share training.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/A",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs/A.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_fp32 chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release/runtime.json A",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/A/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions/A/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/readout/scores-A.json"
+      ]
+    },
+    {
+      "row_id": "riei-B",
+      "method": "RIEI FP32 B",
+      "purpose": "E1–60 same supervision, then full MI/IE 1.2",
+      "config_ref": "experiments/pamf_lora_main/riei_fp32.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/B/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two original Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "E1–60 same supervision, then full MI/IE 1.2. L32, 8192 IQ, SAT .5, PL .95 E185–200. Only A and D share training.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/B",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs/B.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_fp32 chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release/runtime.json B",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/B/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions/B/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/readout/scores-B.json"
+      ]
+    },
+    {
+      "row_id": "riei-C",
+      "method": "RIEI FP32 C",
+      "purpose": "E1–30 same supervision, linear MI/IE ramp 0.04 at E31 to 1.2 at E60, then 1.2",
+      "config_ref": "experiments/pamf_lora_main/riei_fp32.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/C/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two original Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "E1–30 same supervision, linear MI/IE ramp 0.04 at E31 to 1.2 at E60, then 1.2. L32, 8192 IQ, SAT .5, PL .95 E185–200. Only A and D share training.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/C",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs/C.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_fp32 chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release/runtime.json C",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/C/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions/C/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/readout/scores-C.json"
+      ]
+    },
+    {
+      "row_id": "riei-D",
+      "method": "RIEI FP32 D",
+      "purpose": "Frozen A, reset BN and re-estimate encoder buffers on clean source L and both paired source satellite draws, 1:1 clean/satellite. No gradients or selection.",
+      "config_ref": "experiments/pamf_lora_main/riei_fp32.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/D/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "none, BN re-estimate",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen A, reset BN and re-estimate encoder buffers on clean source L and both paired source satellite draws, 1:1 clean/satellite. No gradients or selection.. L32, 8192 IQ, SAT .5, PL .95 E185–200. Only A and D share training.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/D",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs/D.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_fp32 chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release/runtime.json D",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/D/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions/D/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/readout/scores-D.json"
+      ]
+    },
+    {
+      "row_id": "riei-E",
+      "method": "RIEI FP32 E",
+      "purpose": "A with balanced TX batches. Each of 2800 L packets once per epoch. Same U stream.",
+      "config_ref": "experiments/pamf_lora_main/riei_fp32.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/E/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support. Model seed controls initialization and sampling. Two fixed full native satellite draws.",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two original Adam, WD .0001, cosine floor .1",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "A with balanced TX batches. Each of 2800 L packets once per epoch. Same U stream.. L32, 8192 IQ, SAT .5, PL .95 E185–200. Only A and D share training.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/E",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/logs/E.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.riei_fp32 chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01-release/runtime.json E",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/F/E/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/predictions/E/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01/readout/scores-E.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-13T16:26:39+00:00"
+}
