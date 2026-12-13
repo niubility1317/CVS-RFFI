@@ -21,6 +21,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 
 def solver(cfg):
+    if cfg.get('solver') == 'risk':
+        from .milkr import scalr_risk
+        return scalr_risk
     if cfg.get('solver') == 'shortlist':
         from .milkr import scalr_shortlist
         return scalr_shortlist
@@ -128,7 +131,7 @@ def train(cfg, rt, rx, cap, models, out):
                 calibration.append(dict(old=c.old.tolist(), new=c.new.tolist() if n else None,
                     boundary=c.boundary.tolist() if n else None, scale=c.scale))
             if cfg.get('solver') in ('oneshot', 'stability', 'centroid', 'decoupled', 'counter',
-                                      'gain', 'persistence', 'actions', 'shortlist'):
+                                      'gain', 'persistence', 'actions', 'shortlist', 'risk'):
                 physical_rows, tau = len(state.source.y), state.source.experts[0].tau
             else:
                 geometry = state.heads if cfg.get('solver') == 'complement' else state.phase
@@ -170,6 +173,9 @@ def predict(cfg, rt, root, rx, models):
         which = pos[indices]
         arms = solver(cfg).arms(k, n)
         predictions = {a: np.empty((len(indices), 2), np.int16) for a in arms}
+        if cfg.get('solver')=='risk' and n:
+            new_winner = np.empty(len(indices), np.int16)
+            order = np.array(sorted(range(6,6+n), key=spec['registered_classes'].__getitem__))
         candidates = (np.empty((len(indices),12),np.int16)
                       if cfg.get('solver')=='shortlist' and n else None)
         for i in range(0, len(which), size):
@@ -179,11 +185,15 @@ def predict(cfg, rt, root, rx, models):
             else:
                 values, candidates[i:i+size] = state.decisions(subset(features,take))
             require(set(values) == set(arms), 'Unexpected ablation')
+            if cfg.get('solver')=='risk' and n:
+                new_winner[i:i+size] = order[values['parallel'][:,order].argmax(1)]
             for name, score in values.items():
                 predictions[name][i:i+size] = np.column_stack(_decisions(score, spec['registered_classes']))
         for name, array in predictions.items():
             path = f'{name}-K{k}-N{n}-S0Q0.npz'
             extra = dict(candidates=candidates) if candidates is not None and name=='parallel' else {}
+            if cfg.get('solver')=='risk' and name=='parallel':
+                extra['new_restricted_indices'] = new_winner
             np.savez_compressed(out / path, query_indices=indices, predicted_indices=array[:, 0],
                                 old_restricted_indices=array[:, 1], **extra)
             rows.append(dict(arm=name, k=k, new_count=n, stage='C' if n else 'B', input_path='S0Q0',
