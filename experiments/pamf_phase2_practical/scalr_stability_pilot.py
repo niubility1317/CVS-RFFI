@@ -15,6 +15,8 @@ GAIN = 'configs/pamf_phase2_scalr_gain_20261213.json'
 PERSISTENCE = 'configs/pamf_phase2_scalr_persistence_20261213.json'
 ACTIONS = 'configs/pamf_phase2_scalr_actions_20261213.json'
 SHORTLIST = 'configs/pamf_phase2_scalr_shortlist_20261213.json'
+SHORTLIST_REPLICAS = {2:'configs/pamf_phase2_scalr_shortlist_20261213_02.json',
+                      3:'configs/pamf_phase2_scalr_shortlist_20261213_03.json'}
 
 
 def units(cfg):
@@ -87,6 +89,9 @@ def launch(config=CONFIG):
         command.append('--actions')
     elif config == SHORTLIST:
         command.append('--shortlist')
+    elif config in SHORTLIST_REPLICAS.values():
+        slot = next(k for k,v in SHORTLIST_REPLICAS.items() if v==config)
+        command.extend(['--shortlist-replica',str(slot)])
     for slot,gpu in enumerate(devices):
         ids = list(range(slot, len(units(cfg)), len(devices)))
         with (root / f'worker{slot}.log').open('x') as log:
@@ -127,8 +132,10 @@ if __name__ == '__main__':
     mode.add_argument('--persistence',action='store_true')
     mode.add_argument('--actions',action='store_true')
     mode.add_argument('--shortlist',action='store_true')
+    mode.add_argument('--shortlist-replica',type=int,choices=tuple(SHORTLIST_REPLICAS))
     args = parser.parse_args()
-    config = (SHORTLIST if args.shortlist else ACTIONS if args.actions
+    config = (SHORTLIST_REPLICAS[args.shortlist_replica] if args.shortlist_replica
+              else SHORTLIST if args.shortlist else ACTIONS if args.actions
               else PERSISTENCE if args.persistence else GAIN if args.gain
               else COUNTER if args.counter else DECOUPLED if args.decoupled
               else CENTROID if args.centroid else CONFIG)
