@@ -1,0 +1,115 @@
+"""Offline R10 tables. Input is the aggregate gzip emitted by scalr_stability_readout."""
+from collections import defaultdict
+import csv
+import gzip
+import json
+from pathlib import Path
+from statistics import mean
+import sys
+
+
+COUNTS = ('corrected','lost','net','changed','group_switched','old_corrected','old_lost',
+          'new_corrected','new_lost','displaced_before','displaced_after','recovered',
+          'evicted','old_rank_changes')
+METRICS = ('old','new','H','F1','floor','restricted','past_new','added','old_to_new',
+           'new_to_old','B_to_C_loss','internal_loss','displacement')
+
+
+def base(arm):
+    if arm=='R42':
+        return arm
+    # P is fitted at registration. B_R is its starting point.
+    return 'B_W' if len(arm)==3 and arm[1]=='W' else 'B_R'
+
+
+def aggregate(raw):
+    cells, detail, cost, cal, switches = [], [], [], [], []
+    for unit,item in raw.items():
+        pool,rx = unit.split('-',1)
+        by = {(r['n'],r['arm']):r for r in item['rows']}
+        if len(by)!=66 or len(item['rows'])!=66:
+            raise ValueError('Expected 62 predictions and 4 reference results per unit')
+        for (n,arm),row in by.items():
+            r = dict(row)
+            axes = r.pop('detail')
+            r.update(B_to_C_loss=None,internal_loss=None,displacement=None)
+            if n:
+                old = by[0,base(arm)]['old']
+                r.update(B_to_C_loss=old-r['old'],internal_loss=old-r['restricted'],
+                         displacement=r['restricted']-r['old'])
+            cells.append(r)
+            for axis,groups in axes.items():
+                for label,(count,value) in groups.items():
+                    detail.append(dict(pool=pool,rx=rx,k=5,n=n,arm=arm,axis=axis,group=label,
+                                       count=count,recall_or_macro=value))
+        for s in item['changes']:
+            n = s['n']
+            a,b = by[n,s['control']],by[n,s['arm']]
+            net = s['corrected']-s['lost']
+            if net!=b['correct']-a['correct'] or net!=s['old_corrected']+s['new_corrected']-s['old_lost']-s['new_lost']:
+                raise ValueError('Paired net disagrees with independent scores')
+            metric = 'H' if n else 'old'
+            switches.append(dict(s,net=net,delta_pp=100*(b[metric]-a[metric])))
+        for z in item['fits']:
+            a = z['reference']
+            n = z['n']
+            cost.append(dict(pool=pool,rx=rx,k=5,n=n,added=z['added'],physical_rows=z['physical_rows'],
+                             extract_s=z['feature_seconds'],fit_s=z['fit_seconds'],bytes=z['state_bytes']))
+            if n:
+                d = {k:a[k] for k in ('old_weight','new_weight','old_agreement','new_agreement')}
+                for variant in ('protected','uniform'):
+                    d.update({variant+'_'+k:v for k,v in a[variant].items()})
+                cal.append(dict(pool=pool,rx=rx,k=5,n=n,**d))
+    def groups(rows,keys):
+        out = defaultdict(list)
+        for row in rows:
+            out[tuple(row[k] for k in keys)].append(row)
+        for key,group in sorted(out.items()):
+            if len(group)!=9 or len({(r['pool'],r['rx']) for r in group})!=9:
+                raise ValueError('Incomplete paired cohort')
+            yield dict(zip(keys,key)),group
+    summary,effects = [],[]
+    for key,rows in groups(cells,('k','n','arm')):
+        s = dict(key,count=sum(r['query'] for r in rows),correct=sum(r['correct'] for r in rows))
+        for m in METRICS:
+            s[m] = None if rows[0][m] is None else mean(r[m] for r in rows)
+        summary.append(s)
+    lookup = {(s['n'],s['arm']):s for s in summary}
+    for key,rows in groups(switches,('k','n','control','arm')):
+        n = key['n']
+        d = [r['delta_pp'] for r in rows]
+        v = dict(key,delta_pp=mean(d),wins=sum(x>0 for x in d),losses=sum(x<0 for x in d),
+                 worst_pp=min(d))
+        v.update({k:sum(r[k] for r in rows) for k in COUNTS})
+        for axis in ('pool','rx'):
+            for label in sorted({r[axis] for r in rows}):
+                v[axis+'_'+label] = mean(r['delta_pp'] for r in rows if r[axis]==label)
+        a,b = lookup[n,key['control']],lookup[n,key['arm']]
+        for m in ('old','new','displacement','restricted','F1'):
+            v[m+'_pp'] = 100*(b[m]-a[m]) if b[m] is not None else None
+        effects.append(v)
+    main = next(e for e in effects if (e['n'],e['control'],e['arm'])==(20,'R42','full'))
+    B_pp = 100*(lookup[0,'B_R']['old']-lookup[0,'R42']['old'])
+    checks = dict(H=main['delta_pp']>=1,rx=min(x for k,x in main.items() if k.startswith('rx_'))>=0,
+                  recall=min(B_pp,main['old_pp'],main['new_pp'])>=-1,displacement=main['displacement_pp']<0)
+    return (dict(summary=summary,paired=cells,breakdown=detail,cost=cost,calibration=cal,
+                 switches=switches,effects=effects),
+            dict(primary=main,B_pp=B_pp,checks=checks,passed=all(checks.values())))
+
+
+def main(source,dest):
+    with gzip.open(source,'rt',encoding='utf-8') as f:
+        data,verdict = aggregate(json.load(f))
+    dest.mkdir(exist_ok=False)
+    for name,rows in data.items():
+        with (dest/(name+'.csv')).open('x',encoding='utf-8',newline='') as f:
+            writer = csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(rows)
+    text = json.dumps(verdict,indent=2,allow_nan=False)
+    (dest/'verdict.json').write_text(text+'\n',encoding='utf-8')
+    print(text)
+
+
+if __name__=='__main__':
+    main(Path(sys.argv[1]),Path(sys.argv[2]))
