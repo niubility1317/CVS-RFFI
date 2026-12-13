@@ -12,6 +12,7 @@ CENTROID = 'configs/pamf_phase2_scalr_centroid_20261213.json'
 DECOUPLED = 'configs/pamf_phase2_scalr_decoupled_20261213.json'
 COUNTER = 'configs/pamf_phase2_scalr_counter_20261213.json'
 GAIN = 'configs/pamf_phase2_scalr_gain_20261213.json'
+PERSISTENCE = 'configs/pamf_phase2_scalr_persistence_20261213.json'
 
 
 def units(cfg):
@@ -78,6 +79,8 @@ def launch(config=CONFIG):
         command.append('--counter')
     elif config == GAIN:
         command.append('--gain')
+    elif config == PERSISTENCE:
+        command.append('--persistence')
     for slot,gpu in enumerate(devices):
         ids = list(range(slot, len(units(cfg)), len(devices)))
         with (root / f'worker{slot}.log').open('x') as log:
@@ -115,8 +118,10 @@ if __name__ == '__main__':
     mode.add_argument('--decoupled',action='store_true')
     mode.add_argument('--counter',action='store_true')
     mode.add_argument('--gain',action='store_true')
+    mode.add_argument('--persistence',action='store_true')
     args = parser.parse_args()
-    config = (GAIN if args.gain else COUNTER if args.counter else DECOUPLED if args.decoupled
+    config = (PERSISTENCE if args.persistence else GAIN if args.gain
+              else COUNTER if args.counter else DECOUPLED if args.decoupled
               else CENTROID if args.centroid else CONFIG)
     if args.action == 'launch':
         launch(config)

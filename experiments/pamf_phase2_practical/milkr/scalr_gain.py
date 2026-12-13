@@ -266,6 +266,11 @@ def fit(features,x,p,y,ids,fixed,previous=None,anchor=None):
         return State(source,features,metric(source)[0],dict(query_fit=False))
     source = adapt(previous.source.append(features,y,ids),anchor.source)
     merged = {k:np.concatenate((previous.features[k],v)) for k,v in features.items()}
+    return register(source,merged,anchor.source,fixed)[0]
+
+
+def register(source,merged,anchor,fixed):
+    """Expose support-only calibration rows to successor readouts without refitting."""
     y,k = source.y,source.k
     r,w,b,dist,blocks = _held(source,merged,fixed)
     rule,audit = r10.learn(r,w,b,y,k)
@@ -287,5 +292,6 @@ def fit(features,x,p,y,ids,fixed,previous=None,anchor=None):
     audit['gain'] = dict(old_pair_weight=ranks[0].weight,new_pair_weight=ranks[1].weight,
                          held_flips=int(flip.sum()),old_correct=counts[0],new_correct=counts[1],
                          neither=counts[2],new_after=after[1],neither_after=after[2])
-    return State(source,merged,metric(source)[0],audit,anchor.source,rule,scale,steps,
-                 r11.neighborhood(source),_pairs(source),ranks,(m0,m1,m2))
+    state = State(source,merged,metric(source)[0],audit,anchor,rule,scale,steps,
+                  r11.neighborhood(source),_pairs(source),ranks,(m0,m1,m2))
+    return state,(left,right,gaps,loc,dist[1],w,blocks)
