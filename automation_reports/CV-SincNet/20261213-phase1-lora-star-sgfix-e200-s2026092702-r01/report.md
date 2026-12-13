@@ -37,3 +37,19 @@
 VERIFIED。传输校验与远端编译通过。真实源 L16/U32 权重保存加载通过，训练实际门槛 0.95。已检查控制器 564324 和 GPU 5 训练进程 565276 的命令、父子关系、工作目录、显存和增长日志。首两轮共 67.11 秒，每轮星地分支各使用 2800 次 L 与 5600 次 U，另保留 clean 前向。PID 35756 独立等待预测完成。
 
 [启动记录](E:/type10-7/local_artifacts/20261213-phase1-lora-star-sgfix-e200-s2026092702-r01/launch_readback.json) · [传输及编译](E:/type10-7/local_artifacts/20261213-phase1-lora-star-sgfix-e200-s2026092702-r01/release/submit.json) · [定向测试](E:/type10-7/local_artifacts/20261213-phase1-lora-star-sgfix-e200-s2026092702-r01/tests.out) · [源批次检查](E:/type10-7/local_artifacts/20261213-phase1-lora-star-sgfix-e200-s2026092702-r01/batch.out)
+
+## 自动评分完成
+
+200 轮训练完成；源训练 2800/2800（100.00%），源验证 11190/12000（93.25%）。冻结 15 个目标接收机的 30000 条 clean 预测后独立评分：28034/30000（93.45%），Macro-F1 93.43%。PL 启用后接受/曝光 507749/672000。结果为单种子；目标基准此前已暴露。
+
+六景等权平均准确率 61.53%，Macro-F1 61.34%。全部 105 份预测冻结后评分。
+
+| 场景 | 正确数 | 准确率 | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| clean | 28034 | 93.45% | 93.43% |
+| practical_high | 23348 | 77.83% | 77.67% |
+| practical_mid | 20561 | 68.54% | 68.36% |
+| practical_low_suburban | 17922 | 59.74% | 59.55% |
+| practical_high_urban | 22045 | 73.48% | 73.33% |
+| practical_mid_urban | 15534 | 51.78% | 51.52% |
+| practical_low_urban | 11338 | 37.79% | 37.61% |
