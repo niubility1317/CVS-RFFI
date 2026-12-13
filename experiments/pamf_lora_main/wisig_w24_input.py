@@ -5,6 +5,7 @@ from .clean_aperture import ALL_CHIRPS, clean_iq
 from .data import BANDWIDTH_HZ, WINDOW_START
 
 MODES = ('coherent', 'onset', 'phase', 'spectrum', 'joint', 'relative')
+DETAIL = ('repeat', 'early', 'full', 'highpass', 'texture', 'hybrid')
 # W24 centers are acquired on the 384 kHz grid. The native edges stay at 1 MHz.
 TIME = np.r_[WINDOW_START + np.arange(384)*1000/384, :24, 1000:1024] * 1e-6
 
@@ -31,7 +32,7 @@ def blocks(z, n):
 
 def encode(batch, mode):
     """All operations before calibration act on one packet at a time."""
-    if batch.ndim != 4 or batch.shape[1:] != (8, 2, 432) or mode not in MODES:
+    if batch.ndim != 4 or batch.shape[1:] != (8, 2, 432) or mode not in MODES + DETAIL:
         raise ValueError('Expected a registered W24 mode and eight complete 384+24+24 chirps')
     z = batch[:, :, 0] + 1j*batch[:, :, 1]
     a = z * INVERSE
@@ -47,6 +48,8 @@ def encode(batch, mode):
     if not np.isfinite(gain).all() or (abs(gain) < 1e-7).any():
         raise ValueError('Empty or nonfinite LoRa chirp')
     aligned /= gain[:, :, None]
+    if mode in DETAIL:
+        return detail(aligned, center, mode)
     ref = aligned[:, 1:7].mean(1)
     start = aligned[:, 0] - ref
     steady = aligned[:, 1:].mean(1) - 1
@@ -115,6 +118,15 @@ def calibration(labeled):
 
 def normalize(data, stats):
     median, scale = stats
+    if data.ndim == 4:
+        # Keep temporal structure in baseband and bound outlying edge samples.
+        # One common floor per tile and quadrature avoids amplifying quiet regions.
+        floor = np.median(scale,axis=-1,keepdims=True)
+        a = np.arcsinh((data-median) / np.maximum(scale,floor))
+        rms = np.sqrt(np.mean(np.sum(a*a, axis=2), axis=-1, keepdims=True))
+        if not np.isfinite(rms).all() or (rms < 1e-7).any():
+            raise ValueError('Invalid W24 block power')
+        return (a/rms[:, :, None]).astype(np.float32)
     signal = np.arcsinh((data-median)/scale)
     iq = (signal[:, 0]+1j*signal[:, 1])*REFERENCE
     rms = np.sqrt(np.mean(abs(iq)**2, axis=1, keepdims=True))
@@ -122,3 +134,60 @@ def normalize(data, stats):
         raise ValueError('Empty calibrated W24 packet')
     iq = iq/rms
     return np.stack((iq.real,iq.imag),axis=1)[:, None].astype(np.float32)
+
+
+def detail(aligned, center, mode):
+    """No additional network weights. Share the reader over 256-point packet blocks."""
+    n = len(aligned)
+    def frame(a, mid):
+        return np.concatenate((a[...,384:408], mid, a[...,408:]), axis=-1)
+    def left(a):
+        return frame(a, a[..., :208])
+    def both(a):
+        return (left(a), frame(a, a[...,176:384]))
+    z = aligned-1
+    if mode == 'early':
+        out = left(z)
+    elif mode == 'repeat':
+        grid = np.linspace(0,384,209,dtype=int)
+        out = frame(z, np.add.reduceat(z[..., :384],grid[:-1],axis=-1)/np.diff(grid))
+    else:
+        avg = z[:, 1:7].mean(1)
+        first = z[:, 0]
+        delta = first-avg
+        traces = [first, avg, delta]
+        if mode == 'highpass':
+            from scipy.ndimage import gaussian_filter1d
+            traces = [a.copy() for a in traces]
+            for trace in traces:
+                mid = trace[:, :384]
+                mid -= gaussian_filter1d(mid,16,axis=-1)
+        parts = [part for a in traces for part in both(a)]
+        if mode == 'hybrid':
+            cross = center[:, 1:]*center[:, :-1].conj()
+            steps = unit(cross.mean(-1))
+            phase = unit(cross.reshape(n,7,16,24).mean(-1))*steps[:, :, None].conj()
+            drift = steps*unit(steps[:,2:].mean(1,keepdims=True)).conj()
+            phase = np.angle(phase).reshape(n,112)
+            phase = phase[:,:56] + 1j*phase[:,56:]
+            trajectory = np.concatenate((phase, np.angle(drift)+1j*np.angle(steps),
+                                         delta[:,:1]), axis=1)
+            for a in (delta, first):
+                parts.append(np.concatenate((a[:,384:408],a[:,:144],a[:,408:],trajectory),axis=1))
+        if mode == 'texture':
+            # 15 time windows x 48 bins. Preserve both the first chirp and
+            # the packet average, as well as the local log-power increments.
+            base = z[:, :, :384]
+            windows = np.lib.stride_tricks.sliding_window_view(base,48,axis=-1)[:, :, ::24]
+            win = .5-.5*np.cos(2*np.pi*np.arange(48)/48)
+            power = np.log(abs(np.fft.fftshift(np.fft.fft(windows*win,axis=-1),axes=-1))**2/48+1e-5)
+            parts = [left(first),left(delta)]
+            for p in (power.mean(1),power[:,0]-power[:,1:7].mean(1)):
+                log = p + 1j*np.diff(p,axis=1,prepend=p[:,:1])
+                for j in range(3):
+                    parts.append(np.concatenate((log[:,5*j:5*j+5].reshape(n,240),
+                                                 avg[:,384+j*16:400+j*16]),axis=1))
+        out = np.stack(parts,axis=1)
+    if out.shape[-1] != 256 or not np.isfinite(out).all():
+        raise ValueError('Invalid W24 block layout')
+    return np.stack((out.real,out.imag),axis=2).astype(np.float32)

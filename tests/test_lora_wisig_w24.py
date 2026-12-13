@@ -8,19 +8,25 @@ from experiments.pamf_lora_main.tri_clean95_delivery import frozen_predictions
 from experiments.pamf_lora_main.data import TARGET
 
 
-@pytest.mark.parametrize('mode', dsp.MODES)
+@pytest.mark.parametrize('mode', dsp.MODES+dsp.DETAIL)
 def test_packet_independent_with_fixed_source_calibration(mode):
     rng = np.random.default_rng(721)
     a = rng.normal(size=(5,8,2,432)).astype(np.float32)
     z = dsp.encode(a,mode)
     norm = dsp.calibration(z[:3])
     out = dsp.normalize(z,norm)
-    assert out.shape == (5,1,2,256)
+    tiles = 1 if mode in dsp.MODES else 6 if mode in ('full','highpass') else 8
+    assert out.shape == (5,tiles,2,256)
     np.testing.assert_allclose(dsp.normalize(dsp.encode(a[3:4],mode),norm),out[3:4],atol=1e-5)
     np.testing.assert_allclose((out**2).sum(2).mean(-1),1.,atol=2e-6)
     changed = a.copy()
     changed[3,0,:,384:] += 1
     assert not np.array_equal(dsp.encode(changed,mode)[3],z[3])
+
+
+def test_detail_plan_and_original_plan_stay_separate():
+    assert set(run.matrix({'run_root':run.DETAIL_RUN})) == set(dsp.DETAIL)
+    assert set(run.matrix({'run_root':run.RUN})).isdisjoint(dsp.DETAIL)
 
 
 def test_missing_edges_and_invalid_packets_fail():

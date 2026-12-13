@@ -32,10 +32,16 @@ DEFAULT = dict(lr=.0003, wd=.0005, ordinary_std=.003, clean_anchor_weight=.5)
 ROWS = {name: dict(DEFAULT, mode=name) for name in dsp.MODES}
 ROWS['joint_lr'] = dict(ROWS['joint'], lr=.0006)
 ROWS['joint_noise'] = dict(ROWS['joint'], ordinary_std=.015)
+DETAIL_RUN = '20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01'
+DETAIL_ROWS = {name:dict(DEFAULT,mode=name) for name in dsp.DETAIL}
+
+
+def matrix(rt):
+    return DETAIL_ROWS if Path(rt['run_root']).name == DETAIL_RUN else ROWS
 
 
 class Reader(torch.nn.Module):
-    """One preprocessed packet, one original reader call, one ten-class cosine head."""
+    """Single original encoder and cosine head, with W24's fixed packet averaging."""
     def __init__(self, device):
         super().__init__()
         self.encoder = packet_tri('packet_sup', device).encoder
@@ -47,9 +53,9 @@ class Reader(torch.nn.Module):
             raise ValueError('Unexpected WiSig PAMF architecture or permutation')
 
     def forward(self, x):
-        if x.shape[1:] != (1, 2, 256):
-            raise ValueError('Expected one 256-sample IQ sequence per packet')
-        h = self.encoder.features(x[:, 0])
+        if x.ndim != 4 or x.shape[1] not in (1,6,8) or x.shape[2:] != (2,256):
+            raise ValueError('Expected complete 256-sample IQ blocks')
+        h = self.encoder.features(x.flatten(0,1)).reshape(len(x),x.shape[1],160).mean(1)
         return self.encoder.classify_features(h), h
 
 
@@ -73,7 +79,8 @@ def smoke(rt):
     seed_all(SEED)
     model = Reader('cpu')
     rows = {}
-    for mode in dsp.MODES:
+    modes = dsp.DETAIL if matrix(rt) is DETAIL_ROWS else dsp.MODES
+    for mode in modes:
         inputs, (y,rx) = source_inputs(rt, 'L_s', mode, 64)
         norm = dsp.calibration(inputs)
         a = tensor(dsp.normalize(inputs, norm))
@@ -87,10 +94,11 @@ def smoke(rt):
     indices = next(batches(y, rx, np.random.default_rng(721)))[:8]
     source = Path(rt['source_root'])
     packet = native(source, 'L_s', len(y))[indices]
-    raw = dsp.encode(dsp.aperture(packet), 'joint')
+    mode = 'hybrid' if matrix(rt) is DETAIL_ROWS else 'joint'
+    raw = dsp.encode(dsp.aperture(packet), mode)
     xx = tensor(dsp.normalize(raw, dsp.calibration(raw)))
     yy, rr = tensor(y[indices]), tensor(rx[indices])
-    lab, u, kept = fast_repl(model, xx, yy, rr, xx, rr, 1, ROWS['joint'], force=yy)
+    lab, u, kept = fast_repl(model, xx, yy, rr, xx, rr, 1, matrix(rt)[mode], force=yy)
     norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 5., error_if_nonfinite=True)
     if kept != len(yy) or norm <= 0 or not torch.isfinite(lab+u):
         raise ValueError('Invalid W24 REPL smoke')
@@ -109,7 +117,7 @@ def train(rt, name):
     if 'native_target_root' in rt or 'target_views' in rt:
         raise ValueError('Source training cannot receive target paths')
     t0 = time.monotonic()
-    row = ROWS[name]
+    row = matrix(rt)[name]
     out = Path(rt['run_root'])/'F'/name
     out.mkdir(parents=True,exist_ok=False)
     write(out/'resolved.json',dict(row=row,seed=SEED,warm=WARM,epochs=EPOCHS,U_batch=U_BATCH,
@@ -208,7 +216,7 @@ def predict(rt, name):
         x = native(target,rx,LIMIT)
         codes = []
         for i in range(0,LIMIT,128):
-            data = dsp.encode(dsp.aperture(x[i:i+128]),ROWS[name]['mode'])
+            data = dsp.encode(dsp.aperture(x[i:i+128]),matrix(rt)[name]['mode'])
             q = f(tensor(dsp.normalize(data,stats),'cuda:0'))[0]
             if not torch.isfinite(q).all():
                 raise ValueError('Nonfinite prediction')
@@ -229,9 +237,9 @@ def dispatch(rt):
         if launch(rt,'smoke','all').wait():
             raise RuntimeError('Source smoke failed')
         write(state,dict(status='RUNNING'),exclusive=False)
-        schedule(rt,[('chain',name) for name in ROWS],
+        schedule(rt,[('chain',name) for name in matrix(rt)],
                  partial(start,module=__spec__.name,extra_keys=('fixed_clean_cache','native_target_root')))
-        write(state,dict(status='PREDICTIONS_FROZEN',names=list(ROWS)),exclusive=False)
+        write(state,dict(status='PREDICTIONS_FROZEN',names=list(matrix(rt))),exclusive=False)
     except Exception as error:
         write(state,dict(status='FAILED',error=str(error)),exclusive=False)
         raise

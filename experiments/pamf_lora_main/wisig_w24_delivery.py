@@ -17,19 +17,22 @@ from .publish import release, release_commit
 from .scoring import macro_f1
 from .tri_clean95 import NATIVE_WIDE_RUN, NATIVE_WIDE_ROWS
 from .tri_clean95_delivery import frozen_predictions
-from .wisig_w24 import RUN, ROWS, SEED
+from .wisig_w24 import RUN, ROWS, SEED, DETAIL_RUN, DETAIL_ROWS
 
 
-def publish(repo, output, context, ssh_config):
+def publish(repo, output, context, ssh_config, detail=False):
     ctx = read(context)
     rt = {k:ctx[k] for k in ('project','python','frozen_sources')}
     project = PurePosixPath(rt['project'])
     data = project/'releases'/f'{DATA_RUN}-release'/'data'
-    rt.update(run_id=RUN,code_commit=release_commit(repo),runner='experiments.pamf_lora_main.wisig_w24',
-              release_root=str(project/'releases'/f'{RUN}-release'),run_root=str(project/'runs'/RUN),
+    run = DETAIL_RUN if detail else RUN
+    rt.update(run_id=run,code_commit=release_commit(repo),runner='experiments.pamf_lora_main.wisig_w24',
+              release_root=str(project/'releases'/f'{run}-release'),run_root=str(project/'runs'/run),
               parent_root=str(project/'runs'/DATA_RUN),source_root=str(data/'source'),
               native_target_root=str(data/'target'),fixed_clean_cache=str(project/'runs'/NATIVE_WIDE_RUN/'clean_cache'),
               allowed_gpus=[6,4,3,1,5,0,2,7],max_workers=6,max_compute_processes=6,min_free_mib=4096)
+    if detail:
+        rt.update(allowed_gpus=[4,3,1,6,0,5,2,7],min_free_mib=6144,max_workers=4)
     release(repo,output,rt,ssh_config)
 
 
@@ -43,7 +46,7 @@ def fetch(conn, command):
             time.sleep(20)
 
 
-def collect_row(conn, root, output, name):
+def collect_row(conn, root, output, name, rows):
     paths = [f'predictions/{name}'] + [f'F/{name}/{item}' for item in
             ('complete.json','resolved.json','epochs.jsonl','initial.json')]
     blob = fetch(conn, f"tar -czf - -C {root} " + " ".join(paths) + f" logs/train-{name}.log logs/predict-{name}.log")
@@ -60,7 +63,7 @@ def collect_row(conn, root, output, name):
             dest.parent.mkdir(exist_ok=True,parents=True)
             with dest.open('xb') as handle:
                 handle.write(archive.extractfile(entry).read())
-    return frozen_predictions(output,[name],qualified_rows=ROWS)[name]
+    return frozen_predictions(output,[name],qualified_rows=rows)[name]
 
 
 def paired(truth, old, pred):
@@ -79,23 +82,25 @@ def paired(truth, old, pred):
 
 def score(submit, output, dataset, ssh_config, baseline):
     root = read(submit)['run_root']
-    if PurePosixPath(root).name != RUN:
+    run = PurePosixPath(root).name
+    if run not in (RUN,DETAIL_RUN):
         raise ValueError('Wrong W24 release')
+    rows = DETAIL_ROWS if run == DETAIL_RUN else ROWS
     conn = ['ssh','-F',str(ssh_config),'-T','-o','BatchMode=yes','-o','ConnectTimeout=10','N607']
     output.mkdir(exist_ok=False,parents=True)
     old = frozen_predictions(baseline,['phase_native24'],qualified_rows=NATIVE_WIDE_ROWS)['phase_native24']
     scores = {}
-    while len(scores) < len(ROWS):
+    while len(scores) < len(rows):
         command = (f"cd {root} && cat state.json && echo END_STATE && "
                    "if test -d predictions; then find predictions -mindepth 2 -name complete.json -print; fi")
         raw = fetch(conn,command)
         state,files = raw.decode().split('END_STATE')
         state = json.loads(state)
         ready = {PurePosixPath(f).parent.name for f in files.splitlines() if f}
-        for name in ROWS:
+        for name in rows:
             if name in scores or name not in ready:
                 continue
-            pred = collect_row(conn,root,output,name)
+            pred = collect_row(conn,root,output,name,rows)
             # Open truth only after validating this row's 15 arrays and prediction declaration.
             truth = []
             with zipfile.ZipFile(dataset/'multiple_receiver_test.zip') as archive:
@@ -110,7 +115,7 @@ def score(submit, output, dataset, ssh_config, baseline):
             print('SCORED',name,scores[name]['correct'],flush=True)
         if state['status'] == 'FAILED':
             raise RuntimeError(state['error'])
-        if len(scores) < len(ROWS):
+        if len(scores) < len(rows):
             time.sleep(45)
     write(output/'scores.json',dict(status='SCORED_COMPLETE',seed=SEED,views=['clean'],
                                    truth_last=True,results=scores))
@@ -122,6 +127,8 @@ if __name__ == '__main__':
     for name,fields in [('publish',('repo','output','context','ssh-config')),
                         ('score',('submit','output','dataset','ssh-config','baseline'))]:
         p = commands.add_parser(name)
+        if name == 'publish':
+            p.add_argument('--detail',action='store_true')
         for field in fields:
             p.add_argument('--'+field,type=Path,required=True)
     kwargs = vars(parser.parse_args())
