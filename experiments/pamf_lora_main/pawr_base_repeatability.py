@@ -43,9 +43,12 @@ def analyze(folder, side):
     info = json.loads((loc / "source-u.json").read_text(encoding="utf8"))
     gate_run = info["additional_draws"] == [9, 10, 11]
     reversal = info["additional_draws"] == [12, 13, 14]
-    packet = info["additional_draws"] == [15, 16, 17]
+    private = info["additional_draws"] == [18, 19, 20]
+    packet = private or info["additional_draws"] == [15, 16, 17]
     shape_run = gate_run or reversal or packet or info["additional_draws"] == [6, 7, 8]
-    if packet:
+    if private:
+        methods, seed = ("single", "expanded", "marginal"), 2026122323
+    elif packet:
         seed = info["seed"]
         methods = {2026122293: ("tangent", "decorrelated", "local"),
                    2026122303: ("pooled", "section", "context")}[seed]

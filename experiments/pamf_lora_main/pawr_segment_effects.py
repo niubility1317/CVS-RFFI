@@ -123,11 +123,47 @@ def summary(runs, side, include_codes):
     return out
 
 
+def private_directions(directory, side):
+    """Compare direction expansion and dose changes on the same observations."""
+    meta, inputs, waves = read(directory, side)
+    if (meta["seed"] != 2026122323 or meta["methods"] != ["single", "expanded", "marginal"]
+            or meta["parent"] != PROJECTED or meta["additional_draws"] != [18, 19, 20]):
+        raise ValueError("Unexpected private-direction study")
+    result = dict(side=side, run=directory.name, panels={})
+    for scope, rows in (("archive", slice(1, 7)), ("redraw", slice(7, 13))):
+        fixed = inputs[0][rows]
+        native, pawr = fixed[..., 0 if side == "wisig" else 1], fixed[..., 2]
+        result["panels"][scope] = table = {}
+        for j, mode in enumerate(meta["methods"]):
+            wave = {k: x[rows, :, j] for k, x in waves.items()}
+            table[mode] = item = audit(wave, native, pawr)
+            full, shared = wave["full"], wave["shared"]
+            if not torch.equal(shared, wave["reference"]):
+                raise ValueError("Expected a zero shared waveform")
+            only_d, only_g = wave["natural_g"], wave["natural_d"]
+            gain = full & ~shared
+            item["rescues"] = [int((gain & (only_d == d) & (only_g == g)).sum())
+                               for d, g in ((1, 0), (0, 1), (1, 1), (0, 0))]
+            item["joint_harm"] = int((~full & shared & only_d & only_g).sum())
+            item["new_vs_both"] = [int((gain & ~native & ~pawr & (only_d == d) & (only_g == g)).sum())
+                                   for d, g in ((1, 0), (0, 1), (1, 1), (0, 0))]
+            if j:
+                item["previous"] = delta(full, waves["full"][rows, :, j-1])
+            stored = meta["panels"][0]["results"][scope]["methods"][mode]
+            if (item["count"] != stored["variants"]["full"]["count"] or item["new_both"] != stored["new"]
+                    or sum(item["rescues"]) != item["shared"]["gain"]):
+                raise ValueError("Incorrect count or inconsistent matched observations")
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("runs", type=Path)
     parser.add_argument("side", choices=("wisig", "lora"))
-    parser.add_argument("--coded", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--coded", action="store_true")
+    mode.add_argument("--private", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    print(json.dumps(summary(args.runs, args.side, args.coded)))
+    print(json.dumps(private_directions(args.runs, args.side) if args.private else
+                     summary(args.runs, args.side, args.coded)))

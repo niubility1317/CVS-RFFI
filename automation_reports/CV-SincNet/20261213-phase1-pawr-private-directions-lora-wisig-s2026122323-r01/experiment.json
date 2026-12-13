@@ -1,0 +1,244 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR separate branch directions and marginal steps",
+  "description": "Learn independent decisions within each arm on signed V11 directions and the locally orthogonal V12 innovation under common dose, then learn packet dose.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+    "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "a0bdad9935dd809b82b746e972972a324c3c30ea",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "experiments/pamf_lora_main/pawr_split_coded_segments.py",
+      "experiments/pamf_lora_main/pawr_split_packet_projection.py",
+      "experiments/pamf_lora_main/pawr_split_output_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_output_counterfactual.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_shape.py",
+      "experiments/pamf_lora_main/pawr_split_component_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Same-domain 2293 decorrelated and local IQ operators frozen after 1800 paired physical U training. New decisions fit only disjoint historical 960 training packets in the existing four folds. Both sectors, draws and endpoints grouped. No use of the separate 240 calibration packets in new fitting. First group of 2103 exposed U panel archive and additional draws on the same historical physical U. No source V, held last 180 LoRa U, TX labels, target or opposite-domain data.",
+    "physical_ids_ref": "Historical source U group zero of 2103 per side, 450 packets disjoint from 1800 waveform, 960 decision, 240 calibration and prior 5400 evaluations. All relevant source roles checked by existing helpers.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "Physically distinct waveform fitting, past calibrated deployment, source replay with pseudo-class teacher after operators frozen.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Same native generator and hardware groups. Decision training via source_views and replicate; draw_views eval schedule seed 2026122103, archived 0-2 and held channel draws 18-20. Same nominal severity in both rounds."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "Frozen 2293 decorrelated.pt and local.pt at commit 519e826776500d207df8d7c7f6ba044a16be8144. Frozen own-side teachers WiSig Tri-SIG-TIME SSL F0 and LoRa W24 E104 for decisions. No classifier at deployment. Existing 2193 source-only comparison and 2223 archive.",
+    "sources": [
+      "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+      "20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Frozen same-side restoration modules and 2023 operator menu verified in 2243 a0a91743610368d7a3b06b4091f5a3de3973a448. 2113 seed/parent and 2053 source-only gate cache checked by native loaders. Prior 960 decision evidence from own-side frozen pseudo-label teachers only as disclosed. New ridge directions use only the 960 decision training role with paired teacher scores. Same 2293 split, parent variant fixed before replay results. 2243 development records were exposed.",
+    "selection_rule": "Marginal is primary. Single and expanded are prespecified matched comparisons. Exact archive and fresh-draw counts per domain with clean and final frozen classifier. Each requires clean non-degradation, positive native and PAWR per repetition plus positive D/G natural, matched, recomputed and full endpoint contributions. No promotion based on sum or a selected action.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-private-directions-root",
+    "gpu_policy": "N607 WiSig GPU 3 and LoRa GPU 7, one process per GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01 private_directions 3 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/effects-0.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/group-0.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/effects-0.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same-packet source pseudo-class retention relative to native, PAWR and centered basis. Paired harms, rescues, independent endpoint withdrawal, matched dose and natural components, actual nonlinear shape and IQ residual changes, branch overlap and dose."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Learn independent decisions within each arm on signed V11 directions and the locally orthogonal V12 innovation under common dose, then learn packet dose.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122323,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Gate folds 2053, model control seed 2026122323. Historical 2103 severity, new channel draws 18-20, same 1800 physical waveform training rows as 2223.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Archive 0-2, additional channel draws 18-20.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Seed 2026122323. Four 720-packet grouped ridge fits, ridge 2. Single V11 only at 0.3 percent, expanded also chooses private residual at the same dose. Marginal keeps directions and increases to 0.6 then 1.2 percent on predicted gain above half a fold standard deviation. Recompute each survivor on its own curve. Shared waveform zero. No classifier query for signing.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01 private_directions 3 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/wisig/effects-0.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Learn independent decisions within each arm on signed V11 directions and the locally orthogonal V12 innovation under common dose, then learn packet dose.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122323,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Gate folds 2053, model control seed 2026122323. Historical 2103 severity, new channel draws 18-20, same 1800 physical waveform training rows as 2223.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Archive 0-2, additional channel draws 18-20.",
+      "optimizer": "paired ridge",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Seed 2026122323. Four 720-packet grouped ridge fits, ridge 2. Single V11 only at 0.3 percent, expanded also chooses private residual at the same dose. Marginal keeps directions and increases to 0.6 then 1.2 percent on predicted gain above half a fold standard deviation. Recompute each survivor on its own curve. Shared waveform zero. No classifier query for signing.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01 private_directions 3 7 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/group-0.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01/lora/effects-0.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Both learned endpoints, within each branch V11 signed direction or projected V12 innovation under real IQ projection. 25 probes per anchor, 960 clean predictions plus 960x4x2x25 frozen classifier predictions, 3 doses and 2 signs. Both branches must recover at least one training error. No additional waveform fit.",
+    "Seed 2026122323. Four 720-packet grouped ridge fits, ridge 2. Single V11 only at 0.3 percent, expanded also chooses private residual at the same dose. Marginal keeps directions and increases to 0.6 then 1.2 percent on predicted gain above half a fold standard deviation. Recompute each survivor on its own curve. Shared waveform zero. No classifier query for signing.",
+    "Same 450 group zero packets as 2293; 0-2 and new 18-20 channel draws. Compare native DURA or original gain and frozen PAWR. No manually selected main arm. No independent packet or new blind result. Reserve final independent 180 LoRa packets and source V."
+  ],
+  "registered_at": "2026-12-13T13:30:33+00:00"
+}

@@ -1,0 +1,5310 @@
+{
+  "2263": {
+    "wisig": {
+      "side": "wisig",
+      "run": "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+      "method": "separate",
+      "packets": 2700,
+      "archive": {
+        "saved": {
+          "total": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              2,
+              1,
+              1
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              1,
+              1,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              1,
+              1,
+              2
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  0,
+                  2
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              0,
+              0,
+              2
+            ]
+          },
+          "both_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              1,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              1,
+              1,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              1,
+              1,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": -3,
+          "packets_up": 0,
+          "packets_down": 3,
+          "gains": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "G": {
+          "net": 2,
+          "packets_up": 4,
+          "packets_down": 2,
+          "gains": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              2,
+              1,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              1,
+              1,
+              0
+            ]
+          }
+        },
+        "native": {
+          "net": 3,
+          "packets_up": 6,
+          "packets_down": 3,
+          "gains": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              1,
+              4,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              2,
+              1,
+              0
+            ]
+          }
+        },
+        "pawr": {
+          "net": 10,
+          "packets_up": 21,
+          "packets_down": 11,
+          "gains": {
+            "observations": 21,
+            "packets": 21,
+            "by_draw": [
+              6,
+              5,
+              10
+            ]
+          },
+          "harms": {
+            "observations": 11,
+            "packets": 11,
+            "by_draw": [
+              4,
+              4,
+              3
+            ]
+          }
+        }
+      },
+      "redraw": {
+        "saved": {
+          "total": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              0,
+              0,
+              2
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              1,
+              0,
+              1
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 0,
+          "packets_up": 1,
+          "packets_down": 1,
+          "gains": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "G": {
+          "net": 3,
+          "packets_up": 3,
+          "packets_down": 0,
+          "gains": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              0,
+              0,
+              3
+            ]
+          },
+          "harms": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "native": {
+          "net": 0,
+          "packets_up": 3,
+          "packets_down": 3,
+          "gains": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              0,
+              0,
+              3
+            ]
+          },
+          "harms": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              1,
+              0,
+              2
+            ]
+          }
+        },
+        "pawr": {
+          "net": 12,
+          "packets_up": 23,
+          "packets_down": 11,
+          "gains": {
+            "observations": 23,
+            "packets": 23,
+            "by_draw": [
+              9,
+              5,
+              9
+            ]
+          },
+          "harms": {
+            "observations": 11,
+            "packets": 11,
+            "by_draw": [
+              3,
+              3,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "lora": {
+      "side": "lora",
+      "run": "20261213-phase1-pawr-signed-response-lora-wisig-s2026122263-r01",
+      "method": "separate",
+      "packets": 900,
+      "archive": {
+        "saved": {
+          "total": {
+            "observations": 18,
+            "packets": 18,
+            "by_draw": [
+              4,
+              9,
+              5
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 10,
+                "packets": 10,
+                "by_draw": [
+                  2,
+                  4,
+                  4
+                ]
+              },
+              "both_failed": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  2,
+                  2,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              "reference_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "native_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  0,
+                  2,
+                  3
+                ]
+              },
+              "pawr_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  1,
+                  3,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              3,
+              5,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              0,
+              1,
+              3
+            ]
+          },
+          "reference_ok": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              0,
+              2,
+              4
+            ]
+          },
+          "native_ok": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              0,
+              2,
+              4
+            ]
+          },
+          "pawr_ok": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              1,
+              3,
+              3
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 16,
+            "packets": 16,
+            "by_draw": [
+              2,
+              9,
+              5
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 8,
+                "packets": 8,
+                "by_draw": [
+                  1,
+                  4,
+                  3
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  0,
+                  3,
+                  2
+                ]
+              },
+              "reference_ok": {
+                "observations": 6,
+                "packets": 6,
+                "by_draw": [
+                  0,
+                  3,
+                  3
+                ]
+              },
+              "native_ok": {
+                "observations": 6,
+                "packets": 6,
+                "by_draw": [
+                  0,
+                  3,
+                  3
+                ]
+              },
+              "pawr_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  0,
+                  3,
+                  2
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              1,
+              3,
+              2
+            ]
+          },
+          "both_ok": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              0,
+              5,
+              2
+            ]
+          },
+          "reference_ok": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              1,
+              5,
+              3
+            ]
+          },
+          "native_ok": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              1,
+              5,
+              3
+            ]
+          },
+          "pawr_ok": {
+            "observations": 8,
+            "packets": 8,
+            "by_draw": [
+              0,
+              6,
+              2
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 5,
+          "packets_up": 12,
+          "packets_down": 7,
+          "gains": {
+            "observations": 12,
+            "packets": 12,
+            "by_draw": [
+              3,
+              5,
+              4
+            ]
+          },
+          "harms": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              2,
+              4,
+              1
+            ]
+          }
+        },
+        "G": {
+          "net": -6,
+          "packets_up": 6,
+          "packets_down": 12,
+          "gains": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              2,
+              4,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 12,
+            "packets": 12,
+            "by_draw": [
+              1,
+              6,
+              5
+            ]
+          }
+        },
+        "native": {
+          "net": 0,
+          "packets_up": 14,
+          "packets_down": 14,
+          "gains": {
+            "observations": 14,
+            "packets": 14,
+            "by_draw": [
+              5,
+              8,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 14,
+            "packets": 14,
+            "by_draw": [
+              3,
+              8,
+              3
+            ]
+          }
+        },
+        "pawr": {
+          "net": -6,
+          "packets_up": 27,
+          "packets_down": 35,
+          "gains": {
+            "observations": 31,
+            "packets": 29,
+            "by_draw": [
+              7,
+              12,
+              12
+            ]
+          },
+          "harms": {
+            "observations": 37,
+            "packets": 37,
+            "by_draw": [
+              9,
+              18,
+              10
+            ]
+          }
+        }
+      },
+      "redraw": {
+        "saved": {
+          "total": {
+            "observations": 18,
+            "packets": 16,
+            "by_draw": [
+              6,
+              5,
+              7
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 10,
+                "packets": 9,
+                "by_draw": [
+                  3,
+                  3,
+                  4
+                ]
+              },
+              "both_failed": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              },
+              "both_ok": {
+                "observations": 3,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 4,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              "native_ok": {
+                "observations": 4,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  2,
+                  1
+                ]
+              },
+              "pawr_ok": {
+                "observations": 6,
+                "packets": 5,
+                "by_draw": [
+                  1,
+                  3,
+                  2
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 6,
+                "packets": 5,
+                "by_draw": [
+                  2,
+                  2,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              },
+              "reference_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              },
+              "native_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              },
+              "pawr_ok": {
+                "observations": 4,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  2
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              2,
+              1,
+              3
+            ]
+          },
+          "both_ok": {
+            "observations": 7,
+            "packets": 6,
+            "by_draw": [
+              2,
+              2,
+              3
+            ]
+          },
+          "reference_ok": {
+            "observations": 8,
+            "packets": 7,
+            "by_draw": [
+              3,
+              2,
+              3
+            ]
+          },
+          "native_ok": {
+            "observations": 8,
+            "packets": 7,
+            "by_draw": [
+              3,
+              2,
+              3
+            ]
+          },
+          "pawr_ok": {
+            "observations": 11,
+            "packets": 9,
+            "by_draw": [
+              3,
+              4,
+              4
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              3,
+              3,
+              1
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              1,
+              1,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              2,
+              1,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              2,
+              2,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              2,
+              2,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              2,
+              1,
+              0
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 10,
+          "packets_up": 12,
+          "packets_down": 3,
+          "gains": {
+            "observations": 13,
+            "packets": 12,
+            "by_draw": [
+              4,
+              4,
+              5
+            ]
+          },
+          "harms": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              2,
+              1,
+              0
+            ]
+          }
+        },
+        "G": {
+          "net": 6,
+          "packets_up": 9,
+          "packets_down": 4,
+          "gains": {
+            "observations": 10,
+            "packets": 9,
+            "by_draw": [
+              5,
+              2,
+              3
+            ]
+          },
+          "harms": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              2,
+              2,
+              0
+            ]
+          }
+        },
+        "native": {
+          "net": 5,
+          "packets_up": 14,
+          "packets_down": 9,
+          "gains": {
+            "observations": 15,
+            "packets": 14,
+            "by_draw": [
+              5,
+              5,
+              5
+            ]
+          },
+          "harms": {
+            "observations": 10,
+            "packets": 9,
+            "by_draw": [
+              5,
+              3,
+              2
+            ]
+          }
+        },
+        "pawr": {
+          "net": 3,
+          "packets_up": 26,
+          "packets_down": 24,
+          "gains": {
+            "observations": 29,
+            "packets": 26,
+            "by_draw": [
+              13,
+              9,
+              7
+            ]
+          },
+          "harms": {
+            "observations": 26,
+            "packets": 24,
+            "by_draw": [
+              11,
+              6,
+              9
+            ]
+          }
+        }
+      }
+    }
+  },
+  "2323": {
+    "wisig": {
+      "side": "wisig",
+      "run": "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+      "method": "expanded",
+      "packets": 450,
+      "archive": {
+        "saved": {
+          "total": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              3,
+              2,
+              1
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 5,
+            "packets": 5,
+            "by_draw": [
+              3,
+              1,
+              1
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              1,
+              0
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "both_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 4,
+          "packets_up": 5,
+          "packets_down": 1,
+          "gains": {
+            "observations": 5,
+            "packets": 5,
+            "by_draw": [
+              2,
+              2,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "G": {
+          "net": 4,
+          "packets_up": 4,
+          "packets_down": 0,
+          "gains": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              3,
+              1,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "native": {
+          "net": 5,
+          "packets_up": 6,
+          "packets_down": 1,
+          "gains": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              3,
+              2,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "pawr": {
+          "net": 6,
+          "packets_up": 8,
+          "packets_down": 3,
+          "gains": {
+            "observations": 9,
+            "packets": 8,
+            "by_draw": [
+              3,
+              1,
+              5
+            ]
+          },
+          "harms": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              2,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "redraw": {
+        "saved": {
+          "total": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              1,
+              3,
+              0
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              0,
+              2,
+              0
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              1,
+              1,
+              0
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 2,
+          "packets_up": 2,
+          "packets_down": 0,
+          "gains": {
+            "observations": 2,
+            "packets": 2,
+            "by_draw": [
+              0,
+              2,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "G": {
+          "net": 3,
+          "packets_up": 3,
+          "packets_down": 0,
+          "gains": {
+            "observations": 3,
+            "packets": 3,
+            "by_draw": [
+              1,
+              2,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "native": {
+          "net": 4,
+          "packets_up": 4,
+          "packets_down": 0,
+          "gains": {
+            "observations": 4,
+            "packets": 4,
+            "by_draw": [
+              1,
+              3,
+              0
+            ]
+          },
+          "harms": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "pawr": {
+          "net": 4,
+          "packets_up": 4,
+          "packets_down": 1,
+          "gains": {
+            "observations": 5,
+            "packets": 4,
+            "by_draw": [
+              0,
+              4,
+              1
+            ]
+          },
+          "harms": {
+            "observations": 1,
+            "packets": 1,
+            "by_draw": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "lora": {
+      "side": "lora",
+      "run": "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+      "method": "expanded",
+      "packets": 450,
+      "archive": {
+        "saved": {
+          "total": {
+            "observations": 19,
+            "packets": 19,
+            "by_draw": [
+              5,
+              8,
+              6
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  2,
+                  0,
+                  3
+                ]
+              },
+              "both_failed": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  2,
+                  0,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  0,
+                  2
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 7,
+                "packets": 7,
+                "by_draw": [
+                  1,
+                  4,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  0,
+                  3,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  0,
+                  3,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  2,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 12,
+            "packets": 12,
+            "by_draw": [
+              4,
+              5,
+              3
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              1,
+              3,
+              3
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              2,
+              4,
+              3
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 1,
+                "packets": 1,
+                "by_draw": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "native_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "pawr_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "native_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  1,
+                  1
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "native_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "pawr_ok": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  1,
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "both_ok": {
+            "observations": 8,
+            "packets": 8,
+            "by_draw": [
+              2,
+              3,
+              3
+            ]
+          },
+          "reference_ok": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              2,
+              4,
+              3
+            ]
+          },
+          "native_ok": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              2,
+              4,
+              3
+            ]
+          },
+          "pawr_ok": {
+            "observations": 8,
+            "packets": 8,
+            "by_draw": [
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 6,
+          "packets_up": 11,
+          "packets_down": 5,
+          "gains": {
+            "observations": 11,
+            "packets": 11,
+            "by_draw": [
+              3,
+              4,
+              4
+            ]
+          },
+          "harms": {
+            "observations": 5,
+            "packets": 5,
+            "by_draw": [
+              2,
+              2,
+              1
+            ]
+          }
+        },
+        "G": {
+          "net": 6,
+          "packets_up": 10,
+          "packets_down": 5,
+          "gains": {
+            "observations": 11,
+            "packets": 10,
+            "by_draw": [
+              4,
+              5,
+              2
+            ]
+          },
+          "harms": {
+            "observations": 5,
+            "packets": 5,
+            "by_draw": [
+              2,
+              1,
+              2
+            ]
+          }
+        },
+        "native": {
+          "net": 10,
+          "packets_up": 19,
+          "packets_down": 9,
+          "gains": {
+            "observations": 19,
+            "packets": 19,
+            "by_draw": [
+              5,
+              8,
+              6
+            ]
+          },
+          "harms": {
+            "observations": 9,
+            "packets": 9,
+            "by_draw": [
+              2,
+              4,
+              3
+            ]
+          }
+        },
+        "pawr": {
+          "net": 6,
+          "packets_up": 20,
+          "packets_down": 15,
+          "gains": {
+            "observations": 23,
+            "packets": 21,
+            "by_draw": [
+              5,
+              7,
+              11
+            ]
+          },
+          "harms": {
+            "observations": 17,
+            "packets": 16,
+            "by_draw": [
+              5,
+              7,
+              5
+            ]
+          }
+        }
+      },
+      "redraw": {
+        "saved": {
+          "total": {
+            "observations": 13,
+            "packets": 13,
+            "by_draw": [
+              2,
+              2,
+              9
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  0,
+                  0,
+                  4
+                ]
+              },
+              "both_failed": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  0,
+                  0,
+                  4
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  0,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 2,
+                "packets": 2,
+                "by_draw": [
+                  0,
+                  0,
+                  2
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  2,
+                  0,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  2,
+                  0,
+                  2
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "both_failed": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 13,
+            "packets": 13,
+            "by_draw": [
+              2,
+              2,
+              9
+            ]
+          },
+          "both_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "reference_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "native_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pawr_ok": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "lost": {
+          "total": {
+            "observations": 16,
+            "packets": 15,
+            "by_draw": [
+              9,
+              3,
+              4
+            ]
+          },
+          "groups": {
+            "D": {
+              "total": {
+                "observations": 6,
+                "packets": 6,
+                "by_draw": [
+                  3,
+                  3,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  2,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 6,
+                "packets": 6,
+                "by_draw": [
+                  3,
+                  3,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 6,
+                "packets": 6,
+                "by_draw": [
+                  3,
+                  3,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  2,
+                  0
+                ]
+              }
+            },
+            "G": {
+              "total": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              },
+              "reference_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "native_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "pawr_ok": {
+                "observations": 3,
+                "packets": 3,
+                "by_draw": [
+                  1,
+                  0,
+                  2
+                ]
+              }
+            },
+            "either": {
+              "total": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  3,
+                  0,
+                  1
+                ]
+              },
+              "reference_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "native_ok": {
+                "observations": 5,
+                "packets": 5,
+                "by_draw": [
+                  3,
+                  0,
+                  2
+                ]
+              },
+              "pawr_ok": {
+                "observations": 4,
+                "packets": 4,
+                "by_draw": [
+                  3,
+                  0,
+                  1
+                ]
+              }
+            },
+            "joint": {
+              "total": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_failed": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "both_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "reference_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "native_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pawr_ok": {
+                "observations": 0,
+                "packets": 0,
+                "by_draw": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "both_failed": {
+            "observations": 0,
+            "packets": 0,
+            "by_draw": [
+              0,
+              0,
+              0
+            ]
+          },
+          "both_ok": {
+            "observations": 12,
+            "packets": 11,
+            "by_draw": [
+              7,
+              2,
+              3
+            ]
+          },
+          "reference_ok": {
+            "observations": 16,
+            "packets": 15,
+            "by_draw": [
+              9,
+              3,
+              4
+            ]
+          },
+          "native_ok": {
+            "observations": 16,
+            "packets": 15,
+            "by_draw": [
+              9,
+              3,
+              4
+            ]
+          },
+          "pawr_ok": {
+            "observations": 12,
+            "packets": 11,
+            "by_draw": [
+              7,
+              2,
+              3
+            ]
+          }
+        },
+        "D_G_packet_overlap": 0,
+        "gain_loss_packet_overlap": 0,
+        "D": {
+          "net": 6,
+          "packets_up": 11,
+          "packets_down": 5,
+          "gains": {
+            "observations": 12,
+            "packets": 12,
+            "by_draw": [
+              3,
+              3,
+              6
+            ]
+          },
+          "harms": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              3,
+              3,
+              0
+            ]
+          }
+        },
+        "G": {
+          "net": 1,
+          "packets_up": 7,
+          "packets_down": 6,
+          "gains": {
+            "observations": 7,
+            "packets": 7,
+            "by_draw": [
+              0,
+              3,
+              4
+            ]
+          },
+          "harms": {
+            "observations": 6,
+            "packets": 6,
+            "by_draw": [
+              3,
+              1,
+              2
+            ]
+          }
+        },
+        "native": {
+          "net": -5,
+          "packets_up": 13,
+          "packets_down": 17,
+          "gains": {
+            "observations": 13,
+            "packets": 13,
+            "by_draw": [
+              2,
+              2,
+              9
+            ]
+          },
+          "harms": {
+            "observations": 18,
+            "packets": 17,
+            "by_draw": [
+              9,
+              4,
+              5
+            ]
+          }
+        },
+        "pawr": {
+          "net": -4,
+          "packets_up": 23,
+          "packets_down": 25,
+          "gains": {
+            "observations": 23,
+            "packets": 23,
+            "by_draw": [
+              3,
+              5,
+              15
+            ]
+          },
+          "harms": {
+            "observations": 27,
+            "packets": 25,
+            "by_draw": [
+              12,
+              5,
+              10
+            ]
+          }
+        }
+      }
+    }
+  }
+}

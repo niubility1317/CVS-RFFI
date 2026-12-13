@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import torch
 
 from experiments.pamf_lora_main import pawr_segment_effects as credit
+from experiments.pamf_lora_main import pawr_signed_interventions as audit
 from experiments.pamf_lora_main import pawr_split_sign_location as s
 
 
@@ -66,6 +67,21 @@ class SignLocationTests(TestCase):
         outcome = credit.gains(*map(pad, (full, control, ref, ref, ref)))
         self.assertEqual([outcome[k] for k in ("all_four", "novel", "ref_already", "lost_four", "damage_both")],
                          [2, 1, 1, 1, 1])
+
+    def test_opportunity_categories_do_not_double_count_skips_or_signs(self):
+        hit = torch.zeros(8, 4, 12, dtype=torch.bool)
+        ref = torch.zeros(8, dtype=torch.bool)
+        hit[0, 0, 1] = hit[1, 1, 0] = True
+        hit[2, 0, 3] = hit[2, 2, 0] = True
+        hit[3, 1, 2] = hit[4, 0, 5] = True
+        hit[6, 0, 0] = ref[7] = True
+        check = audit.partition(hit, ref)
+        self.assertEqual(list(check["misses"].values()), [1]*6)
+        self.assertEqual(check["all_controls_upper"], 7)
+        self.assertEqual((check["could_skip"], check["new_over_ref"]), (1, 1))
+        hit[0, 3, 0] = True
+        cross = audit.orientation(hit)["d"]
+        self.assertEqual((cross[3]["same"], cross[3]["reversed"]), (0, 1))
 
     def test_wrong_epoch_or_domain_rejected_before_decision_use(self):
         with TemporaryDirectory() as temp:
