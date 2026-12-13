@@ -1,0 +1,61 @@
+import numpy as np
+import pytest
+
+from experiments.cric_dura_comparison.io import write
+from experiments.pamf_lora_main import wisig_w24 as run, wisig_w24_input as dsp
+from experiments.pamf_lora_main.wisig_w24_delivery import paired
+from experiments.pamf_lora_main.tri_clean95_delivery import frozen_predictions
+from experiments.pamf_lora_main.data import TARGET
+
+
+@pytest.mark.parametrize('mode', dsp.MODES)
+def test_packet_independent_with_fixed_source_calibration(mode):
+    rng = np.random.default_rng(721)
+    a = rng.normal(size=(5,8,2,432)).astype(np.float32)
+    z = dsp.encode(a,mode)
+    norm = dsp.calibration(z[:3])
+    out = dsp.normalize(z,norm)
+    assert out.shape == (5,1,2,256)
+    np.testing.assert_allclose(dsp.normalize(dsp.encode(a[3:4],mode),norm),out[3:4],atol=1e-5)
+    np.testing.assert_allclose((out**2).sum(2).mean(-1),1.,atol=2e-6)
+    changed = a.copy()
+    changed[3,0,:,384:] += 1
+    assert not np.array_equal(dsp.encode(changed,mode)[3],z[3])
+
+
+def test_missing_edges_and_invalid_packets_fail():
+    with pytest.raises(ValueError,match='W24'):
+        dsp.encode(np.zeros((1,8,2,384)),'phase')
+    with pytest.raises(ValueError,match='chirp'):
+        dsp.encode(np.zeros((1,8,2,432)),'phase')
+
+
+def test_role_guards(tmp_path):
+    with pytest.raises(ValueError,match='target paths'):
+        run.train({'native_target_root':'unused'},'coherent')
+    np.savez(tmp_path/'U_s_metadata.npz',ids=[1],rx_i=[1],y=[1])
+    with pytest.raises(ValueError,match='TX access'):
+        run.labels(tmp_path,{'role_ids':{'U_s':[1]}},'U_s')
+    write(tmp_path/'F/joint/complete.json',dict(status='TRAINING'))
+    with pytest.raises(ValueError,match='source-frozen'):
+        run.predict({'run_root':str(tmp_path)},'joint')
+
+
+def test_incomplete_row_does_not_reach_truth(tmp_path):
+    write(tmp_path/'predictions/phase/complete.json',
+          dict(method='phase',seed=run.SEED,status='PREDICTIONS_FROZEN',target_truth_read=False,
+               receivers=list(TARGET),per_receiver=2000,views=['clean']))
+    np.save(tmp_path/'predictions/phase'/f'{TARGET[0]}__clean__direct.npy',np.zeros(1999,dtype=np.int16))
+    with pytest.raises(ValueError,match='Incomplete clean prediction'):
+        frozen_predictions(tmp_path,['phase'],qualified_rows=run.ROWS)
+
+
+def test_paired_counts_use_same_physical_order():
+    truth = np.tile(np.arange(10),3000)
+    a,b = truth.copy(),truth.copy()
+    a[[0,1,2500]] += 1
+    b[[1,2]] += 1
+    result = paired(truth,a,b)
+    assert (result['repairs'],result['harms'],result['net']) == (2,1,1)
+    assert result['by_rx'][TARGET[1]]['net']==1
+    assert result['by_tx']['31']['repairs']==2
