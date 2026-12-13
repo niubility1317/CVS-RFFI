@@ -1,0 +1,211 @@
+{
+  "time_n607": "2026-12-13 17:14:24",
+  "version": "13df3f7b4758fd62ee45b4d0e4375a170b5d338e",
+  "controller": {
+    "pid": 4035469,
+    "ppid": 1,
+    "cwd": true,
+    "cmd": true,
+    "gpu": null
+  },
+  "smoke": {
+    "public-s2026092701": {
+      "shape": {
+        "view_count": 3,
+        "parameters": 506305,
+        "order": [
+          0,
+          5,
+          3,
+          6,
+          2,
+          1,
+          4,
+          7
+        ],
+        "projection": [
+          160,
+          336
+        ]
+      },
+      "accepted": 238,
+      "applied": {
+        "time_down": 1428,
+        "t2.pool": 1428
+      },
+      "sampled_rms": {},
+      "finite_backward": true,
+      "w24_gradient": 0.2156517505645752,
+      "scratch_training": true
+    },
+    "packet-s2026092701": {
+      "shape": {
+        "view_count": 3,
+        "parameters": 506305,
+        "order": [
+          0,
+          5,
+          3,
+          6,
+          2,
+          1,
+          4,
+          7
+        ],
+        "projection": [
+          160,
+          336
+        ]
+      },
+      "accepted": 238,
+      "applied": {
+        "time_down": 1428,
+        "t2.pool": 1428
+      },
+      "sampled_rms": {},
+      "finite_backward": true,
+      "w24_gradient": 0.2153022587299347,
+      "scratch_training": true
+    },
+    "residual-s2026092701": {
+      "shape": {
+        "view_count": 3,
+        "parameters": 506305,
+        "order": [
+          0,
+          5,
+          3,
+          6,
+          2,
+          1,
+          4,
+          7
+        ],
+        "projection": [
+          160,
+          336
+        ]
+      },
+      "accepted": 238,
+      "applied": {
+        "time_down": 1428,
+        "t2.pool": 1428
+      },
+      "sampled_rms": {},
+      "finite_backward": true,
+      "w24_gradient": 0.17943674325942993,
+      "scratch_training": true
+    },
+    "hybrid-s2026092701": {
+      "shape": {
+        "view_count": 3,
+        "parameters": 506305,
+        "order": [
+          0,
+          5,
+          3,
+          6,
+          2,
+          1,
+          4,
+          7
+        ],
+        "projection": [
+          160,
+          336
+        ]
+      },
+      "accepted": 238,
+      "applied": {
+        "time_down": 1428,
+        "t2.pool": 1428
+      },
+      "sampled_rms": {},
+      "finite_backward": true,
+      "w24_gradient": 0.2153022587299347,
+      "scratch_training": true
+    }
+  },
+  "target_reads_in_smoke": 0,
+  "rows": {
+    "train__public-s2026092701": {
+      "process": {
+        "pid": 4036535,
+        "ppid": 4035469,
+        "cwd": true,
+        "cmd": true,
+        "gpu": [
+          "4",
+          "1676"
+        ]
+      },
+      "registered_gpu": 4,
+      "command_matches": true,
+      "resolved_config_matches": true,
+      "log_bytes": 6418,
+      "steps_bytes": 64337,
+      "progress": null
+    },
+    "train__packet-s2026092701": {
+      "process": {
+        "pid": 4036536,
+        "ppid": 4035469,
+        "cwd": true,
+        "cmd": true,
+        "gpu": [
+          "6",
+          "1674"
+        ]
+      },
+      "registered_gpu": 6,
+      "command_matches": true,
+      "resolved_config_matches": true,
+      "log_bytes": 6418,
+      "steps_bytes": 64259,
+      "progress": null
+    },
+    "train__residual-s2026092701": {
+      "process": {
+        "pid": 4036537,
+        "ppid": 4035469,
+        "cwd": true,
+        "cmd": true,
+        "gpu": [
+          "3",
+          "1674"
+        ]
+      },
+      "registered_gpu": 3,
+      "command_matches": true,
+      "resolved_config_matches": true,
+      "log_bytes": 6434,
+      "steps_bytes": 63120,
+      "progress": null
+    },
+    "train__hybrid-s2026092701": {
+      "process": {
+        "pid": 4036538,
+        "ppid": 4035469,
+        "cwd": true,
+        "cmd": true,
+        "gpu": [
+          "1",
+          "1676"
+        ]
+      },
+      "registered_gpu": 1,
+      "command_matches": true,
+      "resolved_config_matches": true,
+      "log_bytes": 6418,
+      "steps_bytes": 64279,
+      "progress": null
+    }
+  },
+  "counts": {
+    "RUNNING": 4,
+    "QUEUED": 8
+  },
+  "initial_check": "17:13:50 N607 all 4 worker logs and step streams empty, followed by logged training on same PIDs.",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS"
+}
