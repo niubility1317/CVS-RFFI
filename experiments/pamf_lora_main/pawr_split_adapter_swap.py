@@ -74,6 +74,12 @@ def compare(control, hits, side):
     return result
 
 
+def classify_matches(predictions, original):
+    if predictions.ndim != 2 or original.shape != (len(predictions),):
+        raise ValueError("Expected packet by action predictions and one clean class per packet")
+    return predictions == original[:, None]
+
+
 def views(project, side, bank, rows):
     prior = h.a.draw_views(project, side, bank, rows, 0, start_draw=18)
     fresh = h.a.draw_views(project, side, bank, rows, 0, start_draw=24)
@@ -134,8 +140,8 @@ def run(project, side, out):
             original = torch.cat([reader(w.cuda()).argmax(1).cpu() for w in wave.split(batch)])
         chunks = [tuple(t.cpu() for t in block(w.cuda())) for w in wave.split(batch)]
         result = [torch.cat(v) for v in zip(*chunks, strict=True)]
-        result[0] = result[0] == original[:, None]
-        result[1] = result[1] == original[:, None, None]
+        result[0] = classify_matches(result[0], original)
+        result[1] = classify_matches(result[1], original)
         record.append(tuple(result))
         print(TAG+"_VIEW", side, i, len(wave), flush=True)
     fixed, hits, choices, enabled, active, error = [torch.stack(v) for v in zip(*record, strict=True)]

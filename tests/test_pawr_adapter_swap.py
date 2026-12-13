@@ -6,6 +6,18 @@ from experiments.pamf_lora_main import pawr_split_adapter_swap as m
 
 
 class Swap(TestCase):
+    def test_clean_label_is_paired_only_with_its_own_row(self):
+        original = torch.arange(450) % 6
+        for n in (4, len(m.NAMES)):
+            labels = original[:, None].expand(450, n).clone()
+            labels[:, 1] = original.roll(1)
+            matches = m.classify_matches(labels, original)
+            self.assertEqual(matches.shape, (450, n))
+            self.assertFalse(matches[:, 1].any())
+            self.assertEqual(int(matches.sum()), 450*(n-1))
+            with self.assertRaises(ValueError):
+                m.classify_matches(labels, original[:, None])
+
     def test_counterfactual_partition(self):
         fixed = torch.zeros(6, 450, 4, dtype=torch.bool)
         fixed[0, [0, 4], 3] = True
