@@ -80,5 +80,122 @@
     "truth_last": true,
     "aggregation": "three paired models, arithmetic mean and sample SD across seeds"
   },
-  "report": "automation_reports/CV-SincNet/20261213-phase1-lora-pamf-full-lr-strong-m2-r01/report.md"
+  "report": "automation_reports/CV-SincNet/20261213-phase1-lora-pamf-full-lr-strong-m2-r01/report.md",
+  "per_seed": [
+    {
+      "seed": 2026092701,
+      "backbone_seed": 2026092702,
+      "reused": false,
+      "epoch": 108,
+      "train_correct": 2800,
+      "train": 1.0,
+      "validation_correct": 11571,
+      "validation": 0.96425,
+      "target_clean_correct": 28314,
+      "clean": 0.9438,
+      "macro_f1": 0.9437967356166611,
+      "repairs": 971,
+      "harms": 803,
+      "net": 168,
+      "accepted": 18962,
+      "seen": 22528,
+      "acceptance": 0.8417080965909091,
+      "seconds": 396.51177154295146,
+      "worker_seconds": 437.466041454114,
+      "peak_mib": 2471.02490234375,
+      "run_id": "20261213-phase1-lora-pamf-full-lr-strong-m2-r01",
+      "method": "full_lr_strong-s2026092701",
+      "code_commit": "173810212a9a7b833c9c5f51f5878b7639ff91e3"
+    },
+    {
+      "seed": 2026092702,
+      "backbone_seed": 2026092701,
+      "reused": true,
+      "epoch": 108,
+      "train_correct": 2800,
+      "train": 1.0,
+      "validation_correct": 11585,
+      "validation": 0.9654166666666667,
+      "target_clean_correct": 28454,
+      "clean": 0.9484666666666667,
+      "macro_f1": 0.9485133798143363,
+      "repairs": 1040,
+      "harms": 732,
+      "net": 308,
+      "accepted": 17880,
+      "seen": 22528,
+      "acceptance": 0.7936789772727273,
+      "seconds": 490.8371681231074,
+      "worker_seconds": 537.1059561120346,
+      "peak_mib": 2470.95068359375,
+      "run_id": "20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01",
+      "method": "full_lr_strong",
+      "code_commit": "51594e0b125ecf33bd0430044ee34a982af3ebd0"
+    },
+    {
+      "seed": 2026092703,
+      "backbone_seed": 2026092703,
+      "reused": false,
+      "epoch": 108,
+      "train_correct": 2799,
+      "train": 0.9996428571428572,
+      "validation_correct": 11552,
+      "validation": 0.9626666666666667,
+      "target_clean_correct": 28371,
+      "clean": 0.9457,
+      "macro_f1": 0.9457200310381261,
+      "repairs": 1052,
+      "harms": 827,
+      "net": 225,
+      "accepted": 17549,
+      "seen": 22528,
+      "acceptance": 0.7789861505681818,
+      "seconds": 467.3790268530138,
+      "worker_seconds": 508.80577124422416,
+      "peak_mib": 2471.65869140625,
+      "run_id": "20261213-phase1-lora-pamf-full-lr-strong-m2-r01",
+      "method": "full_lr_strong-s2026092703",
+      "code_commit": "173810212a9a7b833c9c5f51f5878b7639ff91e3"
+    }
+  ],
+  "three_seed_summary": {
+    "train": {
+      "mean": 0.9998809523809524,
+      "sample_sd": 0.00020619652471056709
+    },
+    "validation": {
+      "mean": 0.9641111111111111,
+      "sample_sd": 0.0013802509165338882
+    },
+    "clean": {
+      "mean": 0.9459888888888889,
+      "sample_sd": 0.0023467077016614438
+    },
+    "macro_f1": {
+      "mean": 0.9460100488230412,
+      "sample_sd": 0.0023716588832589183
+    },
+    "seconds": {
+      "mean": 451.57598883969087,
+      "sample_sd": 49.108269342737174
+    },
+    "worker_seconds": {
+      "mean": 494.4592562701243,
+      "sample_sd": 51.345837389081304
+    },
+    "acceptance": {
+      "mean": 0.8047910748106061,
+      "sample_sd": 0.03280426286304841
+    },
+    "net": {
+      "mean": 233.66666666666666,
+      "sample_sd": 70.40123104984268
+    },
+    "target_clean_correct": {
+      "mean": 28379.666666666668,
+      "sample_sd": 70.40123104984268
+    }
+  },
+  "supplement_code_commit": "173810212a9a7b833c9c5f51f5878b7639ff91e3",
+  "status": "ANALYZED"
 }

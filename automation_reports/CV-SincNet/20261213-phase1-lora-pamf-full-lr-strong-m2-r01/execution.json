@@ -1,0 +1,67 @@
+{
+  "submit": {
+    "pid": 4185951,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-full-lr-strong-m2-r01-release",
+    "code_commit": "173810212a9a7b833c9c5f51f5878b7639ff91e3",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-full-lr-strong-m2-r01"
+  },
+  "progress": [
+    {
+      "seed": 2026092701,
+      "start": {
+        "time": "2026-12-13 18:02:09",
+        "gpu": 0,
+        "pid": 4186800,
+        "epoch": 0,
+        "memory": 304
+      },
+      "last": {
+        "time": "2026-12-13 18:09:13",
+        "gpu": 0,
+        "pid": 4186800,
+        "epoch": 111,
+        "memory": 3148
+      }
+    },
+    {
+      "seed": 2026092703,
+      "start": {
+        "time": "2026-12-13 18:02:09",
+        "gpu": 2,
+        "pid": 4186799,
+        "epoch": 0,
+        "memory": 304
+      },
+      "last": {
+        "time": "2026-12-13 18:10:14",
+        "gpu": 2,
+        "pid": 4186799,
+        "epoch": 111,
+        "memory": 3148
+      }
+    }
+  ],
+  "controller": [
+    "REFINE_LAUNCHED smoke all 4186053 None",
+    "REFINE_LAUNCHED chain full_lr_strong-s2026092701 4186576 0",
+    "REFINE_LAUNCHED chain full_lr_strong-s2026092703 4186577 2",
+    "PACKET_COMPLETED chain full_lr_strong-s2026092701",
+    "PACKET_COMPLETED chain full_lr_strong-s2026092703"
+  ],
+  "chains": [
+    "REFINE_LAUNCHED train full_lr_strong-s2026092701 4186800 0",
+    "REFINE_LAUNCHED predict full_lr_strong-s2026092701 19949 0",
+    "REFINE_LAUNCHED train full_lr_strong-s2026092703 4186799 2",
+    "REFINE_LAUNCHED predict full_lr_strong-s2026092703 24238 2"
+  ],
+  "status": {
+    "status": "PREDICTIONS_FROZEN",
+    "names": [
+      "full_lr_strong-s2026092701",
+      "full_lr_strong-s2026092703"
+    ]
+  }
+}

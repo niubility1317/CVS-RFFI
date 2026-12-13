@@ -1,0 +1,5 @@
+{"at": "2026-12-13T10:02:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-13T10:04:46+00:00", "status": "RUNNING", "note": "VERIFIED N607 归档传输、编译与真实源 smoke 通过。已核对控制器 4185951、GPU 0 和 2 训练 PID 4186800、4186799 及其 CWD、命令、配置与日志增长。独立评分器 15072。", "evidence": ["E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-full-lr-strong-m2-r01/readback.jsonl"], "row_id": null}
+{"at": "2026-12-13T13:05:51+00:00", "status": "TRAINING_COMPLETE", "note": "两行均已完成 112 轮和 9856 次更新，第 108 轮权重按源 V 冻结。", "evidence": ["epochs.csv", "execution.json"], "row_id": null}
+{"at": "2026-12-13T13:05:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "N607 VERIFIED。两行各 15 台接收机、每台 2000 条 clean 预测全部冻结。", "evidence": ["execution.json"], "row_id": null}
+{"at": "2026-12-13T13:05:51+00:00", "status": "ANALYZED", "note": "VERIFIED 两个新种子独立评分完成，复用 02 原版。测试准确率 94.5989% ± 0.2347 个百分点，三模型等权，样本标准差。", "evidence": ["report.md", "summary.json", "scores.json"], "row_id": null}
