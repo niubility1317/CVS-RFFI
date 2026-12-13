@@ -1,0 +1,221 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-star-direct-m3-r01",
+  "group_id": "lora-paired-direct",
+  "display_name": "LoRa 正式 STAR B 校相相对谱三种子六景补测",
+  "description": "复用已冻结 clean，使用原生整包全长六景缓存和冻结 sg BN 直接识别。合并既有 PAMF 及五种对照。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "star",
+    "full8192"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-lora-five-direct-m15-r01",
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01",
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01",
+    "20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-13 用户指定三种子 STAR 正式版补充论文对比",
+  "code": {
+    "commit": "a6b088a7eb1bfe10f421be76ce7fe7af3a0f75e3",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star-direct-m3-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "STAR B 2×8192 原生 IQ，校相及每 chirp 相对谱后 2×9216。完整复用 /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "L_s 两次全长模拟固定 2026112548。目标 full_native 2026112207 / target / scene / rx / index，同 PAMF。原生 post-sync，无均衡，补偿已知数值时延。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "按原生目标、增强与 PL 0.95 实现。目标只用于冻结预测。",
+    "claim_scope": "已暴露 LoRa 基准，源训练后冻结，逐场景直接识别。"
+  },
+  "checkpoint": {
+    "initialization": "Three frozen STAR B models, no training",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/F/star_b-2026092701/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/F/star_b-2026092702/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01/F/star_b-2026092703/stage1.pt"
+    ],
+    "contract_check_ref": "source_root /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source; same split and roles as matched baseline. {\"2026092701\":\"7586d38977acead1306aa5469a0647807f839bb7\",\"2026092702\":\"59f616c25d05a29791a7a58eae3773a05c3d8f86\",\"2026092703\":\"7586d38977acead1306aa5469a0647807f839bb7\"}",
+    "provenance_verdict": "核实三份随机初始化源训练、隐藏 U 标签、无目标读取、同源训练与物理角色。",
+    "selection_rule": "E151–200 EMA，L 重新估计双 BN，clean 复用，六景固定 sg。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261213-phase1-lora-star-direct-m3-r01",
+    "gpu_policy": "GPU0–7，至少 5200 MiB 空闲，按余量调度，每卡最多一条本任务，训练进程总数上限 2。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-star-direct-m3-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 - < E:/type10-7/local_artifacts/20261213-phase1-lora-star-direct-m3-r01/publish.py (cwd E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010)",
+    "stop_rule": "协议不符、源 smoke 失败、非有限值或预测失败停止派发，保留输出。"
+  },
+  "expected_artifacts": [
+    "3 × 105 packet predictions, three scores files, combined table"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "PL accepted/exposed",
+      "seconds",
+      "peak GPU",
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.star_direct_six collect E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "star_b-2026092701",
+      "method": "STAR B aligned relative FFT PL .95",
+      "purpose": "reuse clean, predict six",
+      "config_ref": "experiments/pamf_lora_main/star_direct_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092701-r01/F/star_b-2026092701/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "original Adam 0.0005, E200. No update.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/predictions/star_b-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/logs/2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.star_direct_six predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star-direct-m3-r01-release/runtime.json 2026092701",
+      "expected_artifacts": [
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-star-direct-m3-r01/readout/scores-star_b-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "star_b-2026092702",
+      "method": "STAR B aligned relative FFT PL .95",
+      "purpose": "reuse clean, predict six",
+      "config_ref": "experiments/pamf_lora_main/star_direct_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092702-r01/F/star_b-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "original Adam 0.0005, E200. No update.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/predictions/star_b-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/logs/2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.star_direct_six predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star-direct-m3-r01-release/runtime.json 2026092702",
+      "expected_artifacts": [
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-star-direct-m3-r01/readout/scores-star_b-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "star_b-2026092703",
+      "method": "STAR B aligned relative FFT PL .95",
+      "purpose": "reuse clean, predict six",
+      "config_ref": "experiments/pamf_lora_main/star_direct_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star8192-aligned-e200-pl095-s2026092703-r01/F/star_b-2026092703/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "模型种子控制初始化及批次。无 support，固定物理排列 392005，评估种子为全长信道。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "frozen",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "original Adam 0.0005, E200. No update.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/predictions/star_b-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-star-direct-m3-r01/logs/2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.star_direct_six predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star-direct-m3-r01-release/runtime.json 2026092703",
+      "expected_artifacts": [
+        "E:/type10-7/local_artifacts/20261213-phase1-lora-star-direct-m3-r01/readout/scores-star_b-2026092703.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-13T08:51:33+00:00"
+}
