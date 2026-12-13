@@ -292,6 +292,9 @@ def dump_unit(cfg, rt, root, pool, rx):
                               ('conditional_cohort','joint'),('joint','budget'),('joint','consensus')])
             contrasts = list(dict.fromkeys(contrasts))
         if cfg.get('solver')=='dual' and n:
+            if cfg.get('continuous'):
+                contrasts.extend((a,b) for a in ('r17a','smooth_dual','smooth_old')
+                                 for b in estimates if b not in ('R42',a))
             contrasts.extend((a,b) for a in ('parallel','actionable','protect','r16','hybrid')
                              for b in estimates if b not in ('R42',a))
             contrasts.extend((a,'full') for a in estimates if a not in ('R42','full'))

@@ -117,6 +117,7 @@ class Decision:
     without_validity: np.ndarray
     without_pair: np.ndarray
     fragile: np.ndarray
+    reserve: object = None
 
     def compare(self, left, gap, x, z, point):
         p = self.validity.probability(z)
@@ -140,10 +141,21 @@ class Decision:
             no_valid=choose(gap, proposed, benefit(gap, delta, 1., self.k), self.without_validity, weak),
             no_pair=choose(gap, gap+point, benefit(gap, point, p, self.k), self.without_pair, weak),
             full=decide(self.limits, weak))
+        if self.reserve is not None:
+            outputs['r17a'] = outputs.pop('full')
+            limits = self.reserve['rms']
+            priority = limits / [1., np.sqrt(self.k)]
+            outputs.update(smooth_mean=decide(self.reserve['mean']),
+                           smooth_shared=decide(np.repeat(limits.max(), 2)),
+                           smooth_dual=decide(limits),
+                           smooth_old=decide(priority),
+                           smooth_point=choose(gap, gap+point, benefit(gap, point, p, self.k),
+                                               self.reserve['point']/[1.,np.sqrt(self.k)], weak),
+                           full=decide(priority, weak))
         return outputs, p
 
 
-def learn(x, gap, old, valid, fold, z, y, k):
+def learn(x, gap, old, valid, fold, z, y, k, reserve_fn=None):
     rank = conditional(x, gap, old, valid, k, 1.)
     hybrid = conditional(x, gap, old, valid, k, .5)
     model = validity(z, valid, k)
@@ -160,13 +172,17 @@ def learn(x, gap, old, valid, fold, z, y, k):
 
     counts = np.bincount(y[old & valid], minlength=OLD)
     fragile = counts < counts.mean()
+    reserve = None if reserve_fn is None else reserve_fn(gap,delta,point,p,old,valid,k)
     decision = Decision(k, rank, hybrid, model, limits(delta,p), limits(delta,1.),
-                        limits(point,p), fragile)
+                        limits(point,p), fragile, reserve)
     info = dict(cost_old=float(decision.limits[0]), cost_new=float(decision.limits[1]),
                 support_valid=float(valid.mean()), support_brier=float(np.mean((p-valid)**2)),
                 fragile_count=int(fragile.sum()), hybrid_intercept=float(hybrid[0]),
                 support_pred=float(p.mean()))
     info.update({f'old_wins_{j}':int(count) for j,count in enumerate(counts)})
+    if reserve is not None:
+        info.update({f'{key}_{side}':float(v) for key,limits in reserve.items()
+                     for side,v in zip(('old','new'),limits)})
     return decision,info
 
 
@@ -198,7 +214,7 @@ class State:
         return self.decisions(features)[0]
 
 
-def fit(features, x, pred, y, ids, fixed, previous=None, anchor=None):
+def fit(features, x, pred, y, ids, fixed, previous=None, anchor=None, *, reserve_fn=None):
     if previous is None:
         base = r.fit(features, x, pred, y, ids, fixed)
         return State(base.core, base.audit, 0)
@@ -212,5 +228,5 @@ def fit(features, x, pred, y, ids, fixed, previous=None, anchor=None):
         z[rows] = indicators(inner,l,h,gap,design)
     held = r.held_evidence(core, fixed, previous.source.count, capture)
     ref,diag = r.calibrate(*held, src.k)
-    model,info = learn(*held, z, src.y, src.k)
+    model,info = learn(*held, z, src.y, src.k, reserve_fn=reserve_fn)
     return State(core, dict(core.audit, risk=diag, dual=info), previous.source.count, ref, model)

@@ -1,0 +1,98 @@
+{
+  "run_id": "20261213-phase2-scalr-continuous-mix03-s2026092701-r17",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "shots": [
+    5
+  ],
+  "sessions": [
+    5,
+    10,
+    20
+  ],
+  "input_path": "S0Q0",
+  "solver": "dual",
+  "pools": {
+    "P01": {
+      "1-1": {
+        "5": [
+          "85e91a92bc39c955c8e97af7",
+          "ae958c57ddf45b54179d01d6",
+          "d4ebbc55735b8377b524f1ca",
+          "f209760dd2f1682710aab8f0"
+        ]
+      },
+      "14-7": {
+        "5": [
+          "9a484ee9ed166f6d63f03743",
+          "c52ad9b3a0b2ed5301161c0c",
+          "cb47296a527b3030d933ec2b",
+          "81b498ebb33d20819ffec2e0"
+        ]
+      },
+      "2-1": {
+        "5": [
+          "fed2f015a66b54c139457bc7",
+          "49d2ca968e7949fea4c7b63d",
+          "d56f3ea187df5a09a06f312e",
+          "4601fdb6ccbe520f4502b843"
+        ]
+      }
+    },
+    "P02": {
+      "1-1": {
+        "5": [
+          "0502ac70e10310f3309ccfa5",
+          "1dbbadbf17bef3225f38a18a",
+          "329da5231e1f423a439a9355",
+          "8e46a19062d6369bc26ee990"
+        ]
+      },
+      "14-7": {
+        "5": [
+          "2fb070a9fd30e903dee49040",
+          "3a2ddd3eb17cab349a039585",
+          "f3dc101923d021c5e45d48ea",
+          "50ce35bd90fd36c766661897"
+        ]
+      },
+      "2-1": {
+        "5": [
+          "59baa75116812bc6373071ad",
+          "3eaab40249b445ec4768f8c7",
+          "a36b05367fbc8f34e0e82847",
+          "1dedb7d4c4e5ca1cdd959bb1"
+        ]
+      }
+    },
+    "P03": {
+      "1-1": {
+        "5": [
+          "2e2d25869ae35b55d97c18f4",
+          "5aea4d8e2e78b8371d471e12",
+          "a91417f2c0e82f2c05f92525",
+          "d4bcdae0a1ee775dd790b0df"
+        ]
+      },
+      "14-7": {
+        "5": [
+          "76d4a649846869a114c10136",
+          "87b1354c434dd2bf6cd89ad6",
+          "e69abbf2beb0bb5cd5845b6b",
+          "cf60eec5b6a7a3f97400676f"
+        ]
+      },
+      "2-1": {
+        "5": [
+          "39c699f248b80cfd3190cb44",
+          "0856134c32a2d2b72e3a5c4e",
+          "419051ff0c89df7f842b26f9",
+          "f8b8f8c9941a82c9762a1f2a"
+        ]
+      }
+    }
+  },
+  "mix": "MIX03",
+  "continuous": true
+}

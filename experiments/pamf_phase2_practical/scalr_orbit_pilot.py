@@ -22,6 +22,9 @@ MARGIN = 'configs/pamf_phase2_scalr_margin_20261213.json'
 
 def solver(cfg):
     if cfg.get('solver') == 'dual':
+        if cfg.get('continuous'):
+            from .milkr import scalr_continuous
+            return scalr_continuous
         from .milkr import scalr_dual
         return scalr_dual
     if cfg.get('solver') == 'risk':

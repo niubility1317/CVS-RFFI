@@ -29,7 +29,8 @@ def aggregate(raw):
         by = {(r['n'],r['arm']):r for r in item['rows']}
         counter = (20,'guard') in by
         gain_pilot = (20,'r11') in by
-        expected = (53 if (20,'no_valid') in by else 47 if (20,'conditional_cohort') in by else
+        expected = (71 if (20,'smooth_dual') in by else
+                    53 if (20,'no_valid') in by else 47 if (20,'conditional_cohort') in by else
                     66 if (20,'pair_auto') in by else 65 if (20,'r13') in by else 59 if (20,'r12') in by
                     else 53 if gain_pilot else 47 if counter else 66)
         if len(by)!=expected or len(item['rows'])!=expected:
