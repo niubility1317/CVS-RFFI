@@ -20,7 +20,11 @@ class Guarded:
         unlabeled,self.pending_gradient_loss=self.pending_gradient_loss,None
         named=[(n,p) for n,p in student.named_parameters() if p.requires_grad]
         ratio=self.c['hard_pl_gradient_guard']['U_to_L_norm_cap']
-        value,details,gradients=protected_loss(labeled,unlabeled,named,max_u_ratio=ratio);self.guard_calls+=1
+        options={}
+        if self.c.get('w24_packed'):
+            from experiments.pamf_wisig_w24.fast import grouped_projection
+            options['projector']=grouped_projection
+        value,details,gradients=protected_loss(labeled,unlabeled,named,max_u_ratio=ratio,**options);self.guard_calls+=1
         self.metrics['HPL_GP_calls']=self.guard_calls
         self.metrics['HPL_GP_U_to_L_norm_cap']=ratio
         for group,items in details.items():

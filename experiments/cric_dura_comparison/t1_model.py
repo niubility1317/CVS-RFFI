@@ -62,15 +62,23 @@ def hook(self,*,model,labeled_output,labels,extra,domains,optimizer_step,identit
             mixed=torch.cat((mixed,appended));md=torch.cat((domains,domains))
             self._cd_sat_seen+=128;self._cd_sat_applied+=128*int(info['applied'])
         else:md=domains
-        m0=self.forward_identity_only(mixed,domain_labels=md)['tx_logits']
-        m1=m0 if single else self.forward_identity_only(mixed,domain_labels=md)['tx_logits']
+        packed=c.get('w24_packed',False)
+        if packed:
+            if arm!='F21' or appended is not None or single:
+                raise ValueError('W24 packing requires the original six-view F21')
+            packed_logits=self.forward_identity_only(torch.cat((mixed,mixed,raw,raw)),domain_labels=domains.repeat(4))['tx_logits']
+            m0,m1,r0,r1=packed_logits.chunk(4)
+        else:
+            m0=self.forward_identity_only(mixed,domain_labels=md)['tx_logits']
+            m1=m0 if single else self.forward_identity_only(mixed,domain_labels=md)['tx_logits']
         self._cd_extra_L+=len(mixed)*(1 if single else 2)
         ordinary_mixed,_,_=pair(m0[:128][~mask],m1[:128][~mask],labels[~mask],kl_weight=kl_weight)
         as_loss,_,as_kl=pair(m0[:128][mask],m1[:128][mask],labels[mask],kl_weight=1. if arm=='F18' else 0.)
         if arm=='F19':raw_loss=first.sum()*0.
         else:
-            r0=self.forward_identity_only(raw,domain_labels=domains)['tx_logits']
-            r1=r0 if single else self.forward_identity_only(raw,domain_labels=domains)['tx_logits']
+            if not packed:
+                r0=self.forward_identity_only(raw,domain_labels=domains)['tx_logits']
+                r1=r0 if single else self.forward_identity_only(raw,domain_labels=domains)['tx_logits']
             raw_loss,raw_ce,_=pair(r0,r1,labels,kl_weight=kl_weight);self._cd_extra_L+=128*(1 if single else 2)
             raw_observer=getattr(self,'_pamf_ssl_raw_L_observer',None)
             if raw_observer is not None:raw_observer(raw_ce)

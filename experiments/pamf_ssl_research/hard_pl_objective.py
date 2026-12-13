@@ -82,8 +82,12 @@ class HardPLObjective:
                 if self.c.get('hard_pl_smoke'):
                     self.smoke_U_As_input_raw=bool(no_uas and torch.equal(mixed[physical],x[physical]))
             maps=[];outputs=[];self.capture_active=True
+            packed=self.c.get('w24_packed',False)
             try:
-                for _ in range(2):
+                if packed:
+                    from experiments.pamf_wisig_w24.fast import student_views
+                    maps,outputs,more=student_views(self,student,ordinary,mixed,x,domain,pseudo,accepted,rx)
+                for _ in range(0 if packed else 2):
                     current={};handles=[]
                     try:
                         for name in ('time_down','t2.pool'):
@@ -107,7 +111,8 @@ class HardPLObjective:
                 auxiliaries.append(value)
                 for stat in stats:self.contrast_anchors[stat['level']]+=stat['valid_anchors']
             aux=torch.stack(auxiliaries).mean()
-            more=[self.unlabeled_student_forward(student,value,domain,pseudo,accepted,batch[3]) for value in (mixed,mixed,x,x)]
+            if not packed:
+                more=[self.unlabeled_student_forward(student,value,domain,pseudo,accepted,batch[3]) for value in (mixed,mixed,x,x)]
             base,detail=mechanism_loss(*outputs,*more,pseudo,accepted,physical,aux);views=6*n
             if no_uas:self.raw_As_seen+=int(physical.sum())
             else:

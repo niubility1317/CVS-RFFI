@@ -6,7 +6,7 @@ from experiments.cric_dura_comparison.io import read
 from experiments.pamf_repl_view_shuffle import source as pamf
 
 from .model import port
-from .plan import validate
+from .plan import validate, check_prefix, RUN
 
 
 @contextmanager
@@ -19,6 +19,9 @@ def installed(c, holder, enabled=True):
 
 
 def train(c):
+    if c.get('w24_packed'):
+        from experiments.pamf_wisig_branch_style import source as matched
+        return matched.train(c, validator=validate, installer=installed, prefix_checker=check_prefix)
     return pamf.train(c, validator=validate, installer=installed)
 
 
@@ -53,8 +56,10 @@ def load_reader(folder, contract, device):
     c = validate(done['config'])
     for segment, end in zip(done['segments'], (20, 30, 50), strict=True):
         cfg = segment['config']
-        if (segment['folder'] != str(Path(folder) / f'segment{end}')
-                or any(cfg[k] != c[k] for k in ('run_id', 'row_id', 'w24_input', 'view_comparison'))
+        prefix = c.get('w24_packed') and end == 20
+        path = c['shared_prefix'] if prefix else str(Path(folder) / f'segment{end}')
+        if (segment['folder'] != path or cfg['run_id'] != (RUN if prefix else c['run_id'])
+                or any(cfg[k] != c[k] for k in ('row_id', 'w24_input', 'view_comparison'))
                 or segment['U_truth_read'] or segment['head_fit_updates']):
             raise ValueError('Only the same W24 source trajectory is allowed')
     with pamf.seed_scope(), pamf.single_base(c, reader=True), port(f_model, c['w24_input']):

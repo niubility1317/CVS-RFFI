@@ -1,0 +1,355 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01",
+  "group_id": "phase1-wisig-w24-input",
+  "display_name": "WiSig PAMF W24 四版加速续训与七景配对测试",
+  "description": "按用户授权保留各原始行 E20 的 4440 步，六视图合批并合并同组梯度投影，固定 E21–50 各 6660 步，原训练配方和测试不变。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "WiSig",
+    "PAMF",
+    "W24",
+    "Tri-SIG-TIME SSL",
+    "REPL",
+    "truth-last",
+    "packed"
+  ],
+  "comparison_group_id": "phase1-wisig-w24-input",
+  "parent_run_ids": [
+    "20261213-phase1-wisig-pamf-w24-input-s2026092701-r01",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": "20261213-phase1-wisig-pamf-w24-input-s2026092701-r01",
+  "authorization": "用户授权仅在本次四版第 20 或 30 轮完整检查点后停止原进程，保持原半监督配方和总步数。",
+  "code": {
+    "commit": "release_commit.txt (pushed HEAD, also runtime.json.code_commit)",
+    "checkout": "codex/wisig-pamf-w24-20261213",
+    "environment": "$PYTHON; original native FP32 / TF32 off; 2 CPU threads",
+    "cwd": "$PROJECT/releases/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main split F0",
+    "version": "ManySig official equalized=1; source and received manifests unchanged",
+    "representation": "equalized1 / unitRMS / FP32 IQ 2x256 / Fs25MHz",
+    "contract_ref": "$PROJECT/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "$PROJECT/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json and immutable target manifests",
+    "label_map_ref": [
+      "14-10",
+      "14-7",
+      "20-15",
+      "20-19",
+      "6-15",
+      "8-20"
+    ],
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": [
+      "14-10",
+      "14-7",
+      "20-15",
+      "20-19",
+      "6-15",
+      "8-20"
+    ],
+    "roles": {
+      "L_s": 6300,
+      "U_s": "56700 source IQ with TX labels hidden",
+      "V": "27000 non-updating source validation"
+    },
+    "train_ratio": "10% labeled within L_s + U_s",
+    "capsule_id": null,
+    "split_id": "F0 (WiSig ManySig Main split, Phase1)",
+    "validation_ref": "Reuse original VALIDATED_ONCE split and received-IQ manifests",
+    "support_query_ref": null,
+    "leo_config_ref": "clean + six frozen practical residual scenes",
+    "source_rxs": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_rxs": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "batch_limits": {
+      "L": 128,
+      "U": 256
+    },
+    "view_manifests": {
+      "cross_rx": "$PROJECT/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/views/F0-cross_rx/manifest.json",
+      "cross_both": "$PROJECT/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/views/F0-cross_both/manifest.json"
+    }
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "WiSig Main split，已使用过的六类跨接收机基准。单种子配对探索，直接识别。"
+  },
+  "checkpoint": {
+    "initialization": "own E20 per input variant",
+    "sources": [
+      "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-input-s2026092701-r01/F/public-s2026092701/source/segment20/final_ssdg.pth",
+      "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-input-s2026092701-r01/F/packet-s2026092701/source/segment20/final_ssdg.pth",
+      "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-input-s2026092701-r01/F/residual-s2026092701/source/segment20/final_ssdg.pth",
+      "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-input-s2026092701-r01/F/hybrid-s2026092701/source/segment20/final_ssdg.pth"
+    ],
+    "contract_check_ref": "plan.check_prefix, source.load_reader, frozen_inference.load_F",
+    "provenance_verdict": "四个原始进程从零，同源数据、同物理角色、同种子、同结构、同输入，各自 E20 固定终点。逐行核实来源后仅加载本行，原版 PAMF 历史 E20 仅用于无查询诊断。",
+    "selection_rule": "固定 20+10+20，四行 E50 全部测试，原基线不变。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-wisig-pamf-w24-20261213",
+    "gpu_policy": "0-7 dynamic by free memory >=7968 MiB, max one of our workers per card, single CPU scorer",
+    "remote_run_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01",
+    "remote_log_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/logs",
+    "local_artifact_root": "$WORKSPACE/local_artifacts/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01",
+    "launch_command": "$PYTHON -u -m experiments.pamf_wisig_w24.runner dispatch --config $PROJECT/releases/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01-release/runtime.json",
+    "stop_rule": "无查询检查失败、协议越界、输出冲突或系统故障停止新增派发。两行相同错误自动停止新派发，保留健康进程与产物。低分不重跑。"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "4 E50 models with own E20/E30",
+    "4 x 2 populations x 7 predictions and independent scores",
+    "analysis/summary.json, pooled.csv, strata.csv, paired_transitions.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "Macro-F1",
+      "paired repairs / damage / net",
+      "U exposure / acceptance",
+      "training seconds",
+      "parameter count",
+      "six-scene mean",
+      "delta vs original and packet"
+    ],
+    "dimensions": [
+      "view",
+      "receiver",
+      "date",
+      "receiver_date",
+      "TX",
+      "test population",
+      "model seed"
+    ],
+    "prediction_ref": "readouts/<row>/predictions/complete.json",
+    "scorer_ref": "readouts/<row>/scores/scores.json"
+  },
+  "rows": [
+    {
+      "row_id": "public-s2026092701",
+      "method": "PAMF W24 公共 L-STF 模板，合批 REPL",
+      "purpose": "原行固定 E20 后等预算加速续训。保留全部实际步数并独立测试。",
+      "config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__public-s2026092701.json",
+      "resolved_config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/public-s2026092701/source/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 20261016421,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and source loader 2026092701, split 392005, fixed order 2026102207, As 20261016421 and session 20261016423. Data and evaluation reuse frozen observations. Phase1 has no K/support.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW CENTER_UNITS, weight_decay=0.0001, original cosine schedule",
+      "lr": 0.0002,
+      "epochs": 50,
+      "fl_rounds": null,
+      "budget_ref": "exact own E20 (4440), then E21–30 (2220) and E31–50 (4440), cumulative 11100",
+      "output_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/public-s2026092701/source",
+      "log_path": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/logs/train__public-s2026092701.log",
+      "command": "$PYTHON -u -m experiments.pamf_wisig_w24.runner worker --kind train --config $PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__public-s2026092701.json",
+      "expected_artifacts": [
+        "final_ssdg.pth",
+        "complete.json",
+        "segment30/repl_state.json",
+        "segment50/repl_state.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/public-s2026092701/predictions/complete.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/public-s2026092701/scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "packet-s2026092701",
+      "method": "PAMF W24 包内稳态模板，合批 REPL",
+      "purpose": "原行固定 E20 后等预算加速续训。保留全部实际步数并独立测试。",
+      "config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__packet-s2026092701.json",
+      "resolved_config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/packet-s2026092701/source/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 20261016421,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and source loader 2026092701, split 392005, fixed order 2026102207, As 20261016421 and session 20261016423. Data and evaluation reuse frozen observations. Phase1 has no K/support.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW CENTER_UNITS, weight_decay=0.0001, original cosine schedule",
+      "lr": 0.0002,
+      "epochs": 50,
+      "fl_rounds": null,
+      "budget_ref": "exact own E20 (4440), then E21–30 (2220) and E31–50 (4440), cumulative 11100",
+      "output_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/packet-s2026092701/source",
+      "log_path": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/logs/train__packet-s2026092701.log",
+      "command": "$PYTHON -u -m experiments.pamf_wisig_w24.runner worker --kind train --config $PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__packet-s2026092701.json",
+      "expected_artifacts": [
+        "final_ssdg.pth",
+        "complete.json",
+        "segment30/repl_state.json",
+        "segment50/repl_state.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/packet-s2026092701/predictions/complete.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/packet-s2026092701/scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "residual-s2026092701",
+      "method": "PAMF W24 包内稳态模板并减去稳态波形，合批 REPL",
+      "purpose": "原行固定 E20 后等预算加速续训。保留全部实际步数并独立测试。",
+      "config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__residual-s2026092701.json",
+      "resolved_config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/residual-s2026092701/source/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 20261016421,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and source loader 2026092701, split 392005, fixed order 2026102207, As 20261016421 and session 20261016423. Data and evaluation reuse frozen observations. Phase1 has no K/support.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW CENTER_UNITS, weight_decay=0.0001, original cosine schedule",
+      "lr": 0.0002,
+      "epochs": 50,
+      "fl_rounds": null,
+      "budget_ref": "exact own E20 (4440), then E21–30 (2220) and E31–50 (4440), cumulative 11100",
+      "output_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/residual-s2026092701/source",
+      "log_path": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/logs/train__residual-s2026092701.log",
+      "command": "$PYTHON -u -m experiments.pamf_wisig_w24.runner worker --kind train --config $PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__residual-s2026092701.json",
+      "expected_artifacts": [
+        "final_ssdg.pth",
+        "complete.json",
+        "segment30/repl_state.json",
+        "segment50/repl_state.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/residual-s2026092701/predictions/complete.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/residual-s2026092701/scores/complete.json"
+      ]
+    },
+    {
+      "row_id": "hybrid-s2026092701",
+      "method": "PAMF W24 仅原生首尾切换公共模板，合批 REPL",
+      "purpose": "原行固定 E20 后等预算加速续训。保留全部实际步数并独立测试。",
+      "config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__hybrid-s2026092701.json",
+      "resolved_config_ref": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/hybrid-s2026092701/source/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 20261016421,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and source loader 2026092701, split 392005, fixed order 2026102207, As 20261016421 and session 20261016423. Data and evaluation reuse frozen observations. Phase1 has no K/support.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW CENTER_UNITS, weight_decay=0.0001, original cosine schedule",
+      "lr": 0.0002,
+      "epochs": 50,
+      "fl_rounds": null,
+      "budget_ref": "exact own E20 (4440), then E21–30 (2220) and E31–50 (4440), cumulative 11100",
+      "output_root": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/F/hybrid-s2026092701/source",
+      "log_path": "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/logs/train__hybrid-s2026092701.log",
+      "command": "$PYTHON -u -m experiments.pamf_wisig_w24.runner worker --kind train --config $PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/configs/train__hybrid-s2026092701.json",
+      "expected_artifacts": [
+        "final_ssdg.pth",
+        "complete.json",
+        "segment30/repl_state.json",
+        "segment50/repl_state.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/hybrid-s2026092701/predictions/complete.json",
+        "$PROJECT/runs/20261213-phase1-wisig-pamf-w24-packed-s2026092701-r01/readouts/hybrid-s2026092701/scores/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Control = $PROJECT/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/readouts/main_split-repl-shuffled_time-3view-s2026092701/predictions",
+    "Fixed seed WiSig source Main, six classes, no DURA; original published 8-seed mean is context only.",
+    "E1-13 L, E14-20 L + PL, E21-50 L + full original REPL. All comparisons fixed before predictions.",
+    "Four L side views and six U student views packed within each group. Separate losses, donors and masks. FP64 gradient reductions grouped. Independent dropout draws, changed draw order."
+  ],
+  "registered_at": "2026-12-13T09:59:33+00:00"
+}

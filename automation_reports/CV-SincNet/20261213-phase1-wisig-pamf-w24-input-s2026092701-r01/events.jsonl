@@ -4,3 +4,17 @@
 {"at": "2026-12-13T09:15:40+00:00", "status": "RUNNING", "note": "源域正式从零训练已核实", "evidence": ["launch.json"], "row_id": "residual-s2026092701"}
 {"at": "2026-12-13T09:15:40+00:00", "status": "RUNNING", "note": "源域正式从零训练已核实", "evidence": ["launch.json"], "row_id": "hybrid-s2026092701"}
 {"at": "2026-12-13T09:15:40+00:00", "status": "RUNNING", "note": "4/4 在训。七景预测及独立评分待相应 E50 冻结。", "evidence": ["launch.json"], "row_id": null}
+{"at": "2026-12-13T13:09:17+00:00", "status": "TRAINING_COMPLETE", "note": "本行固定 E50/11100，原执行路径", "evidence": ["training.csv"], "row_id": "public-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两人群七景冻结预测齐全", "evidence": ["scenes.csv"], "row_id": "public-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ANALYZED", "note": "独立配对评分和分组核对完成", "evidence": ["strata.csv"], "row_id": "public-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "TRAINING_COMPLETE", "note": "本行固定 E50/11100，原执行路径", "evidence": ["training.csv"], "row_id": "packet-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两人群七景冻结预测齐全", "evidence": ["scenes.csv"], "row_id": "packet-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ANALYZED", "note": "独立配对评分和分组核对完成", "evidence": ["strata.csv"], "row_id": "packet-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "TRAINING_COMPLETE", "note": "本行固定 E50/11100，原执行路径", "evidence": ["training.csv"], "row_id": "residual-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两人群七景冻结预测齐全", "evidence": ["scenes.csv"], "row_id": "residual-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ANALYZED", "note": "独立配对评分和分组核对完成", "evidence": ["strata.csv"], "row_id": "residual-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "TRAINING_COMPLETE", "note": "本行固定 E50/11100，原执行路径", "evidence": ["training.csv"], "row_id": "hybrid-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两人群七景冻结预测齐全", "evidence": ["scenes.csv"], "row_id": "hybrid-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ANALYZED", "note": "独立配对评分和分组核对完成", "evidence": ["strata.csv"], "row_id": "hybrid-s2026092701"}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ARTIFACTS_COMPLETE", "note": "4 行 E50 固定、全预测、独立评分 12 项完成，已逐行核实。", "evidence": ["scenes.csv", "training.csv"], "row_id": null}
+{"at": "2026-12-13T13:09:17+00:00", "status": "ANALYZED", "note": "四版单种子均低于配对原版，原训练路径完整结束。", "evidence": ["report.md", "strata.csv", "curves.csv"], "row_id": null}

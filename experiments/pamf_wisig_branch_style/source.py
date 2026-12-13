@@ -10,12 +10,13 @@ from .objective import installed
 from .plan import ARMS, check_prefix, validate_config
 
 
-def train(c, *, validator=validate_config, installer=installed, source_init=None, extra_state=None):
+def train(c, *, validator=validate_config, installer=installed, source_init=None, extra_state=None,
+          prefix_checker=check_prefix):
     import torch
     from experiments.cric_dura_comparison.f_train import train as train_segment
 
     validator(c)
-    prefix = check_prefix(c)
+    prefix = prefix_checker(c)
     root = Path(c['output_root'])
     root.mkdir(parents=True, exist_ok=False)
     write(root / 'resolved_config.json', c)

@@ -9,7 +9,7 @@ def parameter_group(name):
 
 
 @torch.no_grad()
-def projected_gradients(named, labeled, unlabeled, *, max_u_ratio=1.):
+def projected_gradients(named, labeled, unlabeled, *, max_u_ratio=1., group_fn=parameter_group):
     if not isinstance(max_u_ratio,(int,float)) or not math.isfinite(max_u_ratio) or max_u_ratio<=0:
         raise ValueError('Finite positive U/L norm ratio required')
     if not len(named) == len(labeled) == len(unlabeled):
@@ -17,7 +17,7 @@ def projected_gradients(named, labeled, unlabeled, *, max_u_ratio=1.):
     combined = [None] * len(named)
     details = {}
     for group in ('t2', 'cls_head', 'other'):
-        indices = [i for i, (name, _) in enumerate(named) if parameter_group(name) == group
+        indices = [i for i, (name, _) in enumerate(named) if group_fn(name) == group
                    and (labeled[i] is not None or unlabeled[i] is not None)]
         if not indices:
             details[group] = dict(L_norm=0.,U_norm=0.,applied_U_norm=0.,dot_before=0.,dot_after=0.,
@@ -61,11 +61,11 @@ class _ExplicitGradient(torch.autograd.Function):
         return (None, None, *(None if g is None else g * scale for g in ctx.gradients))
 
 
-def protected_loss(labeled, unlabeled, named, *, max_u_ratio=1.):
+def protected_loss(labeled, unlabeled, named, *, max_u_ratio=1., projector=projected_gradients):
     parameters = tuple(p for _, p in named)
     gl = torch.autograd.grad(labeled, parameters, retain_graph=True, allow_unused=True)
     gu = torch.autograd.grad(unlabeled, parameters, retain_graph=True, allow_unused=True)
-    gradients, details = projected_gradients(named, gl, gu, max_u_ratio=max_u_ratio)
+    gradients, details = projector(named, gl, gu, max_u_ratio=max_u_ratio)
     value = _ExplicitGradient.apply((labeled + unlabeled).detach(), gradients, *parameters)
     return value, details, gradients
 
