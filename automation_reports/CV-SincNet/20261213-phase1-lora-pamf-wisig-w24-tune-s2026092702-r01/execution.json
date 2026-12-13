@@ -1,0 +1,122 @@
+{
+  "submit": {
+    "pid": 4056150,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01-release",
+    "code_commit": "51594e0b125ecf33bd0430044ee34a982af3ebd0",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01"
+  },
+  "status": {
+    "status": "PREDICTIONS_FROZEN",
+    "names": [
+      "full_lr",
+      "full_jitter",
+      "full_lr_jitter",
+      "full_lr_strong"
+    ]
+  },
+  "device_fields": [
+    "N607 local time",
+    "GPU",
+    "PID",
+    "memory MiB",
+    "epoch"
+  ],
+  "workers": [
+    {
+      "name": "full_lr",
+      "first": [
+        "2026-12-13 17:20:27",
+        1,
+        4056803,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:27:31",
+        1,
+        4056803,
+        3148,
+        109
+      ],
+      "process_peak_mib_sampled": 3148
+    },
+    {
+      "name": "full_jitter",
+      "first": [
+        "2026-12-13 17:20:27",
+        5,
+        4056801,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:27:31",
+        5,
+        4056801,
+        3148,
+        111
+      ],
+      "process_peak_mib_sampled": 3148
+    },
+    {
+      "name": "full_lr_jitter",
+      "first": [
+        "2026-12-13 17:20:27",
+        2,
+        4056826,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:27:31",
+        2,
+        4056826,
+        3148,
+        109
+      ],
+      "process_peak_mib_sampled": 3148
+    },
+    {
+      "name": "full_lr_strong",
+      "first": [
+        "2026-12-13 17:20:27",
+        7,
+        4056807,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:28:32",
+        7,
+        4056807,
+        3148,
+        110
+      ],
+      "process_peak_mib_sampled": 3148
+    }
+  ],
+  "controller": [
+    "REFINE_LAUNCHED smoke all 4056260 None",
+    "REFINE_LAUNCHED chain full_lr 4056632 1",
+    "REFINE_LAUNCHED chain full_jitter 4056634 5",
+    "REFINE_LAUNCHED chain full_lr_jitter 4056636 2",
+    "REFINE_LAUNCHED chain full_lr_strong 4056637 7",
+    "PACKET_COMPLETED chain full_jitter",
+    "PACKET_COMPLETED chain full_lr_jitter",
+    "PACKET_COMPLETED chain full_lr",
+    "PACKET_COMPLETED chain full_lr_strong"
+  ],
+  "chains": [
+    "REFINE_LAUNCHED train full_lr_strong 4056807 7",
+    "REFINE_LAUNCHED predict full_lr_strong 4084927 7",
+    "REFINE_LAUNCHED train full_jitter 4056801 5",
+    "REFINE_LAUNCHED predict full_jitter 4079169 5",
+    "REFINE_LAUNCHED train full_lr 4056803 1",
+    "REFINE_LAUNCHED predict full_lr 4081973 1",
+    "REFINE_LAUNCHED train full_lr_jitter 4056826 2",
+    "REFINE_LAUNCHED predict full_lr_jitter 4080954 2"
+  ]
+}

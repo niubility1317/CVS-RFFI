@@ -1,0 +1,168 @@
+{
+  "submit": {
+    "pid": 4039462,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01-release",
+    "code_commit": "b1ad83726b3376a75958ccfd5a183541e00c9cc4",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01"
+  },
+  "status": {
+    "status": "PREDICTIONS_FROZEN",
+    "names": [
+      "repeat",
+      "early",
+      "full",
+      "highpass",
+      "texture",
+      "hybrid"
+    ]
+  },
+  "device_fields": [
+    "N607 local time",
+    "GPU",
+    "PID",
+    "memory MiB",
+    "epoch"
+  ],
+  "workers": [
+    {
+      "name": "repeat",
+      "first": [
+        "2026-12-13 17:15:10",
+        4,
+        4040185,
+        348,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:23:15",
+        4,
+        4040185,
+        3976,
+        109
+      ],
+      "process_peak_mib_sampled": 3976
+    },
+    {
+      "name": "early",
+      "first": [
+        "2026-12-13 17:15:10",
+        3,
+        4040195,
+        348,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:24:15",
+        3,
+        4040195,
+        3976,
+        110
+      ],
+      "process_peak_mib_sampled": 3976
+    },
+    {
+      "name": "full",
+      "first": [
+        "2026-12-13 17:15:10",
+        6,
+        4040183,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:23:15",
+        6,
+        4040183,
+        3148,
+        110
+      ],
+      "process_peak_mib_sampled": 3148
+    },
+    {
+      "name": "highpass",
+      "first": [
+        "2026-12-13 17:15:10",
+        0,
+        4040181,
+        338,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:21:14",
+        0,
+        4040181,
+        3148,
+        110
+      ],
+      "process_peak_mib_sampled": 3148
+    },
+    {
+      "name": "texture",
+      "first": [
+        "2026-12-13 17:23:15",
+        0,
+        4064637,
+        348,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:30:19",
+        0,
+        4064637,
+        3976,
+        111
+      ],
+      "process_peak_mib_sampled": 3976
+    },
+    {
+      "name": "hybrid",
+      "first": [
+        "2026-12-13 17:25:16",
+        4,
+        4071873,
+        304,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:32:20",
+        4,
+        4071873,
+        3976,
+        110
+      ],
+      "process_peak_mib_sampled": 3976
+    }
+  ],
+  "controller": [
+    "REFINE_LAUNCHED smoke all 4039592 None",
+    "REFINE_LAUNCHED chain repeat 4039936 4",
+    "REFINE_LAUNCHED chain early 4039937 3",
+    "REFINE_LAUNCHED chain full 4039938 6",
+    "REFINE_LAUNCHED chain highpass 4039939 0",
+    "PACKET_COMPLETED chain highpass",
+    "REFINE_LAUNCHED chain texture 4064573 0",
+    "PACKET_COMPLETED chain repeat",
+    "PACKET_COMPLETED chain full",
+    "REFINE_LAUNCHED chain hybrid 4071666 4",
+    "PACKET_COMPLETED chain early",
+    "PACKET_COMPLETED chain texture",
+    "PACKET_COMPLETED chain hybrid"
+  ],
+  "chains": [
+    "REFINE_LAUNCHED train texture 4064637 0",
+    "REFINE_LAUNCHED predict texture 4090182 0",
+    "REFINE_LAUNCHED train repeat 4040185 4",
+    "REFINE_LAUNCHED predict repeat 4068186 4",
+    "REFINE_LAUNCHED train early 4040195 3",
+    "REFINE_LAUNCHED predict early 4070648 3",
+    "REFINE_LAUNCHED train full 4040183 6",
+    "REFINE_LAUNCHED predict full 4067220 6",
+    "REFINE_LAUNCHED train highpass 4040181 0",
+    "REFINE_LAUNCHED predict highpass 4061159 0",
+    "REFINE_LAUNCHED train hybrid 4071873 4",
+    "REFINE_LAUNCHED predict hybrid 4096072 4"
+  ]
+}

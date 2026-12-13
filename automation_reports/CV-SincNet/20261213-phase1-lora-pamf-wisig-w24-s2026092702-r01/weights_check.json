@@ -1,0 +1,290 @@
+{
+  "coherent": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "onset": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "phase": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  },
+  "spectrum": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "joint": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  },
+  "relative": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "joint_lr": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "joint_noise": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      1,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  },
+  "repeat": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      8,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "early": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      8,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "full": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  },
+  "highpass": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "texture": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      8,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "hybrid": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      8,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "full_lr": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "full_jitter": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 112,
+    "target_reads": 0
+  },
+  "full_lr_jitter": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  },
+  "full_lr_strong": {
+    "load": "strict",
+    "parameters": 233633,
+    "input_shape": [
+      8,
+      6,
+      2,
+      256
+    ],
+    "logits": [
+      8,
+      10
+    ],
+    "epoch": 108,
+    "target_reads": 0
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "WiSig 同构 PAMF 的 W24 六段输入训练参数对照",
+  "description": "源验证在 E96 时 full 行为 11377/12000，高于 repeat、early、highpass 和首批单段对照。固定 full 输入检验 2 倍学习率与暖启动有标签加噪。四行均独立训练及完整 clean 测试。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "PAMF",
+    "W24",
+    "WiSig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+    "20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求恢复 WiSig 同构网络和十类头，只优化 W24 输入预处理和训练参数，保留加速，多版训练并完整测试。",
+  "code": {
+    "commit": "51594e0b125ecf33bd0430044ee34a982af3ebd0",
+    "checkout": "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "N607 RTX 3090 PyTorch 2.1.0+cu121, FP32, TF32 off, local ssr-gpu PyTorch 2.10+cu128",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "W24 full 6×2×256, parameter-free normalization, shared WiSig encoder and fixed packet averaging. L-only median/MAD.",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "label_map_ref": "experiments/pamf_lora_main/data.py#CLASSES 31–40",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "7% L, 63% U, 30% V",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "support_query_ref": null,
+    "leo_config_ref": null,
+    "validation_status": "VALIDATED_ONCE",
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "V_screen": 12000,
+    "views_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/clean_cache/384-all8-nativeedges24",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "7% source L + 63% U TX hidden, V selection only",
+    "query_use": "Complete 15×2000 clean tests on each of four rows. No output consumed for retuning or selection.",
+    "external_method_exception": null,
+    "claim_scope": "Single model seed, exposed clean cross-receiver benchmark, no satellite or day claim."
+  },
+  "checkpoint": {
+    "initialization": "scratch, no inherited parameters",
+    "sources": [],
+    "contract_check_ref": null,
+    "provenance_verdict": "W24 input cache reused, all eight classifiers initialized independently. Baseline only used for paired scores.",
+    "selection_rule": "Within each row, maximum correct and then minimum NLL on 12000 source V at E100/104/108/112. No target gate, no retuning or target-based promotion. Overall source reference by identical V criterion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex WiSig W24 20261213",
+    "gpu_policy": "N607 GPU 1,5,2,7, >=5120 MiB free, <6 compute contexts. One per card, at most 4. Preserve other workloads.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u -m experiments.pamf_lora_main.wisig_w24_delivery publish --repo E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010 --output E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/release --context E:/type10-7/local_artifacts/lora_packet_pilot_20261122/full_v1/dura_calibration_source_r01_context.json --ssh-config E:/type10-7/tools/n607_ssh_config --tune",
+    "stop_rule": "Stop affected chain on bad split, illegal role, output collision, smoke failure, nonfinite gradients, wrong reader, incomplete predictions or failed execution. Preserve unrelated jobs. No performance-based stops.",
+    "score_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u -m experiments.pamf_lora_main.wisig_w24_delivery score --submit E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/release/submit.json --output E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/readout --baseline E:/type10-7/local_artifacts/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/readout --dataset \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --ssh-config E:/type10-7/tools/n607_ssh_config"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/{resolved.json,initial.json,epochs.jsonl,best.pt,normalization.npz,complete.json}",
+    "predictions/<row>/complete.json",
+    "predictions/<row>/15 receiver arrays",
+    "readout/score-<row>.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "V NLL",
+      "clean accuracy",
+      "macro-F1",
+      "repairs/harms",
+      "U exposure and acceptance",
+      "wall seconds",
+      "peak allocated memory"
+    ],
+    "dimensions": [
+      "row",
+      "seed",
+      "RX",
+      "TX"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/wisig_w24_delivery.py#score",
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/predictions/<row>"
+  },
+  "rows": [
+    {
+      "row_id": "full_lr",
+      "method": "PAMF Tri-SIG-TIME SSL 10-class single cosine head, W24 schedule",
+      "purpose": "W24 full input: LR 0.0006, E1–96 labeled noise std per I/Q = 0.0",
+      "config_ref": "experiments/pamf_lora_main/wisig_w24.py#TUNE_ROWS.full_lr",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr/resolved.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model/training RNG 2026092702; original packet_tri constructor internal backbone seed 2026092701 shared with historical W24. L sampling 721, U generator 2026092702, packet order 392005. No support. Independent L additive noise generator seed 2026092713.",
+      "k": null,
+      "scenario": "clean only, 15×2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0006,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96L CE +16L/U REPL. 88 updates per epoch. L32 last16, U16. Drop schedule 1→1/4→1/30. U weight 3, threshold .95, L anchor .5. FP32 TF32 disabled.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/logs/train-full_lr.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_w24 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/configs/train-full_lr.json full_lr",
+      "expected_artifacts": [
+        "F/<row>/{resolved.json,initial.json,epochs.jsonl,best.pt,normalization.npz,complete.json}",
+        "predictions/<row>/complete.json",
+        "predictions/<row>/15 receiver arrays",
+        "readout/score-<row>.json"
+      ],
+      "parameters": {
+        "lr": 0.0006,
+        "wd": 0.0005,
+        "ordinary_std": 0.003,
+        "clean_anchor_weight": 0.5,
+        "mode": "full"
+      },
+      "updates": 9856
+    },
+    {
+      "row_id": "full_jitter",
+      "method": "PAMF Tri-SIG-TIME SSL 10-class single cosine head, W24 schedule",
+      "purpose": "W24 full input: LR 0.0003, E1–96 labeled noise std per I/Q = 0.06",
+      "config_ref": "experiments/pamf_lora_main/wisig_w24.py#TUNE_ROWS.full_jitter",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_jitter/resolved.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model/training RNG 2026092702; original packet_tri constructor internal backbone seed 2026092701 shared with historical W24. L sampling 721, U generator 2026092702, packet order 392005. No support. Independent L additive noise generator seed 2026092713.",
+      "k": null,
+      "scenario": "clean only, 15×2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0003,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96L CE +16L/U REPL. 88 updates per epoch. L32 last16, U16. Drop schedule 1→1/4→1/30. U weight 3, threshold .95, L anchor .5. FP32 TF32 disabled.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_jitter",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/logs/train-full_jitter.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_w24 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/configs/train-full_jitter.json full_jitter",
+      "expected_artifacts": [
+        "F/<row>/{resolved.json,initial.json,epochs.jsonl,best.pt,normalization.npz,complete.json}",
+        "predictions/<row>/complete.json",
+        "predictions/<row>/15 receiver arrays",
+        "readout/score-<row>.json"
+      ],
+      "parameters": {
+        "lr": 0.0003,
+        "wd": 0.0005,
+        "ordinary_std": 0.003,
+        "clean_anchor_weight": 0.5,
+        "mode": "full",
+        "warm_std": 0.06
+      },
+      "updates": 9856
+    },
+    {
+      "row_id": "full_lr_jitter",
+      "method": "PAMF Tri-SIG-TIME SSL 10-class single cosine head, W24 schedule",
+      "purpose": "W24 full input: LR 0.0006, E1–96 labeled noise std per I/Q = 0.06",
+      "config_ref": "experiments/pamf_lora_main/wisig_w24.py#TUNE_ROWS.full_lr_jitter",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr_jitter/resolved.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model/training RNG 2026092702; original packet_tri constructor internal backbone seed 2026092701 shared with historical W24. L sampling 721, U generator 2026092702, packet order 392005. No support. Independent L additive noise generator seed 2026092713.",
+      "k": null,
+      "scenario": "clean only, 15×2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0006,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96L CE +16L/U REPL. 88 updates per epoch. L32 last16, U16. Drop schedule 1→1/4→1/30. U weight 3, threshold .95, L anchor .5. FP32 TF32 disabled.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr_jitter",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/logs/train-full_lr_jitter.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_w24 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/configs/train-full_lr_jitter.json full_lr_jitter",
+      "expected_artifacts": [
+        "F/<row>/{resolved.json,initial.json,epochs.jsonl,best.pt,normalization.npz,complete.json}",
+        "predictions/<row>/complete.json",
+        "predictions/<row>/15 receiver arrays",
+        "readout/score-<row>.json"
+      ],
+      "parameters": {
+        "lr": 0.0006,
+        "wd": 0.0005,
+        "ordinary_std": 0.003,
+        "clean_anchor_weight": 0.5,
+        "mode": "full",
+        "warm_std": 0.06
+      },
+      "updates": 9856
+    },
+    {
+      "row_id": "full_lr_strong",
+      "method": "PAMF Tri-SIG-TIME SSL 10-class single cosine head, W24 schedule",
+      "purpose": "W24 full input: LR 0.0006, E1–96 labeled noise std per I/Q = 0.15",
+      "config_ref": "experiments/pamf_lora_main/wisig_w24.py#TUNE_ROWS.full_lr_strong",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr_strong/resolved.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model/training RNG 2026092702; original packet_tri constructor internal backbone seed 2026092701 shared with historical W24. L sampling 721, U generator 2026092702, packet order 392005. No support. Independent L additive noise generator seed 2026092713.",
+      "k": null,
+      "scenario": "clean only, 15×2000",
+      "optimizer": "fused AdamW",
+      "lr": 0.0006,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96L CE +16L/U REPL. 88 updates per epoch. L32 last16, U16. Drop schedule 1→1/4→1/30. U weight 3, threshold .95, L anchor .5. FP32 TF32 disabled.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/F/full_lr_strong",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/logs/train-full_lr_strong.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_w24 train /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01/configs/train-full_lr_strong.json full_lr_strong",
+      "expected_artifacts": [
+        "F/<row>/{resolved.json,initial.json,epochs.jsonl,best.pt,normalization.npz,complete.json}",
+        "predictions/<row>/complete.json",
+        "predictions/<row>/15 receiver arrays",
+        "readout/score-<row>.json"
+      ],
+      "parameters": {
+        "lr": 0.0006,
+        "wd": 0.0005,
+        "ordinary_std": 0.003,
+        "clean_anchor_weight": 0.5,
+        "mode": "full",
+        "warm_std": 0.15
+      },
+      "updates": 9856
+    }
+  ],
+  "notes": [
+    "Source decision made before full row test, using source E96 and source training performance. Same W24 96+16 as matched full control. Same 233633 parameters. Input addition only in E1–96 using independent seed 2026092713, relative to unit packet-block RMS. No model inheritance or test feedback."
+  ],
+  "registered_at": "2026-12-13T09:21:07+00:00"
+}

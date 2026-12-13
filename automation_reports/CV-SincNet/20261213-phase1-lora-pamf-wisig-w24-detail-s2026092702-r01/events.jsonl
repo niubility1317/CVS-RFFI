@@ -1,0 +1,5 @@
+{"at": "2026-12-13T09:15:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-13T09:17:00+00:00", "status": "RUNNING", "note": "VERIFIED N607 归档、编译和源数据 smoke 通过。已独立回读控制器 4039462、首四行训练 PID、工作目录、命令和 GPU，首批日志开始增长。独立本机评分 PID 41088。", "evidence": ["E:/type10-7/local_artifacts/20261213-phase1-lora-pamf-wisig-w24-detail-s2026092702-r01/readback.jsonl"], "row_id": null}
+{"at": "2026-12-13T09:53:18+00:00", "status": "TRAINING_COMPLETE", "note": "全部源训练完成。每行 112 轮、9856 步、22528 次 U 曝光，冻结权重按源验证正确数与 NLL 选择。", "evidence": ["metrics.csv"], "row_id": null}
+{"at": "2026-12-13T09:53:18+00:00", "status": "PREDICTIONS_COMPLETE", "note": "N607 VERIFIED。逐行完成 15 台接收机原始接收盲预测，每行 30000 条。", "evidence": ["execution.json"], "row_id": null}
+{"at": "2026-12-13T09:53:18+00:00", "status": "ANALYZED", "note": "VERIFIED 6 行独立评分和同包纠错统计完成。源验证首位 hybrid，目标 28468/30000。", "evidence": ["report.md", "scores.json", "metrics.csv"], "row_id": null}

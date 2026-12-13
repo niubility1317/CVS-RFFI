@@ -1,0 +1,214 @@
+{
+  "submit": {
+    "pid": 4017626,
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf-wisig-w24-s2026092702-r01-release",
+    "code_commit": "8f0bbb38153cba8d7af6f8d106a491e824d0c4b4",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf-wisig-w24-s2026092702-r01"
+  },
+  "status": {
+    "status": "PREDICTIONS_FROZEN",
+    "names": [
+      "coherent",
+      "onset",
+      "phase",
+      "spectrum",
+      "joint",
+      "relative",
+      "joint_lr",
+      "joint_noise"
+    ]
+  },
+  "device_fields": [
+    "N607 local time",
+    "GPU",
+    "PID",
+    "memory MiB",
+    "epoch"
+  ],
+  "workers": [
+    {
+      "name": "coherent",
+      "first": [
+        "2026-12-13 17:07:52",
+        6,
+        4018275,
+        432,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:12:55",
+        6,
+        4018275,
+        858,
+        111
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "onset",
+      "first": [
+        "2026-12-13 17:07:52",
+        4,
+        4018291,
+        430,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:12:55",
+        4,
+        4018291,
+        858,
+        111
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "phase",
+      "first": [
+        "2026-12-13 17:07:52",
+        3,
+        4018290,
+        430,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:13:56",
+        3,
+        4018290,
+        858,
+        110
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "spectrum",
+      "first": [
+        "2026-12-13 17:07:52",
+        1,
+        4018285,
+        398,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:12:55",
+        1,
+        4018285,
+        858,
+        109
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "joint",
+      "first": [
+        "2026-12-13 17:07:52",
+        5,
+        4018292,
+        398,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:12:55",
+        5,
+        4018292,
+        858,
+        110
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "relative",
+      "first": [
+        "2026-12-13 17:07:52",
+        0,
+        4018281,
+        374,
+        0
+      ],
+      "last": [
+        "2026-12-13 17:12:55",
+        0,
+        4018281,
+        858,
+        110
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "joint_lr",
+      "first": [
+        "2026-12-13 17:15:57",
+        6,
+        4041385,
+        574,
+        16
+      ],
+      "last": [
+        "2026-12-13 17:23:02",
+        6,
+        4041385,
+        858,
+        109
+      ],
+      "process_peak_mib_sampled": 858
+    },
+    {
+      "name": "joint_noise",
+      "first": [
+        "2026-12-13 17:15:57",
+        4,
+        4041393,
+        574,
+        18
+      ],
+      "last": [
+        "2026-12-13 17:23:02",
+        4,
+        4041393,
+        858,
+        109
+      ],
+      "process_peak_mib_sampled": 858
+    }
+  ],
+  "controller": [
+    "REFINE_LAUNCHED smoke all 4017797 None",
+    "REFINE_LAUNCHED chain coherent 4018184 6",
+    "REFINE_LAUNCHED chain onset 4018185 4",
+    "REFINE_LAUNCHED chain phase 4018186 3",
+    "REFINE_LAUNCHED chain spectrum 4018187 1",
+    "REFINE_LAUNCHED chain joint 4018188 5",
+    "REFINE_LAUNCHED chain relative 4018189 0",
+    "PACKET_COMPLETED chain coherent",
+    "PACKET_COMPLETED chain onset",
+    "PACKET_COMPLETED chain spectrum",
+    "PACKET_COMPLETED chain joint",
+    "PACKET_COMPLETED chain relative",
+    "REFINE_LAUNCHED chain joint_lr 4041158 6",
+    "REFINE_LAUNCHED chain joint_noise 4041159 4",
+    "PACKET_COMPLETED chain phase",
+    "PACKET_COMPLETED chain joint_lr",
+    "PACKET_COMPLETED chain joint_noise"
+  ],
+  "chains": [
+    "REFINE_LAUNCHED train relative 4018281 0",
+    "REFINE_LAUNCHED predict relative 4035341 0",
+    "REFINE_LAUNCHED train coherent 4018275 6",
+    "REFINE_LAUNCHED predict coherent 4034841 6",
+    "REFINE_LAUNCHED train joint_noise 4041393 4",
+    "REFINE_LAUNCHED predict joint_noise 4067266 4",
+    "REFINE_LAUNCHED train onset 4018291 4",
+    "REFINE_LAUNCHED predict onset 4034505 4",
+    "REFINE_LAUNCHED train joint_lr 4041385 6",
+    "REFINE_LAUNCHED predict joint_lr 4067263 6",
+    "REFINE_LAUNCHED train joint 4018292 5",
+    "REFINE_LAUNCHED predict joint 4035857 5",
+    "REFINE_LAUNCHED train phase 4018290 3",
+    "REFINE_LAUNCHED predict phase 4038802 3",
+    "REFINE_LAUNCHED train spectrum 4018285 1",
+    "REFINE_LAUNCHED predict spectrum 4036228 1"
+  ]
+}
