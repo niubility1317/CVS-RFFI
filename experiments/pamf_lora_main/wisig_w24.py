@@ -44,8 +44,22 @@ TUNE_ROWS = {
 }
 
 
+LORA_PAMF = 'full_lr_strong'
+SUPPLEMENT_RUN = '20261213-phase1-lora-pamf-full-lr-strong-m2-r01'
+# The frozen 02 trial used 01 internally. Swap the first two backbone seeds
+# so all three initializations differ without replacing the original 02 result.
+BACKBONE_SEEDS = {2026092701:2026092702, 2026092702:2026092701, 2026092703:2026092703}
+SUPPLEMENT_SEEDS = {f'{LORA_PAMF}-s{s}':s for s in BACKBONE_SEEDS if s != SEED}
+SUPPLEMENT_ROWS = {name:TUNE_ROWS[LORA_PAMF] for name in SUPPLEMENT_SEEDS}
+
+
+def row_seed(name):
+    return SUPPLEMENT_SEEDS.get(name, SEED)
+
+
 def matrix(rt):
-    return {DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS}.get(Path(rt['run_root']).name, ROWS)
+    return {DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS,SUPPLEMENT_RUN:SUPPLEMENT_ROWS}.get(
+        Path(rt['run_root']).name, ROWS)
 
 
 def warm_input(x, row, gen):
@@ -57,9 +71,9 @@ def warm_input(x, row, gen):
 
 class Reader(torch.nn.Module):
     """Single original encoder and cosine head, with W24's fixed packet averaging."""
-    def __init__(self, device):
+    def __init__(self, device, *, seed=SEED):
         super().__init__()
-        self.encoder = packet_tri('packet_sup', device).encoder
+        self.encoder = packet_tri('packet_sup', device, backbone_seed=BACKBONE_SEEDS[seed]).encoder
         pool = self.encoder.sequence_pool
         if (sum(p.numel() for p in self.parameters()) != 233633
                 or self.encoder.core.id_backbone.cls_head.weight.shape != (10, 160)
@@ -91,8 +105,9 @@ def source_inputs(rt, role, mode, count=None):
 
 
 def smoke(rt):
-    seed_all(SEED)
-    model = Reader('cpu')
+    seed = row_seed(next(reversed(matrix(rt))))
+    seed_all(seed)
+    model = Reader('cpu',seed=seed)
     rows = {}
     modes = tuple(dict.fromkeys(row['mode'] for row in matrix(rt).values()))
     for mode in modes:
@@ -116,7 +131,7 @@ def smoke(rt):
     xx = tensor(dsp.normalize(raw, dsp.calibration(raw)))
     yy, rr = tensor(y[indices]), tensor(rx[indices])
     if row.get('warm_std'):
-        noisy = warm_input(xx,row,torch.Generator().manual_seed(SEED+11))
+        noisy = warm_input(xx,row,torch.Generator().manual_seed(seed+11))
         if torch.equal(noisy,xx) or not torch.isfinite(model(noisy)[0]).all():
             raise ValueError('Invalid L training jitter')
     lab, u, kept = fast_repl(model, xx, yy, rr, xx, rr, 1, row, force=yy)
@@ -126,7 +141,7 @@ def smoke(rt):
     buf = BytesIO()
     torch.save(model.state_dict(), buf)
     buf.seek(0)
-    clone = Reader('cpu')
+    clone = Reader('cpu',seed=row_seed(next(iter(matrix(rt)))))
     clone.load_state_dict(torch.load(buf, map_location='cpu', weights_only=True), strict=True)
     with torch.no_grad():
         torch.testing.assert_close(model.eval()(xx)[0], clone.eval()(xx)[0])
@@ -139,13 +154,15 @@ def train(rt, name):
         raise ValueError('Source training cannot receive target paths')
     t0 = time.monotonic()
     row = matrix(rt)[name]
+    seed = row_seed(name)
     out = Path(rt['run_root'])/'F'/name
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'resolved.json',dict(row=row,seed=SEED,warm=WARM,epochs=EPOCHS,U_batch=U_BATCH,
+    write(out/'resolved.json',dict(row=row,seed=seed,backbone_seed=BACKBONE_SEEDS[seed],
+          noise_seed=seed+11,warm=WARM,epochs=EPOCHS,U_batch=U_BATCH,
           initialization='scratch',parameters=233633,validation=list(VALIDATE)))
-    seed_all(SEED)
-    f = Reader('cuda:0')
-    seed_all(SEED)
+    seed_all(seed)
+    f = Reader('cuda:0',seed=seed)
+    seed_all(seed)
     l, (yn, rn) = source_inputs(rt, 'L_s', row['mode'])
     stats = dsp.calibration(l)
     np.savez(out/'normalization.npz', median=stats[0], scale=stats[1])
@@ -163,8 +180,8 @@ def train(rt, name):
     scheduler = torch.optim.lr_scheduler.LambdaLR(opt,partial(scratch_repl_lr_factor,
                    warm=WARM*STEPS,decay_end=EPOCHS*STEPS))
     rng = np.random.default_rng(721)
-    gen = torch.Generator(device='cuda:0').manual_seed(SEED)
-    noise_gen = torch.Generator(device='cuda:0').manual_seed(SEED+11)
+    gen = torch.Generator(device='cuda:0').manual_seed(seed)
+    noise_gen = torch.Generator(device='cuda:0').manual_seed(seed+11)
     initial = clean_validation(f,v,vy,vr)
     write(out/'initial.json',dict(V=initial,prepare_seconds=ready-t0))
     started = time.monotonic()
@@ -213,7 +230,7 @@ def train(rt, name):
             print('W24',name,epoch,step,rec.get('V',{}).get('correct'),accepted,round(rec['elapsed'],2),flush=True)
     f.load_state_dict(torch.load(out/'best.pt',map_location='cuda:0',weights_only=True),strict=True)
     training = clean_validation(f,x,y,rx)
-    write(out/'complete.json',dict(status='SOURCE_FROZEN',row=name,seed=SEED,steps=step,
+    write(out/'complete.json',dict(status='SOURCE_FROZEN',row=name,seed=seed,steps=step,
           frozen=best,L=training,seconds=time.monotonic()-started,total_seconds=time.monotonic()-t0,
           U_truth_reads=0,target_reads=0,parameters=233633))
 
@@ -223,14 +240,16 @@ def predict(rt, name):
     root = Path(rt['run_root'])
     source = root/'F'/name
     state = read(source/'complete.json')
-    if (state['status'] != 'SOURCE_FROZEN' or state['row'] != name or state['steps'] != EPOCHS*STEPS
+    seed = row_seed(name)
+    if (state['status'] != 'SOURCE_FROZEN' or state['row'] != name or state['seed'] != seed
+            or state['steps'] != EPOCHS*STEPS
             or state['target_reads'] or state['U_truth_reads']):
         raise ValueError('Only a complete source-frozen W24 row may predict')
     target = Path(rt['native_target_root'])
     target_contract(target)
     out = root/'predictions'/name
     out.mkdir(parents=True,exist_ok=False)
-    f = Reader('cuda:0').eval()
+    f = Reader('cuda:0',seed=seed).eval()
     f.load_state_dict(torch.load(source/'best.pt',map_location='cuda:0',weights_only=True),strict=True)
     with np.load(source/'normalization.npz',allow_pickle=False) as p:
         stats = p['median'],p['scale']
@@ -245,7 +264,7 @@ def predict(rt, name):
             codes.extend(q.argmax(1).tolist())
         np.save(out/f'{rx}__clean__direct.npy',np.asarray(codes,dtype=np.int16))
         print('FROZEN_RX',name,rx,len(codes),flush=True)
-    write(out/'complete.json',dict(method=name,seed=SEED,status='PREDICTIONS_FROZEN',
+    write(out/'complete.json',dict(method=name,seed=seed,status='PREDICTIONS_FROZEN',
           target_truth_read=False,receivers=list(TARGET),per_receiver=LIMIT,views=['clean']))
 
 

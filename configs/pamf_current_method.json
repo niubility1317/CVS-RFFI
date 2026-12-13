@@ -1,6 +1,9 @@
 {
   "schema": "pamf_current_method_v2",
   "method_name": "PAMF",
+  "dataset_versions": {
+    "lora_rx5_main_v1:392005": "configs/pamf_lora_current.json"
+  },
   "semi_supervised_method": "pamf_tri_sig_time_ssl",
   "display_name": "PAMF（Tri-SIG-TIME SSL）",
   "status": "METHOD_FIXED_NO_NEW_EXPERIMENT",

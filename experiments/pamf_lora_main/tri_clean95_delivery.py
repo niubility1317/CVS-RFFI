@@ -154,7 +154,7 @@ def publish(repo, output, context, ssh_config, quick=False, transfer=False, scra
     release(repo,output,rt,ssh_config)
 
 
-def frozen_predictions(output,names,*,qualified_rows=None):
+def frozen_predictions(output,names,*,qualified_rows=None,expected_seed=SEED):
     accepted=(len(names)==1 and names[0] in qualified_rows) if qualified_rows is not None else (
         bool(names) and names[0]=='control' and len(set(names))==len(names)
         and set(names)<=set(ROWS)|set(SCRATCH_ROWS)|set(EDGE_ROWS))
@@ -163,7 +163,7 @@ def frozen_predictions(output,names,*,qualified_rows=None):
     result={}
     for name in names:
         folder=output/'predictions'/name
-        if read(folder/'complete.json')!=dict(method=name,seed=SEED,status='PREDICTIONS_FROZEN',
+        if read(folder/'complete.json')!=dict(method=name,seed=expected_seed,status='PREDICTIONS_FROZEN',
                 target_truth_read=False,receivers=list(TARGET),per_receiver=LIMIT,views=['clean']):
             raise ValueError('Incomplete clean-only prediction declaration')
         chunks=[]

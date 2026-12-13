@@ -18,14 +18,15 @@ from .scoring import macro_f1
 from .tri_clean95 import NATIVE_WIDE_RUN, NATIVE_WIDE_ROWS
 from .tri_clean95_delivery import frozen_predictions
 from .wisig_w24 import RUN, ROWS, SEED, DETAIL_RUN, DETAIL_ROWS, TUNE_RUN, TUNE_ROWS
+from .wisig_w24 import SUPPLEMENT_RUN, SUPPLEMENT_ROWS, SUPPLEMENT_SEEDS, row_seed
 
 
-def publish(repo, output, context, ssh_config, detail=False, tune=False):
+def publish(repo, output, context, ssh_config, detail=False, tune=False, supplement=False):
     ctx = read(context)
     rt = {k:ctx[k] for k in ('project','python','frozen_sources')}
     project = PurePosixPath(rt['project'])
     data = project/'releases'/f'{DATA_RUN}-release'/'data'
-    run = TUNE_RUN if tune else DETAIL_RUN if detail else RUN
+    run = SUPPLEMENT_RUN if supplement else TUNE_RUN if tune else DETAIL_RUN if detail else RUN
     rt.update(run_id=run,code_commit=release_commit(repo),runner='experiments.pamf_lora_main.wisig_w24',
               release_root=str(project/'releases'/f'{run}-release'),run_root=str(project/'runs'/run),
               parent_root=str(project/'runs'/DATA_RUN),source_root=str(data/'source'),
@@ -35,6 +36,8 @@ def publish(repo, output, context, ssh_config, detail=False, tune=False):
         rt.update(allowed_gpus=[4,3,1,6,0,5,2,7],min_free_mib=6144,max_workers=4)
     if tune:
         rt.update(allowed_gpus=[1,5,2,7], min_free_mib=5120, max_workers=4)
+    if supplement:
+        rt.update(allowed_gpus=[0,2,5,6,3,7,1,4], min_free_mib=5120, max_workers=2)
     release(repo,output,rt,ssh_config)
 
 
@@ -65,7 +68,7 @@ def collect_row(conn, root, output, name, rows):
             dest.parent.mkdir(exist_ok=True,parents=True)
             with dest.open('xb') as handle:
                 handle.write(archive.extractfile(entry).read())
-    return frozen_predictions(output,[name],qualified_rows=rows)[name]
+    return frozen_predictions(output,[name],qualified_rows=rows,expected_seed=row_seed(name))[name]
 
 
 def paired(truth, old, pred):
@@ -85,9 +88,9 @@ def paired(truth, old, pred):
 def score(submit, output, dataset, ssh_config, baseline):
     root = read(submit)['run_root']
     run = PurePosixPath(root).name
-    if run not in (RUN,DETAIL_RUN,TUNE_RUN):
+    if run not in (RUN,DETAIL_RUN,TUNE_RUN,SUPPLEMENT_RUN):
         raise ValueError('Wrong W24 release')
-    rows = {RUN:ROWS,DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS}[run]
+    rows = {RUN:ROWS,DETAIL_RUN:DETAIL_ROWS,TUNE_RUN:TUNE_ROWS,SUPPLEMENT_RUN:SUPPLEMENT_ROWS}[run]
     conn = ['ssh','-F',str(ssh_config),'-T','-o','BatchMode=yes','-o','ConnectTimeout=10','N607']
     output.mkdir(exist_ok=False,parents=True)
     old = frozen_predictions(baseline,['phase_native24'],qualified_rows=NATIVE_WIDE_ROWS)['phase_native24']
@@ -113,14 +116,15 @@ def score(submit, output, dataset, ssh_config, baseline):
             if int((old==truth).sum()) != 28146:
                 raise ValueError('W24 baseline and benchmark differ')
             scores[name] = paired(truth,old,pred)
-            write(output/f'score-{name}.json',dict(method=name,truth_last=True,**scores[name]))
+            write(output/f'score-{name}.json',dict(method=name,seed=row_seed(name),truth_last=True,**scores[name]))
             print('SCORED',name,scores[name]['correct'],flush=True)
         if state['status'] == 'FAILED':
             raise RuntimeError(state['error'])
         if len(scores) < len(rows):
             time.sleep(45)
-    write(output/'scores.json',dict(status='SCORED_COMPLETE',seed=SEED,views=['clean'],
-                                   truth_last=True,results=scores))
+    seeds = dict(seeds=SUPPLEMENT_SEEDS) if run==SUPPLEMENT_RUN else dict(seed=SEED)
+    write(output/'scores.json',dict(status='SCORED_COMPLETE',views=['clean'],
+                                   truth_last=True,results=scores,**seeds))
 
 
 if __name__ == '__main__':
@@ -133,6 +137,7 @@ if __name__ == '__main__':
             variant = p.add_mutually_exclusive_group()
             variant.add_argument('--detail',action='store_true')
             variant.add_argument('--tune',action='store_true')
+            variant.add_argument('--supplement',action='store_true')
         for field in fields:
             p.add_argument('--'+field,type=Path,required=True)
     kwargs = vars(parser.parse_args())

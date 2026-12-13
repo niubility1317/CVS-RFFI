@@ -1,0 +1,84 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "PAMF",
+  "scope": "LoRa lora_rx5_main_v1:392005",
+  "selected_by": "User designation 2026-12-13, variant 18 from the W24 study",
+  "formal_comparison": true,
+  "variant": "full_lr_strong",
+  "run_id": "20261213-phase1-lora-pamf-wisig-w24-tune-s2026092702-r01",
+  "model_seed": 2026092702,
+  "code_commit": "51594e0b125ecf33bd0430044ee34a982af3ebd0",
+  "supplement_run_id": "20261213-phase1-lora-pamf-full-lr-strong-m2-r01",
+  "model_seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "backbone_seed_by_model": {
+    "2026092701": 2026092702,
+    "2026092702": 2026092701,
+    "2026092703": 2026092703
+  },
+  "row": {
+    "lr": 0.0006,
+    "wd": 0.0005,
+    "ordinary_std": 0.003,
+    "clean_anchor_weight": 0.5,
+    "mode": "full",
+    "warm_std": 0.15
+  },
+  "input": {
+    "aperture": "W24",
+    "shape": [
+      6,
+      2,
+      256
+    ],
+    "representation": "First chirp, mean of chirps 2–7, first minus mean, two overlapping center spans plus native edges per trace",
+    "normalization": "L-only median/MAD, asinh, per-block RMS",
+    "module": "experiments.pamf_lora_main.wisig_w24_input"
+  },
+  "method": {
+    "architecture": "Tri-SIG-TIME SSL",
+    "parameters": 233633,
+    "classes": 10,
+    "head": "joint cosine",
+    "features": 160,
+    "temporal_order": [
+      0,
+      5,
+      3,
+      6,
+      2,
+      1,
+      4,
+      7
+    ],
+    "reader": "experiments.pamf_lora_main.wisig_w24.Reader"
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "fused AdamW",
+    "epochs": 112,
+    "updates": 9856,
+    "labeled_epochs": 96,
+    "repl_epochs": 16,
+    "L_batch": 32,
+    "U_batch": 16,
+    "confidence": 0.95,
+    "U_weight": 3,
+    "source_satellite_augmentation": false,
+    "selection": "V correct then lower NLL at E100/104/108/112",
+    "seed_roles": "Model seed controls head, dropout, REPL and U permutations. L noise uses model seed + 11. L order uses 721."
+  },
+  "evaluation": {
+    "views": [
+      "clean"
+    ],
+    "receivers": 15,
+    "packets_per_receiver": 2000,
+    "truth_last": true,
+    "aggregation": "three paired models, arithmetic mean and sample SD across seeds"
+  },
+  "report": "automation_reports/CV-SincNet/20261213-phase1-lora-pamf-full-lr-strong-m2-r01/report.md"
+}

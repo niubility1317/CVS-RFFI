@@ -34,14 +34,14 @@ class PacketTri(nn.Module):
         return self.encoder.classify_features(fused), fused
 
 
-def packet_tri(method, device):
+def packet_tri(method, device, *, backbone_seed=SEED):
     from experiments.cric_dura_comparison import f_train, f_model
     from experiments.cvs_phase1_stack.runtime import installed
     from .recognition import config, reader_scope
     c = config(dict(ssl={}, run_id='lora_packet', code_commit='', source_cache='',
-                    source_contract='', source_practical=''), 'pamf_sup', SEED, Path(method))
+                    source_contract='', source_practical=''), 'pamf_sup', backbone_seed, Path(method))
     c['paper_row']['permuted'] = True
-    original = f_train.original_config(SEED)
+    original = f_train.original_config(backbone_seed)
     with f_train.class_dimension(c), installed(original) as native, reader_scope(c):
         args = f_train.arguments(c, device)
         args.input_len = 256
