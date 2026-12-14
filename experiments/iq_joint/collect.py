@@ -1,14 +1,14 @@
 """Local half of the launcher. No SSH session persists between checks."""
-import csv
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import time
 
 from bindings import RUN, ROOT, SIDES, ARMS, read
-from score import validate, score
+from score import score
 
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
@@ -31,9 +31,24 @@ def get(key,folder,names):
 
 
 def note(status,message,path):
-    subprocess.run([sys.executable,"-X","utf8",str(HOME/"tools/experiment_registry.py"),
-                    "record",RUN,"--status",status,"--evidence",str(path),"--note",message],
-                   cwd=HOME,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
+    events=[json.loads(s) for s in (REPORT/"events.jsonl").read_text(encoding="utf8").splitlines() if s]
+    recorded=any(e["status"]==status and e["note"]==message and str(path) in e["evidence"] for e in events)
+    if recorded and status=="RUNNING":
+        return
+    registry=runpy.run_path(str(HOME/"tools/experiment_registry.py"))
+    if not recorded:
+        registry["event"](HOME,RUN,status,[str(path)],message)
+    # A concurrent run can have the shared catalog lock after our event is durable.
+    # Keep row events immediate and refresh the overall status once at completion.
+    if status!="RUNNING":
+        for attempt in range(5):
+            try:
+                registry["build"](HOME,managed_only=True)
+                break
+            except FileExistsError as exc:
+                if Path(exc.filename)!=HOME/"experiment_registry/.build.lock" or attempt==4:
+                    raise
+                time.sleep(30)
 
 
 def collect(state):
@@ -55,13 +70,21 @@ def collect(state):
             if (row["arm"],row["side"])!=(arm,side):
                 raise ValueError("Wrong retrieved results")
             summary=row["summary"]
-            with (REPORT/(side+"-"+arm+".csv")).open("x",encoding="utf8") as out:
-                out.write((folder/"results.csv").read_text(encoding="utf8"))
-            with (REPORT/"report.md").open("a",encoding="utf8") as f:
-                f.write(f"\n### {side} {arm}\n\n")
-                for mode,res in summary["six"].items():
-                    if isinstance(res,dict):
-                        f.write(f"- {mode} 六景准确率 {res['acc']:.4f}%，相对直通 {res['delta']:+.4f} 个百分点，纠错 {res['fix']}，翻错 {res['harm']}，clean {summary['clean'][mode]['acc']:.4f}%。\n")
+            dest=REPORT/(side+"-"+arm+".csv")
+            data=(folder/"results.csv").read_text(encoding="utf8")
+            if dest.exists():
+                if dest.read_text(encoding="utf8")!=data:
+                    raise ValueError("Archived result differs from frozen score")
+            else:
+                with dest.open("x",encoding="utf8") as out:
+                    out.write(data)
+            header=f"\n### {side} {arm}\n\n"
+            if header not in (REPORT/"report.md").read_text(encoding="utf8"):
+                with (REPORT/"report.md").open("a",encoding="utf8") as f:
+                    f.write(header)
+                    for mode,res in summary["six"].items():
+                        if isinstance(res,dict):
+                            f.write(f"- {mode} 六景准确率 {res['acc']:.4f}%，相对直通 {res['delta']:+.4f} 个百分点，纠错 {res['fix']}，翻错 {res['harm']}，clean {summary['clean'][mode]['acc']:.4f}%。\n")
             note("RUNNING",key+" 独立评分完成",folder/"metrics.json")
             (folder/"archived.txt").write_text(key,encoding="utf8")
 
