@@ -1,0 +1,31 @@
+{
+  "name": "PAWR-Net",
+  "version": "V18",
+  "id": "pawr_v18",
+  "status": "final",
+  "fixed_on": "2026-12-14",
+  "run": "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+  "commit": "a0bdad9935dd809b82b746e972972a324c3c30ea",
+  "module": "experiments.pamf_lora_main.pawr_split_private_directions",
+  "readout": "marginal",
+  "index": 2,
+  "branch_order": [
+    "dura",
+    "gain"
+  ],
+  "directions": [
+    "decorrelated",
+    "local_orthogonal_residual"
+  ],
+  "reference": "learned_per_packet",
+  "dose": [
+    0.003,
+    0.006,
+    0.012
+  ],
+  "increment_sd": 0.5,
+  "heads": 4,
+  "source_isolation": true,
+  "manual_primary": false,
+  "legacy": "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02/heads_only"
+}
