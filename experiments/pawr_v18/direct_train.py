@@ -7,8 +7,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-import direct_model as dm
-import retrain
+if __package__:
+    from . import direct_model as dm
+else:
+    import direct_model as dm
 
 SEED = 2026122461
 STEPS = 3200
@@ -208,45 +210,84 @@ def assess(v,project,side,root,frozen,pre,reader,classes,batch):
     return result
 
 
-def run(project, root, side):
-    start = time.monotonic()
-    v = retrain.setup(project)
+def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source):
+    """The training boundary: no history, benchmark records or old restoration weights."""
     length,classes,batch = {"wisig":(256,6,96),"lora":(8192,10,16)}[side]
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
     front = dm.Front(length).cuda()
-    if side == "wisig":
-        # Register the frozen classifier's Python sources directly, with no restore-model load.
-        from experiments.cric_dura_comparison.bootstrap import activate
-        runtime = project/"releases"/v.q.dual.identity.WISIG_RELEASE/"runtime.json"
-        activate(json.loads(runtime.read_text()))
-    reader = v.q.dual.identity.reader(project,side)
+    reader = reader_factory()
     probe = torch.randn(4,length,dtype=torch.complex64,device="cuda")
     with torch.no_grad():
         assert reader(front(probe)[:,2].contiguous()).shape==(4,classes)
     print("SMOKE_PASS",side,flush=True)
-    bank,ids,fit,rows,_ = v.h.weak.roles(project,side)
-    folds = v.d.old.p.s.fit_groups(fit,rows)
-    mask = folds>=0
-    groups = folds[mask]
-    if len(ids)!=1800 or not torch.equal(torch.bincount(groups),torch.full((4,),240,dtype=torch.long)):
-        raise ValueError("Unexpected physical roles")
-    pairs = list(v.p.r.trace.trace_views(project,side,bank,ids))
-    if len(pairs)!=3:
+    pairs = list(pair_source())
+    if len(pairs)!=3 or any(len(p)!=3 or any(z.shape!=(1800,length) for z in p) for p in pairs):
         raise ValueError("Expected clean and two practical source views")
     train_front(v,front,pairs,48 if length==256 else 4)
     values = targets(v,front,pairs,batch//2)
     heads = train_directions(v,values,24 if length==256 else 6)
     del pairs,values
-    views = []
-    for fn in (v.q.prior.prev.source_views,v.d.f.replicate):
-        source = iter(fn(project,side,fit,rows))
-        clean = next(source)[mask]
-        views.extend(a[mask] for a in source)
-    if len(views)!=4:
+    clean,views,groups = decision_source()
+    if groups.shape!=(960,) or not torch.equal(torch.bincount(groups),torch.full((4,),240,dtype=torch.long)):
+        raise ValueError("Unexpected physical folds")
+    if len(views)!=4 or any(x.shape!=(960,length) for x in [clean,*views]):
         raise ValueError("Expected paired sector draws")
     params,pre,post = decisions(v,front,heads,reader,clean,views,groups,batch,classes)
     frozen = export(v,root,side,front,heads,params,post,probe)
+    return frozen,pre,reader,classes,batch
+
+
+def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pair_source, decision_source):
+    """Fit from one domain's authorized U tensors in a fresh output folder.
+
+    Both ID lists are physical packet IDs, in the same order as the corresponding
+    tensors. The classifier factory returns a frozen, same-domain IQ->logits function.
+    Callbacks return the three waveform triples and the four decision views described
+    in docs/PACR_NET.md. Neither callback needs a restoration model.
+    """
+    if side not in ("wisig","lora"):
+        raise ValueError("A single native domain is required")
+    def physical(ids):
+        return set(ids.tolist() if hasattr(ids, "tolist") else ids)
+    a,b = physical(waveform_ids), physical(decision_ids)
+    if (len(waveform_ids),len(a),len(decision_ids),len(b))!=(1800,1800,960,960) or a&b:
+        raise ValueError("Source roles must be unique and physically disjoint")
+    from experiments.pamf_lora_main import pawr_split_private_directions as v
+    root = Path(root)
+    root.mkdir(parents=True,exist_ok=False)
+    return fit_and_freeze(v,root,side,reader_factory,pair_source,decision_source)[0]
+
+
+def run(project, root, side):
+    import retrain
+    start = time.monotonic()
+    v = retrain.setup(project)
+
+    def make_reader():
+        if side == "wisig":
+            from experiments.cric_dura_comparison.bootstrap import activate
+            runtime = project/"releases"/v.q.dual.identity.WISIG_RELEASE/"runtime.json"
+            activate(json.loads(runtime.read_text()))
+        return v.q.dual.identity.reader(project,side)
+
+    def paired():
+        nonlocal fit,rows
+        bank,ids,fit,rows,_ = v.h.weak.roles(project,side)
+        return v.p.r.trace.trace_views(project,side,bank,ids)
+
+    def decision_views():
+        folds = v.d.old.p.s.fit_groups(fit,rows)
+        mask = folds>=0
+        views = []
+        for fn in (v.q.prior.prev.source_views,v.d.f.replicate):
+            source = iter(fn(project,side,fit,rows))
+            clean = next(source)[mask]
+            views.extend(a[mask] for a in source)
+        return clean,views,folds[mask]
+
+    fit = rows = None
+    frozen,pre,reader,classes,batch = fit_and_freeze(v,root,side,make_reader,paired,decision_views)
     elapsed = time.monotonic()-start
     result = assess(v,project,side,root,frozen,pre,reader,classes,batch)
     summary = dict(side=side,seed=SEED,initialization="scratch",old_restoration_weights=0,
