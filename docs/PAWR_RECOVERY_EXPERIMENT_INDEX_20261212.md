@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 133 个登记运行，其中 133 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 135 个登记运行，其中 135 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -139,3 +139,5 @@
 | 2363–r01 | PAWR-Net 2363　频率跟踪和非相邻窗口的幅相修正 | ANALYZED | V26 在 WiSig 合计多保持 6 条和 5 条，较 V17 多 5 条，等能量撤去任一支各少 3 条。 [原报告](../automation_reports/CV-SincNet/20261213-phase1-pawr-carrier-frames-lora-wisig-s2026122363-r01/report.md) |
 | 2373–r01 | PAWR-Net 2373　两支分工的交换与逐包学习 | ANALYZED | V30 相对 WiSig 原 DURA 和定版分别少 2、3 条，相对 LoRa 正式原生实增益和定版分别少 2、5 条。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-frame-axes-lora-wisig-s2026122373-r01/report.md) |
 | 2383–r01 | PAWR-Net 2383　分支方向的全交叉与同剂量撤除 | ANALYZED | LoRa 第 18 至 20 次所有组合均低于正式原生实增益和定版 PAWR-Net。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-crossed-frames-lora-wisig-s2026122383-r01/report.md) |
+| 2393–r01 | PAWR-Net 2393　从零训练同步、逆滤波和去噪 | ANALYZED | 三版都从随机权重开始。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-direct-inverse-lora-wisig-s2026122393-r01/report.md) |
+| 2403–r01 | PAWR-Net 2403　正向信道估计、共轭梯度与学习先验 | ANALYZED | V36 在 WiSig 为 4,464/5,400，较原 DURA 和定版分别 −656、−655。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-forward-cg-lora-wisig-s2026122403-r01/report.md) |
