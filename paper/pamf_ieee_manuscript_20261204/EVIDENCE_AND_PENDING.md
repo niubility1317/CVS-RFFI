@@ -11,7 +11,8 @@
 | 各层尺寸、28 维局部描述、336→160 融合、参数和种子 | E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-repl-shuffled-views-m16-r02/results_analysis.md |
 | 无标签配对、外推和完整 L 梯度保护 | E:/type10-7/experiments/pamf_ssl_research/hard_pl_receiver_extrapolation.py；E:/type10-7/experiments/pamf_ssl_research/u_gradprotect_objective.py；上述 SSL 配置 |
 | DURA 作用算子、两阶段先验、四次 CG、训练目标和推理预算 | E:/type10-7/docs/DURA_V1.md；E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json |
-| 圆度、PA输入、遍历及求解配置 | E:/type10-7/code/worktrees/standard_ce_baselines_20261010/experiments/adv3b02_xuc/code/model.py；E:/type10-7/experiments/cvs_reference_identity/model.py；E:/type10-7/experiments/pamf_ssl_research/supervised_physics.py；E:/type10-7/experiments/pamf_action_restore/operators.py 与 stage_polyphase.py；E:/type10-7/experiments/pamf_r65_four_route/design.py。图中门参数在训练后固定；DURA两阶段均使用粗估计作为先验输入。 |
+| 圆度、PA 输入和局部路径 | E:/type10-7/code/worktrees/standard_ce_baselines_20261010/experiments/adv3b02_xuc/code/model.py、E:/type10-7/experiments/cvs_reference_identity/model.py。局部路径的遍历及面积定义另参照 E:/type10-7/experiments/cric_dura_comparison/supervised_physics.py 和 E:/type10-7/experiments/standard_ce_baselines/sigtime.py。 |
+| 信道与恢复算子 | E:/type10-7/code/leo_practical/channel.py、E:/type10-7/experiments/pamf_action_restore/operators.py、E:/type10-7/experiments/pamf_r65_four_route/stage_polyphase.py 和同目录 design.py。两个阶段共享接收算子和窗口方差，先验使用粗估计、归一化反投影残差和缩放的对数方差。 |
 | Main split DURA-LU 的模型身份和执行路径 | E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/DURA_contract_audit.csv：Main split 的 LU 行指向 R69 stage2/native_map_prior/final.pt，与 DURA v1.0 权重相同；三个识别器种子共享一个恢复器。论文主结果使用已有恢复 IQ 缓存。2026-12-04 只读核对 N607 的缓存完成记录、预测配置、r04 调度状态和执行代码：该缓存由 `InferenceEngine(model, reuse=True, graph=True, native=False)` 生成，输出为 FP32。关键证据见 evidence/dura_lu_cache_route.json 和同目录原始 JSON。旧 F50 的时延保留原识别器身份。 |
 
 ## 主要结果与正式实验
@@ -50,8 +51,8 @@
 | 文件 | 论文位置 | 来源及处理 |
 |---|---|---|
 | figures/ground_to_space_overview.pdf、.svg、.png | Fig. 1，天基跨接收机识别与地面训练 | (a) 新绘的星地场景采用生成式插画底图（1586 × 992），叠加可编辑标注和两条传播路径。卫星表示部署设想，测试使用地面 WiSig 记录和模拟失真。(b) 与 (c) 沿用原图的接收机与发射机矩阵、样本波形、PAMF 半监督路径及 DURA 成对训练图元。矩阵各列仅示意发射机分组，虚线样本的身份对训练隐藏。配对规则见式（7），恢复目标见第 IV-B 节。SVG 为完整源文件，build_overview.py 导出 PDF 和 PNG。 |
-| figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照三视图方法定义与层尺寸记录，补充门和融合表示标注。SVG 与矢量 PDF 均随工程提供；标注脚本为 revise_pamf_figure.py。 |
-| figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 使用用户指定的 DURA-B2-Compact-4x.svg，保留主结构并标明估计算子、阶段、先验输入及CG步骤；完整公式以正文为准。 |
+| figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 以项目原 PAMF-network-final-4x-joint-fusion.svg 为基础，按式（6）补全分支特征、门控向量和融合向量。当前 SVG 为编辑源，build_network_figures.py 导出 PDF 和 PNG。 |
+| figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 沿用用户指定的 DURA-B2-Compact-4x.svg。按式（10）和式（11）区分滤波抽头、主与镜像系数向量、窗口方差、算子和伴随。底部单行说明使用正文定义的归一化和对数方差记号。 |
 | figures/report_conditions.pdf | Fig. 4，逐景比较 | 参考用户报告 Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |
 | figures/report_source_receivers.pdf | Fig. 5，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果。五源采用共同六目标接收机口径。 |
 | figures/seven_scenes.pdf | Fig. 6，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |

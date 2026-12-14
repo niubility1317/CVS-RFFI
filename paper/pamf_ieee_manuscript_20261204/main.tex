@@ -2,8 +2,17 @@
 \ifdefined\pdfminorversion\pdfminorversion=7\fi
 \usepackage{amsmath,amssymb,bm,graphicx,booktabs,array,cite,url}
 \interdisplaylinepenalty=2500
-\newcommand{\sg}{\operatorname{sg}}
-\newcommand{\LN}{\operatorname{LN}}
+% Scalar variables are italic. Vectors and matrices use bold italic math.
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\matr}[1]{\bm{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\conj}[1]{\overline{#1}}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
 \begin{document}
 \bstctlcite{IEEEbibcontrol}
 \title{Physics-Aware Cross-Receiver RF Fingerprinting With Waveform Restoration Under Simulated Space--Ground Impairments}
@@ -57,114 +66,150 @@ Semi-supervised learning uses unlabeled signals alongside labeled examples to re
 Semi-supervised transferable radio frequency fingerprint identification (STAR) addresses the same ground-to-space transfer problem through feature disentanglement and prototype learning \cite{star}. We study which waveform representations transfer when the training objective is held fixed, and whether restoring an impaired observation improves identification when the classifier is held fixed. These comparisons distinguish the contribution of the PAMF architecture from those of semi-supervision and DURA.
 
 \section{Problem Formulation}
-The two reception paths in Fig.~\ref{fig:overview}(a) share the transmitter hardware but differ in propagation and receiver response. Let $s$ be an emitted baseband signal and $k$ its transmitter identity. The observation at receiver $r$ is
+In Fig.~\ref{fig:overview}(a), the two receivers observe the same transmitter through different channels. We use italic type for scalars, bold lowercase for column vectors, and bold uppercase for matrices. Thus $q[n]$ is sample $n$ of $\vect q$. Superscripts $\mathsf T$ and $\mathsf H$ denote transpose and conjugate transpose. An overbar denotes complex conjugation, $*$ denotes convolution, and $\odot$ denotes elementwise multiplication.
+
+For a baseband sequence $\vect{s}$, the signal from transmitter $k$ at receiver $r$ is
 \begin{equation}
- \tilde s_{k,r}[n]=\mathcal R_r\!\left\{(h_{k,r}*\mathcal T_k(s))[n]\right\}+\epsilon_r[n],
+ \vect{s}_{k,r}=\mathcal F^{\mathrm{rx}}_r\!\left(
+ \vect{h}_{k,r} * \mathcal F^{\mathrm{tx}}_k(\vect{s})\right)+\vect{\eta}_r .
  \label{eq:obs}
 \end{equation}
-where $\mathcal T_k$ describes transmitter distortion, $h_{k,r}$ the propagation channel, $\mathcal R_r$ the receiver chain, and $\epsilon_r$ additive noise. Each receiver observes a different combination of these effects. The identification task is to infer $k$ from that combination even when the individual contributions cannot be recovered uniquely.
+Here $\mathcal F^{\mathrm{tx}}_k$ and $\mathcal F^{\mathrm{rx}}_r$ model the two hardware chains, $\vect{h}_{k,r}$ is the channel impulse response, and $\vect{\eta}_r$ is additive noise. The task is to infer $k$ even when the individual effects in \eqref{eq:obs} cannot be separated uniquely.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{figures/pamf_network_selected.pdf}
 \caption{PAMF inference architecture. One in-phase/quadrature (IQ) window supplies the temporal, frequency, power-amplifier (PA)-inspired, and reference-response branches. Three independently projected views share the same intermediate temporal map. Their local descriptors are concatenated and projected before bounded residual fusion with the other features. The gates are learned per-coordinate weights defined by \eqref{eq:fusion}.}\label{fig:pamf}
 \end{figure*}
 
-Let $X\in\mathbb R^{2\times N}$ denote an in-phase/quadrature (IQ) observation, $\ell$ its transmitter class, and $r$ the receiver domain. The source data consist of labeled observations $\mathcal L_s=\{(X_i,\ell_i,r_i)\}$ and unlabeled observations $\mathcal U_s=\{(X_j,r_j)\}$ from source receivers $\mathcal R_s$. The target receiver set $\mathcal R_t$ is disjoint from $\mathcal R_s$, while its transmitter classes belong to the same enrolled set. Domain generalization seeks an identifier trained on source data that predicts the transmitter class at an unseen receiver without using target observations for training or adaptation.
+We represent a window $\vect{q}=[q[0],\ldots,q[N-1]]^{\mathsf T}\in\mathbb C^N$ by stacking its in-phase and quadrature (IQ) components as the rows of the input matrix
+\[
+ \matr{X}(\vect{q})=
+ \begin{bmatrix}
+  \Real(\vect q)^{\mathsf T}\\
+  \Imag(\vect q)^{\mathsf T}
+ \end{bmatrix}\in\mathbb R^{2\times N}.
+\]
+Let $\matr X_i=\matr X(\vect q_i)$, and let $k_i\in\mathcal K$ and $r_i\in\mathcal R_{\mathrm{src}}$ index the transmitter and receiver of record $i$. The labeled and unlabeled training sets are
+\[
+ \mathcal D_{\mathrm L}=\{(\matr X_i,k_i,r_i)\}_{i\in\mathcal I_{\mathrm L}},
+ \quad
+ \mathcal D_{\mathrm U}=\{(\matr X_i,r_i)\}_{i\in\mathcal I_{\mathrm U}},
+\]
+where $\mathcal I_{\mathrm L}$ and $\mathcal I_{\mathrm U}$ are disjoint sets of record indices. At test time, the transmitter still belongs to $\mathcal K$, but the receiver belongs to $\mathcal R_{\mathrm{tgt}}$, with $\mathcal R_{\mathrm{src}}\cap\mathcal R_{\mathrm{tgt}}=\varnothing$. The identifier receives no target data for training or adaptation.
 
-For a complex window $q$, the network input is $X(q)=[\Re(q);\Im(q)]\in\mathbb R^{2\times N}$. We call a terrestrial recording without additional simulated distortion \emph{clean}. For the simulated space--ground setting, let $x[n]$ be the clean terrestrial observation normalized to unit root-mean-square (RMS) amplitude, which already contains its original channel, receiver, and noise effects. The noisy propagation output $u[n]$ and resulting observation $y[n]$ are modeled as
+A \emph{clean} window $\vect{x}$ is a terrestrial recording normalized to unit root-mean-square (RMS) amplitude, with its original channel, receiver response, and noise intact. We apply the simulated link to $\vect{x}$ to obtain the impaired window $\vect{y}$. The samples for $0\le n<N$ satisfy
 \begin{equation}
-\begin{aligned}
-u[n]&=(h_s*x)[n]+w[n],\\
-y[n]&=G_{\rm AGC}\!\left[\alpha e^{j\phi_+[n]}u[n]\right.\\
-&\qquad\left.+\beta e^{j\phi_-[n]}u^*[n]\right].
+\begin{aligned}[b]
+ u[n]&=(\vect{h}_{\mathrm{ch}}*\vect{x})[n]+w[n],\\
+ y[n]&=G_{\mathrm{AGC}}\bigl(\alpha\mathrm{e}^{\mathrm{j}\phi_+[n]}u[n]\\
+ &\hspace{5em}+\beta\mathrm{e}^{\mathrm{j}\phi_-[n]}\conj{u[n]}\bigr).
 \end{aligned}\label{eq:sg_channel}
 \end{equation}
-Here $h_s$ is a short-time propagation filter conditioned on the scenario, elevation, and visibility state; it includes a direct component when present and three diffuse components. The coefficients $\alpha$ and $\beta$ represent main and image paths, and $\phi_+$ and $\phi_-$ include frequency and phase effects. $G_{\rm AGC}$ applies a block gain toward unit RMS, with the gain limited to $[-30,30]$ dB; the output amplitude is not clipped. Added complex noise $w\sim\mathcal{CN}(0,10^{-3})$ corresponds to a 30-dB reference noise setting for unit-power input; the output signal-to-noise ratio (SNR) varies with the sampled channel. The input uses WiSig's existing equalized IQ, center-cropped to 256 samples and normalized before the overlay. The overlay models post-synchronization frequency and tracking residuals; no additional equalization follows it.
+The filter $\vect{h}_{\mathrm{ch}}$ includes three diffuse components and a direct path when present. The main and image paths have complex coefficients $\alpha$ and $\beta$ and phase trajectories $\vect{\phi}_+$ and $\vect{\phi}_-$, respectively. Here $\mathrm{j}^2=-1$. The automatic gain control coefficient $G_{\mathrm{AGC}}$ targets unit RMS with $20\log_{10}G_{\mathrm{AGC}}\in[-30,30]$ dB. The gain limit leaves the waveform amplitude unclipped. For unit-power input, $w[n]\sim\mathcal{CN}(0,10^{-3})$ sets a 30-dB reference signal-to-noise ratio (SNR). Output SNR varies with the channel. We center-crop WiSig's equalized IQ to $N=256$ and normalize it before adding the simulated impairments, including residual frequency and tracking errors. No further equalization follows.
 
-The six scenarios combine suburban or urban environments with high, middle, or low elevation. For each window, elevation $\vartheta$ is sampled in degrees and a clear, partially shadowed, or blocked state is drawn. The implemented visibility probabilities are
+Each environment $e$ (suburban or urban) has three elevation ranges. Given the elevation $\vartheta$ in degrees, the probabilities of clear, partially shadowed, and blocked reception are
 \begin{equation}
-\begin{aligned}
-p_{\rm clear}&=1-(90-\vartheta)^2/K_e,\\
-p_{\rm partial}&=c_e(1-p_{\rm clear}),\quad
-p_{\rm blocked}=1-p_{\rm clear}-p_{\rm partial}.
+\begin{aligned}[b]
+ p_{\mathrm{clear}}&=1-(90-\vartheta)^2/K_e,\\
+ p_{\mathrm{partial}}&=c_e(1-p_{\mathrm{clear}}),\\
+ p_{\mathrm{blocked}}&=(1-c_e)(1-p_{\mathrm{clear}}).
 \end{aligned}\label{eq:visibility}
 \end{equation}
-Path gain and multipath depend on the resulting geometry and state. The main evaluation uses a 25-MHz sample rate, a nominal 2.45-GHz carrier, and a 600-km reference altitude. These are simulation settings rather than satellite measurements.
+The sampled geometry and visibility determine path gain and multipath. We simulate a 25-MHz sample rate, a 2.45-GHz carrier, and a 600-km reference altitude.
 
 \begin{table}[!t]
 \caption{Simulated environments and visibility parameters. Elevation is sampled uniformly in $45^\circ$--$80^\circ$ (high), $20^\circ$--$45^\circ$ (middle), or $10^\circ$--$30^\circ$ (low). The final column is the mean blocked-state probability in the low range.}
 \label{tab:channel}
 \centering\footnotesize
 \begin{tabular}{lrrr}\toprule
-Environment & $K_e$ & $c_e$ & Low blocked probability\\ \midrule
+Environment & $K_e$ & $c_e$ & Low-elevation blockage\\ \midrule
 Suburban (S) & 16,600 & 0.8 & 5.94\%\\
 Urban (U) & 7,000 & 0.2 & 56.38\%\\
 \bottomrule\end{tabular}
 \end{table}
 
-Table~\ref{tab:channel} shows why equal elevation ranges need not imply comparable propagation conditions. At low elevation, the model assigns a blockage probability of 56.38\% in urban areas and 5.94\% in suburban areas.
+Averaging \eqref{eq:visibility} over the low-elevation range gives a blockage probability of 56.38\% in urban areas and 5.94\% in suburban areas (Table~\ref{tab:channel}).
 
 \section{Method}
-PAMF maps a received IQ window directly to an enrolled transmitter identity. When restoration is enabled, DURA first estimates the pre-impairment IQ window and passes it to the same PAMF classifier. We train the two networks separately on source data and freeze both before inference. Target labels enter only the subsequent evaluation.
+PAMF maps $\matr{X}(\vect{q})$ to an enrolled transmitter identity. It receives either the observed window $\vect{q}=\vect{y}$ or the output of the optional DURA front end. We train both networks separately on source data and freeze them before target inference.
 
 \subsection{PAMF Identifier}
 Fig.~\ref{fig:pamf} shows how PAMF combines waveform features. A Sinc front end and temporal backbone process the received IQ window \cite{sinc}. Frequency, nonlinear-memory, and reference-response branches provide complementary representations, while an intermediate temporal feature supplies three local path views. A cosine classifier identifies the transmitter from the fused features.
 
 \subsubsection{Physics-Aware Waveform Features}
-The waveform branches draw on complementary properties of received signals. The spectral branch compares power at positive and negative frequencies, their ratio, and mirror asymmetry to characterize spectral imbalance. For complex input $q$, the circularity feature is $\rho=|N^{-1}\sum_n q[n]^2|/(N^{-1}\sum_n|q[n]|^2+10^{-8})$. It joins the 160-dimensional temporal and spectral features in a 321-dimensional fusion input, which is mapped to $f_{\rm TF}$.
+The spectral branch compares power at positive and negative frequencies, their ratio, and mirror asymmetry. PAMF also measures IQ circularity through the scalar
+\[
+ \rho=\frac{|\vect q^{\mathsf T}\vect q|}
+                 {\vect q^{\mathsf H}\vect q+N\varepsilon}
+ =\frac{|\sum_{n=0}^{N-1}q[n]^2|}
+        {\sum_{n=0}^{N-1}|q[n]|^2+N\varepsilon},
+ \qquad \varepsilon=10^{-8}.
+\]
+The numerator sums complex squares before taking the magnitude. The denominator sums sample energies and adds a stabilizing offset. Concatenating $\rho$ with the temporal and spectral vectors gives $1+160+160=321$ inputs to the projection that produces $\vect{f}_{\mathrm{TF}}\in\mathbb R^{160}$.
 
-The PA-inspired branch lifts received complex samples through a memory polynomial \cite{memory_poly},
+The power-amplifier (PA) branch processes the same window $\vect q$. Let $C(a)=\clip(a,-2,2)$ for real $a$. Clipping the two components separately gives
+\[
+ \tilde q[n]=C(\Real(q[n]))+\mathrm j\,C(\Imag(q[n])).
+\]
+With zero padding for $n<0$, the basis \cite{memory_poly} is
 \begin{equation}
- \begin{aligned}
- b_{p,m}[n]&=\tilde x[n-m]\,\max\!\left(|\tilde x[n-m]|^2,10^{-8}\right)^{(p-1)/2},\\
- p&\in\{1,3,5\},\quad m\in\{0,1,2,3\},
- \end{aligned}
- \label{eq:pa}
+ \begin{aligned}[b]
+ b_{p,m}[n]&=\tilde q[n-m]\max\!\left\{|\tilde q[n-m]|^2,\varepsilon\right\}^{(p-1)/2},\\
+ &\quad p\in\{1,3,5\},\quad m\in\{0,1,2,3\}.
+ \end{aligned}\label{eq:pa}
 \end{equation}
-The real and imaginary components of the received input are clipped separately to $[-2,2]$ to form $\tilde x$; negative time indices are zero-padded. The basis applies amplitude-dependent nonlinearities at delayed samples; subsequent learned layers combine the delays and map them to $f_{\rm PA}$. Because the branch operates on received IQ, its features also reflect the channel and receiver.
+The order $p$ determines the amplitude dependence and $m$ selects a delay in samples. Each basis term acts at a single delay. Learned layers combine the delayed responses into $\vect{f}_{\mathrm{PA}}$. Because the input is received IQ, the resulting features also reflect propagation and receiver effects.
 
-The reference-response branch compares the frequency-compensated received preamble with a known WiFi reference. It normalizes the common complex gain and maps the relative response to $f_{\rm R}$. The resulting feature remains influenced by both receiver and channel.
+The reference branch compares the frequency-compensated preamble with a known WiFi reference. It normalizes the common complex gain and maps the relative response to $\vect{f}_{\mathrm R}$.
 
 \subsubsection{Local Dynamics and Feature Fusion}
-Complementing the waveform priors, the signature-based temporal representation (SIG-TIME) summarizes how learned temporal features change within local windows. Three projected views use the same zero-based eight-point traversal $(0,5,3,6,2,1,4,7)$ in training and inference. A progress coordinate $j/7$ is assigned in traversal order after reordering. This path representation describes learned feature dynamics rather than a separately measured physical component.
+The signature-based temporal branch (SIG-TIME) takes the shared feature map $\matr F\in\mathbb R^{96\times32}$ in Fig.~\ref{fig:pamf}. Three learned projections, each followed by $\tanh$, produce six coordinates at each of the 32 time steps. Each view is divided into four eight-point paths. Within each path, we visit the points in the fixed order $(0,5,3,6,2,1,4,7)$ and append progress $j/7$ to the six coordinates \emph{after} reordering.
 
-For a seven-dimensional local path $\gamma_j$ and increments $\Delta\gamma_j=\gamma_j-\gamma_{j-1}$, $j=1,\ldots,7$, the descriptor contains the total increment and antisymmetric areas \cite{signature}:
+Let $\vect{\gamma}_j\in\mathbb R^7$ be point $j$ in traversal order. For $1\le j\le7$, the increment $\Delta\vect{\gamma}_j=\vect{\gamma}_j-\vect{\gamma}_{j-1}$ has components $\Delta\gamma_{j,a}$, $1\le a\le7$. We retain the displacement $\vect{\delta}\in\mathbb R^7$ and the entries above the diagonal of the signed-area matrix $\matr A\in\mathbb R^{7\times7}$ \cite{signature},
 \begin{equation}
- \begin{aligned}
- d^a&=\sum_{j=1}^{7}\Delta\gamma_j^a,\\
- A^{ab}&=\frac12\sum_{i<j}
- \left(\Delta\gamma_i^a\Delta\gamma_j^b-
-       \Delta\gamma_i^b\Delta\gamma_j^a\right),\quad a<b.
- \end{aligned}
- \label{eq:signature}
+ \begin{aligned}[b]
+ \vect{\delta}&=\sum_{j=1}^{7}\Delta\vect{\gamma}_j=\vect{\gamma}_7-\vect{\gamma}_0,\\
+ A_{ab}&=\tfrac12\sum_{1\le i<j\le7}
+ (\Delta\gamma_{i,a}\Delta\gamma_{j,b}-\Delta\gamma_{i,b}\Delta\gamma_{j,a}).
+ \end{aligned}\label{eq:signature}
 \end{equation}
-The increments and pairwise areas summarize local displacement and interactions between feature coordinates. They form the path feature $f_{\rm S}$. Because the traversal preserves endpoints, $\sum_j\Delta\gamma_j=\gamma_7-\gamma_0$ is unchanged; reordering the interior points changes the second-order signed areas.
+The seven displacement components and 21 areas with $1\le a<b\le7$ give 28 values per path. Reordering interior points preserves $\vect{\delta}$ but can change the areas. Projecting the $3\times4\times28=336$ values yields $\vect{f}_{\mathrm S}$.
 
-The branches in Fig.~\ref{fig:pamf} form the final feature through bounded, learned per-coordinate gains:
+The fusion layer in Fig.~\ref{fig:pamf} combines four 160-dimensional vectors using coordinatewise gates as follows.
 \begin{equation}
-\begin{aligned}
- z={}&\LN(f_{\rm TF})+\tanh(a_{\rm PA})\odot\LN(f_{\rm PA})\\
- &+\tanh(a_{\rm R})\odot f_{\rm R}
- +0.2\tanh(a_{\rm S})\odot\LN(f_{\rm S}).
+\begin{aligned}[b]
+ \vect{z}={}&\LN(\vect{f}_{\mathrm{TF}})
+   +\vect{g}_{\mathrm{PA}}\odot\LN(\vect{f}_{\mathrm{PA}})\\
+ &+\vect{g}_{\mathrm R}\odot\vect{f}_{\mathrm R}
+   +\vect{g}_{\mathrm S}\odot\LN(\vect{f}_{\mathrm S}).
 \end{aligned}\label{eq:fusion}
 \end{equation}
-Here $\LN$ denotes layer normalization; $f_{\rm R}$ is normalized within its branch. The figure's gates are $g_{\rm PA}=\tanh(a_{\rm PA})$, $g_{\rm R}=\tanh(a_{\rm R})$, and $g_{\rm S}=0.2\tanh(a_{\rm S})$. They are learned per-coordinate parameters and are fixed at inference; 0.2 is the fixed scale of the SIG-TIME gate. A cosine classifier predicts transmitter identities. The six-class network contains 232,993 parameters.
+Here $\LN$ denotes layer normalization, applied internally for $\vect f_{\mathrm R}$. For each branch $b$, the gate is a vector with learned parameters $\vect a_b\in\mathbb R^{160}$ and a fixed scale $\lambda_b$. Specifically,
+\[
+ \vect g_b=\lambda_b\tanh(\vect a_b),\qquad
+ \lambda_b=
+ \begin{cases}
+  1, & b\in\{\mathrm{PA},\mathrm R\},\\
+  0.2, & b=\mathrm S.
+ \end{cases}
+\]
+The function $\tanh$ acts elementwise. The gates are fixed at inference. A cosine classifier maps $\vect z\in\mathbb R^{160}$ to a transmitter identity. The six-class network has 232,993 parameters.
 
 \subsubsection{Semi-Supervised Training}
-During source training, the labeled objective $\mathcal L_L$ combines identity cross-entropy (CE), same-transmitter cross-receiver contrast, and prediction consistency, with simulated channel augmentation applied to labeled data. The unlabeled objective $\mathcal L_U$ uses confidence-filtered pseudo-labels, consistency, contrast, and receiver-aware feature operations to support cross-receiver representation learning.
+The labeled loss $\mathcal L_{\mathrm L}$ combines identity cross-entropy (CE), cross-receiver contrast for the same transmitter, and prediction consistency. Channel augmentation applies to labeled recordings. The unlabeled loss $\mathcal L_{\mathrm U}$ uses pseudo-labels, consistency, contrast, and receiver-aware feature operations.
 
-Teacher--student methods can stabilize pseudo-labels with an exponential moving average (EMA) of model weights \cite{mean_teacher}. In this implementation, the current model itself supplies the teacher prediction in evaluation mode; no EMA teacher is used. Its stopped-gradient class distribution $\pi_i$ yields a hard label $\hat\ell_i$, accepted when the largest probability is at least 0.95. Eligible partners have the same accepted pseudo-identity and a different source receiver:
+PAMF uses its current model in evaluation mode for pseudo-labels, with gradients stopped and no moving-average teacher \cite{mean_teacher}. For $i\in\mathcal I_{\mathrm U}$, $\vect\pi_i$ is the class probability vector and $\pi_{i,k}$ its entry for $k\in\mathcal K$. The pseudo-label $\hat k_i$, acceptance indicator $m_i$, and partner set $\mathcal P_i$ satisfy
 \begin{equation}
-\begin{aligned}
- \hat\ell_i&=\arg\max_c \pi_{i,c},\qquad
- \delta_i=\mathbb I\{\max_c \pi_{i,c}\ge0.95\},\\
- \mathcal P_i&=\{j:\delta_i=\delta_j=1,\;\hat\ell_i=\hat\ell_j,\;r_i\ne r_j\}.
+\begin{aligned}[b]
+ \hat k_i&=\argmax_{k\in\mathcal K}\pi_{i,k},\qquad
+ m_i=\mathbb I\{\pi_{i,\hat k_i}\ge0.95\},\\
+ \mathcal P_i&=\{j\in\mathcal I_{\mathrm U}:m_i=m_j=1,\ \hat k_i=\hat k_j,\ r_i\ne r_j\}.
 \end{aligned}\label{eq:pair}
 \end{equation}
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{figures/dura_network_selected.pdf}
-\caption{DURA restoration. The coarse estimate initializes the first stage and enters both learned priors. Both stages use the same estimated receive operator; each stage performs two conjugate-gradient updates. The inset and waveforms are schematic.}\label{fig:dura}
+\caption{DURA restoration. The coarse estimate $\vect c$ initializes $\vect{\xi}_0$ and enters both learned priors. Both stages share the estimated receive operator $\mathcal A$ and variance $v$. The inset shows two conjugate-gradient (CG) steps within one stage. The waveforms are schematic.}\label{fig:dura}
 \end{figure*}
 
 \begin{table}[!t]
@@ -173,52 +218,76 @@ Teacher--student methods can stabilize pseudo-labels with an exponential moving 
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{.75in}p{2.52in}}\toprule
 Component & Main setting\\ \midrule
-PAMF input & 256 complex samples; componentwise PA clipping $[-2,2]$; circularity denominator $\epsilon=10^{-8}$.\\
-Local paths & Eight points, permutation $(0,5,3,6,2,1,4,7)$; six learned coordinates plus progress $j/7$ after reordering.\\
-Source training & Epochs 1--13 labeled; 14--20 ordinary PL (threshold 0.95, weight 1); 21--50 receiver-aware semi-supervision (threshold 0.95, unlabeled weight 6). L/U batches 128/256; labeled CE smoothing 0.01; plain PL CE unsmoothed.\\
-Labeled loss & Common, ordinary, channel-augmented, and raw terms have weights 0.5, 0.25, 0.25, and 0.25. All except the channel term use symmetric KL within pairs. Contrast temperature 0.2 and weight $0.1\,\mathrm{clip}((e-5)/10,0,1)$ at epoch $e$.\\
-Channel views & 64 of 128 labeled samples use simulated low-suburban, mid-urban, or low-urban conditions, drawn with equal probability.\\
-Receiver-aware terms & Style-mixing probability 0.5 and Beta$(0.1,0.1)$; feature contrast weight 0.05; extrapolation 0.25; projected unlabeled/labeled gradient norm ratio at most 1.\\
-DURA stages & One shared 64-tap reflection-boundary operator; $\tau=0.11695$; two stages, two warm-started CG steps each. Prior inputs are $y,c,\xi_{t-1}$, normalized $\mathcal A^*(y-\mathcal A\xi_{t-1})$, and $\mathrm{clip}(\log v,-16,4)/8$.\\
-DURA training & Final IQ normalized error $+0.05$ times multiscale STFT error (64, 128, and 256 samples) $+\lambda_d$ times mean stage-alignment error; $\lambda_d$ decreases linearly from 1 to 0.1. Student stages align to teacher stages 2 and 3.\\
+PAMF input & $N=256$ complex samples. PA clipping range $[-2,2]$ per component. Circularity offset $N\varepsilon$ and PA power floor $\varepsilon=10^{-8}$.\\
+Local paths & Eight points in order $(0,5,3,6,2,1,4,7)$. Each has six learned coordinates and progress $j/7$ after reordering.\\
+Source training & Epochs 1--13 labeled, 14--20 ordinary PL (threshold 0.95, weight 1), 21--50 receiver-aware training (threshold 0.95, weight 6). L/U batches 128/256. Label smoothing 0.01 for labeled CE and 0 for ordinary PL.\\
+Labeled loss & Common, ordinary, channel-augmented, and raw terms have weights 0.5, 0.25, 0.25, and 0.25. All except the channel term use symmetric KL within pairs. Contrast temperature 0.2 and weight $0.1\clip((E-5)/10,0,1)$ at epoch $E$.\\
+Channel views & 64 of 128 labeled samples use simulated low-suburban, mid-urban, or low-urban conditions with equal probability.\\
+Receiver-aware terms & Style mixing with probability 0.5 and $\operatorname{Beta}(0.1,0.1)$ weights. Feature contrast weight 0.05, extrapolation 0.25, and unlabeled-to-labeled gradient norm ratio at most 1.\\
+DURA stages & One shared 64-tap filter with left reflection. Two stages, each with two warm-started CG steps. Fixed scale $\tau=0.11695$. Log-variance input $\ell_v=\clip(\log v,-16,4)/8$.\\
+DURA training & Normalized IQ error plus multiscale STFT error (weight 0.05, lengths 64, 128, 256) and mean stage-alignment error (weight $\lambda_{\mathrm{dist}}$). The weight $\lambda_{\mathrm{dist}}$ decays linearly from 1 to 0.1. Student stages align to teacher stages 2 and 3.\\
 \bottomrule\end{tabular}
 \end{table}
 
-In \eqref{eq:pair}, the collection system supplies the receiver index, while PAMF infers the transmitter identity. A single source receiver gives $\mathcal P_i=\varnothing$ regardless of confidence. Multiple receivers allow pairing across hardware.
+Here $\mathbb I$ is the indicator function. The receiver index $r_i$ is recorded at collection. With only one source receiver, $\mathcal P_i$ is empty regardless of prediction confidence.
 
-For valid pairs, PAMF mixes intermediate feature statistics and extrapolates the fused feature along the difference between features from different receivers:
+For $j\in\mathcal P_i$, PAMF mixes intermediate feature statistics and extrapolates across receivers using
 \begin{equation}
- z_i^{\rm ext}=z_i+0.25(z_i-z_j).
+ \vect{z}_i^{\mathrm{ext}}=\vect{z}_i+0.25(\vect{z}_i-\vect{z}_j).
  \label{eq:extrapolation}
 \end{equation}
-The classifier evaluates this extrapolated feature using the accepted pseudo-label as its target. These operations encourage the representation to retain transmitter information as receiver-related features vary, without adding an inference branch.
+The classifier uses $\hat k_i$ as the target for $\vect{z}_i^{\mathrm{ext}}$. This encourages consistent predictions under receiver-dependent feature variation without adding an inference branch.
 
-The supervised and semi-supervised objectives can produce conflicting update directions, particularly when pseudo-labels are incorrect. To limit this interference, the unlabeled gradient is projected when it opposes the labeled gradient and its magnitude is bounded. Let $g_L$ and $g_U$ be gradients of the complete labeled objective and weighted unlabeled objective for one parameter group. For a nonzero labeled gradient, the resulting update is
+For a parameter group $\vect{\theta}\in\mathbb R^P$, the labeled gradient and the weighted unlabeled gradient are
+\[
+ \vect d_{\mathrm L}=\nabla_{\vect\theta}\mathcal L_{\mathrm L},\qquad
+ \vect d_{\mathrm U}=\lambda_{\mathrm U}\nabla_{\vect\theta}\mathcal L_{\mathrm U},
+\]
+where $\lambda_{\mathrm U}$ weights the unlabeled loss. If $\norm{\vect d_{\mathrm L}}^2>10^{-12}$, we compute the combined gradient as
 \begin{equation}
-\begin{aligned}
- \bar g_U&=g_U-\frac{\min(\langle g_U,g_L\rangle,0)}
-                         {\|g_L\|^2}g_L,\\
- \tilde g_U&=\min\!\left(1,\frac{\|g_L\|}{\|\bar g_U\|}\right)\bar g_U,
- \qquad g=g_L+\tilde g_U.
+\begin{aligned}[b]
+ \vect{d}'_{\mathrm U}&=\vect{d}_{\mathrm U}-
+ \frac{\min\{\vect{d}_{\mathrm U}^{\mathsf T}\vect{d}_{\mathrm L},0\}}
+      {\norm{\vect{d}_{\mathrm L}}^2}\vect{d}_{\mathrm L},\\
+ \vect{d}&=\vect{d}_{\mathrm L}+
+ \frac{\norm{\vect{d}_{\mathrm L}}}
+ {\max\{\norm{\vect{d}_{\mathrm L}},\norm{\vect{d}'_{\mathrm U}}\}}\vect{d}'_{\mathrm U}.
 \end{aligned}\label{eq:gradient}
 \end{equation}
-We apply the projection separately to the temporal block, the classifier, and all remaining parameters. If the labeled gradient is negligible, the group receives no unlabeled update. If $\bar g_U=0$, we set $\tilde g_U=0$. At inference, PAMF needs only the received IQ window.
+Otherwise, $\vect d=\vect d_{\mathrm L}$. We apply \eqref{eq:gradient} separately to the temporal block, classifier, and remaining parameters. If $\vect d'_{\mathrm U}=\vect 0$, the combined gradient reduces to $\vect d_{\mathrm L}$. In all cases the unlabeled contribution $\vect u_{\mathrm{grad}}=\vect d-\vect d_{\mathrm L}$ satisfies
+\[
+ \vect d_{\mathrm L}^{\mathsf T}\vect u_{\mathrm{grad}}\ge0,\qquad
+ \norm{\vect u_{\mathrm{grad}}}\le\norm{\vect d_{\mathrm L}}.
+\]
+Thus the unlabeled gradient can reinforce the labeled direction or add an orthogonal component, with its magnitude bounded by the labeled gradient norm.
 
 \subsection{DURA Restoration}
-Fig.~\ref{fig:dura} shows the optional restoration front end. Given received IQ $y$, a time--frequency coarse network produces $c$. A receive-operator estimator reads $y$ and $c$ and predicts a 64-tap complex finite-impulse-response (FIR) filter, pointwise main and mirror coefficients, and one positive variance $v$ per window. With $H_h$ denoting the estimated FIR operation, the real-linear operator is
+In Fig.~\ref{fig:dura}, a time--frequency network maps the received window $\vect y\in\mathbb C^N$ to a coarse estimate $\vect c\in\mathbb C^N$. From this pair, the receive-operator estimator predicts a filter $\vect h\in\mathbb C^{64}$, main and image coefficients $\vect{\rho}_{\mathrm d},\vect{\rho}_{\mathrm i}\in\mathbb C^N$, and one noise variance $v>0$ per window. Let $\matr H\in\mathbb C^{N\times N}$ represent causal filtering by $\vect h$ with left reflection. The estimated real-linear operator is
 \begin{equation}
- \mathcal A(\xi)=\rho_{\rm d}\odot H_h(\xi)+\rho_{\rm i}\odot\overline{H_h(\xi)}.
+ \mathcal A(\vect{\xi})=\vect{\rho}_{\mathrm d}\odot(\matr H\vect{\xi})
+ +\vect{\rho}_{\mathrm i}\odot\conj{\matr H\vect{\xi}} .
  \label{eq:operator}
 \end{equation}
-Here $\rho_{\rm d}$ and $\rho_{\rm i}$ are the pointwise main and mirror coefficients. The causal FIR uses a left reflection boundary; the adjoint $\mathcal A^*$ uses the real part of the complex inner product. The operator is estimated once from the current observation and shared across stages; its coefficients are not known channel parameters.
+Both stages share $\mathcal A$ and $v$. The adjoint $\mathcal A^\ast$ is taken with respect to the real inner product $\langle\vect a,\vect b\rangle_{\mathbb R}=\Real(\vect a^{\mathsf H}\vect b)$. The coefficients in \eqref{eq:operator} are estimated from the observation, without access to the simulated channel parameters.
 
-Starting from $\xi_0=c$, each stage combines a learned prior $\mu_t$ with a data-consistency update:
+Set $\vect{\xi}_0=\vect c$. At stage $t\in\{1,2\}$, the back-projected residual is $\vect r_t=\mathcal A^\ast(\vect y-\mathcal A(\vect{\xi}_{t-1}))$. The learned correction $\mathcal N_t$ gives the prior waveform
+\[
+ \vect{\mu}_t=\vect c+\tau\mathcal N_t\bigl(
+ \vect y,\vect c,\vect{\xi}_{t-1},\operatorname{norm}(\vect r_t),\ell_v\bigr).
+\]
+Here $\ell_v=\clip(\log v,-16,4)/8$ and
+\[
+ \operatorname{norm}(\vect r_t)=
+ \frac{\vect r_t}{\sqrt{\norm{\vect r_t}^2/(2N)+10^{-6}}}.
+\]
+The factor $2N$ counts the two real components of each complex sample. Stacking the four IQ inputs and broadcasting $\ell_v$ over time gives a $9\times N$ real input matrix. The stage estimate satisfies
 \begin{equation}
- \xi_t\approx\arg\min_{\xi}
- \left(v^{-1}\|y-\mathcal A(\xi)\|^2+\tau^{-2}\|\xi-\mu_t\|^2\right),
+ \vect{\xi}_t\approx\argmin_{\vect{\xi}\in\mathbb C^N}
+ \left\{\frac{\norm{\vect y-\mathcal A(\vect{\xi})}^2}{v}
+ +\frac{\norm{\vect{\xi}-\vect{\mu}_t}^2}{\tau^2}\right\}.
  \label{eq:dura}
 \end{equation}
-The first term measures consistency with the received signal; the second pulls the estimate toward the learned prior, with fixed scale $\tau=0.11695$. The prior receives $y$, $c$, the preceding estimate, the normalized back-projected residual, and the clipped and scaled log-variance. Each stage performs two warm-started conjugate-gradient updates. Both input and output are IQ windows of size $2\times256$.
+The terms penalize disagreement with $\vect y$ and deviation from $\vect{\mu}_t$, respectively, with fixed scale $\tau=0.11695$. Each stage takes two conjugate-gradient (CG) steps initialized at $\vect{\xi}_{t-1}$. After the second stage, PAMF receives $\matr X(\vect{\xi}_2)$.
 
 \begin{table*}[!t]
 \caption{Receiver partitions and source-data settings. L, U, and V are labeled training, unlabeled training, and validation records. Label percentages refer to the training pool; validation labels are additional. Keys s6 and t7 both denote receiver 8-8, which changes role across settings; the six-source setting uses t1--t6 as targets. Five-source common-target results reuse Main-split models. Fixed-budget results use multiple source combinations.}
@@ -266,9 +335,9 @@ PAMF+DURA & $\mathbf{88.33\pm1.00}$ & $\mathbf{79.90\pm0.82}$ & $\mathbf{79.88\p
 \bottomrule\end{tabular}
 \end{table*}
 
-DURA is trained on source IQ and its synthetically degraded counterparts using waveform reconstruction, spectral consistency, and distillation from a three-stage restoration teacher. The first and second student outputs align with the teacher's second and third outputs. The reconstruction target is the terrestrial received IQ before the simulated space--ground overlay; it already contains the original receiver, channel, and noise effects. Training uses neither transmitter identity labels nor identifier outputs. The estimated operator and learned prior constrain a plausible reconstruction in \eqref{eq:dura}, but the observation does not uniquely identify the separate transmitter, channel, and receiver effects.
+DURA learns from source IQ and its synthetically impaired counterpart through reconstruction, spectral consistency, and distillation. Its two stages match outputs 2 and 3 of a three-stage teacher. The target is the terrestrial recording $\vect x$ before the simulated link, including its original receiver, channel, and noise effects. Equations~\eqref{eq:operator} and \eqref{eq:dura} constrain the reconstruction without uniquely separating these effects.
 
-The Main-split restorer, denoted DURA-LU, uses both labeled and unlabeled source IQ ($\mathcal L_s+\mathcal U_s$) and is shared by the three identifier seeds.
+The Main-split restorer (DURA-LU) uses waveforms from $\mathcal D_{\mathrm L}$ and $\mathcal D_{\mathrm U}$ without identity labels or classifier outputs. All three PAMF identifiers share this restorer.
 
 \section{Experimental Setup}
 
@@ -278,7 +347,7 @@ We use terrestrial WiSig recordings collected on the ORBIT testbed \cite{wisig,o
 
 We distinguish three test populations. The primary cross-receiver test uses 126,000 records from target receivers on D1--D3, the same days used for source training. The date holdout uses 30,000 records from source receivers on D0. The joint holdout uses 42,000 records from target receivers on D0. The ten-class setting uses separate data and models, with 92,597, 31,279, and 30,424 records in these respective populations.
 
-We evaluate each recording without added distortion and under each of the six simulated conditions. Within each identifier seed, we give the six conditions equal weight. We then report the mean and sample standard deviation (SD) across seeds. We compute macro-F1 over transmitter classes before averaging over conditions and seeds. The seven views of a recording share the original IQ samples. For restored inputs, the same DURA model serves all three identifiers, so the SD measures variability across identifier seeds.
+Each clean recording and its six impaired versions share the same original IQ samples. For each identifier seed, we average the six condition accuracies with equal weights. Macro-F1 is computed over classes before the same averaging. We report the mean and sample standard deviation (SD) across seeds. One shared DURA model keeps restoration fixed across all three identifiers.
 
 For the Main comparison, PAMF follows a fixed 50-epoch schedule, progressing from labeled training to ordinary pseudo-labeling and then the complete unlabeled objective. PAMF models are evaluated at the final epoch of each training run. The three identifier seeds share the data split. During the final stage, 95.22\%--95.38\% of unlabeled training exposures meet the pseudo-label acceptance criterion.
 

@@ -34,6 +34,9 @@ assert f'{pamf:.2f}' == '82.05' and f'{resnet:.2f}' == '75.05'
 doc = fitz.open()
 page = doc.new_page(width=2392, height=1326)
 page.insert_image(page.rect, filename=str(source))
+# Embed the same outlines used for the base fonts, including the two percentages.
+for alias, face in [('FigureRegular', 'helv'), ('FigureBold', 'hebo')]:
+    page.insert_font(fontname=alias, fontbuffer=fitz.Font(face).buffer, set_simple=True)
 white = (1, 1, 1)
 for box in ((0, 0, 2392, 157), (0, 158, 664, 1181), (720, 1260, 2330, 1325)):
     page.draw_rect(fitz.Rect(box), fill=white, color=white, overlay=True)
@@ -48,10 +51,10 @@ font_size = 33
 for i, label in enumerate(labels):
     y = 205 + i * 78.4
     width = fitz.get_text_length(label, fontname='helv', fontsize=font_size)
-    page.insert_text((655 - width, y + 10), label, fontname='helv', fontsize=font_size, color=(0, 0, 0))
+    page.insert_text((655 - width, y + 10), label, fontname='FigureRegular', fontsize=font_size, color=(0, 0, 0))
 for center, label in ((1060, 'Accuracy (%)'), (1955, 'Macro-F1 (%)')):
     width = fitz.get_text_length(label, fontname='helv', fontsize=34)
-    page.insert_text((center - width / 2, 1294), label, fontname='helv', fontsize=34, color=(0, 0, 0))
+    page.insert_text((center - width / 2, 1294), label, fontname='FigureRegular', fontsize=34, color=(0, 0, 0))
 
 # The source image uses a 0–100% span of approximately 779 px in each panel;
 # marker centers are measured from its pixels. The underlying error bars remain
@@ -80,7 +83,7 @@ for x, y, value, color in (
     (1332, 214, pamf, (0.60, 0.12, 0.24)),
     (1278, 371, resnet, (0.25, 0.37, 0.18)),
 ):
-    page.insert_text((x, y), f'{value:.2f}%', fontname='hebo', fontsize=28, color=color)
+    page.insert_text((x, y), f'{value:.2f}%', fontname='FigureBold', fontsize=28, color=color)
 
 page.set_cropbox(fitz.Rect(0, 145, 2392, 1326))
 doc.save(output, garbage=4, deflate=True)
@@ -90,4 +93,5 @@ check = fitz.open(output)
 text = check[0].get_text()
 assert all(s in text for s in ('82.05%', '75.05%', 'ResNet-50-1D', 'Complex ResNet-18-1D'))
 assert len(check[0].get_images()) == 1
+assert all(check.extract_font(f[0])[-1] for f in check[0].get_fonts())
 print('Updated Fig. 8:', output)

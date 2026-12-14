@@ -16,4 +16,8 @@ The PDF figures and bibliography are included. Figure 1 combines the intended sa
 
 The source data in `data/` support the tables and plots. Rebuilding quantitative figures additionally requires Python, pandas, and Matplotlib.
 
-The selected PAMF and DURA network figures are included as editable SVGs and publication PDFs. Run `python build_report_figures.py` to redraw the three report-derived figures from the included summaries. Their underlying numerical tables are preserved in `evidence/report_figure_source_tables.tex`. Run `python verify_results.py` and `python verify_phase1_expansion.py` to check the numerical results against the packaged source summaries.
+The source uses `\vect` and `\matr` for bold italic vectors and matrices, `\norm` for the Euclidean norm, and `\conj` for complex conjugation. A whole IQ window is a column vector, its indexed samples are scalars, and the two-channel network input is a real matrix. The notation is introduced in Section III.
+
+Edit the self-contained SVG sources of Figs. 2 and 3 and run `python build_network_figures.py` to export the two vector PDFs and PNG previews. This uses PyMuPDF and headless Chrome or Chromium, with an optional executable path as the first argument. The original import script `revise_pamf_figure.py` predates the final diagram labels. For Fig. 8, `python revise_architecture_comparison.py figures/report_architecture_comparison_en.pdf` embeds the label fonts and retains the reported data and error bars.
+
+Run `python build_report_figures.py` to redraw the three report-derived figures from the included summaries. Their underlying numerical tables are preserved in `evidence/report_figure_source_tables.tex`. Run `python verify_results.py` and `python verify_phase1_expansion.py` to check the numerical results against the packaged source summaries.
