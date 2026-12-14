@@ -1,0 +1,423 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-lora-pawr-cross-s2026092702-m9-r02",
+  "group_id": "lora-pawr-cause",
+  "display_name": "LoRa 实增益与 PAMF 交叉识别诊断",
+  "description": "E108 无增强、E112 增强、历史增强 E104，固定 2026092702。当前时延校正＋实增益、同权重原始时间轴、历史正式实增益。无增强补齐 DURA 与强制 PAWR，原门控按冻结的决策逐包复原。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "pawr",
+    "practical"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261214-phase1-lora-pawr18-practical-m24-r02",
+    "20261214-phase1-lora-pawr18-force-s2026092702-m3-r01",
+    "20261213-phase1-lora-pamf18-direct-m3-r01",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求核实切换 PAMF 与星地增强影响，测试无增强 702、分析原因并改进恢复。",
+  "code": {
+    "commit": "e3c737342ab4977d4c373e09c1cc7410a92586f2",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off; local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 点 1 MS/s 原生 IQ。恢复后各 F 沿用原输入，W24 仅 PAMF。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "原 Full practical 七景和物理顺序，训练用源 U 独立模拟。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "源 U 不读真实 TX，教师只用源 L 标签和源 U 伪标签。",
+    "claim_scope": "已曝光 LoRa 目标集。固定单种子冻结推理对照。"
+  },
+  "checkpoint": {
+    "initialization": "frozen inference only",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/branches.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/local.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/decorrelated.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/decisions.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt"
+    ],
+    "contract_check_ref": "experiments/pamf_lora_main/pawr_cross.py",
+    "provenance_verdict": "已核对 lora_rx5_main_v1:392005，原始识别器和恢复器按各自源域规则冻结，无目标训练、选模及隐藏身份读取。",
+    "selection_rule": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261214-phase1-lora-pawr-cross-s2026092702-m9-r02",
+    "gpu_policy": "N607 0–7，各卡最多 1 个本任务，已有训练计入两进程。可用显存至少 6500 MiB。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 - < E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/publish.py",
+    "stop_rule": "真实源 smoke 失败、协议/输入不符、非有限值、缓存或 worker 技术失败时停止派发并保留已有结果，健康进程自然完成。无性能停止或重排。"
+  },
+  "expected_artifacts": [
+    "readout/scores.json",
+    "comparison.csv",
+    "predictions/shard-*"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro F1",
+      "paired delta",
+      "corrections",
+      "regressions"
+    ],
+    "dimensions": [
+      "method",
+      "scene",
+      "gate"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.pawr_transfer_score E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" 20261214-phase1-lora-pawr-cross-s2026092702-m9-r02"
+  },
+  "rows": [
+    {
+      "row_id": "plain_dura",
+      "method": "plain_dura",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/plain_dura",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "plain_gain",
+      "method": "plain_gain",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/plain_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "plain_forced",
+      "method": "plain_forced",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/plain_forced",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "plain_native",
+      "method": "plain_native",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/plain_native",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "plain_history",
+      "method": "plain_history",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/plain_history",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "sat_native",
+      "method": "sat_native",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/sat_native",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "sat_history",
+      "method": "sat_history",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/sat_history",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "old_gain",
+      "method": "old_gain",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/old_gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    },
+    {
+      "row_id": "old_history",
+      "method": "old_history",
+      "purpose": "LoRa 实增益与 PAMF 交叉识别诊断",
+      "config_ref": "experiments/pamf_lora_main/pawr_cross.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02/readout/old_history",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_cross dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr-cross-s2026092702-m9-r02-release/runtime.json",
+      "expected_artifacts": [
+        "readout/scores.json",
+        "comparison.csv",
+        "predictions/shard-*"
+      ]
+    }
+  ],
+  "notes": [
+    "E108 无增强、E112 增强、历史增强 E104，固定 2026092702。当前时延校正＋实增益、同权重原始时间轴、历史正式实增益。无增强补齐 DURA 与强制 PAWR，原门控按冻结的决策逐包复原。",
+    "复用同包直通与已完成强制测试。只做冻结推理，历史权重只用于对照。"
+  ],
+  "registered_at": "2026-12-14T13:47:36+00:00"
+}
