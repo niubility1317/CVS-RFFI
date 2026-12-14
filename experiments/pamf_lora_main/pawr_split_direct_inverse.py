@@ -156,6 +156,10 @@ class DirectInverse(nn.Module):
 
 def loss(model, y, signal, target):
     a, n, _ = model(y)
+    return paired_objective(a, n, y, signal, target, model.mode != "joint")
+
+
+def paired_objective(a, n, y, signal, target, separate):
     scale = r.rms(y)
     def energy(err):
         return (err/scale).abs().square().mean()
@@ -169,7 +173,7 @@ def loss(model, y, signal, target):
         shape = shape+.25*(corr(z)-corr(x)).abs().square().mean()
     joint = energy(wave-target)+.15*shape
     attribution = energy(n-(signal-y))+energy(a-(target-signal))
-    return joint+(.6 if model.mode != "joint" else 0.)*attribution
+    return joint+(.6 if separate else 0.)*attribution
 
 
 def training_views(project, side, bank, ids):
@@ -262,9 +266,9 @@ def cache(data, timer):
                            disturbed_active=int(enabled[1800:].sum()))
 
 
-def fit(values, mode, count):
+def fit(values, mode, count, network=DirectInverse, criterion=loss, tag=TAG):
     torch.manual_seed(SEED)
-    net = DirectInverse(mode).cuda()
+    net = network(mode).cuda()
     opt = torch.optim.AdamW(net.parameters(), lr=.001, weight_decay=.01)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS, eta_min=1.e-5)
     rng = torch.Generator().manual_seed(SEED)
@@ -275,7 +279,7 @@ def fit(values, mode, count):
         # Rotate the known noise residual without changing the signal or the target.
         phase = torch.rand((count, 1), generator=rng)*2*torch.pi
         y = s+(y-s)*torch.polar(torch.ones_like(phase), phase).to(y.device)
-        value = loss(net, y, s, t)
+        value = criterion(net, y, s, t)
         opt.zero_grad(set_to_none=True)
         value.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
@@ -283,7 +287,7 @@ def fit(values, mode, count):
         schedule.step()
         if step in (1, 1300, 2600, 3900, STEPS):
             history.append((step, float(value.detach())))
-            print(TAG+"_FIT", mode, *history[-1], flush=True)
+            print(tag+"_FIT", mode, *history[-1], flush=True)
     return net.eval().requires_grad_(False), history
 
 
@@ -328,15 +332,15 @@ def diagnostic(z, lag, updates, ideal_signal, clean):
     a, n, correction = updates[:, :, 3], updates[:, :, 2], updates[:, :, 0]
     values = []
     for target, update in ((target_a, a), (target_n, n), (target_a+target_n, correction)):
-        values.extend((energy(target).expand(-1, len(VARIANTS)), energy(target-update), energy(update)))
+        values.extend((energy(target).expand(-1, updates.shape[1]), energy(target-update), energy(update)))
     return torch.stack(values, -1)
 
 
-def compare(fixed, hits, geometry, enabled, lag):
+def compare(fixed, hits, geometry, enabled, lag, variants=VARIANTS):
     controls = dict(zip(CONTROLS, fixed.unbind(-1), strict=True))
     result = dict(rows=enabled.numel(), active=int(enabled.sum()), shifted=int((lag != 0).sum()),
                   controls={k: int(x.sum()) for k, x in controls.items()}, methods={})
-    for j, name in enumerate(VARIANTS):
+    for j, name in enumerate(variants):
         values = dict(zip(ACTIONS, hits[..., j, :].unbind(-1), strict=True))
         full = values["full"]
         x = dict(count=int(full.sum()), **{k: contrast(full, ref) for k, ref in controls.items()})
@@ -353,7 +357,7 @@ def compare(fixed, hits, geometry, enabled, lag):
 
 
 @torch.no_grad()
-def evaluation(project, side, out, timer, nets):
+def evaluation(project, side, out, timer, nets, variants=VARIANTS, tag=TAG):
     # All previous checkpoints are read only by the external benchmark.
     stack, gates = u.study.load(project, side)
     parent = c.b.frozen(project, side)
@@ -399,20 +403,20 @@ def evaluation(project, side, out, timer, nets):
                   for x, noiseless, target in zip(y.split(batch), s.split(batch), clean.split(batch), strict=True)]
         result = [torch.cat(t) for t in zip(*chunks, strict=True)]
         result[0] = classify_matches(result[0], original)
-        result[1] = classify_matches(result[1], original).unflatten(1, (len(VARIANTS), len(ACTIONS)))
+        result[1] = classify_matches(result[1], original).unflatten(1, (len(variants), len(ACTIONS)))
         record.append(tuple(result))
-        print(TAG+"_VIEW", side, i, len(y), flush=True)
+        print(tag+"_VIEW", side, i, len(y), flush=True)
     fields = [torch.stack(z) for z in zip(*record, strict=True)]
     fixed, hits, geo, active, lag = fields
-    if hits.shape != (13, 450, 3, 6):
+    if hits.shape != (13, 450, len(variants), len(ACTIONS)):
         raise ValueError("Missing intervention outputs")
-    q.compact.save(out/"interventions.pt", dict(side=side, seed=SEED, names=VARIANTS, actions=ACTIONS,
+    q.compact.save(out/"interventions.pt", dict(side=side, seed=SEED, names=variants, actions=ACTIONS,
                    controls=CONTROLS, fixed=fixed, hits=hits, geometry=geo, active=active, lag=lag))
-    return {name: compare(*(t[section] for t in fields)) for name, section in
+    return {name: compare(*(t[section] for t in fields), variants=variants) for name, section in
             (("clean", slice(1)), ("prior", slice(1, 7)), ("redraw", slice(7, 13)))}
 
 
-def run(project, side, out):
+def run(project, side, out, *, variants=VARIANTS, network=DirectInverse, criterion=loss, tag=TAG):
     start = time.perf_counter()
     torch.manual_seed(SEED)
     with torch.no_grad():
@@ -421,10 +425,10 @@ def run(project, side, out):
         u.smoke(side, stack, gates[2])
         del stack, gates
         y = torch.randn(3, 256 if side == "wisig" else 8192, dtype=torch.complex64, device="cuda")
-        trial = recover(y, Acquisition().cuda(), [DirectInverse(k).cuda() for k in VARIANTS])
+        trial = recover(y, Acquisition().cuda(), [network(k).cuda() for k in variants])
         if not all(torch.isfinite(z).all() for z in trial):
             raise ValueError("Nonfinite raw-IQ trial")
-        print(TAG+"_NO_QUERY_PASS", side, flush=True)
+        print(tag+"_NO_QUERY_PASS", side, flush=True)
     data = collect(project, side)
     stats = data[-1]
     timer = train_timer(data)
@@ -433,8 +437,8 @@ def run(project, side, out):
     values, fit_summary = cache(data, timer)
     del data
     nets, history = [], {}
-    for key in VARIANTS:
-        net, trace = fit(values, key, 32 if side == "wisig" else 8)
+    for key in variants:
+        net, trace = fit(values, key, 32 if side == "wisig" else 8, network, criterion, tag)
         history[key] = trace
         nets.append(net)
         q.compact.save(out/f"{key}.pt", dict(side=side, seed=SEED, steps=STEPS,
@@ -443,11 +447,14 @@ def run(project, side, out):
     elapsed = time.perf_counter()-start
     params = {k: sum(x.numel() for x in net.parameters()) for k, net in
               (("sync", timer), ("channel", nets[0].channel), ("noise", nets[0].noise))}
-    print(TAG+"_FROZEN", side, elapsed, params, flush=True)
-    results = evaluation(project, side, out, timer, nets)
+    if network is not DirectInverse:
+        params["total"] = {key: params["sync"]+sum(z.numel() for z in net.parameters())
+                           for key, net in zip(variants, nets, strict=True)}
+    print(tag+"_FROZEN", side, elapsed, params, flush=True)
+    results = evaluation(project, side, out, timer, nets, variants, tag)
     q.dual.bench.write_json(out/"source-u.json", dict(
-        side=side, seed=SEED, train=1800, steps=STEPS, sync_steps=SYNC_STEPS, methods=VARIANTS,
-        primary="coupled", hold=[450], archive_seed=h.a.SEED, prior_draws=[18, 19, 20],
+        side=side, seed=SEED, train=1800, steps=STEPS, sync_steps=SYNC_STEPS, methods=variants,
+        primary=variants[-1], hold=[450], archive_seed=h.a.SEED, prior_draws=[18, 19, 20],
         additional_draws=[33, 34, 35], results=results, training_views=stats, params=params,
         sync_fit=fit_summary, history=history, training_seconds=elapsed,
         elapsed_seconds=time.perf_counter()-start, peak_bytes=torch.cuda.max_memory_allocated()))
