@@ -7,9 +7,11 @@ from bindings import (ROOT, VIEWS, read, save, get_reader, tensor, forward, obse
                       CONTINUE, CLASSES, held_ids, roles, ARMS, SEED, source_parent)
 from iq_inverse import JointIQ, power
 from fit import load, policy, fine_reader
+from replication import FAMILY
 
 
 def modes(arm):
+    arm=FAMILY.get(arm,arm)
     if arm not in ARMS and arm not in ("S1","S2","S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4"):
         raise ValueError(arm)
     return ["raw","restored"] + (["joint_raw","joint_restored","matched_direct"] if arm=="R9" else [])

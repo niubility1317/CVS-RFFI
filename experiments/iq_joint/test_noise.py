@@ -65,6 +65,10 @@ class PairedTests(unittest.TestCase):
         from dual import ARMS as dual_arms
         self.check_queue("dual", dual_arms)
 
+    def test_replication_queue(self):
+        from replication import ARMS as replicas
+        self.check_queue("replication", replicas)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
@@ -75,6 +79,8 @@ class PairedTests(unittest.TestCase):
             self.assertEqual(cmd[2], mode + "_run.py")
             job = cmd[3:]
             calls.append(job)
+            if mode == "replication" and job[0] == "train" and not job[2].endswith("0"):
+                self.assertIn(["train", job[1], job[2][:2]+"0"], calls[:-1])
             if job[0] == "smoke":
                 kwargs["stdout"].write(b"REAL_CHECKPOINT_NO_QUERY_PASS")
             else:

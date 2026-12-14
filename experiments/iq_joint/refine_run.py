@@ -14,7 +14,9 @@ from measure_run import predict_native, validate_source
 from predict import decide
 
 
-def parent(side):
+def parent(side,recipe=None):
+    if hasattr(recipe,"parent"):
+        return recipe.parent(side)
     src=b.source_parent(side)
     folder=b.RUNS/measurement.RUN/side/"S3"
     meta=b.read(folder/"frozen.json")
@@ -38,7 +40,7 @@ def training_bank(side,src):
 def init(side,arm,recipe,bank=None):
     torch.manual_seed(recipe.SEED)
     net=recipe.model(arm)
-    src,origin=parent(side)
+    src,origin=parent(side,recipe)
     load(origin/"final.pt",net.base)
     if hasattr(net,"prepare_source"):
         net.prepare_source(src,side,training_bank(side,src) if bank is None else bank)
@@ -90,7 +92,7 @@ def smoke(side,recipe):
 
 def train(side,arm,out,recipe):
     SEED,STEPS=recipe.SEED,recipe.STEPS
-    src,origin=parent(side)
+    src,origin=parent(side,recipe)
     bank=training_bank(side,src)
     nL,_=b.ROLES[side]
     mates=np.load(src/"mate.npy",allow_pickle=False)
@@ -129,7 +131,7 @@ def train(side,arm,out,recipe):
 
 
 def predict(side,arm,out,recipe):
-    src,origin=parent(side)
+    src,origin=parent(side,recipe)
     m=b.read(out/"frozen.json")
     if (m["side"],m["stage"],m["seed"],m["steps"],m["source"],m["parent"],
         m["target_reads"],m["U_label_reads"])!=(side,arm,recipe.SEED,recipe.STEPS,str(src),str(origin),0,0):

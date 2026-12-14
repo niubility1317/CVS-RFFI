@@ -7,13 +7,14 @@ from torch.nn import functional as F
 import bindings as b
 from fit import policy, load, export, guide, sample_pairs
 from predict import decide
+from replication import FAMILY
 from iq_inverse import power
 from measurement import RUN, ARMS, SEED, STEPS, NativeMeasurement, physical_loss
 
 ROOT=b.RUNS/RUN
 
 
-def train(side,arm,out):
+def train(side,arm,out,*,seed=SEED,stage=None):
     src=b.source_parent(side)
     meta=b.read(src/"pairs.json")
     nL,nU=b.ROLES[side]
@@ -28,11 +29,11 @@ def train(side,arm,out):
     supervised=arm!="S4"
     if supervised:
         ref,_,project=b.get_reader(side)
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     net=NativeMeasurement(arm).cuda()
     optimizer=torch.optim.AdamW(net.parameters(),lr=.00032,weight_decay=.0005)
     schedule=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,STEPS,eta_min=.000008)
-    rng=np.random.default_rng(SEED)
+    rng=np.random.default_rng(seed)
     half=8 if side=="lora" else 48
     start=time.monotonic()
     accepted=exposure=0
@@ -61,7 +62,7 @@ def train(side,arm,out):
             print("FIT",side,arm,step,STEPS,"loss",float(loss.detach()),"grad",float(norm),
                   "sec",round(time.monotonic()-start,1),"U",accepted,exposure,flush=True)
     export(out/"final.pt",net)
-    b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,
+    b.save(out/"frozen.json",dict(side=side,stage=stage or arm,steps=STEPS,seed=seed,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start,source=str(src),teacher=supervised,
         reader_seed=(2026092701 if side=="wisig" else 2026092702) if supervised else None,
@@ -70,10 +71,10 @@ def train(side,arm,out):
     print("FROZEN",side,arm,flush=True)
 
 
-def validate_source(side,arm,meta):
+def validate_source(side,arm,meta,*,seed=SEED):
     if (meta["side"],meta["stage"],meta["source"],meta["steps"],meta["seed"],
         meta["target_reads"],meta["U_label_reads"],meta["initialization"])!=(
-            side,arm,str(b.PARENT/side),STEPS,SEED,0,0,"scratch"):
+            side,arm,str(b.PARENT/side),STEPS,seed,0,0,"scratch"):
         raise ValueError("Mismatched frozen measurement row")
 
 
@@ -82,6 +83,7 @@ def held(side,arm,out,net,ref,exact):
     folder=b.source_parent(side)/"R0"
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
+    arm=FAMILY.get(arm,arm)
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")

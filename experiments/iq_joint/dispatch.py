@@ -27,7 +27,11 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="dual":
+    if measurement=="replication":
+        from replication import RUN, ARMS as arms, base_row
+        root=ROOT.parent/RUN
+        runner="replication_run.py"
+    elif measurement=="dual":
         from dual import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="dual_run.py"
@@ -70,6 +74,8 @@ def schedule(measurement=False):
             add("smoke",runner,["smoke"],[],None)
             for arm in reversed(arms):
                 previous=side+"-smoke"
+                if measurement=="replication" and arm!=base_row(arm):
+                    previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
                     if stage=="score" and side=="lora":
                         continue
@@ -140,6 +146,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
