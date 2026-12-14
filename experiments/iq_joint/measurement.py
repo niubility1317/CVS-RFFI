@@ -62,6 +62,9 @@ class NativeMeasurement(nn.Module):
             nn.init.zeros_(self.correct.bias)
 
     def forward(self,z,*,aux=False,omit=""):
+        return self.recover(z,aux,omit,None)
+
+    def recover(self,z,aux,omit,refiner):
         if not z.is_complex() or z.ndim!=2 or z.shape[1] not in (256,8192):
             raise ValueError("Expected complex native single-packet inputs")
         scale=power(z).mean(1,True).clamp_min(1e-12).sqrt()
@@ -74,6 +77,8 @@ class NativeMeasurement(nn.Module):
             a=self.fir(torch.cat((iq(y),iq(s),iq(gradient(y))),1)).tanh()
             c=torch.complex(a[:,::2],a[:,1::2])
             s=s+.10*(c*torch.stack((delay(s,1),s,delay(s,-1)),1)).sum(1)
+        if refiner is not None:
+            s=refiner(y,s)
         logits=None
         x=s
         if self.arm in ("S3","S4") and omit!="time":

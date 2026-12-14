@@ -91,7 +91,8 @@ def train(side,arm,out,recipe):
             or np.any(mates[:nL]>=nL)):
         raise ValueError("Mismatched paired physical groups")
     net=init(side,arm,recipe)
-    opt=torch.optim.AdamW(net.parameters(),lr=.000065,weight_decay=.0005)
+    params=net.optimizer_groups() if hasattr(net,"optimizer_groups") else net.parameters()
+    opt=torch.optim.AdamW(params,lr=.000065,weight_decay=.0005)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=3e-6)
     rng=np.random.default_rng(SEED)
     half=8 if side=="lora" else 48

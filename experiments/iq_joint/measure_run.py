@@ -85,28 +85,35 @@ def held(side,arm,out,net,ref,exact):
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")
-    if arm in ("S3","S4","S5","S6","S7","S8","T1","T2","T3","T4"):
+    if arm in ("S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4"):
         modes.append("time")
     if arm in ("S7","S8"):
         modes.append("inverse")
     if arm in ("T2","T4"):
         modes.append("noise")
+    if arm in ("P2","P4"):
+        modes.append("repeat")
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
         if obs.shape!=(len(x),4,b.N[side]):
             raise ValueError("Unexpected held data")
-        totals=np.zeros((len(modes),3),dtype=float)
+        totals=np.zeros((len(modes),5),dtype=float)
         for i in range(0,len(x),24):
             clean=x[i:i+24]
             raw,signal=b.tensor(obs[i:i+24,0]),b.tensor(obs[i:i+24,1])
             ids=decide(ref,exact(clean),side)
+            original=decide(ref,exact(raw),side)==ids
             for j,mode in enumerate(modes):
                 z=raw if mode=="raw" else net(raw,omit=mode)
-                totals[j,0]+=(decide(ref,exact(z),side)==ids).sum().item()
+                match=original if mode=="raw" else decide(ref,exact(z),side)==ids
+                totals[j,0]+=match.sum().item()
+                totals[j,3]+=(~original & match).sum().item()
+                totals[j,4]+=(original & ~match).sum().item()
                 totals[j,1]+=power(z-clean).mean(1).sum().item()
                 totals[j,2]+=power(z-signal).mean(1).sum().item()
-        summaries[view]={k:dict(agree=int(t[0]),nmse_x=t[1]/len(x),mse_rx=t[2]/len(x))
+        summaries[view]={k:dict(agree=int(t[0]),nmse_x=t[1]/len(x),mse_rx=t[2]/len(x),
+                                  recovered_agreement=int(t[3]),lost_agreement=int(t[4]))
                          for k,t in zip(modes,totals)}
         print("HELD",side,arm,view,summaries[view]["full"],flush=True)
     b.save(out/"ablation.json",dict(n=len(x),views=summaries,metric="held source U agreement",

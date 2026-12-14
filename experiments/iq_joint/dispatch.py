@@ -27,7 +27,11 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="noise":
+    if measurement=="repeat":
+        from repeat_fusion import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="repeat_run.py"
+    elif measurement=="noise":
         from paired_noise import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="noise_run.py"
@@ -124,6 +128,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

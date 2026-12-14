@@ -47,13 +47,20 @@ class PairedTests(unittest.TestCase):
                     self.assertGreater(model.noise.map[-1].weight.grad.abs().sum().item(), 0.)
 
     def test_noise_queue(self):
+        self.check_queue("noise", ARMS)
+
+    def test_repeat_queue(self):
+        from repeat_fusion import ARMS as repeat_arms
+        self.check_queue("repeat", repeat_arms)
+
+    def check_queue(self, mode, arms):
         calls = []
         class Process:
             pid = 100
             def poll(self):
                 return 0
         def launch(cmd, **kwargs):
-            self.assertEqual(cmd[2], "noise_run.py")
+            self.assertEqual(cmd[2], mode + "_run.py")
             job = cmd[3:]
             calls.append(job)
             if job[0] == "smoke":
@@ -65,8 +72,8 @@ class PairedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(dispatch, "ROOT", Path(tmp)/"previous"), \
                 patch.object(dispatch, "available", return_value=list(range(8))), \
                 patch.object(dispatch.subprocess, "Popen", launch), patch.object(dispatch.time, "sleep"):
-            dispatch.schedule("noise")
+            dispatch.schedule(mode)
             for side in b.SIDES:
-                for arm in ARMS:
+                for arm in arms:
                     self.assertEqual([x[0] for x in calls if x[1:] == [side, arm]],
                                      ["train", "predict"] + (["score"] if side == "wisig" else []))
