@@ -1,0 +1,180 @@
+"""Train and score each native measurement variant in a separate process."""
+import sys
+import time
+import numpy as np
+import torch
+from torch.nn import functional as F
+import bindings as b
+from fit import policy, load, export, guide, sample_pairs
+from predict import decide
+from iq_inverse import power
+from measurement import RUN, ARMS, SEED, STEPS, NativeMeasurement, physical_loss
+
+ROOT=b.RUNS/RUN
+
+
+def train(side,arm,out):
+    src=b.source_parent(side)
+    meta=b.read(src/"pairs.json")
+    nL,nU=b.ROLES[side]
+    bank=np.load(src/"pairs.npy",mmap_mode="r",allow_pickle=False)
+    mates=np.load(src/"mate.npy",allow_pickle=False)
+    if (meta["side"],meta["L"],meta["U"],meta["seed"],meta["target_reads"],meta["U_label_reads"])!=(
+            side,nL,nU-300,b.SEED,0,0) or bank.shape!=(nL+nU-300,5,b.N[side]):
+        raise ValueError("Mismatched measurement training data")
+    if (mates.shape!=(len(bank),) or not np.array_equal(mates[mates],np.arange(len(bank)))
+            or np.any(mates[:nL]>=nL)):
+        raise ValueError("Mismatched paired physical groups")
+    supervised=arm!="S4"
+    if supervised:
+        ref,_,project=b.get_reader(side)
+    torch.manual_seed(SEED)
+    net=NativeMeasurement(arm).cuda()
+    optimizer=torch.optim.AdamW(net.parameters(),lr=.00032,weight_decay=.0005)
+    schedule=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,STEPS,eta_min=.000008)
+    rng=np.random.default_rng(SEED)
+    half=8 if side=="lora" else 48
+    start=time.monotonic()
+    accepted=exposure=0
+    for step in range(1,STEPS+1):
+        _,x,y,s,offset=sample_pairs(bank,mates,nL,rng,half,side)
+        optimizer.zero_grad(set_to_none=True)
+        z,clean_rx,logits=net(y,aux=True)
+        loss=physical_loss(z,clean_rx,logits,y,x,s,offset)
+        if supervised:
+            with torch.no_grad():
+                t0=project(x)
+                teacher,h0=b.forward(ref,t0,side)
+                conf,label=teacher.softmax(1).max(1)
+            features=project(z)
+            pred,h=b.forward(ref,features,side)
+            keep=conf>=.95
+            hard=(F.cross_entropy(pred,label,reduction="none")*keep).mean()
+            loss=loss+.26*guide(pred,h,teacher,h0)+.08*hard+.10*F.smooth_l1_loss(features,t0)
+            accepted+=int(keep.view(2,half)[:,half//4:].sum().item())
+            exposure+=2*(half-half//4)
+        loss.backward()
+        norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
+        optimizer.step()
+        schedule.step()
+        if step in (1,10) or step%300==0:
+            print("FIT",side,arm,step,STEPS,"loss",float(loss.detach()),"grad",float(norm),
+                  "sec",round(time.monotonic()-start,1),"U",accepted,exposure,flush=True)
+    export(out/"final.pt",net)
+    b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,
+        params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
+        seconds=time.monotonic()-start,source=str(src),teacher=supervised,
+        reader_seed=(2026092701 if side=="wisig" else 2026092702) if supervised else None,
+        pseudo_accepted=accepted,pseudo_exposure=exposure,U_label_reads=0,target_reads=0,
+        parent=None,initialization="scratch"))
+    print("FROZEN",side,arm,flush=True)
+
+
+def validate_source(side,arm,meta):
+    if (meta["side"],meta["stage"],meta["source"],meta["steps"],meta["seed"],
+        meta["target_reads"],meta["U_label_reads"],meta["initialization"])!=(
+            side,arm,str(b.PARENT/side),STEPS,SEED,0,0,"scratch"):
+        raise ValueError("Mismatched frozen measurement row")
+
+
+@torch.no_grad()
+def held(side,arm,out,net,ref,exact):
+    folder=b.source_parent(side)/"R0"
+    x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
+    x=x/power(x).mean(1,True).sqrt()
+    modes=["raw","full","spectrum"]
+    if arm!="S1":
+        modes.append("fir")
+    if arm in ("S3","S4"):
+        modes.append("time")
+    summaries={}
+    for view in b.VIEWS[1:]:
+        obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
+        if obs.shape!=(len(x),4,b.N[side]):
+            raise ValueError("Unexpected held data")
+        totals=np.zeros((len(modes),3),dtype=float)
+        for i in range(0,len(x),24):
+            clean=x[i:i+24]
+            raw,signal=b.tensor(obs[i:i+24,0]),b.tensor(obs[i:i+24,1])
+            ids=decide(ref,exact(clean),side)
+            for j,mode in enumerate(modes):
+                z=raw if mode=="raw" else net(raw,omit=mode)
+                totals[j,0]+=(decide(ref,exact(z),side)==ids).sum().item()
+                totals[j,1]+=power(z-clean).mean(1).sum().item()
+                totals[j,2]+=power(z-signal).mean(1).sum().item()
+        summaries[view]={k:dict(agree=int(t[0]),nmse_x=t[1]/len(x),mse_rx=t[2]/len(x))
+                         for k,t in zip(modes,totals)}
+        print("HELD",side,arm,view,summaries[view]["full"],flush=True)
+    b.save(out/"ablation.json",dict(n=len(x),views=summaries,metric="held source U agreement",
+                                    ablation="other than raw/full, key names the omitted operation"))
+
+
+@torch.no_grad()
+def predict(side,arm,out):
+    validate_source(side,arm,b.read(out/"frozen.json"))
+    net=load(out/"final.pt",NativeMeasurement(arm)).cuda().eval().requires_grad_(False)
+    ref,exact,_=b.get_reader(side)
+    held(side,arm,out,net,ref,exact)
+    start=time.monotonic()
+    values={}
+    batch=32 if side=="lora" else 256
+    for group,view,x,ids in b.observed(side):
+        rows=[]
+        for i in range(0,len(x),batch):
+            y=b.tensor(x[i:i+batch])
+            z=net(y)
+            if not torch.isfinite(z).all():
+                raise FloatingPointError("Non-finite restored packet")
+            raw,fixed=decide(ref,exact(torch.cat((y,z))),side).chunk(2)
+            edit=(power(z-y).mean(1)/power(y).mean(1).clamp_min(1e-18)).sqrt()
+            rows.append(np.asarray(torch.stack([raw,fixed,edit],1).cpu().tolist(),dtype=np.float32))
+        values[group+"__"+view]=np.concatenate(rows)
+        if ids is not None and view=="clean":
+            values[group+"__ids"]=ids
+        print("PREDICT",side,arm,group,view,len(x),round(time.monotonic()-start,1),flush=True)
+    with (out/"predictions.npz").open("xb") as f:
+        np.savez_compressed(f,**values)
+    b.save(out/"complete.json",dict(side=side,arm=arm,views=list(b.VIEWS),
+            modes=["raw","restored"],truth_read=False,seconds=time.monotonic()-start))
+    print("PREDICTIONS_FROZEN",side,arm,flush=True)
+
+
+def smoke(side):
+    ref,exact,project=b.get_reader(side)
+    sample=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)[:4]])
+    sample=sample/power(sample).mean(1,True).sqrt()
+    net=NativeMeasurement("S3").cuda()
+    z,rx,logits=net(sample,aux=True)
+    with torch.no_grad():
+        inputs=exact(sample)
+        t,h0=b.forward(ref,inputs,side)
+        if not (inputs-project(sample)).abs().mean().item()<.002:
+            raise ValueError("Reader input mismatch")
+    pred,h=b.forward(ref,project(z),side)
+    loss=guide(pred,h,t,h0)+physical_loss(z,rx,logits,sample,sample,sample,
+                                        torch.zeros(len(z),device=z.device,dtype=torch.long))
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
+    if not loss.isfinite() or not decide(ref,exact(z.detach()),side).shape==(4,):
+        raise ValueError("Actual checkpoint smoke failed")
+    print("REAL_CHECKPOINT_NO_QUERY_PASS",side,"measurement",float(loss.detach()),flush=True)
+
+
+if __name__=="__main__":
+    policy()
+    if len(sys.argv)==3 and sys.argv[1]=="smoke":
+        smoke(sys.argv[2])
+        sys.exit(0)
+    stage,side,arm=sys.argv[1:]
+    if side not in b.SIDES or arm not in ARMS:
+        raise ValueError((side,arm))
+    out=ROOT/side/arm
+    if stage=="train":
+        train(side,arm,out)
+    elif stage=="predict":
+        predict(side,arm,out)
+    elif stage=="score" and side=="wisig":
+        from score import score
+        score(out,side,arm)
+    else:
+        raise ValueError(stage)

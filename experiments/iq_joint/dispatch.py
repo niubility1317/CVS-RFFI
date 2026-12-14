@@ -24,19 +24,35 @@ def available():
     return [i for _,_,i in sorted(cards)]
 
 
-def schedule():
+def schedule(measurement=False):
     root=ROOT
+    arms=ARMS
+    if measurement:
+        from measurement import RUN, ARMS as arms
+        root=ROOT.parent/RUN
     root.mkdir(exist_ok=False)
     logs=root/"logs"
     logs.mkdir()
     queue=[]
-    for side in SIDES:
+    for side in (reversed(SIDES) if measurement else SIDES):
         (root/side).mkdir()
-        for dest in ARMS:
+        for dest in arms:
             (root/side/dest).mkdir()
         def add(kind,script,args,needs,artifact,gpu=True):
             queue.append((side+"-"+kind,script,[*args,side],[side+"-"+n for n in needs],
                           root/side/artifact if artifact else None,gpu))
+        if measurement:
+            add("smoke","measure_run.py",["smoke"],[],None)
+            for arm in reversed(arms):
+                previous=side+"-smoke"
+                for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
+                    if stage=="score" and side=="lora":
+                        continue
+                    key=f"{side}-{stage}-{arm}"
+                    queue.append((key,"measure_run.py",[stage,side,arm],[previous],
+                                  root/side/arm/artifact,stage!="score"))
+                    previous=key
+            continue
         add("smoke","fit.py",["smoke"],[],None)
         for arm in ARMS:
             if side=="lora":
@@ -91,7 +107,7 @@ def schedule():
         if failed and not running:
             break
         if running or queue:
-            time.sleep(12)
+            time.sleep(60 if measurement and not any(k.endswith("-smoke") for k in running) else 12)
     if failed:
         raise RuntimeError(str(failed))
     save(root/"remote_complete.json",state)
@@ -99,4 +115,6 @@ def schedule():
 
 
 if __name__=="__main__":
-    schedule()
+    if sys.argv[1:] not in ([],["measurement"]):
+        raise ValueError(sys.argv[1:])
+    schedule(len(sys.argv)>1)

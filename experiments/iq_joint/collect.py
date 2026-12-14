@@ -10,6 +10,10 @@ import time
 from bindings import RUN, ROOT, SIDES, ARMS, read
 from score import validate, score
 
+if sys.argv[1:]==["measurement"]:
+    from measurement import RUN, ARMS
+    ROOT=ROOT.parent/RUN
+
 HOME=Path("E:/type10-7")
 ART=HOME/"local_artifacts"/RUN
 REPORT=HOME/"automation_reports/CV-SincNet"/RUN
@@ -84,9 +88,9 @@ def main():
         if not state["pending"] and not state["running"]:
             if not all((ART/s/a/"archived.txt").exists() for s in SIDES for a in ARMS):
                 raise RuntimeError("Unexpected incomplete matrix")
-            note("ANALYZED","双侧六条训练行完成全量七景与独立评分",REPORT/"report.md")
+            note("ANALYZED",f"双侧 {len(SIDES)*len(ARMS)} 行完成全量七景与独立评分",REPORT/"report.md")
             break
-        time.sleep(60)
+        time.sleep(240 if sys.argv[1:]==["measurement"] else 60)
 
 
 if __name__=="__main__":
