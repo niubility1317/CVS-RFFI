@@ -85,10 +85,12 @@ def held(side,arm,out,net,ref,exact):
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")
-    if arm in ("S3","S4","S5","S6","S7","S8"):
+    if arm in ("S3","S4","S5","S6","S7","S8","T1","T2","T3","T4"):
         modes.append("time")
     if arm in ("S7","S8"):
         modes.append("inverse")
+    if arm in ("T2","T4"):
+        modes.append("noise")
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)

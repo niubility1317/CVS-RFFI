@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["noise"]:
+    from paired_noise import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["refinement"]:
     from refinement import RUN, ARMS
     ROOT=ROOT.parent/RUN

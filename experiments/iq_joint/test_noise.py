@@ -1,0 +1,72 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import torch
+from torch import nn
+import bindings as b
+import dispatch
+from paired_noise import PairedNoise, paired_loss, LocalNoise, ARMS
+from predict import modes
+
+
+class PairedTests(unittest.TestCase):
+    def test_noise_power_and_packet_boundary(self):
+        torch.set_num_threads(2)
+        x = torch.randn(2, 256, dtype=torch.complex64)
+        mask = LocalNoise()
+        ones = [torch.ones_like(mask.spectrum(x, n).real) for n in mask.windows]
+        self.assertEqual(mask.supervision(ones, x, torch.zeros_like(x)).item(), 0.)
+        self.assertEqual(mask.supervision([v * 0 for v in ones], x, x).item(), 0.)
+        clean = PairedNoise("T4").eval()
+        with torch.no_grad():
+            torch.testing.assert_close(clean(x, omit="noise"), clean.base(x))
+            torch.testing.assert_close(clean(x)[:1], clean(x[:1]), atol=2e-5, rtol=2e-4)
+            with self.assertRaises(TypeError):
+                clean(x, x)
+
+    def test_native_training(self):
+        torch.set_num_threads(2)
+        class Reader(nn.Module):
+            def forward(self, x):
+                v = x[:, :10].flatten(1)
+                return v[:, :10], v
+        for n in (256, 8192):
+            x = torch.randn(4, n, dtype=torch.complex64)
+            y = x + .3 * torch.randn_like(x)
+            for arm in ARMS:
+                self.assertEqual(modes(arm), ["raw", "restored"])
+                model = PairedNoise(arm)
+                loss, keep = paired_loss(model, arm, Reader(), torch.view_as_real,
+                                         x, y, x, torch.tensor([0, 1, 0, 1]), "lora")
+                self.assertEqual(keep.shape, (4,))
+                loss.backward()
+                self.assertTrue(all(p.grad is not None and p.grad.isfinite().all()
+                                    for p in model.parameters()))
+                if model.noise is not None:
+                    self.assertGreater(model.noise.map[-1].weight.grad.abs().sum().item(), 0.)
+
+    def test_noise_queue(self):
+        calls = []
+        class Process:
+            pid = 100
+            def poll(self):
+                return 0
+        def launch(cmd, **kwargs):
+            self.assertEqual(cmd[2], "noise_run.py")
+            job = cmd[3:]
+            calls.append(job)
+            if job[0] == "smoke":
+                kwargs["stdout"].write(b"REAL_CHECKPOINT_NO_QUERY_PASS")
+            else:
+                d = Path(kwargs["stdout"].name).parents[1] / job[1] / job[2]
+                (d / {"train":"frozen.json", "predict":"complete.json", "score":"metrics.json"}[job[0]]).touch()
+            return Process()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(dispatch, "ROOT", Path(tmp)/"previous"), \
+                patch.object(dispatch, "available", return_value=list(range(8))), \
+                patch.object(dispatch.subprocess, "Popen", launch), patch.object(dispatch.time, "sleep"):
+            dispatch.schedule("noise")
+            for side in b.SIDES:
+                for arm in ARMS:
+                    self.assertEqual([x[0] for x in calls if x[1:] == [side, arm]],
+                                     ["train", "predict"] + (["score"] if side == "wisig" else []))
