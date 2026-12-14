@@ -1,0 +1,3 @@
+{"at": "2026-12-14T11:17:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T11:19:01+00:00", "status": "RUNNING", "note": "5 CPU simulation processes per dataset, no predecessor. Same role exclusions.", "evidence": ["N607 GPU2 PID2574742 and GPU4 PID2574807; isolated r05 release compiled, CWD argv GPU verified"], "row_id": null}
+{"at": "2026-12-14T11:23:39+00:00", "status": "STOPPED", "note": "Keep original PAWR-Net V18 training recipe. Expanded candidate retired before freeze.", "evidence": ["Stopped on user request. N607 PIDs 2574742, 2574807 and matched simulation children absent from process table, GPU owners released."], "row_id": null}

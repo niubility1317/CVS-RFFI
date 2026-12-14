@@ -1,0 +1,168 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01",
+  "group_id": "pacr-direct-source",
+  "display_name": "Practical V18 direct from scratch with explicit final-waveform vs endpoint routing",
+  "description": "Practical V18 direct from scratch with explicit final-waveform vs endpoint routing",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PACR-Net",
+    "PAWR-Net",
+    "source-only"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "502bc5428860f433c06cd843f964742b50676b31",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01-release",
+    "environment": "N607 CVS-RFFI conda Python FP32 CUDA",
+    "config_refs": [
+      "experiments/pawr_v18/direct_train.py",
+      "configs/pawr_v18.json"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig Main and LoRa Full separately",
+    "representation": "256 or 8192 native complex samples",
+    "contract_ref": "Same domain training and physical source roles as 2323. Frozen original F for own-domain pseudo labels. No ancestor restoration parameters. Physical exclusions checked by weak.roles, fit_groups and h.a.panels.",
+    "physical_ids_ref": "2323 group zero 450 packets held from waveform or decision fitting. Archive and redraw 18-20, 2700 observations each.",
+    "split_id": "2323 held group 0, same SEED 2103 replay",
+    "roles": {
+      "U_s": "1800 paired IQ; disjoint 960 decision packets. Separate repeated physical 450 held.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "clean + suburban and urban practical, each stratified over three elevation bands, full post_sync no EQ."
+  },
+  "permissions": {
+    "regime": "source-only recovery training to freeze",
+    "query_use": "No target access",
+    "claim_scope": "Same-side frozen clean pseudo agreement on exposed source replay only, one seed."
+  },
+  "checkpoint": {
+    "initialization": "Zero old restoration weights. Own frozen readers Tri SIG-TIME SSL F0 and W24 E104 only for pseudo guidance and assessment. Prior 2323 hit flags read for comparison after new predictions.",
+    "sources": [
+      "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same domain training and physical source roles as 2323. Frozen original F for own-domain pseudo labels. No ancestor restoration parameters. Physical exclusions checked by weak.roles, fit_groups and h.a.panels.",
+    "selection_rule": "Fixed final only. No test selection.",
+    "teacher": "Zero old restoration weights. Own frozen readers Tri SIG-TIME SSL F0 and W24 E104 only for pseudo guidance and assessment. Prior 2323 hit flags read for comparison after new predictions."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-v18-root",
+    "gpu_policy": "[('wisig', 2), ('lora', 4)] one worker per GPU",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig && ( CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/direct_train.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig wisig </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/pid ) && cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora && ( CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/direct_train.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora lora </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/pid )",
+    "stop_rule": "Stop affected row at invalid source, failed smoke, nonfinite loss, incomplete prediction or process error. Never replace healthy workers."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/replay.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/source.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/job.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/final.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/replay.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/source.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/job.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Final-only reload. Fixed post-fusion gate vs pre-fusion reference utility diagnostic; selection fixed before scores. Assess both controls, raw, fresh branches, PAWR heads_only, practical V18 and original native baselines. Require clean retention and positive paired gains over native and V18 on archive and redraw in both domains for replacement. No target scoring requested in this training-to-freeze study.",
+      "Same sample, both branches. Clock and branches are co-trained. Signed noise pairs, decorrelated and local correction networks co-trained on frozen branch states. Four held-fold regressions per arm. Predicted final waveforms supervise post-fusion acceptance; deploy four-head marginal rule."
+    ],
+    "dimensions": [
+      "dataset",
+      "distance or receiver",
+      "scene"
+    ],
+    "prediction_ref": "direct_train.py",
+    "scorer_ref": "experiments/pawr_v18/direct_train.py assess after final reload, held source clean pseudo agreement only"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Practical V18 direct from scratch with explicit final-waveform vs endpoint routing",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/direct_train.py",
+      "resolved_config_ref": "experiments/pawr_v18/direct_train.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122461,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "clean + suburban and urban practical, each stratified over three elevation bands, full post_sync no EQ.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 coordinated timer and branch steps plus 2400 paired direction steps, single fit of marginal heads and two paired route controls",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig && ( CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/direct_train.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig wisig </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/replay.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/source.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/wisig/job.log"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Practical V18 direct from scratch with explicit final-waveform vs endpoint routing",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/direct_train.py",
+      "resolved_config_ref": "experiments/pawr_v18/direct_train.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122461,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "clean + suburban and urban practical, each stratified over three elevation bands, full post_sync no EQ.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 coordinated timer and branch steps plus 2400 paired direction steps, single fit of marginal heads and two paired route controls",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora && ( CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/direct_train.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora lora </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/final.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/replay.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/source.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pacr-direct-wisig-lora-s2026122461-r01/lora/job.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Final-only reload. Fixed post-fusion gate vs pre-fusion reference utility diagnostic; selection fixed before scores. Assess both controls, raw, fresh branches, PAWR heads_only, practical V18 and original native baselines. Require clean retention and positive paired gains over native and V18 on archive and redraw in both domains for replacement. No target scoring requested in this training-to-freeze study.",
+    "Same sample, both branches. Clock and branches are co-trained. Signed noise pairs, decorrelated and local correction networks co-trained on frozen branch states. Four held-fold regressions per arm. Predicted final waveforms supervise post-fusion acceptance; deploy four-head marginal rule."
+  ],
+  "registered_at": "2026-12-14T10:27:22+00:00"
+}

@@ -1,0 +1,168 @@
+{
+  "side": "lora",
+  "seed": 2026122461,
+  "initialization": "scratch",
+  "old_restoration_weights": 0,
+  "front_steps": 3200,
+  "direction_steps": 2400,
+  "fit_seconds": 1938.7559060128406,
+  "total_seconds": 2264.530794629827,
+  "peak_bytes": 1078601216,
+  "waveform_packets": 1800,
+  "decision_packets": 960,
+  "held_packets": 450,
+  "results": {
+    "clean": {
+      "n": 450,
+      "counts": {
+        "raw": 450,
+        "dura": 439,
+        "gain": 446,
+        "reference": 445,
+        "pre": 448,
+        "post": 448,
+        "original": 446,
+        "heads_only": 446,
+        "v18": 450
+      },
+      "fixed": {
+        "raw": 0,
+        "dura": 10,
+        "gain": 3,
+        "reference": 4,
+        "pre": 0,
+        "post": 0,
+        "original": 4,
+        "heads_only": 4,
+        "v18": 0
+      },
+      "harmed": {
+        "raw": 2,
+        "dura": 1,
+        "gain": 1,
+        "reference": 1,
+        "pre": 0,
+        "post": 0,
+        "original": 2,
+        "heads_only": 2,
+        "v18": 2
+      },
+      "active": 41,
+      "gain_reference": 306
+    },
+    "archive": {
+      "n": 2700,
+      "counts": {
+        "raw": 2053,
+        "dura": 1554,
+        "gain": 1618,
+        "reference": 1761,
+        "pre": 2048,
+        "post": 2048,
+        "original": 2262,
+        "heads_only": 2266,
+        "v18": 2268
+      },
+      "fixed": {
+        "raw": 0,
+        "dura": 657,
+        "gain": 581,
+        "reference": 445,
+        "pre": 3,
+        "post": 0,
+        "original": 90,
+        "heads_only": 86,
+        "v18": 90
+      },
+      "harmed": {
+        "raw": 5,
+        "dura": 163,
+        "gain": 151,
+        "reference": 158,
+        "pre": 3,
+        "post": 0,
+        "original": 304,
+        "heads_only": 304,
+        "v18": 310
+      },
+      "active": 48,
+      "gain_reference": 1626
+    },
+    "redraw": {
+      "n": 2700,
+      "counts": {
+        "raw": 2051,
+        "dura": 1538,
+        "gain": 1618,
+        "reference": 1746,
+        "pre": 2044,
+        "post": 2043,
+        "original": 2279,
+        "heads_only": 2278,
+        "v18": 2272
+      },
+      "fixed": {
+        "raw": 0,
+        "dura": 650,
+        "gain": 579,
+        "reference": 445,
+        "pre": 0,
+        "post": 0,
+        "original": 89,
+        "heads_only": 89,
+        "v18": 93
+      },
+      "harmed": {
+        "raw": 8,
+        "dura": 145,
+        "gain": 154,
+        "reference": 148,
+        "pre": 1,
+        "post": 0,
+        "original": 325,
+        "heads_only": 324,
+        "v18": 322
+      },
+      "active": 45,
+      "gain_reference": 1591
+    },
+    "disturbed": {
+      "n": 5400,
+      "counts": {
+        "raw": 4104,
+        "dura": 3092,
+        "gain": 3236,
+        "reference": 3507,
+        "pre": 4092,
+        "post": 4091,
+        "original": 4541,
+        "heads_only": 4544,
+        "v18": 4540
+      },
+      "fixed": {
+        "raw": 0,
+        "dura": 1307,
+        "gain": 1160,
+        "reference": 890,
+        "pre": 3,
+        "post": 0,
+        "original": 179,
+        "heads_only": 175,
+        "v18": 183
+      },
+      "harmed": {
+        "raw": 13,
+        "dura": 308,
+        "gain": 305,
+        "reference": 306,
+        "pre": 4,
+        "post": 0,
+        "original": 629,
+        "heads_only": 628,
+        "v18": 632
+      },
+      "active": 93,
+      "gain_reference": 3217
+    }
+  }
+}
