@@ -27,9 +27,14 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement:
+    if measurement=="refinement":
+        from refinement import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="refine_run.py"
+    elif measurement:
         from measurement import RUN, ARMS as arms
         root=ROOT.parent/RUN
+        runner="measure_run.py"
     root.mkdir(exist_ok=False)
     logs=root/"logs"
     logs.mkdir()
@@ -42,14 +47,14 @@ def schedule(measurement=False):
             queue.append((side+"-"+kind,script,[*args,side],[side+"-"+n for n in needs],
                           root/side/artifact if artifact else None,gpu))
         if measurement:
-            add("smoke","measure_run.py",["smoke"],[],None)
+            add("smoke",runner,["smoke"],[],None)
             for arm in reversed(arms):
                 previous=side+"-smoke"
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
                     if stage=="score" and side=="lora":
                         continue
                     key=f"{side}-{stage}-{arm}"
-                    queue.append((key,"measure_run.py",[stage,side,arm],[previous],
+                    queue.append((key,runner,[stage,side,arm],[previous],
                                   root/side/arm/artifact,stage!="score"))
                     previous=key
             continue
@@ -115,6 +120,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"]):
         raise ValueError(sys.argv[1:])
-    schedule(len(sys.argv)>1)
+    schedule(sys.argv[1] if len(sys.argv)>1 else False)

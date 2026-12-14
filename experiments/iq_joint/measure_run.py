@@ -85,8 +85,10 @@ def held(side,arm,out,net,ref,exact):
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")
-    if arm in ("S3","S4"):
+    if arm in ("S3","S4","S5","S6","S7","S8"):
         modes.append("time")
+    if arm in ("S7","S8"):
+        modes.append("inverse")
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
@@ -113,6 +115,11 @@ def held(side,arm,out,net,ref,exact):
 def predict(side,arm,out):
     validate_source(side,arm,b.read(out/"frozen.json"))
     net=load(out/"final.pt",NativeMeasurement(arm)).cuda().eval().requires_grad_(False)
+    predict_native(side,arm,out,net)
+
+
+@torch.no_grad()
+def predict_native(side,arm,out,net):
     ref,exact,_=b.get_reader(side)
     held(side,arm,out,net,ref,exact)
     start=time.monotonic()

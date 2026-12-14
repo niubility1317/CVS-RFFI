@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["refinement"]:
+    from refinement import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 
 HOME=Path("E:/type10-7")
 ART=HOME/"local_artifacts"/RUN
@@ -113,7 +116,7 @@ def main():
                 raise RuntimeError("Unexpected incomplete matrix")
             note("ANALYZED",f"双侧 {len(SIDES)*len(ARMS)} 行完成全量七景与独立评分",REPORT/"report.md")
             break
-        time.sleep(240 if sys.argv[1:]==["measurement"] else 60)
+        time.sleep(240)
 
 
 if __name__=="__main__":
