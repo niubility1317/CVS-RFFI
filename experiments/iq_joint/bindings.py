@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 PROJECT = Path("/home/szu2070436088/2510044040/CV-SincNet")
-RUN = "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r01"
+RUN = "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
 RUNS = PROJECT/"runs"
 ROOT = RUNS/RUN
 REL = PROJECT/"releases"

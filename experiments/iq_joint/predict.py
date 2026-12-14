@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from bindings import (ROOT, VIEWS, read, save, get_reader, tensor, forward, observed,
                       CONTINUE, CLASSES, held_ids, roles, ARMS, SEED)
-from model import JointIQ, power
+from iq_inverse import JointIQ, power
 from fit import load, policy, fine_reader
 
 

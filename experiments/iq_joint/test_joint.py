@@ -4,12 +4,18 @@ import unittest
 import numpy as np
 import torch
 from bindings import roles, VIEWS, save
-from model import action, adjoint, divergence, gradient, JointIQ, paired_loss
+from iq_inverse import action, adjoint, divergence, gradient, JointIQ, paired_loss
 from predict import check_frozen
 from score import validate, summarize
 
 
 class JointTests(unittest.TestCase):
+    def test_legacy_model_name_is_free(self):
+        import sys
+        import fit
+        self.assertNotIn("model", sys.modules)
+        self.assertFalse(Path(fit.__file__).with_name("model.py").exists())
+
     def test_real_adjoint(self):
         z, q, mirror=torch.randn(3,2,256,dtype=torch.complex128)
         h=torch.randn(2,6,256,dtype=z.dtype)

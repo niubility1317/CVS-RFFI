@@ -66,8 +66,6 @@ def schedule():
             else:
                 failed[key]=rc
             print("END",key,"PASS" if ok else "FAILED",rc,flush=True)
-        if failed and not running:
-            break
         ready=[j for j in queue if set(j[3])<=done]
         if not failed and ready:
             ready.sort(key=lambda j:0 if "-score-" in j[0] or "-predict-" in j[0] else 1)
@@ -92,6 +90,8 @@ def schedule():
                    done=sorted(done),failed=failed,pending=[t[0] for t in queue])
         save(root/"state.tmp",state)
         (root/"state.tmp").replace(root/"state.json")
+        if failed and not running:
+            break
         if running or queue:
             time.sleep(12)
     if failed:

@@ -7,7 +7,7 @@ import torch
 from torch.nn import functional as F
 from bindings import (ROOT, SEED, ROLES, N, CLASSES, PRETRAIN, CONTINUE, VIEWS,
                       read, save, roles, held_ids, tensor, get_reader, forward)
-from model import JointIQ, paired_loss, power
+from iq_inverse import JointIQ, paired_loss, power
 
 
 def export(path, obj):
