@@ -66,7 +66,8 @@ def locate(blocks):
 
 def recording(task):
     archive, member, source = task
-    slots = np.arange(N) if source else np.linspace(0, N-1, 256, dtype=int)
+    stop = N+80 if source else N
+    slots = np.arange(stop) if source else np.linspace(0, N-1, 256, dtype=int)
     values, positions = [], []
     with zipfile.ZipFile(archive) as z, z.open(member) as stream:
         initial = np.frombuffer(stream.read((PERIOD+320)*16), dtype="<c16")
@@ -78,7 +79,7 @@ def recording(task):
         else:
             stream.read((offset-len(initial))*16)
             pending = initial[:0]
-        for start in range(0, N, 40):
+        for start in range(0, stop, 40):
             x = np.frombuffer(stream.read((PERIOD*40-len(pending))*16), dtype="<c16")
             if len(pending):
                 x = np.concatenate((pending, x))
@@ -96,15 +97,20 @@ def recording(task):
             positions.append(take*PERIOD+pos)
             old = x
         last = np.concatenate((old, np.frombuffer(stream.read(320*16), dtype="<c16")))
-        take = slots[slots >= N-40]
-        blocks = np.lib.stride_tricks.sliding_window_view(last, PERIOD+320)[(take-N+40)*PERIOD]
+        take = slots[slots >= stop-40]
+        blocks = np.lib.stride_tricks.sliding_window_view(last, PERIOD+320)[(take-stop+40)*PERIOD]
         sig, pos = locate(blocks)
         values.append(sig)
         positions.append(take*PERIOD+pos)
     positions = offset+np.concatenate(positions)
-    if len(positions) != len(slots) or np.any(np.diff(positions) < 240):
+    wave = np.concatenate(values)
+    if source:
+        # A stream discontinuity may put the same preamble across two searches.
+        keep = np.flatnonzero(np.diff(positions, prepend=-320) >= 320)[:N]
+        wave, positions = wave[keep], positions[keep]
+    if len(positions) != (N if source else len(slots)) or np.any(np.diff(positions) < 320):
         raise ValueError(f"Repeated source support in {member}")
-    return np.concatenate(values), positions
+    return wave, positions
 
 
 def save(root, key, value):
