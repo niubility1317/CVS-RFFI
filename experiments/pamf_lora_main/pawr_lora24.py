@@ -10,106 +10,39 @@ import numpy as np
 from . import five_direct as direct
 from .five_direct import read, write, TARGET, SEEDS, VIEWS, LIMIT
 
-RUN = '20261214-phase1-lora-pawr18-practical-m24-r01'
+PARENT = '20261214-phase1-lora-pawr18-practical-m24-r01'
+RUN = '20261214-phase1-lora-pawr18-practical-m24-r02'
 MOD = 'experiments.pamf_lora_main.pawr_lora24'
 CROSS = '20261214-phase1-pawr-v18-crosschannel-s2026122450-r01'
 STAR = '20261213-phase1-lora-star-direct-m3-r01'
 PAM = '20261213-phase1-lora-pamf18-direct-m3-r01'
 SAT = '20261213-phase1-lora-pamf18-sat-m3-r02'
 METHODS = (*direct.METHODS, 'star', 'pamf', 'sat')
-TEACHER = 2026121461
+TEACHER = 2026092702
 SEED = 2026121462
 
 
-def setup_teacher(rt):
+def reader(rt):
+    """User-selected satellite-augmented W24 PAMF, fixed before target access."""
+    import torch
     from . import pamf18_sat
     w = pamf18_sat.setup(rt)
-    w.BACKBONE_SEEDS[TEACHER] = 2026092701
-    return w
-
-
-def teacher(rt):
-    import torch
-    from functools import partial
-    w = setup_teacher(rt)
-    from .wisig_w24 import (WARM, EPOCHS, STEPS, U_BATCH, Reader, seed_all, source_inputs, dsp,
-        tensor, batches, scratch_repl_lr_factor, warm_input, fast_repl, WarmGraph)
-    seed = TEACHER
-    row = w.TUNE_ROWS['full_lr_strong']
-    out = Path(rt['run_root'])/'teacher'
-    out.mkdir()
-    seed_all(seed)
-    f = Reader('cuda:0',seed=seed)
-    seed_all(seed)
-    l, (yn, rn) = source_inputs(rt, 'L_s', row['mode'])
-    stats = dsp.calibration(l)
-    np.savez(out/'normalization.npz', median=stats[0], scale=stats[1])
-    def cuda(x):
-        return tensor(x,'cuda:0')
-    def iq(x):
-        return cuda(dsp.normalize(x, stats))
-    x, y, rx = iq(l), cuda(yn), cuda(rn)
-    u, ur = source_inputs(rt, 'U_s', row['mode'])
-    u, ur = iq(u), cuda(ur)
-    opt = torch.optim.AdamW(f.parameters(),lr=row['lr'],weight_decay=row['wd'],fused=True)
-    scheduler = torch.optim.lr_scheduler.LambdaLR(opt,partial(scratch_repl_lr_factor,
-                   warm=WARM*STEPS,decay_end=EPOCHS*STEPS))
-    rng = np.random.default_rng(721)
-    gen = torch.Generator(device='cuda:0').manual_seed(seed)
-    noise_gen = torch.Generator(device='cuda:0').manual_seed(seed+11)
-    step = 0
-    graph = WarmGraph(f)
-    with (out/'epochs.jsonl').open('x',encoding='utf8') as log:
-        for epoch in range(1,105):
-            start_epoch = time.monotonic()
-            f.train()
-            joint = epoch > WARM
-            if epoch == WARM+1:
-                del graph
-                torch.cuda.empty_cache()
-            indices = cuda(np.concatenate(list(batches(yn,rn,rng)))).split(32)
-            order = torch.randperm(len(u),device='cuda:0',generator=gen)[:STEPS*U_BATCH]
-            sl, su, accepted = 0., 0., 0
-            for i,pos in zip(indices,order.split(U_BATCH),strict=True):
-                step += 1
-                opt.zero_grad(set_to_none=True)
-                if not joint:
-                    lab = graph(warm_input(x[i],row,noise_gen),y[i])
-                else:
-                    lab, unlab, n = fast_repl(f,x[i],y[i],rx[i],u[pos],ur[pos],step,row)
-                    su += float(unlab)
-                    accepted += n
-                torch.nn.utils.clip_grad_norm_(f.parameters(),5.,error_if_nonfinite=True)
-                opt.step()
-                scheduler.step()
-                sl += float(lab)
-            if step != STEPS*epoch:
-                raise ValueError('Wrong W24 step count')
-            rec = dict(epoch=epoch,step=step,L_loss=sl/STEPS,U_loss=su/STEPS,U_accepted=accepted,
-                       U_seen=STEPS*U_BATCH if joint else 0,lr=opt.param_groups[0]['lr'],
-                       update_seconds=time.monotonic()-start_epoch)
-            log.write(json.dumps(rec,allow_nan=False)+chr(10))
-            log.flush()
-            print('TEACHER', epoch, step, rec['L_loss'], accepted, flush=True)
-    if step != 9152:
-        raise ValueError('Wrong teacher budget')
-    torch.save(f.state_dict(), out/'final.pt')
-    write(out/'frozen.json', dict(seed=seed, backbone_seed=2026092701, steps=step, initialization='scratch',
-        target_reads=0, U_truth_reads=0, selection='fixed E104'))
-
-
-def reader(rt):
-    import torch
-    w = setup_teacher(rt)
-    folder = Path(rt['run_root'])/'teacher'
-    if read(folder/'frozen.json') != dict(seed=TEACHER, backbone_seed=2026092701, steps=9152, initialization='scratch',
-            target_reads=0, U_truth_reads=0, selection='fixed E104'):
-        raise ValueError('Not the new teacher')
+    name = f'pamf-{TEACHER}'
+    folder = Path(rt['run_root']).parent/SAT/'F'/name
+    cfg = read(folder/'resolved.json')
+    meta = read(folder/'complete.json')
+    pamf18_sat.validate(meta,TEACHER,name)
+    if (cfg['initialization'] != 'scratch' or cfg['satellite_ce'] != .68
+            or cfg['satellite_draws'] != 2 or cfg['satellite_seed'] != 2026112548
+            or cfg['backbone_seed'] != w.BACKBONE_SEEDS[TEACHER] or cfg['seed'] != TEACHER
+            or meta['frozen']['epoch'] != 112 or cfg['row'] != w.TUNE_ROWS['full_lr_strong']):
+        raise ValueError('Expected the fixed E112 satellite teacher')
     f = w.Reader('cuda:0',seed=TEACHER)
-    f.load_state_dict(torch.load(folder/'final.pt',map_location='cpu',weights_only=True))
+    f.load_state_dict(torch.load(folder/'best.pt',map_location='cpu',weights_only=True),strict=True)
     f.eval().requires_grad_(False)
     with np.load(folder/'normalization.npz') as d:
-        stats = d['median'], d['scale']
+        stats = d['median'],d['scale']
+    print('TEACHER_FROZEN',SAT,name,112,flush=True)
 
     def classify(x):
         a = np.asarray(x.tolist(), dtype=np.complex64)
@@ -191,52 +124,20 @@ def restore_modules(v,folder):
     return modules[0], modules[1:]
 
 
-def waveform(rt):
-    import torch
-    project = Path(rt['project'])
-    folder = Path(rt['run_root'])/'front'
+def inherit_waveform(root):
+    # Carry through only this task's teacher-independent stages, never its old decisions.
+    import shutil
+    parent = root.parent/PARENT/'front'
+    info = read(parent/'waveform.json')
+    if (info['initialization']!='scratch' or info['seed']!=SEED or info['old_weights']!=0
+            or (info['timing'],info['branches'],info['directions']) != (1900,3200,2400)):
+        raise ValueError('Unexpected waveform provenance')
+    folder = root/'front'
     folder.mkdir()
-    a,v = library(project)
-    torch.manual_seed(SEED)
-    net = branches(v)
-    bank,ids,_,_,_ = v.h.weak.roles(project,'lora')
-    print('SOURCE_U',len(ids),'scratch',flush=True)
-    pairs = list(v.p.r.trace.trace_views(project,'lora',bank,ids))
-    x = pairs[0][2]
-    views = torch.stack([t[0] for t in pairs])
-    if views.shape != (3,1800,8192):
-        raise ValueError('Unregistered waveform inputs')
-    v.h.weak.sync.fit_time(net.timer,(x,views.transpose(0,1),None),'lora')
-    a.train_branches(v,net,x,views,4,SEED)
-    torch.save(net.state_dict(),folder/'branches.pt')
-    blocks, counts = [], []
-    with torch.no_grad():
-        for y,z,clean in pairs:
-            used = 0
-            for obs,sig,truth in zip(y.split(6),z.split(6),clean.split(6),strict=True):
-                raw = v.p.cf.training_triplet(obs.cuda(),sig.cuda()).flatten(0,1)
-                lag = net.timer.predict(raw).reshape(len(obs),3)
-                keep = (lag == lag[:,:1]).all(1)
-                if not keep.any():
-                    continue
-                states = net(raw).reshape(len(obs),3,5,-1)[keep]
-                terms,_ = v.p.cf.output_targets(states[:,:,(2,4)].transpose(1,2),truth.cuda()[keep])
-                if not torch.isfinite(terms).all():
-                    raise ValueError('Non-finite paired target')
-                blocks.append((states[:,:2].contiguous().cpu(),terms.cpu()))
-                used += len(states)
-            counts.append(used)
-            print('TRIPLETS',counts,flush=True)
-    if counts[0] != 1800 or min(counts) == 0:
-        raise ValueError('Missing source group')
-    values = [torch.cat(z) for z in zip(*blocks)]
-    del blocks
-    history = {}
-    for mode in ('decorrelated','local'):
-        model,history[mode] = v.p.fit(values,mode,6)
-        torch.save(model.state_dict(),folder/(mode+'.pt'))
-    write(folder/'waveform.json',dict(initialization='scratch',seed=SEED,counts=counts,
-          timing=1900,branches=3200,directions=2400,history=history,old_weights=0))
+    for name in ('branches.pt','local.pt','decorrelated.pt','waveform.json'):
+        shutil.copyfile(parent/name,folder/name)
+    write(folder/'lineage.json',dict(waveform_run=PARENT,teacher_run=SAT,teacher_seed=TEACHER,
+                                   teacher_epoch=112,prior_decisions_used=False))
 
 
 def gates(v,net,nets,reader,clean,views,folds,batch,classes):
@@ -295,7 +196,7 @@ def decisions(rt):
     print('FITTING',len(views),len(clean),flush=True)
     params,route,stats = torch.no_grad()(gates)(v,net,nets,teach,clean,views,folds[mask],16,10)
     torch.save(dict(params=params,route=route),folder/'decisions.pt')
-    write(folder/'frozen.json', dict(run=RUN,initialization='scratch',teacher=TEACHER,
+    write(folder/'frozen.json', dict(run=RUN,waveform_run=PARENT,teacher_run=SAT,teacher=TEACHER,teacher_epoch=112,
             fit=960,draws=4,folds=4,readout='marginal',target_reads=0,U_truth_reads=0))
     print('SOURCE_FROZEN',flush=True)
 
@@ -495,10 +396,14 @@ def dispatch(rt,path):
             if jobs:
                 key,*args = jobs[0]
                 cmd = [rt['python'],'-u','-m',MOD,key,str(root/'source.json')
-                       if key in ('teacher','waveform','decisions','smoke') else path,*map(str,args)]
+                       if key in ('decisions','smoke') else path,*map(str,args)]
                 label = '-'.join([key,*map(str,args)])
-                need = dict(teacher=10000,waveform=9500,decisions=9000,restore=7000,predict=5400,smoke=0)[key]
+                need = dict(decisions=9000,restore=7000,predict=5400,smoke=0)[key]
                 used = {g for _,g in active.values()}
+                for pid,g in read(root.parent/PARENT/'state.json')['active'].values():
+                    proc = Path('/proc')/str(pid)
+                    if (proc/'cwd').resolve() == Path(rt['project'])/'releases'/(PARENT+'-release'):
+                        used.add(g)
                 free = [-1] if key=='smoke' else [i for i,mb,_ in direct.slots() if i not in used and mb>=need]
                 if free:
                     gpu = free[0]
@@ -513,7 +418,7 @@ def dispatch(rt,path):
             if active or jobs:
                 time.sleep(4)
     stage([('smoke',)])
-    stage([('waveform',),('teacher',)])
+    inherit_waveform(root)
     stage([('decisions',)])
     stage([('restore',i) for i in range(5)])
     stage([('predict',m,s) for s in SEEDS for m in METHODS])
@@ -567,14 +472,14 @@ def main():
     torch.set_num_threads(2)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-    if action in ('teacher','waveform','decisions','smoke'):
+    if action in ('decisions','smoke'):
         if any('target' in k or 'query' in k for k in rt):
             raise ValueError('Source task received target paths')
         if action=='smoke':
             c = direct.job_config(prior(rt,direct.RUN),'riei',direct.OLD,'smoke',0)
             direct.configure(c)
             return direct.smoke(c)
-        return {'teacher':teacher,'waveform':waveform,'decisions':decisions}[action](rt)
+        return decisions(rt)
     if action=='restore':
         return restored(rt,int(args[0]))
     if action=='predict':
