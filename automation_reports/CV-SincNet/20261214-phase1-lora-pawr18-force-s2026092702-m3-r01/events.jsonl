@@ -1,0 +1,3 @@
+{"at": "2026-12-14T13:14:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T13:15:43+00:00", "status": "RUNNING", "note": "源域真实模型对齐已通过。八个分片 PID/CWD/命令行、GPU 和预测日志已核实，全部冻结后本地读取真值。", "evidence": ["E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/growth.txt"], "row_id": null}
+{"at": "2026-12-14T13:29:12+00:00", "status": "ANALYZED", "note": "VERIFIED。三路各 210000 次预测，七景独立评分，原门控全量复原零差异。强制 PAWR 六景 62.0972%，直通 71.5617%。", "evidence": ["E:/type10-7/automation_reports/CV-SincNet/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/report.md"], "row_id": null}

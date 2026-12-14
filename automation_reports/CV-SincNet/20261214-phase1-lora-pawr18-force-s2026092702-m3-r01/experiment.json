@@ -1,0 +1,225 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-lora-pawr18-force-s2026092702-m3-r01",
+  "group_id": "phase1-lora-pawr-forced",
+  "display_name": "LoRa PAWR-Net 强制恢复七景配对诊断",
+  "description": "冻结星地增强 PAMF 2026092702 和同一套已训练波形模块，三条始终恢复路径与原直通、原门控配对。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "pawr",
+    "practical"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261214-phase1-lora-pawr18-practical-m24-r02",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261213-phase1-lora-five-direct-m15-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-14 用户要求关闭门控，在同一增强 PAMF 702 上分别测试 DURA、实增益和强制 PAWR-Net 七景识别。",
+  "code": {
+    "commit": "2a469bdf74be37d40bd5d573a741e3ca6220b768",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off; local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 点 1 MS/s 原生 IQ。恢复后各 F 沿用原输入，W24 仅 PAMF。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "原 Full practical 七景和物理顺序，训练用源 U 独立模拟。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "源 U 不读真实 TX，教师只用源 L 标签和源 U 伪标签。",
+    "claim_scope": "已曝光 LoRa 目标集。固定单种子冻结推理对照。"
+  },
+  "checkpoint": {
+    "initialization": "frozen inference only",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/branches.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/local.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/decorrelated.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/front/decisions.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt"
+    ],
+    "contract_check_ref": "experiments/pamf_lora_main/pawr_force.py",
+    "provenance_verdict": "恢复器 r02、增强 PAMF E112 同一源域划分，冻结前未读目标、U 真值。波形参数取自 r01 的独立从零初始化。",
+    "selection_rule": "用户固定 2026092702 E112 与 r02 恢复器。无新增选模和调参。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261214-phase1-lora-pawr18-force-s2026092702-m3-r01",
+    "gpu_policy": "N607 0–7，各卡最多 1 个本任务，已有训练计入两进程。可用显存至少 6500 MiB。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u - < E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/publish.py",
+    "stop_rule": "真实源 smoke 失败、协议/输入不符、非有限值、缓存或 worker 技术失败时停止派发并保留已有结果，健康进程自然完成。无性能停止或重排。"
+  },
+  "expected_artifacts": [
+    "predictions/shard-*/complete.json and 105 prediction arrays",
+    "readout/scores.json, comparison.csv, gate.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "Macro-F1",
+      "paired delta",
+      "recoveries",
+      "regressions",
+      "route utility"
+    ],
+    "dimensions": [
+      "method",
+      "scene",
+      "gate"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.pawr_force_score E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "force-dura",
+      "method": "dura",
+      "purpose": "always on dura",
+      "config_ref": "experiments/pamf_lora_main/pawr_force.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native forced",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "frozen inference 210000 packets per arm",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/readout/dura",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_force dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "expected_artifacts": [
+        "predictions/shard-*/complete.json and 105 prediction arrays",
+        "readout/scores.json, comparison.csv, gate.csv"
+      ]
+    },
+    {
+      "row_id": "force-gain",
+      "method": "gain",
+      "purpose": "always on gain",
+      "config_ref": "experiments/pamf_lora_main/pawr_force.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native forced",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "frozen inference 210000 packets per arm",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/readout/gain",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_force dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "expected_artifacts": [
+        "predictions/shard-*/complete.json and 105 prediction arrays",
+        "readout/scores.json, comparison.csv, gate.csv"
+      ]
+    },
+    {
+      "row_id": "force-forced",
+      "method": "forced",
+      "purpose": "always on forced",
+      "config_ref": "experiments/pamf_lora_main/pawr_force.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native forced",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "frozen inference 210000 packets per arm",
+      "output_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01/readout/forced",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/controller.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_force dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-force-s2026092702-m3-r01-release/runtime.json",
+      "expected_artifacts": [
+        "predictions/shard-*/complete.json and 105 prediction arrays",
+        "readout/scores.json, comparison.csv, gate.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "同一接收输入和同一计数，每景 15 × 2000。只关闭最外层直通条件，保留时延、参考选择、方向、符号及剂量。",
+    "诊断记录源回归截距、逐景收益、采纳、净纠错及漏纠错，结果不回流。"
+  ],
+  "registered_at": "2026-12-14T13:14:08+00:00"
+}
