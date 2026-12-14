@@ -2,7 +2,7 @@
 
 本表收录当前研究工作树中有独立登记的 PAWR-Net 运行。运行状态来自各目录最后一条事件。技术重试、源域回放和独立复验保留各自条目。摘录用于帮助定位，每份原报告都有对应数据口径，含样本、基线、覆盖率和逐包结果。
 
-本次检索找到 137 个登记运行，其中 137 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
+本次检索找到 138 个登记运行，其中 138 个附报告。正式报告、源 V 真值和源 U 伪类别诊断的证据口径见[综合评审](PAWR_RECOVERY_ALGORITHM_REVIEW_20261212.md)。
 
 | 实验 | 方案 | 登记状态 | 原报告与摘录 |
 |---|---|---|---|
@@ -143,3 +143,4 @@
 | 2403–r01 | PAWR-Net 2403　正向信道估计、共轭梯度与学习先验 | ANALYZED | V36 在 WiSig 为 4,464/5,400，较原 DURA 和定版分别 −656、−655。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-forward-cg-lora-wisig-s2026122403-r01/report.md) |
 | 2413–r01 | PAWR-Net 2413　保留整包恢复器的支内滤波与逐包方向组合 | ANALYZED | V40 的 DURA 更新在 LoRa 六次同能量撤除中均显示正贡献，合计 +13 条。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-branch-subspace-lora-wisig-s2026122413-r01/report.md) |
 | 2423–r01 | PAWR-Net 2423　四段联合试探与双支波形修正 | ANALYZED | 预登记的 V44 在 WiSig 相对原生和定版分别为 +5、+3，在 LoRa 分别为 −10、+3。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-local-tangents-lora-wisig-s2026122423-r01/report.md) |
+| 2433–r01 | PAWR-Net 2433　同一观测的时移与相位响应 | ANALYZED | 这轮改变了两条路径生成候选的方式。 [原报告](../automation_reports/CV-SincNet/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/report.md) |

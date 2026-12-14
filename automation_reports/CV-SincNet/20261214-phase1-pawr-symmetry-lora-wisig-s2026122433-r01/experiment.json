@@ -1,0 +1,253 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01",
+  "group_id": "pawr-packet-branch-selection",
+  "display_name": "PAWR same-packet symmetry responses and signed loss protection",
+  "description": "Fit same-packet response models on paired same-domain full estimators. Compare V45 clock response, V46 carrier response, V47 learned response and V48 learned signed axis selection with independent gain and harm supervision.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAWR-Net",
+    "counterfactual",
+    "ranking",
+    "adoption",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+    "20261212-phase1-pawr-base-withdrawal-lora-wisig-s2026122243-r01",
+    "20261212-phase1-pawr-dose-equations-lora-wisig-s2026122223-r01",
+    "20261212-phase1-pawr-orthogonal-dose-lora-wisig-s2026122233-r01",
+    "20261212-phase1-pawr-moment-inversion-lora-wisig-s2026122183-r01",
+    "20261212-phase1-pawr-separated-fields-lora-wisig-s2026122133-r01",
+    "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+    "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+    "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+    "20261212-phase1-pawr-tilt-replication-lora-wisig-s2026122103-r01",
+    "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+    "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+    "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+    "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+    "20261212-phase1-pawr-frozen-components-lora-wisig-s2026121993-r01",
+    "20261212-phase1-pawr-dose-reversal-lora-wisig-s2026121983-r01",
+    "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+    "20261212-phase1-pawr-peer-repeat-lora-wisig-s2026121963-r01",
+    "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+    "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+    "20261211-phase1-pawr-identity-routing-lora-wisig-s2026121241-r01",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "b736f80b2dd6e74b3be42baac0c4e9ba28337f11",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01-release",
+    "environment": "N607 CVS-RFFI Python 3.10, Torch 2.1, FP32, separate CUDA worker per side. No true labels.",
+    "config_refs": [
+      "experiments/pamf_lora_main/pawr_split_symmetry.py",
+      "experiments/pamf_lora_main/pawr_split_local_tangents.py",
+      "experiments/pamf_lora_main/pawr_split_branch_subspace.py",
+      "experiments/pamf_lora_main/pawr_split_direct_inverse.py",
+      "experiments/pamf_lora_main/pawr_split_carrier_frames.py",
+      "experiments/pamf_lora_main/pawr_split_timing_recovery.py",
+      "experiments/pamf_lora_main/pawr_split_adapter_swap.py",
+      "experiments/pamf_lora_main/pawr_split_branch_bending.py",
+      "experiments/pamf_lora_main/pawr_split_private_directions.py",
+      "experiments/pamf_lora_main/pawr_split_coded_segments.py",
+      "experiments/pamf_lora_main/pawr_split_packet_projection.py",
+      "experiments/pamf_lora_main/pawr_split_output_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_output_counterfactual.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_shape.py",
+      "experiments/pamf_lora_main/pawr_split_component_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_base_withdrawal.py",
+      "experiments/pamf_lora_main/pawr_split_tilt_replication.py",
+      "experiments/pamf_lora_main/pawr_split_orthogonal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_dose_equations.py",
+      "experiments/pamf_lora_main/pawr_split_moment_inversion.py",
+      "experiments/pamf_lora_main/pawr_split_coupled_operators.py",
+      "experiments/pamf_lora_main/pawr_split_phase_cycle.py",
+      "experiments/pamf_lora_main/pawr_split_residual_roles.py",
+      "experiments/pamf_lora_main/pawr_split_crossfit_fields.py",
+      "experiments/pamf_lora_main/pawr_split_separated_fields.py",
+      "experiments/pamf_lora_main/pawr_split_tangent_residual.py",
+      "experiments/pamf_lora_main/pawr_split_repeated_risk.py",
+      "experiments/pamf_lora_main/pawr_split_innovation_tilt.py",
+      "experiments/pamf_lora_main/pawr_split_conditional_response.py",
+      "experiments/pamf_lora_main/pawr_split_signed_frames.py",
+      "experiments/pamf_lora_main/pawr_split_frame_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_joint_waveform.py",
+      "experiments/pamf_lora_main/pawr_split_separate_utilities.py",
+      "experiments/pamf_lora_main/pawr_split_frozen_components.py",
+      "experiments/pamf_lora_main/pawr_split_dose_reversal.py",
+      "experiments/pamf_lora_main/pawr_split_balanced_peer.py",
+      "experiments/pamf_lora_main/pawr_split_peer_repeat.py",
+      "experiments/pamf_lora_main/pawr_split_weak_transfer.py",
+      "experiments/pamf_lora_main/pawr_split_native_rebuild.py",
+      "experiments/pamf_lora_main/pawr_split_launch.py",
+      "experiments/pamf_lora_main/pawr_local_equal_dose.py",
+      "experiments/pamf_lora_main/pawr_split_n607.sh"
+    ]
+  },
+  "data": {
+    "dataset": "Separate WiSig ManySig Main and LoRa native Multi-RX",
+    "representation": "complex IQ 256 or 8192",
+    "contract_ref": "Own side independently trained branches with same-domain frozen V17 stack; 1800 paired U waveform training group, 960 U decision training group with frozen pseudo-label teacher only for gate fitting, no new use of 240 calibration packets. Source V, real TX, target and opposite domain excluded.",
+    "physical_ids_ref": "Historical source U group zero of 2103 per side, 450 packets disjoint from 1800 waveform, 960 decision, 240 calibration and prior 5400 evaluations. All relevant source roles checked by existing helpers.",
+    "split_id": "Training branch role of 1943 only. 2103 exposed hold groups and draws excluded from waveform fitting, 2113 risk reference inherited from disjoint 960 gate packets.",
+    "roles": {
+      "U_s": "1800 paired IQ waveform training, 960 decision students using frozen same-domain clean pseudo-labels and signed teacher probe responses, held 450 replay only.",
+      "V": null,
+      "target": null
+    },
+    "leo_config_ref": "Clean and two sector views with paired clean targets and same-IQ clock and phase response views. Two independent channel draws on the gate group, matched 18-20 and 42-44 on held 450 with severity seed 2026122103."
+  },
+  "permissions": {
+    "regime": "Independent source-only, same-side names and frozen teachers only",
+    "query_use": "No target access",
+    "claim_scope": "Source-U pseudo-correctness and mechanism replay. No true TX, source V or target."
+  },
+  "checkpoint": {
+    "initialization": "New symmetry network and signed gates fit from scratch. Frozen original own-domain DURA and real gain, same comparison and reference stack as 2363, frozen 2323 decisions.pt at a0bdad9935dd809b82b746e972972a324c3c30ea from the same side. Frozen 2293 decorrelated.pt and local.pt at commit 519e826776500d207df8d7c7f6ba044a16be8144. Frozen own-side teachers WiSig Tri-SIG-TIME SSL F0 and LoRa W24 E104 for decisions. No classifier at deployment. Existing 2193 source-only comparison and 2223 archive.",
+    "sources": [
+      "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+      "20261213-phase1-pawr-packet-projection-lora-wisig-s2026122293-r01",
+      "20261212-phase1-pawr-phase-cycle-lora-wisig-s2026122193-r01",
+      "20261212-phase1-pawr-repeated-risk-lora-wisig-s2026122113-r01",
+      "20261212-phase1-pawr-conditional-response-lora-wisig-s2026122053-r01",
+      "20261212-phase1-pawr-nested-response-lora-wisig-s2026122083-r01",
+      "20261212-phase1-pawr-signed-frames-lora-wisig-s2026122033-r01",
+      "20261212-phase1-pawr-frame-transfer-lora-wisig-s2026122023-r01",
+      "20261212-phase1-pawr-joint-waveform-lora-wisig-s2026122013-r01",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r02",
+      "20261212-phase1-pawr-separate-utilities-lora-wisig-s2026122003-r01",
+      "20261212-phase1-pawr-balanced-peer-lora-wisig-s2026121973-r01",
+      "20261212-phase1-pawr-weak-transfer-lora-wisig-s2026121943-r01",
+      "20261212-phase1-pawr-timing-recovery-lora-wisig-s2026121933-r01",
+      "Same-domain 1241 route, F0 or W24 E104 frozen default head. Fixed PAWR control only."
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "Same physical roles and same-domain upstream provenance as 2363 and 2323, fixed recorded source weights. Prior 18-20 exposed, extra 42-44 on same physical packets. No classifier gradient, no target query.",
+    "selection_rule": "V48 protected primary. All four fixed versions measured versus baseline, PAWR, V17 and learned reference, natural and energy matched interventions at 0.003. Require both branches positive and both baselines beaten on every draw, clean preservation then independent physical confirmation before official tests.",
+    "teacher": "Original WiSig Tri-SIG-TIME SSL F0 and LoRa PAMF W24 E104 supply own frozen source pseudo classes only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-symmetry-root",
+    "gpu_policy": "N607 WiSig GPU 2 and LoRa GPU 4, one process per GPU.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01 symmetry 2 4 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/controller.log 2>&1 &",
+    "stop_rule": "Stop affected worker on mismatch in roles, wrong source, failed non-query check, wrong parent artifact, nonfinite result or unequal matched dose. Preserve other tasks and artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/gate.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/response.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/interventions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/source-u.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/source-u.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/gate.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/response.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/interventions.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Frozen teacher retention versus native, PAWR, V17, raw, reference, solo D and G, own endpoints, clean, per draw net corrections, paired harms, dose, active, learned reference counts."
+    ],
+    "dimensions": [
+      "domain",
+      "physical packet",
+      "scene",
+      "panel",
+      "mode"
+    ],
+    "prediction_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py",
+    "scorer_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Fit same-packet response models on paired same-domain full estimators. Compare V45 clock response, V46 carrier response, V47 learned response and V48 learned signed axis selection with independent gain and harm supervision.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py",
+      "data_overrides": {
+        "dataset": "wisig"
+      },
+      "seeds": {
+        "model": 2026122433,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Seed 2026122433 paired full packet training and initialization. Gate folds locked by 2323 U role. Replay seed 2026122103.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Exposed 18-20, additional channel draws 42-44.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "New paired IQ model 3200 steps AdamW 0.001 cosine 0.00002 wd 0.01 clip 1 batch 32/8 full packets. Equal ordinary and whitened loss with solo and joint regret plus .12 angular penalty. 960 gate training packets 4 draws, 33 teacher trials at signed 0.003 and 0.012 including V17 solo, paired ridge 4.0. Separate gain and harm terms, conservative 0.7 SD choice for V48. Final 0.003 RMS on matched windows. Reversal and fourfold amplification are diagnostic only.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01 symmetry 2 4 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/gate.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/response.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/wisig/interventions.pt"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "Fit same-packet response models on paired same-domain full estimators. Compare V45 clock response, V46 carrier response, V47 learned response and V48 learned signed axis selection with independent gain and harm supervision.",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py",
+      "resolved_config_ref": "experiments/pamf_lora_main/pawr_split_symmetry.py",
+      "data_overrides": {
+        "dataset": "lora"
+      },
+      "seeds": {
+        "model": 2026122433,
+        "split": 2026121973,
+        "data": 2026121241,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122103
+      },
+      "seed_notes": "Seed 2026122433 paired full packet training and initialization. Gate folds locked by 2323 U role. Replay seed 2026122103.",
+      "k": null,
+      "scenario": "2103 historical U both sides. Exposed 18-20, additional channel draws 42-44.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "New paired IQ model 3200 steps AdamW 0.001 cosine 0.00002 wd 0.01 clip 1 batch 32/8 full packets. Equal ordinary and whitened loss with solo and joint regret plus .12 angular penalty. 960 gate training packets 4 draws, 33 teacher trials at signed 0.003 and 0.012 including V17 solo, paired ridge 4.0. Separate gain and harm terms, conservative 0.7 SD choice for V48. Final 0.003 RMS on matched windows. Reversal and fourfold amplification are diagnostic only.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/source-u.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01-release && nohup bash experiments/pamf_lora_main/pawr_split_n607.sh /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01 symmetry 2 4 </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/controller.log 2>&1 &",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/source-u.log",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/source-u.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/gate.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/response.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-symmetry-lora-wisig-s2026122433-r01/lora/interventions.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Full DURA and real gain use one input and learned reference. Four further same-observation views: reflected fractional shift +/-0.5, phase +/- pi*(0.35+0.5*centered_time). Same synchronization lag, inverse transforms and complex registration. Even/odd responses drive independent temporal and spectral mixers.",
+    "New paired IQ model 3200 steps AdamW 0.001 cosine 0.00002 wd 0.01 clip 1 batch 32/8 full packets. Equal ordinary and whitened loss with solo and joint regret plus .12 angular penalty. 960 gate training packets 4 draws, 33 teacher trials at signed 0.003 and 0.012 including V17 solo, paired ridge 4.0. Separate gain and harm terms, conservative 0.7 SD choice for V48. Final 0.003 RMS on matched windows. Reversal and fourfold amplification are diagnostic only.",
+    "Same 2103 source group 0, 18-20 plus 42-44. No TX, V, LoRa final 180 or target. V17 and original controls matched on historical draws. Post-frozen source U screening."
+  ],
+  "registered_at": "2026-12-14T05:39:39+00:00"
+}
