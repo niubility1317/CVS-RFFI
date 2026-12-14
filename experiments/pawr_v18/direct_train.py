@@ -18,8 +18,30 @@ DIRECTION_STEPS = 2400
 BASELINE = "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01"
 
 
-def train_front(v, front, pairs, count):
+def waveform_loss(t, target):
+    """Keep the transmitted gauge; compare local spectra at three native resolutions."""
+    power = target.abs().square().mean(-1).clamp_min(1e-6)
+    error = (t[:,1:]-target[:,None]).abs().square().mean(-1)/power[:,None]
+    iq = error[:,(1,3)].sum(1)+.2*error[:,(0,2)].sum(1)
+    spectra = []
+    z = torch.cat((target[:,None],t[:,(2,4)]),1)
+    for size in (64,128,256):
+        window = torch.hann_window(size, device=t.device, dtype=t.real.dtype)
+        frames = z.unfold(-1,size,size//2)*window
+        p = torch.fft.fft(frames,norm="ortho").abs().square()
+        scale = p[:,:1].mean((-2,-1),keepdim=True).clamp_min(1e-4)
+        logp = torch.log1p(p/scale)
+        spectra.append((logp[:,1:]-logp[:,:1]).square().mean((-2,-1)).sum(1))
+    return (iq+.05*torch.stack(spectra).mean(0)).mean()
+
+
+def train_front(v, front, pairs, count, recipe):
     sync = v.h.weak.sync
+    if recipe == "waveform":
+        # Front provides time-aligned IQ to the solver. Initialize its residual delay at zero.
+        kernel = front.dura.frozen.estimator.initial_kernel
+        kernel.zero_()
+        kernel[0] = 1
     obs = torch.cat([y for y, _, _ in pairs])
     truth = torch.cat([x for _, _, x in pairs])
     lags = torch.cat([sync.peak_lag(y.cuda(), x.cuda())[0].cpu()
@@ -36,8 +58,12 @@ def train_front(v, front, pairs, count):
         # One continuous optimizer. Transfer supervision from known paired lag to measured lag.
         use = torch.rand((len(y),), generator=rng).cuda() < min(1., 2.*step/STEPS)
         t = front(y, torch.where(use, predicted, lag))
-        errors = [v.q.dual.simple_loss(w,t[:,0],x) for w in t.unbind(1)[1:]]
-        loss = errors[1]+errors[3]+.2*(errors[0]+errors[2])+F.cross_entropy(logits, lag+sync.SPAN)
+        if recipe == "waveform":
+            paired = waveform_loss(t,x)
+        else:
+            errors = [v.q.dual.simple_loss(w,t[:,0],x) for w in t.unbind(1)[1:]]
+            paired = errors[1]+errors[3]+.2*(errors[0]+errors[2])
+        loss = paired+F.cross_entropy(logits, lag+sync.SPAN)
         loss.backward()
         for m in (front.timer,front.dura,front.gain):
             nn.utils.clip_grad_norm_(m.parameters(),1.,error_if_nonfinite=True)
@@ -210,8 +236,10 @@ def assess(v,project,side,root,frozen,pre,reader,classes,batch):
     return result
 
 
-def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source):
+def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source, recipe):
     """The training boundary: no history, benchmark records or old restoration weights."""
+    if recipe not in ("aligned","waveform"):
+        raise ValueError("Unknown pairing recipe")
     length,classes,batch = {"wisig":(256,6,96),"lora":(8192,10,16)}[side]
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
@@ -224,7 +252,7 @@ def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source):
     pairs = list(pair_source())
     if len(pairs)!=3 or any(len(p)!=3 or any(z.shape!=(1800,length) for z in p) for p in pairs):
         raise ValueError("Expected clean and two practical source views")
-    train_front(v,front,pairs,48 if length==256 else 4)
+    train_front(v,front,pairs,48 if length==256 else 4,recipe)
     values = targets(v,front,pairs,batch//2)
     heads = train_directions(v,values,24 if length==256 else 6)
     del pairs,values
@@ -238,7 +266,8 @@ def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source):
     return frozen,pre,reader,classes,batch
 
 
-def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pair_source, decision_source):
+def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pair_source, decision_source,
+                     *, recipe="aligned"):
     """Fit from one domain's authorized U tensors in a fresh output folder.
 
     Both ID lists are physical packet IDs, in the same order as the corresponding
@@ -256,10 +285,10 @@ def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pai
     from experiments.pamf_lora_main import pawr_split_private_directions as v
     root = Path(root)
     root.mkdir(parents=True,exist_ok=False)
-    return fit_and_freeze(v,root,side,reader_factory,pair_source,decision_source)[0]
+    return fit_and_freeze(v,root,side,reader_factory,pair_source,decision_source,recipe)[0]
 
 
-def run(project, root, side):
+def run(project, root, side, recipe="aligned"):
     import retrain
     start = time.monotonic()
     v = retrain.setup(project)
@@ -287,10 +316,10 @@ def run(project, root, side):
         return clean,views,folds[mask]
 
     fit = rows = None
-    frozen,pre,reader,classes,batch = fit_and_freeze(v,root,side,make_reader,paired,decision_views)
+    frozen,pre,reader,classes,batch = fit_and_freeze(v,root,side,make_reader,paired,decision_views,recipe)
     elapsed = time.monotonic()-start
     result = assess(v,project,side,root,frozen,pre,reader,classes,batch)
-    summary = dict(side=side,seed=SEED,initialization="scratch",old_restoration_weights=0,
+    summary = dict(side=side,recipe=recipe,seed=SEED,initialization="scratch",old_restoration_weights=0,
                    front_steps=STEPS,direction_steps=DIRECTION_STEPS,fit_seconds=elapsed,
                    total_seconds=time.monotonic()-start,peak_bytes=torch.cuda.max_memory_allocated(),
                    waveform_packets=1800,decision_packets=960,held_packets=450,results=result)
@@ -300,4 +329,4 @@ def run(project, root, side):
 
 
 if __name__=="__main__":
-    run(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3])
+    run(Path(sys.argv[1]),Path(sys.argv[2]),*sys.argv[3:])
