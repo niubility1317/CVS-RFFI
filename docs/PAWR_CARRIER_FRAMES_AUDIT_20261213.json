@@ -1,0 +1,8016 @@
+{
+  "wisig": {
+    "run": "20261213-phase1-pawr-carrier-frames-lora-wisig-s2026122363-r01",
+    "side": "wisig",
+    "differences": {
+      "controls": 0,
+      "reference": 0,
+      "v17_actions": 0,
+      "route": 0,
+      "enabled": 0,
+      "active": 0
+    },
+    "panels": {
+      "prior": {
+        "controls": {
+          "native": 2554,
+          "pawr": 2554,
+          "reference": 2554,
+          "v17": 2558
+        },
+        "rows": 2700,
+        "active": 2700,
+        "methods": {
+          "expanded": {
+            "count": 2558,
+            "credit": {
+              "new_both": 2,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 1,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 1,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                3,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 4,
+              "interval": [
+                -1,
+                10
+              ],
+              "gains": 5,
+              "harms": 1,
+              "positive_packets": 4,
+              "negative_packets": 1,
+              "repeats": [
+                0,
+                4,
+                0
+              ]
+            },
+            "reference": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                3,
+                0
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  7
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 2,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 390,
+                "interval": [
+                  341,
+                  440
+                ],
+                "gains": 436,
+                "harms": 46,
+                "positive_packets": 235,
+                "negative_packets": 15,
+                "repeats": [
+                  148,
+                  128,
+                  114
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 2561,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2558,
+                2556,
+                2556,
+                2556
+              ],
+              "reversal": {
+                "net": 2,
+                "interval": [
+                  -3,
+                  7
+                ],
+                "gains": 4,
+                "harms": 2,
+                "positive_packets": 4,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  3,
+                  -2
+                ]
+              }
+            },
+            "large": {
+              "upper": 2573,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2556,
+                2554,
+                2557,
+                2559
+              ],
+              "reversal": {
+                "net": -3,
+                "interval": [
+                  -12,
+                  6
+                ],
+                "gains": 10,
+                "harms": 13,
+                "positive_packets": 10,
+                "negative_packets": 13,
+                "repeats": [
+                  -3,
+                  4,
+                  -4
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 2556,
+            "credit": {
+              "new_both": 2,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 0,
+                "unique_packets": 0,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 0,
+                "unique_packets": 0,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 2,
+              "interval": [
+                -4,
+                8
+              ],
+              "gains": 5,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                2,
+                0
+              ]
+            },
+            "reference": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": -2,
+              "interval": [
+                -6,
+                2
+              ],
+              "gains": 1,
+              "harms": 3,
+              "positive_packets": 1,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -2,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  0,
+                  0
+                ],
+                "gains": 0,
+                "harms": 0,
+                "positive_packets": 0,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 390,
+                "interval": [
+                  340,
+                  441
+                ],
+                "gains": 435,
+                "harms": 45,
+                "positive_packets": 235,
+                "negative_packets": 15,
+                "repeats": [
+                  149,
+                  126,
+                  115
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  0,
+                  0
+                ],
+                "gains": 0,
+                "harms": 0,
+                "positive_packets": 0,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": -2,
+              "interval": [
+                -6,
+                2
+              ],
+              "gains": 1,
+              "harms": 3,
+              "positive_packets": 1,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -2,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2559,
+              "added": 1,
+              "missed": 3,
+              "delta": -2,
+              "new_both": 1,
+              "unique_packets": 1,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                1,
+                0,
+                2
+              ],
+              "sign_counts": [
+                2556,
+                2555,
+                2556,
+                2555
+              ],
+              "reversal": {
+                "net": 1,
+                "interval": [
+                  -2,
+                  5
+                ],
+                "gains": 2,
+                "harms": 1,
+                "positive_packets": 2,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 2569,
+              "added": 3,
+              "missed": 7,
+              "delta": -4,
+              "new_both": 3,
+              "unique_packets": 3,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                1,
+                2
+              ],
+              "missed_by_draw": [
+                1,
+                2,
+                4
+              ],
+              "sign_counts": [
+                2559,
+                2556,
+                2554,
+                2553
+              ],
+              "reversal": {
+                "net": 6,
+                "interval": [
+                  -2,
+                  15
+                ],
+                "gains": 12,
+                "harms": 6,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  3,
+                  1
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 2558,
+            "credit": {
+              "new_both": 3,
+              "hurt_both": 0,
+              "rescues": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 1,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                3,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 4,
+              "interval": [
+                -2,
+                11
+              ],
+              "gains": 6,
+              "harms": 2,
+              "positive_packets": 5,
+              "negative_packets": 2,
+              "repeats": [
+                2,
+                2,
+                0
+              ]
+            },
+            "reference": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                3,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                -4,
+                4
+              ],
+              "gains": 2,
+              "harms": 2,
+              "positive_packets": 2,
+              "negative_packets": 2,
+              "repeats": [
+                2,
+                -2,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 391,
+                "interval": [
+                  341,
+                  441
+                ],
+                "gains": 436,
+                "harms": 45,
+                "positive_packets": 236,
+                "negative_packets": 15,
+                "repeats": [
+                  151,
+                  126,
+                  114
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2559,
+              "added": 1,
+              "missed": 3,
+              "delta": -2,
+              "new_both": 1,
+              "unique_packets": 1,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                1,
+                2
+              ],
+              "sign_counts": [
+                2558,
+                2554,
+                2555,
+                2554
+              ],
+              "reversal": {
+                "net": 4,
+                "interval": [
+                  -1,
+                  10
+                ],
+                "gains": 5,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  3,
+                  1,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 2569,
+              "added": 2,
+              "missed": 6,
+              "delta": -4,
+              "new_both": 2,
+              "unique_packets": 2,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                2
+              ],
+              "missed_by_draw": [
+                2,
+                1,
+                3
+              ],
+              "sign_counts": [
+                2560,
+                2553,
+                2555,
+                2551
+              ],
+              "reversal": {
+                "net": 9,
+                "interval": [
+                  0,
+                  18
+                ],
+                "gains": 15,
+                "harms": 6,
+                "positive_packets": 13,
+                "negative_packets": 5,
+                "repeats": [
+                  5,
+                  3,
+                  1
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 2557,
+            "credit": {
+              "new_both": 3,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "damage": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 1,
+                "harms": 1
+              },
+              "G": {
+                "consistent": 0,
+                "unique_packets": 0,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 3,
+              "interval": [
+                -1,
+                8
+              ],
+              "gains": 4,
+              "harms": 1,
+              "positive_packets": 4,
+              "negative_packets": 1,
+              "repeats": [
+                2,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 3,
+              "interval": [
+                -2,
+                9
+              ],
+              "gains": 5,
+              "harms": 2,
+              "positive_packets": 4,
+              "negative_packets": 2,
+              "repeats": [
+                1,
+                2,
+                0
+              ]
+            },
+            "reference": {
+              "net": 3,
+              "interval": [
+                -1,
+                8
+              ],
+              "gains": 4,
+              "harms": 1,
+              "positive_packets": 4,
+              "negative_packets": 1,
+              "repeats": [
+                2,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": -1,
+              "interval": [
+                -5,
+                3
+              ],
+              "gains": 2,
+              "harms": 3,
+              "positive_packets": 2,
+              "negative_packets": 3,
+              "repeats": [
+                1,
+                -2,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 1,
+                "interval": [
+                  -2,
+                  5
+                ],
+                "gains": 2,
+                "harms": 1,
+                "positive_packets": 2,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 0,
+                "interval": [
+                  -3,
+                  3
+                ],
+                "gains": 1,
+                "harms": 1,
+                "positive_packets": 1,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  0,
+                  0
+                ],
+                "gains": 0,
+                "harms": 0,
+                "positive_packets": 0,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 389,
+                "interval": [
+                  340,
+                  439
+                ],
+                "gains": 435,
+                "harms": 46,
+                "positive_packets": 236,
+                "negative_packets": 15,
+                "repeats": [
+                  150,
+                  125,
+                  114
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  0,
+                  0
+                ],
+                "gains": 0,
+                "harms": 0,
+                "positive_packets": 0,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": -1,
+              "interval": [
+                -5,
+                2
+              ],
+              "gains": 1,
+              "harms": 2,
+              "positive_packets": 1,
+              "negative_packets": 2,
+              "repeats": [
+                -1,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2559,
+              "added": 2,
+              "missed": 4,
+              "delta": -2,
+              "new_both": 2,
+              "unique_packets": 2,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                1,
+                0
+              ],
+              "missed_by_draw": [
+                1,
+                1,
+                2
+              ],
+              "sign_counts": [
+                2557,
+                2554,
+                2555,
+                2554
+              ],
+              "reversal": {
+                "net": 3,
+                "interval": [
+                  -2,
+                  9
+                ],
+                "gains": 5,
+                "harms": 2,
+                "positive_packets": 4,
+                "negative_packets": 2,
+                "repeats": [
+                  2,
+                  1,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 2571,
+              "added": 3,
+              "missed": 5,
+              "delta": -2,
+              "new_both": 3,
+              "unique_packets": 3,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                2
+              ],
+              "missed_by_draw": [
+                2,
+                0,
+                3
+              ],
+              "sign_counts": [
+                2560,
+                2554,
+                2554,
+                2550
+              ],
+              "reversal": {
+                "net": 10,
+                "interval": [
+                  1,
+                  19
+                ],
+                "gains": 17,
+                "harms": 7,
+                "positive_packets": 14,
+                "negative_packets": 5,
+                "repeats": [
+                  6,
+                  5,
+                  -1
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 2561,
+            "added": 2,
+            "missed": 2,
+            "delta": 0,
+            "new_both": 2,
+            "unique_packets": 2,
+            "both_harmed": 0,
+            "added_by_draw": [
+              1,
+              1,
+              0
+            ],
+            "missed_by_draw": [
+              0,
+              0,
+              2
+            ],
+            "all_upper": 2563,
+            "only_one": [
+              2,
+              0,
+              0,
+              1
+            ]
+          },
+          "large": {
+            "upper": 2575,
+            "added": 6,
+            "missed": 4,
+            "delta": 2,
+            "new_both": 6,
+            "unique_packets": 6,
+            "both_harmed": 0,
+            "added_by_draw": [
+              1,
+              1,
+              4
+            ],
+            "missed_by_draw": [
+              1,
+              0,
+              3
+            ],
+            "all_upper": 2579,
+            "only_one": [
+              4,
+              2,
+              1,
+              2
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 935,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 640,
+            "gained": 1,
+            "hurt": 1
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 1125,
+            "gained": 0,
+            "hurt": 1
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 0,
+            "gained": 0,
+            "hurt": 0
+          }
+        ]
+      },
+      "redraw": {
+        "controls": {
+          "native": 2561,
+          "pawr": 2562,
+          "reference": 2561,
+          "v17": 2558
+        },
+        "rows": 2700,
+        "active": 2700,
+        "methods": {
+          "expanded": {
+            "count": 2558,
+            "credit": {
+              "new_both": 0,
+              "hurt_both": 3,
+              "rescues": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "damage": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "D": {
+                "consistent": 0,
+                "unique_packets": 0,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 0,
+                "unique_packets": 0,
+                "novel": 0,
+                "harms": 3
+              }
+            },
+            "native": {
+              "net": -3,
+              "interval": [
+                -7,
+                0
+              ],
+              "gains": 0,
+              "harms": 3,
+              "positive_packets": 0,
+              "negative_packets": 3,
+              "repeats": [
+                -1,
+                -1,
+                -1
+              ]
+            },
+            "pawr": {
+              "net": -4,
+              "interval": [
+                -11,
+                3
+              ],
+              "gains": 4,
+              "harms": 8,
+              "positive_packets": 4,
+              "negative_packets": 8,
+              "repeats": [
+                -2,
+                -3,
+                1
+              ]
+            },
+            "reference": {
+              "net": -3,
+              "interval": [
+                -7,
+                0
+              ],
+              "gains": 0,
+              "harms": 3,
+              "positive_packets": 0,
+              "negative_packets": 3,
+              "repeats": [
+                -1,
+                -1,
+                -1
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": -2,
+                "interval": [
+                  -5,
+                  0
+                ],
+                "gains": 0,
+                "harms": 2,
+                "positive_packets": 0,
+                "negative_packets": 2,
+                "repeats": [
+                  0,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "net": -3,
+                "interval": [
+                  -7,
+                  0
+                ],
+                "gains": 0,
+                "harms": 3,
+                "positive_packets": 0,
+                "negative_packets": 3,
+                "repeats": [
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -1,
+                "interval": [
+                  -3,
+                  0
+                ],
+                "gains": 0,
+                "harms": 1,
+                "positive_packets": 0,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  -1,
+                  0
+                ]
+              },
+              {
+                "net": -3,
+                "interval": [
+                  -7,
+                  0
+                ],
+                "gains": 0,
+                "harms": 3,
+                "positive_packets": 0,
+                "negative_packets": 3,
+                "repeats": [
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 397,
+                "interval": [
+                  348,
+                  447
+                ],
+                "gains": 437,
+                "harms": 40,
+                "positive_packets": 238,
+                "negative_packets": 14,
+                "repeats": [
+                  128,
+                  138,
+                  131
+                ]
+              },
+              {
+                "net": -3,
+                "interval": [
+                  -7,
+                  0
+                ],
+                "gains": 0,
+                "harms": 3,
+                "positive_packets": 0,
+                "negative_packets": 3,
+                "repeats": [
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 2564,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2558,
+                2561,
+                2560,
+                2560
+              ],
+              "reversal": {
+                "net": -2,
+                "interval": [
+                  -8,
+                  4
+                ],
+                "gains": 4,
+                "harms": 6,
+                "positive_packets": 4,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  -2,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 2574,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2557,
+                2560,
+                2559,
+                2559
+              ],
+              "reversal": {
+                "net": -2,
+                "interval": [
+                  -11,
+                  7
+                ],
+                "gains": 12,
+                "harms": 14,
+                "positive_packets": 10,
+                "negative_packets": 12,
+                "repeats": [
+                  -1,
+                  0,
+                  -1
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 2563,
+            "credit": {
+              "new_both": 0,
+              "hurt_both": 0,
+              "rescues": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 1,
+              "interval": [
+                -4,
+                6
+              ],
+              "gains": 4,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 5,
+              "interval": [
+                1,
+                10
+              ],
+              "gains": 5,
+              "harms": 0,
+              "positive_packets": 5,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 403,
+                "interval": [
+                  354,
+                  454
+                ],
+                "gains": 442,
+                "harms": 39,
+                "positive_packets": 238,
+                "negative_packets": 12,
+                "repeats": [
+                  132,
+                  139,
+                  132
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 5,
+              "interval": [
+                1,
+                10
+              ],
+              "gains": 5,
+              "harms": 0,
+              "positive_packets": 5,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                2,
+                1
+              ]
+            },
+            "nominal": {
+              "upper": 2566,
+              "added": 2,
+              "missed": 0,
+              "delta": 2,
+              "new_both": 1,
+              "unique_packets": 1,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                1,
+                1
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2563,
+                2560,
+                2561,
+                2561
+              ],
+              "reversal": {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  0,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 2573,
+              "added": 2,
+              "missed": 3,
+              "delta": -1,
+              "new_both": 2,
+              "unique_packets": 2,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                2
+              ],
+              "missed_by_draw": [
+                2,
+                0,
+                1
+              ],
+              "sign_counts": [
+                2560,
+                2557,
+                2560,
+                2558
+              ],
+              "reversal": {
+                "net": 2,
+                "interval": [
+                  -8,
+                  12
+                ],
+                "gains": 13,
+                "harms": 11,
+                "positive_packets": 12,
+                "negative_packets": 9,
+                "repeats": [
+                  5,
+                  -3,
+                  0
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 2563,
+            "credit": {
+              "new_both": 0,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 2,
+                "unique_packets": 2,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 1,
+              "interval": [
+                -4,
+                6
+              ],
+              "gains": 4,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 5,
+              "interval": [
+                1,
+                10
+              ],
+              "gains": 5,
+              "harms": 0,
+              "positive_packets": 5,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 403,
+                "interval": [
+                  354,
+                  453
+                ],
+                "gains": 440,
+                "harms": 37,
+                "positive_packets": 239,
+                "negative_packets": 12,
+                "repeats": [
+                  133,
+                  139,
+                  131
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2564,
+              "added": 1,
+              "missed": 1,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                1,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                1,
+                0
+              ],
+              "sign_counts": [
+                2563,
+                2557,
+                2560,
+                2560
+              ],
+              "reversal": {
+                "net": 3,
+                "interval": [
+                  -1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 2573,
+              "added": 5,
+              "missed": 6,
+              "delta": -1,
+              "new_both": 5,
+              "unique_packets": 5,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                1,
+                3
+              ],
+              "missed_by_draw": [
+                3,
+                1,
+                2
+              ],
+              "sign_counts": [
+                2558,
+                2556,
+                2559,
+                2559
+              ],
+              "reversal": {
+                "net": -1,
+                "interval": [
+                  -11,
+                  9
+                ],
+                "gains": 13,
+                "harms": 14,
+                "positive_packets": 11,
+                "negative_packets": 12,
+                "repeats": [
+                  5,
+                  -4,
+                  -2
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 2563,
+            "credit": {
+              "new_both": 0,
+              "hurt_both": 0,
+              "rescues": [
+                2,
+                0,
+                0,
+                0
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 2,
+                "unique_packets": 2,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 1,
+              "interval": [
+                -4,
+                6
+              ],
+              "gains": 4,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 5,
+              "interval": [
+                1,
+                10
+              ],
+              "gains": 5,
+              "harms": 0,
+              "positive_packets": 5,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 402,
+                "interval": [
+                  353,
+                  452
+                ],
+                "gains": 439,
+                "harms": 37,
+                "positive_packets": 238,
+                "negative_packets": 12,
+                "repeats": [
+                  133,
+                  139,
+                  130
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2564,
+              "added": 1,
+              "missed": 1,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                1,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                1,
+                0
+              ],
+              "sign_counts": [
+                2563,
+                2558,
+                2560,
+                2559
+              ],
+              "reversal": {
+                "net": 4,
+                "interval": [
+                  0,
+                  9
+                ],
+                "gains": 5,
+                "harms": 1,
+                "positive_packets": 5,
+                "negative_packets": 1,
+                "repeats": [
+                  2,
+                  1,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 2574,
+              "added": 5,
+              "missed": 5,
+              "delta": 0,
+              "new_both": 5,
+              "unique_packets": 5,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                0,
+                3
+              ],
+              "missed_by_draw": [
+                3,
+                1,
+                1
+              ],
+              "sign_counts": [
+                2559,
+                2556,
+                2559,
+                2559
+              ],
+              "reversal": {
+                "net": 0,
+                "interval": [
+                  -10,
+                  10
+                ],
+                "gains": 12,
+                "harms": 12,
+                "positive_packets": 11,
+                "negative_packets": 12,
+                "repeats": [
+                  4,
+                  0,
+                  -4
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 2566,
+            "added": 2,
+            "missed": 0,
+            "delta": 2,
+            "new_both": 1,
+            "unique_packets": 1,
+            "both_harmed": 0,
+            "added_by_draw": [
+              0,
+              1,
+              1
+            ],
+            "missed_by_draw": [
+              0,
+              0,
+              0
+            ],
+            "all_upper": 2566,
+            "only_one": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "large": {
+            "upper": 2580,
+            "added": 8,
+            "missed": 2,
+            "delta": 6,
+            "new_both": 8,
+            "unique_packets": 8,
+            "both_harmed": 0,
+            "added_by_draw": [
+              3,
+              1,
+              4
+            ],
+            "missed_by_draw": [
+              2,
+              0,
+              0
+            ],
+            "all_upper": 2582,
+            "only_one": [
+              2,
+              1,
+              2,
+              2
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 940,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 636,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 1124,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 0,
+            "gained": 0,
+            "hurt": 0
+          }
+        ]
+      },
+      "pooled": {
+        "controls": {
+          "native": 5115,
+          "pawr": 5116,
+          "reference": 5115,
+          "v17": 5116
+        },
+        "rows": 5400,
+        "active": 5400,
+        "methods": {
+          "expanded": {
+            "count": 5116,
+            "credit": {
+              "new_both": 2,
+              "hurt_both": 3,
+              "rescues": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "damage": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 1,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 1,
+                "harms": 3
+              }
+            },
+            "native": {
+              "net": 1,
+              "interval": [
+                -4,
+                6
+              ],
+              "gains": 4,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                1,
+                3,
+                0,
+                -1,
+                -1,
+                -1
+              ]
+            },
+            "pawr": {
+              "net": 0,
+              "interval": [
+                -9,
+                9
+              ],
+              "gains": 9,
+              "harms": 9,
+              "positive_packets": 8,
+              "negative_packets": 9,
+              "repeats": [
+                0,
+                4,
+                0,
+                -2,
+                -3,
+                1
+              ]
+            },
+            "reference": {
+              "net": 1,
+              "interval": [
+                -4,
+                6
+              ],
+              "gains": 4,
+              "harms": 3,
+              "positive_packets": 4,
+              "negative_packets": 3,
+              "repeats": [
+                1,
+                3,
+                0,
+                -1,
+                -1,
+                -1
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 0,
+                "interval": [
+                  -4,
+                  4
+                ],
+                "gains": 2,
+                "harms": 2,
+                "positive_packets": 2,
+                "negative_packets": 2,
+                "repeats": [
+                  0,
+                  2,
+                  0,
+                  0,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -5,
+                  5
+                ],
+                "gains": 3,
+                "harms": 3,
+                "positive_packets": 3,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  2,
+                  0,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 1,
+                "interval": [
+                  -4,
+                  7
+                ],
+                "gains": 3,
+                "harms": 2,
+                "positive_packets": 2,
+                "negative_packets": 2,
+                "repeats": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  -1,
+                  0
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -5,
+                  5
+                ],
+                "gains": 3,
+                "harms": 3,
+                "positive_packets": 3,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  2,
+                  0,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 787,
+                "interval": [
+                  705,
+                  871
+                ],
+                "gains": 873,
+                "harms": 86,
+                "positive_packets": 305,
+                "negative_packets": 15,
+                "repeats": [
+                  148,
+                  128,
+                  114,
+                  128,
+                  138,
+                  131
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -5,
+                  5
+                ],
+                "gains": 3,
+                "harms": 3,
+                "positive_packets": 3,
+                "negative_packets": 3,
+                "repeats": [
+                  1,
+                  2,
+                  0,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 5125,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                5116,
+                5117,
+                5116,
+                5116
+              ],
+              "reversal": {
+                "net": 0,
+                "interval": [
+                  -8,
+                  8
+                ],
+                "gains": 8,
+                "harms": 8,
+                "positive_packets": 8,
+                "negative_packets": 8,
+                "repeats": [
+                  1,
+                  3,
+                  -2,
+                  -1,
+                  -2,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 5147,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                5113,
+                5114,
+                5116,
+                5118
+              ],
+              "reversal": {
+                "net": -5,
+                "interval": [
+                  -18,
+                  7
+                ],
+                "gains": 22,
+                "harms": 27,
+                "positive_packets": 18,
+                "negative_packets": 23,
+                "repeats": [
+                  -3,
+                  4,
+                  -4,
+                  -1,
+                  0,
+                  -1
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 5119,
+            "credit": {
+              "new_both": 2,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 3,
+              "interval": [
+                -5,
+                11
+              ],
+              "gains": 9,
+              "harms": 6,
+              "positive_packets": 8,
+              "negative_packets": 6,
+              "repeats": [
+                0,
+                2,
+                0,
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 4,
+              "interval": [
+                1,
+                8
+              ],
+              "gains": 4,
+              "harms": 0,
+              "positive_packets": 4,
+              "negative_packets": 0,
+              "repeats": [
+                1,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 3,
+              "interval": [
+                -3,
+                9
+              ],
+              "gains": 6,
+              "harms": 3,
+              "positive_packets": 6,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -2,
+                0,
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 4,
+                "interval": [
+                  1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 0,
+                "positive_packets": 4,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  2,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 793,
+                "interval": [
+                  710,
+                  877
+                ],
+                "gains": 877,
+                "harms": 84,
+                "positive_packets": 305,
+                "negative_packets": 14,
+                "repeats": [
+                  149,
+                  126,
+                  115,
+                  132,
+                  139,
+                  132
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 3,
+              "interval": [
+                -3,
+                9
+              ],
+              "gains": 6,
+              "harms": 3,
+              "positive_packets": 6,
+              "negative_packets": 3,
+              "repeats": [
+                0,
+                -2,
+                0,
+                2,
+                2,
+                1
+              ]
+            },
+            "nominal": {
+              "upper": 5125,
+              "added": 3,
+              "missed": 3,
+              "delta": 0,
+              "new_both": 2,
+              "unique_packets": 2,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1
+              ],
+              "missed_by_draw": [
+                1,
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                5119,
+                5115,
+                5117,
+                5116
+              ],
+              "reversal": {
+                "net": 3,
+                "interval": [
+                  -2,
+                  8
+                ],
+                "gains": 5,
+                "harms": 2,
+                "positive_packets": 5,
+                "negative_packets": 2,
+                "repeats": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 5142,
+              "added": 5,
+              "missed": 10,
+              "delta": -5,
+              "new_both": 5,
+              "unique_packets": 5,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                1,
+                2,
+                0,
+                0,
+                2
+              ],
+              "missed_by_draw": [
+                1,
+                2,
+                4,
+                2,
+                0,
+                1
+              ],
+              "sign_counts": [
+                5119,
+                5113,
+                5114,
+                5111
+              ],
+              "reversal": {
+                "net": 8,
+                "interval": [
+                  -5,
+                  21
+                ],
+                "gains": 25,
+                "harms": 17,
+                "positive_packets": 21,
+                "negative_packets": 14,
+                "repeats": [
+                  2,
+                  3,
+                  1,
+                  5,
+                  -3,
+                  0
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 5121,
+            "credit": {
+              "new_both": 3,
+              "hurt_both": 0,
+              "rescues": [
+                1,
+                0,
+                3,
+                2
+              ],
+              "damage": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 2,
+                "unique_packets": 2,
+                "novel": 1,
+                "harms": 0
+              },
+              "G": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 6,
+              "interval": [
+                2,
+                11
+              ],
+              "gains": 6,
+              "harms": 0,
+              "positive_packets": 6,
+              "negative_packets": 0,
+              "repeats": [
+                3,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 5,
+              "interval": [
+                -3,
+                13
+              ],
+              "gains": 10,
+              "harms": 5,
+              "positive_packets": 9,
+              "negative_packets": 5,
+              "repeats": [
+                2,
+                2,
+                0,
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 6,
+              "interval": [
+                2,
+                11
+              ],
+              "gains": 6,
+              "harms": 0,
+              "positive_packets": 6,
+              "negative_packets": 0,
+              "repeats": [
+                3,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 5,
+              "interval": [
+                -1,
+                11
+              ],
+              "gains": 7,
+              "harms": 2,
+              "positive_packets": 7,
+              "negative_packets": 2,
+              "repeats": [
+                2,
+                -2,
+                0,
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  1,
+                  10
+                ],
+                "gains": 5,
+                "harms": 0,
+                "positive_packets": 5,
+                "negative_packets": 0,
+                "repeats": [
+                  2,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 794,
+                "interval": [
+                  711,
+                  879
+                ],
+                "gains": 876,
+                "harms": 82,
+                "positive_packets": 306,
+                "negative_packets": 13,
+                "repeats": [
+                  151,
+                  126,
+                  114,
+                  133,
+                  139,
+                  131
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  0,
+                  7
+                ],
+                "gains": 3,
+                "harms": 0,
+                "positive_packets": 3,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": 2,
+              "interval": [
+                0,
+                5
+              ],
+              "gains": 2,
+              "harms": 0,
+              "positive_packets": 2,
+              "negative_packets": 0,
+              "repeats": [
+                2,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 5123,
+              "added": 2,
+              "missed": 4,
+              "delta": -2,
+              "new_both": 1,
+              "unique_packets": 1,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                1,
+                2,
+                0,
+                1,
+                0
+              ],
+              "sign_counts": [
+                5121,
+                5111,
+                5115,
+                5114
+              ],
+              "reversal": {
+                "net": 7,
+                "interval": [
+                  0,
+                  14
+                ],
+                "gains": 9,
+                "harms": 2,
+                "positive_packets": 8,
+                "negative_packets": 2,
+                "repeats": [
+                  3,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 5142,
+              "added": 7,
+              "missed": 12,
+              "delta": -5,
+              "new_both": 7,
+              "unique_packets": 7,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                2,
+                1,
+                1,
+                3
+              ],
+              "missed_by_draw": [
+                2,
+                1,
+                3,
+                3,
+                1,
+                2
+              ],
+              "sign_counts": [
+                5118,
+                5109,
+                5114,
+                5110
+              ],
+              "reversal": {
+                "net": 8,
+                "interval": [
+                  -6,
+                  23
+                ],
+                "gains": 28,
+                "harms": 20,
+                "positive_packets": 22,
+                "negative_packets": 17,
+                "repeats": [
+                  5,
+                  3,
+                  1,
+                  5,
+                  -4,
+                  -2
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 5120,
+            "credit": {
+              "new_both": 3,
+              "hurt_both": 0,
+              "rescues": [
+                3,
+                0,
+                2,
+                1
+              ],
+              "damage": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "D": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 1,
+                "harms": 1
+              },
+              "G": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 0
+              }
+            },
+            "native": {
+              "net": 5,
+              "interval": [
+                0,
+                10
+              ],
+              "gains": 6,
+              "harms": 1,
+              "positive_packets": 6,
+              "negative_packets": 1,
+              "repeats": [
+                2,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "pawr": {
+              "net": 4,
+              "interval": [
+                -3,
+                12
+              ],
+              "gains": 9,
+              "harms": 5,
+              "positive_packets": 8,
+              "negative_packets": 5,
+              "repeats": [
+                1,
+                2,
+                0,
+                0,
+                -1,
+                2
+              ]
+            },
+            "reference": {
+              "net": 5,
+              "interval": [
+                0,
+                10
+              ],
+              "gains": 6,
+              "harms": 1,
+              "positive_packets": 6,
+              "negative_packets": 1,
+              "repeats": [
+                2,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "v17": {
+              "net": 4,
+              "interval": [
+                -2,
+                10
+              ],
+              "gains": 7,
+              "harms": 3,
+              "positive_packets": 7,
+              "negative_packets": 3,
+              "repeats": [
+                1,
+                -2,
+                0,
+                2,
+                2,
+                1
+              ]
+            },
+            "natural": [
+              {
+                "net": 3,
+                "interval": [
+                  -1,
+                  8
+                ],
+                "gains": 4,
+                "harms": 1,
+                "positive_packets": 4,
+                "negative_packets": 1,
+                "repeats": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  0,
+                  5
+                ],
+                "gains": 2,
+                "harms": 0,
+                "positive_packets": 2,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 2,
+                "interval": [
+                  -2,
+                  6
+                ],
+                "gains": 3,
+                "harms": 1,
+                "positive_packets": 3,
+                "negative_packets": 1,
+                "repeats": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 791,
+                "interval": [
+                  708,
+                  876
+                ],
+                "gains": 874,
+                "harms": 83,
+                "positive_packets": 306,
+                "negative_packets": 14,
+                "repeats": [
+                  150,
+                  125,
+                  114,
+                  133,
+                  139,
+                  130
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  0,
+                  3
+                ],
+                "gains": 1,
+                "harms": 0,
+                "positive_packets": 1,
+                "negative_packets": 0,
+                "repeats": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "previous": {
+              "net": -1,
+              "interval": [
+                -5,
+                2
+              ],
+              "gains": 1,
+              "harms": 2,
+              "positive_packets": 1,
+              "negative_packets": 2,
+              "repeats": [
+                -1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 5123,
+              "added": 3,
+              "missed": 5,
+              "delta": -2,
+              "new_both": 2,
+              "unique_packets": 2,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0
+              ],
+              "missed_by_draw": [
+                1,
+                1,
+                2,
+                0,
+                1,
+                0
+              ],
+              "sign_counts": [
+                5120,
+                5112,
+                5115,
+                5113
+              ],
+              "reversal": {
+                "net": 7,
+                "interval": [
+                  0,
+                  15
+                ],
+                "gains": 10,
+                "harms": 3,
+                "positive_packets": 9,
+                "negative_packets": 3,
+                "repeats": [
+                  2,
+                  1,
+                  0,
+                  2,
+                  1,
+                  1
+                ]
+              }
+            },
+            "large": {
+              "upper": 5145,
+              "added": 8,
+              "missed": 10,
+              "delta": -2,
+              "new_both": 8,
+              "unique_packets": 8,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                0,
+                2,
+                2,
+                0,
+                3
+              ],
+              "missed_by_draw": [
+                2,
+                0,
+                3,
+                3,
+                1,
+                1
+              ],
+              "sign_counts": [
+                5119,
+                5110,
+                5113,
+                5109
+              ],
+              "reversal": {
+                "net": 10,
+                "interval": [
+                  -4,
+                  25
+                ],
+                "gains": 29,
+                "harms": 19,
+                "positive_packets": 20,
+                "negative_packets": 16,
+                "repeats": [
+                  6,
+                  5,
+                  -1,
+                  4,
+                  0,
+                  -4
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 5127,
+            "added": 4,
+            "missed": 2,
+            "delta": 2,
+            "new_both": 3,
+            "unique_packets": 3,
+            "both_harmed": 0,
+            "added_by_draw": [
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            "missed_by_draw": [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            "all_upper": 5129,
+            "only_one": [
+              2,
+              1,
+              0,
+              1
+            ]
+          },
+          "large": {
+            "upper": 5155,
+            "added": 14,
+            "missed": 6,
+            "delta": 8,
+            "new_both": 14,
+            "unique_packets": 14,
+            "both_harmed": 0,
+            "added_by_draw": [
+              1,
+              1,
+              4,
+              3,
+              1,
+              4
+            ],
+            "missed_by_draw": [
+              1,
+              0,
+              3,
+              2,
+              0,
+              0
+            ],
+            "all_upper": 5161,
+            "only_one": [
+              6,
+              3,
+              3,
+              4
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 1875,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 1276,
+            "gained": 1,
+            "hurt": 1
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 2249,
+            "gained": 0,
+            "hurt": 1
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 0,
+            "gained": 0,
+            "hurt": 0
+          }
+        ]
+      }
+    }
+  },
+  "lora": {
+    "run": "20261213-phase1-pawr-carrier-frames-lora-wisig-s2026122363-r01",
+    "side": "lora",
+    "differences": {
+      "controls": 0,
+      "reference": 0,
+      "v17_actions": 0,
+      "route": 0,
+      "enabled": 0,
+      "active": 0
+    },
+    "panels": {
+      "prior": {
+        "controls": {
+          "native": 2279,
+          "pawr": 2278,
+          "reference": 2277,
+          "v17": 2274
+        },
+        "rows": 2700,
+        "active": 2700,
+        "methods": {
+          "expanded": {
+            "count": 2274,
+            "credit": {
+              "new_both": 13,
+              "hurt_both": 14,
+              "rescues": [
+                4,
+                2,
+                4,
+                3
+              ],
+              "damage": [
+                6,
+                5,
+                5,
+                0
+              ],
+              "D": {
+                "consistent": 10,
+                "unique_packets": 10,
+                "novel": 5,
+                "harms": 6
+              },
+              "G": {
+                "consistent": 4,
+                "unique_packets": 4,
+                "novel": 2,
+                "harms": 1
+              }
+            },
+            "native": {
+              "net": -5,
+              "interval": [
+                -16,
+                6
+              ],
+              "gains": 13,
+              "harms": 18,
+              "positive_packets": 13,
+              "negative_packets": 17,
+              "repeats": [
+                -7,
+                -2,
+                4
+              ]
+            },
+            "pawr": {
+              "net": -4,
+              "interval": [
+                -19,
+                10
+              ],
+              "gains": 23,
+              "harms": 27,
+              "positive_packets": 23,
+              "negative_packets": 25,
+              "repeats": [
+                -9,
+                0,
+                5
+              ]
+            },
+            "reference": {
+              "net": -3,
+              "interval": [
+                -14,
+                8
+              ],
+              "gains": 13,
+              "harms": 16,
+              "positive_packets": 13,
+              "negative_packets": 15,
+              "repeats": [
+                -7,
+                -1,
+                5
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 6,
+                "interval": [
+                  -2,
+                  14
+                ],
+                "gains": 12,
+                "harms": 6,
+                "positive_packets": 11,
+                "negative_packets": 5,
+                "repeats": [
+                  0,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  -6,
+                  8
+                ],
+                "gains": 7,
+                "harms": 6,
+                "positive_packets": 7,
+                "negative_packets": 6,
+                "repeats": [
+                  -3,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  13
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  12
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 10,
+                "negative_packets": 6,
+                "repeats": [
+                  0,
+                  1,
+                  3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  13
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 11,
+                "negative_packets": 6,
+                "repeats": [
+                  -1,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 264,
+                "interval": [
+                  211,
+                  316
+                ],
+                "gains": 375,
+                "harms": 111,
+                "positive_packets": 199,
+                "negative_packets": 57,
+                "repeats": [
+                  80,
+                  90,
+                  94
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 2305,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2274,
+                2257,
+                2273,
+                2254
+              ],
+              "reversal": {
+                "net": 20,
+                "interval": [
+                  3,
+                  37
+                ],
+                "gains": 41,
+                "harms": 21,
+                "positive_packets": 34,
+                "negative_packets": 16,
+                "repeats": [
+                  0,
+                  8,
+                  12
+                ]
+              }
+            },
+            "large": {
+              "upper": 2373,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2256,
+                2212,
+                2237,
+                2212
+              ],
+              "reversal": {
+                "net": 44,
+                "interval": [
+                  8,
+                  80
+                ],
+                "gains": 124,
+                "harms": 80,
+                "positive_packets": 73,
+                "negative_packets": 51,
+                "repeats": [
+                  7,
+                  17,
+                  20
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 2270,
+            "credit": {
+              "new_both": 9,
+              "hurt_both": 18,
+              "rescues": [
+                5,
+                1,
+                4,
+                2
+              ],
+              "damage": [
+                8,
+                2,
+                6,
+                3
+              ],
+              "D": {
+                "consistent": 11,
+                "unique_packets": 11,
+                "novel": 6,
+                "harms": 15
+              },
+              "G": {
+                "consistent": 7,
+                "unique_packets": 7,
+                "novel": 2,
+                "harms": 1
+              }
+            },
+            "native": {
+              "net": -9,
+              "interval": [
+                -20,
+                2
+              ],
+              "gains": 12,
+              "harms": 21,
+              "positive_packets": 11,
+              "negative_packets": 20,
+              "repeats": [
+                -2,
+                -6,
+                -1
+              ]
+            },
+            "pawr": {
+              "net": -8,
+              "interval": [
+                -22,
+                6
+              ],
+              "gains": 20,
+              "harms": 28,
+              "positive_packets": 17,
+              "negative_packets": 26,
+              "repeats": [
+                -4,
+                -4,
+                0
+              ]
+            },
+            "reference": {
+              "net": -7,
+              "interval": [
+                -18,
+                3
+              ],
+              "gains": 12,
+              "harms": 19,
+              "positive_packets": 11,
+              "negative_packets": 18,
+              "repeats": [
+                -2,
+                -5,
+                0
+              ]
+            },
+            "v17": {
+              "net": -4,
+              "interval": [
+                -18,
+                10
+              ],
+              "gains": 21,
+              "harms": 25,
+              "positive_packets": 18,
+              "negative_packets": 24,
+              "repeats": [
+                5,
+                -4,
+                -5
+              ]
+            },
+            "natural": [
+              {
+                "net": -3,
+                "interval": [
+                  -13,
+                  7
+                ],
+                "gains": 12,
+                "harms": 15,
+                "positive_packets": 11,
+                "negative_packets": 14,
+                "repeats": [
+                  1,
+                  -5,
+                  1
+                ]
+              },
+              {
+                "net": 3,
+                "interval": [
+                  -4,
+                  10
+                ],
+                "gains": 9,
+                "harms": 6,
+                "positive_packets": 8,
+                "negative_packets": 5,
+                "repeats": [
+                  3,
+                  -2,
+                  2
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -2,
+                "interval": [
+                  -13,
+                  9
+                ],
+                "gains": 15,
+                "harms": 17,
+                "positive_packets": 14,
+                "negative_packets": 16,
+                "repeats": [
+                  2,
+                  -4,
+                  0
+                ]
+              },
+              {
+                "net": 7,
+                "interval": [
+                  -1,
+                  15
+                ],
+                "gains": 13,
+                "harms": 6,
+                "positive_packets": 13,
+                "negative_packets": 6,
+                "repeats": [
+                  1,
+                  3,
+                  3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -2,
+                "interval": [
+                  -13,
+                  9
+                ],
+                "gains": 15,
+                "harms": 17,
+                "positive_packets": 14,
+                "negative_packets": 16,
+                "repeats": [
+                  2,
+                  -4,
+                  0
+                ]
+              },
+              {
+                "net": 264,
+                "interval": [
+                  212,
+                  316
+                ],
+                "gains": 369,
+                "harms": 105,
+                "positive_packets": 190,
+                "negative_packets": 58,
+                "repeats": [
+                  83,
+                  85,
+                  96
+                ]
+              }
+            ],
+            "previous": {
+              "net": -4,
+              "interval": [
+                -17,
+                10
+              ],
+              "gains": 21,
+              "harms": 25,
+              "positive_packets": 18,
+              "negative_packets": 24,
+              "repeats": [
+                5,
+                -4,
+                -5
+              ]
+            },
+            "nominal": {
+              "upper": 2313,
+              "added": 14,
+              "missed": 6,
+              "delta": 8,
+              "new_both": 12,
+              "unique_packets": 12,
+              "both_harmed": 0,
+              "added_by_draw": [
+                8,
+                0,
+                6
+              ],
+              "missed_by_draw": [
+                2,
+                1,
+                3
+              ],
+              "sign_counts": [
+                2270,
+                2278,
+                2261,
+                2272
+              ],
+              "reversal": {
+                "net": -2,
+                "interval": [
+                  -17,
+                  13
+                ],
+                "gains": 30,
+                "harms": 32,
+                "positive_packets": 29,
+                "negative_packets": 31,
+                "repeats": [
+                  -2,
+                  0,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 2376,
+              "added": 29,
+              "missed": 26,
+              "delta": 3,
+              "new_both": 27,
+              "unique_packets": 24,
+              "both_harmed": 1,
+              "added_by_draw": [
+                12,
+                7,
+                10
+              ],
+              "missed_by_draw": [
+                5,
+                8,
+                13
+              ],
+              "sign_counts": [
+                2237,
+                2249,
+                2198,
+                2249
+              ],
+              "reversal": {
+                "net": -12,
+                "interval": [
+                  -44,
+                  19
+                ],
+                "gains": 87,
+                "harms": 99,
+                "positive_packets": 60,
+                "negative_packets": 69,
+                "repeats": [
+                  -1,
+                  4,
+                  -15
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 2270,
+            "credit": {
+              "new_both": 7,
+              "hurt_both": 15,
+              "rescues": [
+                0,
+                7,
+                3,
+                0
+              ],
+              "damage": [
+                2,
+                6,
+                4,
+                5
+              ],
+              "D": {
+                "consistent": 1,
+                "unique_packets": 1,
+                "novel": 0,
+                "harms": 8
+              },
+              "G": {
+                "consistent": 7,
+                "unique_packets": 7,
+                "novel": 2,
+                "harms": 3
+              }
+            },
+            "native": {
+              "net": -9,
+              "interval": [
+                -20,
+                2
+              ],
+              "gains": 10,
+              "harms": 19,
+              "positive_packets": 10,
+              "negative_packets": 18,
+              "repeats": [
+                -2,
+                -5,
+                -2
+              ]
+            },
+            "pawr": {
+              "net": -8,
+              "interval": [
+                -21,
+                5
+              ],
+              "gains": 17,
+              "harms": 25,
+              "positive_packets": 16,
+              "negative_packets": 24,
+              "repeats": [
+                -4,
+                -3,
+                -1
+              ]
+            },
+            "reference": {
+              "net": -7,
+              "interval": [
+                -18,
+                3
+              ],
+              "gains": 10,
+              "harms": 17,
+              "positive_packets": 10,
+              "negative_packets": 16,
+              "repeats": [
+                -2,
+                -4,
+                -1
+              ]
+            },
+            "v17": {
+              "net": -4,
+              "interval": [
+                -16,
+                8
+              ],
+              "gains": 15,
+              "harms": 19,
+              "positive_packets": 13,
+              "negative_packets": 18,
+              "repeats": [
+                5,
+                -3,
+                -6
+              ]
+            },
+            "natural": [
+              {
+                "net": -8,
+                "interval": [
+                  -15,
+                  -2
+                ],
+                "gains": 1,
+                "harms": 9,
+                "positive_packets": 1,
+                "negative_packets": 8,
+                "repeats": [
+                  -1,
+                  -4,
+                  -3
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -13,
+                  9
+                ],
+                "gains": 12,
+                "harms": 14,
+                "positive_packets": 11,
+                "negative_packets": 13,
+                "repeats": [
+                  1,
+                  -3,
+                  0
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -7,
+                "interval": [
+                  -14,
+                  -1
+                ],
+                "gains": 1,
+                "harms": 8,
+                "positive_packets": 1,
+                "negative_packets": 7,
+                "repeats": [
+                  -1,
+                  -4,
+                  -2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -10,
+                  10
+                ],
+                "gains": 13,
+                "harms": 13,
+                "positive_packets": 12,
+                "negative_packets": 13,
+                "repeats": [
+                  2,
+                  1,
+                  -3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -7,
+                "interval": [
+                  -14,
+                  -1
+                ],
+                "gains": 1,
+                "harms": 8,
+                "positive_packets": 1,
+                "negative_packets": 7,
+                "repeats": [
+                  -1,
+                  -4,
+                  -2
+                ]
+              },
+              {
+                "net": 267,
+                "interval": [
+                  215,
+                  318
+                ],
+                "gains": 376,
+                "harms": 109,
+                "positive_packets": 196,
+                "negative_packets": 58,
+                "repeats": [
+                  87,
+                  86,
+                  94
+                ]
+              }
+            ],
+            "previous": {
+              "net": 0,
+              "interval": [
+                -11,
+                11
+              ],
+              "gains": 16,
+              "harms": 16,
+              "positive_packets": 14,
+              "negative_packets": 14,
+              "repeats": [
+                0,
+                1,
+                -1
+              ]
+            },
+            "nominal": {
+              "upper": 2303,
+              "added": 9,
+              "missed": 11,
+              "delta": -2,
+              "new_both": 6,
+              "unique_packets": 6,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                2,
+                5
+              ],
+              "missed_by_draw": [
+                3,
+                3,
+                5
+              ],
+              "sign_counts": [
+                2270,
+                2273,
+                2270,
+                2258
+              ],
+              "reversal": {
+                "net": 12,
+                "interval": [
+                  -4,
+                  29
+                ],
+                "gains": 36,
+                "harms": 24,
+                "positive_packets": 31,
+                "negative_packets": 22,
+                "repeats": [
+                  4,
+                  4,
+                  4
+                ]
+              }
+            },
+            "large": {
+              "upper": 2358,
+              "added": 24,
+              "missed": 39,
+              "delta": -15,
+              "new_both": 21,
+              "unique_packets": 20,
+              "both_harmed": 2,
+              "added_by_draw": [
+                8,
+                9,
+                7
+              ],
+              "missed_by_draw": [
+                12,
+                12,
+                15
+              ],
+              "sign_counts": [
+                2241,
+                2248,
+                2230,
+                2237
+              ],
+              "reversal": {
+                "net": 4,
+                "interval": [
+                  -31,
+                  39
+                ],
+                "gains": 105,
+                "harms": 101,
+                "positive_packets": 65,
+                "negative_packets": 63,
+                "repeats": [
+                  -4,
+                  -1,
+                  9
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 2272,
+            "credit": {
+              "new_both": 8,
+              "hurt_both": 14,
+              "rescues": [
+                0,
+                6,
+                4,
+                1
+              ],
+              "damage": [
+                1,
+                9,
+                3,
+                3
+              ],
+              "D": {
+                "consistent": 4,
+                "unique_packets": 4,
+                "novel": 0,
+                "harms": 4
+              },
+              "G": {
+                "consistent": 4,
+                "unique_packets": 4,
+                "novel": 1,
+                "harms": 7
+              }
+            },
+            "native": {
+              "net": -7,
+              "interval": [
+                -18,
+                4
+              ],
+              "gains": 11,
+              "harms": 18,
+              "positive_packets": 10,
+              "negative_packets": 18,
+              "repeats": [
+                -1,
+                -4,
+                -2
+              ]
+            },
+            "pawr": {
+              "net": -6,
+              "interval": [
+                -19,
+                7
+              ],
+              "gains": 18,
+              "harms": 24,
+              "positive_packets": 17,
+              "negative_packets": 24,
+              "repeats": [
+                -3,
+                -2,
+                -1
+              ]
+            },
+            "reference": {
+              "net": -5,
+              "interval": [
+                -16,
+                6
+              ],
+              "gains": 11,
+              "harms": 16,
+              "positive_packets": 10,
+              "negative_packets": 16,
+              "repeats": [
+                -1,
+                -3,
+                -1
+              ]
+            },
+            "v17": {
+              "net": -2,
+              "interval": [
+                -14,
+                11
+              ],
+              "gains": 15,
+              "harms": 17,
+              "positive_packets": 13,
+              "negative_packets": 17,
+              "repeats": [
+                6,
+                -2,
+                -6
+              ]
+            },
+            "natural": [
+              {
+                "net": 0,
+                "interval": [
+                  -6,
+                  5
+                ],
+                "gains": 4,
+                "harms": 4,
+                "positive_packets": 4,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "net": -4,
+                "interval": [
+                  -14,
+                  6
+                ],
+                "gains": 11,
+                "harms": 15,
+                "positive_packets": 11,
+                "negative_packets": 15,
+                "repeats": [
+                  2,
+                  -3,
+                  -3
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 0,
+                "interval": [
+                  -6,
+                  6
+                ],
+                "gains": 4,
+                "harms": 4,
+                "positive_packets": 4,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "net": 1,
+                "interval": [
+                  -11,
+                  13
+                ],
+                "gains": 19,
+                "harms": 18,
+                "positive_packets": 18,
+                "negative_packets": 18,
+                "repeats": [
+                  1,
+                  2,
+                  -2
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 0,
+                "interval": [
+                  -5,
+                  6
+                ],
+                "gains": 4,
+                "harms": 4,
+                "positive_packets": 4,
+                "negative_packets": 4,
+                "repeats": [
+                  2,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "net": 247,
+                "interval": [
+                  196,
+                  298
+                ],
+                "gains": 358,
+                "harms": 111,
+                "positive_packets": 189,
+                "negative_packets": 59,
+                "repeats": [
+                  78,
+                  83,
+                  86
+                ]
+              }
+            ],
+            "previous": {
+              "net": 2,
+              "interval": [
+                -5,
+                9
+              ],
+              "gains": 7,
+              "harms": 5,
+              "positive_packets": 7,
+              "negative_packets": 5,
+              "repeats": [
+                1,
+                1,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2301,
+              "added": 7,
+              "missed": 11,
+              "delta": -4,
+              "new_both": 4,
+              "unique_packets": 4,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                1,
+                4
+              ],
+              "missed_by_draw": [
+                3,
+                2,
+                6
+              ],
+              "sign_counts": [
+                2272,
+                2271,
+                2270,
+                2265
+              ],
+              "reversal": {
+                "net": 7,
+                "interval": [
+                  -9,
+                  24
+                ],
+                "gains": 32,
+                "harms": 25,
+                "positive_packets": 25,
+                "negative_packets": 24,
+                "repeats": [
+                  6,
+                  -1,
+                  2
+                ]
+              }
+            },
+            "large": {
+              "upper": 2345,
+              "added": 18,
+              "missed": 46,
+              "delta": -28,
+              "new_both": 16,
+              "unique_packets": 15,
+              "both_harmed": 3,
+              "added_by_draw": [
+                4,
+                7,
+                7
+              ],
+              "missed_by_draw": [
+                15,
+                13,
+                18
+              ],
+              "sign_counts": [
+                2242,
+                2246,
+                2234,
+                2241
+              ],
+              "reversal": {
+                "net": 1,
+                "interval": [
+                  -30,
+                  32
+                ],
+                "gains": 93,
+                "harms": 92,
+                "positive_packets": 63,
+                "negative_packets": 63,
+                "repeats": [
+                  2,
+                  -6,
+                  5
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 2320,
+            "added": 20,
+            "missed": 5,
+            "delta": 15,
+            "new_both": 16,
+            "unique_packets": 16,
+            "both_harmed": 0,
+            "added_by_draw": [
+              8,
+              2,
+              10
+            ],
+            "missed_by_draw": [
+              2,
+              1,
+              2
+            ],
+            "all_upper": 2325,
+            "only_one": [
+              5,
+              10,
+              2,
+              1
+            ]
+          },
+          "large": {
+            "upper": 2405,
+            "added": 45,
+            "missed": 13,
+            "delta": 32,
+            "new_both": 42,
+            "unique_packets": 37,
+            "both_harmed": 0,
+            "added_by_draw": [
+              18,
+              14,
+              13
+            ],
+            "missed_by_draw": [
+              3,
+              4,
+              6
+            ],
+            "all_upper": 2418,
+            "only_one": [
+              13,
+              18,
+              7,
+              2
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 19,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 15,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 21,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 2645,
+            "gained": 7,
+            "hurt": 5
+          }
+        ]
+      },
+      "redraw": {
+        "controls": {
+          "native": 2238,
+          "pawr": 2242,
+          "reference": 2238,
+          "v17": 2248
+        },
+        "rows": 2700,
+        "active": 2700,
+        "methods": {
+          "expanded": {
+            "count": 2248,
+            "credit": {
+              "new_both": 13,
+              "hurt_both": 6,
+              "rescues": [
+                7,
+                4,
+                3,
+                3
+              ],
+              "damage": [
+                2,
+                1,
+                2,
+                2
+              ],
+              "D": {
+                "consistent": 9,
+                "unique_packets": 9,
+                "novel": 8,
+                "harms": 6
+              },
+              "G": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 1,
+                "harms": 2
+              }
+            },
+            "native": {
+              "net": 10,
+              "interval": [
+                1,
+                20
+              ],
+              "gains": 17,
+              "harms": 7,
+              "positive_packets": 17,
+              "negative_packets": 7,
+              "repeats": [
+                5,
+                3,
+                2
+              ]
+            },
+            "pawr": {
+              "net": 6,
+              "interval": [
+                -6,
+                18
+              ],
+              "gains": 22,
+              "harms": 16,
+              "positive_packets": 20,
+              "negative_packets": 15,
+              "repeats": [
+                5,
+                1,
+                0
+              ]
+            },
+            "reference": {
+              "net": 10,
+              "interval": [
+                1,
+                20
+              ],
+              "gains": 17,
+              "harms": 7,
+              "positive_packets": 17,
+              "negative_packets": 7,
+              "repeats": [
+                5,
+                3,
+                2
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 5,
+                "interval": [
+                  -3,
+                  14
+                ],
+                "gains": 12,
+                "harms": 7,
+                "positive_packets": 12,
+                "negative_packets": 7,
+                "repeats": [
+                  3,
+                  -1,
+                  3
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -4,
+                  12
+                ],
+                "gains": 10,
+                "harms": 6,
+                "positive_packets": 10,
+                "negative_packets": 6,
+                "repeats": [
+                  6,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 8,
+                "interval": [
+                  -1,
+                  17
+                ],
+                "gains": 14,
+                "harms": 6,
+                "positive_packets": 14,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -7,
+                  7
+                ],
+                "gains": 7,
+                "harms": 7,
+                "positive_packets": 7,
+                "negative_packets": 7,
+                "repeats": [
+                  5,
+                  -3,
+                  -2
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 8,
+                "interval": [
+                  -1,
+                  17
+                ],
+                "gains": 14,
+                "harms": 6,
+                "positive_packets": 14,
+                "negative_packets": 6,
+                "repeats": [
+                  2,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 241,
+                "interval": [
+                  193,
+                  289
+                ],
+                "gains": 339,
+                "harms": 98,
+                "positive_packets": 186,
+                "negative_packets": 56,
+                "repeats": [
+                  89,
+                  77,
+                  75
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 2275,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2248,
+                2234,
+                2243,
+                2232
+              ],
+              "reversal": {
+                "net": 16,
+                "interval": [
+                  2,
+                  30
+                ],
+                "gains": 33,
+                "harms": 17,
+                "positive_packets": 28,
+                "negative_packets": 13,
+                "repeats": [
+                  13,
+                  3,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 2350,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                2243,
+                2189,
+                2214,
+                2201
+              ],
+              "reversal": {
+                "net": 42,
+                "interval": [
+                  8,
+                  76
+                ],
+                "gains": 117,
+                "harms": 75,
+                "positive_packets": 73,
+                "negative_packets": 50,
+                "repeats": [
+                  22,
+                  21,
+                  -1
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 2244,
+            "credit": {
+              "new_both": 14,
+              "hurt_both": 10,
+              "rescues": [
+                5,
+                6,
+                3,
+                4
+              ],
+              "damage": [
+                5,
+                4,
+                2,
+                1
+              ],
+              "D": {
+                "consistent": 10,
+                "unique_packets": 10,
+                "novel": 6,
+                "harms": 9
+              },
+              "G": {
+                "consistent": 6,
+                "unique_packets": 6,
+                "novel": 2,
+                "harms": 2
+              }
+            },
+            "native": {
+              "net": 6,
+              "interval": [
+                -5,
+                17
+              ],
+              "gains": 18,
+              "harms": 12,
+              "positive_packets": 18,
+              "negative_packets": 12,
+              "repeats": [
+                -2,
+                4,
+                4
+              ]
+            },
+            "pawr": {
+              "net": 2,
+              "interval": [
+                -11,
+                16
+              ],
+              "gains": 22,
+              "harms": 20,
+              "positive_packets": 20,
+              "negative_packets": 20,
+              "repeats": [
+                -2,
+                2,
+                2
+              ]
+            },
+            "reference": {
+              "net": 6,
+              "interval": [
+                -5,
+                17
+              ],
+              "gains": 18,
+              "harms": 12,
+              "positive_packets": 18,
+              "negative_packets": 12,
+              "repeats": [
+                -2,
+                4,
+                4
+              ]
+            },
+            "v17": {
+              "net": -4,
+              "interval": [
+                -16,
+                8
+              ],
+              "gains": 17,
+              "harms": 21,
+              "positive_packets": 15,
+              "negative_packets": 20,
+              "repeats": [
+                -7,
+                1,
+                2
+              ]
+            },
+            "natural": [
+              {
+                "net": 3,
+                "interval": [
+                  -6,
+                  12
+                ],
+                "gains": 12,
+                "harms": 9,
+                "positive_packets": 12,
+                "negative_packets": 9,
+                "repeats": [
+                  -3,
+                  4,
+                  2
+                ]
+              },
+              {
+                "net": 12,
+                "interval": [
+                  1,
+                  23
+                ],
+                "gains": 20,
+                "harms": 8,
+                "positive_packets": 19,
+                "negative_packets": 8,
+                "repeats": [
+                  4,
+                  3,
+                  5
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 3,
+                "interval": [
+                  -7,
+                  13
+                ],
+                "gains": 15,
+                "harms": 12,
+                "positive_packets": 15,
+                "negative_packets": 12,
+                "repeats": [
+                  -4,
+                  6,
+                  1
+                ]
+              },
+              {
+                "net": 6,
+                "interval": [
+                  -2,
+                  15
+                ],
+                "gains": 11,
+                "harms": 5,
+                "positive_packets": 10,
+                "negative_packets": 5,
+                "repeats": [
+                  3,
+                  0,
+                  3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 3,
+                "interval": [
+                  -7,
+                  13
+                ],
+                "gains": 15,
+                "harms": 12,
+                "positive_packets": 15,
+                "negative_packets": 12,
+                "repeats": [
+                  -4,
+                  6,
+                  1
+                ]
+              },
+              {
+                "net": 249,
+                "interval": [
+                  199,
+                  299
+                ],
+                "gains": 348,
+                "harms": 99,
+                "positive_packets": 183,
+                "negative_packets": 54,
+                "repeats": [
+                  86,
+                  83,
+                  80
+                ]
+              }
+            ],
+            "previous": {
+              "net": -4,
+              "interval": [
+                -16,
+                8
+              ],
+              "gains": 17,
+              "harms": 21,
+              "positive_packets": 15,
+              "negative_packets": 20,
+              "repeats": [
+                -7,
+                1,
+                2
+              ]
+            },
+            "nominal": {
+              "upper": 2279,
+              "added": 13,
+              "missed": 9,
+              "delta": 4,
+              "new_both": 11,
+              "unique_packets": 11,
+              "both_harmed": 0,
+              "added_by_draw": [
+                4,
+                4,
+                5
+              ],
+              "missed_by_draw": [
+                1,
+                3,
+                5
+              ],
+              "sign_counts": [
+                2244,
+                2245,
+                2229,
+                2242
+              ],
+              "reversal": {
+                "net": 2,
+                "interval": [
+                  -13,
+                  17
+                ],
+                "gains": 28,
+                "harms": 26,
+                "positive_packets": 26,
+                "negative_packets": 24,
+                "repeats": [
+                  -4,
+                  4,
+                  2
+                ]
+              }
+            },
+            "large": {
+              "upper": 2363,
+              "added": 42,
+              "missed": 29,
+              "delta": 13,
+              "new_both": 39,
+              "unique_packets": 35,
+              "both_harmed": 0,
+              "added_by_draw": [
+                10,
+                19,
+                13
+              ],
+              "missed_by_draw": [
+                6,
+                9,
+                14
+              ],
+              "sign_counts": [
+                2218,
+                2232,
+                2194,
+                2242
+              ],
+              "reversal": {
+                "net": -24,
+                "interval": [
+                  -55,
+                  7
+                ],
+                "gains": 72,
+                "harms": 96,
+                "positive_packets": 51,
+                "negative_packets": 70,
+                "repeats": [
+                  -21,
+                  -8,
+                  5
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 2236,
+            "credit": {
+              "new_both": 12,
+              "hurt_both": 14,
+              "rescues": [
+                0,
+                9,
+                4,
+                2
+              ],
+              "damage": [
+                4,
+                10,
+                1,
+                2
+              ],
+              "D": {
+                "consistent": 2,
+                "unique_packets": 2,
+                "novel": 1,
+                "harms": 6
+              },
+              "G": {
+                "consistent": 5,
+                "unique_packets": 5,
+                "novel": 3,
+                "harms": 9
+              }
+            },
+            "native": {
+              "net": -2,
+              "interval": [
+                -13,
+                9
+              ],
+              "gains": 15,
+              "harms": 17,
+              "positive_packets": 15,
+              "negative_packets": 16,
+              "repeats": [
+                0,
+                1,
+                -3
+              ]
+            },
+            "pawr": {
+              "net": -6,
+              "interval": [
+                -20,
+                8
+              ],
+              "gains": 19,
+              "harms": 25,
+              "positive_packets": 18,
+              "negative_packets": 23,
+              "repeats": [
+                0,
+                -1,
+                -5
+              ]
+            },
+            "reference": {
+              "net": -2,
+              "interval": [
+                -14,
+                9
+              ],
+              "gains": 15,
+              "harms": 17,
+              "positive_packets": 15,
+              "negative_packets": 16,
+              "repeats": [
+                0,
+                1,
+                -3
+              ]
+            },
+            "v17": {
+              "net": -12,
+              "interval": [
+                -24,
+                -1
+              ],
+              "gains": 9,
+              "harms": 21,
+              "positive_packets": 9,
+              "negative_packets": 19,
+              "repeats": [
+                -5,
+                -2,
+                -5
+              ]
+            },
+            "natural": [
+              {
+                "net": -4,
+                "interval": [
+                  -11,
+                  2
+                ],
+                "gains": 3,
+                "harms": 7,
+                "positive_packets": 3,
+                "negative_packets": 6,
+                "repeats": [
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -11,
+                  11
+                ],
+                "gains": 14,
+                "harms": 14,
+                "positive_packets": 13,
+                "negative_packets": 14,
+                "repeats": [
+                  4,
+                  -1,
+                  -3
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -4,
+                "interval": [
+                  -11,
+                  2
+                ],
+                "gains": 2,
+                "harms": 6,
+                "positive_packets": 2,
+                "negative_packets": 5,
+                "repeats": [
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -5,
+                "interval": [
+                  -17,
+                  7
+                ],
+                "gains": 13,
+                "harms": 18,
+                "positive_packets": 12,
+                "negative_packets": 17,
+                "repeats": [
+                  4,
+                  -4,
+                  -5
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -4,
+                "interval": [
+                  -11,
+                  2
+                ],
+                "gains": 2,
+                "harms": 6,
+                "positive_packets": 2,
+                "negative_packets": 5,
+                "repeats": [
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 239,
+                "interval": [
+                  189,
+                  289
+                ],
+                "gains": 342,
+                "harms": 103,
+                "positive_packets": 190,
+                "negative_packets": 60,
+                "repeats": [
+                  88,
+                  78,
+                  73
+                ]
+              }
+            ],
+            "previous": {
+              "net": -8,
+              "interval": [
+                -23,
+                7
+              ],
+              "gains": 21,
+              "harms": 29,
+              "positive_packets": 19,
+              "negative_packets": 26,
+              "repeats": [
+                2,
+                -3,
+                -7
+              ]
+            },
+            "nominal": {
+              "upper": 2275,
+              "added": 8,
+              "missed": 8,
+              "delta": 0,
+              "new_both": 7,
+              "unique_packets": 7,
+              "both_harmed": 0,
+              "added_by_draw": [
+                1,
+                3,
+                4
+              ],
+              "missed_by_draw": [
+                3,
+                1,
+                4
+              ],
+              "sign_counts": [
+                2236,
+                2241,
+                2239,
+                2234
+              ],
+              "reversal": {
+                "net": 2,
+                "interval": [
+                  -15,
+                  19
+                ],
+                "gains": 33,
+                "harms": 31,
+                "positive_packets": 26,
+                "negative_packets": 26,
+                "repeats": [
+                  5,
+                  0,
+                  -3
+                ]
+              }
+            },
+            "large": {
+              "upper": 2348,
+              "added": 29,
+              "missed": 31,
+              "delta": -2,
+              "new_both": 27,
+              "unique_packets": 24,
+              "both_harmed": 2,
+              "added_by_draw": [
+                9,
+                14,
+                6
+              ],
+              "missed_by_draw": [
+                12,
+                8,
+                11
+              ],
+              "sign_counts": [
+                2216,
+                2229,
+                2222,
+                2222
+              ],
+              "reversal": {
+                "net": -6,
+                "interval": [
+                  -43,
+                  30
+                ],
+                "gains": 109,
+                "harms": 115,
+                "positive_packets": 61,
+                "negative_packets": 65,
+                "repeats": [
+                  1,
+                  -1,
+                  -6
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 2242,
+            "credit": {
+              "new_both": 13,
+              "hurt_both": 8,
+              "rescues": [
+                0,
+                10,
+                2,
+                3
+              ],
+              "damage": [
+                2,
+                6,
+                1,
+                2
+              ],
+              "D": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 3,
+                "harms": 5
+              },
+              "G": {
+                "consistent": 6,
+                "unique_packets": 6,
+                "novel": 5,
+                "harms": 4
+              }
+            },
+            "native": {
+              "net": 4,
+              "interval": [
+                -6,
+                14
+              ],
+              "gains": 15,
+              "harms": 11,
+              "positive_packets": 15,
+              "negative_packets": 11,
+              "repeats": [
+                3,
+                4,
+                -3
+              ]
+            },
+            "pawr": {
+              "net": 0,
+              "interval": [
+                -14,
+                14
+              ],
+              "gains": 20,
+              "harms": 20,
+              "positive_packets": 19,
+              "negative_packets": 18,
+              "repeats": [
+                3,
+                2,
+                -5
+              ]
+            },
+            "reference": {
+              "net": 4,
+              "interval": [
+                -6,
+                14
+              ],
+              "gains": 15,
+              "harms": 11,
+              "positive_packets": 15,
+              "negative_packets": 11,
+              "repeats": [
+                3,
+                4,
+                -3
+              ]
+            },
+            "v17": {
+              "net": -6,
+              "interval": [
+                -18,
+                6
+              ],
+              "gains": 13,
+              "harms": 19,
+              "positive_packets": 13,
+              "negative_packets": 17,
+              "repeats": [
+                -2,
+                1,
+                -5
+              ]
+            },
+            "natural": [
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  4
+                ],
+                "gains": 3,
+                "harms": 5,
+                "positive_packets": 3,
+                "negative_packets": 5,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 6,
+                "interval": [
+                  -4,
+                  16
+                ],
+                "gains": 15,
+                "harms": 9,
+                "positive_packets": 15,
+                "negative_packets": 8,
+                "repeats": [
+                  6,
+                  2,
+                  -2
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  3
+                ],
+                "gains": 3,
+                "harms": 5,
+                "positive_packets": 3,
+                "negative_packets": 5,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -1,
+                "interval": [
+                  -14,
+                  11
+                ],
+                "gains": 14,
+                "harms": 15,
+                "positive_packets": 14,
+                "negative_packets": 11,
+                "repeats": [
+                  3,
+                  -1,
+                  -3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -2,
+                "interval": [
+                  -8,
+                  3
+                ],
+                "gains": 3,
+                "harms": 5,
+                "positive_packets": 3,
+                "negative_packets": 5,
+                "repeats": [
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 234,
+                "interval": [
+                  185,
+                  283
+                ],
+                "gains": 332,
+                "harms": 98,
+                "positive_packets": 184,
+                "negative_packets": 54,
+                "repeats": [
+                  82,
+                  77,
+                  75
+                ]
+              }
+            ],
+            "previous": {
+              "net": 6,
+              "interval": [
+                -2,
+                14
+              ],
+              "gains": 12,
+              "harms": 6,
+              "positive_packets": 12,
+              "negative_packets": 6,
+              "repeats": [
+                3,
+                3,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 2273,
+              "added": 9,
+              "missed": 11,
+              "delta": -2,
+              "new_both": 8,
+              "unique_packets": 8,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                3,
+                4
+              ],
+              "missed_by_draw": [
+                3,
+                1,
+                7
+              ],
+              "sign_counts": [
+                2242,
+                2244,
+                2238,
+                2241
+              ],
+              "reversal": {
+                "net": 1,
+                "interval": [
+                  -15,
+                  17
+                ],
+                "gains": 27,
+                "harms": 26,
+                "positive_packets": 22,
+                "negative_packets": 22,
+                "repeats": [
+                  9,
+                  0,
+                  -8
+                ]
+              }
+            },
+            "large": {
+              "upper": 2337,
+              "added": 22,
+              "missed": 35,
+              "delta": -13,
+              "new_both": 20,
+              "unique_packets": 18,
+              "both_harmed": 5,
+              "added_by_draw": [
+                7,
+                9,
+                6
+              ],
+              "missed_by_draw": [
+                11,
+                11,
+                13
+              ],
+              "sign_counts": [
+                2225,
+                2233,
+                2228,
+                2228
+              ],
+              "reversal": {
+                "net": -3,
+                "interval": [
+                  -35,
+                  29
+                ],
+                "gains": 93,
+                "harms": 96,
+                "positive_packets": 52,
+                "negative_packets": 59,
+                "repeats": [
+                  3,
+                  -6,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 2289,
+            "added": 18,
+            "missed": 4,
+            "delta": 14,
+            "new_both": 16,
+            "unique_packets": 16,
+            "both_harmed": 0,
+            "added_by_draw": [
+              4,
+              5,
+              9
+            ],
+            "missed_by_draw": [
+              0,
+              1,
+              3
+            ],
+            "all_upper": 2293,
+            "only_one": [
+              4,
+              6,
+              2,
+              1
+            ]
+          },
+          "large": {
+            "upper": 2397,
+            "added": 56,
+            "missed": 9,
+            "delta": 47,
+            "new_both": 53,
+            "unique_packets": 46,
+            "both_harmed": 0,
+            "added_by_draw": [
+              14,
+              27,
+              15
+            ],
+            "missed_by_draw": [
+              2,
+              3,
+              4
+            ],
+            "all_upper": 2406,
+            "only_one": [
+              9,
+              23,
+              7,
+              2
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 10,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 11,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 32,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 2647,
+            "gained": 12,
+            "hurt": 6
+          }
+        ]
+      },
+      "pooled": {
+        "controls": {
+          "native": 4517,
+          "pawr": 4520,
+          "reference": 4515,
+          "v17": 4522
+        },
+        "rows": 5400,
+        "active": 5400,
+        "methods": {
+          "expanded": {
+            "count": 4522,
+            "credit": {
+              "new_both": 26,
+              "hurt_both": 20,
+              "rescues": [
+                11,
+                6,
+                7,
+                6
+              ],
+              "damage": [
+                8,
+                6,
+                7,
+                2
+              ],
+              "D": {
+                "consistent": 19,
+                "unique_packets": 19,
+                "novel": 13,
+                "harms": 12
+              },
+              "G": {
+                "consistent": 7,
+                "unique_packets": 7,
+                "novel": 3,
+                "harms": 3
+              }
+            },
+            "native": {
+              "net": 5,
+              "interval": [
+                -10,
+                20
+              ],
+              "gains": 30,
+              "harms": 25,
+              "positive_packets": 28,
+              "negative_packets": 23,
+              "repeats": [
+                -7,
+                -2,
+                4,
+                5,
+                3,
+                2
+              ]
+            },
+            "pawr": {
+              "net": 2,
+              "interval": [
+                -18,
+                22
+              ],
+              "gains": 45,
+              "harms": 43,
+              "positive_packets": 37,
+              "negative_packets": 37,
+              "repeats": [
+                -9,
+                0,
+                5,
+                5,
+                1,
+                0
+              ]
+            },
+            "reference": {
+              "net": 7,
+              "interval": [
+                -7,
+                21
+              ],
+              "gains": 30,
+              "harms": 23,
+              "positive_packets": 28,
+              "negative_packets": 21,
+              "repeats": [
+                -7,
+                -1,
+                5,
+                5,
+                3,
+                2
+              ]
+            },
+            "v17": {
+              "net": 0,
+              "interval": [
+                0,
+                0
+              ],
+              "gains": 0,
+              "harms": 0,
+              "positive_packets": 0,
+              "negative_packets": 0,
+              "repeats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "natural": [
+              {
+                "net": 11,
+                "interval": [
+                  0,
+                  22
+                ],
+                "gains": 24,
+                "harms": 13,
+                "positive_packets": 21,
+                "negative_packets": 10,
+                "repeats": [
+                  0,
+                  0,
+                  6,
+                  3,
+                  -1,
+                  3
+                ]
+              },
+              {
+                "net": 5,
+                "interval": [
+                  -6,
+                  16
+                ],
+                "gains": 17,
+                "harms": 12,
+                "positive_packets": 16,
+                "negative_packets": 12,
+                "repeats": [
+                  -3,
+                  2,
+                  2,
+                  6,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 13,
+                "interval": [
+                  2,
+                  25
+                ],
+                "gains": 26,
+                "harms": 13,
+                "positive_packets": 23,
+                "negative_packets": 10,
+                "repeats": [
+                  -1,
+                  0,
+                  6,
+                  2,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 4,
+                "interval": [
+                  -6,
+                  14
+                ],
+                "gains": 17,
+                "harms": 13,
+                "positive_packets": 16,
+                "negative_packets": 12,
+                "repeats": [
+                  0,
+                  1,
+                  3,
+                  5,
+                  -3,
+                  -2
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 13,
+                "interval": [
+                  2,
+                  24
+                ],
+                "gains": 26,
+                "harms": 13,
+                "positive_packets": 23,
+                "negative_packets": 10,
+                "repeats": [
+                  -1,
+                  0,
+                  6,
+                  2,
+                  0,
+                  6
+                ]
+              },
+              {
+                "net": 505,
+                "interval": [
+                  418,
+                  591
+                ],
+                "gains": 714,
+                "harms": 209,
+                "positive_packets": 239,
+                "negative_packets": 70,
+                "repeats": [
+                  80,
+                  90,
+                  94,
+                  89,
+                  77,
+                  75
+                ]
+              }
+            ],
+            "nominal": {
+              "upper": 4580,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                4522,
+                4491,
+                4516,
+                4486
+              ],
+              "reversal": {
+                "net": 36,
+                "interval": [
+                  13,
+                  60
+                ],
+                "gains": 74,
+                "harms": 38,
+                "positive_packets": 51,
+                "negative_packets": 26,
+                "repeats": [
+                  0,
+                  8,
+                  12,
+                  13,
+                  3,
+                  0
+                ]
+              }
+            },
+            "large": {
+              "upper": 4723,
+              "added": 0,
+              "missed": 0,
+              "delta": 0,
+              "new_both": 0,
+              "unique_packets": 0,
+              "both_harmed": 0,
+              "added_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "missed_by_draw": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "sign_counts": [
+                4499,
+                4401,
+                4451,
+                4413
+              ],
+              "reversal": {
+                "net": 86,
+                "interval": [
+                  25,
+                  149
+                ],
+                "gains": 241,
+                "harms": 155,
+                "positive_packets": 107,
+                "negative_packets": 74,
+                "repeats": [
+                  7,
+                  17,
+                  20,
+                  22,
+                  21,
+                  -1
+                ]
+              }
+            }
+          },
+          "stationary": {
+            "count": 4514,
+            "credit": {
+              "new_both": 23,
+              "hurt_both": 28,
+              "rescues": [
+                10,
+                7,
+                7,
+                6
+              ],
+              "damage": [
+                13,
+                6,
+                8,
+                4
+              ],
+              "D": {
+                "consistent": 21,
+                "unique_packets": 18,
+                "novel": 12,
+                "harms": 24
+              },
+              "G": {
+                "consistent": 13,
+                "unique_packets": 12,
+                "novel": 4,
+                "harms": 3
+              }
+            },
+            "native": {
+              "net": -3,
+              "interval": [
+                -19,
+                13
+              ],
+              "gains": 30,
+              "harms": 33,
+              "positive_packets": 24,
+              "negative_packets": 31,
+              "repeats": [
+                -2,
+                -6,
+                -1,
+                -2,
+                4,
+                4
+              ]
+            },
+            "pawr": {
+              "net": -6,
+              "interval": [
+                -27,
+                16
+              ],
+              "gains": 42,
+              "harms": 48,
+              "positive_packets": 29,
+              "negative_packets": 41,
+              "repeats": [
+                -4,
+                -4,
+                0,
+                -2,
+                2,
+                2
+              ]
+            },
+            "reference": {
+              "net": -1,
+              "interval": [
+                -16,
+                15
+              ],
+              "gains": 30,
+              "harms": 31,
+              "positive_packets": 24,
+              "negative_packets": 29,
+              "repeats": [
+                -2,
+                -5,
+                0,
+                -2,
+                4,
+                4
+              ]
+            },
+            "v17": {
+              "net": -8,
+              "interval": [
+                -27,
+                11
+              ],
+              "gains": 38,
+              "harms": 46,
+              "positive_packets": 28,
+              "negative_packets": 37,
+              "repeats": [
+                5,
+                -4,
+                -5,
+                -7,
+                1,
+                2
+              ]
+            },
+            "natural": [
+              {
+                "net": 0,
+                "interval": [
+                  -14,
+                  15
+                ],
+                "gains": 24,
+                "harms": 24,
+                "positive_packets": 19,
+                "negative_packets": 20,
+                "repeats": [
+                  1,
+                  -5,
+                  1,
+                  -3,
+                  4,
+                  2
+                ]
+              },
+              {
+                "net": 15,
+                "interval": [
+                  2,
+                  28
+                ],
+                "gains": 29,
+                "harms": 14,
+                "positive_packets": 24,
+                "negative_packets": 10,
+                "repeats": [
+                  3,
+                  -2,
+                  2,
+                  4,
+                  3,
+                  5
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": 1,
+                "interval": [
+                  -15,
+                  17
+                ],
+                "gains": 30,
+                "harms": 29,
+                "positive_packets": 23,
+                "negative_packets": 24,
+                "repeats": [
+                  2,
+                  -4,
+                  0,
+                  -4,
+                  6,
+                  1
+                ]
+              },
+              {
+                "net": 13,
+                "interval": [
+                  1,
+                  26
+                ],
+                "gains": 24,
+                "harms": 11,
+                "positive_packets": 21,
+                "negative_packets": 11,
+                "repeats": [
+                  1,
+                  3,
+                  3,
+                  3,
+                  0,
+                  3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": 1,
+                "interval": [
+                  -15,
+                  17
+                ],
+                "gains": 30,
+                "harms": 29,
+                "positive_packets": 23,
+                "negative_packets": 24,
+                "repeats": [
+                  2,
+                  -4,
+                  0,
+                  -4,
+                  6,
+                  1
+                ]
+              },
+              {
+                "net": 513,
+                "interval": [
+                  425,
+                  601
+                ],
+                "gains": 717,
+                "harms": 204,
+                "positive_packets": 237,
+                "negative_packets": 69,
+                "repeats": [
+                  83,
+                  85,
+                  96,
+                  86,
+                  83,
+                  80
+                ]
+              }
+            ],
+            "previous": {
+              "net": -8,
+              "interval": [
+                -27,
+                11
+              ],
+              "gains": 38,
+              "harms": 46,
+              "positive_packets": 28,
+              "negative_packets": 37,
+              "repeats": [
+                5,
+                -4,
+                -5,
+                -7,
+                1,
+                2
+              ]
+            },
+            "nominal": {
+              "upper": 4592,
+              "added": 27,
+              "missed": 15,
+              "delta": 12,
+              "new_both": 23,
+              "unique_packets": 23,
+              "both_harmed": 0,
+              "added_by_draw": [
+                8,
+                0,
+                6,
+                4,
+                4,
+                5
+              ],
+              "missed_by_draw": [
+                2,
+                1,
+                3,
+                1,
+                3,
+                5
+              ],
+              "sign_counts": [
+                4514,
+                4523,
+                4490,
+                4514
+              ],
+              "reversal": {
+                "net": 0,
+                "interval": [
+                  -24,
+                  24
+                ],
+                "gains": 58,
+                "harms": 58,
+                "positive_packets": 44,
+                "negative_packets": 49,
+                "repeats": [
+                  -2,
+                  0,
+                  0,
+                  -4,
+                  4,
+                  2
+                ]
+              }
+            },
+            "large": {
+              "upper": 4739,
+              "added": 71,
+              "missed": 55,
+              "delta": 16,
+              "new_both": 66,
+              "unique_packets": 54,
+              "both_harmed": 1,
+              "added_by_draw": [
+                12,
+                7,
+                10,
+                10,
+                19,
+                13
+              ],
+              "missed_by_draw": [
+                5,
+                8,
+                13,
+                6,
+                9,
+                14
+              ],
+              "sign_counts": [
+                4455,
+                4481,
+                4392,
+                4491
+              ],
+              "reversal": {
+                "net": -36,
+                "interval": [
+                  -86,
+                  16
+                ],
+                "gains": 159,
+                "harms": 195,
+                "positive_packets": 80,
+                "negative_packets": 106,
+                "repeats": [
+                  -1,
+                  4,
+                  -15,
+                  -21,
+                  -8,
+                  5
+                ]
+              }
+            }
+          },
+          "tracked": {
+            "count": 4506,
+            "credit": {
+              "new_both": 19,
+              "hurt_both": 29,
+              "rescues": [
+                0,
+                16,
+                7,
+                2
+              ],
+              "damage": [
+                6,
+                16,
+                5,
+                7
+              ],
+              "D": {
+                "consistent": 3,
+                "unique_packets": 3,
+                "novel": 1,
+                "harms": 14
+              },
+              "G": {
+                "consistent": 12,
+                "unique_packets": 11,
+                "novel": 5,
+                "harms": 12
+              }
+            },
+            "native": {
+              "net": -11,
+              "interval": [
+                -28,
+                6
+              ],
+              "gains": 25,
+              "harms": 36,
+              "positive_packets": 22,
+              "negative_packets": 33,
+              "repeats": [
+                -2,
+                -5,
+                -2,
+                0,
+                1,
+                -3
+              ]
+            },
+            "pawr": {
+              "net": -14,
+              "interval": [
+                -34,
+                7
+              ],
+              "gains": 36,
+              "harms": 50,
+              "positive_packets": 28,
+              "negative_packets": 43,
+              "repeats": [
+                -4,
+                -3,
+                -1,
+                0,
+                -1,
+                -5
+              ]
+            },
+            "reference": {
+              "net": -9,
+              "interval": [
+                -26,
+                8
+              ],
+              "gains": 25,
+              "harms": 34,
+              "positive_packets": 22,
+              "negative_packets": 31,
+              "repeats": [
+                -2,
+                -4,
+                -1,
+                0,
+                1,
+                -3
+              ]
+            },
+            "v17": {
+              "net": -16,
+              "interval": [
+                -33,
+                1
+              ],
+              "gains": 24,
+              "harms": 40,
+              "positive_packets": 18,
+              "negative_packets": 32,
+              "repeats": [
+                5,
+                -3,
+                -6,
+                -5,
+                -2,
+                -5
+              ]
+            },
+            "natural": [
+              {
+                "net": -12,
+                "interval": [
+                  -23,
+                  -2
+                ],
+                "gains": 4,
+                "harms": 16,
+                "positive_packets": 4,
+                "negative_packets": 13,
+                "repeats": [
+                  -1,
+                  -4,
+                  -3,
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -2,
+                "interval": [
+                  -18,
+                  14
+                ],
+                "gains": 26,
+                "harms": 28,
+                "positive_packets": 22,
+                "negative_packets": 26,
+                "repeats": [
+                  1,
+                  -3,
+                  0,
+                  4,
+                  -1,
+                  -3
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -11,
+                "interval": [
+                  -21,
+                  -2
+                ],
+                "gains": 3,
+                "harms": 14,
+                "positive_packets": 3,
+                "negative_packets": 11,
+                "repeats": [
+                  -1,
+                  -4,
+                  -2,
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": -5,
+                "interval": [
+                  -21,
+                  11
+                ],
+                "gains": 26,
+                "harms": 31,
+                "positive_packets": 22,
+                "negative_packets": 30,
+                "repeats": [
+                  2,
+                  1,
+                  -3,
+                  4,
+                  -4,
+                  -5
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -11,
+                "interval": [
+                  -22,
+                  -2
+                ],
+                "gains": 3,
+                "harms": 14,
+                "positive_packets": 3,
+                "negative_packets": 11,
+                "repeats": [
+                  -1,
+                  -4,
+                  -2,
+                  -2,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 506,
+                "interval": [
+                  419,
+                  595
+                ],
+                "gains": 718,
+                "harms": 212,
+                "positive_packets": 236,
+                "negative_packets": 72,
+                "repeats": [
+                  87,
+                  86,
+                  94,
+                  88,
+                  78,
+                  73
+                ]
+              }
+            ],
+            "previous": {
+              "net": -8,
+              "interval": [
+                -28,
+                13
+              ],
+              "gains": 37,
+              "harms": 45,
+              "positive_packets": 30,
+              "negative_packets": 34,
+              "repeats": [
+                0,
+                1,
+                -1,
+                2,
+                -3,
+                -7
+              ]
+            },
+            "nominal": {
+              "upper": 4578,
+              "added": 17,
+              "missed": 19,
+              "delta": -2,
+              "new_both": 13,
+              "unique_packets": 13,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                2,
+                5,
+                1,
+                3,
+                4
+              ],
+              "missed_by_draw": [
+                3,
+                3,
+                5,
+                3,
+                1,
+                4
+              ],
+              "sign_counts": [
+                4506,
+                4514,
+                4509,
+                4492
+              ],
+              "reversal": {
+                "net": 14,
+                "interval": [
+                  -11,
+                  40
+                ],
+                "gains": 69,
+                "harms": 55,
+                "positive_packets": 45,
+                "negative_packets": 40,
+                "repeats": [
+                  4,
+                  4,
+                  4,
+                  5,
+                  0,
+                  -3
+                ]
+              }
+            },
+            "large": {
+              "upper": 4706,
+              "added": 53,
+              "missed": 70,
+              "delta": -17,
+              "new_both": 48,
+              "unique_packets": 41,
+              "both_harmed": 4,
+              "added_by_draw": [
+                8,
+                9,
+                7,
+                9,
+                14,
+                6
+              ],
+              "missed_by_draw": [
+                12,
+                12,
+                15,
+                12,
+                8,
+                11
+              ],
+              "sign_counts": [
+                4457,
+                4477,
+                4452,
+                4459
+              ],
+              "reversal": {
+                "net": -2,
+                "interval": [
+                  -61,
+                  57
+                ],
+                "gains": 214,
+                "harms": 216,
+                "positive_packets": 92,
+                "negative_packets": 95,
+                "repeats": [
+                  -4,
+                  -1,
+                  9,
+                  1,
+                  -1,
+                  -6
+                ]
+              }
+            }
+          },
+          "remote": {
+            "count": 4514,
+            "credit": {
+              "new_both": 21,
+              "hurt_both": 22,
+              "rescues": [
+                0,
+                16,
+                6,
+                4
+              ],
+              "damage": [
+                3,
+                15,
+                4,
+                5
+              ],
+              "D": {
+                "consistent": 7,
+                "unique_packets": 7,
+                "novel": 3,
+                "harms": 9
+              },
+              "G": {
+                "consistent": 10,
+                "unique_packets": 10,
+                "novel": 6,
+                "harms": 11
+              }
+            },
+            "native": {
+              "net": -3,
+              "interval": [
+                -19,
+                12
+              ],
+              "gains": 26,
+              "harms": 29,
+              "positive_packets": 23,
+              "negative_packets": 28,
+              "repeats": [
+                -1,
+                -4,
+                -2,
+                3,
+                4,
+                -3
+              ]
+            },
+            "pawr": {
+              "net": -6,
+              "interval": [
+                -26,
+                15
+              ],
+              "gains": 38,
+              "harms": 44,
+              "positive_packets": 29,
+              "negative_packets": 38,
+              "repeats": [
+                -3,
+                -2,
+                -1,
+                3,
+                2,
+                -5
+              ]
+            },
+            "reference": {
+              "net": -1,
+              "interval": [
+                -16,
+                14
+              ],
+              "gains": 26,
+              "harms": 27,
+              "positive_packets": 23,
+              "negative_packets": 26,
+              "repeats": [
+                -1,
+                -3,
+                -1,
+                3,
+                4,
+                -3
+              ]
+            },
+            "v17": {
+              "net": -8,
+              "interval": [
+                -25,
+                9
+              ],
+              "gains": 28,
+              "harms": 36,
+              "positive_packets": 20,
+              "negative_packets": 28,
+              "repeats": [
+                6,
+                -2,
+                -6,
+                -2,
+                1,
+                -5
+              ]
+            },
+            "natural": [
+              {
+                "net": -2,
+                "interval": [
+                  -11,
+                  6
+                ],
+                "gains": 7,
+                "harms": 9,
+                "positive_packets": 7,
+                "negative_packets": 8,
+                "repeats": [
+                  2,
+                  -1,
+                  -1,
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 2,
+                "interval": [
+                  -13,
+                  16
+                ],
+                "gains": 26,
+                "harms": 24,
+                "positive_packets": 25,
+                "negative_packets": 23,
+                "repeats": [
+                  2,
+                  -3,
+                  -3,
+                  6,
+                  2,
+                  -2
+                ]
+              }
+            ],
+            "matched": [
+              {
+                "net": -2,
+                "interval": [
+                  -11,
+                  6
+                ],
+                "gains": 7,
+                "harms": 9,
+                "positive_packets": 7,
+                "negative_packets": 8,
+                "repeats": [
+                  2,
+                  -1,
+                  -1,
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 0,
+                "interval": [
+                  -18,
+                  18
+                ],
+                "gains": 33,
+                "harms": 33,
+                "positive_packets": 31,
+                "negative_packets": 28,
+                "repeats": [
+                  1,
+                  2,
+                  -2,
+                  3,
+                  -1,
+                  -3
+                ]
+              }
+            ],
+            "whole": [
+              {
+                "net": -2,
+                "interval": [
+                  -11,
+                  6
+                ],
+                "gains": 7,
+                "harms": 9,
+                "positive_packets": 7,
+                "negative_packets": 8,
+                "repeats": [
+                  2,
+                  -1,
+                  -1,
+                  0,
+                  0,
+                  -2
+                ]
+              },
+              {
+                "net": 481,
+                "interval": [
+                  396,
+                  567
+                ],
+                "gains": 690,
+                "harms": 209,
+                "positive_packets": 235,
+                "negative_packets": 75,
+                "repeats": [
+                  78,
+                  83,
+                  86,
+                  82,
+                  77,
+                  75
+                ]
+              }
+            ],
+            "previous": {
+              "net": 8,
+              "interval": [
+                -3,
+                19
+              ],
+              "gains": 19,
+              "harms": 11,
+              "positive_packets": 18,
+              "negative_packets": 11,
+              "repeats": [
+                1,
+                1,
+                0,
+                3,
+                3,
+                0
+              ]
+            },
+            "nominal": {
+              "upper": 4574,
+              "added": 16,
+              "missed": 22,
+              "delta": -6,
+              "new_both": 12,
+              "unique_packets": 12,
+              "both_harmed": 0,
+              "added_by_draw": [
+                2,
+                1,
+                4,
+                2,
+                3,
+                4
+              ],
+              "missed_by_draw": [
+                3,
+                2,
+                6,
+                3,
+                1,
+                7
+              ],
+              "sign_counts": [
+                4514,
+                4515,
+                4508,
+                4506
+              ],
+              "reversal": {
+                "net": 8,
+                "interval": [
+                  -15,
+                  32
+                ],
+                "gains": 59,
+                "harms": 51,
+                "positive_packets": 40,
+                "negative_packets": 40,
+                "repeats": [
+                  6,
+                  -1,
+                  2,
+                  9,
+                  0,
+                  -8
+                ]
+              }
+            },
+            "large": {
+              "upper": 4682,
+              "added": 40,
+              "missed": 81,
+              "delta": -41,
+              "new_both": 36,
+              "unique_packets": 31,
+              "both_harmed": 8,
+              "added_by_draw": [
+                4,
+                7,
+                7,
+                7,
+                9,
+                6
+              ],
+              "missed_by_draw": [
+                15,
+                13,
+                18,
+                11,
+                11,
+                13
+              ],
+              "sign_counts": [
+                4467,
+                4479,
+                4462,
+                4469
+              ],
+              "reversal": {
+                "net": -2,
+                "interval": [
+                  -52,
+                  49
+                ],
+                "gains": 186,
+                "harms": 188,
+                "positive_packets": 86,
+                "negative_packets": 92,
+                "repeats": [
+                  2,
+                  -6,
+                  5,
+                  3,
+                  -6,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "nominal": {
+            "upper": 4609,
+            "added": 38,
+            "missed": 9,
+            "delta": 29,
+            "new_both": 32,
+            "unique_packets": 32,
+            "both_harmed": 0,
+            "added_by_draw": [
+              8,
+              2,
+              10,
+              4,
+              5,
+              9
+            ],
+            "missed_by_draw": [
+              2,
+              1,
+              2,
+              0,
+              1,
+              3
+            ],
+            "all_upper": 4618,
+            "only_one": [
+              9,
+              16,
+              4,
+              2
+            ]
+          },
+          "large": {
+            "upper": 4802,
+            "added": 101,
+            "missed": 22,
+            "delta": 79,
+            "new_both": 95,
+            "unique_packets": 73,
+            "both_harmed": 0,
+            "added_by_draw": [
+              18,
+              14,
+              13,
+              14,
+              27,
+              15
+            ],
+            "missed_by_draw": [
+              3,
+              4,
+              6,
+              2,
+              3,
+              4
+            ],
+            "all_upper": 4824,
+            "only_one": [
+              22,
+              41,
+              14,
+              4
+            ]
+          }
+        },
+        "context": [
+          {
+            "low": 0.0,
+            "high": 0.01,
+            "count": 29,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.01,
+            "high": 0.1,
+            "count": 26,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.1,
+            "high": 0.5,
+            "count": 53,
+            "gained": 0,
+            "hurt": 0
+          },
+          {
+            "low": 0.5,
+            "high": 1.01,
+            "count": 5292,
+            "gained": 19,
+            "hurt": 11
+          }
+        ]
+      }
+    }
+  }
+}
