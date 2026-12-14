@@ -11,7 +11,7 @@ from . import pawr_lora24 as p
 from .five_direct import TARGET,VIEWS,LIMIT,read,write,slots,RUN as DIRECT
 from .full_packet_views import native, source_contract, target_contract
 
-RUN='20261214-phase1-lora-pawr-cross-s2026092702-m9-r01'
+RUN='20261214-phase1-lora-pawr-cross-s2026092702-m9-r02'
 HISTORY='20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01'
 MODULE='experiments.pamf_lora_main.pawr_cross'
 SEED=2026092702
@@ -62,6 +62,8 @@ def historical(v,project,net,source):
         raise ValueError('Wrong training split')
     branch=deepcopy(net.gain)
     native_train.load_stage(root,mode,source_contract(Path(source)),branch.core,'cuda:0')
+    # E104 needs its archived ChirpResponse(samples=...), not the replay package variant.
+    sys.modules.pop("experiments.pamf_lora_main.physical",None)
     previous=v.q.dual.identity.reader(project,'lora')
     return branch.eval().requires_grad_(False),previous
 
