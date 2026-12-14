@@ -1,0 +1,73 @@
+{
+  "side": "wisig",
+  "modes": [
+    "raw",
+    "subtract",
+    "operator",
+    "both"
+  ],
+  "metric": "same-packet clean agreement, not TX accuracy",
+  "physical_U": 300,
+  "views": {
+    "practical_high": {
+      "counts": [
+        285,
+        287,
+        284,
+        288
+      ],
+      "interaction_pp": 0.6666666666666666,
+      "joint_only": 1
+    },
+    "practical_mid": {
+      "counts": [
+        273,
+        277,
+        278,
+        288
+      ],
+      "interaction_pp": 2,
+      "joint_only": 1
+    },
+    "practical_low_suburban": {
+      "counts": [
+        260,
+        266,
+        264,
+        287
+      ],
+      "interaction_pp": 5.666666666666667,
+      "joint_only": 8
+    },
+    "practical_high_urban": {
+      "counts": [
+        273,
+        280,
+        279,
+        287
+      ],
+      "interaction_pp": 0.3333333333333333,
+      "joint_only": 3
+    },
+    "practical_mid_urban": {
+      "counts": [
+        222,
+        237,
+        231,
+        287
+      ],
+      "interaction_pp": 13.666666666666666,
+      "joint_only": 29
+    },
+    "practical_low_urban": {
+      "counts": [
+        188,
+        218,
+        199,
+        281
+      ],
+      "interaction_pp": 17.333333333333332,
+      "joint_only": 28
+    }
+  }
+}

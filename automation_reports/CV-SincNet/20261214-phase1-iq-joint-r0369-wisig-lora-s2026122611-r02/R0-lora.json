@@ -1,0 +1,73 @@
+{
+  "side": "lora",
+  "modes": [
+    "raw",
+    "subtract",
+    "operator",
+    "both"
+  ],
+  "metric": "same-packet clean agreement, not TX accuracy",
+  "physical_U": 300,
+  "views": {
+    "practical_high": {
+      "counts": [
+        258,
+        283,
+        268,
+        296
+      ],
+      "interaction_pp": 1,
+      "joint_only": 6
+    },
+    "practical_mid": {
+      "counts": [
+        241,
+        276,
+        243,
+        294
+      ],
+      "interaction_pp": 5.333333333333333,
+      "joint_only": 5
+    },
+    "practical_low_suburban": {
+      "counts": [
+        203,
+        278,
+        202,
+        290
+      ],
+      "interaction_pp": 4.333333333333333,
+      "joint_only": 10
+    },
+    "practical_high_urban": {
+      "counts": [
+        253,
+        276,
+        254,
+        290
+      ],
+      "interaction_pp": 4.333333333333333,
+      "joint_only": 8
+    },
+    "practical_mid_urban": {
+      "counts": [
+        181,
+        263,
+        188,
+        275
+      ],
+      "interaction_pp": 1.6666666666666667,
+      "joint_only": 17
+    },
+    "practical_low_urban": {
+      "counts": [
+        142,
+        238,
+        139,
+        259
+      ],
+      "interaction_pp": 8,
+      "joint_only": 27
+    }
+  }
+}
