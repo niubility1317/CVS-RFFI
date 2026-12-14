@@ -1,0 +1,11 @@
+{"at": "2026-12-14T20:28:06+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T20:29:22+00:00", "status": "RUNNING", "note": "两侧真实权重无查询检查通过，调度 PID 3500692，八张 GPU 各一条训练进程，已核实前向反传和显存。", "evidence": ["E:/type10-7/local_artifacts/20261215-phase1-iq-conditional-wisig-lora-m8-r09/start.txt"], "row_id": null}
+{"at": "2026-12-14T20:40:53+00:00", "status": "RUNNING", "note": "wisig/B2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\wisig\\B2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T20:44:55+00:00", "status": "RUNNING", "note": "wisig/B1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\wisig\\B1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T20:44:56+00:00", "status": "RUNNING", "note": "wisig/B3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\wisig\\B3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T20:44:57+00:00", "status": "RUNNING", "note": "wisig/B4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\wisig\\B4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T20:57:15+00:00", "status": "RUNNING", "note": "lora/B2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\lora\\B2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T21:01:32+00:00", "status": "RUNNING", "note": "lora/B1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\lora\\B1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T21:01:48+00:00", "status": "RUNNING", "note": "lora/B3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\lora\\B3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T21:02:05+00:00", "status": "RUNNING", "note": "lora/B4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\lora\\B4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T21:02:05+00:00", "status": "ANALYZED", "note": "双侧 8 行完成全量七景与独立评分", "evidence": ["E:\\type10-7\\automation_reports\\CV-SincNet\\20261215-phase1-iq-conditional-wisig-lora-m8-r09\\report.md"], "row_id": null}
