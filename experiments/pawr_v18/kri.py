@@ -17,8 +17,9 @@ SEED = 2026122443
 PATTERN = re.compile(r"KRI-16Devices-RawData/(\d+)ft/WiFi_air_X310_([A-Z0-9]+)_(\d+)ft_run([12])\.sigmf-data")
 
 
-def inventory(archive):
+def inventory(archive, source):
     entries = {}
+    distances, run = ((8,), 1) if source else (DISTANCES, 2)
     with zipfile.ZipFile(archive) as z:
         for name in z.namelist():
             if not name.endswith(".sigmf-data"):
@@ -27,6 +28,8 @@ def inventory(archive):
             if not match or match[1] != match[3]:
                 raise ValueError(name)
             key = int(match[1]), match[2], int(match[4])
+            if key[0] not in distances or key[2] != run:
+                continue
             meta = json.loads(z.read(name[:-4]+"meta"))["_metadata"]
             size = meta["annotations"][0]["core:sample_count"]
             if (key in entries or meta["global"]["core:sample_rate"] != 5000000
@@ -34,7 +37,7 @@ def inventory(archive):
                 raise ValueError(f"Unexpected metadata for {key}")
             entries[key] = name
     ids = sorted({key[1] for key in entries})
-    if len(ids) != 16 or set(entries) != {(d, tx, i) for d in DISTANCES for tx in ids for i in (1, 2)}:
+    if len(ids) != 16 or set(entries) != {(d, tx, run) for d in distances for tx in ids}:
         raise ValueError("Incomplete KRI 16-device archive")
     return entries, ids
 
@@ -119,8 +122,8 @@ def save(root, key, value):
 
 
 def build(archive, out, mode, workers):
-    names, devices = inventory(archive)
     source = mode == "source"
+    names, devices = inventory(archive, source)
     directory = out/mode
     directory.mkdir(parents=True, exist_ok=False)
     if not source:
