@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 from bindings import (ROOT, SEED, ROLES, N, CLASSES, PRETRAIN, CONTINUE, VIEWS,
-                      read, save, roles, held_ids, tensor, get_reader, forward)
+                      read, save, roles, held_ids, tensor, get_reader, forward, source_parent)
 from iq_inverse import JointIQ, paired_loss, power
 
 
@@ -121,7 +121,9 @@ def objective(net, transform, x, restored, side, ids, labels, teacher, u, known)
 
 
 def fit(side, stage, root):
-    common=root.parent
+    if side!="lora" or stage not in ("R3","R6","R9"):
+        raise ValueError("Only unfinished LoRa arms can train in this continuation")
+    common=source_parent(side)
     ref=project=None
     joint=stage=="R9"
     guided=stage in ("R6","R9")
@@ -139,18 +141,14 @@ def fit(side, stage, root):
             or np.any(mates[:nL]>=nL)):
         raise ValueError("Source role mismatch")
     net=JointIQ().cuda()
-    steps=PRETRAIN if stage=="base" else CONTINUE
-    if stage!="base":
-        source=common/"base"
-        if read(source/"frozen.json")["steps"]!=PRETRAIN:
-            raise ValueError("Incomplete source parent")
-        load(source/"final.pt",net)
-    groups=[dict(params=net.parameters(),lr=.00032 if stage=="base" else .000085)]
+    steps=CONTINUE
+    load(common/"base"/"final.pt",net)
+    groups=[dict(params=net.parameters(),lr=.000085)]
     if joint:
         groups.extend([dict(params=m.parameters(),lr=.000015) for m in (reader,control)])
     opt=torch.optim.AdamW(groups,weight_decay=.0005)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps,eta_min=1.e-6)
-    rng=np.random.default_rng(SEED+int(stage!="base"))
+    rng=np.random.default_rng(SEED+1)
     start=time.monotonic()
     accepted=exposure=0
     half=8 if side=="lora" else 48
@@ -192,7 +190,7 @@ def fit(side, stage, root):
     save(root/"frozen.json",dict(side=side,stage=stage,steps=steps,seed=SEED,seconds=time.monotonic()-start,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         U_label_reads=0,target_reads=0,pseudo_accepted=accepted,pseudo_exposure=exposure,
-        input="one native packet",parent=None if stage=="base" else "base",teacher=guided,
+        input="one native packet",parent="base",parent_path=str(common/"base"),teacher=guided,
         labelled_identity_updates=joint))
     print("FROZEN",side,stage,flush=True)
 
@@ -211,7 +209,7 @@ if __name__=="__main__":
         smoke(side)
     elif stage=="diagnostic":
         diagnostic(side,ROOT/side/"R0")
-    elif stage in ("base","R3","R6","R9"):
+    elif stage in ("R3","R6","R9"):
         fit(side,stage,ROOT/side/stage)
     else:
         raise ValueError(stage)

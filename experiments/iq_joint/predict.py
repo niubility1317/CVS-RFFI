@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 from bindings import (ROOT, VIEWS, read, save, get_reader, tensor, forward, observed,
-                      CONTINUE, CLASSES, held_ids, roles, ARMS, SEED)
+                      CONTINUE, CLASSES, held_ids, roles, ARMS, SEED, source_parent)
 from iq_inverse import JointIQ, power
 from fit import load, policy, fine_reader
 
@@ -36,8 +36,9 @@ def ablate(net,ref,exact,side,out):
     x=x/power(x).mean(1,True).sqrt()
     masks=["","H","N","D","HN","HD","ND","HND"]
     result={}
+    held=source_parent(side)/"R0"
     for view in VIEWS[1:]:
-        obs=np.load(out.parent/"R0"/(view+".npy"),mmap_mode="r",allow_pickle=False)
+        obs=np.load(held/(view+".npy"),mmap_mode="r",allow_pickle=False)
         totals=np.zeros((8,2),dtype=float)
         for start in range(0,len(x),24):
             clean=x[start:start+24]
@@ -54,17 +55,25 @@ def ablate(net,ref,exact,side,out):
 
 
 def run(side,arm):
+    modes(arm)
     out=ROOT/side/arm
-    check_frozen(read(out/"frozen.json"),side,arm)
+    weights=source_parent(side)/arm if side=="wisig" else out
+    meta=read(weights/"frozen.json")
+    check_frozen(meta,side,arm)
+    if side=="wisig":
+        save(out/"frozen.json",dict(meta,reused_from=str(weights)))
     ref,exact,_=get_reader(side)
-    net=load(out/"final.pt",JointIQ()).cuda().eval().requires_grad_(False)
+    net=load(weights/"final.pt",JointIQ()).cuda().eval().requires_grad_(False)
     if arm=="R9":
-        joint=load(out/"joint.pt",fine_reader(ref,side)).requires_grad_(False)
-        direct=load(out/"direct.pt",fine_reader(ref,side)).requires_grad_(False)
+        joint=load(weights/"joint.pt",fine_reader(ref,side)).requires_grad_(False)
+        direct=load(weights/"direct.pt",fine_reader(ref,side)).requires_grad_(False)
     bs=32 if side=="lora" else 256
     start=time.monotonic()
     with torch.no_grad():
-        ablate(net,ref,exact,side,out)
+        if side=="wisig" and arm=="R3":
+            save(out/"ablation.json",read(weights/"ablation.json"))
+        else:
+            ablate(net,ref,exact,side,out)
         values={}
         for group,view,x,ids in observed(side):
             rows=[]

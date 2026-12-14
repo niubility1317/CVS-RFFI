@@ -6,9 +6,12 @@ import numpy as np
 import torch
 
 PROJECT = Path("/home/szu2070436088/2510044040/CV-SincNet")
-RUN = "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+RUN = "20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03"
 RUNS = PROJECT/"runs"
 ROOT = RUNS/RUN
+PARENT = RUNS/"20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+WISIG_RUN = "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+WISIG_ROW = "main_split-repl-shuffled_time-3view-s2026092701"
 REL = PROJECT/"releases"
 SIM = REL/"20261207-diagnostic-r168-oracle-target-lora-wisig-s2026120761-r02-release"
 WREF = REL/"20261125-phase1-wisig-native-fir-source-m4-r01-release"
@@ -46,7 +49,7 @@ def tensor(values):
 
 
 def roles(side, role, *, labels=False):
-    if role not in ("L_s","U_s") or (labels and role != "L_s"):
+    if side not in SIDES or role not in ("L_s","U_s") or (labels and role != "L_s"):
         raise ValueError("Only source L can expose identities")
     path = FULL/"source" if side=="lora" else F0
     cfg = read(path/("contract.json" if side=="lora" else "source_contract.json"))
@@ -83,10 +86,13 @@ def sim_imports():
 
 
 def get_reader(side):
+    if side not in SIDES:
+        raise ValueError("Unknown dataset")
     if side=="lora":
         import e112_recovery as er
         rt = er.bind(PROJECT)
-        if Path(rt["source_root"]) != FULL/"source" or tuple(er.views)!=VIEWS:
+        if (Path(rt["source_root"]) != FULL/"source" or tuple(er.views)!=VIEWS
+                or er.SAT!="20261213-phase1-lora-pamf18-sat-m3-r02" or er.READER!=2026092702):
             raise ValueError("Incompatible LoRa contract")
         model,exact,project = er.teacher(PROJECT,rt)
         return model,exact,project
@@ -96,7 +102,13 @@ def get_reader(side):
     activate(read(SIM/"runtime.json"))
     activate_wisig_archive(WREF)
     from experiments.pamf_unrolled_restore import wisig_anchored_window_source as original
-    model=original.tri.reader_factory(read(WREF/"runtime.json")).eval().requires_grad_(False)
+    rt=read(WREF/"runtime.json")
+    cfg=wisig_config("predict")
+    if (Path(rt["recognizer_run"])!=RUNS/WISIG_RUN or
+            Path(cfg["source_contract"])!=F0/"source_contract.json" or
+            Path(cfg["source_output"])!=RUNS/WISIG_RUN/"F"/WISIG_ROW/"source"):
+        raise ValueError("WiSig reader does not match Main source")
+    model=original.tri.reader_factory(rt).eval().requires_grad_(False)
     def prepare(z):
         return torch.view_as_real(z).transpose(1,2).contiguous()
     return model,prepare,prepare
@@ -110,8 +122,26 @@ def forward(model, data, side):
 
 
 def wisig_config(kind):
-    from experiments.pamf_repl_view_shuffle.dura_baseline import historical
-    return historical(read(SIM/"runtime.json"),kind,2026092701)
+    # The archived reader shadows the newer dura_baseline package. Read the
+    # same registered per-stage config without changing the active reader.
+    if kind not in ("predict","score"):
+        raise ValueError("Invalid WiSig stage")
+    root=Path(read(SIM/"runtime.json")["recognizer_run"])
+    cfg=read(root/"configs"/f"{kind}__{WISIG_ROW}.json")
+    if (cfg["run_id"],cfg["row_id"],cfg["model_seed"])!=(WISIG_RUN,WISIG_ROW,2026092701):
+        raise ValueError("Unexpected historical Main split model binding")
+    return cfg
+
+
+def source_parent(side):
+    if side not in SIDES:
+        raise ValueError("Unknown dataset")
+    path=PARENT/side
+    m=read(path/"base"/"frozen.json")
+    if (m["side"],m["stage"],m["seed"],m["steps"],m["target_reads"],m["U_label_reads"],
+        m["teacher"],m["parent"])!=(side,"base",SEED,PRETRAIN,0,0,False,None):
+        raise ValueError("Incompatible dataset or base provenance")
+    return path
 
 
 def observed(side):

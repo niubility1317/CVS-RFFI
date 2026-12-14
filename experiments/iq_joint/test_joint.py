@@ -1,6 +1,10 @@
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+import sys
+import types
+import bindings
 import numpy as np
 import torch
 from bindings import roles, VIEWS, save
@@ -10,6 +14,37 @@ from score import validate, summarize
 
 
 class JointTests(unittest.TestCase):
+    def test_other_domain_parent_and_frozen_arm_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(bindings,"PARENT",Path(tmp)):
+            base=Path(tmp)/"lora"/"base"
+            base.mkdir(parents=True)
+            meta=dict(side="wisig",stage="base",seed=2026122611,steps=12000,target_reads=0,
+                      U_label_reads=0,teacher=False,parent=None)
+            save(base/"frozen.json",meta)
+            with self.assertRaises(ValueError):
+                bindings.source_parent("lora")
+            with self.assertRaises(ValueError):
+                check_frozen(dict(meta,stage="R6",steps=6000,parent="base"),"lora","R6")
+
+    def test_wisig_reader_archive_without_dura_module(self):
+        # The historical reader changes the package path to a release without dura_baseline.
+        archive=types.ModuleType("experiments.pamf_repl_view_shuffle")
+        archive.__path__=[]
+        run="20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+        row="main_split-repl-shuffled_time-3view-s2026092701"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(bindings,"SIM",Path(tmp)), \
+                patch.dict(sys.modules,{"experiments":types.ModuleType("experiments"),
+                                        "experiments.pamf_repl_view_shuffle":archive}):
+            root=Path(tmp)/run
+            (root/"configs").mkdir(parents=True)
+            save(Path(tmp)/"runtime.json",{"recognizer_run":str(root)})
+            for kind in ["predict","score"]:
+                save(root/"configs"/f"{kind}__{row}.json",dict(
+                    run_id=run,row_id=row,model_seed=2026092701 if kind=="predict" else 2026092702))
+            self.assertEqual(bindings.wisig_config("predict")["row_id"],row)
+            with self.assertRaises(ValueError):
+                bindings.wisig_config("score")
+
     def test_legacy_model_name_is_free(self):
         import sys
         import fit

@@ -32,19 +32,17 @@ def schedule():
     queue=[]
     for side in SIDES:
         (root/side).mkdir()
-        for dest in ("base","R0",*ARMS):
+        for dest in ARMS:
             (root/side/dest).mkdir()
         def add(kind,script,args,needs,artifact,gpu=True):
             queue.append((side+"-"+kind,script,[*args,side],[side+"-"+n for n in needs],
                           root/side/artifact if artifact else None,gpu))
         add("smoke","fit.py",["smoke"],[],None)
-        add("pairs","pairs.py",["pairs"],["smoke"],"pairs.json",False)
-        add("oracle","pairs.py",["oracle"],["smoke"],"R0/exact.json")
-        add("R0","fit.py",["diagnostic"],["oracle"],"R0/diagnostic.json")
-        add("base","fit.py",["base"],["pairs","R0"],"base/frozen.json")
         for arm in ARMS:
-            add(arm,"fit.py",[arm],["base"],arm+"/frozen.json")
-            queue.append((side+"-predict-"+arm,"predict.py",[side,arm],[side+"-"+arm],
+            if side=="lora":
+                add(arm,"fit.py",[arm],["smoke"],arm+"/frozen.json")
+            dependency=arm if side=="lora" else "smoke"
+            queue.append((side+"-predict-"+arm,"predict.py",[side,arm],[side+"-"+dependency],
                           root/side/arm/"complete.json",True))
             if side=="wisig":
                 queue.append((side+"-score-"+arm,"score.py",[side,arm],[side+"-predict-"+arm],

@@ -34,8 +34,6 @@ def note(status,message,path):
 
 def collect(state):
     for side in SIDES:
-        if side+"-R0" in state["done"]:
-            get(side+"/R0",ART/side/"R0",["diagnostic.json","exact.json"])
         for arm in ARMS:
             key=side+"/"+arm
             folder=ART/key
@@ -88,7 +86,7 @@ def main():
                 raise RuntimeError("Unexpected incomplete matrix")
             note("ANALYZED","双侧六条训练行完成全量七景与独立评分",REPORT/"report.md")
             break
-        time.sleep(180)
+        time.sleep(60)
 
 
 if __name__=="__main__":
