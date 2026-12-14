@@ -74,18 +74,23 @@ def loss_step(net,arm,ref,project,x,y,s,offset,side):
 
 def smoke(side,recipe):
     ref,exact,project=b.get_reader(side)
-    raw=np.load(parent(side)[0]/"R0"/(b.VIEWS[1]+".npy"),allow_pickle=False,mmap_mode="r")
-    y,s=b.tensor(raw[:4,0]),b.tensor(raw[:4,1])
-    x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)[:4]])
-    x=x/power(x).mean(1,True).sqrt()
+    src=parent(side,recipe)[0]
+    if hasattr(recipe,"sample"):
+        _,x,y,s,offset=recipe.sample(training_bank(side,src),np.load(src/"mate.npy",allow_pickle=False),
+            b.ROLES[side][0],np.random.default_rng(recipe.SEED),8,side)
+    else:
+        raw=np.load(src/"R0"/(b.VIEWS[1]+".npy"),allow_pickle=False,mmap_mode="r")
+        y,s=b.tensor(raw[:4,0]),b.tensor(raw[:4,1])
+        x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)[:4]])
+        x=x/power(x).mean(1,True).sqrt()
+        offset=torch.full((4,),int(side=="wisig"),device="cuda",dtype=torch.long)
     arm=recipe.ARMS[-1]
     net=init(side,arm,recipe)
-    val,_=recipe.loss(net,arm,ref,project,x,y,s,torch.full((4,),int(side=="wisig"),
-                    device="cuda",dtype=torch.long),side)
+    val,_=recipe.loss(net,arm,ref,project,x,y,s,offset,side)
     val.backward()
     torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
     with torch.no_grad():
-        if not val.isfinite() or decide(ref,exact(net(y)),side).shape!=(4,):
+        if not val.isfinite() or decide(ref,exact(net(y)),side).shape!=(len(y),):
             raise ValueError("Bad real source pass")
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,"S3-parent",float(val.detach()),flush=True)
 
@@ -107,9 +112,10 @@ def train(side,arm,out,recipe):
     rng=np.random.default_rng(SEED)
     half=8 if side=="lora" else 48
     accepted=exposure=0
+    sample=getattr(recipe,"sample",sample_pairs)
     start=time.monotonic()
     for step in range(1,STEPS+1):
-        _,x,y,s,offset=sample_pairs(bank,mates,nL,rng,half,side)
+        _,x,y,s,offset=sample(bank,mates,nL,rng,half,side)
         opt.zero_grad(set_to_none=True)
         loss,keep=recipe.loss(net,arm,ref,project,x,y,s,offset,side)
         loss.backward()

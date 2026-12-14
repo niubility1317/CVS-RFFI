@@ -84,6 +84,12 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,arm)
+    track=arm in ("E1","E2","E3","E4")
+    if track:
+        from intervention import transition_summary, block_summary
+        decisions={k:[] for k in ("raw","full","primary","secondary","context")}
+        changes={k:[] for k in ("primary","secondary")}
+        arm="C3"
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")
@@ -113,6 +119,15 @@ def held(side,arm,out,net,ref,exact):
             for j,mode in enumerate(modes):
                 z=raw if mode=="raw" else net(raw,omit=mode)
                 match=original if mode=="raw" else decide(ref,exact(z),side)==ids
+                if track and mode in decisions:
+                    decisions[mode].append(match)
+                    if mode in ("full","primary","secondary"):
+                        target=clean if side=="wisig" else signal
+                        error=power(z-target).reshape(len(z),-1,16).mean(2)
+                        if mode=="full":
+                            full_error=error
+                        else:
+                            changes[mode].append((error-full_error).sign().to(torch.int8))
                 totals[j,0]+=match.sum().item()
                 totals[j,3]+=(~original & match).sum().item()
                 totals[j,4]+=(original & ~match).sum().item()
@@ -122,8 +137,14 @@ def held(side,arm,out,net,ref,exact):
                                   recovered_agreement=int(t[3]),lost_agreement=int(t[4]))
                          for k,t in zip(modes,totals)}
         print("HELD",side,arm,view,summaries[view]["full"],flush=True)
-    b.save(out/"ablation.json",dict(n=len(x),views=summaries,metric="held source U agreement",
-                                    ablation="other than raw/full, key names the omitted operation"))
+    report=dict(n=len(x),views=summaries,metric="held source U agreement",
+                ablation="other than raw/full, key names the omitted operation")
+    if track:
+        masks={k:torch.cat(v).reshape(len(summaries),len(x)) for k,v in decisions.items()}
+        report["transitions"]=transition_summary(masks)
+        report["blocks"]={k:block_summary(torch.cat(v).reshape(len(summaries),len(x),-1))
+                          for k,v in changes.items()}
+    b.save(out/"ablation.json",report)
 
 
 @torch.no_grad()

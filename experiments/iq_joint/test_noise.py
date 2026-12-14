@@ -69,6 +69,10 @@ class PairedTests(unittest.TestCase):
         from replication import ARMS as replicas
         self.check_queue("replication", replicas)
 
+    def test_intervention_queue(self):
+        from intervention import ARMS as intervention_arms
+        self.check_queue("intervention", intervention_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

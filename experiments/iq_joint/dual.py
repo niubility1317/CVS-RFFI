@@ -46,7 +46,7 @@ class DualCorrection(nn.Module):
             return predicted, raw
         return predicted, remove_overlap(raw, predicted)
 
-    def forward(self, y, z, timing, omit=""):
+    def components(self, y, z, timing):
         p = timing.softmax(1)[:, 1:] if timing is not None else y.real.new_zeros(len(y), 1)
         aligned = y + p * (delay(y, -24) - y)
         prior = (aligned.reshape(-1, WIDTH) @ self.operator).reshape_as(y)
@@ -58,11 +58,15 @@ class DualCorrection(nn.Module):
         v = self.kernel(features).tanh()
         a, b = torch.complex(v[:, ::2], v[:, 1::2]).chunk(2, dim=1)
         first, second = self.basis(raw, predicted)
+        return filter3(a, first), filter3(b, second)
+
+    def forward(self, y, z, timing, omit=""):
         # The kernel sees both contexts even when a single output contribution is removed.
+        d1, d2 = self.components(y, z, timing)
         if omit != "primary":
-            z = z + filter3(a, first)
+            z = z + d1
         if omit != "secondary":
-            z = z + filter3(b, second)
+            z = z + d2
         return z
 
 
