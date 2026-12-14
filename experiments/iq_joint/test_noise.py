@@ -53,6 +53,10 @@ class PairedTests(unittest.TestCase):
         from repeat_fusion import ARMS as repeat_arms
         self.check_queue("repeat", repeat_arms)
 
+    def test_aperture_queue(self):
+        from aperture import ARMS as aperture_arms
+        self.check_queue("aperture", aperture_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

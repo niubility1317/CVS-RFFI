@@ -27,7 +27,11 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="repeat":
+    if measurement=="aperture":
+        from aperture import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="aperture_run.py"
+    elif measurement=="repeat":
         from repeat_fusion import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="repeat_run.py"
@@ -128,6 +132,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

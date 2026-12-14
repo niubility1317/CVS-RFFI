@@ -25,11 +25,23 @@ def parent(side):
     return src,folder
 
 
-def init(side,arm,recipe):
+def training_bank(side,src):
+    bank=np.load(src/"pairs.npy",mmap_mode="r",allow_pickle=False)
+    nL,nU=b.ROLES[side]
+    meta=b.read(src/"pairs.json")
+    if (meta["side"],meta["L"],meta["U"],meta["seed"],meta["target_reads"],meta["U_label_reads"])!=(
+            side,nL,nU-300,b.SEED,0,0) or bank.shape!=(nL+nU-300,5,b.N[side]):
+        raise ValueError("Unexpected continuation data")
+    return bank
+
+
+def init(side,arm,recipe,bank=None):
     torch.manual_seed(recipe.SEED)
     net=recipe.model(arm)
-    _,origin=parent(side)
+    src,origin=parent(side)
     load(origin/"final.pt",net.base)
+    if hasattr(net,"prepare_source"):
+        net.prepare_source(src,side,training_bank(side,src) if bank is None else bank)
     return net.cuda()
 
 
@@ -79,18 +91,14 @@ def smoke(side,recipe):
 def train(side,arm,out,recipe):
     SEED,STEPS=recipe.SEED,recipe.STEPS
     src,origin=parent(side)
-    bank=np.load(src/"pairs.npy",mmap_mode="r",allow_pickle=False)
+    bank=training_bank(side,src)
+    nL,_=b.ROLES[side]
     mates=np.load(src/"mate.npy",allow_pickle=False)
-    nL,nU=b.ROLES[side]
-    meta=b.read(src/"pairs.json")
-    if (meta["side"],meta["L"],meta["U"],meta["seed"],meta["target_reads"],meta["U_label_reads"])!=(
-            side,nL,nU-300,b.SEED,0,0) or bank.shape!=(nL+nU-300,5,b.N[side]):
-        raise ValueError("Unexpected continuation data")
     ref,_,project=b.get_reader(side)
     if (mates.shape!=(len(bank),) or not np.array_equal(mates[mates],np.arange(len(bank)))
             or np.any(mates[:nL]>=nL)):
         raise ValueError("Mismatched paired physical groups")
-    net=init(side,arm,recipe)
+    net=init(side,arm,recipe,bank)
     params=net.optimizer_groups() if hasattr(net,"optimizer_groups") else net.parameters()
     opt=torch.optim.AdamW(params,lr=.000065,weight_decay=.0005)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=3e-6)

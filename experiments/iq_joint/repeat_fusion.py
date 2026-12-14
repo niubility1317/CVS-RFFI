@@ -37,8 +37,9 @@ def repeated_reference(y, period):
 
 class RepeatCorrection(nn.Module):
     """Learn a local complex innovation filter in the native observation frame."""
-    def __init__(self):
+    def __init__(self, bounded=False):
         super().__init__()
+        self.bounded = bounded
         self.kernel = nn.Sequential(nn.Conv1d(14, 48, 7, padding=3),
             *[Residual(48, d) for d in (1, 4, 16, 64)], nn.Conv1d(48, 6, 1))
         nn.init.zeros_(self.kernel[-1].weight)
@@ -52,6 +53,12 @@ class RepeatCorrection(nn.Module):
         inputs = torch.cat((iq(y), iq(s), iq(ref), iq(y - s), iq(innovation), scalar), 1)
         v = self.kernel(inputs).tanh()
         left, center, right = torch.complex(v[:, ::2], v[:, 1::2]).unbind(1)
+        if self.bounded:
+            # Compare the size of the proposed change with the observed denoising residual.
+            local = F.avg_pool1d(torch.stack((power(y - s), power(innovation)), 1),
+                                 kernel_size=17, stride=1, padding=8, count_include_pad=False)
+            ratio = ((local[:, 0] + 1e-6) / (local[:, 1] + 1e-6)).clamp_max(1.)
+            innovation = innovation * ratio.sqrt() * confidence.sqrt().sqrt()
         return s + .9 * center * innovation + .25 * (
             left * delay(innovation, 1) + right * delay(innovation, -1))
 
