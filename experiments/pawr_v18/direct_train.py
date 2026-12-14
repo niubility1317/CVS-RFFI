@@ -215,6 +215,11 @@ def run(project, root, side):
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
     front = dm.Front(length).cuda()
+    if side == "wisig":
+        # Register the frozen classifier's Python sources directly, with no restore-model load.
+        from experiments.cric_dura_comparison.bootstrap import activate
+        runtime = project/"releases"/v.q.dual.identity.WISIG_RELEASE/"runtime.json"
+        activate(json.loads(runtime.read_text()))
     reader = v.q.dual.identity.reader(project,side)
     probe = torch.randn(4,length,dtype=torch.complex64,device="cuda")
     with torch.no_grad():
