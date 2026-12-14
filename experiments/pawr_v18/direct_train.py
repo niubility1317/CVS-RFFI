@@ -250,9 +250,17 @@ def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source, 
         assert reader(front(probe)[:,2].contiguous()).shape==(4,classes)
     print("SMOKE_PASS",side,flush=True)
     pairs = list(pair_source())
-    if len(pairs)!=3 or any(len(p)!=3 or any(z.shape!=(1800,length) for z in p) for p in pairs):
+    if len(pairs)!=3 or any(len(p)!=3 for p in pairs):
+        raise ValueError("Expected three triples")
+    n = len(pairs[0][0])
+    if not n or any(z.shape!=(n,length) for p in pairs for z in p):
         raise ValueError("Expected clean and two practical source views")
-    train_front(v,front,pairs,48 if length==256 else 4,recipe)
+    base = 48 if length==256 else 4
+    train_front(v,front,pairs,base*min(4,max(1,n//1800)),recipe)
+    # A bounded subset controls the memory needed for signed trajectory pairs.
+    if n > 1800:
+        keep = torch.randperm(n,generator=torch.Generator().manual_seed(SEED+2))[:1800]
+        pairs = [(a[keep],b[keep],c[keep]) for a,b,c in pairs]
     values = targets(v,front,pairs,batch//2)
     heads = train_directions(v,values,24 if length==256 else 6)
     del pairs,values
@@ -263,7 +271,7 @@ def fit_and_freeze(v, root, side, reader_factory, pair_source, decision_source, 
         raise ValueError("Expected paired sector draws")
     params,pre,post = decisions(v,front,heads,reader,clean,views,groups,batch,classes)
     frozen = export(v,root,side,front,heads,params,post,probe)
-    return frozen,pre,reader,classes,batch
+    return frozen,pre,reader,classes,batch,n
 
 
 def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pair_source, decision_source,
@@ -280,15 +288,20 @@ def train_from_pairs(root, side, reader_factory, waveform_ids, decision_ids, pai
     def physical(ids):
         return set(ids.tolist() if hasattr(ids, "tolist") else ids)
     a,b = physical(waveform_ids), physical(decision_ids)
-    if (len(waveform_ids),len(a),len(decision_ids),len(b))!=(1800,1800,960,960) or a&b:
+    if not a or len(a)!=len(waveform_ids) or (len(decision_ids),len(b))!=(960,960) or a&b:
         raise ValueError("Source roles must be unique and physically disjoint")
     from experiments.pamf_lora_main import pawr_split_private_directions as v
     root = Path(root)
     root.mkdir(parents=True,exist_ok=False)
-    return fit_and_freeze(v,root,side,reader_factory,pair_source,decision_source,recipe)[0]
+    def checked_pairs():
+        for group in pair_source():
+            if any(len(z)!=len(a) for z in group):
+                raise ValueError("Number of paired IQ rows differs from the supplied physical IDs")
+            yield group
+    return fit_and_freeze(v,root,side,reader_factory,checked_pairs,decision_source,recipe)[0]
 
 
-def run(project, root, side, recipe="aligned"):
+def run(project, root, side, recipe="aligned", scope="pilot"):
     import retrain
     start = time.monotonic()
     v = retrain.setup(project)
@@ -303,6 +316,11 @@ def run(project, root, side, recipe="aligned"):
     def paired():
         nonlocal fit,rows
         bank,ids,fit,rows,_ = v.h.weak.roles(project,side)
+        if scope=="expanded":
+            from expanded_source import source_pairs
+            return source_pairs(v,project,side,fit,rows)
+        if scope!="pilot":
+            raise ValueError("Unexpected source scope")
         return v.p.r.trace.trace_views(project,side,bank,ids)
 
     def decision_views():
@@ -316,13 +334,13 @@ def run(project, root, side, recipe="aligned"):
         return clean,views,folds[mask]
 
     fit = rows = None
-    frozen,pre,reader,classes,batch = fit_and_freeze(v,root,side,make_reader,paired,decision_views,recipe)
+    frozen,pre,reader,classes,batch,n = fit_and_freeze(v,root,side,make_reader,paired,decision_views,recipe)
     elapsed = time.monotonic()-start
     result = assess(v,project,side,root,frozen,pre,reader,classes,batch)
     summary = dict(side=side,recipe=recipe,seed=SEED,initialization="scratch",old_restoration_weights=0,
                    front_steps=STEPS,direction_steps=DIRECTION_STEPS,fit_seconds=elapsed,
                    total_seconds=time.monotonic()-start,peak_bytes=torch.cuda.max_memory_allocated(),
-                   waveform_packets=1800,decision_packets=960,held_packets=450,results=result)
+                   waveform_packets=n,direction_packets=min(1800,n),decision_packets=960,held_packets=450,results=result)
     with (root/"source.json").open("x") as stream:
         json.dump(summary,stream,indent=2)
     print("COMPLETE",side,result["disturbed"],flush=True)
