@@ -1,0 +1,4 @@
+{"at": "2026-12-14T07:24:42+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T07:25:48+00:00", "status": "RUNNING", "note": "WiSig 5/6 LoRa 2/4 AWGN and Rayleigh. KRI awaits same-source Hybrid E50.", "evidence": ["N607 releases r01 SHA OK compiled. CWD, PID, job.log and GPU verified 2221205 2222077 2221265 2222137"], "row_id": null}
+{"at": "2026-12-14T07:51:53+00:00", "status": "TRAINING_COMPLETE", "note": "All five rows trained and in prediction, complete each row before scoring.", "evidence": ["N607 all five rows SOURCE_FROZEN, branches.pt decorrelated.pt local.pt decisions.pt, KRI 2230552 GPU7"], "row_id": null}
+{"at": "2026-12-14T10:07:51+00:00", "status": "PARTIAL", "note": "Remaining predictions and local truth-last scoring active.", "evidence": ["WiSig x2 and KRI metrics.json and breakdown.json. LoRa continues, AWGN 56/60 and Rayleigh 54/60 as of snapshot."], "row_id": null}

@@ -1,0 +1,313 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-pawr-v18-crosschannel-s2026122450-r01",
+  "group_id": "pawr-v18-channel-generalization",
+  "display_name": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+  "description": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "Hybrid",
+    "PAWR-Net",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+    "20261214-phase1-pawr-kri-hybrid-s2026122443-r02",
+    "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "09806c7e25116915c013b9b616328471d5579bee",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release",
+    "environment": "N607 CVS-RFFI conda Python FP32 CUDA",
+    "config_refs": [
+      "experiments/pawr_v18/retrain.py",
+      "configs/pawr_v18.json"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig Main, LoRa full packet, KRI 8ft/run1 single receiver",
+    "representation": "complex native 256,8192,256",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md KRI and V18. Same historical Main and Full U physical roles via weak.roles as 2323. KRI scratch 2443 r02 source only. Frozen F separated by domain, no opposite-domain weights. Older exposed target IDs retained.",
+    "physical_ids_ref": "WiSig WH full_views index, LoRa full aligned target per receiver official packet permutation, KRI source offsets and 11 run2 distances",
+    "split_id": "WiSig Main + LoRa full multiple receiver + KRI-8ft-run1-periods-v1",
+    "roles": {
+      "U_s": "1800 waveform and disjoint 960 routing per domain, no true identities",
+      "V": "unused",
+      "target": "WiSig cross_rx and cross_both 168000, LoRa 15 x 2000, KRI 11 x 4096"
+    },
+    "leo_config_ref": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean."
+  },
+  "permissions": {
+    "regime": "independent per domain and channel",
+    "query_use": "frozen prediction only, post-prediction truth",
+    "claim_scope": "Matched simulation; historical target sets have prior exposure. KRI single acquisition generalization."
+  },
+  "checkpoint": {
+    "initialization": "Independent scratch DURA, gain, paired residuals, dose and route. Same-domain original teachers WiSig Tri-SIG-TIME F0, LoRa W24 E104, KRI Hybrid E50 only for clean pseudo utility and evaluation. Previous native, PAWR heads_only and practical V18 only comparison.",
+    "sources": [
+      "20261213-phase1-pawr-private-directions-lora-wisig-s2026122323-r01",
+      "20261214-phase1-pawr-kri-hybrid-s2026122443-r02",
+      "20261210-phase1-same-domain-dual-branch-lora-wisig-s2026121151-r02"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "docs/PROJECT_PROTOCOL.md KRI and V18. Same historical Main and Full U physical roles via weak.roles as 2323. KRI scratch 2443 r02 source only. Frozen F separated by domain, no opposite-domain weights. Older exposed target IDs retained.",
+    "selection_rule": "Fixed final only. No test selection.",
+    "teacher": "Independent scratch DURA, gain, paired residuals, dose and route. Same-domain original teachers WiSig Tri-SIG-TIME F0, LoRa W24 E104, KRI Hybrid E50 only for clean pseudo utility and evaluation. Previous native, PAWR heads_only and practical V18 only comparison."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-v18-root",
+    "gpu_policy": "[('wisig_awgn', 5), ('wisig_rayleigh', 6), ('lora_awgn', 2), ('lora_rayleigh', 4), ('kri', 7)] one worker per GPU",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261214-phase1-pawr-v18-crosschannel-s2026122450-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn && ( CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn wisig_awgn </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/pid ) && cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh && ( CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh wisig_rayleigh </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/pid ) && cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn && ( CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn lora_awgn </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/pid ) && cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh && ( CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh lora_rayleigh </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/pid ) && cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri && ( CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri kri </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/pid )",
+    "stop_rule": "Stop affected row at invalid source, failed smoke, nonfinite loss, incomplete prediction or process error. Never replace healthy workers."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/branches.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/decorrelated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/metrics.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/job.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/branches.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/decorrelated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/metrics.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/job.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/branches.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/decorrelated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/job.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/branches.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/decorrelated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/job.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/branches.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/local.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/decorrelated.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/decisions.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/complete.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/job.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Accuracy, repairs and harms versus raw, branch, comparator and practical V18. Fixed marginal V18 and learned paired-ridge reference with raw bypass. Source gates 20 and 5 dB x 2 or four practical draws. KRI distance separately.",
+      "WiSig scorer N607 subprocess. LoRa official archive and KRI truth only on Windows after complete prediction, same score.py. Independent per-row collector. KRI starts upon Hybrid epoch 50."
+    ],
+    "dimensions": [
+      "dataset",
+      "distance or receiver",
+      "scene"
+    ],
+    "prediction_ref": "retrain.py",
+    "scorer_ref": "experiments/pawr_v18/score.py (downstream after complete predictions)"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_awgn",
+      "method": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/retrain.py",
+      "resolved_config_ref": "experiments/pawr_v18/retrain.py",
+      "data_overrides": {
+        "dataset": "wisig_awgn"
+      },
+      "seeds": {
+        "model": 2026122451,
+        "split": 2026121973,
+        "data": 2026122451,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122451
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 dual path updates, 2 x 2400 V18 directions, 4x960 source gate views, four-fold paired ridge",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn && ( CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn wisig_awgn </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/branches.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/decorrelated.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/metrics.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_awgn/job.log"
+      ]
+    },
+    {
+      "row_id": "wisig_rayleigh",
+      "method": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/retrain.py",
+      "resolved_config_ref": "experiments/pawr_v18/retrain.py",
+      "data_overrides": {
+        "dataset": "wisig_rayleigh"
+      },
+      "seeds": {
+        "model": 2026122452,
+        "split": 2026121973,
+        "data": 2026122452,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122452
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 dual path updates, 2 x 2400 V18 directions, 4x960 source gate views, four-fold paired ridge",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh && ( CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh wisig_rayleigh </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/branches.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/decorrelated.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/metrics.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/wisig_rayleigh/job.log"
+      ]
+    },
+    {
+      "row_id": "lora_awgn",
+      "method": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/retrain.py",
+      "resolved_config_ref": "experiments/pawr_v18/retrain.py",
+      "data_overrides": {
+        "dataset": "lora_awgn"
+      },
+      "seeds": {
+        "model": 2026122453,
+        "split": 2026121973,
+        "data": 2026122453,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122453
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 dual path updates, 2 x 2400 V18 directions, 4x960 source gate views, four-fold paired ridge",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn && ( CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn lora_awgn </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/branches.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/decorrelated.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_awgn/job.log"
+      ]
+    },
+    {
+      "row_id": "lora_rayleigh",
+      "method": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/retrain.py",
+      "resolved_config_ref": "experiments/pawr_v18/retrain.py",
+      "data_overrides": {
+        "dataset": "lora_rayleigh"
+      },
+      "seeds": {
+        "model": 2026122454,
+        "split": 2026121973,
+        "data": 2026122454,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122454
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 dual path updates, 2 x 2400 V18 directions, 4x960 source gate views, four-fold paired ridge",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh && ( CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh lora_rayleigh </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/branches.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/decorrelated.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/lora_rayleigh/job.log"
+      ]
+    },
+    {
+      "row_id": "kri",
+      "method": "PAWR V18 matched-channel scratch refit with same-source learned reference",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/retrain.py",
+      "resolved_config_ref": "experiments/pawr_v18/retrain.py",
+      "data_overrides": {
+        "dataset": "kri"
+      },
+      "seeds": {
+        "model": 2026122455,
+        "split": 2026122443,
+        "data": 2026122455,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122455
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "WiSig and LoRa independently under AWGN and Rayleigh 3 taps at 0,2,5 samples power .70,.22,.08. Train and test clean,20,10,5dB. KRI practical full post_sync no EQ six conditions and clean.",
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3200 dual path updates, 2 x 2400 V18 directions, 4x960 source gate views, four-fold paired ridge",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri && ( CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/retrain.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri kri </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/branches.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/local.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/decorrelated.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/decisions.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-v18-crosschannel-s2026122450-r01/kri/job.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Accuracy, repairs and harms versus raw, branch, comparator and practical V18. Fixed marginal V18 and learned paired-ridge reference with raw bypass. Source gates 20 and 5 dB x 2 or four practical draws. KRI distance separately.",
+    "WiSig scorer N607 subprocess. LoRa official archive and KRI truth only on Windows after complete prediction, same score.py. Independent per-row collector. KRI starts upon Hybrid epoch 50."
+  ],
+  "registered_at": "2026-12-14T07:24:42+00:00"
+}

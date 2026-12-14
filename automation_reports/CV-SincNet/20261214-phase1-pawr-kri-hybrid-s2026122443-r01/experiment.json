@@ -1,0 +1,126 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-pawr-kri-hybrid-s2026122443-r01",
+  "group_id": "pawr-v18-channel-generalization",
+  "display_name": "KRI single-source Tri-SIG-TIME PAMF Hybrid fusion_branch time-block adaptation",
+  "description": "KRI single-source Tri-SIG-TIME PAMF Hybrid fusion_branch time-block adaptation",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "Hybrid",
+    "PAWR-Net",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261112-phase1-pamf-tri-hybrid-contrast-m9-r01"
+  ],
+  "authorization": "User explicitly asks per-packet decomposition first, then independent ranking/adoption training and same-coverage validation. Same-domain 2026-11-28 frozen teacher exception on source U only. Formal seven scenes require stable gains on both source validation domains.",
+  "code": {
+    "commit": "69e7eeac7f8377d635491eafe40276404b7980d1",
+    "checkout": "E:/codex/home/worktrees/iq-evidence-recovery-20261209/CVS-RFFI-repo",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-kri-hybrid-s2026122443-r01-release",
+    "environment": "N607 CVS-RFFI conda Python FP32 CUDA",
+    "config_refs": [
+      "experiments/pawr_v18/hybrid.py",
+      "configs/pawr_v18.json"
+    ]
+  },
+  "data": {
+    "dataset": "ORACLE KRI",
+    "representation": "IQ256",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md KRI. No parent state loaded for fitting. No run2 in archive.",
+    "physical_ids_ref": "source/offsets.npy per serial first 1400 train then 600 V",
+    "split_id": "KRI-8ft-run1-periods-v1",
+    "roles": {
+      "L_s": "2240",
+      "U_s": "20160 hidden",
+      "V": "9600 unused",
+      "target": "11 distances run2 downstream only"
+    },
+    "leo_config_ref": "Physical branch consistency on source U at 6.25MHz. Test clean + six practical downstream with V18."
+  },
+  "permissions": {
+    "regime": "single-source",
+    "query_use": "Downstream only",
+    "claim_scope": "Single receiver, 3 time blocks replace days."
+  },
+  "checkpoint": {
+    "initialization": "From scratch. Six-class only for discarded synthetic smoke.",
+    "sources": [
+      "20261112-phase1-pamf-tri-hybrid-contrast-m9-r01"
+    ],
+    "provenance_verdict": "VERIFIED",
+    "contract_check_ref": "docs/PROJECT_PROTOCOL.md KRI. No parent state loaded for fitting. No run2 in archive.",
+    "selection_rule": "Fixed final only. No test selection.",
+    "teacher": "From scratch. Six-class only for discarded synthetic smoke."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "pawr-v18-root",
+    "gpu_policy": "[('kri', 7)] one worker per GPU",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261214-phase1-pawr-kri-hybrid-s2026122443-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-kri-hybrid-s2026122443-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri && ( CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/hybrid.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri source </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/pid )",
+    "stop_rule": "Stop affected row at invalid source, failed smoke, nonfinite loss, incomplete prediction or process error. Never replace healthy workers."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/hybrid.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/hybrid.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/job.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Loss, accepted and certified physical counts. Default 16-class joint head. Test by distance in coupled restoration job."
+    ],
+    "dimensions": [
+      "dataset",
+      "distance or receiver",
+      "scene"
+    ],
+    "prediction_ref": "hybrid.py",
+    "scorer_ref": "experiments/pawr_v18/score.py (downstream after complete predictions)"
+  },
+  "rows": [
+    {
+      "row_id": "kri",
+      "method": "KRI single-source Tri-SIG-TIME PAMF Hybrid fusion_branch time-block adaptation",
+      "purpose": "primary",
+      "config_ref": "experiments/pawr_v18/hybrid.py",
+      "resolved_config_ref": "experiments/pawr_v18/hybrid.py",
+      "data_overrides": {
+        "dataset": "kri"
+      },
+      "seeds": {
+        "model": 2026122443,
+        "split": 2026122443,
+        "data": 2026122443,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122443
+      },
+      "seed_notes": "Independent streams by packet, view and role",
+      "k": null,
+      "scenario": "Physical branch consistency on source U at 6.25MHz. Test clean + six practical downstream with V18.",
+      "optimizer": "Adam",
+      "lr": 0.0002,
+      "epochs": 50,
+      "fl_rounds": null,
+      "budget_ref": "E20 L plus E30 L and U, 79 updates per epoch, 128 L and 256 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/job.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-pawr-kri-hybrid-s2026122443-r01-release && mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri && ( CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/pawr_v18/hybrid.py /home/szu2070436088/2510044040/CV-SincNet /home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri source </dev/null >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/job.log 2>&1 & echo $! >/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/pid )",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/hybrid.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/hybrid.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-pawr-kri-hybrid-s2026122443-r01/kri/job.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Loss, accepted and certified physical counts. Default 16-class joint head. Test by distance in coupled restoration job."
+  ],
+  "registered_at": "2026-12-14T07:16:12+00:00"
+}
