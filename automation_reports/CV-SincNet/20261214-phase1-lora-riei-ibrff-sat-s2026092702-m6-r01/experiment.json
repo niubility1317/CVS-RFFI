@@ -1,0 +1,326 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01",
+  "group_id": "lora-riei-ibrff-sat",
+  "display_name": "LoRa RIEI-E 和 IB-RFF 星地增强六组单种子",
+  "description": "两种方法分别只改星地 CE、扩增至八份、八份并均分原机制约束。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "riei",
+    "ibrff",
+    "fp32"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261214-phase1-lora-riei-fp32-abcde-s2026092702-m5-r01",
+    "20261213-phase1-lora-five-direct-m15-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户于侧对话 01a27452-150b-77c3-9866-d94465a9597f 授权 N607 六组并行，核实启动即停止主动监控。",
+  "code": {
+    "commit": "797fb8319ef4aa040084dd981006c1271c1df37c",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python PyTorch 2.1.0 cu121, FP32, TF32 disabled, no autocast",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "原生 8192 IQ，逐包 RMS。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "原始全长信道两份，扩展组同生成器 draw 2–7。测试 2026112207 full_native clean 和六景。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "按原生目标、增强与 PL 0.95 实现。目标只用于冻结预测。",
+    "claim_scope": "同一已暴露划分的配对复现。旧模型按源验证选择，版本指定在旧测试结果公开后。无跨日、在轨和恢复器结论。"
+  },
+  "checkpoint": {
+    "initialization": "各组独立随机初始化，仅 IB 第二阶段加载本组源冻结的第一阶段。",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-riei-full8192-pl-s2026092702-r01/F/riei-2026092702/stage1.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/stage2.pt"
+    ],
+    "contract_check_ref": "experiments/pamf_lora_main/sat_six.py",
+    "provenance_verdict": "真实权重只用于独立源 smoke，核对同源划分、代码及无目标训练。",
+    "selection_rule": "每阶段末 16 轮，IB 第一阶段按源 V 子集最小 NLL，最终按最高准确率再最小 NLL。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01",
+    "gpu_policy": "GPU 0–7 每卡一条本任务，已有训练计入两进程，R 至少 12600 MiB，I 至少 6000 MiB。共享 12 CPU worker 生成新增 6 份源模拟。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 - < E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/publish.py (cwd E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010)",
+    "stop_rule": "源 smoke、协议、非有限值、训练或预测技术失败停止派发，保留当前运行及产物。性能不触发重跑。"
+  },
+  "expected_artifacts": [
+    "F/{arm}/complete.json, best.pt, epochs-stage*.jsonl",
+    "predictions/{arm}/complete.json + 105 npy",
+    "readout/scores-{arm}.json + comparison.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "L/V accuracy",
+      "PL accepted/exposed",
+      "seconds",
+      "peak GPU",
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -m experiments.pamf_lora_main.sat_six collect E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "sat-R1",
+      "method": "RIEI-E R1",
+      "purpose": "仅星地 CE=1.0",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R1/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two Adam cosine",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "仅星地 CE=1.0 E200 延迟 30 轮，身份均衡。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/R1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json R1",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R1/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/R1/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-R1.json"
+      ]
+    },
+    {
+      "row_id": "sat-R2",
+      "method": "RIEI-E R2",
+      "purpose": "仅八份增强",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R2/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two Adam cosine",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "仅八份增强 E200 延迟 30 轮，身份均衡。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/R2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json R2",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R2/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/R2/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-R2.json"
+      ]
+    },
+    {
+      "row_id": "sat-R3",
+      "method": "RIEI-E R3",
+      "purpose": "八份增强，两步更新中解耦 clean/sat 各 0.6",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R3/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "two Adam cosine",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "八份增强，两步更新中解耦 clean/sat 各 0.6 E200 延迟 30 轮，身份均衡。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/R3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json R3",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/R3/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/R3/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-R3.json"
+      ]
+    },
+    {
+      "row_id": "sat-I1",
+      "method": "IB-RFF I1",
+      "purpose": "仅星地 CE=1.0",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I1/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam ReduceLROnPlateau",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "仅星地 CE=1.0 E200+200，两阶段。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/I1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json I1",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I1/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/I1/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-I1.json"
+      ]
+    },
+    {
+      "row_id": "sat-I2",
+      "method": "IB-RFF I2",
+      "purpose": "仅八份增强",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I2/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam ReduceLROnPlateau",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "仅八份增强 E200+200，两阶段。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/I2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json I2",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I2/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/I2/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-I2.json"
+      ]
+    },
+    {
+      "row_id": "sat-I3",
+      "method": "IB-RFF I3",
+      "purpose": "八份增强，阶段二 HSIC clean/sat 各 0.02",
+      "config_ref": "experiments/pamf_lora_main/sat_six.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I3/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "训练种子 2026092702，增强种子 2026112548，按组固定 2 或 8 份。",
+      "k": null,
+      "scenario": "clean+six full_native direct",
+      "optimizer": "Adam ReduceLROnPlateau",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "八份增强，阶段二 HSIC clean/sat 各 0.02 E200+200，两阶段。 PL .95，逐阶段后16轮。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/logs/I3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.sat_six chain /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01-release/runtime.json I3",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/F/I3/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/predictions/I3/complete.json",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-riei-ibrff-sat-s2026092702-m6-r01/readout/scores-I3.json"
+      ]
+    }
+  ],
+  "notes": [
+    "原始 FP32，TF32 和 AMP 关闭。原生 8192，普通 PL .95。共享只读源 L 的全长模拟，先两份再独立生成 draw 2–7。",
+    "RIEI 与 E 及原版比较，IB-RFF 与原版比较。"
+  ],
+  "registered_at": "2026-12-14T12:35:04+00:00"
+}

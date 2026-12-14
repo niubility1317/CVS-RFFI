@@ -50,7 +50,7 @@ def aggregate(base, dest):
                 record[i,k] = line
         def fmt(i,k,p):
             a,sd,b,sd2,d,d_sd = record[i,k]
-            return [f'{a:.2f} ± {sd:.2f}',f'{b:.2f} ± {sd2:.2f}',f'{d:+.2f}'][p]
+            return [f'{a:.2f} ± {sd:.2f}',f'{b:.2f} ± {sd2:.2f}',f'{d:+.4f}' if abs(d)>=.00005 else '0.0000'][p]
         table.append('| '+' | '.join([label]+[fmt(i,k,p) for i,k in [(0,0),(7,0),(7,1)] for p in range(3)])+' |')
     for name,header,rows in [
         ('paired_seeds',['方法','识别器种子','场景','指标','直通 (%)','PAWR (%)','差值 (pp)'],detail),

@@ -1,0 +1,3 @@
+{"at": "2026-12-14T11:40:03+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T11:41:07+00:00", "status": "RUNNING", "note": "已验证从零恢复训练及独立教师进程、GPU、工作目录及源域日志，独立评分器随行。", "evidence": ["E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r01/growth.txt"], "row_id": null}
+{"at": "2026-12-14T12:13:01+00:00", "status": "REPLACED", "note": "用户改用截图中的 PAMF 星地增强版教师。旧派发器已停止，已启动的 IQ 缓存保留，不做旧教师识别和评分。保留本轮独立从零训练的波形模块。", "evidence": ["E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r01/superseded.txt"], "row_id": null}

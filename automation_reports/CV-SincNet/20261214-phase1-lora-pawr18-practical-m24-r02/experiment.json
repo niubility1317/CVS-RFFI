@@ -1,0 +1,906 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261214-phase1-lora-pawr18-practical-m24-r02",
+  "group_id": "phase1-lora-pawr-practical",
+  "display_name": "LoRa practical PAWR-Net V18 增强版 PAMF 教师与 24 个冻结识别器",
+  "description": "相同任务从零训练的波形阶段接指定星地增强版 PAMF 教师，重新拟合决策和预测。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "pawr",
+    "practical"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261213-phase1-lora-five-direct-m15-r01",
+    "20261213-phase1-lora-star-direct-m3-r01",
+    "20261213-phase1-lora-pamf18-direct-m3-r01",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261214-phase1-lora-pawr18-practical-m24-r01"
+  ],
+  "replaces_run_id": "20261214-phase1-lora-pawr18-practical-m24-r01",
+  "authorization": "2026-12-14 用户要求从零训练 LoRa practical PAWR-Net，接截图各方法前端测试。 随后指定截图最后一行 PAMF 星地增强版为教师。",
+  "code": {
+    "commit": "118b72f3a519b333e2e6bce401cf0d266593a521",
+    "checkout": "E:/codex/home/worktrees/lora-five-20261213/standard_ce_baselines_20261010",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off; local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 点 1 MS/s 原生 IQ。恢复后各 F 沿用原输入，W24 仅 PAMF。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "原 Full practical 七景和物理顺序，训练用源 U 独立模拟。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "源 U 不读真实 TX，教师只用源 L 标签和源 U 伪标签。",
+    "claim_scope": "已曝光目标集配对，源域独立教师指导，共享一个恢复种子。"
+  },
+  "checkpoint": {
+    "initialization": "时延、双分支、修正沿用本任务 r01 从零训练产物，仅读取本任务三个无教师波形文件。教师为指定既有卫星增强 PAMF 702 E112。",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-five-direct-m15-r01-release/runtime.json",
+      "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-star-direct-m3-r01-release/runtime.json",
+      "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf18-direct-m3-r01-release/runtime.json",
+      "/home/szu2070436088/2510044040/CV-SincNet/releases/20261213-phase1-lora-pamf18-sat-m3-r02-release/runtime.json",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r01/front/waveform.json",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt"
+    ],
+    "contract_check_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+    "provenance_verdict": "沿用已验证同一源划分、无目标训练或选模的 24 个源冻结 F，核对原元数据和种子。",
+    "selection_rule": "教师固定 2026092702 E112，完整重拟合决策，识别器原源冻结点不变。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261214-phase1-lora-pawr18-practical-m24-r02",
+    "gpu_policy": "GPU 0–7 每卡一个本任务，含其他训练计最多两个。按可用显存动态派发。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02",
+    "launch_command": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/publish.py",
+    "stop_rule": "真实源 smoke 失败、协议/输入不符、非有限值、缓存或 worker 技术失败时停止派发并保留已有结果，健康进程自然完成。无性能停止或重排。"
+  },
+  "expected_artifacts": [
+    "front/*.pt, front/lineage.json, restored/*.npy",
+    "predictions/{row}/complete.json and pred.npy",
+    "readout/scores-*.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "clean accuracy",
+      "six accuracy",
+      "six macro-F1",
+      "per RX/TX",
+      "paired delta"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "scene",
+      "RX",
+      "TX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions",
+    "scorer_ref": "C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -u -m experiments.pamf_lora_main.pawr_lora24 collect E:/type10-7 \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\""
+  },
+  "rows": [
+    {
+      "row_id": "riei-2026092701",
+      "method": "riei frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-riei-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json riei 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-riei-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "riei-2026092702",
+      "method": "riei frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-riei-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json riei 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-riei-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "riei-2026092703",
+      "method": "riei frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-riei-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json riei 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/riei-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-riei-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092701",
+      "method": "drift frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-drift-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json drift 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-drift-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092702",
+      "method": "drift frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-drift-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json drift 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-drift-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092703",
+      "method": "drift frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-drift-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json drift 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/drift-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-drift-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092701",
+      "method": "ibrff frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-ibrff-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json ibrff 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-ibrff-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092702",
+      "method": "ibrff frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-ibrff-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json ibrff 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-ibrff-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092703",
+      "method": "ibrff frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-ibrff-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json ibrff 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/ibrff-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-ibrff-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092701",
+      "method": "sdg frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sdg-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sdg 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sdg-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092702",
+      "method": "sdg frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sdg-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sdg 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sdg-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092703",
+      "method": "sdg frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sdg-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sdg 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sdg-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sdg-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "author-2026092701",
+      "method": "author frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-author-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json author 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-author-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "author-2026092702",
+      "method": "author frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-author-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json author 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-author-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "author-2026092703",
+      "method": "author frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-author-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json author 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/author-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-author-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "star-2026092701",
+      "method": "star frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-star-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json star 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-star-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "star-2026092702",
+      "method": "star frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-star-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json star 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-star-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "star-2026092703",
+      "method": "star frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-star-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json star 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/star-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-star-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "pamf-2026092701",
+      "method": "pamf frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-pamf-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json pamf 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-pamf-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "pamf-2026092702",
+      "method": "pamf frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-pamf-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json pamf 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-pamf-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "pamf-2026092703",
+      "method": "pamf frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-pamf-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json pamf 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/pamf-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-pamf-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "sat-2026092701",
+      "method": "sat frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sat-2026092701.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sat 2026092701",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092701/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092701/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sat-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "sat-2026092702",
+      "method": "sat frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sat-2026092702.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sat 2026092702",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092702/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092702/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sat-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "sat-2026092703",
+      "method": "sat frozen after shared PAWR V18",
+      "purpose": "seven-view paired predictions",
+      "config_ref": "experiments/pamf_lora_main/pawr_lora24.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "识别器原种子，恢复器共用同一套权重。",
+      "k": null,
+      "scenario": "clean+six full_native PAWR",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Frozen F; shared PAWR satellite teacher E112, timing 1900, branches 3200, directions 2x2400, marginal fit 960x4.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/logs/predict-sat-2026092703.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.pawr_lora24 predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261214-phase1-lora-pawr18-practical-m24-r02-release/runtime.json sat 2026092703",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092703/complete.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-lora-pawr18-practical-m24-r02/predictions/sat-2026092703/pred.npy",
+        "E:/type10-7/local_artifacts/20261214-phase1-lora-pawr18-practical-m24-r02/readout/scores-sat-2026092703.json"
+      ]
+    }
+  ],
+  "notes": [
+    "固定三种子，先按景计算十类 macro-F1，六景等权均值，再跨模型种子计算均值与样本标准差。不合并同包视图。",
+    "复用跨信道 V18 重训代码，使用同域新拟合的参考比较和直通控制，额外恢复时延估计，使用原始接收作为旁路基准。",
+    "原教师、原直通选择、原决策和原恢复 IQ 全部隔离。仅源域 PAMF 教师伪标签，无目标访问。"
+  ],
+  "registered_at": "2026-12-14T12:14:16+00:00"
+}
