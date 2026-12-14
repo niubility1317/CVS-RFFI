@@ -129,6 +129,7 @@ def train(side,arm,out,recipe):
                   round(time.monotonic()-start,1),accepted,exposure,flush=True)
     export(out/"final.pt",net)
     b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=measurement.STEPS,
+        recovery_counts=net.diagnostics() if hasattr(net,"diagnostics") else None,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start,source=str(src),parent=str(origin),teacher=True,
         reader_seed=2026092701 if side=="wisig" else 2026092702,pseudo_accepted=accepted,

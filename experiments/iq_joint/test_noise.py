@@ -73,6 +73,10 @@ class PairedTests(unittest.TestCase):
         from intervention import ARMS as intervention_arms
         self.check_queue("intervention", intervention_arms)
 
+    def test_recovery_queue(self):
+        from recovery import ARMS as recovery_arms
+        self.check_queue("recovery", recovery_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
