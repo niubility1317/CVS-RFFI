@@ -17,7 +17,7 @@ FRAMES = 8192
 WIDTH = 256
 
 
-def fit_operator(bank, side):
+def source_frames(bank, side):
     if side not in b.SIDES or bank.shape != (sum(b.ROLES[side])-300, 5, b.N[side]):
         raise ValueError("Expected native same-domain training bank")
     # One frame per distinct physical example, chosen before packing views.
@@ -26,18 +26,27 @@ def fit_operator(bank, side):
     col = 1 + 2 * rng.integers(0, 2, FRAMES)
     j = rng.integers(0, bank.shape[2] // WIDTH, FRAMES)[:, None] * WIDTH + np.arange(WIDTH)
     observed = bank[ids[:, None], col[:, None], j]
+    signal = bank[ids[:, None], col[:, None] + 1, j]
     # Same training coordinates as physical_loss: only the uncropped simulation
     # loses 24 tail samples. Metadata is absent at inference.
     if side == "wisig":
         aligned = np.pad(observed[:, 24:], ((0, 0), (0, 24)))
+        signal = np.pad(signal[:, 24:], ((0, 0), (0, 24)))
         target = bank[ids, 0]
     else:
         aligned = observed
-        target = bank[ids[:, None], col[:, None] + 1, j]
-    x = aligned.astype(np.complex128)
-    gram = x.conj().T @ x
+        target = signal
+    return tuple(a.astype(np.complex128) for a in (aligned, signal, target))
+
+
+def fit_operator(bank, side):
+    x, _, target = source_frames(bank, side)
+    return solve_operator(x.conj().T @ x, x.conj().T @ target)
+
+
+def solve_operator(gram, cross):
     ridge = .005 * gram.trace().real / WIDTH
-    w = np.linalg.solve(gram + ridge*np.eye(WIDTH), x.conj().T @ target)
+    w = np.linalg.solve(gram + ridge*np.eye(WIDTH), cross)
     if not np.isfinite(w).all():
         raise FloatingPointError("Nonfinite source operator")
     raw = np.ascontiguousarray(w.astype(np.complex64))
@@ -53,10 +62,13 @@ class ContextCorrection(nn.Module):
         nn.init.zeros_(self.kernel[-1].weight)
         nn.init.zeros_(self.kernel[-1].bias)
 
+    def estimate(self, aligned):
+        return (aligned.reshape(-1, WIDTH) @ self.operator).reshape_as(aligned)
+
     def forward(self, y, z, timing):
         p = timing.softmax(1)[:, 1:] if timing is not None else y.real.new_zeros(len(y), 1)
         aligned = y + p*(delay(y, -24) - y)
-        prior = (aligned.reshape(-1, WIDTH) @ self.operator).reshape_as(y)
+        prior = self.estimate(aligned)
         missing = p * F.pad(torch.ones_like(y.real[:, -24:]), (y.size(1)-24, 0))
         rms = power(y).mean(1, True).clamp_min(1e-12).sqrt()
         residual = prior - z

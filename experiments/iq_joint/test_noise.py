@@ -57,6 +57,10 @@ class PairedTests(unittest.TestCase):
         from aperture import ARMS as aperture_arms
         self.check_queue("aperture", aperture_arms)
 
+    def test_conditional_queue(self):
+        from conditional import ARMS as conditional_arms
+        self.check_queue("conditional", conditional_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

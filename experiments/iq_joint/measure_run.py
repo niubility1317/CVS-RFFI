@@ -85,15 +85,15 @@ def held(side,arm,out,net,ref,exact):
     modes=["raw","full","spectrum"]
     if arm!="S1":
         modes.append("fir")
-    if arm in ("S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4"):
+    if arm not in ("S1","S2"):
         modes.append("time")
     if arm in ("S7","S8"):
         modes.append("inverse")
     if arm in ("T2","T4"):
         modes.append("noise")
-    if arm in ("P2","P4","A1","A2","A3","A4"):
+    if arm in ("P2","P4","A1","A2","A3","A4","B1","B2","B3","B4"):
         modes.append("repeat")
-    if arm in ("A3","A4"):
+    if arm in ("A3","A4","B1","B2","B3","B4"):
         modes.append("context")
     summaries={}
     for view in b.VIEWS[1:]:
