@@ -1,0 +1,548 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261215-phase1-iq-measurement-wisig-lora-m8-r04",
+  "group_id": "native-signal-estimation-20261215",
+  "display_name": "双数据集独立的接收相位保真和时移联合恢复对照",
+  "description": "从本侧 r02 源 U 回放发现 LoRa 在重建地面相位时身份保持不足。S1/S2 以无新增噪声观测为目标，S3/S4 对训练输入包含的数值延迟追加坐标修正。仅 S1–S3 用各自本侧冻结 PAMF 指导。全体按预登记七景独立测试。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "iq_measurement",
+    "lora",
+    "wisig",
+    "restoration",
+    "pamf"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求按原流程持续提升、充分并行，禁止跨数据集样本或 PAMF 权重混用。",
+  "code": {
+    "commit": "7f487f65a2899f0a71784b01d2677e82b717adc1",
+    "checkout": "E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off, local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "role_ids in source contracts; full_views/{cross_rx,cross_both}/index.npz and LoRa packet_indices(2000,receiver ordinal)",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11,
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261123-phase1-wisig-r69-paired-main-m6-r01/full_views ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "native Full/post_sync/noeq, LoRa zero context and latency crop, WiSig reflect. Clean + three suburban + three urban. Training samples from r02 seed 2026122611, two independent views per source packet."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Previously exposed simulated practical test. R0 held U clean agreement only."
+  },
+  "checkpoint": {
+    "initialization": "Each G initialized from scratch on its own domain. R02 paired source only. No G weight inheritance.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt"
+    ],
+    "contract_check_ref": "experiments/iq_joint/bindings.py and experiments/pawr_v18/e112_recovery.py",
+    "provenance_verdict": "Same source-native R02 paired IQ and role IDs, excluded held U 300 per side, never transferred tensors or weights. WiSig original Main E50 (2026092701) and LoRa scratch Full E112 (2026092702) validated from own source contracts. S4 has no F input at fit.",
+    "selection_rule": "Fixed 6000 AdamW steps, no validation selection, all 8 terminal rows tested, no target feedback."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261215-phase1-iq-measurement-wisig-lora-m8-r04",
+    "gpu_policy": "N607 0–7. At most one r04 worker per GPU and two concurrent GPU Python workloads including current ones. Recheck free memory >=12500 MiB at admission.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261215-phase1-iq-measurement-wisig-lora-m8-r04/",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu dispatch.py measurement > controller.log 2>&1 < /dev/null &  / local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -B -u E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/experiments/iq_joint/collect.py measurement",
+    "stop_rule": "Stop new dispatch on smoke failure, technical failure, nonfinite values, invalid contract, collision or incomplete output. Let healthy workers finish. No performance stop."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "logs",
+    "side/arm/frozen.json",
+    "ablation.json",
+    "complete.json",
+    "predictions.npz",
+    "metrics.json",
+    "results.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro F1",
+      "fix",
+      "harm",
+      "paired delta",
+      "interaction",
+      "median edit",
+      "source NMSE",
+      "held-U measurement error",
+      "branch withdrawal"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "receiver",
+      "day",
+      "tx",
+      "split",
+      "view"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/{side}/{arm}/predictions.npz",
+    "scorer_ref": "experiments/iq_joint/score.py after full frozen row; WiSig N607, LoRa Windows"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-S1",
+      "method": "S1",
+      "purpose": "观察坐标双尺度有界实增益",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092701. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 96, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/wisig/S1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/wisig-train-S1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train wisig S1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict wisig S1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py score wisig S1",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-S2",
+      "method": "S2",
+      "purpose": "S1 增加三抽头局部复滤波",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092701. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 96, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/wisig/S2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/wisig-train-S2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train wisig S2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict wisig S2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py score wisig S2",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-S3",
+      "method": "S3",
+      "purpose": "S2 增加时移估计和相位细节重建",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092701. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 96, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/wisig/S3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/wisig-train-S3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train wisig S3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict wisig S3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py score wisig S3",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-S4",
+      "method": "S4",
+      "purpose": "同 S3，关闭 PAMF 训练指导",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "frozen_guidance": false
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092701. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 96, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/wisig/S4",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/wisig-train-S4.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train wisig S4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict wisig S4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py score wisig S4",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-S1",
+      "method": "S1",
+      "purpose": "观察坐标双尺度有界实增益",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092702. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 16, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/lora/S1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/lora-train-S1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train lora S1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict lora S1",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-S2",
+      "method": "S2",
+      "purpose": "S1 增加三抽头局部复滤波",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092702. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 16, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/lora/S2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/lora-train-S2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train lora S2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict lora S2",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-S3",
+      "method": "S3",
+      "purpose": "S2 增加时移估计和相位细节重建",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "frozen_guidance": true
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092702. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 16, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/lora/S3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/lora-train-S3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train lora S3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict lora S3",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-S4",
+      "method": "S4",
+      "purpose": "同 S3，关闭 PAMF 训练指导",
+      "config_ref": "experiments/iq_joint/measurement.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-measurement-wisig-lora-m8-r04-release/measurement.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "frozen_guidance": false
+      },
+      "seeds": {
+        "model": 2026121511,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No support, original fixed evaluation views, native reader seed 2026092702. G seed 2026121511",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW 0.0005 weight decay; cosine to 8e-6",
+      "lr": 0.00032,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 steps from scratch, batch 16, clean p=.15, paired physical differences; no identity truth for G",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/lora/S4",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-measurement-wisig-lora-m8-r04/logs/lora-train-S4.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py train lora S4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu measure_run.py predict lora S4",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "No training or assessment mixes domains. S1–S4 share model seed within each domain only. R02 simulator seed retained, model & sampling seed 2026121511. One model seed, seven complete views per arm."
+  ],
+  "registered_at": "2026-12-14T17:02:49+00:00"
+}

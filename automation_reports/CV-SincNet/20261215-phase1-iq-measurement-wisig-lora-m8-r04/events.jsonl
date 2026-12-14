@@ -1,0 +1,11 @@
+{"at": "2026-12-14T17:02:49+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T17:04:22+00:00", "status": "RUNNING", "note": "两侧真实教师检查通过，N607 八张 GPU 实际各一条 r04 独立训练，样本、教师和权重按侧隔离；原 r03 不改。", "evidence": ["E:/type10-7/local_artifacts/20261215-phase1-iq-measurement-wisig-lora-m8-r04/start.txt"], "row_id": null}
+{"at": "2026-12-14T17:15:27+00:00", "status": "RUNNING", "note": "wisig/S1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\wisig\\S1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:22:20+00:00", "status": "RUNNING", "note": "wisig/S2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\wisig\\S2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:22:21+00:00", "status": "RUNNING", "note": "wisig/S3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\wisig\\S3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:22:22+00:00", "status": "RUNNING", "note": "wisig/S4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\wisig\\S4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:26:40+00:00", "status": "RUNNING", "note": "lora/S1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\lora\\S1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:30:56+00:00", "status": "RUNNING", "note": "lora/S2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\lora\\S2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:31:12+00:00", "status": "RUNNING", "note": "lora/S4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\lora\\S4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:35:28+00:00", "status": "RUNNING", "note": "lora/S3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\lora\\S3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T17:35:29+00:00", "status": "ANALYZED", "note": "双侧 8 行完成全量七景与独立评分", "evidence": ["E:\\type10-7\\automation_reports\\CV-SincNet\\20261215-phase1-iq-measurement-wisig-lora-m8-r04\\report.md"], "row_id": null}

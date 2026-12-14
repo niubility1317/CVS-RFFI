@@ -1,0 +1,431 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03",
+  "group_id": "joint-iq-dual-native-20261214",
+  "display_name": "三分支 IQ 恢复独立数据集续跑与双侧七景正式测试",
+  "description": "修复加载 WiSig 识别器后归档模块遮蔽。保留 r02 全部产物，复用两个数据集各自的源缓存和原生模型。WiSig 直接预测三行。LoRa 分别从同侧预训练的第 12000 步完成三条分支。固定相同六景及 clean，逐行预测全覆盖后独立评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "iq_joint",
+    "lora",
+    "wisig",
+    "restoration",
+    "pamf"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+  ],
+  "replaces_run_id": "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02",
+  "authorization": "用户要求修复问题查看测试结果。各数据集只用本侧样本、PAMF 及权重，不跨侧混用。",
+  "code": {
+    "commit": "f0470497d0461ef3b5bb696960f85acf92bf4e4c",
+    "checkout": "E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off, local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "role_ids in source contracts; full_views/{cross_rx,cross_both}/index.npz and LoRa packet_indices(2000,receiver ordinal)",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11,
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261123-phase1-wisig-r69-paired-main-m6-r01/full_views ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "native Full/post_sync/noeq, LoRa zero context and latency crop, WiSig reflect. Clean + three suburban + three urban."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Previously exposed simulated practical test. R0 held U clean agreement only."
+  },
+  "checkpoint": {
+    "initialization": "r02/source-only 物理预训练与 WiSig 末端权重，分别按侧读取。",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora/base/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig/R3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig/R6/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig/R9/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig/R9/direct.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig/R9/joint.pt"
+    ],
+    "contract_check_ref": "experiments/iq_joint/bindings.py and experiments/pawr_v18/e112_recovery.py",
+    "provenance_verdict": "核对 r02 退出状态及所有冻结元数据，两侧 base 各 12000 步，零目标和 U 身份读取。WiSig 三终点均 6000 步，尚无正式预测。WiSig Main F0 同侧 20+10+20 祖先，LoRa E112 仅 LoRa Full 训练、从零初始化。复用相同本侧源 U 的 R0 干预。",
+    "selection_rule": "fixed updates, all terminal rows go to formal predictions even if diagnostics negative"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03",
+    "gpu_policy": "GPU 0–7, >=12500 MiB free, less than two Python GPU processes before admission, one own worker per card, other users untouched",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu dispatch.py > controller.log 2>&1 < /dev/null & ; local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -B -u E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/experiments/iq_joint/collect.py",
+    "stop_rule": "Stop new dispatch on smoke failure, technical failure, nonfinite values, invalid contract, collision or incomplete output. Let healthy workers finish. No performance stop."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "logs",
+    "side/arm/frozen.json",
+    "ablation.json",
+    "complete.json",
+    "predictions.npz",
+    "metrics.json",
+    "results.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro F1",
+      "fix",
+      "harm",
+      "paired delta",
+      "interaction",
+      "median edit",
+      "source NMSE"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "receiver",
+      "day",
+      "tx",
+      "split",
+      "view"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/{side}/{arm}/predictions.npz",
+    "scorer_ref": "experiments/iq_joint/score.py after full frozen row; WiSig N607, LoRa Windows"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-R3",
+      "method": "R3",
+      "purpose": "waveform-only joint inverse",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "reused frozen 12000+6000; no training",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/wisig/R3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/wisig-predict-R3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py wisig R3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu score.py wisig R3",
+      "expected_artifacts": [
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    },
+    {
+      "row_id": "wisig-R6",
+      "method": "R6",
+      "purpose": "fixed source PAMF clean guidance",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "reused frozen 12000+6000; no training",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/wisig/R6",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/wisig-predict-R6.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py wisig R6 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu score.py wisig R6",
+      "expected_artifacts": [
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    },
+    {
+      "row_id": "wisig-R9",
+      "method": "R9",
+      "purpose": "joint adaptation + matched direct control",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 168000,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/wisig",
+        "recognizer": "WiSig Main F0 3view E50"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "reused frozen 12000+6000; no training",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/wisig/R9",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/wisig-predict-R9.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py wisig R9 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu score.py wisig R9",
+      "expected_artifacts": [
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    },
+    {
+      "row_id": "lora-R3",
+      "method": "R3",
+      "purpose": "waveform-only joint inverse",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW, weight decay .0005, cosine minimum 1e-6",
+      "lr": 8.5e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 updates from local-domain frozen 12000 base. AdamW reset; R9 reader and direct 0.000015; batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/lora/R3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/lora-R3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu fit.py R3 lora && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py lora R3",
+      "expected_artifacts": [
+        "final.pt",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    },
+    {
+      "row_id": "lora-R6",
+      "method": "R6",
+      "purpose": "fixed source PAMF clean guidance",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW, weight decay .0005, cosine minimum 1e-6",
+      "lr": 8.5e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 updates from local-domain frozen 12000 base. AdamW reset; R9 reader and direct 0.000015; batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/lora/R6",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/lora-R6.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu fit.py R6 lora && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py lora R6",
+      "expected_artifacts": [
+        "final.pt",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    },
+    {
+      "row_id": "lora-R9",
+      "method": "R9",
+      "purpose": "joint adaptation + matched direct control",
+      "config_ref": "experiments/iq_joint/bindings.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03-release/bindings.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 30000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112"
+      },
+      "seeds": {
+        "model": 2026122611,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Phase1 no support; fixed historical test observations, new source-only simulation namespace.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "AdamW, weight decay .0005, cosine minimum 1e-6",
+      "lr": 8.5e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6000 updates from local-domain frozen 12000 base. AdamW reset; R9 reader and direct 0.000015; batch 16",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/lora/R9",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03/logs/lora-R9.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu fit.py R9 lora && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu predict.py lora R9",
+      "expected_artifacts": [
+        "final.pt",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source 300 held U per side, excluded from G fitting; inherited readers may have seen this U without TX. LoRa source has no date split. Initial experiment uses one G seed. No subsequent candidate or other seed selected by target results."
+  ],
+  "registered_at": "2026-12-14T16:31:25+00:00"
+}
