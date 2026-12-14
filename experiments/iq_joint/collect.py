@@ -1,0 +1,95 @@
+"""Local half of the launcher. No SSH session persists between checks."""
+import csv
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from bindings import RUN, ROOT, SIDES, ARMS, read
+from score import validate, score
+
+HOME=Path("E:/type10-7")
+ART=HOME/"local_artifacts"/RUN
+REPORT=HOME/"automation_reports/CV-SincNet"/RUN
+ARCHIVE=Path("G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip")
+SSH=Path("C:/Windows/System32/OpenSSH")
+OPTIONS=["-F",str(HOME/"tools/n607_ssh_config"),"-o","BatchMode=yes","-o","ConnectTimeout=10"]
+
+
+def get(key,folder,names):
+    folder.mkdir(parents=True,exist_ok=True)
+    remote=[f"N607:{ROOT.as_posix()}/{key}/{name}" for name in names if not (folder/name).exists()]
+    if remote:
+        subprocess.run([str(SSH/"scp.exe"),"-q",*OPTIONS,*remote,str(folder)],
+                       check=True,timeout=150,creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+def note(status,message,path):
+    subprocess.run([sys.executable,"-X","utf8",str(HOME/"tools/experiment_registry.py"),
+                    "record",RUN,"--status",status,"--evidence",str(path),"--note",message],
+                   cwd=HOME,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+def collect(state):
+    for side in SIDES:
+        if side+"-R0" in state["done"]:
+            get(side+"/R0",ART/side/"R0",["diagnostic.json","exact.json"])
+        for arm in ARMS:
+            key=side+"/"+arm
+            folder=ART/key
+            stage=side+("-score-" if side=="wisig" else "-predict-")+arm
+            if stage not in state["done"] or (folder/"archived.txt").exists():
+                continue
+            files=["frozen.json","complete.json","ablation.json"]
+            if side=="lora":
+                get(key,folder,files+["predictions.npz"])
+                if not (folder/"metrics.json").exists():
+                    score(folder,side,arm,ARCHIVE)
+            else:
+                get(key,folder,files+["results.csv","metrics.json"])
+            row=read(folder/"metrics.json")
+            if (row["arm"],row["side"])!=(arm,side):
+                raise ValueError("Wrong retrieved results")
+            summary=row["summary"]
+            with (REPORT/(side+"-"+arm+".csv")).open("x",encoding="utf8") as out:
+                out.write((folder/"results.csv").read_text(encoding="utf8"))
+            with (REPORT/"report.md").open("a",encoding="utf8") as f:
+                f.write(f"\n### {side} {arm}\n\n")
+                for mode,res in summary["six"].items():
+                    if isinstance(res,dict):
+                        f.write(f"- {mode} 六景准确率 {res['acc']:.4f}%，相对直通 {res['delta']:+.4f} 个百分点，纠错 {res['fix']}，翻错 {res['harm']}，clean {summary['clean'][mode]['acc']:.4f}%。\n")
+            note("RUNNING",key+" 独立评分完成",folder/"metrics.json")
+            (folder/"archived.txt").write_text(key,encoding="utf8")
+
+
+def main():
+    if not ARCHIVE.is_file():
+        raise FileNotFoundError(ARCHIVE)
+    print("LOCAL_COLLECTOR",RUN,os.getpid(),flush=True)
+    while True:
+        try:
+            raw=subprocess.check_output([str(SSH/"ssh.exe"),*OPTIONS,"N607",
+                "cat "+ROOT.as_posix()+"/state.json"],timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+        except subprocess.CalledProcessError as error:
+            print("READ_FAILED",error.returncode,flush=True)
+            time.sleep(240)
+            continue
+        state=json.loads(raw)
+        print("REMOTE_STATE",time.strftime("%F %T") if os.name!="nt" else time.strftime("%Y-%m-%d %H:%M:%S"),
+              state,flush=True)
+        collect(state)
+        if state["failed"]:
+            note("PARTIAL","调度报告失败，需核实日志，保留已有产物",ART/"collector.log")
+            break
+        if not state["pending"] and not state["running"]:
+            if not all((ART/s/a/"archived.txt").exists() for s in SIDES for a in ARMS):
+                raise RuntimeError("Unexpected incomplete matrix")
+            note("ANALYZED","双侧六条训练行完成全量七景与独立评分",REPORT/"report.md")
+            break
+        time.sleep(180)
+
+
+if __name__=="__main__":
+    main()

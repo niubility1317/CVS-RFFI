@@ -1,0 +1,145 @@
+"""Per-side native source, exact evaluation readers and immutable observed IQ."""
+import json
+import sys
+from pathlib import Path
+import numpy as np
+import torch
+
+PROJECT = Path("/home/szu2070436088/2510044040/CV-SincNet")
+RUN = "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r01"
+RUNS = PROJECT/"runs"
+ROOT = RUNS/RUN
+REL = PROJECT/"releases"
+SIM = REL/"20261207-diagnostic-r168-oracle-target-lora-wisig-s2026120761-r02-release"
+WREF = REL/"20261125-phase1-wisig-native-fir-source-m4-r01-release"
+F0 = RUNS/"20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0"
+FULL = REL/"20261122-phase1-lora-full-aligned-data-r01-release/data"
+WFULL = RUNS/"20261123-phase1-wisig-r69-paired-main-m6-r01/full_views"
+VIEWS = ("clean","practical_high","practical_mid","practical_low_suburban",
+         "practical_high_urban","practical_mid_urban","practical_low_urban")
+SPLITS = {"cross_rx":126000,"cross_both":42000}
+SIDES = ("wisig","lora")
+ARMS = ("R3","R6","R9")
+SEED = 2026122611
+N = {"lora":8192,"wisig":256}
+CLASSES = {"lora":10,"wisig":6}
+ROLES = {"lora":(2800,25200),"wisig":(6300,56700)}
+PRETRAIN, CONTINUE = 12000, 6000
+
+
+def read(p):
+    return json.loads(p.read_text(encoding="utf8"))
+
+
+def save(p, obj):
+    with p.open("x",encoding="utf8") as f:
+        json.dump(obj,f,allow_nan=False,ensure_ascii=False,indent=2)
+
+
+def tensor(values):
+    a = np.ascontiguousarray(values)
+    # N607's legacy PyTorch may lack the NumPy tensor bridge.
+    if a.dtype != np.complex64:
+        raise TypeError(a.dtype)
+    raw = torch.frombuffer(bytearray(a.tobytes()), dtype=torch.float32)
+    return torch.view_as_complex(raw.reshape(*a.shape, 2)).cuda()
+
+
+def roles(side, role, *, labels=False):
+    if role not in ("L_s","U_s") or (labels and role != "L_s"):
+        raise ValueError("Only source L can expose identities")
+    path = FULL/"source" if side=="lora" else F0
+    cfg = read(path/("contract.json" if side=="lora" else "source_contract.json"))
+    n = ROLES[side][role=="U_s"]
+    with np.load(path/(role+"_metadata.npz"),allow_pickle=False) as meta:
+        if (("y" in meta.files) != (role=="L_s") or n!=cfg["counts"][role]
+                or meta["ids"].tolist()!=cfg["role_ids"][role]):
+            raise ValueError("Source role, TX visibility or physical order differs")
+        rx = meta["rx_i"].copy()
+        y = meta["y"].copy() if labels else None
+    if labels and set(y.tolist())!=set(range(CLASSES[side])):
+        raise ValueError("Wrong source classes")
+    x = np.load(path/(role+("_packets.npy" if side=="lora" else "_x.npy")),mmap_mode="r",allow_pickle=False)
+    if side=="wisig":
+        x = x[:,0]+1j*x[:,1]
+    if x.shape!=(n,N[side]) or x.dtype!=np.complex64 or len(np.unique(rx))!=5:
+        raise ValueError("Unexpected native training packets")
+    return x,rx,y
+
+
+def held_ids(side):
+    _,rx,_ = roles(side,"U_s")
+    rng = np.random.default_rng(SEED)
+    return np.concatenate([rng.choice(np.flatnonzero(rx==r),60,replace=False) for r in np.unique(rx)])
+
+
+def sim_imports():
+    sys.path[:0] = [str(SIM),str(SIM/"code")]
+    from experiments.pamf_lora_main import r168_shared_source_run as old
+    old.bind_simulator(read(SIM/"runtime.json"))
+    if tuple(old.VIEWS)!=VIEWS:
+        raise ValueError("Wrong simulator views")
+    return old
+
+
+def get_reader(side):
+    if side=="lora":
+        import e112_recovery as er
+        rt = er.bind(PROJECT)
+        if Path(rt["source_root"]) != FULL/"source" or tuple(er.views)!=VIEWS:
+            raise ValueError("Incompatible LoRa contract")
+        model,exact,project = er.teacher(PROJECT,rt)
+        return model,exact,project
+    sim_imports()
+    from experiments.cric_dura_comparison.bootstrap import activate
+    from experiments.pamf_lora_main.dura_real_gain_fit import activate_wisig_archive
+    activate(read(SIM/"runtime.json"))
+    activate_wisig_archive(WREF)
+    from experiments.pamf_unrolled_restore import wisig_anchored_window_source as original
+    model=original.tri.reader_factory(read(WREF/"runtime.json")).eval().requires_grad_(False)
+    def prepare(z):
+        return torch.view_as_real(z).transpose(1,2).contiguous()
+    return model,prepare,prepare
+
+
+def forward(model, data, side):
+    if side=="lora":
+        return model(data)
+    h = model.features(data)
+    return model.classify_features(h),h
+
+
+def wisig_config(kind):
+    from experiments.pamf_repl_view_shuffle.dura_baseline import historical
+    return historical(read(SIM/"runtime.json"),kind,2026092701)
+
+
+def observed(side):
+    if side=="lora":
+        import e112_recovery as er
+        target=FULL/"target"
+        er.full.target_contract(target)
+        cache=RUNS/er.api.DIRECT/"full_iq"
+        if read(cache/"complete.json")!=dict(receivers=list(er.api.TARGET),views=list(VIEWS[1:]),per_rx=2000,truth_read=False):
+            raise ValueError("Unexpected LoRa test cache")
+        for rx in er.api.TARGET:
+            for view in VIEWS:
+                x = er.full.native(target,rx,2000) if view=="clean" else np.load(
+                    cache/f"{rx}-{view}.npy",mmap_mode="r",allow_pickle=False)
+                if x.shape!=(2000,8192) or x.dtype!=np.complex64:
+                    raise ValueError("Bad LoRa test observations")
+                yield rx,view,x,None
+    else:
+        from experiments.cric_dura_comparison.evaluation import handle
+        cfg = wisig_config("predict")
+        for split,count in SPLITS.items():
+            manifest,ids,idx=handle(WFULL/split,cfg["classes"])
+            if (len(ids)!=count or idx is None or manifest["channel"]!="full/post_sync/noeq"
+                    or Path(manifest["observations_root"])!=WFULL):
+                raise ValueError("Require registered Main Full")
+            for view in VIEWS:
+                path=Path(manifest["clean_ref"]) if view=="clean" else WFULL/(view+".npy")
+                x=np.load(path,mmap_mode="r",allow_pickle=False)
+                if x.shape!=(168000,2,256) or x.dtype!=np.float32 or idx.min()<0 or idx.max()>=len(x):
+                    raise ValueError("Bad WiSig observation geometry")
+                yield split,view,x[idx,0]+1j*x[idx,1],ids
