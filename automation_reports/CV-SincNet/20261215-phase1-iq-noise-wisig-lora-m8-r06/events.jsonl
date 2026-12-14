@@ -1,0 +1,11 @@
+{"at": "2026-12-14T18:13:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-14T18:15:07+00:00", "status": "RUNNING", "note": "两侧真权重无查询检查已通过，N607 调度 PID 3281916，八个训练进程分布于 GPU 0 至 7，均完成初始反传。", "evidence": ["E:/type10-7/local_artifacts/20261215-phase1-iq-noise-wisig-lora-m8-r06/training.txt"], "row_id": null}
+{"at": "2026-12-14T18:26:40+00:00", "status": "RUNNING", "note": "wisig/T1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\wisig\\T1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:26:41+00:00", "status": "RUNNING", "note": "wisig/T2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\wisig\\T2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:26:42+00:00", "status": "RUNNING", "note": "wisig/T3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\wisig\\T3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:26:43+00:00", "status": "RUNNING", "note": "wisig/T4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\wisig\\T4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:39:01+00:00", "status": "RUNNING", "note": "lora/T1 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\lora\\T1\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:39:17+00:00", "status": "RUNNING", "note": "lora/T3 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\lora\\T3\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:43:34+00:00", "status": "RUNNING", "note": "lora/T2 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\lora\\T2\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:43:51+00:00", "status": "RUNNING", "note": "lora/T4 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\lora\\T4\\metrics.json"], "row_id": null}
+{"at": "2026-12-14T18:43:51+00:00", "status": "ANALYZED", "note": "双侧 8 行完成全量七景与独立评分", "evidence": ["E:\\type10-7\\automation_reports\\CV-SincNet\\20261215-phase1-iq-noise-wisig-lora-m8-r06\\report.md"], "row_id": null}
