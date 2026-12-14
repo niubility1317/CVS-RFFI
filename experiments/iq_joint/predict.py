@@ -10,7 +10,7 @@ from fit import load, policy, fine_reader
 
 
 def modes(arm):
-    if arm not in ARMS and arm not in ("S1","S2","S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4","B1","B2","B3","B4"):
+    if arm not in ARMS and arm not in ("S1","S2","S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4"):
         raise ValueError(arm)
     return ["raw","restored"] + (["joint_raw","joint_restored","matched_direct"] if arm=="R9" else [])
 

@@ -27,7 +27,11 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="conditional":
+    if measurement=="dual":
+        from dual import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="dual_run.py"
+    elif measurement=="conditional":
         from conditional import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="conditional_run.py"
@@ -136,6 +140,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

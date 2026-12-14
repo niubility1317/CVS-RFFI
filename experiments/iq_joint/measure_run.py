@@ -91,10 +91,12 @@ def held(side,arm,out,net,ref,exact):
         modes.append("inverse")
     if arm in ("T2","T4"):
         modes.append("noise")
-    if arm in ("P2","P4","A1","A2","A3","A4","B1","B2","B3","B4"):
+    if arm in ("P2","P4","A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4"):
         modes.append("repeat")
-    if arm in ("A3","A4","B1","B2","B3","B4"):
+    if arm in ("A3","A4","B1","B2","B3","B4","C1","C2","C3","C4"):
         modes.append("context")
+    if arm in ("C1","C2","C3","C4"):
+        modes.extend(("primary","secondary"))
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)

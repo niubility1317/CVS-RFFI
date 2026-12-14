@@ -61,6 +61,10 @@ class PairedTests(unittest.TestCase):
         from conditional import ARMS as conditional_arms
         self.check_queue("conditional", conditional_arms)
 
+    def test_dual_queue(self):
+        from dual import ARMS as dual_arms
+        self.check_queue("dual", dual_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

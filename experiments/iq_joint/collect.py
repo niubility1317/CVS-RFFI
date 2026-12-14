@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["dual"]:
+    from dual import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["conditional"]:
     from conditional import RUN, ARMS
     ROOT=ROOT.parent/RUN
