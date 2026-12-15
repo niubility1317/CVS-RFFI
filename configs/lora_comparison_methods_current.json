@@ -14,12 +14,12 @@
     "LoRa paper method": "configs/lora_author_current.json",
     "STAR B": "configs/star_b_lora_current.json"
   },
-  "interpretation": "Use model_seeds_by_method and each method's own configuration. PAMF uses full_lr_strong_sat with source-L satellite augmentation as the formal LoRa paper candidate. STAR B uses aligned IQ and relative spectra. Report the mean and sample SD when all three seed scores are available. The shared model_seed identifies the reference run.",
+  "interpretation": "Use model_seeds_by_method and each method's own configuration. PAMF uses full_lr_strong_sat with source-L satellite augmentation as the formal LoRa paper candidate. STAR B uses C satellite-only band limiting at 100 epochs with seed 2026092702. Report multi-seed statistics only for methods with multiple registered seeds. The shared model_seed identifies the reference run.",
   "source_satellite_augmentation_by_method": {
     "PAMF": true
   },
   "pamf_confirmation_date": "2026-12-13",
-  "star_confirmation_date": "2026-12-13",
+  "star_confirmation_date": "2026-12-15",
   "model_seeds_by_method": {
     "PAMF": [
       2026092701,
@@ -42,9 +42,7 @@
       2026092702
     ],
     "STAR B": [
-      2026092701,
-      2026092702,
-      2026092703
+      2026092702
     ]
   }
 }

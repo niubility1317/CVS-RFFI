@@ -46,8 +46,8 @@ def test_mask_counter_keeps_same_draws():
         assert torch.equal(view[:, 0, 0].bool(), mask) and count == int(mask.sum())
 
 
-def test_official_anchor():
-    cfg = json.loads((Path(__file__).parents[1] / "configs/star_b_lora_current.json").read_text())
+def test_historical_aligned_anchor():
+    cfg = json.loads((Path(__file__).parents[1] / "configs/star_b_lora_aligned_e200_20261213.json").read_text())
     assert cfg["run_id"] == extension.compact.ALIGNED
     assert cfg["reference_run"]["metrics"]["target_clean_correct"] == 26508
     from statistics import mean, stdev
@@ -57,3 +57,21 @@ def test_official_anchor():
     assert cfg["metrics"]["target_clean_accuracy"] == pytest.approx(mean(scores))
     assert cfg["metrics"]["target_clean_accuracy_sample_sd"] == pytest.approx(stdev(scores))
     assert set(cfg["validation_run_ids"]) == {cfg["run_id"], *extension.SEEDS}
+
+
+def test_official_satellite_only_filter():
+    from experiments.pamf_lora_main.star_sg100 import RUNS
+    root = Path(__file__).parents[1]
+    registry = json.loads((root / "configs/lora_comparison_methods_current.json").read_text())
+    cfg = json.loads((root / registry["versions"]["STAR B"]).read_text())
+    assert RUNS[cfg["run_id"]] == cfg["variant"] == "filter"
+    assert cfg["model_seeds"] == registry["model_seeds_by_method"]["STAR B"] == [2026092702]
+    assert cfg["training"]["epochs"] == cfg["checkpoint"]["epoch"] == 100
+    assert cfg["input"]["clean_time_taper_bins"] is None
+    assert cfg["input"]["star_sg_taper_bins"] == [80, 96]
+    metrics = cfg["metrics"]
+    assert metrics["seed_count"] == len(cfg["per_seed"]) == 1
+    assert metrics["target_clean_accuracy"] == pytest.approx(27260 / 30000)
+    scenes = [v for k, v in metrics["views"].items() if k != "clean"]
+    assert len(scenes) == 6
+    assert metrics["target_six_accuracy"] == pytest.approx(sum(v["correct"] for v in scenes) / 180000)
