@@ -129,16 +129,16 @@ class TwoVisits(path_run.Aligned):
             raise ValueError("Incomplete two-visit continuation")
 
 
-def recipe(side,arm,training):
+def recipe(side,arm,training,seed=SEED):
     if side not in b.SIDES or arm not in ARMS:
         raise ValueError("Invalid row")
-    cfg = SimpleNamespace(RUN=RUN,ARMS=(arm,),SEED=SEED,STEPS=STEPS[side],
+    cfg = SimpleNamespace(RUN=RUN,ARMS=(arm,),SEED=seed,STEPS=STEPS[side],
         parent=joint.origin,model=Observable,initialization="same-domain N5",
         base_steps=6000+LONG_STEPS[side],exposures=1,graph=False,fused=True,backup_every=4000)
     if training:
         src,_ = joint.origin(side)
         mates = np.load(src/"mate.npy",allow_pickle=False)
-        cfg.sample = TwoVisits(mates,b.ROLES[side][0],side,True,seed=SEED)
+        cfg.sample = TwoVisits(mates,b.ROLES[side][0],side,True,seed=seed)
         cfg.sample.trace = path_run.load_trace(side,len(mates))
         cache = clean.read_cache(side,b.RUNS/clean.RUN/side)
         cfg.with_ids = True
@@ -149,12 +149,12 @@ def recipe(side,arm,training):
     return cfg
 
 
-def smoke(side):
-    cfg = recipe(side,"O7",True)
+def smoke(side,build=recipe,arm="O7"):
+    cfg = build(side,arm,True)
     src,origin = joint.origin(side)
     ref,exact,project = b.get_reader(side)
     bank = rr.training_bank(side,src)
-    net = rr.init(side,"O7",cfg,bank)
+    net = rr.init(side,arm,cfg,bank)
     ids,x,y,s,offset,t = cfg.sample(bank,cfg.sample.mates,cfg.sample.nL,None,
                                     8 if side=="lora" else 48,side)
     with torch.no_grad():
@@ -164,7 +164,7 @@ def smoke(side):
             torch.testing.assert_close(t[...,j],power(v).reshape(len(v),-1,64).mean(-1),
                                        rtol=2e-5,atol=2e-6)
     stage(net,1,cfg.STEPS)
-    value,_ = cfg.loss(net,"O7",ref,project,x,y,s,offset,t,
+    value,_ = cfg.loss(net,arm,ref,project,x,y,s,offset,t,
                        torch.tensor(ids.tolist(),device=y.device),side)
     value.backward()
     norm = torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
