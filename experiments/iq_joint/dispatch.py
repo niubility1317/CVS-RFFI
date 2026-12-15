@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="grid_seeds":
+    if measurement=="stagewise":
+        from stagewise import RUN, ARMS as arms, EARLY
+        root=ROOT.parent/RUN
+        runner="stagewise_run.py"
+        min_free=9500
+    elif measurement=="grid_seeds":
         from grid_seeds import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="grid_seeds_run.py"
@@ -114,6 +119,8 @@ def schedule(measurement=False):
                 previous=side+"-smoke"
                 if measurement=="many" and arm in EXPANDED:
                     previous=side+"-expand"
+                if measurement=="stagewise" and arm in EARLY:
+                    previous=side+"-train-G0"
                 if measurement=="replication" and arm!=base_row(arm):
                     previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
@@ -186,6 +193,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

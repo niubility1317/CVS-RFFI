@@ -16,7 +16,7 @@ from measurement import RUN, ARMS, SEED, STEPS, NativeMeasurement, physical_loss
 ROOT=b.RUNS/RUN
 
 
-def train(side,arm,out,*,seed=SEED,stage=None):
+def train(side,arm,out,*,seed=SEED,stage=None,sampler=sample_pairs):
     src=b.source_parent(side)
     meta=b.read(src/"pairs.json")
     nL,nU=b.ROLES[side]
@@ -40,7 +40,7 @@ def train(side,arm,out,*,seed=SEED,stage=None):
     start=time.monotonic()
     accepted=exposure=0
     for step in range(1,STEPS+1):
-        _,x,y,s,offset=sample_pairs(bank,mates,nL,rng,half,side)
+        _,x,y,s,offset=sampler(bank,mates,nL,rng,half,side)
         optimizer.zero_grad(set_to_none=True)
         z,clean_rx,logits=net(y,aux=True)
         loss=physical_loss(z,clean_rx,logits,y,x,s,offset)
@@ -63,6 +63,8 @@ def train(side,arm,out,*,seed=SEED,stage=None):
         if step in (1,10) or step%300==0:
             print("FIT",side,arm,step,STEPS,"loss",float(loss.detach()),"grad",float(norm),
                   "sec",round(time.monotonic()-start,1),"U",accepted,exposure,flush=True)
+    if hasattr(sampler,"coverage"):
+        b.save(out/"coverage.json",sampler.coverage())
     export(out/"final.pt",net)
     b.save(out/"frozen.json",dict(side=side,stage=stage or arm,steps=STEPS,seed=seed,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
@@ -86,7 +88,9 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
-    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3","Q11","Q12","Q21","Q22")
+    if arm=="G0":
+        arm="S3"
+    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5",*SCREEN_ARMS)
     track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
         from intervention import transition_summary, block_summary

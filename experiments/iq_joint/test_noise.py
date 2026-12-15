@@ -101,6 +101,10 @@ class PairedTests(unittest.TestCase):
         from grid_seeds import ARMS as grids
         self.check_queue("grid_seeds",grids)
 
+    def test_stagewise_queue(self):
+        from stagewise import ARMS as stages
+        self.check_queue("stagewise",stages)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
@@ -115,6 +119,8 @@ class PairedTests(unittest.TestCase):
                 self.assertIn(["train", job[1], job[2][:2]+"0"], calls[:-1])
             if mode=="many" and job[0]=="train" and job[2] in ("N2","N4","N5"):
                 self.assertIn(["expand",job[1]],calls[:-1])
+            if mode=="stagewise" and job[0]=="train" and job[2] in ("G2","G3","G4"):
+                self.assertIn(["train",job[1],"G0"],calls[:-1])
             if job[0]=="expand":
                 (Path(kwargs["stdout"].name).parents[1]/job[1]/"many.json").touch()
             elif job[0] == "smoke":

@@ -91,14 +91,19 @@ def diagnostic(side,root):
     print("R0_COMPLETE",records,flush=True)
 
 
-def sample_pairs(bank, mates, nL, rng, half, side):
+def pair_indices(count, mates, nL, rng, half):
     # 25% labelled positions, in-domain, no U labels. The same simulator seed is used within each pair.
-    a=np.concatenate((rng.integers(nL,size=half//4),rng.integers(nL,len(bank),size=half-half//4)))
+    a=np.concatenate((rng.integers(nL,size=half//4),rng.integers(nL,count,size=half-half//4)))
     ids=np.r_[a,mates[a]]
     kind=rng.integers(0,2,len(a))
     kind=np.tile(kind,2)
     mask=rng.random(half)<.15
     mask=np.tile(mask,2)
+    return ids,kind,mask
+
+
+def sample_pairs(bank, mates, nL, rng, half, side):
+    ids,kind,mask=pair_indices(len(bank),mates,nL,rng,half)
     raw=bank[ids]
     x=raw[:,0]
     y=raw[np.arange(len(ids)),1+2*kind].copy()

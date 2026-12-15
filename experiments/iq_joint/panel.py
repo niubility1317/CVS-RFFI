@@ -5,7 +5,8 @@ from grid_seeds import ARMS as GRID_ARMS
 PANEL = "packet_blocks_5_seed_2026121581"
 SEED = 2026121581
 SHORT_ARMS = ("H1","H2","H3")
-SCREEN_ARMS = SHORT_ARMS + GRID_ARMS
+STAGE_ARMS = ("G0","G1","G2","G3","G4")
+SCREEN_ARMS = SHORT_ARMS + GRID_ARMS + STAGE_ARMS
 
 
 def positions(side, ordinal, count):
