@@ -168,8 +168,11 @@ def predict(side,arm,out):
 
 
 @torch.no_grad()
-def predict_native(side,arm,out,net):
+def predict_native(side,arm,out,net,*,reader_path=None):
+    from predict import modes
+    from fit import fine_reader
     ref,exact,_=b.get_reader(side)
+    tuned = None if reader_path is None else load(reader_path,fine_reader(ref,side)).requires_grad_(False)
     held(side,arm,out,net,ref,exact)
     start=time.monotonic()
     values={}
@@ -182,9 +185,12 @@ def predict_native(side,arm,out,net):
             z=net(y)
             if not torch.isfinite(z).all():
                 raise FloatingPointError("Non-finite restored packet")
-            raw,fixed=decide(ref,exact(torch.cat((y,z))),side).chunk(2)
+            inputs=exact(torch.cat((y,z)))
+            predictions=list(decide(ref,inputs,side).chunk(2))
+            if tuned is not None:
+                predictions.extend(decide(tuned,inputs,side).chunk(2))
             edit=(power(z-y).mean(1)/power(y).mean(1).clamp_min(1e-18)).sqrt()
-            rows.append(np.asarray(torch.stack([raw,fixed,edit],1).cpu().tolist(),dtype=np.float32))
+            rows.append(np.asarray(torch.stack([*predictions,edit],1).cpu().tolist(),dtype=np.float32))
         values[group+"__"+view]=np.concatenate(rows)
         if ids is not None and view=="clean":
             values[group+"__ids"]=ids
@@ -192,7 +198,7 @@ def predict_native(side,arm,out,net):
     with (out/"predictions.npz").open("xb") as f:
         np.savez_compressed(f,**values)
     b.save(out/"complete.json",dict(side=side,arm=arm,views=list(b.VIEWS),
-            modes=["raw","restored"],truth_read=False,seconds=time.monotonic()-start,
+            modes=modes(arm),truth_read=False,seconds=time.monotonic()-start,
             panel=PANEL if screen else None))
     print("PREDICTIONS_FROZEN",side,arm,flush=True)
 
