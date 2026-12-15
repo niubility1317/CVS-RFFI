@@ -109,6 +109,10 @@ class PairedTests(unittest.TestCase):
         from graph_fit import ARMS as graphs
         self.check_queue("graph_fit",graphs)
 
+    def test_calibration_queue(self):
+        from calibration import ARMS as calibrations
+        self.check_queue("calibration",calibrations)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
@@ -140,4 +144,5 @@ class PairedTests(unittest.TestCase):
             for side in b.SIDES:
                 for arm in arms:
                     self.assertEqual([x[0] for x in calls if x[1:] == [side, arm]],
-                                     ["train", "predict"] + (["score"] if side == "wisig" else []))
+                                     (["predict"] if mode=="calibration" else ["train","predict"])
+                                     + (["score"] if side == "wisig" else []))
