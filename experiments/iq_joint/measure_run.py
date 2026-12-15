@@ -88,6 +88,8 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
+    if arm in ("RX3","RX4"):
+        arm="S"+arm[-1]
     if arm=="G0":
         arm="S3"
     spectral=arm not in CORRECTIONS and arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5",*SCREEN_ARMS)
@@ -121,7 +123,8 @@ def held(side,arm,out,net,ref,exact):
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
-        if obs.shape!=(len(x),4,b.N[side]):
+        cols=2 if b.PARENT==b.RUNS/b.RX_RUN else 4
+        if obs.shape!=(len(x),cols,b.N[side]):
             raise ValueError("Unexpected held data")
         totals=np.zeros((len(modes),5),dtype=float)
         for i in range(0,len(x),24):

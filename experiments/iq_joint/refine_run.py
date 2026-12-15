@@ -18,9 +18,11 @@ def parent(side,recipe=None):
     if hasattr(recipe,"parent"):
         return recipe.parent(side)
     src=b.source_parent(side)
-    folder=b.RUNS/measurement.RUN/side/"S3"
+    corrected=b.PARENT==b.RUNS/b.RX_RUN
+    key="RX3" if corrected else "S3"
+    folder=src/key if corrected else b.RUNS/measurement.RUN/side/key
     meta=b.read(folder/"frozen.json")
-    validate_source(side,"S3",meta)
+    validate_source(side,key,meta)
     if (meta["teacher"] is not True or meta["reader_seed"]!=
             {"wisig":2026092701,"lora":2026092702}[side] or meta["source"]!=str(src)):
         raise ValueError("Expected the within-domain S3 teacher lineage")

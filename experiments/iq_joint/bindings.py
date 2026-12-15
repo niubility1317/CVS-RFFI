@@ -11,6 +11,7 @@ RUNS = PROJECT/"runs"
 ROOT = RUNS/RUN
 LEGACY_PARENT = RUNS/"20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
 PARENT = LEGACY_PARENT
+RX_RUN = "20261215-phase1-iq-physical-rx-wisig-m24-r35"
 WISIG_RUN = "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
 WISIG_ROW = "main_split-repl-shuffled_time-3view-s2026092701"
 REL = PROJECT/"releases"
@@ -164,6 +165,12 @@ def source_parent(side):
     if side not in SIDES:
         raise ValueError("Unknown dataset")
     path=PARENT/side
+    if PARENT==RUNS/RX_RUN:
+        meta=read(path/"bank.json")
+        if side!="wisig" or (meta["side"],meta["L"],meta["U"],meta["target_reads"],meta["U_label_reads"],
+            meta["same_receiver_pairs"],meta["held_receivers"])!=("wisig",6300,56400,0,0,31350,[60]*5):
+            raise ValueError("Incorrect physical receiver bank")
+        return path
     m=read(path/"base"/"frozen.json")
     if (m["side"],m["stage"],m["seed"],m["steps"],m["target_reads"],m["U_label_reads"],
         m["teacher"],m["parent"])!=(side,"base",SEED,PRETRAIN,0,0,False,None):

@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="aligned_joint":
+    if measurement=="rx_bound":
+        from rx_run import RUN, ARMS as arms, RX_BASE, JOINT_ARMS
+        root=ROOT.parent/RUN
+        runner="rx_run.py"
+        min_free=6300
+    elif measurement=="aligned_joint":
         from aligned_joint_run import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="aligned_joint_run.py"
@@ -170,7 +175,7 @@ def schedule(measurement=False):
     logs.mkdir()
     queue=[]
     sides=("lora",) if measurement=="graph_completion" else SIDES
-    if measurement=="aligned_joint":
+    if measurement in ("aligned_joint","rx_bound"):
         sides=("wisig",)
     for side in (reversed(sides) if measurement else sides):
         (root/side).mkdir()
@@ -180,13 +185,19 @@ def schedule(measurement=False):
             queue.append((side+"-"+kind,script,[*args,side],[side+"-"+n for n in needs],
                           root/side/artifact if artifact else None,gpu))
         if measurement:
-            add("smoke",runner,["smoke"],[],None)
+            if measurement=="rx_bound":
+                add("build",runner,["build"],[],"bank.json",gpu=False)
+                add("smoke",runner,["smoke"],["build"],None)
+            else:
+                add("smoke",runner,["smoke"],[],None)
             if measurement=="many":
                 add("expand",runner,["expand"],["smoke"],"many.json",gpu=False)
             for arm in reversed(arms):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
                 previous=side+"-smoke"
+                if measurement=="rx_bound" and arm not in RX_BASE:
+                    previous=side+("-train-Z0" if arm in JOINT_ARMS else "-train-RX3")
                 if measurement=="many" and arm in EXPANDED:
                     previous=side+"-expand"
                 if measurement=="stagewise" and arm in EARLY:
@@ -245,7 +256,7 @@ def schedule(measurement=False):
                     choice=[x for x in available(min_free) if x not in used]
                     if measurement=="graph_completion":
                         choice=[card for card in choice if card!=1]
-                    if measurement in ("medium_completion","efficient_completion"):
+                    if measurement in ("medium_completion","efficient_completion","rx_bound"):
                         choice=[card for card in choice if card not in (1,6)]
                     if not choice:
                         continue
@@ -273,6 +284,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

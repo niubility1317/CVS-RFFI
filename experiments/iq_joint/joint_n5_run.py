@@ -22,11 +22,12 @@ UPDATE_F = ("JT0","JT2","JT3","JT4","JT5")
 
 def origin(side):
     src,s3 = parent(side)
-    p = b.RUNS/N5_RUN/side/"N5"
+    key = "Z0" if N5_RUN==b.RX_RUN else "N5"
+    p = b.RUNS/N5_RUN/side/key
     f = b.read(p/"frozen.json")
     keys = ("side","stage","seed","steps","base_steps","source","parent","reader_seed",
             "teacher","U_label_reads","target_reads")
-    if tuple(f[k] for k in keys)!=(side,"N5",N5_SEED,LONG_STEPS[side],6000,str(src),str(s3),
+    if tuple(f[k] for k in keys)!=(side,key,N5_SEED,LONG_STEPS[side],6000,str(src),str(s3),
                                    reader_seed(side),True,0,0):
         raise ValueError("Incompatible N5 lineage")
     return src,p

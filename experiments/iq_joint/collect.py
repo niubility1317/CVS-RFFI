@@ -14,6 +14,10 @@ from panel import SCREEN_ARMS, CORRECTIONS
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["rx_bound"]:
+    from rx_run import RUN, ARMS
+    SIDES=("wisig",)
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["aligned_joint"]:
     from aligned_joint_run import RUN, ARMS
     SIDES=("wisig",)
@@ -152,7 +156,7 @@ def collect(state):
             if stage not in state["done"] or (folder/"archived.txt").exists():
                 continue
             files=["frozen.json","complete.json","ablation.json"]
-            if arm in ("N1","N2","N3","N4","N5",*SCREEN_ARMS) and arm not in CORRECTIONS:
+            if arm in ("N1","N2","N3","N4","N5",*SCREEN_ARMS) and arm not in (*CORRECTIONS,"RX3","RX4"):
                 files.append("coverage.json")
             if side=="lora":
                 get(key,folder,files+["predictions.npz"])
@@ -206,7 +210,7 @@ def main():
             rows=ROWS if sys.argv[1:] in (["medium_completion"],["efficient_completion"]) else [(s,a) for s in SIDES for a in ARMS]
             if not all((ART/s/a/"archived.txt").exists() for s,a in rows):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"]) else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"]) else "全量"
             label="WiSig 对齐" if SIDES==("wisig",) else ("LoRa 补齐" if len(SIDES)==1 else "双侧")
             note("ANALYZED",f"{label} {len(rows)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break

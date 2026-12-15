@@ -17,8 +17,11 @@ def load_trace(side,n):
     meta = b.read(directory/"complete.json")
     keys = ("side","source","extension","seed","extra_seed","block","fields",
             "observations","target_reads","U_label_reads")
+    same_call = b.PARENT==b.RUNS/b.RX_RUN
+    aligned = (meta.get("binding")=="IQ, signal and trace from the same simulator call"
+               if same_call else 0<=meta.get("max_abs_error",float("inf"))<=2e-6)
     if tuple(meta[k] for k in keys)!=(side,str(b.PARENT/side),str(b.RUNS/BANK/side),
-            b.SEED,SEED,64,list(traces.FIELDS),n*12,0,0) or not 0<=meta["max_abs_error"]<=2e-6:
+            b.SEED,SEED,64,list(traces.FIELDS),n*12,0,0) or not aligned:
         raise ValueError("Unmatched source trace")
     data = np.load(directory/"trace.npy",mmap_mode="r",allow_pickle=False)
     if data.shape!=(n,6,2,b.N[side]//64,16) or data.dtype!=np.float32:
