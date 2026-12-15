@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="medium":
+    if measurement=="graph_completion":
+        from graph_completion_run import RUN, ARMS as arms, RETRY
+        root=ROOT.parent/RUN
+        runner="graph_completion_run.py"
+        min_free=6500
+    elif measurement=="medium":
         from medium import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="medium_run.py"
@@ -129,7 +134,8 @@ def schedule(measurement=False):
     logs=root/"logs"
     logs.mkdir()
     queue=[]
-    for side in (reversed(SIDES) if measurement else SIDES):
+    sides=("lora",) if measurement=="graph_completion" else SIDES
+    for side in (reversed(sides) if measurement else sides):
         (root/side).mkdir()
         for dest in arms:
             (root/side/dest).mkdir()
@@ -149,6 +155,8 @@ def schedule(measurement=False):
                 if measurement=="replication" and arm!=base_row(arm):
                     previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
+                    if measurement=="graph_completion" and stage=="train" and arm!=RETRY:
+                        continue
                     if measurement in ("calibration","local_grid") and stage=="train":
                         continue
                     if stage=="score" and side=="lora":
@@ -194,6 +202,8 @@ def schedule(measurement=False):
                 if needs_gpu:
                     used={e[1] for e in running.values()}
                     choice=[x for x in available(min_free) if x not in used]
+                    if measurement=="graph_completion":
+                        choice=[card for card in choice if card!=1]
                     if not choice:
                         continue
                     gpu=choice[0]
@@ -220,6 +230,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

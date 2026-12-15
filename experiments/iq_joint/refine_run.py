@@ -137,6 +137,12 @@ def train(side,arm,out,recipe):
         sched.step()
         accepted+=recipe.exposures*int(keep.view(2,half)[:,half//4:].sum().item())
         exposure+=recipe.exposures*2*(half-half//4)
+        interval=getattr(recipe,"backup_every",0)
+        if interval and step%interval==0 and step<STEPS:
+            with (out/f"recovery-{step}.pt").open("xb") as backup:
+                torch.save(dict(model=net.state_dict(),optimizer=opt.state_dict(),schedule=sched.state_dict(),
+                                step=step,side=side,arm=arm,seed=SEED,source=str(src),parent=str(origin),
+                                accepted=accepted,exposure=exposure,cuda_rng=torch.cuda.get_rng_state()),backup)
         if step in (1,10) or step%400==0:
             print("FIT",side,arm,step,STEPS,float(loss.detach()),float(norm),
                   round(time.monotonic()-start,1),accepted,exposure,flush=True)
