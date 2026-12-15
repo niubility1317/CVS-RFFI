@@ -17,8 +17,8 @@ def inner(a,b):
     return (a.conj()*b).mean(-1)
 
 
-def evidence(y,base,a,basis):
-    y,base,a,basis = [t.reshape(len(t),-1,WIDTH) for t in (y,base,a,basis)]
+def evidence(y,base,a,basis,width=WIDTH):
+    y,base,a,basis = [t.reshape(len(t),-1,width) for t in (y,base,a,basis)]
     vectors = (y,base,a,basis)
     energies = [power(v).mean(-1)+1e-8 for v in vectors]
     norm = energies[0].mean(1,True)
@@ -35,6 +35,7 @@ class Calibration(nn.Module):
         if arm not in ARMS:
             raise ValueError(arm)
         self.arm = arm
+        self.width = WIDTH
         self.layers = nn.Sequential(nn.Conv1d(16,48,1),nn.SiLU(),
             nn.Conv1d(48,48,3,padding=1),nn.SiLU(),
             nn.Conv1d(48,48,3,padding=2,dilation=2),nn.SiLU(),nn.Conv1d(48,4,1))
@@ -50,8 +51,8 @@ class Calibration(nn.Module):
         return torch.complex(r,i),torch.complex(u,v)
 
 
-def patch_stats(target,full,a,basis,y,s):
-    r,a,basis,noise = [v.reshape(len(v),-1,WIDTH) for v in (target-full,a,basis,y-s)]
+def patch_stats(target,full,a,basis,y,s,width=WIDTH):
+    r,a,basis,noise = [v.reshape(len(v),-1,width) for v in (target-full,a,basis,y-s)]
     aa,bb,rr,nn = [power(v).mean(-1) for v in (a,basis,r,noise)]
     c,u,v = inner(a,basis),inner(a,r),inner(basis,r)
     return torch.stack([aa,bb,rr,nn,c.real,c.imag,u.real,u.imag,v.real,v.imag],1)
@@ -69,9 +70,9 @@ def objective(arm,coeff,stats):
     return (cost/(rr.mean(1,True)+1e-4)).mean()
 
 
-def combine(full,a,basis,coeff):
+def combine(full,a,basis,coeff,width=WIDTH):
     p,q = coeff
-    return full + p.repeat_interleave(WIDTH,dim=1)*a + q.repeat_interleave(WIDTH,dim=1)*basis
+    return full + p.repeat_interleave(width,dim=1)*a + q.repeat_interleave(width,dim=1)*basis
 
 
 class Calibrated(nn.Module):
@@ -87,4 +88,5 @@ class Calibrated(nn.Module):
             raise ValueError(omit)
         current,_,_,(base,first,second) = self.backbone.training_parts(y)
         a,basis = first-base,second-base
-        return combine(current,a,basis,self.head(evidence(y,base,a,basis)))
+        width = self.head.width
+        return combine(current,a,basis,self.head(evidence(y,base,a,basis,width)),width)

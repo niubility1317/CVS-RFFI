@@ -14,6 +14,9 @@ from panel import SCREEN_ARMS, CORRECTIONS
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["local_grid"]:
+    from local_grid import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["guided_cal"]:
     from guided_cal import RUN, ARMS
     ROOT=ROOT.parent/RUN
@@ -171,7 +174,7 @@ def main():
         if not state["pending"] and not state["running"]:
             if not all((ART/s/a/"archived.txt").exists() for s in SIDES for a in ARMS):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"]) else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"]) else "全量"
             note("ANALYZED",f"双侧 {len(SIDES)*len(ARMS)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break
         time.sleep(240)

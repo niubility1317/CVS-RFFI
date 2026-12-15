@@ -11,8 +11,9 @@ from calibration import ARMS, RUN, ORIGINAL, Calibration, evidence, patch_stats,
 
 
 @torch.no_grad()
-def cache(model,side,bank):
-    features,stats = [],[]
+def cache_scales(model,side,bank,widths):
+    features = {n:[] for n in widths}
+    stats = {n:[] for n in widths}
     for lo in range(0,len(bank),32):
         packets = torch.from_numpy(bank[lo:lo+32].copy()).cuda()
         x = packets[:,0]
@@ -23,14 +24,18 @@ def cache(model,side,bank):
         for obs,received,ref in zip(*(z.flatten(0,1).split(32) for z in (y,s,target)),strict=True):
             full,_,_,(base,first,second) = model.training_parts(obs)
             a,basis = first-base,second-base
-            features.append(evidence(obs,base,a,basis))
-            stats.append(patch_stats(ref,full,a,basis,obs,received))
+            for n in widths:
+                features[n].append(evidence(obs,base,a,basis,n))
+                stats[n].append(patch_stats(ref,full,a,basis,obs,received,n))
         if lo%512==0:
             print("CACHE",side,lo+len(x),flush=True)
-    x,st = torch.cat(features),torch.cat(stats)
-    if not (torch.isfinite(x).all() and torch.isfinite(st).all()):
-        raise FloatingPointError("Nonfinite training moments")
-    return x,st
+    table = {}
+    for n in widths:
+        x,st = torch.cat(features.pop(n)),torch.cat(stats.pop(n))
+        if not (torch.isfinite(x).all() and torch.isfinite(st).all()):
+            raise FloatingPointError("Nonfinite training moments")
+        table[n] = x,st
+    return table
 
 
 def train(root,side):
@@ -41,7 +46,7 @@ def train(root,side):
     parent = get_model(root,side,"N5")
     parent_params = sum(p.numel() for p in parent.parameters())
     start = time.monotonic()
-    x,st = cache(parent,side,bank)
+    x,st = cache_scales(parent,side,bank,(64,))[64]
     del parent
     torch.cuda.synchronize()
     overhead = time.monotonic()-start

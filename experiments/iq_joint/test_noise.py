@@ -117,6 +117,10 @@ class PairedTests(unittest.TestCase):
         from guided_cal import ARMS as guided
         self.check_queue("guided_cal",guided)
 
+    def test_local_grid_queue(self):
+        from local_grid import ARMS as grid
+        self.check_queue("local_grid",grid)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
@@ -148,5 +152,5 @@ class PairedTests(unittest.TestCase):
             for side in b.SIDES:
                 for arm in arms:
                     self.assertEqual([x[0] for x in calls if x[1:] == [side, arm]],
-                                     (["predict"] if mode=="calibration" else ["train","predict"])
+                                     (["predict"] if mode in ("calibration","local_grid") else ["train","predict"])
                                      + (["score"] if side == "wisig" else []))
