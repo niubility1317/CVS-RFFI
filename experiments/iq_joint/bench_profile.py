@@ -11,6 +11,7 @@ import intervention
 import measurement
 import spectral
 import profile_spectrum
+import many
 from fit import policy, load
 
 
@@ -19,13 +20,16 @@ def get_model(root, side, arm):
         run, constructor = intervention.RUN, intervention.Intervened
     elif arm == "J2":
         run, constructor = spectral.RUN, spectral.SpectralDual
+    elif arm in many.ARMS:
+        run, constructor = many.RUN, many.Many
     elif arm in profile_spectrum.ARMS:
         run, constructor = profile_spectrum.RUN, profile_spectrum.ProfileDual
     else:
         raise ValueError(arm)
     folder = root/run/side/arm
     meta = b.read(folder/"frozen.json")
-    expected = (side,arm,intervention.SEED,4000,6000,(b.PARENT/side).as_posix(),
+    steps = many.LONG_STEPS[side] if arm in many.LONG else intervention.STEPS
+    expected = (side,arm,intervention.SEED,steps,6000,(b.PARENT/side).as_posix(),
                 (b.RUNS/measurement.RUN/side/"S3").as_posix(),0,0,
                 {"wisig":2026092701,"lora":2026092702}[side])
     fields = ("side","stage","seed","steps","base_steps","source","parent",
