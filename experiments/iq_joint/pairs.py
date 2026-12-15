@@ -7,7 +7,7 @@ import torch
 from bindings import ROOT, SEED, N, VIEWS, roles, held_ids, sim_imports, save
 
 
-def render(side, x, key, group, scene, exact=False):
+def render(side, x, key, group, scene, exact=False, *, trace_only=False):
     from leo_practical.channel import Config, ChannelStream, normalize_input, receiver_for_session, stable_seed
     lora=side=="lora"
     cfg=Config(fs_hz=1e6 if lora else 25e6, fc_hz=868.1e6 if lora else 2462e6,
@@ -19,11 +19,13 @@ def render(side, x, key, group, scene, exact=False):
     d=cfg.fractional_delay_half_length if lora else 0
     base=np.pad(x,(0,d)) if lora else x
     context=np.zeros(stream.history_size,dtype=x.dtype) if lora else None
-    obs,meta,trace=stream.process(base,preceding_context=context,return_traces=True,return_operator=exact)
+    obs,meta,trace=stream.process(base,preceding_context=context,return_traces=True,return_operator=exact or trace_only)
     window=slice(d,d+len(x))
     if meta["channel_equalization_applied"] or meta["numerical_filter_latency_samples"]!=24:
         raise ValueError("Unexpected numerical aperture")
     s=api.replay.split_received(obs,meta,trace)[window]
+    if trace_only:
+        return obs[window],s,window,meta,trace
     if exact:
         a,err=api.action_from_trace(x,window,0 if lora else stream.history_size,meta,trace)
         return obs[window],s,a,err
