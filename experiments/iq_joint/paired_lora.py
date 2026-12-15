@@ -6,7 +6,7 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED, ACTION_CONTROLS, JOINT_REPEATS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED, ACTION_CONTROLS, JOINT_REPEATS, ANCHOR_ARMS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -14,6 +14,7 @@ RUNS={
     "repeats":"20261216-phase1-iq-observable-seeds-wisig-lora-m32-r38",
     "action":"20261216-phase1-iq-action-n5-wisig-lora-m16-r39",
     "action_all":"20261216-phase1-iq-action-seeds-wisig-lora-m44-r40",
+    "anchor":"20261216-phase1-iq-gain-anchor-wisig-lora-m16-r41",
 }
 
 
@@ -34,11 +35,13 @@ def shifts(x,y,rx_draw):
 
 def analyze(root,archive,study,out):
     extra=study in ("repeats","action_all")
-    if study not in ("first","repeats","action","action_all"):
+    if study not in ("first","repeats","action","action_all","anchor"):
         raise ValueError(study)
     names=ACTION_ARMS if study=="action" else OBSERVABLE_ARMS
     if study=="action_all":
         names=ACTION_ARMS+ACTION_CONTROLS
+    if study=="anchor":
+        names=ANCHOR_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -52,6 +55,10 @@ def analyze(root,archive,study,out):
                 if k in ACTION_CONTROLS:
                     key+="A"
             rows[k+suffix]=(folder(stage,key),key)
+    if study=="anchor":
+        for k in ("AF6","AF7"):
+            rows[k]=(folder("action",k),k)
+        rows["AF8"]=(folder("action_all","AF8A"),"AF8A")
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -70,16 +77,21 @@ def analyze(root,archive,study,out):
     np.testing.assert_array_equal(strata["rx"],np.repeat(TARGET,400))
     hits={}
     for name,(_,arm) in rows.items():
-        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED+JOINT_REPEATS else ("restored",):
+        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED+JOINT_REPEATS+ANCHOR_ARMS else ("restored",):
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
             for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
                     raise ValueError("Mismatch with frozen score")
-            hits[name+("_original" if arm in ACTION_TUNED+JOINT_REPEATS and mode=="restored" else "")]=flag
+            hits[name+("_original" if arm in ACTION_TUNED+JOINT_REPEATS+ANCHOR_ARMS and mode=="restored" else "")]=flag
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study in ("action","action_all"):
+    if study=="anchor":
+        pairs+=[("AX1","AF6"),("AX8","AF7"),("AX4","AX2"),("AX4","AX3"),
+                ("AX5","AX4"),("AX6","AX4"),("AX6","AX5"),("AX4","AX7"),
+                ("AX7","AF8"),("AX5","AX8"),("AX4","AF6")]
+        pairs+=[(k,k+"_original") for k in names]
+    elif study in ("action","action_all"):
         pairs+=list(zip(names[2:5],names[1:4]))+[("AF5","AF4"),("AF6","AF4"),("AF7","AF6"),
             ("AF7","AF4"),("AF6","AF6_original"),("AF7","AF7_original"),
             ("AF7_original","AF6_original"),("AF6_original","AF4")]
