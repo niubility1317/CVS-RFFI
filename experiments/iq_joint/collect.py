@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["grid_seeds"]:
+    from grid_seeds import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["screen"]:
     from screen import RUN, ARMS
     ROOT=ROOT.parent/RUN
@@ -102,7 +105,7 @@ def collect(state):
             if stage not in state["done"] or (folder/"archived.txt").exists():
                 continue
             files=["frozen.json","complete.json","ablation.json"]
-            if arm in ("N1","N2","N3","N4","N5","H1","H2","H3"):
+            if arm in ("N1","N2","N3","N4","N5","H1","H2","H3","Q11","Q12","Q21","Q22"):
                 files.append("coverage.json")
             if side=="lora":
                 get(key,folder,files+["predictions.npz"])
@@ -155,7 +158,7 @@ def main():
         if not state["pending"] and not state["running"]:
             if not all((ART/s/a/"archived.txt").exists() for s in SIDES for a in ARMS):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:]==["screen"] else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"]) else "全量"
             note("ANALYZED",f"双侧 {len(SIDES)*len(ARMS)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break
         time.sleep(240)

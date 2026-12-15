@@ -1,9 +1,11 @@
 """Deterministic one-in-five panel. Neither labels nor any predictions define membership."""
 import numpy as np
+from grid_seeds import ARMS as GRID_ARMS
 
 PANEL = "packet_blocks_5_seed_2026121581"
 SEED = 2026121581
-SCREEN_ARMS = ("H1","H2","H3")
+SHORT_ARMS = ("H1","H2","H3")
+SCREEN_ARMS = SHORT_ARMS + GRID_ARMS
 
 
 def positions(side, ordinal, count):

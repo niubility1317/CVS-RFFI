@@ -97,6 +97,10 @@ class PairedTests(unittest.TestCase):
         from screen import ARMS as quick
         self.check_queue("screen",quick)
 
+    def test_grid_seeds_queue(self):
+        from grid_seeds import ARMS as grids
+        self.check_queue("grid_seeds",grids)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

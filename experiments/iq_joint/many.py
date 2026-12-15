@@ -65,13 +65,13 @@ def extra_bank(side, n):
 
 class Balanced:
     """Cycle once through each physical pair per role, independently of arm and schedule."""
-    def __init__(self, mates, nL, side, expanded, extra=None):
+    def __init__(self, mates, nL, side, expanded, extra=None, *, seed=SEED):
         ids = np.arange(len(mates))
         if (np.any(mates==ids) or not np.array_equal(mates[mates],ids)
                 or np.any(mates[:nL]>=nL)):
             raise ValueError("Need disjoint within-role pairs")
         self.side = side
-        self.rng = np.random.default_rng(SEED)
+        self.rng = np.random.default_rng(seed)
         self.mates = mates
         self.nL = nL
         anchors = ids[ids<mates]

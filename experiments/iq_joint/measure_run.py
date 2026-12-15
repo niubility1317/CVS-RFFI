@@ -86,7 +86,7 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
-    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3")
+    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3","Q11","Q12","Q21","Q22")
     track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
         from intervention import transition_summary, block_summary

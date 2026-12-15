@@ -13,7 +13,7 @@ from paired_spectral import FAMILY as SPECTRAL_FAMILY
 
 def modes(arm):
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
-    if arm not in ARMS and arm not in ("S1","S2","S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4","E1","E2","E3","E4","K1","K2","K3","K4","J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3"):
+    if arm not in ARMS and arm not in ("S1","S2","S3","S4","S5","S6","S7","S8","T1","T2","T3","T4","P1","P2","P3","P4","A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4","E1","E2","E3","E4","K1","K2","K3","K4","J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3","Q11","Q12","Q21","Q22"):
         raise ValueError(arm)
     return ["raw","restored"] + (["joint_raw","joint_restored","matched_direct"] if arm=="R9" else [])
 

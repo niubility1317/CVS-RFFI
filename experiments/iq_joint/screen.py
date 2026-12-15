@@ -2,7 +2,7 @@
 import torch
 from torch.nn import functional as F
 from many import Many
-from panel import SCREEN_ARMS as ARMS
+from panel import SHORT_ARMS as ARMS
 
 RUN = "20261215-phase1-iq-screen-wisig-lora-m6-r18"
 
