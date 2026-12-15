@@ -77,6 +77,10 @@ class PairedTests(unittest.TestCase):
         from recovery import ARMS as recovery_arms
         self.check_queue("recovery", recovery_arms)
 
+    def test_spectral_queue(self):
+        from spectral import ARMS as spectral_arms
+        self.check_queue("spectral", spectral_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

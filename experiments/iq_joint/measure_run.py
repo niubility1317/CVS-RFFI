@@ -84,7 +84,8 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,arm)
-    track=arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
+    spectral=arm in ("J1","J2","J3","J4")
+    track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
         from intervention import transition_summary, block_summary
         decisions={k:[] for k in ("raw","full","primary","secondary","context")}
@@ -105,6 +106,8 @@ def held(side,arm,out,net,ref,exact):
         modes.append("context")
     if arm in ("C1","C2","C3","C4"):
         modes.extend(("primary","secondary"))
+    if spectral:
+        modes.append("spectral")
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
