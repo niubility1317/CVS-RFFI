@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="paired_medium":
+    if measurement=="medium_completion":
+        from medium_completion_run import RUN, ARMS as arms, RETRY, ROWS
+        root=ROOT.parent/RUN
+        runner="medium_completion_run.py"
+        min_free=6500
+    elif measurement=="paired_medium":
         from paired_medium import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="paired_medium_run.py"
@@ -152,6 +157,8 @@ def schedule(measurement=False):
             if measurement=="many":
                 add("expand",runner,["expand"],["smoke"],"many.json",gpu=False)
             for arm in reversed(arms):
+                if measurement=="medium_completion" and (side,arm) not in ROWS:
+                    continue
                 previous=side+"-smoke"
                 if measurement=="many" and arm in EXPANDED:
                     previous=side+"-expand"
@@ -160,6 +167,8 @@ def schedule(measurement=False):
                 if measurement=="replication" and arm!=base_row(arm):
                     previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
+                    if measurement=="medium_completion" and stage=="train" and (side,arm)!=RETRY:
+                        continue
                     if measurement=="graph_completion" and stage=="train" and arm!=RETRY:
                         continue
                     if measurement in ("calibration","local_grid") and stage=="train":
@@ -209,6 +218,8 @@ def schedule(measurement=False):
                     choice=[x for x in available(min_free) if x not in used]
                     if measurement=="graph_completion":
                         choice=[card for card in choice if card!=1]
+                    if measurement=="medium_completion":
+                        choice=[card for card in choice if card not in (1,6)]
                     if not choice:
                         continue
                     gpu=choice[0]
@@ -235,6 +246,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
