@@ -14,7 +14,10 @@ from many import LONG_STEPS, Many
 from measure_run import predict_native
 from measurement import physical_loss
 from observable_run import TwoVisits, WISIG_PARENT, STEPS
-from panel import ACTION_TUNED
+from panel import ACTION_TUNED, ACTION_CONTROLS
+
+TUNED=ACTION_TUNED+ACTION_CONTROLS
+FEEDBACK=("AF7","AF9")
 from path_n5_run import load_trace
 from refine_run import training_bank
 
@@ -23,10 +26,10 @@ SEED=2026121681
 
 
 def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL):
-    if arm not in ACTION_TUNED:
+    if arm not in TUNED:
         raise ValueError("Student not registered")
     L,U,truth=joint.labelled(ids,labels,nL,features.device)
-    current=features.detach() if arm=="AF6" else features
+    current=features if arm in FEEDBACK else features.detach()
     scores,emb=b.forward(student,torch.cat((ground,current)),side)
     c,p=scores.chunk(2)
     confidence,targets=teacher.softmax(1).max(1)
@@ -54,28 +57,29 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
             grad=torch.autograd.grad(identity,gains,retain_graph=True)[0]
             opt=protect(gains,opt,grad,g.path.cap)
         loss=loss+.20*F.mse_loss(gains,opt)
-    if arm in ACTION_TUNED:
+    if arm in TUNED:
         loss=loss+student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL)
     return loss,keep
 
 
-def train(side,arm,folder,*,smoke=False):
-    torch.manual_seed(SEED)
+def train(side,arm,folder,*,smoke=False,seed=SEED,row=None):
+    row=row or arm
+    torch.manual_seed(seed)
     src,origin=joint.origin(side)
     bank=training_bank(side,src)
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nL=b.ROLES[side][0]
-    sampler=TwoVisits(mates,nL,side,True,seed=SEED)
+    sampler=TwoVisits(mates,nL,side,True,seed=seed)
     sampler.trace=load_trace(side,len(mates))
     ref,exact,project=b.get_reader(side)
     cache=clean.read_cache(side,b.RUNS/clean.RUN/side)
-    g=ActionN5(arm,origin/"final.pt").cuda()
+    g=ActionN5("AF0" if arm in ACTION_CONTROLS else arm,origin/"final.pt").cuda()
     total=STEPS[side]
     opts=[torch.optim.AdamW(g.optimizer_groups(),fused=True,weight_decay=.0005)]
     sched=[torch.optim.lr_scheduler.CosineAnnealingLR(opts[0],total,eta_min=3e-6)]
     nets=[g]
     labels=student=None
-    if arm in ACTION_TUNED:
+    if arm in TUNED:
         iq,_,labels=b.roles(side,"L_s",labels=True)
         if side=="wisig":
             norm=iq/np.sqrt(np.mean(abs(iq)**2,axis=1,keepdims=True))
@@ -109,7 +113,7 @@ def train(side,arm,folder,*,smoke=False):
             norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
             if smoke and norm<=0:
                 raise ValueError("Missing gradient")
-        if smoke and g.path.out[-1].weight.grad.abs().sum()<=0:
+        if smoke and g.path is not None and g.path.out[-1].weight.grad.abs().sum()<=0:
             raise ValueError("No action gradient")
         for opt,schedule in zip(opts,sched):
             opt.step()
@@ -117,7 +121,7 @@ def train(side,arm,folder,*,smoke=False):
         accepted+=int(keep.view(2,half)[:,half//4:].sum().item())
         exposure+=2*(half-half//4)
         if step in (1,10) or step%400==0:
-            print("FIT",side,arm,step,total,float(value.detach()),round(time.monotonic()-start,1),
+            print("FIT",side,row,step,total,float(value.detach()),round(time.monotonic()-start,1),
                   accepted,exposure,flush=True)
     if smoke:
         with torch.no_grad():
@@ -132,39 +136,41 @@ def train(side,arm,folder,*,smoke=False):
     export(folder/"final.pt",g)
     if student is not None:
         export(folder/"reader.pt",student)
-    b.save(folder/"frozen.json",dict(side=side,stage=arm,steps=total,seed=SEED,
+    b.save(folder/"frozen.json",dict(side=side,stage=row,steps=total,seed=seed,
         base_steps=6000+LONG_STEPS[side],source=str(src),parent=str(origin),teacher=True,
         reader_seed=clean.reader_seed(side),pseudo_accepted=accepted,pseudo_exposure=exposure,
         U_label_reads=0,target_reads=0,labelled_identity_updates=student is not None,
-        g_updated=True,f_updated=student is not None,student_to_g=arm=="AF7",
+        g_updated=True,f_updated=student is not None,student_to_g=arm in FEEDBACK,
         params=sum(t.numel() for t in g.parameters()),
         trainable=sum(t.numel() for m in nets for t in m.parameters() if t.requires_grad),
         peak_MiB=torch.cuda.max_memory_allocated()//2**20,seconds=time.monotonic()-start))
-    print("FROZEN",side,arm,flush=True)
+    print("FROZEN",side,row,flush=True)
 
 
-def run(action,side,arm=None):
-    if side not in b.SIDES or (action!="smoke" and arm not in ARMS):
+def run(action,side,arm=None,*,seed=SEED,row=None,run_id=RUN):
+    row=row or arm
+    allowed=ARMS if run_id==RUN else ARMS+ACTION_CONTROLS
+    if side not in b.SIDES or (action!="smoke" and arm not in allowed):
         raise ValueError("Unknown action study row")
     if action=="smoke":
-        return train(side,"AF7",None,smoke=True)
-    folder=b.RUNS/RUN/side/arm
+        return train(side,"AF7",None,smoke=True,seed=seed)
+    folder=b.RUNS/run_id/side/row
     if action=="train":
-        train(side,arm,folder)
+        train(side,arm,folder,seed=seed,row=row)
     elif action=="predict":
         src,parent=joint.origin(side)
         m=b.read(folder/"frozen.json")
         keys=("side","stage","steps","seed","source","parent","reader_seed","f_updated",
               "student_to_g","target_reads","U_label_reads")
-        if tuple(m[k] for k in keys)!=(side,arm,STEPS[side],SEED,str(src),str(parent),
-                clean.reader_seed(side),arm in ACTION_TUNED,arm=="AF7",0,0):
+        if tuple(m[k] for k in keys)!=(side,row,STEPS[side],seed,str(src),str(parent),
+                clean.reader_seed(side),arm in TUNED,arm in FEEDBACK,0,0):
             raise ValueError("Incompatible action checkpoint")
-        net=load(folder/"final.pt",ActionN5(arm)).cuda().eval().requires_grad_(False)
-        reader=folder/"reader.pt" if arm in ACTION_TUNED else None
-        predict_native(side,arm,folder,net,reader_path=reader)
+        net=load(folder/"final.pt",ActionN5("AF0" if arm in ACTION_CONTROLS else arm)).cuda().eval().requires_grad_(False)
+        reader=folder/"reader.pt" if arm in TUNED else None
+        predict_native(side,row,folder,net,reader_path=reader)
     elif action=="score" and side=="wisig":
         from score import score
-        score(folder,side,arm)
+        score(folder,side,row)
     else:
         raise ValueError("LoRa is scored independently on the workstation")
 

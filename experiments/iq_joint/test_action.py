@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from action_n5 import ActionN5, ActionHead, ARMS, protect, action_target
 from action_run import objective, student_loss, run
-from panel import ACTION_TUNED, SCREEN_ARMS
+from panel import ACTION_TUNED, ACTION_CONTROLS, SCREEN_ARMS
 from predict import modes
 from many import Many
 
@@ -59,12 +59,12 @@ class ActionTraining(unittest.TestCase):
         ids=np.repeat([0,2,3,4],2)
         ground=torch.randn(8,16)
         teacher,h=m(ground)
-        for arm in ACTION_TUNED:
+        for arm in ACTION_TUNED+ACTION_CONTROLS:
             m.zero_grad(set_to_none=True)
             x=torch.randn(8,16,requires_grad=True)
             loss=student_loss(arm,m,x,"lora",ground,teacher.detach(),h,ids,np.array([1,2]),2)
             loss.backward()
-            self.assertEqual(x.grad is None,arm=="AF6")
+            self.assertEqual(x.grad is None,arm in ("AF6","AF8"))
             self.assertGreater(m.fc.weight.grad.norm(),0)
         with self.assertRaises(ValueError):
             student_loss("AF7",m,x,"lora",ground,teacher,h,ids,np.arange(5),2)
