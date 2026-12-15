@@ -35,13 +35,17 @@ class SpectralInnovation(nn.Module):
         frames = torch.fft.ifft(torch.fft.ifftshift(f, dim=-1), norm="ortho") * self.window
         return (frames[:, :-1, 128:] + frames[:, 1:, :128]).flatten(1)
 
-    def one(self, z, own, peer, role):
+    @staticmethod
+    def feature_maps(z, own, peer, role):
         feats = [(power(v)+1e-6).log() for v in (z, own, peer, z+own, z+peer)]
         for a, b in ((own, z), (peer, z), (own, peer)):
             cross = a * b.conj() / ((power(a)+1e-6)*(power(b)+1e-6)).sqrt()
             feats.extend((cross.real, cross.imag))
         feats.append(torch.full_like(feats[0], role))
-        h = .45 * self.transfer(torch.stack(feats, 1)).tanh()
+        return torch.stack(feats, 1)
+
+    def one(self, z, own, peer, role):
+        h = .45 * self.transfer(self.feature_maps(z, own, peer, role)).tanh()
         return self.synthesize(own * torch.complex(h[:, 0], h[:, 1]))
 
     def forward(self, z, predicted, raw):

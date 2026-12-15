@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["profile_spectrum"]:
+    from profile_spectrum import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["paired_spectral"]:
     from paired_spectral import RUN, ARMS
     ROOT=ROOT.parent/RUN

@@ -85,6 +85,10 @@ class PairedTests(unittest.TestCase):
         from paired_spectral import ARMS as replica_arms
         self.check_queue("paired_spectral", replica_arms)
 
+    def test_profile_queue(self):
+        from profile_spectrum import ARMS as profiles
+        self.check_queue("profile_spectrum", profiles)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

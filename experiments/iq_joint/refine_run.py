@@ -75,6 +75,8 @@ def loss_step(net,arm,ref,project,x,y,s,offset,side):
 def smoke(side,recipe):
     ref,exact,project=b.get_reader(side)
     src=parent(side,recipe)[0]
+    if hasattr(recipe,"calibrate"):
+        recipe.calibrate(side,ref,exact,project,training_bank(side,src))
     if hasattr(recipe,"sample"):
         _,x,y,s,offset=recipe.sample(training_bank(side,src),np.load(src/"mate.npy",allow_pickle=False),
             b.ROLES[side][0],np.random.default_rng(recipe.SEED),8,side)
