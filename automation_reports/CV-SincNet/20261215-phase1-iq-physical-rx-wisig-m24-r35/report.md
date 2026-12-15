@@ -1,5 +1,8 @@
 # WiSig 物理接收机分组下重新训练 24 行
 
+[已完成结果与更正范围](comparison.md)
+
+
 [矩阵和预算](experiment.json) · [事件记录](events.jsonl) · [只修正标签的对照](../20261215-phase1-iq-aligned-joint-wisig-m6-r34/report.md) · [跨方向对照](../20261215-phase1-iq-path-n5-wisig-lora-m16-r31/roadmap.md)
 
 ## 从实际物理包开始

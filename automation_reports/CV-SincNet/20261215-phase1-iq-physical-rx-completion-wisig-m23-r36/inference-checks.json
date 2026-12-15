@@ -1,0 +1,153 @@
+{
+  "torch": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "cpu_threads": 2,
+  "checks": [
+    {
+      "side": "wisig",
+      "version": "N5",
+      "stage": "Z0",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8574426,
+      "median_ms": 9.836450102739036,
+      "p95_ms": 12.940825009718536
+    },
+    {
+      "side": "wisig",
+      "version": "N5",
+      "stage": "Z0",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.772777349946409e-7,
+      "bytes": 8574728,
+      "median_ms": 14.377149986103177,
+      "p95_ms": 15.391430177260188
+    },
+    {
+      "side": "wisig",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 4046934,
+      "median_ms": 7.51394999679178,
+      "p95_ms": 7.934895041398704
+    },
+    {
+      "side": "wisig",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.4575624024691933e-7,
+      "bytes": 4047236,
+      "median_ms": 14.415299985557795,
+      "p95_ms": 17.09172006230801
+    },
+    {
+      "side": "lora",
+      "version": "N5",
+      "stage": "N5",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8573665,
+      "median_ms": 68.54115007445216,
+      "p95_ms": 74.6668099774979
+    },
+    {
+      "side": "lora",
+      "version": "N5",
+      "stage": "N5",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 1.7881393432617188e-7,
+      "bytes": 8574030,
+      "median_ms": 14.422300038859248,
+      "p95_ms": 21.378175076097246
+    },
+    {
+      "side": "lora",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 4046177,
+      "median_ms": 61.635099817067385,
+      "p95_ms": 68.16206484800203
+    },
+    {
+      "side": "lora",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 1.3328003944934608e-7,
+      "bytes": 4046542,
+      "median_ms": 14.637499931268394,
+      "p95_ms": 21.125975064933296
+    }
+  ],
+  "cli": [
+    [
+      "N5",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "N5",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "N5",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "N5",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "Q6",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "Q6",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "Q6",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "Q6",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ]
+  ]
+}
