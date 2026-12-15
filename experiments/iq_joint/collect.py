@@ -14,6 +14,9 @@ from panel import SCREEN_ARMS, CORRECTIONS
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["efficient_completion"]:
+    from efficient_completion_run import RUN, ARMS, ROWS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["joint_n5"]:
     from joint_n5_run import RUN, ARMS
     ROOT=ROOT.parent/RUN
@@ -137,7 +140,7 @@ def note(status,message,path):
 def collect(state):
     for side in SIDES:
         for arm in ARMS:
-            if sys.argv[1:]==["medium_completion"] and (side,arm) not in ROWS:
+            if sys.argv[1:] in (["medium_completion"],["efficient_completion"]) and (side,arm) not in ROWS:
                 continue
             key=side+"/"+arm
             folder=ART/key
@@ -196,10 +199,10 @@ def main():
             note("PARTIAL","调度报告失败，需核实日志，保留已有产物",ART/"collector.log")
             break
         if not state["pending"] and not state["running"]:
-            rows=ROWS if sys.argv[1:]==["medium_completion"] else [(s,a) for s in SIDES for a in ARMS]
+            rows=ROWS if sys.argv[1:] in (["medium_completion"],["efficient_completion"]) else [(s,a) for s in SIDES for a in ARMS]
             if not all((ART/s/a/"archived.txt").exists() for s,a in rows):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"]) else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"]) else "全量"
             label="LoRa 补齐" if len(SIDES)==1 else "双侧"
             note("ANALYZED",f"{label} {len(rows)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break

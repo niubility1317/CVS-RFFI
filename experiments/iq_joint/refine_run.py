@@ -117,8 +117,12 @@ def train(side,arm,out,recipe):
     half=8 if side=="lora" else 48
     accepted=exposure=0
     sample=getattr(recipe,"sample",sample_pairs)
+    resumed=0
+    if hasattr(recipe,"resume"):
+        from efficient_completion_run import recover
+        resumed,accepted,exposure=recover(recipe.resume,net,opt,sched,sample,side,arm,SEED,STEPS,src,origin,half)
     start=time.monotonic()
-    for step in range(1,STEPS+1):
+    for step in range(resumed+1,STEPS+1):
         packet_ids,x,y,s,offset,*labels=sample(bank,mates,nL,rng,half,side)
         if graph:
             batch=(x,y,s,offset,*labels)
@@ -157,7 +161,7 @@ def train(side,arm,out,recipe):
         b.save(out/"coverage.json",coverage)
     export(out/"final.pt",net)
     b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=measurement.STEPS,
-        captured_backward=graph,fused_adamw=graph,
+        captured_backward=graph,fused_adamw=graph,resumed_step=resumed,
         recovery_counts=net.diagnostics() if hasattr(net,"diagnostics") else None,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start,source=str(src),parent=str(origin),teacher=True,
