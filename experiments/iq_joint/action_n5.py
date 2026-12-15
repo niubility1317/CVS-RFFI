@@ -42,7 +42,7 @@ class ActionHead(nn.Module):
             p=timing.softmax(1)[:,1:] if timing is not None else 0.
             raw=y+p*(delay(y,-24)-y)
             est=s+p*(delay(s,-24)-s)
-            repeated=repeated_reference(z,PERIOD[z.size(1)])[0]-z
+            repeated=repeated_reference(z,PERIOD[int(z.size(1))])[0]-z
             x=self.features(z,a,b,repeated,raw,est)
         h=self.body(x)
         alpha,beta=self.global_context(h).chunk(2,1)

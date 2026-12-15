@@ -82,8 +82,8 @@ def read_continuation(root,side,key):
     return load(folder/"final.pt",Observable(key)).eval().requires_grad_(False)
 
 
-def export(root,base_bundle=None):
-    dest=root/("Study" if base_bundle else "LongIQ")
+def export(root,base_bundle=None,*,actions=False):
+    dest=root/("Actions" if actions else "Study" if base_bundle else "LongIQ")
     (dest/"models").mkdir(parents=True,exist_ok=False)
     shutil.copyfile(Path(__file__).with_name("restore_long.py"),dest/"restore.py")
     versions=("N5","Q6")
@@ -94,6 +94,10 @@ def export(root,base_bundle=None):
                     name=f"{version}-{side}-{device}.pt"
                     shutil.copyfile(base_bundle/"models"/name,dest/"models"/name)
         versions=tuple(f"O{i}" for i in range(8))
+    constructor=read_continuation if base_bundle else read_net
+    if actions:
+        from gain_probe import read_action as constructor
+        versions=tuple(f"AF{i}" for i in range(8))
     checks=[]
     for side in b.SIDES:
         y,_=held(root,side)
@@ -101,7 +105,6 @@ def export(root,base_bundle=None):
         for version in versions:
             key="Z0" if side=="wisig" and version=="N5" else version
             for dev in ("cpu","cuda"):
-                constructor=read_continuation if base_bundle else read_net
                 net=constructor(root,side,key).to(dev)
                 example=inputs[:1].to(dev)
                 traced=torch.jit.freeze(torch.jit.trace(net,example,check_trace=False))
@@ -147,6 +150,8 @@ if __name__=="__main__":
         export(Path(sys.argv[2]))
     elif sys.argv[1]=="quality":
         diagnose(Path(sys.argv[2]),quality=True)
+    elif sys.argv[1]=="actions":
+        export(Path(sys.argv[2]),Path(sys.argv[3]),actions=True)
     elif sys.argv[1]=="study":
         export(Path(sys.argv[2]),Path(sys.argv[3]))
     else:

@@ -6,8 +6,8 @@ import torch
 
 
 MODELS = Path(__file__).resolve().parent/"models"
-VERSIONS = ("N5","Q6")+tuple(f"O{i}" for i in range(8)
-    if (MODELS/f"O{i}-wisig-cpu.pt").is_file())
+VERSIONS = ("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF") for i in range(8)
+    if (MODELS/f"{prefix}{i}-wisig-cpu.pt").is_file())
 
 
 class Restorer:

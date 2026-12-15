@@ -62,7 +62,7 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
     return loss,keep
 
 
-def train(side,arm,folder,*,smoke=False,seed=SEED,row=None):
+def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
     row=row or arm
     torch.manual_seed(seed)
     src,origin=joint.origin(side)
@@ -73,7 +73,8 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None):
     sampler.trace=load_trace(side,len(mates))
     ref,exact,project=b.get_reader(side)
     cache=clean.read_cache(side,b.RUNS/clean.RUN/side)
-    g=ActionN5("AF0" if arm in ACTION_CONTROLS else arm,origin/"final.pt").cuda()
+    model=ActionN5 if study is None else study.model
+    g=model("AF0" if arm in ACTION_CONTROLS else arm,origin/"final.pt").cuda()
     total=STEPS[side]
     opts=[torch.optim.AdamW(g.optimizer_groups(),fused=True,weight_decay=.0005)]
     sched=[torch.optim.lr_scheduler.CosineAnnealingLR(opts[0],total,eta_min=3e-6)]
@@ -105,7 +106,11 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None):
                                                rtol=2e-5,atol=2e-6)
         for opt in opts:
             opt.zero_grad(set_to_none=True)
-        value,keep=objective(g,arm,ref,project,side,batch,cache,student,labels,nL)
+        key=arm
+        if study is not None:
+            key=study.at_step(step,total)
+            study.clean_backward(g,ref,student,project,side,batch,cache)
+        value,keep=objective(g,key,ref,project,side,batch,cache,student,labels,nL)
         if not value.isfinite():
             raise FloatingPointError("Nonfinite training loss")
         value.backward()
@@ -141,22 +146,23 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None):
         reader_seed=clean.reader_seed(side),pseudo_accepted=accepted,pseudo_exposure=exposure,
         U_label_reads=0,target_reads=0,labelled_identity_updates=student is not None,
         g_updated=True,f_updated=student is not None,student_to_g=arm in FEEDBACK,
+        feedback_steps=study.feedback_steps(total) if study else (total if arm in FEEDBACK else 0),
         params=sum(t.numel() for t in g.parameters()),
         trainable=sum(t.numel() for m in nets for t in m.parameters() if t.requires_grad),
         peak_MiB=torch.cuda.max_memory_allocated()//2**20,seconds=time.monotonic()-start))
     print("FROZEN",side,row,flush=True)
 
 
-def run(action,side,arm=None,*,seed=SEED,row=None,run_id=RUN):
+def run(action,side,arm=None,*,seed=SEED,row=None,run_id=RUN,study=None):
     row=row or arm
     allowed=ARMS if run_id==RUN else ARMS+ACTION_CONTROLS
     if side not in b.SIDES or (action!="smoke" and arm not in allowed):
         raise ValueError("Unknown action study row")
     if action=="smoke":
-        return train(side,"AF7",None,smoke=True,seed=seed)
+        return train(side,"AF7",None,smoke=True,seed=seed,row=row,study=study)
     folder=b.RUNS/run_id/side/row
     if action=="train":
-        train(side,arm,folder,seed=seed,row=row)
+        train(side,arm,folder,seed=seed,row=row,study=study)
     elif action=="predict":
         src,parent=joint.origin(side)
         m=b.read(folder/"frozen.json")
@@ -165,7 +171,8 @@ def run(action,side,arm=None,*,seed=SEED,row=None,run_id=RUN):
         if tuple(m[k] for k in keys)!=(side,row,STEPS[side],seed,str(src),str(parent),
                 clean.reader_seed(side),arm in TUNED,arm in FEEDBACK,0,0):
             raise ValueError("Incompatible action checkpoint")
-        net=load(folder/"final.pt",ActionN5("AF0" if arm in ACTION_CONTROLS else arm)).cuda().eval().requires_grad_(False)
+        model=ActionN5 if study is None else study.model
+        net=load(folder/"final.pt",model("AF0" if arm in ACTION_CONTROLS else arm)).cuda().eval().requires_grad_(False)
         reader=folder/"reader.pt" if arm in TUNED else None
         predict_native(side,row,folder,net,reader_path=reader)
     elif action=="score" and side=="wisig":

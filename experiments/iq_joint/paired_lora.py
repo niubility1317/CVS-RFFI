@@ -6,13 +6,14 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED, ACTION_CONTROLS, JOINT_REPEATS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
     "first":"20261216-phase1-iq-observable-n5-wisig-lora-m16-r37",
     "repeats":"20261216-phase1-iq-observable-seeds-wisig-lora-m32-r38",
     "action":"20261216-phase1-iq-action-n5-wisig-lora-m16-r39",
+    "action_all":"20261216-phase1-iq-action-seeds-wisig-lora-m44-r40",
 }
 
 
@@ -32,10 +33,12 @@ def shifts(x,y,rx_draw):
 
 
 def analyze(root,archive,study,out):
-    extra=study=="repeats"
-    if study not in ("first","repeats","action"):
+    extra=study in ("repeats","action_all")
+    if study not in ("first","repeats","action","action_all"):
         raise ValueError(study)
     names=ACTION_ARMS if study=="action" else OBSERVABLE_ARMS
+    if study=="action_all":
+        names=ACTION_ARMS+ACTION_CONTROLS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -44,7 +47,11 @@ def analyze(root,archive,study,out):
         for suffix in draws:
             key=k+suffix
             stage=study if suffix or not extra else "first"
-            rows[key]=(folder(stage,key),key)
+            if study=="action_all" and not suffix:
+                stage="action" if k in ACTION_ARMS else study
+                if k in ACTION_CONTROLS:
+                    key+="A"
+            rows[k+suffix]=(folder(stage,key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -63,19 +70,23 @@ def analyze(root,archive,study,out):
     np.testing.assert_array_equal(strata["rx"],np.repeat(TARGET,400))
     hits={}
     for name,(_,arm) in rows.items():
-        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED else ("restored",):
+        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED+JOINT_REPEATS else ("restored",):
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
             for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
                     raise ValueError("Mismatch with frozen score")
-            hits[name+("_original" if arm in ACTION_TUNED and mode=="restored" else "")]=flag
+            hits[name+("_original" if arm in ACTION_TUNED+JOINT_REPEATS and mode=="restored" else "")]=flag
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="action":
+    if study in ("action","action_all"):
         pairs+=list(zip(names[2:5],names[1:4]))+[("AF5","AF4"),("AF6","AF4"),("AF7","AF6"),
             ("AF7","AF4"),("AF6","AF6_original"),("AF7","AF7_original"),
             ("AF7_original","AF6_original"),("AF6_original","AF4")]
+        if study=="action_all":
+            pairs+=[("AF6","AF8"),("AF7","AF9"),("AF9","AF8"),("AF8","AF8_original"),
+                    ("AF9","AF9_original"),("AF9_original","AF8_original"),
+                    ("AF6_original","AF8_original"),("AF7_original","AF9_original")]
     else:
         pairs+=[("O3","O2"),("O5","O4"),("O7","O6"),("O4","O2"),("O5","O3"),("O6","O4"),("O7","O5")]
     with out.open("x",encoding="utf8",newline="") as f:
@@ -84,7 +95,8 @@ def analyze(root,archive,study,out):
                     "packages_up","packages_down","rx_up","rx_down","delta_pp","clean_pp","low_urban_pp",
                     "receiver_resample_p025","receiver_resample_p975"])
         def table(k,d):
-            return single[k if k=="N5" else k+d]
+            base,sep,suffix=k.partition("_")
+            return single[k if k=="N5" else base+d+sep+suffix]
         for a,b in pairs:
             for d in draws:
                 w.writerow([a,b,d or "A",*shifts(table(a,d),table(b,d),rx_draw)])
