@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="efficient_completion":
+    if measurement=="aligned_joint":
+        from aligned_joint_run import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="aligned_joint_run.py"
+        min_free=6300
+    elif measurement=="efficient_completion":
         from efficient_completion_run import RUN, ARMS as arms, RETRY, ROWS
         root=ROOT.parent/RUN
         runner="efficient_completion_run.py"
@@ -165,6 +170,8 @@ def schedule(measurement=False):
     logs.mkdir()
     queue=[]
     sides=("lora",) if measurement=="graph_completion" else SIDES
+    if measurement=="aligned_joint":
+        sides=("wisig",)
     for side in (reversed(sides) if measurement else sides):
         (root/side).mkdir()
         for dest in arms:
@@ -266,6 +273,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

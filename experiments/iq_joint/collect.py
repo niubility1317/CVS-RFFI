@@ -14,6 +14,10 @@ from panel import SCREEN_ARMS, CORRECTIONS
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["aligned_joint"]:
+    from aligned_joint_run import RUN, ARMS
+    SIDES=("wisig",)
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["efficient_completion"]:
     from efficient_completion_run import RUN, ARMS, ROWS
     ROOT=ROOT.parent/RUN
@@ -180,7 +184,7 @@ def collect(state):
 
 
 def main():
-    if not ARCHIVE.is_file():
+    if "lora" in SIDES and not ARCHIVE.is_file():
         raise FileNotFoundError(ARCHIVE)
     print("LOCAL_COLLECTOR",RUN,os.getpid(),flush=True)
     while True:
@@ -202,8 +206,8 @@ def main():
             rows=ROWS if sys.argv[1:] in (["medium_completion"],["efficient_completion"]) else [(s,a) for s in SIDES for a in ARMS]
             if not all((ART/s/a/"archived.txt").exists() for s,a in rows):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"]) else "全量"
-            label="LoRa 补齐" if len(SIDES)==1 else "双侧"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"]) else "全量"
+            label="WiSig 对齐" if SIDES==("wisig",) else ("LoRa 补齐" if len(SIDES)==1 else "双侧")
             note("ANALYZED",f"{label} {len(rows)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break
         time.sleep(240)

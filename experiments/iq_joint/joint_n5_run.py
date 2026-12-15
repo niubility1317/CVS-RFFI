@@ -77,6 +77,11 @@ def train(side,arm,folder,*,smoke=False):
     nL = b.ROLES[side][0]
     labels = b.roles(side,"L_s",labels=True)[2]
     bank = training_bank(side,src)
+    if side=="wisig":
+        iq = b.roles(side,"L_s")[0]
+        norm = iq/np.sqrt(np.mean(abs(iq)**2,axis=1,keepdims=True))
+        if not np.allclose(norm,bank[:nL,0],rtol=1e-5,atol=2e-6):
+            raise ValueError("Labelled source IQ is not in training bank order")
     mates = np.load(src/"mate.npy",allow_pickle=False)
     sample = Balanced(mates,nL,side,True,seed=SEED)
     cache = read_cache(side,b.RUNS/CLEAN_RUN/side)
@@ -131,13 +136,13 @@ def train(side,arm,folder,*,smoke=False):
           peak_MiB=torch.cuda.max_memory_allocated()//2**20,seconds=time.monotonic()-start))
 
 
-def run(stage,side,arm=None):
+def run(stage,side,arm=None,*,run_id=RUN):
     if side not in b.SIDES or (stage!="smoke" and arm not in ARMS):
         raise ValueError("Unexpected joint experiment")
     if stage=="smoke":
         train(side,"JT3",None,smoke=True)
         return
-    folder = b.RUNS/RUN/side/arm
+    folder = b.RUNS/run_id/side/arm
     if stage=="train":
         train(side,arm,folder)
     elif stage=="predict":

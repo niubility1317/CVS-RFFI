@@ -9,7 +9,8 @@ PROJECT = Path("/home/szu2070436088/2510044040/CV-SincNet")
 RUN = "20261215-phase1-iq-joint-resume-wisig-lora-s2026122611-r03"
 RUNS = PROJECT/"runs"
 ROOT = RUNS/RUN
-PARENT = RUNS/"20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+LEGACY_PARENT = RUNS/"20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"
+PARENT = LEGACY_PARENT
 WISIG_RUN = "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
 WISIG_ROW = "main_split-repl-shuffled_time-3view-s2026092701"
 REL = PROJECT/"releases"
@@ -48,6 +49,21 @@ def tensor(values):
     return torch.view_as_complex(raw.reshape(*a.shape, 2)).cuda()
 
 
+def storage_positions(file,role,declared):
+    """Map each row of physical IQ storage to its own metadata. Never read U identities."""
+    root = file.resolve().parent
+    index = root/(role+"_index.npz")
+    if not index.is_file():
+        index = root/(role+"_metadata.npz")
+    with np.load(index,allow_pickle=False) as values:
+        stored = values["ids"]
+    lookup = {sid:i for i,sid in enumerate(declared)}
+    if (len(lookup)!=len(declared) or len(stored)!=len(declared)
+            or stored.ndim!=1 or set(stored)!=set(lookup)):
+        raise ValueError("IQ storage and role IDs must be in one-to-one correspondence")
+    return np.array([lookup[sid] for sid in stored],dtype=np.int64)
+
+
 def roles(side, role, *, labels=False):
     if side not in SIDES or role not in ("L_s","U_s") or (labels and role != "L_s"):
         raise ValueError("Only source L can expose identities")
@@ -62,8 +78,13 @@ def roles(side, role, *, labels=False):
         y = meta["y"].copy() if labels else None
     if labels and set(y.tolist())!=set(range(CLASSES[side])):
         raise ValueError("Wrong source classes")
-    x = np.load(path/(role+("_packets.npy" if side=="lora" else "_x.npy")),mmap_mode="r",allow_pickle=False)
+    file = path/(role+("_packets.npy" if side=="lora" else "_x.npy"))
+    x = np.load(file,mmap_mode="r",allow_pickle=False)
     if side=="wisig":
+        pos = storage_positions(file,role,cfg["role_ids"][role])
+        rx = rx[pos]
+        if labels:
+            y = y[pos]
         x = x[:,0]+1j*x[:,1]
     if x.shape!=(n,N[side]) or x.dtype!=np.complex64 or len(np.unique(rx))!=5:
         raise ValueError("Unexpected native training packets")
@@ -71,7 +92,13 @@ def roles(side, role, *, labels=False):
 
 
 def held_ids(side):
-    _,rx,_ = roles(side,"U_s")
+    if side=="wisig" and PARENT==LEGACY_PARENT:
+        # Preserve exactly the IQ positions set aside by the original source bank.
+        # This historical order is only a selection key, never a receiver assignment.
+        with np.load(F0/"U_s_metadata.npz",allow_pickle=False) as meta:
+            rx = meta["rx_i"]
+    else:
+        _,rx,_ = roles(side,"U_s")
     rng = np.random.default_rng(SEED)
     return np.concatenate([rng.choice(np.flatnonzero(rx==r),60,replace=False) for r in np.unique(rx)])
 
