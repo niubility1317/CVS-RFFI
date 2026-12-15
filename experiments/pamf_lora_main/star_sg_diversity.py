@@ -4,7 +4,7 @@ import math
 import torch
 
 # Probability of substituting an independent online draw for the cached SG view.
-MODES = {"fresh50": .50, "fresh85": .85, "echo85": .85}
+MODES = {"fresh50": .50, "fresh85": .85, "echo85": .85, "plmatch": .50, "plequal": .50}
 
 
 class SourceChannel:

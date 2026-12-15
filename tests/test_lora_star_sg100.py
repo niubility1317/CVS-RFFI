@@ -25,13 +25,16 @@ def test_branch_and_epoch_contract(rid, mode, monkeypatch):
         assert ("target_root" in c) == (kind == "predict")
         assert c["seed"] == 2026092702 and c["star_sg100"] == mode
         assert bool(c["star_sg_noise_db"]) == (mode == "noise")
-        assert c.get("star_fresh_probability") == {"fresh50": .50, "fresh85": .85, "echo85": .85}.get(mode)
+        assert c.get("star_fresh_probability") == {"fresh50": .50, "fresh85": .85, "echo85": .85, "plmatch": .5, "plequal": .5}.get(mode)
     assert runner.RUN == report.ROWS[f"sg100-{mode}-fast"][0] == rid
     assert train.predict.keywords == dict(run_id=rid, epochs=100)
     cfg = star.RECIPE
     assert (cfg.epochs, cfg.frozen_teacher_epoch, cfg.labeled_ce_ramp_end,
             cfg.average_from, cfg.smooth_lr_end) == (100, 40, 55, 76, 100)
     assert cfg.pseudo_threshold == .95 and cfg.cross_rx_both_views == (mode != "anchor")
+    ratio = {"plmatch": .68, "plequal": 1.}.get(mode, .45)
+    assert cfg.pseudo_sg_weight == ratio
+    assert cfg.pseudo_weight * (1 + ratio) == pytest.approx(9 * 1.45)
     x = torch.randn(8, 2, 8192)
     torch.testing.assert_close(star.encode_bank(x, "clean"), sg.compact.encode(x, aligned=True))
     torch.testing.assert_close(star.encode_bank(x, "sg"),
@@ -66,3 +69,26 @@ def test_noise_is_independent_and_preserves_scale():
     assert changed.any() and not changed.all()
     assert torch.equal(state, torch.random.get_rng_state())
     torch.testing.assert_close(z.square().sum(1).mean(1), torch.ones(32))
+
+@pytest.mark.parametrize("mode,ratio", [("plmatch", .68), ("plequal", 1.)])
+@pytest.mark.parametrize("accepted", [0, 2, 8])
+def test_view_balance_preserves_acceptance_and_total_budget(mode, ratio, accepted):
+    ref = sg.star.Recipe(pseudo_threshold=.95)
+    cfg = sg.balance_pl(ref, mode)
+    assert cfg.pseudo_sg_weight == ratio
+    assert cfg.pseudo_budget == ref.pseudo_budget
+    assert cfg.pseudo_weight * (1 + ratio) == pytest.approx(9 * 1.45)
+    assert sg.balance_pl(ref, "fresh50") is ref
+    # Equal logits isolate whether the cap or total PL mass has changed.
+    x = torch.zeros(8, 10)
+    x[:, 0] = 6
+    teacher = torch.full_like(x, .1)
+    teacher[:accepted] = x[:accepted].softmax(1)
+    original, n0 = sg.star.pseudo_loss(x, x, teacher, ref)
+    same, n = sg.star.pseudo_loss(x, x, teacher, cfg)
+    assert int(n0) == int(n) == accepted
+    torch.testing.assert_close(cfg.pseudo_weight * same, ref.pseudo_weight * original)
+    clean, sat = x.clone().requires_grad_(), x.clone().requires_grad_()
+    loss, _ = sg.star.pseudo_loss(clean, sat, teacher, cfg)
+    loss.backward()
+    torch.testing.assert_close(sat.grad, clean.grad * ratio)

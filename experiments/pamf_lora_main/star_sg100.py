@@ -16,6 +16,15 @@ RUNS = {f"20261215-phase1-lora-star-sg100-{v}-s2026092702-r01": v
         for v in ("anchor", "joint", "filter", "noise", *MODES)}
 
 
+def balance_pl(recipe, mode):
+    """Reallocate the two PL coefficients at fixed total mass and cap."""
+    if mode not in ("plmatch", "plequal"):
+        return recipe
+    ratio = recipe.satellite_ce_weight if mode == "plmatch" else 1.0
+    total = recipe.pseudo_weight * (1.0 + recipe.pseudo_sg_weight)
+    return replace(recipe, pseudo_weight=total / (1.0 + ratio), pseudo_sg_weight=ratio)
+
+
 def configure(run_id):
     mode = RUNS[run_id]
     compact.configure(aligned=True)
@@ -26,6 +35,7 @@ def configure(run_id):
     star.RECIPE = replace(star.RECIPE, epochs=100, frozen_teacher_epoch=40,
                           labeled_ce_ramp_end=55, smooth_lr_end=100, average_from=76,
                           cross_rx_both_views=joint)
+    star.RECIPE = balance_pl(star.RECIPE, mode)
     if taper:
         star.encode_sg = partial(compact.encode, aligned=True, taper_time=True)
     train.predict = partial(fix.predict, run_id=run_id, epochs=100)

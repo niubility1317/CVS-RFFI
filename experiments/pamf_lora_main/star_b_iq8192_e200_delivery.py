@@ -16,7 +16,8 @@ from . import star_sgfix, star_sg100
 
 
 SG100_GPUS = {"anchor": [0, 4], "joint": [2, 7], "filter": [5, 1], "noise": [6, 3],
-              "fresh50": [0, 2, 4], "fresh85": [1, 3, 7], "echo85": [6, 5]}
+              "fresh50": [0, 2, 4], "fresh85": [1, 3, 7], "echo85": [6, 5],
+              "plmatch": [0, 2, 4, 6], "plequal": [1, 3, 5, 7]}
 
 ROWS = {
     **{f"sg100-{variant}-fast": (run_id, "experiments.pamf_lora_main.star_sg100", SG100_GPUS[variant])
