@@ -22,7 +22,7 @@ UPDATE_F = ("JT0","JT2","JT3","JT4","JT5")
 
 def origin(side):
     src,s3 = parent(side)
-    key = "Z0" if N5_RUN==b.RX_RUN else "N5"
+    key = "Z0" if b.PARENT==b.RUNS/b.RX_RUN else "N5"
     p = b.RUNS/N5_RUN/side/key
     f = b.read(p/"frozen.json")
     keys = ("side","stage","seed","steps","base_steps","source","parent","reader_seed",

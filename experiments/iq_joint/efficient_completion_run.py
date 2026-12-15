@@ -16,12 +16,19 @@ RETRY = ROWS[0]
 
 
 def recover(snapshot,net,opt,sched,sample,side,arm,seed,steps,src,origin,half):
+    if (side,arm)!=RETRY:
+        raise ValueError("Only WiSig Q0")
+    return restore_state(snapshot,net,opt,sched,sample,side,arm,seed,steps,src,origin,half,expected=4000)
+
+
+def restore_state(snapshot,net,opt,sched,sample,side,arm,seed,steps,src,origin,half,*,expected=None):
     saved = torch.load(snapshot,map_location="cpu",weights_only=True)
-    if ((side,arm)!=RETRY or
+    step = expected if expected is not None else int(snapshot.stem.split("-")[1])
+    if (not 0<step<steps or step%4000 or
         tuple(saved[k] for k in ("step","side","arm","seed","source","parent"))!=
-        (4000,side,arm,seed,str(src),str(origin)) or
-        saved["schedule"]["T_max"]!=steps or saved["schedule"]["last_epoch"]!=4000 or
-        saved["exposure"]!=4000*2*(half-half//4)):
+        (step,side,arm,seed,str(src),str(origin)) or
+        saved["schedule"]["T_max"]!=steps or saved["schedule"]["last_epoch"]!=step or
+        saved["exposure"]!=step*2*(half-half//4)):
         raise ValueError("Incorrect checkpoint or schedule")
     net.load_state_dict(saved["model"],strict=True)
     opt.load_state_dict(saved["optimizer"])

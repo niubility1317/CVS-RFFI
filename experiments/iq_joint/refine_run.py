@@ -113,7 +113,8 @@ def train(side,arm,out,recipe):
     params=net.optimizer_groups() if hasattr(net,"optimizer_groups") else net.parameters()
     graph=getattr(recipe,"graph",False)
     captured=None
-    opt=torch.optim.AdamW(params,lr=.000065,weight_decay=.0005,**({"fused":True} if graph else {}))
+    fused=getattr(recipe,"fused",graph)
+    opt=torch.optim.AdamW(params,lr=.000065,weight_decay=.0005,**({"fused":True} if fused else {}))
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=3e-6)
     rng=np.random.default_rng(SEED)
     half=8 if side=="lora" else 48
@@ -122,14 +123,14 @@ def train(side,arm,out,recipe):
     resumed=0
     if hasattr(recipe,"resume"):
         from efficient_completion_run import recover
-        resumed,accepted,exposure=recover(recipe.resume,net,opt,sched,sample,side,arm,SEED,STEPS,src,origin,half)
+        resumed,accepted,exposure=getattr(recipe,"restore",recover)(recipe.resume,net,opt,sched,sample,side,arm,SEED,STEPS,src,origin,half)
     start=time.monotonic()
     for step in range(resumed+1,STEPS+1):
         packet_ids,x,y,s,offset,*labels=sample(bank,mates,nL,rng,half,side)
+        batch=(x,y,s,offset,*labels)
+        if getattr(recipe,"with_ids",False):
+            batch+=(torch.tensor(packet_ids.tolist(),device=y.device,dtype=torch.long),)
         if graph:
-            batch=(x,y,s,offset,*labels)
-            if getattr(recipe,"with_ids",False):
-                batch+= (torch.tensor(packet_ids.tolist(),device=y.device,dtype=torch.long),)
             if captured is None:
                 from capture_step import CapturedStep
                 def objective(*values):
@@ -138,7 +139,9 @@ def train(side,arm,out,recipe):
             loss,norm,keep=captured(batch)
         else:
             opt.zero_grad(set_to_none=True)
-            loss,keep=recipe.loss(net,arm,ref,project,x,y,s,offset,side)
+            loss,keep=recipe.loss(net,arm,ref,project,*batch,side)
+            if not loss.isfinite():
+                raise FloatingPointError("Nonfinite training loss")
             loss.backward()
             norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
         opt.step()
@@ -163,7 +166,7 @@ def train(side,arm,out,recipe):
         b.save(out/"coverage.json",coverage)
     export(out/"final.pt",net)
     b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=measurement.STEPS,
-        captured_backward=graph,fused_adamw=graph,resumed_step=resumed,
+        captured_backward=graph,fused_adamw=fused,resumed_step=resumed,
         recovery_counts=net.diagnostics() if hasattr(net,"diagnostics") else None,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start,source=str(src),parent=str(origin),teacher=True,

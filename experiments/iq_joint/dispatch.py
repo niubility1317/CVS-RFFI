@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="rx_bound":
+    if measurement=="rx_finish":
+        from rx_finish import RUN, ARMS as arms, JOINT_ARMS, independent
+        root=ROOT.parent/RUN
+        runner="rx_finish.py"
+        min_free=6300
+    elif measurement=="rx_bound":
         from rx_run import RUN, ARMS as arms, RX_BASE, JOINT_ARMS
         root=ROOT.parent/RUN
         runner="rx_run.py"
@@ -175,7 +180,7 @@ def schedule(measurement=False):
     logs.mkdir()
     queue=[]
     sides=("lora",) if measurement=="graph_completion" else SIDES
-    if measurement in ("aligned_joint","rx_bound"):
+    if measurement in ("aligned_joint","rx_bound","rx_finish"):
         sides=("wisig",)
     for side in (reversed(sides) if measurement else sides):
         (root/side).mkdir()
@@ -196,6 +201,8 @@ def schedule(measurement=False):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
                 previous=side+"-smoke"
+                if measurement=="rx_finish" and arm in JOINT_ARMS:
+                    previous=side+"-train-Z0"
                 if measurement=="rx_bound" and arm not in RX_BASE:
                     previous=side+("-train-Z0" if arm in JOINT_ARMS else "-train-RX3")
                 if measurement=="many" and arm in EXPANDED:
@@ -205,6 +212,8 @@ def schedule(measurement=False):
                 if measurement=="replication" and arm!=base_row(arm):
                     previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
+                    if measurement=="rx_finish" and arm=="RX3" and stage!="score":
+                        continue
                     if measurement in ("medium_completion","efficient_completion") and stage=="train" and (side,arm)!=RETRY:
                         continue
                     if measurement=="graph_completion" and stage=="train" and arm!=RETRY:
@@ -251,6 +260,8 @@ def schedule(measurement=False):
             for job in ready:
                 key,script,args,need,output,needs_gpu=job
                 gpu=None
+                if measurement=="rx_finish" and "-train-" in key and not independent(args[-1]):
+                    continue
                 if needs_gpu:
                     used={e[1] for e in running.values()}
                     choice=[x for x in available(min_free) if x not in used]
@@ -284,6 +295,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
