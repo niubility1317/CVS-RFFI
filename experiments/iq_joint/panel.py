@@ -11,7 +11,8 @@ CAL_ARMS = ("V1","V2","V3","V4")
 GUIDED_ARMS = tuple(f"W{i}" for i in range(1,9))
 LOCAL_ARMS = tuple(f"L{i:02}" for i in range(1,13))
 CORRECTIONS = CAL_ARMS + GUIDED_ARMS + LOCAL_ARMS
-SCREEN_ARMS = SHORT_ARMS + GRID_ARMS + STAGE_ARMS + GRAPH_ARMS + CORRECTIONS
+MEDIUM_ARMS = ("U1","U2","U3","U4")
+SCREEN_ARMS = SHORT_ARMS + GRID_ARMS + STAGE_ARMS + GRAPH_ARMS + CORRECTIONS + MEDIUM_ARMS
 
 
 def positions(side, ordinal, count):

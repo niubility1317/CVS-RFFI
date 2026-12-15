@@ -121,6 +121,10 @@ class PairedTests(unittest.TestCase):
         from local_grid import ARMS as grid
         self.check_queue("local_grid",grid)
 
+    def test_medium_queue(self):
+        from medium import ARMS as med
+        self.check_queue("medium",med)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

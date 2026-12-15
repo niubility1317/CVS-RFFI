@@ -142,7 +142,9 @@ def train(side,arm,out,recipe):
                   round(time.monotonic()-start,1),accepted,exposure,flush=True)
     if hasattr(sample,"coverage"):
         coverage=sample.coverage()
-        if STEPS>4000 and any(v["full"]!=v["packets"] for v in coverage.values()):
+        if hasattr(sample,"validate_coverage"):
+            sample.validate_coverage(coverage)
+        elif STEPS>4000 and any(v["full"]!=v["packets"] for v in coverage.values()):
             raise RuntimeError("Incomplete scheduled exposure")
         b.save(out/"coverage.json",coverage)
     export(out/"final.pt",net)

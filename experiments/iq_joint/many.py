@@ -17,16 +17,16 @@ LONG_STEPS = {"wisig":12536, "lora":33200}
 
 class Pyramid(nn.Module):
     """Jointly estimate both residual filters using local, dilated and whole-packet context."""
-    def __init__(self, local):
+    def __init__(self, local, *, mid=96, deep=256):
         super().__init__()
         self.local = local
-        self.encode = nn.Sequential(nn.Conv1d(14,96,8,4,2),Residual(96,1),Residual(96,4))
-        self.slow = nn.Sequential(nn.Conv1d(96,256,8,4,2),
-                                  *[Residual(256,d) for d in (1,2,4,8,16,32)])
-        self.global_affine = nn.Sequential(nn.AdaptiveAvgPool1d(1), nn.Conv1d(256,256,1),
-                                           nn.SiLU(), nn.Conv1d(256,512,1))
-        self.up = nn.ConvTranspose1d(256,96,8,4,2)
-        self.decode = nn.Sequential(Residual(96,1),Residual(96,4),nn.ConvTranspose1d(96,12,8,4,2))
+        self.encode = nn.Sequential(nn.Conv1d(14,mid,8,4,2),Residual(mid,1),Residual(mid,4))
+        self.slow = nn.Sequential(nn.Conv1d(mid,deep,8,4,2),
+                                  *[Residual(deep,d) for d in (1,2,4,8,16,32)])
+        self.global_affine = nn.Sequential(nn.AdaptiveAvgPool1d(1), nn.Conv1d(deep,deep,1),
+                                           nn.SiLU(), nn.Conv1d(deep,2*deep,1))
+        self.up = nn.ConvTranspose1d(deep,mid,8,4,2)
+        self.decode = nn.Sequential(Residual(mid,1),Residual(mid,4),nn.ConvTranspose1d(mid,12,8,4,2))
         nn.init.zeros_(self.decode[-1].weight)
         nn.init.zeros_(self.decode[-1].bias)
 
