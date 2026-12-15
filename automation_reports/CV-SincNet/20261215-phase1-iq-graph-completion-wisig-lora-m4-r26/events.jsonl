@@ -1,0 +1,7 @@
+{"at": "2026-12-15T10:09:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-15T10:13:38+00:00", "status": "RUNNING", "note": "真实无查询检查通过。调度 624272 先复用已完成的 Y11、Y21、Y22，分别在 GPU4、2、0 实际预测。Y12 等独立空闲位置。", "evidence": ["E:/type10-7/local_artifacts/20261215-phase1-iq-graph-completion-wisig-lora-m4-r26/active-check.txt"], "row_id": null}
+{"at": "2026-12-15T10:18:14+00:00", "status": "RUNNING", "note": "lora/Y11 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-completion-wisig-lora-m4-r26\\lora\\Y11\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T10:18:31+00:00", "status": "RUNNING", "note": "lora/Y21 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-completion-wisig-lora-m4-r26\\lora\\Y21\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T10:18:47+00:00", "status": "RUNNING", "note": "lora/Y22 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-completion-wisig-lora-m4-r26\\lora\\Y22\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T12:10:00+00:00", "status": "RUNNING", "note": "lora/Y12 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-completion-wisig-lora-m4-r26\\lora\\Y12\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T12:10:00+00:00", "status": "ANALYZED", "note": "LoRa 补齐 4 行完成固定五分之一子集七景与独立评分", "evidence": ["E:\\type10-7\\automation_reports\\CV-SincNet\\20261215-phase1-iq-graph-completion-wisig-lora-m4-r26\\report.md"], "row_id": null}

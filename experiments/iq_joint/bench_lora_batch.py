@@ -1,7 +1,6 @@
 """Time U3 source-only optimization. No target data or output weights."""
 import json
 import time
-import numpy as np
 import torch
 import bindings as b
 from fit import policy
@@ -24,8 +23,9 @@ def bench(batch_size):
         return cfg.sample(bank,cfg.sample.mates,b.ROLES[side][0],None,half,side)[1:]
     def objective(*values):
         return cfg.loss(net,arm,ref,project,*values,side)
-    step = CapturedStep(net,objective,get())
+    # Graph capture allocates a private pool before timed replays begin.
     torch.cuda.reset_peak_memory_stats()
+    step = CapturedStep(net,objective,get())
     for i in range(4+768//batch_size):
         if i==4:
             torch.cuda.synchronize()
@@ -38,7 +38,7 @@ def bench(batch_size):
     elapsed = time.perf_counter()-start
     print(json.dumps(dict(batch=batch_size,device=torch.cuda.get_device_name(),inputs=768,
                           seconds=elapsed,ms_step=elapsed*1000*batch_size/768,
-                          inputs_sec=768/elapsed,peak_mib=torch.cuda.max_memory_allocated()/2**20)),
+                          inputs_sec=768/elapsed,torch_peak_allocated_mib=torch.cuda.max_memory_allocated()/2**20)),
           flush=True)
 
 

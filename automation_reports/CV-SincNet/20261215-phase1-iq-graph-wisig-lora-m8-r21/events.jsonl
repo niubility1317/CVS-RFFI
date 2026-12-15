@@ -1,0 +1,7 @@
+{"at": "2026-12-15T06:52:49+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-15T06:54:32+00:00", "status": "RUNNING", "note": "两侧真实检查通过。实测调度 320857，首批三条训练在 GPU 0、1、6 运行，损失、梯度与曝光推进。Windows 独立回收 14660。", "evidence": ["E:/type10-7/local_artifacts/20261215-phase1-iq-graph-wisig-lora-m8-r21/admitted.txt"], "row_id": null}
+{"at": "2026-12-15T07:33:37+00:00", "status": "RUNNING", "note": "wisig/Y11 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-wisig-lora-m8-r21\\wisig\\Y11\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T07:37:39+00:00", "status": "RUNNING", "note": "wisig/Y22 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-wisig-lora-m8-r21\\wisig\\Y22\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T07:45:41+00:00", "status": "RUNNING", "note": "wisig/Y21 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-wisig-lora-m8-r21\\wisig\\Y21\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T07:53:43+00:00", "status": "RUNNING", "note": "wisig/Y12 独立评分完成", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-wisig-lora-m8-r21\\wisig\\Y12\\metrics.json"], "row_id": null}
+{"at": "2026-12-15T08:45:46+00:00", "status": "PARTIAL", "note": "调度报告失败，需核实日志，保留已有产物", "evidence": ["E:\\type10-7\\local_artifacts\\20261215-phase1-iq-graph-wisig-lora-m8-r21\\collector.log"], "row_id": null}
