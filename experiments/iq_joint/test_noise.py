@@ -89,6 +89,10 @@ class PairedTests(unittest.TestCase):
         from profile_spectrum import ARMS as profiles
         self.check_queue("profile_spectrum", profiles)
 
+    def test_many_queue(self):
+        from many import ARMS as many_arms
+        self.check_queue("many",many_arms)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
@@ -101,7 +105,11 @@ class PairedTests(unittest.TestCase):
             calls.append(job)
             if mode == "replication" and job[0] == "train" and not job[2].endswith("0"):
                 self.assertIn(["train", job[1], job[2][:2]+"0"], calls[:-1])
-            if job[0] == "smoke":
+            if mode=="many" and job[0]=="train" and job[2] in ("N2","N4","N5"):
+                self.assertIn(["expand",job[1]],calls[:-1])
+            if job[0]=="expand":
+                (Path(kwargs["stdout"].name).parents[1]/job[1]/"many.json").touch()
+            elif job[0] == "smoke":
                 kwargs["stdout"].write(b"REAL_CHECKPOINT_NO_QUERY_PASS")
             else:
                 d = Path(kwargs["stdout"].name).parents[1] / job[1] / job[2]

@@ -13,6 +13,9 @@ from score import score
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["many"]:
+    from many import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["profile_spectrum"]:
     from profile_spectrum import RUN, ARMS
     ROOT=ROOT.parent/RUN
@@ -96,6 +99,8 @@ def collect(state):
             if stage not in state["done"] or (folder/"archived.txt").exists():
                 continue
             files=["frozen.json","complete.json","ablation.json"]
+            if arm in ("N1","N2","N3","N4","N5"):
+                files.append("coverage.json")
             if side=="lora":
                 get(key,folder,files+["predictions.npz"])
                 if not (folder/"metrics.json").exists():

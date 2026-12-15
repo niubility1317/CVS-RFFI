@@ -129,6 +129,11 @@ def train(side,arm,out,recipe):
         if step in (1,10) or step%400==0:
             print("FIT",side,arm,step,STEPS,float(loss.detach()),float(norm),
                   round(time.monotonic()-start,1),accepted,exposure,flush=True)
+    if hasattr(sample,"coverage"):
+        coverage=sample.coverage()
+        if STEPS>4000 and any(v["full"]!=v["packets"] for v in coverage.values()):
+            raise RuntimeError("Incomplete scheduled exposure")
+        b.save(out/"coverage.json",coverage)
     export(out/"final.pt",net)
     b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=measurement.STEPS,
         recovery_counts=net.diagnostics() if hasattr(net,"diagnostics") else None,

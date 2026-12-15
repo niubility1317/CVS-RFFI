@@ -10,7 +10,7 @@ CWD=Path(__file__).resolve().parent
 MIN_FREE=12500
 
 
-def available():
+def available(min_free=MIN_FREE):
     info=subprocess.check_output(["nvidia-smi","--query-gpu=index,memory.free,utilization.gpu,uuid",
         "--format=csv,noheader,nounits"],text=True)
     jobs=subprocess.check_output(["nvidia-smi","--query-compute-apps=gpu_uuid,process_name",
@@ -19,7 +19,7 @@ def available():
     for row in info.splitlines():
         idx,mem,util,uid=[x.strip() for x in row.split(",")]
         busy=sum(j.startswith(uid) and "python" in j.lower() for j in jobs)
-        if int(mem)>=MIN_FREE and busy<2:
+        if int(mem)>=min_free and busy<2:
             cards.append((int(util)//20,-int(mem),int(idx)))
     return [i for _,_,i in sorted(cards)]
 
@@ -27,7 +27,13 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="profile_spectrum":
+    min_free=MIN_FREE
+    if measurement=="many":
+        from many import RUN, ARMS as arms, EXPANDED
+        root=ROOT.parent/RUN
+        runner="many_run.py"
+        min_free=9500
+    elif measurement=="profile_spectrum":
         from profile_spectrum import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="profile_spectrum_run.py"
@@ -92,8 +98,12 @@ def schedule(measurement=False):
                           root/side/artifact if artifact else None,gpu))
         if measurement:
             add("smoke",runner,["smoke"],[],None)
+            if measurement=="many":
+                add("expand",runner,["expand"],["smoke"],"many.json",gpu=False)
             for arm in reversed(arms):
                 previous=side+"-smoke"
+                if measurement=="many" and arm in EXPANDED:
+                    previous=side+"-expand"
                 if measurement=="replication" and arm!=base_row(arm):
                     previous=side+"-train-"+base_row(arm)
                 for stage,artifact in (("train","frozen.json"),("predict","complete.json"),("score","metrics.json")):
@@ -139,7 +149,7 @@ def schedule(measurement=False):
                 gpu=None
                 if needs_gpu:
                     used={e[1] for e in running.values()}
-                    choice=[x for x in available() if x not in used]
+                    choice=[x for x in available(min_free) if x not in used]
                     if not choice:
                         continue
                     gpu=choice[0]
@@ -150,7 +160,7 @@ def schedule(measurement=False):
                                       stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
                 queue.remove(job)
                 running[key]=(proc,gpu,output,log)
-                print("START",key,"pid",proc.pid,"gpu",gpu,"min_free",MIN_FREE,flush=True)
+                print("START",key,"pid",proc.pid,"gpu",gpu,"min_free",min_free,flush=True)
         state=dict(pid=os.getpid(),running={k:[v[0].pid,v[1]] for k,v in running.items()},
                    done=sorted(done),failed=failed,pending=[t[0] for t in queue])
         save(root/"state.tmp",state)
@@ -166,6 +176,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
