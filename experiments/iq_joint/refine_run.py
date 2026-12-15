@@ -41,8 +41,10 @@ def training_bank(side,src):
 
 def init(side,arm,recipe,bank=None):
     torch.manual_seed(recipe.SEED)
-    net=recipe.model(arm)
     src,origin=parent(side,recipe)
+    if hasattr(recipe,"init_net"):
+        return recipe.init_net(arm,origin).cuda()
+    net=recipe.model(arm)
     load(origin/"final.pt",net.base)
     if hasattr(net,"prepare_source"):
         net.prepare_source(src,side,training_bank(side,src) if bank is None else bank)
@@ -126,6 +128,8 @@ def train(side,arm,out,recipe):
         resumed,accepted,exposure=getattr(recipe,"restore",recover)(recipe.resume,net,opt,sched,sample,side,arm,SEED,STEPS,src,origin,half)
     start=time.monotonic()
     for step in range(resumed+1,STEPS+1):
+        if hasattr(recipe,"before_step"):
+            recipe.before_step(net,step,STEPS)
         packet_ids,x,y,s,offset,*labels=sample(bank,mates,nL,rng,half,side)
         batch=(x,y,s,offset,*labels)
         if getattr(recipe,"with_ids",False):
@@ -165,13 +169,13 @@ def train(side,arm,out,recipe):
             raise RuntimeError("Incomplete scheduled exposure")
         b.save(out/"coverage.json",coverage)
     export(out/"final.pt",net)
-    b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=measurement.STEPS,
+    b.save(out/"frozen.json",dict(side=side,stage=arm,steps=STEPS,seed=SEED,base_steps=getattr(recipe,"base_steps",measurement.STEPS),
         captured_backward=graph,fused_adamw=fused,resumed_step=resumed,
         recovery_counts=net.diagnostics() if hasattr(net,"diagnostics") else None,
         params=sum(p.numel() for p in net.parameters()),peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start,source=str(src),parent=str(origin),teacher=True,
         reader_seed=2026092701 if side=="wisig" else 2026092702,pseudo_accepted=accepted,
-        pseudo_exposure=exposure,views_per_pair=recipe.exposures,U_label_reads=0,target_reads=0,initialization="same-domain S3"))
+        pseudo_exposure=exposure,views_per_pair=recipe.exposures,U_label_reads=0,target_reads=0,initialization=getattr(recipe,"initialization","same-domain S3")))
     print("FROZEN",side,arm,flush=True)
 
 
