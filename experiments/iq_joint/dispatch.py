@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="efficient":
+    if measurement=="path_n5":
+        from path_n5 import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="path_n5_run.py"
+        min_free=8500
+    elif measurement=="efficient":
         from efficient_run import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="efficient_run.py"
@@ -251,6 +256,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

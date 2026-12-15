@@ -114,6 +114,8 @@ def held(side,arm,out,net,ref,exact):
         modes.extend(("primary","secondary"))
     if spectral:
         modes.append("spectral")
+    if getattr(net,"path",None) is not None:
+        modes.append("path")
     if arm in CORRECTIONS:
         modes=["raw","full","calibration"]
     summaries={}

@@ -67,8 +67,8 @@ def paired_loss(h,confidence):
     return ((1-similarity)*confidence[::2]).mean()
 
 
-def loss(net,arm,ref,project,x,y,s,offset,side,clean):
-    full,denoised,timing,_ = net.training_parts(y)
+def loss(net,arm,ref,project,x,y,s,offset,side,clean,*,auxiliary=None):
+    full,denoised,timing,state = net.training_parts(y)
     value = physical_loss(full,denoised,timing,y,x,s,offset)
     ground,teacher,h0 = clean
     confidence,label = teacher.softmax(1).max(1)
@@ -85,6 +85,8 @@ def loss(net,arm,ref,project,x,y,s,offset,side,clean):
         ratio = power(y-s).mean(1)/power(s).mean(1).clamp_min(1e-8)
         weight = .03/(ratio+.03)
         value = value + .20*(weight*confidence*(1-F.cosine_similarity(h,h0))).mean()
+    if auxiliary is not None:
+        value = value + auxiliary(state,denoised)
     return value,keep
 
 
