@@ -63,14 +63,23 @@ def encode_iq(x):
     return torch.stack((encoded.real, encoded.imag), dim=1)
 
 
+encode_sg = None
+
+
+def encode_bank(x, bank):
+    if bank == "sg" and encode_sg is not None:
+        return encode_sg(x)
+    return encode_iq(x)
+
+
 def forward(model, x, bank="clean", stochastic=False):
-    features = encode_view(model.encoder, encode_iq(x), bank)
+    features = encode_view(model.encoder, encode_bank(x, bank), bank)
     return features, model.classifier(features[:, 128:], stochastic=stochastic)
 
 
 def paired_forward(model, clean, practical, *, both_views=False):
     clean_features = encode_view(model.encoder, encode_iq(clean), "clean")
-    practical_features = encode_view(model.encoder, encode_iq(practical), "sg")
+    practical_features = encode_view(model.encoder, encode_bank(practical, "sg"), "sg")
     features = torch.cat((clean_features, practical_features))
     logits = model.classifier(features[:, 128:], stochastic=True)
     return (features if both_views else clean_features), logits.chunk(2)

@@ -12,10 +12,14 @@ from . import star_b_iq8192_fast as fast
 from . import star_b_iq8192_compact as compact
 from . import star_b_iq8192_plainfft as plain
 from .star_b_iq8192_aligned_seeds import SEEDS
-from . import star_sgfix
+from . import star_sgfix, star_sg100
 
+
+SG100_GPUS = {"anchor": [0, 4], "joint": [2, 7], "filter": [5, 1], "noise": [6, 3]}
 
 ROWS = {
+    **{f"sg100-{variant}-fast": (run_id, "experiments.pamf_lora_main.star_sg100", SG100_GPUS[variant])
+       for run_id, variant in star_sg100.RUNS.items()},
     "sgfix-fast": (star_sgfix.RUN, "experiments.pamf_lora_main.star_sgfix", list(range(8))),
     **{f"aligned-s{seed % 100:02d}-fast": (run_id, "experiments.pamf_lora_main.star_b_iq8192_aligned_seeds",
                                          [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
@@ -42,7 +46,7 @@ def publish(repo, output, context, ssh_config, variant):
         str(u_satellite / "star_u_satellite_source.json"), str(u_satellite / "U_s_satellite_raw.npy"),
         ctx["ibrff_model_root"], ctx["sdg_model_root"],
     ]
-    if run_id == star_sgfix.RUN:
+    if run_id == star_sgfix.RUN or run_id in star_sg100.RUNS:
         external.append(str(project / "runs" / star_sgfix.CACHE / "full_iq" / "complete.json"))
     code_commit = subprocess.check_output(
         ["git", "-C", str(repo), "rev-parse", "HEAD"], **_quiet_child_options()
@@ -56,7 +60,7 @@ def publish(repo, output, context, ssh_config, variant):
         satellite_root=str(satellite), u_satellite_root=str(u_satellite),
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
-        max_compute_processes=8, min_free_mib={"sgfix-fast": 7500, "plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
+        max_compute_processes=8, min_free_mib=8500 if run_id in star_sg100.RUNS else {"sgfix-fast": 7500, "plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
                                            "pool128": 8500}.get(variant, 7500 if run_id in SEEDS else 10500),
         prefer_idle_gpu=variant.endswith("-fast"),
     )
@@ -65,9 +69,9 @@ def publish(repo, output, context, ssh_config, variant):
 
 def watch_score(submit, ssh_config, dataset, output, variant):
     run_id, _, _ = ROWS[variant]
-    if run_id == star_sgfix.RUN:
+    if run_id == star_sgfix.RUN or run_id in star_sg100.RUNS:
         from .star_sgfix_score import collect
-        return collect(submit, ssh_config, dataset, output)
+        return collect(submit, ssh_config, dataset, output, run_id=run_id)
     return score_frozen_rows(submit, ssh_config, dataset, output,
                              run_id=run_id, variants=("star_b",))
 

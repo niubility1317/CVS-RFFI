@@ -30,6 +30,10 @@ def configure_common():
 
 
 def sample_iq(data, indices, method, device):
+    if torch.is_tensor(data) and method == "star_b":
+        if isinstance(indices, slice):
+            return data[indices]
+        return data.index_select(0, torch.tensor(indices.tolist(), device=data.device))
     return iq_tensor(np.asarray(data[indices]).copy(), method, device)
 
 
@@ -213,7 +217,7 @@ def train(config, device="cuda:0"):
 
 @torch.no_grad()
 def _star_reestimate(model, clean, satellite, device):
-    from experiments.star_pamf_practical.training import encode_iq
+    from experiments.star_pamf_practical.training import encode_bank
     from experiments.star_pamf_practical.view_bn import ViewBatchNorm, view_context
     model.eval()
     banks = [layer for layer in model.encoder.modules() if isinstance(layer, ViewBatchNorm)]
@@ -228,7 +232,7 @@ def _star_reestimate(model, clean, satellite, device):
             for draw in draws:
                 for start in range(0, len(clean), 16):
                     ids = order[start:start + 16]
-                    model.encoder(encode_iq(sample_iq(draw, ids, "star_b", device)))
+                    model.encoder(encode_bank(sample_iq(draw, ids, "star_b", device), bank))
     for layer in banks:
         layer.momentum = .1
     model.eval()
@@ -313,6 +317,15 @@ def train_star(config, device):
     temperature = 1.
     seen = accepted_total = 0
     started = time.monotonic()
+    noise_rng = None
+    if config.get("star_cache_source_iq"):
+        from .star_sg100 import cache_iq, noise_view
+        x, u = cache_iq(x, device), cache_iq(u, device)
+        satellite = tuple(cache_iq(draw, device) for draw in satellite)
+        u_sat = cache_iq(u_sat, device)
+        if config.get("star_sg_noise_db"):
+            noise_rng = torch.Generator(device=device).manual_seed(seed + 500)
+        print("STAR_SOURCE_CACHE", len(x), len(u), time.monotonic() - started, flush=True)
     with (root / "epochs.jsonl").open("x", encoding="utf-8") as log:
         for epoch in range(1, cfg.epochs + 1):
             epoch_start = time.monotonic()
@@ -336,6 +349,8 @@ def train_star(config, device):
                 ls, lc = _star_view(lx, sample_iq(satellite[(epoch - 1) % 2], li, "star_b", device), p, rng)
                 ux = sample_iq(u, ui, "star_b", device)
                 us, uc = _star_view(ux, sample_iq(u_sat, ui, "star_b", device), p, rng)
+                if noise_rng is not None:
+                    ls, us = noise_view(ls, noise_rng), noise_view(us, noise_rng)
                 opt.zero_grad(set_to_none=True)
                 domain_opt.zero_grad(set_to_none=True)
                 loss, accepted = star.objective(model, discriminator,
@@ -395,7 +410,7 @@ def train_star(config, device):
                   "L", train_metrics["correct"], "V", val_metrics["correct"],
                   "PL", epoch_accepted, "/", epoch_seen, flush=True)
     if average is None:
-        raise RuntimeError("Missing STAR B E76-E100 EMA")
+        raise RuntimeError("Missing STAR B inference EMA")
     draws = (satellite[0], satellite[1]) if config.get("star_sg_both_draws") else satellite[0]
     _star_reestimate(average, x, draws, device)
     train_full = validate(average, "star_b", data["L_s"], np.arange(len(x)), device)

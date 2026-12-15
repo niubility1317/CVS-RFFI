@@ -9,6 +9,7 @@ import time
 from pathlib import Path, PurePosixPath
 
 from .star_b_iq8192_e200_delivery import ROWS, watch_score, SEEDS
+from .star_sg100 import RUNS as SG100
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 SSH = Path("C:/Program Files/Git/usr/bin/ssh.exe")
@@ -32,17 +33,21 @@ def remote_text(ssh_config, path):
 
 def check_results(source, score, epochs, run_id):
     seed = SEEDS.get(run_id, SEED)
+    budget, warmup = (100, 40) if run_id in SG100 else (200, 80)
     if (source.get("status") != "SOURCE_FROZEN" or source.get("seed") != seed
-            or source.get("epoch") != 200 or source.get("target_reads")
+            or source.get("epoch") != budget or source.get("target_reads")
             or source.get("U_truth_reads")):
-        raise ValueError("Expected a source-only 200-epoch frozen STAR model")
+        raise ValueError("Expected a source-only STAR model at the scheduled final epoch")
     if (score.get("status") != "SCORED_COMPLETE" or score.get("run_id") != run_id
             or score.get("seed") != seed or not score.get("truth_last")
             or score.get("n") != 30000):
         raise ValueError("Expected the same independently scored 30000-packet row")
-    if [row["epoch"] for row in epochs] != list(range(1, 201)):
-        raise ValueError("The complete 200-epoch source log is required")
-    active = [row for row in epochs if row["epoch"] > 80]
+    if [row["epoch"] for row in epochs] != list(range(1, budget + 1)):
+        raise ValueError("The complete STAR source log is required")
+    active = [row for row in epochs if row["epoch"] > warmup]
+    if run_id in SG100 and (sum(row["U_seen"] for row in active) != 336000
+                            or score.get("six") is None or len(score.get("views", {})) != 7):
+        raise ValueError("Expected all 60 PL epochs and all seven views")
     return {
         "active_pl_accepted": sum(row["U_accepted"] for row in active),
         "active_pl_exposed": sum(row["U_seen"] for row in active),
@@ -84,7 +89,7 @@ def finish(root, repo, ssh_config, run_id):
     train, validation = source["train"], source["validation"]
     note = (
         "\n## 自动评分完成\n\n"
-        f"200 轮训练完成；源训练 {train['correct']}/{train['n']}（{train['accuracy']:.2%}），"
+        f"{source['epoch']} 轮训练完成，源训练 {train['correct']}/{train['n']}（{train['accuracy']:.2%}），"
         f"源验证 {validation['correct']}/{validation['n']}（{validation['accuracy']:.2%}）。"
         f"冻结 15 个目标接收机的 30000 条 clean 预测后独立评分："
         f"{score['correct']}/{score['n']}（{score['accuracy']:.2%}），"
@@ -102,7 +107,7 @@ def finish(root, repo, ssh_config, run_id):
     marker = str(result_file)
     record = [sys.executable, str(root / "tools/experiment_registry.py"), "record", run_id,
               "--status", "ANALYZED", "--evidence", marker,
-              "--note", "200 epoch source metrics and independent truth-last target score archived."]
+              "--note", "Source metrics and independent truth-last target score archived."]
     proc = subprocess.run(record, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **QUIET)
     if proc.returncode:
         print(f"INDEX_UPDATE_NONBLOCKING {run_id}: {proc.stdout.decode(errors='replace')}", flush=True)

@@ -1,0 +1,67 @@
+"""Matched LoRa STAR B runs. The clean path always uses the original aligned input."""
+from dataclasses import replace
+from functools import partial
+from pathlib import Path
+import sys
+
+import torch
+
+from . import star_sgfix as fix
+from . import star_b_iq8192_compact as compact
+from . import native_iq_train as train
+from experiments.star_pamf_practical import training as star
+
+RUNS = {f"20261215-phase1-lora-star-sg100-{v}-s2026092702-r01": v
+        for v in ("anchor", "joint", "filter", "noise")}
+
+
+def configure(run_id):
+    mode = RUNS[run_id]
+    compact.configure(aligned=True)
+    runner = compact.runner
+    runner.RUN = run_id
+    joint = mode != "anchor"
+    taper = mode in ("filter", "noise")
+    star.RECIPE = replace(star.RECIPE, epochs=100, frozen_teacher_epoch=40,
+                          labeled_ce_ramp_end=55, smooth_lr_end=100, average_from=76,
+                          cross_rx_both_views=joint)
+    if taper:
+        star.encode_sg = partial(compact.encode, aligned=True, taper_time=True)
+    train.predict = partial(fix.predict, run_id=run_id, epochs=100)
+    parent = runner.job_config
+
+    def job_config(runtime, kind):
+        cfg = parent(runtime, kind)
+        cfg.update(star_sg100=mode, star_frozen_teacher_epoch=40, star_labeled_ce_ramp_end=55,
+                   star_sg_both_draws=joint, star_sg_always_active=joint,
+                   star_sg_taper_bins=[80, 96] if taper else None,
+                   star_sg_noise_db=[30, 40] if mode == "noise" else None,
+                   star_cache_source_iq=True, gpu_memory_fraction=.32)
+        return cfg
+
+    runner.job_config = job_config
+
+
+@torch.no_grad()
+def cache_iq(packets, device):
+    # Cache only deterministic per-packet RMS normalization, never model outputs.
+    cache = torch.empty((len(packets), 2, 8192), device=device, dtype=torch.float32)
+    for start in range(0, len(packets), 256):
+        idx = slice(start, start + 256)
+        cache[idx] = train.sample_iq(packets, idx, "star_b", device)
+    return cache
+
+
+def noise_view(x, generator):
+    # Half of the SG examples get a fresh disturbance. Input has unit complex RMS.
+    u = torch.rand((len(x), 1, 1), device=x.device, generator=generator)
+    scale = torch.where(u < .5, 10 ** (-(30 + 20 * u) / 20), 0.)
+    z = x + (scale / 2**.5) * torch.randn(x.shape, device=x.device, generator=generator)
+    rms = z.square().sum(1, keepdim=True).mean(-1, keepdim=True).sqrt().clamp_min(1e-8)
+    return torch.where(u < .5, z / rms, x)
+
+
+if __name__ == "__main__":
+    config = fix.base._read(Path(sys.argv[2]))
+    configure(config["run_id"])
+    compact.runner.main()

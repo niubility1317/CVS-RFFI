@@ -19,15 +19,15 @@ SEED = 2026092702
 CACHE = "20261213-phase1-lora-five-direct-m15-r01"
 
 
-def declaration():
-    return dict(status="PREDICTIONS_FROZEN", run_id=RUN, seed=SEED, variant="star_b",
+def declaration(run_id=RUN):
+    return dict(status="PREDICTIONS_FROZEN", run_id=run_id, seed=SEED, variant="star_b",
                 views=list(VIEWS), receivers=list(TARGET), per_receiver=LIMIT,
                 target_truth_read=False)
 
 
 @torch.no_grad()
-def predict(config):
-    if (config["run_id"], config["seed"], config["method"]) != (RUN, SEED, "star_b"):
+def predict(config, *, run_id=RUN, epochs=200):
+    if (config["run_id"], config["seed"], config["method"]) != (run_id, SEED, "star_b"):
         raise ValueError("Unexpected seven-view STAR job")
     base._numerics()
     target = Path(config["target_root"])
@@ -44,7 +44,7 @@ def predict(config):
         raise ValueError("STAR source row not frozen")
     saved = base._load(folder / "stage1.pt", "cpu")
     for record in (meta, saved):
-        if (record["method"] != "star_b" or record["seed"] != SEED or record["epoch"] != 200
+        if (record["method"] != "star_b" or record["seed"] != SEED or record["epoch"] != epochs
                 or record["target_reads"] or record["U_truth_reads"]):
             raise ValueError("Invalid source checkpoint")
     model = train.models.build("star_b", config).cuda().eval()
@@ -68,7 +68,7 @@ def predict(config):
             pred = np.asarray(torch.cat(parts).cpu().tolist(), dtype=np.int16)
             np.save(out / f"{rx}__{view}__direct.npy", pred, allow_pickle=False)
         print("STAR_SEVEN_RX", rx, flush=True)
-    base._write(out / "complete.json", declaration())
+    base._write(out / "complete.json", declaration(run_id))
 
 
 def configure():
