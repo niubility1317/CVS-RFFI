@@ -144,7 +144,8 @@ def source_parent(side):
     return path
 
 
-def observed(side):
+def observed(side, *, panel=False):
+    from panel import positions
     if side=="lora":
         import e112_recovery as er
         target=FULL/"target"
@@ -152,21 +153,28 @@ def observed(side):
         cache=RUNS/er.api.DIRECT/"full_iq"
         if read(cache/"complete.json")!=dict(receivers=list(er.api.TARGET),views=list(VIEWS[1:]),per_rx=2000,truth_read=False):
             raise ValueError("Unexpected LoRa test cache")
-        for rx in er.api.TARGET:
+        for ordinal,rx in enumerate(er.api.TARGET):
+            chosen=positions(side,ordinal,2000) if panel else None
             for view in VIEWS:
                 x = er.full.native(target,rx,2000) if view=="clean" else np.load(
                     cache/f"{rx}-{view}.npy",mmap_mode="r",allow_pickle=False)
                 if x.shape!=(2000,8192) or x.dtype!=np.complex64:
                     raise ValueError("Bad LoRa test observations")
-                yield rx,view,x,None
+                if panel:
+                    yield rx,view,x[chosen],chosen
+                else:
+                    yield rx,view,x,None
     else:
         from experiments.cric_dura_comparison.evaluation import handle
         cfg = wisig_config("predict")
-        for split,count in SPLITS.items():
+        for ordinal,(split,count) in enumerate(SPLITS.items()):
             manifest,ids,idx=handle(WFULL/split,cfg["classes"])
             if (len(ids)!=count or idx is None or manifest["channel"]!="full/post_sync/noeq"
                     or Path(manifest["observations_root"])!=WFULL):
                 raise ValueError("Require registered Main Full")
+            if panel:
+                chosen=positions(side,ordinal,count)
+                ids,idx=np.asarray(ids)[chosen],np.asarray(idx)[chosen]
             for view in VIEWS:
                 path=Path(manifest["clean_ref"]) if view=="clean" else WFULL/(view+".npy")
                 x=np.load(path,mmap_mode="r",allow_pickle=False)

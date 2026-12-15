@@ -72,7 +72,7 @@ def identity_regret(pred, alternative_logits, label, keep):
     return loss.reshape(-1, 2).amax(1).mean()
 
 
-def intervention_loss(net, arm, ref, project, x, y, s, offset, side):
+def intervention_loss(net, arm, ref, project, x, y, s, offset, side, *, feature_penalty=None):
     full, denoised, timing, counter = net.training_parts(y)
     value = physical_loss(full, denoised, timing, y, x, s, offset)
     with torch.no_grad():
@@ -85,6 +85,8 @@ def intervention_loss(net, arm, ref, project, x, y, s, offset, side):
     value = value + .26 * guide(pred, h, teacher, h0) + .08 * (
         F.cross_entropy(pred, label, reduction="none") * keep).mean()
     value = value + .10 * F.smooth_l1_loss(features, ground)
+    if feature_penalty is not None:
+        value = value + .12 * feature_penalty(h,h0)
     if arm in ("E2", "E4"):
         target = torch.where(offset[:, None].bool(), x, s)
         value = value + .10 * physical_regret(full, counter, target)

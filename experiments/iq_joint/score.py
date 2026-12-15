@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from bindings import CLASSES, SPLITS, VIEWS, SIM, WFULL, ROOT, read, save, wisig_config
 from predict import modes
+from panel import PANEL, SCREEN_ARMS, positions
 
 
 def validate(folder,side,arm,groups):
@@ -15,10 +16,16 @@ def validate(folder,side,arm,groups):
     if (meta["truth_read"] is not False or meta["side"]!=side or meta["arm"]!=arm or
             meta["modes"]!=expected or meta["views"]!=list(VIEWS)):
         raise ValueError("Row not frozen")
+    screen = arm in SCREEN_ARMS
+    if meta.get("panel") != (PANEL if screen else None):
+        raise ValueError("Wrong scoring population")
     arrays=[]
     ids={}
     with np.load(folder/"predictions.npz",allow_pickle=False) as data:
-        for group,count in groups.items():
+        for ordinal,(group,count) in enumerate(groups.items()):
+            if screen:
+                expected_rows=positions(side,ordinal,count)
+                count=len(expected_rows)
             block=[]
             for v in VIEWS:
                 a=data[group+"__"+v]
@@ -29,8 +36,10 @@ def validate(folder,side,arm,groups):
                     raise ValueError("Invalid prediction class")
                 block.append(a)
             arrays.append(np.stack(block))
-            if side=="wisig":
+            if side=="wisig" or screen:
                 ids[group]=data[group+"__ids"]
+                if side=="lora" and not np.array_equal(ids[group],expected_rows):
+                    raise ValueError("LoRa panel order mismatch")
     return np.concatenate(arrays,axis=1),ids
 
 
@@ -39,25 +48,31 @@ def load(folder,side,arm,archive):
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
         from experiments.pamf_lora_main.data import TARGET, recording, label_ids, packet_indices
         groups=dict.fromkeys(TARGET,2000)
-        pred,_=validate(folder,side,arm,groups)
+        pred,ids=validate(folder,side,arm,groups)
         labels=[]
         with zipfile.ZipFile(archive) as z, tempfile.TemporaryDirectory() as temp:
             for j,rx in enumerate(TARGET):
                 with recording(z,rx+"_test.h5",Path(temp)) as f:
-                    labels.append(label_ids(f,2000)[packet_indices(2000,j)])
-        return pred,np.concatenate(labels),{"rx":np.repeat(TARGET,2000)}
+                    order=packet_indices(2000,j)
+                    if arm in SCREEN_ARMS:
+                        order=order[ids[rx]]
+                    labels.append(label_ids(f,2000)[order])
+        return pred,np.concatenate(labels),{"rx":np.repeat(TARGET,400 if arm in SCREEN_ARMS else 2000)}
     sys.path[:0]=[str(SIM),str(SIM/"code")]
     from experiments.cric_dura_comparison.evaluation import handle
     pred,ids=validate(folder,side,arm,SPLITS)
     cfg=wisig_config("score")
-    for group in SPLITS:
-        if not np.array_equal(ids[group],handle(WFULL/group,cfg["classes"])[1]):
+    for ordinal,group in enumerate(SPLITS):
+        expected_ids=np.asarray(handle(WFULL/group,cfg["classes"])[1])
+        if arm in SCREEN_ARMS:
+            expected_ids=expected_ids[positions(side,ordinal,len(expected_ids))]
+        if not np.array_equal(ids[group],expected_ids):
             raise ValueError("Mismatched Main score IDs")
     rows=[]
     for group in SPLITS:
         mapping=read(Path(cfg["tests"][group]["truth"]))
         rows.extend(mapping[str(k)] for k in ids[group])
-    strata={"split":np.repeat(list(SPLITS),list(SPLITS.values())),
+    strata={"split":np.repeat(list(SPLITS),[len(ids[g]) for g in SPLITS]),
             "rx":np.asarray([str(x["receiver"]) for x in rows]),
             "day":np.asarray([str(x["day"]) for x in rows])}
     return pred,np.asarray([r["label"] for r in rows]),strata

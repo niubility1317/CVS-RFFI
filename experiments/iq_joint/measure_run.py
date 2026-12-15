@@ -5,6 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 import bindings as b
+from panel import SCREEN_ARMS, PANEL
 from fit import policy, load, export, guide, sample_pairs
 from predict import decide
 from replication import FAMILY
@@ -85,7 +86,7 @@ def held(side,arm,out,net,ref,exact):
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
-    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5")
+    spectral=arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5","H1","H2","H3")
     track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
         from intervention import transition_summary, block_summary
@@ -165,7 +166,8 @@ def predict_native(side,arm,out,net):
     start=time.monotonic()
     values={}
     batch=32 if side=="lora" else 256
-    for group,view,x,ids in b.observed(side):
+    screen = arm in SCREEN_ARMS
+    for group,view,x,ids in b.observed(side,panel=screen):
         rows=[]
         for i in range(0,len(x),batch):
             y=b.tensor(x[i:i+batch])
@@ -182,7 +184,8 @@ def predict_native(side,arm,out,net):
     with (out/"predictions.npz").open("xb") as f:
         np.savez_compressed(f,**values)
     b.save(out/"complete.json",dict(side=side,arm=arm,views=list(b.VIEWS),
-            modes=["raw","restored"],truth_read=False,seconds=time.monotonic()-start))
+            modes=["raw","restored"],truth_read=False,seconds=time.monotonic()-start,
+            panel=PANEL if screen else None))
     print("PREDICTIONS_FROZEN",side,arm,flush=True)
 
 

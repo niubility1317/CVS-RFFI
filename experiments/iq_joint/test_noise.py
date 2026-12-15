@@ -93,6 +93,10 @@ class PairedTests(unittest.TestCase):
         from many import ARMS as many_arms
         self.check_queue("many",many_arms)
 
+    def test_screen_queue(self):
+        from screen import ARMS as quick
+        self.check_queue("screen",quick)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

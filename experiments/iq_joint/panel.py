@@ -1,0 +1,27 @@
+"""Deterministic one-in-five panel. Neither labels nor any predictions define membership."""
+import numpy as np
+
+PANEL = "packet_blocks_5_seed_2026121581"
+SEED = 2026121581
+SCREEN_ARMS = ("H1","H2","H3")
+
+
+def positions(side, ordinal, count):
+    if side not in ("wisig","lora") or count%5 or (side=="lora" and count!=2000):
+        raise ValueError("Unknown group geometry")
+    rng = np.random.default_rng([SEED,int(side=="lora"),ordinal])
+    sample = np.arange(0,count,5)+rng.integers(0,5,count//5)
+    if side=="lora":
+        # The blind cache was shuffled independently per receiver at conversion.
+        order = np.random.default_rng([392005,1,ordinal]).permutation(count)
+        return np.sort(np.argsort(order)[sample])
+    return sample
+
+
+def panel_indices(side, groups):
+    offset = 0
+    chunks = []
+    for ordinal,count in enumerate(groups.values()):
+        chunks.append(positions(side,ordinal,count)+offset)
+        offset += count
+    return np.concatenate(chunks)
