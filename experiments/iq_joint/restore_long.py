@@ -5,10 +5,15 @@ import numpy as np
 import torch
 
 
+MODELS = Path(__file__).resolve().parent/"models"
+VERSIONS = ("N5","Q6")+tuple(f"O{i}" for i in range(8)
+    if (MODELS/f"O{i}-wisig-cpu.pt").is_file())
+
+
 class Restorer:
     def __init__(self, device=None, *, version="N5"):
-        if version not in ("N5","Q6"):
-            raise ValueError("Select N5 or Q6")
+        if version not in VERSIONS:
+            raise ValueError(f"Select a bundled model from {VERSIONS}")
         self.version = version
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         if self.device not in ("cpu","cuda"):
@@ -26,7 +31,7 @@ class Restorer:
             raise ValueError("Input contains nonfinite IQ")
         side = {256:"wisig",8192:"lora"}[len(x)]
         if side not in self._models:
-            path = Path(__file__).resolve().parent/"models"/f"{self.version}-{side}-{self.device}.pt"
+            path = MODELS/f"{self.version}-{side}-{self.device}.pt"
             tags = {"side":"","length":"","stage":"","backend":""}
             net = torch.jit.load(str(path),map_location=self.device,_extra_files=tags)
             if tuple(tags[k].decode() for k in tags)!=(side,str(len(x)),self.version,self.device):
@@ -44,7 +49,7 @@ if __name__=="__main__":
     parser.add_argument("input",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--device",choices=("cpu","cuda"))
-    parser.add_argument("--version",choices=("N5","Q6"),default="N5")
+    parser.add_argument("--version",choices=VERSIONS,default="N5")
     args = parser.parse_args()
     restored = Restorer(args.device,version=args.version)(np.load(args.input,allow_pickle=False))
     with args.output.open("xb") as dest:

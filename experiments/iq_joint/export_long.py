@@ -42,40 +42,67 @@ def held(root,side):
 
 
 @torch.inference_mode()
-def diagnose(root):
+def diagnose(root, *, quality=False):
+    fields=(11,12,14,15) if quality else tuple(range(len(FIELDS)))
+    read_model=read_continuation if quality else read_net
     with (root/"held-fields.csv").open("x",encoding="utf8",newline="") as f:
         writer=csv.writer(f)
         writer.writerow(["side","stage","field","trained_on_field","r2","mae_scaled","blocks"])
         for side in b.SIDES:
             y,trace=held(root,side)
-            true=scaled_targets(trace).flatten(0,1).double()
+            true=scaled_targets(trace)[...,list(fields)].flatten(0,1).double()
             centered=(true-true.mean(0)).square().sum(0)
             for i in range(2,8):
-                key=f"Z{i}"
-                net=read_net(root,side,key).cuda()
+                key=("O" if quality else "Z")+str(i)
+                net=read_model(root,side,key).cuda()
                 pred=torch.cat([net.training_parts(batch.cuda())[-1].cpu() for batch in y.split(8)])
                 diff=pred.flatten(0,1).double()-true
                 if not diff.isfinite().all():
                     raise ValueError("Nonfinite state prediction")
-                for j,field in enumerate(FIELDS):
+                for j,index in enumerate(fields):
+                    field=FIELDS[index]
                     r2=(1-diff[:,j].square().sum()/centered[j]).item() if centered[j]>1e-12 else None
-                    writer.writerow([side,key,field,int(i>=4 or (i==3 and j in [11,12])),
+                    writer.writerow([side,key,field,int(i>=4 or (not quality and i==3 and index in [11,12])),
                                      r2,float(diff[:,j].abs().mean()),len(diff)])
                 print("STATES",side,key,len(diff),flush=True)
 
 
-def export(root):
-    dest=root/"LongIQ"
+def read_continuation(root,side,key):
+    from observable_run import Observable, WISIG_PARENT, STEPS, SEED
+    from many import RUN as N5_RUN
+    folder=root/side/key
+    cfg=b.read(folder/"frozen.json")
+    source=b.RUNS/b.RX_RUN/side if side=="wisig" else b.LEGACY_PARENT/side
+    parent=b.RUNS/WISIG_PARENT/side/"Z0" if side=="wisig" else b.RUNS/N5_RUN/side/"N5"
+    fields=("side","stage","source","parent","seed","steps","base_steps","reader_seed",
+            "teacher","target_reads","U_label_reads")
+    if tuple(cfg[k] for k in fields)!=(side,key,source.as_posix(),parent.as_posix(),SEED,
+            STEPS[side],6000+LONG_STEPS[side],2026092701 if side=="wisig" else 2026092702,True,0,0):
+        raise ValueError("Mismatched continuation")
+    return load(folder/"final.pt",Observable(key)).eval().requires_grad_(False)
+
+
+def export(root,base_bundle=None):
+    dest=root/("Study" if base_bundle else "LongIQ")
     (dest/"models").mkdir(parents=True,exist_ok=False)
     shutil.copyfile(Path(__file__).with_name("restore_long.py"),dest/"restore.py")
+    versions=("N5","Q6")
+    if base_bundle:
+        for version in versions:
+            for side in b.SIDES:
+                for device in ("cpu","cuda"):
+                    name=f"{version}-{side}-{device}.pt"
+                    shutil.copyfile(base_bundle/"models"/name,dest/"models"/name)
+        versions=tuple(f"O{i}" for i in range(8))
     checks=[]
     for side in b.SIDES:
         y,_=held(root,side)
         inputs=y.view(6,50,-1)[:,:3].reshape(-1,b.N[side])
-        for version in ("N5","Q6"):
+        for version in versions:
             key="Z0" if side=="wisig" and version=="N5" else version
             for dev in ("cpu","cuda"):
-                net=read_net(root,side,key).to(dev)
+                constructor=read_continuation if base_bundle else read_net
+                net=constructor(root,side,key).to(dev)
                 example=inputs[:1].to(dev)
                 traced=torch.jit.freeze(torch.jit.trace(net,example,check_trace=False))
                 file=dest/"models"/f"{version}-{side}-{dev}.pt"
@@ -118,5 +145,9 @@ if __name__=="__main__":
         diagnose(Path(sys.argv[2]))
     elif sys.argv[1]=="export":
         export(Path(sys.argv[2]))
+    elif sys.argv[1]=="quality":
+        diagnose(Path(sys.argv[2]),quality=True)
+    elif sys.argv[1]=="study":
+        export(Path(sys.argv[2]),Path(sys.argv[3]))
     else:
-        raise ValueError("Use diagnose or export")
+        raise ValueError("Use diagnose, quality, export or study")

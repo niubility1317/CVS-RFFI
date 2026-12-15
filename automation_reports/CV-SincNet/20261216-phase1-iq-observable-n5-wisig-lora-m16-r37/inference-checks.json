@@ -1,0 +1,731 @@
+{
+  "torch": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "cpu_threads": 2,
+  "original_series": [
+    {
+      "side": "wisig",
+      "version": "N5",
+      "stage": "Z0",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8574426,
+      "median_ms": 9.836450102739036,
+      "p95_ms": 12.940825009718536
+    },
+    {
+      "side": "wisig",
+      "version": "N5",
+      "stage": "Z0",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.772777349946409e-7,
+      "bytes": 8574728,
+      "median_ms": 14.377149986103177,
+      "p95_ms": 15.391430177260188
+    },
+    {
+      "side": "wisig",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 4046934,
+      "median_ms": 7.51394999679178,
+      "p95_ms": 7.934895041398704
+    },
+    {
+      "side": "wisig",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.4575624024691933e-7,
+      "bytes": 4047236,
+      "median_ms": 14.415299985557795,
+      "p95_ms": 17.09172006230801
+    },
+    {
+      "side": "lora",
+      "version": "N5",
+      "stage": "N5",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8573665,
+      "median_ms": 68.54115007445216,
+      "p95_ms": 74.6668099774979
+    },
+    {
+      "side": "lora",
+      "version": "N5",
+      "stage": "N5",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 1.7881393432617188e-7,
+      "bytes": 8574030,
+      "median_ms": 14.422300038859248,
+      "p95_ms": 21.378175076097246
+    },
+    {
+      "side": "lora",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 4046177,
+      "median_ms": 61.635099817067385,
+      "p95_ms": 68.16206484800203
+    },
+    {
+      "side": "lora",
+      "version": "Q6",
+      "stage": "Q6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 1.3328003944934608e-7,
+      "bytes": 4046542,
+      "median_ms": 14.637499931268394,
+      "p95_ms": 21.125975064933296
+    }
+  ],
+  "followup": [
+    {
+      "side": "wisig",
+      "version": "O0",
+      "stage": "O0",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8574440,
+      "median_ms": 8.078699931502342,
+      "p95_ms": 9.78522500954568
+    },
+    {
+      "side": "wisig",
+      "version": "O0",
+      "stage": "O0",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 3.5762786865234375e-7,
+      "bytes": 8574742,
+      "median_ms": 14.485350111499429,
+      "p95_ms": 20.786089973989874
+    },
+    {
+      "side": "wisig",
+      "version": "O1",
+      "stage": "O1",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8574442,
+      "median_ms": 8.502000011503696,
+      "p95_ms": 11.709930119104682
+    },
+    {
+      "side": "wisig",
+      "version": "O1",
+      "stage": "O1",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.980232238769531e-7,
+      "bytes": 8574744,
+      "median_ms": 14.266749960370362,
+      "p95_ms": 15.800000017043203
+    },
+    {
+      "side": "wisig",
+      "version": "O2",
+      "stage": "O2",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.928650058805943,
+      "p95_ms": 9.990734909661114
+    },
+    {
+      "side": "wisig",
+      "version": "O2",
+      "stage": "O2",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 4.470348358154297e-7,
+      "bytes": 9019684,
+      "median_ms": 16.78049995098263,
+      "p95_ms": 21.33098002523184
+    },
+    {
+      "side": "wisig",
+      "version": "O3",
+      "stage": "O3",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.965199929662049,
+      "p95_ms": 9.774464846123008
+    },
+    {
+      "side": "wisig",
+      "version": "O3",
+      "stage": "O3",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 4.915124804938387e-7,
+      "bytes": 9019684,
+      "median_ms": 16.94264984689653,
+      "p95_ms": 26.52597496053203
+    },
+    {
+      "side": "wisig",
+      "version": "O4",
+      "stage": "O4",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.939949912019074,
+      "p95_ms": 10.375210014171897
+    },
+    {
+      "side": "wisig",
+      "version": "O4",
+      "stage": "O4",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 5.331201577973843e-7,
+      "bytes": 9019684,
+      "median_ms": 17.75584986899048,
+      "p95_ms": 25.520254927687347
+    },
+    {
+      "side": "wisig",
+      "version": "O5",
+      "stage": "O5",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.815650013275445,
+      "p95_ms": 11.111094849184155
+    },
+    {
+      "side": "wisig",
+      "version": "O5",
+      "stage": "O5",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 5.495276695910434e-7,
+      "bytes": 9019684,
+      "median_ms": 16.70240005478263,
+      "p95_ms": 29.639800067525336
+    },
+    {
+      "side": "wisig",
+      "version": "O6",
+      "stage": "O6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.88370000757277,
+      "p95_ms": 10.475339926779267
+    },
+    {
+      "side": "wisig",
+      "version": "O6",
+      "stage": "O6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 3.998401041371835e-7,
+      "bytes": 9019684,
+      "median_ms": 16.52695005759597,
+      "p95_ms": 23.58493498759344
+    },
+    {
+      "side": "wisig",
+      "version": "O7",
+      "stage": "O7",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9019338,
+      "median_ms": 8.765999926254153,
+      "p95_ms": 9.28823504364118
+    },
+    {
+      "side": "wisig",
+      "version": "O7",
+      "stage": "O7",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 3.769728778024728e-7,
+      "bytes": 9019684,
+      "median_ms": 17.55359990056604,
+      "p95_ms": 22.94207504019141
+    },
+    {
+      "side": "lora",
+      "version": "O0",
+      "stage": "O0",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8573815,
+      "median_ms": 66.98094995226711,
+      "p95_ms": 73.96751992637292
+    },
+    {
+      "side": "lora",
+      "version": "O0",
+      "stage": "O0",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.384185791015625e-7,
+      "bytes": 8574116,
+      "median_ms": 16.82639995124191,
+      "p95_ms": 21.285429992713034
+    },
+    {
+      "side": "lora",
+      "version": "O1",
+      "stage": "O1",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 8573815,
+      "median_ms": 67.59814999531955,
+      "p95_ms": 79.11497510503973
+    },
+    {
+      "side": "lora",
+      "version": "O1",
+      "stage": "O1",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.3888378564151935e-7,
+      "bytes": 8574116,
+      "median_ms": 13.721949886530638,
+      "p95_ms": 16.912975057493895
+    },
+    {
+      "side": "lora",
+      "version": "O2",
+      "stage": "O2",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 69.4387499243021,
+      "p95_ms": 74.95555492350832
+    },
+    {
+      "side": "lora",
+      "version": "O2",
+      "stage": "O2",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.602375843707705e-7,
+      "bytes": 9019012,
+      "median_ms": 16.119249863550067,
+      "p95_ms": 23.733455105684698
+    },
+    {
+      "side": "lora",
+      "version": "O3",
+      "stage": "O3",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 69.12889995146543,
+      "p95_ms": 80.82075008423999
+    },
+    {
+      "side": "lora",
+      "version": "O3",
+      "stage": "O3",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 1.884864389012364e-7,
+      "bytes": 9019012,
+      "median_ms": 16.276549897156656,
+      "p95_ms": 31.614219886250787
+    },
+    {
+      "side": "lora",
+      "version": "O4",
+      "stage": "O4",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 69.17319993954152,
+      "p95_ms": 78.29415003070606
+    },
+    {
+      "side": "lora",
+      "version": "O4",
+      "stage": "O4",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.6656007889869215e-7,
+      "bytes": 9019012,
+      "median_ms": 16.004899982362986,
+      "p95_ms": 28.75324515625832
+    },
+    {
+      "side": "lora",
+      "version": "O5",
+      "stage": "O5",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 71.29950006492436,
+      "p95_ms": 77.92554995976388
+    },
+    {
+      "side": "lora",
+      "version": "O5",
+      "stage": "O5",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.3888378564151935e-7,
+      "bytes": 9019012,
+      "median_ms": 16.07035007327795,
+      "p95_ms": 16.334849898703396
+    },
+    {
+      "side": "lora",
+      "version": "O6",
+      "stage": "O6",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 69.35010000597686,
+      "p95_ms": 72.27804494323209
+    },
+    {
+      "side": "lora",
+      "version": "O6",
+      "stage": "O6",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.980232238769531e-7,
+      "bytes": 9019012,
+      "median_ms": 16.86500001233071,
+      "p95_ms": 23.540864954702553
+    },
+    {
+      "side": "lora",
+      "version": "O7",
+      "stage": "O7",
+      "device": "cpu",
+      "n": 18,
+      "max_abs": 0,
+      "bytes": 9018667,
+      "median_ms": 68.6786500737071,
+      "p95_ms": 70.63623500289395
+    },
+    {
+      "side": "lora",
+      "version": "O7",
+      "stage": "O7",
+      "device": "cuda",
+      "n": 18,
+      "max_abs": 2.3853496600168e-7,
+      "bytes": 9019012,
+      "median_ms": 16.484149964526296,
+      "p95_ms": 28.924209915567165
+    }
+  ],
+  "unpacked_comparisons": [
+    [
+      "N5",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "N5",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "N5",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "N5",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "Q6",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "Q6",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "Q6",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "Q6",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O0",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O0",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O0",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O0",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O1",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O1",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O1",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O1",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O2",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O2",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O2",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O2",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O3",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O3",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O3",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O3",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O4",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O4",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O4",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O4",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O5",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O5",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O5",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O5",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O6",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O6",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O6",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O6",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ],
+    [
+      "O7",
+      "wisig",
+      "cpu",
+      256,
+      0
+    ],
+    [
+      "O7",
+      "lora",
+      "cpu",
+      8192,
+      0
+    ],
+    [
+      "O7",
+      "wisig",
+      "cuda",
+      256,
+      0
+    ],
+    [
+      "O7",
+      "lora",
+      "cuda",
+      8192,
+      0
+    ]
+  ]
+}
