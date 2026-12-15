@@ -105,6 +105,10 @@ class PairedTests(unittest.TestCase):
         from stagewise import ARMS as stages
         self.check_queue("stagewise",stages)
 
+    def test_graph_fit_queue(self):
+        from graph_fit import ARMS as graphs
+        self.check_queue("graph_fit",graphs)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:
