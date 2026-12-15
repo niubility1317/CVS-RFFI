@@ -1,0 +1,178 @@
+"""N5 branch actions, privileged regression and optional matched PAMF updates."""
+import sys
+import time
+import numpy as np
+import torch
+from torch.nn import functional as F
+import bindings as b
+import joint_n5_run as joint
+import efficient_run as clean
+from action_n5 import ActionN5, ARMS, SUPERVISED, PROTECTED, action_target, protect
+from fit import policy, load, export, guide, fine_reader
+from iq_inverse import power
+from many import LONG_STEPS, Many
+from measure_run import predict_native
+from measurement import physical_loss
+from observable_run import TwoVisits, WISIG_PARENT, STEPS
+from panel import ACTION_TUNED
+from path_n5_run import load_trace
+from refine_run import training_bank
+
+RUN="20261216-phase1-iq-action-n5-wisig-lora-m16-r39"
+SEED=2026121681
+
+
+def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL):
+    if arm not in ACTION_TUNED:
+        raise ValueError("Student not registered")
+    L,U,truth=joint.labelled(ids,labels,nL,features.device)
+    current=features.detach() if arm=="AF6" else features
+    scores,emb=b.forward(student,torch.cat((ground,current)),side)
+    c,p=scores.chunk(2)
+    confidence,targets=teacher.softmax(1).max(1)
+    ce=F.cross_entropy(c[L],truth,label_smoothing=.01)+.68*F.cross_entropy(p[L],truth,label_smoothing=.01)
+    ssl=(F.cross_entropy(p[U],targets[U],reduction="none")*(confidence[U]>=.95)).mean()
+    return .10*(ce+ssl+1.5*guide(c,emb[:len(features)],teacher,h0))
+
+
+def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=None):
+    ids,x,y,signal,offset,trace=batch
+    idx=torch.tensor(ids.tolist(),device=y.device,dtype=torch.long)
+    ground,teacher,h0=(v.index_select(0,idx) for v in cache)
+    confidence,label=teacher.softmax(1).max(1)
+    keep=confidence>=.95
+    z,s,timing,state=g.training_parts(y)
+    features=project(z)
+    pred,h=b.forward(ref,features,side)
+    identity=.26*guide(pred,h,teacher,h0)+.08*(F.cross_entropy(
+        pred,label,reduction="none")*keep).mean()+.10*F.smooth_l1_loss(features,ground)
+    loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
+    if arm in SUPERVISED:
+        gains,base,basis=state
+        opt=action_target(base,basis,x,signal,offset,trace,g.path.cap)
+        if arm in PROTECTED:
+            grad=torch.autograd.grad(identity,gains,retain_graph=True)[0]
+            opt=protect(gains,opt,grad,g.path.cap)
+        loss=loss+.20*F.mse_loss(gains,opt)
+    if arm in ACTION_TUNED:
+        loss=loss+student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL)
+    return loss,keep
+
+
+def train(side,arm,folder,*,smoke=False):
+    torch.manual_seed(SEED)
+    src,origin=joint.origin(side)
+    bank=training_bank(side,src)
+    mates=np.load(src/"mate.npy",allow_pickle=False)
+    nL=b.ROLES[side][0]
+    sampler=TwoVisits(mates,nL,side,True,seed=SEED)
+    sampler.trace=load_trace(side,len(mates))
+    ref,exact,project=b.get_reader(side)
+    cache=clean.read_cache(side,b.RUNS/clean.RUN/side)
+    g=ActionN5(arm,origin/"final.pt").cuda()
+    total=STEPS[side]
+    opts=[torch.optim.AdamW(g.optimizer_groups(),fused=True,weight_decay=.0005)]
+    sched=[torch.optim.lr_scheduler.CosineAnnealingLR(opts[0],total,eta_min=3e-6)]
+    nets=[g]
+    labels=student=None
+    if arm in ACTION_TUNED:
+        iq,_,labels=b.roles(side,"L_s",labels=True)
+        if side=="wisig":
+            norm=iq/np.sqrt(np.mean(abs(iq)**2,axis=1,keepdims=True))
+            if not np.allclose(norm,bank[:nL,0],rtol=1e-5,atol=2e-6):
+                raise ValueError("Wrong L_s physical row order")
+        student=fine_reader(ref,side)
+        opts.append(torch.optim.AdamW([p for p in student.parameters() if p.requires_grad],
+                        lr=.000002,fused=True,weight_decay=.0005))
+        sched.append(torch.optim.lr_scheduler.CosineAnnealingLR(opts[-1],total,eta_min=1e-7))
+        nets.append(student)
+    accepted=exposure=0
+    half=8 if side=="lora" else 48
+    start=time.monotonic()
+    for step in range(1,(1 if smoke else total)+1):
+        batch=sampler(bank,mates,nL,None,half,side)
+        if smoke:
+            with torch.no_grad():
+                y=batch[2]
+                plain=load(origin/"final.pt",Many("N5")).cuda()
+                torch.testing.assert_close(plain(y),g(y),rtol=1e-5,atol=1e-6)
+                for j,v in ((11,batch[3]),(12,y-batch[3])):
+                    torch.testing.assert_close(batch[5][...,j],power(v).reshape(len(y),-1,64).mean(-1),
+                                               rtol=2e-5,atol=2e-6)
+        for opt in opts:
+            opt.zero_grad(set_to_none=True)
+        value,keep=objective(g,arm,ref,project,side,batch,cache,student,labels,nL)
+        if not value.isfinite():
+            raise FloatingPointError("Nonfinite training loss")
+        value.backward()
+        for net in nets:
+            norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
+            if smoke and norm<=0:
+                raise ValueError("Missing gradient")
+        if smoke and g.path.out[-1].weight.grad.abs().sum()<=0:
+            raise ValueError("No action gradient")
+        for opt,schedule in zip(opts,sched):
+            opt.step()
+            schedule.step()
+        accepted+=int(keep.view(2,half)[:,half//4:].sum().item())
+        exposure+=2*(half-half//4)
+        if step in (1,10) or step%400==0:
+            print("FIT",side,arm,step,total,float(value.detach()),round(time.monotonic()-start,1),
+                  accepted,exposure,flush=True)
+    if smoke:
+        with torch.no_grad():
+            out,_=b.forward(student,exact(g(batch[2])),side)
+            if out.shape!=(len(y),b.CLASSES[side]) or not out.isfinite().all():
+                raise ValueError("Bad source prediction")
+        print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
+        return
+    coverage=sampler.coverage()
+    sampler.validate_coverage(coverage)
+    b.save(folder/"coverage.json",coverage)
+    export(folder/"final.pt",g)
+    if student is not None:
+        export(folder/"reader.pt",student)
+    b.save(folder/"frozen.json",dict(side=side,stage=arm,steps=total,seed=SEED,
+        base_steps=6000+LONG_STEPS[side],source=str(src),parent=str(origin),teacher=True,
+        reader_seed=clean.reader_seed(side),pseudo_accepted=accepted,pseudo_exposure=exposure,
+        U_label_reads=0,target_reads=0,labelled_identity_updates=student is not None,
+        g_updated=True,f_updated=student is not None,student_to_g=arm=="AF7",
+        params=sum(t.numel() for t in g.parameters()),
+        trainable=sum(t.numel() for m in nets for t in m.parameters() if t.requires_grad),
+        peak_MiB=torch.cuda.max_memory_allocated()//2**20,seconds=time.monotonic()-start))
+    print("FROZEN",side,arm,flush=True)
+
+
+def run(action,side,arm=None):
+    if side not in b.SIDES or (action!="smoke" and arm not in ARMS):
+        raise ValueError("Unknown action study row")
+    if action=="smoke":
+        return train(side,"AF7",None,smoke=True)
+    folder=b.RUNS/RUN/side/arm
+    if action=="train":
+        train(side,arm,folder)
+    elif action=="predict":
+        src,parent=joint.origin(side)
+        m=b.read(folder/"frozen.json")
+        keys=("side","stage","steps","seed","source","parent","reader_seed","f_updated",
+              "student_to_g","target_reads","U_label_reads")
+        if tuple(m[k] for k in keys)!=(side,arm,STEPS[side],SEED,str(src),str(parent),
+                clean.reader_seed(side),arm in ACTION_TUNED,arm=="AF7",0,0):
+            raise ValueError("Incompatible action checkpoint")
+        net=load(folder/"final.pt",ActionN5(arm)).cuda().eval().requires_grad_(False)
+        reader=folder/"reader.pt" if arm in ACTION_TUNED else None
+        predict_native(side,arm,folder,net,reader_path=reader)
+    elif action=="score" and side=="wisig":
+        from score import score
+        score(folder,side,arm)
+    else:
+        raise ValueError("LoRa is scored independently on the workstation")
+
+
+if __name__=="__main__":
+    policy()
+    if sys.argv[2]=="wisig":
+        import rx_run
+        rx_run.bind()
+        joint.N5_RUN=WISIG_PARENT
+    run(*sys.argv[1:])
