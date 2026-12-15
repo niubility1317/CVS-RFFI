@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 import bindings as b
-from panel import SCREEN_ARMS, PANEL, CAL_ARMS
+from panel import SCREEN_ARMS, PANEL, CORRECTIONS
 from fit import policy, load, export, guide, sample_pairs
 from predict import decide
 from replication import FAMILY
@@ -90,7 +90,7 @@ def held(side,arm,out,net,ref,exact):
     arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
     if arm=="G0":
         arm="S3"
-    spectral=arm not in CAL_ARMS and arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5",*SCREEN_ARMS)
+    spectral=arm not in CORRECTIONS and arm in ("J1","J2","J3","J4","M1","M2","M3","M4","N1","N2","N3","N4","N5",*SCREEN_ARMS)
     track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
         from intervention import transition_summary, block_summary
@@ -114,7 +114,7 @@ def held(side,arm,out,net,ref,exact):
         modes.extend(("primary","secondary"))
     if spectral:
         modes.append("spectral")
-    if arm in CAL_ARMS:
+    if arm in CORRECTIONS:
         modes=["raw","full","calibration"]
     summaries={}
     for view in b.VIEWS[1:]:

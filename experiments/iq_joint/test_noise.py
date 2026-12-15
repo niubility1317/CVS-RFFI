@@ -113,6 +113,10 @@ class PairedTests(unittest.TestCase):
         from calibration import ARMS as calibrations
         self.check_queue("calibration",calibrations)
 
+    def test_guided_queue(self):
+        from guided_cal import ARMS as guided
+        self.check_queue("guided_cal",guided)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

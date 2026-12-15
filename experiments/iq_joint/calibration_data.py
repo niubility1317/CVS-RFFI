@@ -5,6 +5,11 @@ from pathlib import Path
 import numpy as np
 
 
+def selected_ids(side,nl,nu):
+    rng = np.random.default_rng([2026121591,int(side=="lora")])
+    return np.r_[np.sort(rng.choice(nl,512,replace=False)),nl+np.sort(rng.choice(nu,1536,replace=False))]
+
+
 def stream(side,project):
     nl,nu,n = {"wisig":(6300,56400,256),"lora":(2800,24900,8192)}[side]
     src = project/"runs"/"20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02"/side
@@ -23,8 +28,7 @@ def stream(side,project):
     extra = np.load(saved/"many.npy",mmap_mode="r",allow_pickle=False)
     if bank.shape!=(nl+nu,5,n) or extra.shape!=(nl+nu,5,2,2,n):
         raise ValueError("Inconsistent bank geometry")
-    rng = np.random.default_rng([2026121591,int(side=="lora")])
-    ids = np.r_[np.sort(rng.choice(nl,512,replace=False)),nl+np.sort(rng.choice(nu,1536,replace=False))]
+    ids = selected_ids(side,nl,nu)
     header = io.BytesIO()
     np.lib.format.write_array_header_1_0(header,dict(descr="<c8",fortran_order=False,shape=(len(ids),25,n)))
     sys.stdout.buffer.write(header.getvalue())
