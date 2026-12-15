@@ -46,7 +46,7 @@ class RepeatCorrection(nn.Module):
         nn.init.zeros_(self.kernel[-1].bias)
 
     def forward(self, y, s):
-        ref, confidence = repeated_reference(y, PERIOD[y.shape[1]])
+        ref, confidence = repeated_reference(y, PERIOD[int(y.shape[1])])
         innovation = ref - s
         scalar = torch.stack((confidence, power(innovation).log1p(),
                               power(y - s).log1p(), power(ref).log1p()), dim=1)
