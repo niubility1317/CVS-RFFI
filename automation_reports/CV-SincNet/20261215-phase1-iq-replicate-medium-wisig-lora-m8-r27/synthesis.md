@@ -1,5 +1,8 @@
 # 一对多训练与适中版三种子复验
 
+**2026-12-15 数据更正。** WiSig 的 IQ 与元数据存储顺序不同。早期 R9 和 r32 的 WiSig 联合训练使用了错位的有标签身份，相关结果撤回，仅保留技术记录。未读取身份的 WiSig 组保持同域，模拟分组与真实接收机存在错位。LoRa 未受此问题影响。[原因及修正范围](../20261215-phase1-iq-aligned-joint-wisig-m6-r34/binding.md)。
+
+
 **适中预算建议使用 U3 做快速对照。** 在相同的追加步数下，U3 相对 U1 在两个数据集、三个种子上均提升六景均值和干净包准确率。长训 N5 仍有更好的 LoRa 六景均值与两侧低仰角城区表现。保留两个版本的独立身份与固定权重。
 
 [适中版三组配对](comparison.md) · [长训三组配对](../20261215-phase1-iq-graph-wisig-lora-m8-r21/comparison.md) · [步数和批量实测](../20261215-phase1-iq-medium-completion-wisig-lora-m7-r28/timing.md) · [单包推理说明](../20261215-phase1-iq-medium-wisig-lora-m8-r25/inference.md)

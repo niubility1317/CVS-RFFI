@@ -1,5 +1,8 @@
 # 双侧三分支恢复器正式复验
 
+**2026-12-15 数据更正。** WiSig 的 IQ 与元数据存储顺序不同。早期 R9 和 r32 的 WiSig 联合训练使用了错位的有标签身份，相关结果撤回，仅保留技术记录。未读取身份的 WiSig 组保持同域，模拟分组与真实接收机存在错位。LoRa 未受此问题影响。[原因及修正范围](../20261215-phase1-iq-aligned-joint-wisig-m6-r34/binding.md)。
+
+
 [运行配置和行清单](experiment.json) · [事件记录](events.jsonl) · [原始预训练和源域干预](../20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/report.md)
 
 ## 正式测试结论
