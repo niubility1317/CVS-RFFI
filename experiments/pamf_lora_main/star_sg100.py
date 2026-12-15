@@ -7,12 +7,13 @@ import sys
 import torch
 
 from . import star_sgfix as fix
+from .star_sg_diversity import MODES
 from . import star_b_iq8192_compact as compact
 from . import native_iq_train as train
 from experiments.star_pamf_practical import training as star
 
 RUNS = {f"20261215-phase1-lora-star-sg100-{v}-s2026092702-r01": v
-        for v in ("anchor", "joint", "filter", "noise")}
+        for v in ("anchor", "joint", "filter", "noise", *MODES)}
 
 
 def configure(run_id):
@@ -21,7 +22,7 @@ def configure(run_id):
     runner = compact.runner
     runner.RUN = run_id
     joint = mode != "anchor"
-    taper = mode in ("filter", "noise")
+    taper = mode in ("filter", "noise") or mode in MODES
     star.RECIPE = replace(star.RECIPE, epochs=100, frozen_teacher_epoch=40,
                           labeled_ce_ramp_end=55, smooth_lr_end=100, average_from=76,
                           cross_rx_both_views=joint)
@@ -37,6 +38,9 @@ def configure(run_id):
                    star_sg_taper_bins=[80, 96] if taper else None,
                    star_sg_noise_db=[30, 40] if mode == "noise" else None,
                    star_cache_source_iq=True, gpu_memory_fraction=.32)
+        if mode in MODES:
+            cfg.update(star_fresh_probability=MODES[mode], star_fresh_snr_db=[12, 31],
+                       star_fresh_phase_ms=1., star_fresh_echo=mode == "echo85")
         return cfg
 
     runner.job_config = job_config

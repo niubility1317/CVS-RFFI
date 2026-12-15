@@ -318,6 +318,10 @@ def train_star(config, device):
     seen = accepted_total = 0
     started = time.monotonic()
     noise_rng = None
+    fresh = None
+    if config.get("star_fresh_probability"):
+        from .star_sg_diversity import SourceChannel
+        fresh = SourceChannel(config["star_sg100"], device, seed)
     if config.get("star_cache_source_iq"):
         from .star_sg100 import cache_iq, noise_view
         x, u = cache_iq(x, device), cache_iq(u, device)
@@ -339,6 +343,7 @@ def train_star(config, device):
             opt.param_groups[0]["lr"] = cfg.lr_model * factor
             domain_opt.param_groups[0]["lr"] = cfg.lr_domain * factor
             epoch_seen = epoch_accepted = active_l = active_u = 0
+            fresh_l = fresh_u = 0
             losses = []
             for step, start in enumerate(range(0, len(labeled), cfg.label_batch)):
                 li = labeled[start:start + cfg.label_batch]
@@ -349,6 +354,11 @@ def train_star(config, device):
                 ls, lc = _star_view(lx, sample_iq(satellite[(epoch - 1) % 2], li, "star_b", device), p, rng)
                 ux = sample_iq(u, ui, "star_b", device)
                 us, uc = _star_view(ux, sample_iq(u_sat, ui, "star_b", device), p, rng)
+                if fresh is not None:
+                    ls, nl = fresh.mix(lx, ls)
+                    us, nu = fresh.mix(ux, us)
+                    fresh_l = fresh_l + nl
+                    fresh_u = fresh_u + nu
                 if noise_rng is not None:
                     ls, us = noise_view(ls, noise_rng), noise_view(us, noise_rng)
                 opt.zero_grad(set_to_none=True)
@@ -402,6 +412,7 @@ def train_star(config, device):
             entry = dict(epoch=epoch, loss=float(np.mean(losses)), train_500=train_metrics,
                          validation_500=val_metrics, U_seen=epoch_seen, U_accepted=epoch_accepted,
                          L_satellite_active=active_l, U_satellite_active=active_u,
+                         L_online=int(fresh_l), U_online=int(fresh_u),
                          probability=p, lr=opt.param_groups[0]["lr"],
                          seconds=time.monotonic() - epoch_start)
             log.write(json.dumps(entry, allow_nan=False) + "\n")

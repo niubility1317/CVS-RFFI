@@ -25,6 +25,7 @@ def test_branch_and_epoch_contract(rid, mode, monkeypatch):
         assert ("target_root" in c) == (kind == "predict")
         assert c["seed"] == 2026092702 and c["star_sg100"] == mode
         assert bool(c["star_sg_noise_db"]) == (mode == "noise")
+        assert c.get("star_fresh_probability") == {"fresh50": .50, "fresh85": .85, "echo85": .85}.get(mode)
     assert runner.RUN == report.ROWS[f"sg100-{mode}-fast"][0] == rid
     assert train.predict.keywords == dict(run_id=rid, epochs=100)
     cfg = star.RECIPE
@@ -34,7 +35,7 @@ def test_branch_and_epoch_contract(rid, mode, monkeypatch):
     x = torch.randn(8, 2, 8192)
     torch.testing.assert_close(star.encode_bank(x, "clean"), sg.compact.encode(x, aligned=True))
     torch.testing.assert_close(star.encode_bank(x, "sg"),
-                               sg.compact.encode(x, aligned=True, taper_time=mode in ("filter", "noise")))
+                               sg.compact.encode(x, aligned=True, taper_time=mode not in ("anchor", "joint")))
     packets = (x[:, 0] + 1j*x[:, 1]).numpy()
     idx = np.array([3, 1, 5, 0])
     table = sg.cache_iq(packets, "cpu")
