@@ -1,0 +1,98 @@
+"""Pair already frozen LoRa decision rows. Keep all views and seeds of an RX together."""
+import csv
+from pathlib import Path
+import sys
+import numpy as np
+from bindings import read
+from score import load, validate
+from predict import modes
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED
+
+RUNS={
+    "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
+    "first":"20261216-phase1-iq-observable-n5-wisig-lora-m16-r37",
+    "repeats":"20261216-phase1-iq-observable-seeds-wisig-lora-m32-r38",
+    "action":"20261216-phase1-iq-action-n5-wisig-lora-m16-r39",
+}
+
+
+def shifts(x,y,rx_draw):
+    # [continuation, scene, packet]. Resample whole receivers, preserving pairs.
+    if x.shape[1:]!=(7,6000) or y.shape[1:]!=x.shape[1:]:
+        raise ValueError("Incomplete panel")
+    d=x.astype(int)-y.astype(int)
+    impaired=d[:,1:]
+    per_rx=impaired.reshape(len(d),6,15,400).mean((0,1,3))*100.
+    packet=impaired.mean((0,1))
+    samples=per_rx[rx_draw].mean(1)
+    return [len(d),int((impaired>0).sum()),int((impaired<0).sum()),int(impaired.sum()),
+            int((packet>0).sum()),int((packet<0).sum()),int((per_rx>0).sum()),int((per_rx<0).sum()),
+            impaired.mean()*100,d[:,0].mean()*100,d[:,-1].mean()*100,
+            *np.quantile(samples,[.025,.975])]
+
+
+def analyze(root,archive,study,out):
+    extra=study=="repeats"
+    if study not in ("first","repeats","action"):
+        raise ValueError(study)
+    names=ACTION_ARMS if study=="action" else OBSERVABLE_ARMS
+    draws=("","B","C") if extra else ("",)
+    def folder(stage,key):
+        return root/RUNS[stage]/"lora"/key
+    rows={"N5":(folder("parent","JT0"),"JT0")}
+    for k in names:
+        for suffix in draws:
+            key=k+suffix
+            stage=study if suffix or not extra else "first"
+            rows[key]=(folder(stage,key),key)
+    # Validate every prediction and prior independent score before using the labels.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+    from experiments.pamf_lora_main.data import TARGET
+    groups=dict.fromkeys(TARGET,2000)
+    metrics={}
+    blocks={}
+    for name,(path,arm) in rows.items():
+        result=read(path/"metrics.json")
+        if (result["side"],result["arm"])!=("lora",arm):
+            raise ValueError("Score row mismatch")
+        blocks[name]=validate(path,"lora",arm,groups)[0]
+        metrics[name]=result["summary"]
+        if not np.array_equal(blocks[name][:,:,0],blocks["N5"][:,:,0]):
+            raise ValueError("Mismatched direct predictions")
+    _,labels,strata=load(rows["N5"][0],"lora","JT0",archive)
+    np.testing.assert_array_equal(strata["rx"],np.repeat(TARGET,400))
+    hits={}
+    for name,(_,arm) in rows.items():
+        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED else ("restored",):
+            flag=blocks[name][:,:,modes(arm).index(mode)]==labels
+            for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
+                if int(part.sum())!=metrics[name][section][mode]["correct"]:
+                    raise ValueError("Mismatch with frozen score")
+            hits[name+("_original" if arm in ACTION_TUNED and mode=="restored" else "")]=flag
+    single={k:v[None] for k,v in hits.items()}
+    rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
+    pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
+    if study=="action":
+        pairs+=list(zip(names[2:5],names[1:4]))+[("AF5","AF4"),("AF6","AF4"),("AF7","AF6"),
+            ("AF7","AF4"),("AF6","AF6_original"),("AF7","AF7_original"),
+            ("AF7_original","AF6_original"),("AF6_original","AF4")]
+    else:
+        pairs+=[("O3","O2"),("O5","O4"),("O7","O6"),("O4","O2"),("O5","O3"),("O6","O4"),("O7","O5")]
+    with out.open("x",encoding="utf8",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["a","b","draw","n_seeds","wrong_to_right","right_to_wrong","net",
+                    "packages_up","packages_down","rx_up","rx_down","delta_pp","clean_pp","low_urban_pp",
+                    "receiver_resample_p025","receiver_resample_p975"])
+        def table(k,d):
+            return single[k if k=="N5" else k+d]
+        for a,b in pairs:
+            for d in draws:
+                w.writerow([a,b,d or "A",*shifts(table(a,d),table(b,d),rx_draw)])
+            if extra:
+                pair=[np.concatenate([table(k,d) for d in draws]) for k in (a,b)]
+                w.writerow([a,b,"mean",*shifts(*pair,rx_draw)])
+    print(study,len(rows),len(pairs),"PAIRED_OK",flush=True)
+
+
+if __name__=="__main__":
+    analyze(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]))
