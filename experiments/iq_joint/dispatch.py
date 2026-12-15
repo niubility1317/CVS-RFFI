@@ -27,7 +27,11 @@ def available():
 def schedule(measurement=False):
     root=ROOT
     arms=ARMS
-    if measurement=="spectral":
+    if measurement=="paired_spectral":
+        from paired_spectral import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="paired_spectral_run.py"
+    elif measurement=="spectral":
         from spectral import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="spectral_run.py"
@@ -158,6 +162,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

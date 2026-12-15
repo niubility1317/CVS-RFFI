@@ -8,6 +8,7 @@ import bindings as b
 from fit import policy, load, export, guide, sample_pairs
 from predict import decide
 from replication import FAMILY
+from paired_spectral import FAMILY as SPECTRAL_FAMILY
 from iq_inverse import power
 from measurement import RUN, ARMS, SEED, STEPS, NativeMeasurement, physical_loss
 
@@ -83,7 +84,7 @@ def held(side,arm,out,net,ref,exact):
     folder=b.source_parent(side)/"R0"
     x=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     x=x/power(x).mean(1,True).sqrt()
-    arm=FAMILY.get(arm,arm)
+    arm=FAMILY.get(arm,SPECTRAL_FAMILY.get(arm,arm))
     spectral=arm in ("J1","J2","J3","J4")
     track=spectral or arm in ("E1","E2","E3","E4","K1","K2","K3","K4")
     if track:
