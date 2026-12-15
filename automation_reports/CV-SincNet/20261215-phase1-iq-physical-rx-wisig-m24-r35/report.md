@@ -50,3 +50,8 @@ Q 和 Z 的批量均为 96，融合 AdamW，主干 0.000065，新增层 0.00032�
 服务器执行 `cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261215-phase1-iq-physical-rx-wisig-m24-r35-release; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu dispatch.py rx_bound > controller.log 2>&1 < /dev/null &`。
 
 本机回收执行 `C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -B -u E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/experiments/iq_joint/collect.py rx_bound`。
+
+### wisig RX4
+
+- raw 六景准确率 71.0025%，相对直通 +0.0000 个百分点，纠错 0，翻错 0，clean 86.5714%。
+- restored 六景准确率 69.9206%，相对直通 -1.0818 个百分点，纠错 16480，翻错 18661，clean 86.7381%。
