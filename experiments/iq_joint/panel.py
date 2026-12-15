@@ -2,6 +2,7 @@
 import numpy as np
 from grid_seeds import ARMS as GRID_ARMS
 from graph_fit import ARMS as GRAPH_ARMS
+from paired_medium import ARMS as PAIRED_MEDIUM
 
 PANEL = "packet_blocks_5_seed_2026121581"
 SEED = 2026121581
@@ -12,7 +13,7 @@ GUIDED_ARMS = tuple(f"W{i}" for i in range(1,9))
 LOCAL_ARMS = tuple(f"L{i:02}" for i in range(1,13))
 CORRECTIONS = CAL_ARMS + GUIDED_ARMS + LOCAL_ARMS
 MEDIUM_ARMS = ("U1","U2","U3","U4")
-SCREEN_ARMS = SHORT_ARMS + GRID_ARMS + STAGE_ARMS + GRAPH_ARMS + CORRECTIONS + MEDIUM_ARMS
+SCREEN_ARMS = SHORT_ARMS + GRID_ARMS + STAGE_ARMS + GRAPH_ARMS + CORRECTIONS + MEDIUM_ARMS + PAIRED_MEDIUM
 
 
 def positions(side, ordinal, count):

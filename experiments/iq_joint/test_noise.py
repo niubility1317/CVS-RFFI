@@ -125,6 +125,10 @@ class PairedTests(unittest.TestCase):
         from medium import ARMS as med
         self.check_queue("medium",med)
 
+    def test_paired_medium_queue(self):
+        from paired_medium import ARMS as med
+        self.check_queue("paired_medium",med)
+
     def check_queue(self, mode, arms):
         calls = []
         class Process:

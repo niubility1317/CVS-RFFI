@@ -14,6 +14,9 @@ from panel import SCREEN_ARMS, CORRECTIONS
 if sys.argv[1:]==["measurement"]:
     from measurement import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["paired_medium"]:
+    from paired_medium import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["graph_completion"]:
     from graph_completion_run import RUN, ARMS
     SIDES=("lora",)
@@ -181,7 +184,7 @@ def main():
         if not state["pending"] and not state["running"]:
             if not all((ART/s/a/"archived.txt").exists() for s in SIDES for a in ARMS):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"]) else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"]) else "全量"
             label="LoRa 补齐" if len(SIDES)==1 else "双侧"
             note("ANALYZED",f"{label} {len(SIDES)*len(ARMS)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break
