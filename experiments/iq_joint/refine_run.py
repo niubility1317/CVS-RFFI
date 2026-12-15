@@ -119,9 +119,11 @@ def train(side,arm,out,recipe):
     sample=getattr(recipe,"sample",sample_pairs)
     start=time.monotonic()
     for step in range(1,STEPS+1):
-        _,x,y,s,offset=sample(bank,mates,nL,rng,half,side)
+        packet_ids,x,y,s,offset=sample(bank,mates,nL,rng,half,side)
         if graph:
             batch=(x,y,s,offset)
+            if getattr(recipe,"with_ids",False):
+                batch+= (torch.tensor(packet_ids.tolist(),device=y.device,dtype=torch.long),)
             if captured is None:
                 from capture_step import CapturedStep
                 def objective(*values):

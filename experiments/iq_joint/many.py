@@ -99,12 +99,15 @@ class Balanced:
                 tail = order[-width:]
             yield from order
 
+    def clean_slots(self, anchors, phase):
+        # Three clean slots per twenty inputs. Each branch has >=6 corruptions in eight visits.
+        return np.stack(((phase==0)|(phase==6),phase==3),1)
+
     def plan(self, half):
         sizes = (half//8,half//2-half//8)
         a = np.concatenate([np.fromiter(stream,np.int64,k) for stream,k in zip(self.streams,sizes)])
         phase = (self.phase[a]+self.visits[a])%10
-        # Three clean slots per twenty inputs. Each branch has >=6 corruptions in eight visits.
-        clean = np.stack(((phase==0)|(phase==6),phase==3),1)
+        clean = self.clean_slots(a,phase)
         idx = (self.start[a]+self.counts[a])%self.rounds
         np.add.at(self.visits,a,1)
         np.add.at(self.counts,a,(~clean).astype(np.int32))
