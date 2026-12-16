@@ -68,13 +68,13 @@ def contract(side,key,src):
                 clean_basis_rows=1024,rank=RANK,n=b.N[side])
 
 
-def train(side,key,folder,smoke=False):
+def train(side,key,folder,smoke=False,*,builder=CyclePosterior,lossfn=losses,describe=contract):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     mates=np.load(src/"mate.npy",allow_pickle=False)
     seed=SEED
     torch.manual_seed(seed)
-    net=CyclePosterior(key,b.N[side])
+    net=builder(key,b.N[side])
     net.prepare(bank,seed)
     net=net.cuda()
     sampler=Replay(mates,b.ROLES[side][0],side,seed,src,"uniform")
@@ -102,12 +102,12 @@ def train(side,key,folder,smoke=False):
         opt.zero_grad(set_to_none=True)
         # Let the timing and inverse begin converging before the frozen reader guides IQ.
         strength=1. if smoke else min(1.,max(0.,(step/total-.05)/.15))
-        value,keep,stats=losses(net,ref,project,cache,side,batch,strength)
+        value,keep,stats=lossfn(net,ref,project,cache,side,batch,strength)
         if not value.isfinite():
             raise FloatingPointError("Non-finite loss")
         value.backward()
         norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
-        if smoke and (norm<=0 or net.channel[-1].weight.grad.norm()<=0 or net.decode[-1].weight.grad.norm()<=0):
+        if smoke and (norm<=0 or not net.valid_gradient()):
             raise ValueError("Incomplete restoration gradient")
         opt.step()
         sched.step()
@@ -133,7 +133,7 @@ def train(side,key,folder,smoke=False):
     b.save(folder/"coverage.json",coverage)
     export(folder/"final.pt",net)
     params=sum(p.numel() for p in net.parameters())
-    b.save(folder/"frozen.json",dict(contract(side,key,src),params=params,trainable=params,
+    b.save(folder/"frozen.json",dict(describe(side,key,src),params=params,trainable=params,
            pseudo_accepted=int(accepted),pseudo_exposure=exposure,peak_MiB=torch.cuda.max_memory_allocated()//2**20,
            seconds=time.monotonic()-tic))
     print("FROZEN",side,key,flush=True)

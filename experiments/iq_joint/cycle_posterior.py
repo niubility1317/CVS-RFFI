@@ -127,6 +127,9 @@ class CyclePosterior(nn.Module):
         self.basis.copy_(basis)
         self.eigen.copy_(eigen)
 
+    def valid_gradient(self):
+        return self.channel[-1].weight.grad.norm()>0 and self.decode[-1].weight.grad.norm()>0
+
     def source_omissions(self):
         return ["raw","full","time","cycle","phase"]+(
             ["inverse"] if self.use_channel else [])+(["subspace"] if self.use_basis else [])

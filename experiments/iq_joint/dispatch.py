@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="cycle_posterior":
+    if measurement=="wave_consistency":
+        from wave_consistency_run import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="wave_consistency_run.py"
+        min_free=7800
+    elif measurement=="cycle_posterior":
         from cycle_posterior_run import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="cycle_posterior_run.py"
@@ -413,7 +418,7 @@ def schedule(measurement=False):
         if failed and not running:
             break
         if running or queue:
-            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior") and not any(k.endswith("-smoke") for k in running) else 12)
+            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency") and not any(k.endswith("-smoke") for k in running) else 12)
     if failed:
         raise RuntimeError(str(failed))
     save(root/"remote_complete.json",state)
@@ -421,6 +426,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
