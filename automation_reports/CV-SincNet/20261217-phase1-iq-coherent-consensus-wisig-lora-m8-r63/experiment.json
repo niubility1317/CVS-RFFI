@@ -1,0 +1,750 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63",
+  "group_id": "iq-coherent-consensus-20261217",
+  "display_name": "固定分侧模型的波形相干联合恢复",
+  "description": "只读同侧来源。两路或三路独立物理恢复在单包内做连续相干估计。固定校准，无新增训练，全程原始 PAMF 评测。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "parameter_free",
+    "coherent_consensus",
+    "fixed_reader",
+    "one_packet"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261213-phase1-lora-pamf18-sat-m3-r02",
+    "20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02",
+    "20261215-phase1-iq-measurement-wisig-lora-m8-r04",
+    "20261215-phase1-iq-many-wisig-lora-m10-r17",
+    "20261215-phase1-iq-efficient-wisig-lora-m16-r29",
+    "20261215-phase1-iq-physical-traces-wisig-lora-m2-r30",
+    "20261215-phase1-iq-physical-rx-wisig-m24-r35",
+    "20261215-phase1-iq-physical-rx-completion-wisig-m23-r36",
+    "20261216-phase1-iq-observable-n5-wisig-lora-m16-r37",
+    "20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60",
+    "20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户明确要求跳出旧版本局部改动，重新设计高性能统一恢复器，冻结 PAMF，保持各自数据与权重分离。",
+  "code": {
+    "commit": "2993279b2568c0bd87d424d926cadf92f70acc86",
+    "checkout": "E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off, local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "panel.py packet_blocks_5_seed_2026121581: WiSig 25200 cross_rx+8400 cross_both in registered order, LoRa 400 per RX on 15 RX in original acquisition blocks. Same 7 views. WiSig training: original IQ storage IDs mapped to actual F0 receiver assignments, r35 holdout.",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11,
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261123-phase1-wisig-r69-paired-main-m6-r01/full_views ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "12 simulated source observations per packet. WiSig corrected r35 per-physical-RX, LoRa original r02/r17 and r30. Aligned exact trajectories and independent at inference."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Development screen on fixed 20% sample of already exposed simulated practical test. No full population claim."
+  },
+  "checkpoint": {
+    "initialization": "Inference-only, no new weights fitted. Compose frozen estimates per dataset and never read a PAMF output in the inverse.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/wisig/O7/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/wisig/CP3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/wisig/WC3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/lora/O7/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/lora/CP3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/lora/WC3/final.pt"
+    ],
+    "contract_check_ref": "experiments/iq_joint/export_unified_g.py, export_long.py and coherent_consensus_run.py",
+    "provenance_verdict": "WiSig Z0 from corrected r35, LoRa N5 from r04. O7 uses only that side and the nominal last step. CP3 and WC3 trained independently from scratch with identical physical source mapping, no identity labels, no target optimization or trainable readers. All six checkpoints checked against roles and immutable seeds before loading.",
+    "selection_rule": "O7 designated historical measurement, CP3 and WC3 complete designs. No target ranking, training or adaptive choice."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63",
+    "gpu_policy": "N607 GPUs 0 to 7, one r63 worker per GPU. At admission require >=7800 MiB free and fewer than 2 Python GPU jobs. Local independent LoRa scoring.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu dispatch.py coherent_consensus > controller.log 2>&1 < /dev/null &  / local C:/Users/lh594/.conda/envs/ssr-gpu/python.exe -X utf8 -B -u E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/experiments/iq_joint/collect.py coherent_consensus",
+    "stop_rule": "Stop new dispatch on smoke failure, technical failure, nonfinite values, invalid contract, collision or incomplete output. Let healthy workers finish. No performance stop."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "logs",
+    "final.pt",
+    "frozen.json",
+    "ablation.json",
+    "predictions.npz",
+    "complete.json",
+    "metrics.json",
+    "results.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro F1",
+      "fix",
+      "harm",
+      "paired delta",
+      "interaction",
+      "median edit",
+      "source NMSE",
+      "held-U measurement error",
+      "branch withdrawal",
+      "source agreement regained and lost"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "receiver",
+      "day",
+      "tx",
+      "split",
+      "view"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/{side}/{arm}/predictions.npz",
+    "scorer_ref": "experiments/iq_joint/score.py after full frozen row; WiSig N607, LoRa Windows"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-CC0",
+      "method": "CC0",
+      "purpose": "整包相位和幅度配准",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 33600,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-physical-rx-wisig-m24-r35/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/wisig/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/wisig/CP3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3"
+        ],
+        "method": "scalar",
+        "steps": 0,
+        "g_params": 3410212,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/wisig/CC0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/wisig-predict-CC0.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict wisig CC0 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py score wisig CC0",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-CC1",
+      "method": "CC1",
+      "purpose": "相位及幅度配准加频率斜率校正",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 33600,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-physical-rx-wisig-m24-r35/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/wisig/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/wisig/CP3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3"
+        ],
+        "method": "ramp",
+        "steps": 0,
+        "g_params": 3410212,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/wisig/CC1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/wisig-predict-CC1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict wisig CC1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py score wisig CC1",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-CC2",
+      "method": "CC2",
+      "purpose": "三路同坐标的连续波形估计",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 33600,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-physical-rx-wisig-m24-r35/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/wisig/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/wisig/CP3/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/wisig/WC3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3",
+          "WC3"
+        ],
+        "method": "three",
+        "steps": 0,
+        "g_params": 5492849,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/wisig/CC2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/wisig-predict-CC2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict wisig CC2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py score wisig CC2",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-CC3",
+      "method": "CC3",
+      "purpose": "每 16 点按误差迭代求解共同波形",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "wisig",
+        "L_s": 6300,
+        "U_s": 56700,
+        "held_U": 300,
+        "V": 27000,
+        "test_n": 33600,
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-physical-rx-wisig-m24-r35/wisig",
+        "recognizer": "WiSig Main F0 3view E50",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/wisig/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/wisig/CP3/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/wisig/WC3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3",
+          "WC3"
+        ],
+        "method": "coupled",
+        "steps": 0,
+        "g_params": 5492849,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/wisig/CC3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/wisig-predict-CC3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict wisig CC3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py score wisig CC3",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-CC0",
+      "method": "CC0",
+      "purpose": "整包相位和幅度配准",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 6000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/lora/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/lora/CP3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3"
+        ],
+        "method": "scalar",
+        "steps": 0,
+        "g_params": 3410212,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/lora/CC0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/lora-predict-CC0.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict lora CC0",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-CC1",
+      "method": "CC1",
+      "purpose": "相位及幅度配准加频率斜率校正",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 6000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/lora/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/lora/CP3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3"
+        ],
+        "method": "ramp",
+        "steps": 0,
+        "g_params": 3410212,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/lora/CC1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/lora-predict-CC1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict lora CC1",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-CC2",
+      "method": "CC2",
+      "purpose": "三路同坐标的连续波形估计",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 6000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/lora/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/lora/CP3/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/lora/WC3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3",
+          "WC3"
+        ],
+        "method": "three",
+        "steps": 0,
+        "g_params": 5492849,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/lora/CC2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/lora-predict-CC2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict lora CC2",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "lora-CC3",
+      "method": "CC3",
+      "purpose": "每 16 点按误差迭代求解共同波形",
+      "config_ref": "experiments/iq_joint/coherent_consensus_run.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63-release/coherent_consensus_run.py",
+      "data_overrides": {
+        "side": "lora",
+        "L_s": 2800,
+        "U_s": 25200,
+        "held_U": 300,
+        "V": 12000,
+        "test_n": 6000,
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora",
+        "recognizer": "LoRa only six-segment E112",
+        "panel": "packet_blocks_5_seed_2026121581",
+        "student_update": false,
+        "student_to_restorer": false,
+        "uses_L_truth": false,
+        "exact_label_inference": false,
+        "primary_readout": "restored",
+        "measure_modes": [
+          "raw",
+          "restored"
+        ],
+        "parent": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261216-phase1-iq-observable-n5-wisig-lora-m16-r37/lora/O7/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60/lora/CP3/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61/lora/WC3/final.pt"
+        ],
+        "model_components": [
+          "O7",
+          "CP3",
+          "WC3"
+        ],
+        "method": "coupled",
+        "steps": 0,
+        "g_params": 5492849,
+        "g_trainable": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122611,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "No new model seed. O7 and both scratch models retain original frozen seeds. Panel 2026121581.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "No new training. Fixed IQ consensus.",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 optimization steps. Frozen test panel, same physical slots.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/lora/CC3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63/logs/lora-predict-CC3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu coherent_consensus_run.py predict lora CC3",
+      "expected_artifacts": [
+        "final.pt",
+        "frozen.json",
+        "ablation.json",
+        "complete.json",
+        "predictions.npz",
+        "metrics.json",
+        "results.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "No optimization. Same-side O7, complete CP3 and complete WC3, all original source-only final steps. No reader as input to G. Keep original PAMF as external measurement only. All four designs tested.",
+    "Source-only paired check on 50 held packets per dataset before these predictions. Fixed CC0 through CC3. Compare against O7, CP3, WC3, N5 and adjacent paired variants. Original panel is exposed.",
+    "Require improvement on both sides, clean decline <=0.25 pp each. Practical target mean +1 pp and each +0.5 pp vs O7 with the same clean limit."
+  ],
+  "registered_at": "2026-12-16T21:27:02+00:00"
+}
