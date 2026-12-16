@@ -171,11 +171,13 @@ def predict(side,arm,out):
 
 
 @torch.no_grad()
-def predict_native(side,arm,out,net,*,reader_path=None):
+def predict_native(side,arm,out,net,*,reader_path=None,cross=None):
     from predict import modes
     from fit import fine_reader
     ref,exact,_=b.get_reader(side)
     tuned = None if reader_path is None else load(reader_path,fine_reader(ref,side)).requires_grad_(False)
+    if (cross is not None)!=("old_student_g" in modes(arm)) or (cross is not None and tuned is None):
+        raise ValueError("Incomplete crossed readouts")
     held(side,arm,out,net,ref,exact)
     start=time.monotonic()
     values={}
@@ -192,6 +194,13 @@ def predict_native(side,arm,out,net,*,reader_path=None):
             predictions=list(decide(ref,inputs,side).chunk(2))
             if tuned is not None:
                 predictions.extend(decide(tuned,inputs,side).chunk(2))
+            if cross is not None:
+                n5,old_student=cross
+                original=n5(y)
+                if not torch.isfinite(original).all():
+                    raise FloatingPointError("Non-finite parent restoration")
+                predictions.append(decide(old_student,inputs[len(y):],side))
+                predictions.append(decide(tuned,exact(original),side))
             edit=(power(z-y).mean(1)/power(y).mean(1).clamp_min(1e-18)).sqrt()
             rows.append(np.asarray(torch.stack([*predictions,edit],1).cpu().tolist(),dtype=np.float32))
         values[group+"__"+view]=np.concatenate(rows)

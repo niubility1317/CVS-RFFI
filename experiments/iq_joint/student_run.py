@@ -117,7 +117,7 @@ def prepare(side,*,smoke=False):
     print("SOURCE_CACHED",side,total,data["seconds"],flush=True)
 
 
-def train(side,arm,folder,smoke_data=None,*,row=None,loader=None):
+def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None):
     row=row or arm
     torch.manual_seed(SEED)
     src,origin=joint.origin(side)
@@ -183,14 +183,17 @@ def train(side,arm,folder,smoke_data=None,*,row=None,loader=None):
                 raise ValueError("Bad student output")
         print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
         return
-    with (origin/"final.pt").open("rb") as old,(folder/"final.pt").open("xb") as new:
+    if frozen_g is None:
+        frozen_g=(origin,sum(p.numel() for p in ActionN5("AF0").parameters()),6000+LONG_STEPS[side])
+    g_dir,g_params,base_steps=frozen_g
+    with (g_dir/"final.pt").open("rb") as old,(folder/"final.pt").open("xb") as new:
         shutil.copyfileobj(old,new)
     export(folder/"reader.pt",student)
     b.save(folder/"coverage.json",data["coverage"])
-    b.save(folder/"frozen.json",dict(**data["meta"],stage=row,base_steps=6000+LONG_STEPS[side],
+    b.save(folder/"frozen.json",dict(**data["meta"],stage=row,base_steps=base_steps,
         teacher=True,student_to_g=False,g_updated=False,f_updated=True,feedback_steps=0,
         pseudo_accepted=accepted,pseudo_exposure=exposure,labelled_identity_updates=True,
-        params=sum(p.numel() for p in ActionN5("AF0").parameters()),trainable=sum(p.numel() for p in params),
+        params=g_params,trainable=sum(p.numel() for p in params),
         raw_slots=steps*width if arm in DIRECT else steps*width//2 if arm in MIX else 0,
         student_lr=lr,cache_seconds=data["seconds"],peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start))

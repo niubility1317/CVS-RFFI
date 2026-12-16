@@ -46,17 +46,17 @@ def check_exposure(kind,coverage):
             raise ValueError("Hard draw coverage shortfall")
 
 
-def prepare(side,kind,*,smoke=False):
+def prepare(side,kind,*,smoke=False,restorer=None,output=None,info=None):
     src,origin=st.joint.origin(side)
     bank=st.training_bank(side,src)
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nL=b.ROLES[side][0]
     sampler=Replay(mates,nL,side,st.SEED,src,kind)
     ref,exact,project=b.get_reader(side)
-    net=load(origin/"final.pt",ActionN5("AF0")).cuda().eval().requires_grad_(False)
+    net=restorer if restorer is not None else load(origin/"final.pt",ActionN5("AF0")).cuda().eval().requires_grad_(False)
     width=16 if side=="lora" else 96
     count=1 if smoke else STEPS[side]
-    data=dict(meta=metadata(side,src,origin,kind),ids=torch.empty(width*count,dtype=torch.long),
+    data=dict(meta=info if info is not None else metadata(side,src,origin,kind),ids=torch.empty(width*count,dtype=torch.long),
               dose=torch.empty(width*count,2))
     start=time.monotonic()
     with torch.no_grad():
@@ -85,7 +85,9 @@ def prepare(side,kind,*,smoke=False):
         if not all(t.isfinite().all() for t in data[key].split(4096)):
             raise ValueError("Nonfinite replay input")
     data["seconds"]=time.monotonic()-start
-    with (b.RUNS/RUN/side/(kind+".pt")).open("xb") as out:
+    if output is None:
+        output=b.RUNS/RUN/side/(kind+".pt")
+    with output.open("xb") as out:
         torch.save(data,out)
     print("SOURCE_CACHED",side,kind,data["seconds"],flush=True)
 
@@ -93,9 +95,13 @@ def prepare(side,kind,*,smoke=False):
 def source(side,src,origin,row):
     kind=strategy(row)
     data=torch.load(b.RUNS/RUN/side/(kind+".pt"),map_location="cpu",weights_only=True)
+    return validate_stream(data,side,kind,metadata(side,src,origin,kind))
+
+
+def validate_stream(data,side,kind,expected):
     n=STEPS[side]*(16 if side=="lora" else 96)
     shape=(n,6,2,256) if side=="lora" else (n,2,256)
-    if (data["meta"]!=metadata(side,src,origin,kind) or data["ids"].shape!=(n,) or
+    if (data["meta"]!=expected or data["ids"].shape!=(n,) or
             data["restored"].shape!=shape or data["dose"].shape!=(n,2) or
             not torch.equal(data["ids"][::2],data["ids"][1::2])):
         raise ValueError("Incompatible replay stream")
