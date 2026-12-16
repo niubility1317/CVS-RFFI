@@ -33,6 +33,11 @@ def schedule(measurement=False):
         root=ROOT.parent/RUN
         runner="noise_action_run.py"
         min_free=7800
+    elif measurement=="local_replay":
+        from local_replay_run import RUN, ARMS as arms, STREAMS, stream
+        root=ROOT.parent/RUN
+        runner="local_replay_run.py"
+        min_free=7800
     elif measurement=="cross_replay":
         from cross_replay_run import RUN, ARMS as arms, STREAMS, stream
         root=ROOT.parent/RUN
@@ -260,7 +265,7 @@ def schedule(measurement=False):
                 add("smoke",runner,["smoke"],["build"],None)
             else:
                 add("smoke",runner,["smoke"],[],None)
-            if measurement=="cross_replay" and side=="wisig":
+            if measurement=="local_replay" or (measurement=="cross_replay" and side=="wisig"):
                 for draw in STREAMS:
                     add(draw,runner,[draw],["smoke"],draw+".pt")
             if measurement=="replay_student":
@@ -275,7 +280,7 @@ def schedule(measurement=False):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
                 previous=side+("-prepare" if measurement=="student" else "-smoke")
-                if measurement=="cross_replay" and side=="wisig":
+                if measurement=="local_replay" or (measurement=="cross_replay" and side=="wisig"):
                     previous=side+"-"+stream(arm)
                 if measurement=="replay_student":
                     previous=side+"-"+strategy(arm)
@@ -365,7 +370,7 @@ def schedule(measurement=False):
         if failed and not running:
             break
         if running or queue:
-            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action") and not any(k.endswith("-smoke") for k in running) else 12)
+            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay") and not any(k.endswith("-smoke") for k in running) else 12)
     if failed:
         raise RuntimeError(str(failed))
     save(root/"remote_complete.json",state)
@@ -373,6 +378,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)

@@ -4,12 +4,13 @@ import sys
 import torch
 import bindings as b
 import centered_run as dc
+import noise_action_run as na
 import physical_rank_run as lr
 import replay_student_run as rs
 import student_run as st
 from fit import fine_reader, load, policy
 from measure_run import predict_native
-from panel import CROSS_REPLAY_ARMS as ARMS
+from panel import CROSS_REPLAY_ARMS as ARMS, LOCAL_REPLAY_ARMS
 from predict import decide
 
 RUN="20261216-phase1-iq-cross-replay-recovery-wisig-lora-m48-r51"
@@ -17,9 +18,22 @@ PREVIOUS="20261216-phase1-iq-cross-replay-wisig-lora-m48-r49"
 PARENTS=("LR2","HR5","DC0","DC1")
 STREAMS=tuple(key+"-"+kind for kind in rs.STRATEGIES for key in PARENTS)
 PARAMS=2077517
+LOCAL_RUN="20261216-phase1-iq-local-cross-replay-wisig-lora-m64-r52"
+LOCAL_STREAMS=tuple(key+"-"+na.LocalStudy(key).strategy for key in na.ARMS)
+
+
+def parameter_count(key):
+    if key in na.ARMS:
+        return (2118545,2118545,2118545,2118545,2118642,2118739,2118739,2077711)[na.ARMS.index(key)//2]
+    return PARAMS
 
 
 def axes(row):
+    if row in LOCAL_REPLAY_ARMS:
+        group,fast=divmod(LOCAL_REPLAY_ARMS.index(row),2)
+        key=na.ARMS[group]
+        kind=na.LocalStudy(key).strategy
+        return key,kind,"RS"+str((4 if kind=="fresh" else 0)+fast)
     if row not in ARMS:
         raise ValueError("Unknown crossed row")
     group,index=divmod(ARMS.index(row),6)
@@ -32,6 +46,8 @@ def stream(row):
 
 
 def parent_dir(side,key):
+    if side in b.SIDES and key in na.ARMS:
+        return b.RUNS/na.RUN/side/key
     if side not in b.SIDES or key not in PARENTS:
         raise ValueError("Unknown crossed parent")
     return b.RUNS/(dc.RUN if key in dc.ARMS else lr.RUN)/side/key
@@ -39,7 +55,7 @@ def parent_dir(side,key):
 
 def check_parent(meta,side,src,origin,key):
     expected=st.meta(side,src,origin)
-    expected.update(stage=key,params=PARAMS,teacher=True,student_to_g=False,
+    expected.update(stage=key,params=parameter_count(key),teacher=True,student_to_g=False,
                     g_updated=True,feedback_steps=0,base_steps=6000+st.LONG_STEPS[side])
     if any(meta[k]!=v for k,v in expected.items()):
         raise ValueError("Incompatible low-rank source or parent")
@@ -52,9 +68,12 @@ def metadata(side,src,origin,key,kind):
 
 
 def restorer(folder,key):
-    if key not in PARENTS:
+    if key in na.ARMS:
+        model=na.LocalN5(key)
+    elif key in PARENTS:
+        model=dc.CalibratedN5(key) if key in dc.ARMS else lr.PhysicalN5(lr.config(key)[0])
+    else:
         raise ValueError(key)
-    model=dc.CalibratedN5(key) if key in dc.ARMS else lr.PhysicalN5(lr.config(key)[0])
     return load(folder/"final.pt",model).cuda().eval().requires_grad_(False)
 
 
@@ -72,10 +91,12 @@ def reference(side,src,origin,old):
     return load(base/"reader.pt",fine_reader(ref,side)).eval().requires_grad_(False)
 
 
-def stream_folder(side):
+def stream_folder(side,local=False):
     # The stopped r49 controller completed all twelve LoRa streams, no WiSig stream.
     if side not in b.SIDES:
         raise ValueError(side)
+    if local:
+        return b.RUNS/LOCAL_RUN/side
     return b.RUNS/(PREVIOUS if side=="lora" else RUN)/side
 
 
@@ -87,7 +108,7 @@ def mapped(path):
 def source(side,src,origin,row):
     key,kind,_=axes(row)
     info=metadata(side,src,origin,key,kind)
-    data=mapped(stream_folder(side)/(stream(row)+".pt"))
+    data=mapped(stream_folder(side,row in LOCAL_REPLAY_ARMS)/(stream(row)+".pt"))
     rs.validate_stream(data,side,kind,info)
     # Compare actual sampled packet order and same-call signal/noise powers, not classifications.
     original=mapped(b.RUNS/rs.RUN/side/(kind+".pt"))
@@ -102,19 +123,22 @@ def check_pair(data,original,expected):
         raise ValueError("Training observations differ from matched N5 stream")
 
 
-def run(stage,side,row=None):
+def run(stage,side,row=None,*,local=False):
+    arms,streams,run_id=(LOCAL_REPLAY_ARMS,LOCAL_STREAMS,LOCAL_RUN) if local else (ARMS,STREAMS,RUN)
+    if stage in ("train","predict","score") and row not in arms:
+        raise ValueError("Wrong crossed experiment")
     if side not in b.SIDES:
         raise ValueError(side)
-    if stage=="score" and side=="wisig" and row in ARMS:
+    if stage=="score" and side=="wisig":
         from score import score
-        return score(b.RUNS/RUN/side/row,side,row)
-    if stage not in (*STREAMS,"smoke","train","predict"):
+        return score(b.RUNS/run_id/side/row,side,row)
+    if stage not in (*streams,"smoke","train","predict"):
         raise ValueError("Unsupported stage or independent LoRa scoring required")
     src,origin=st.joint.origin(side)
-    out=b.RUNS/RUN/side
+    out=b.RUNS/run_id/side
     if stage=="smoke":
         # Exercise the actual mapping route before any training starts.
-        if side=="lora":
+        if not local and side=="lora":
             for name in ARMS[::2]:
                 source(side,src,origin,name)
         else:
@@ -127,8 +151,9 @@ def run(stage,side,row=None):
             sample=sample/st.power(sample).mean(1,True).sqrt()
             n5=load(origin/"final.pt",st.ActionN5("AF0")).cuda().eval().requires_grad_(False)
             old_input=exact(n5(sample))
-            for key in PARENTS:
-                info=metadata(side,src,origin,key,"fresh")
+            for key in (na.ARMS if local else PARENTS):
+                kind=na.LocalStudy(key).strategy if local else "fresh"
+                info=metadata(side,src,origin,key,kind)
                 g=restorer(parent_dir(side,key),key)
                 feat=exact(g(sample))
                 if feat.shape!=old_input.shape or not torch.isfinite(feat).all():
@@ -137,8 +162,8 @@ def run(stage,side,row=None):
                 ref=reference(side,src,origin,old)
                 decide(ref,torch.cat((old_input,feat)),side)
         return rs.prepare(side,"fresh",smoke=True,restorer=g,info=info)
-    if stage in STREAMS:
-        if side=="lora":
+    if stage in streams:
+        if not local and side=="lora":
             raise ValueError("Reuse the finished LoRa stream")
         key,kind=stage.split("-")
         info=metadata(side,src,origin,key,kind)
@@ -150,7 +175,7 @@ def run(stage,side,row=None):
     if stage=="train":
         base_steps=6000+st.LONG_STEPS[side]+st.STEPS[side]
         return st.train(side,method,folder,row=row,loader=source,
-                        frozen_g=(parent_dir(side,key),PARAMS,base_steps))
+                        frozen_g=(parent_dir(side,key),parameter_count(key),base_steps))
     meta=b.read(folder/"frozen.json")
     expected=metadata(side,src,origin,key,kind)
     expected.update(stage=row,g_updated=False,f_updated=True,student_lr=st.hyper(method))

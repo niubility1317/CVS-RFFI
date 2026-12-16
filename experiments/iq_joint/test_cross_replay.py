@@ -52,3 +52,27 @@ class CrossReplayTests(unittest.TestCase):
                     ("meta",{"side":"wisig"})):
             with self.assertRaises(ValueError):
                 c.check_pair(data,{**data,k:v},data["meta"])
+
+    def test_local_cross_and_both_learning_rates(self):
+        self.assertEqual(len(c.LOCAL_REPLAY_ARMS),32)
+        self.assertEqual(len(set(c.LOCAL_STREAMS)),16)
+        for i,key in enumerate(c.na.ARMS):
+            net=c.na.LocalN5(key)
+            self.assertEqual(sum(p.numel() for p in net.parameters()),c.parameter_count(key))
+            for j in range(2):
+                row=c.LOCAL_REPLAY_ARMS[2*i+j]
+                parent,kind,ref=c.axes(row)
+                self.assertEqual(parent,key)
+                self.assertEqual(kind,c.na.LocalStudy(key).strategy)
+                self.assertEqual(c.rs.strategy(ref),kind)
+                self.assertEqual(c.st.hyper(c.rs.base_method(ref)),(2.e-6,8.e-6)[j])
+                self.assertIn(c.stream(row),c.LOCAL_STREAMS)
+                self.assertIn(row,SCREEN_ARMS)
+                self.assertEqual(modes(row),modes("CX00"))
+                for side in ("lora","wisig"):
+                    self.assertEqual(c.stream_folder(side,True),c.b.RUNS/c.LOCAL_RUN/side)
+                    self.assertEqual(c.parent_dir(side,key),c.b.RUNS/c.na.RUN/side/key)
+        with self.assertRaises(ValueError):
+            c.run("train","lora","XA00")
+        with self.assertRaises(ValueError):
+            c.run("train","wisig","CX00",local=True)
