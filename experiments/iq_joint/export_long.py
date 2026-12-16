@@ -82,8 +82,10 @@ def read_continuation(root,side,key):
     return load(folder/"final.pt",Observable(key)).eval().requires_grad_(False)
 
 
-def export(root,base_bundle=None,*,actions=False,anchors=False):
+def export(root,base_bundle=None,*,actions=False,anchors=False,joint=False):
     dest=root/("Actions" if actions or anchors else "Study" if base_bundle else "LongIQ")
+    if joint:
+        dest=root/"Joint"
     (dest/"models").mkdir(parents=True,exist_ok=False)
     shutil.copyfile(Path(__file__).with_name("restore_long.py"),dest/"restore.py")
     versions=("N5","Q6")
@@ -99,6 +101,23 @@ def export(root,base_bundle=None,*,actions=False,anchors=False):
         from gain_probe import read_action as constructor
         from panel import ANCHOR_ARMS, ACTION_ARMS
         versions=ANCHOR_ARMS if anchors else ACTION_ARMS
+    if joint:
+        from action_n5 import ActionN5
+        from action_seeds_run import SEEDS
+        from observable_run import WISIG_PARENT, STEPS
+        from many import RUN as LORA_PARENT
+        versions=tuple(a+d for a in ("AF8","AF9") for d in "ABC")
+        def constructor(root,side,key):
+            parent=b.RUNS/WISIG_PARENT/side/"Z0" if side=="wisig" else b.RUNS/LORA_PARENT/side/"N5"
+            src=b.RUNS/b.RX_RUN/side if side=="wisig" else b.LEGACY_PARENT/side
+            folder=root/side/key
+            m=b.read(folder/"frozen.json")
+            fields=("side","stage","source","parent","seed","steps","reader_seed","target_reads",
+                    "U_label_reads","f_updated","student_to_g")
+            if tuple(m[f] for f in fields)!=(side,key,src.as_posix(),parent.as_posix(),SEEDS[key[-1]],
+                    STEPS[side],2026092701 if side=="wisig" else 2026092702,0,0,True,key.startswith("AF9")):
+                raise ValueError("Joint control mismatch")
+            return load(folder/"final.pt",ActionN5("AF0")).eval().requires_grad_(False)
     checks=[]
     for side in b.SIDES:
         y,_=held(root,side)
@@ -151,6 +170,8 @@ if __name__=="__main__":
         export(Path(sys.argv[2]))
     elif sys.argv[1]=="quality":
         diagnose(Path(sys.argv[2]),quality=True)
+    elif sys.argv[1]=="joint":
+        export(Path(sys.argv[2]),joint=True)
     elif sys.argv[1]=="anchors":
         export(Path(sys.argv[2]),Path(sys.argv[3]),anchors=True)
     elif sys.argv[1]=="actions":

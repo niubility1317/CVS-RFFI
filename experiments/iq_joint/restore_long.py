@@ -6,12 +6,14 @@ import torch
 
 
 MODELS = Path(__file__).resolve().parent/"models"
-VERSIONS = ("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF","AX") for i in range(9)
-    if (MODELS/f"{prefix}{i}-wisig-cpu.pt").is_file())
+CANDIDATES = (("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF","AX") for i in range(9))
+              +tuple(f"AF{i}{suffix}" for i in (8,9) for suffix in "ABC"))
+VERSIONS = tuple(v for v in CANDIDATES if (MODELS/f"{v}-wisig-cpu.pt").is_file())
+DEFAULT = "N5" if "N5" in VERSIONS else "AF8A"
 
 
 class Restorer:
-    def __init__(self, device=None, *, version="N5"):
+    def __init__(self, device=None, *, version=DEFAULT):
         if version not in VERSIONS:
             raise ValueError(f"Select a bundled model from {VERSIONS}")
         self.version = version
@@ -49,7 +51,7 @@ if __name__=="__main__":
     parser.add_argument("input",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--device",choices=("cpu","cuda"))
-    parser.add_argument("--version",choices=VERSIONS,default="N5")
+    parser.add_argument("--version",choices=VERSIONS,default=DEFAULT)
     args = parser.parse_args()
     restored = Restorer(args.device,version=args.version)(np.load(args.input,allow_pickle=False))
     with args.output.open("xb") as dest:

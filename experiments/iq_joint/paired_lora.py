@@ -15,6 +15,7 @@ RUNS={
     "action":"20261216-phase1-iq-action-n5-wisig-lora-m16-r39",
     "action_all":"20261216-phase1-iq-action-seeds-wisig-lora-m44-r40",
     "anchor":"20261216-phase1-iq-gain-anchor-wisig-lora-m16-r41",
+    "anchor_all":"20261216-phase1-iq-gain-repeats-wisig-lora-m32-r42",
 }
 
 
@@ -34,13 +35,13 @@ def shifts(x,y,rx_draw):
 
 
 def analyze(root,archive,study,out):
-    extra=study in ("repeats","action_all")
-    if study not in ("first","repeats","action","action_all","anchor"):
+    extra=study in ("repeats","action_all","anchor_all")
+    if study not in RUNS or study=="parent":
         raise ValueError(study)
     names=ACTION_ARMS if study=="action" else OBSERVABLE_ARMS
     if study=="action_all":
         names=ACTION_ARMS+ACTION_CONTROLS
-    if study=="anchor":
+    if study in ("anchor","anchor_all"):
         names=ANCHOR_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
@@ -54,11 +55,19 @@ def analyze(root,archive,study,out):
                 stage="action" if k in ACTION_ARMS else study
                 if k in ACTION_CONTROLS:
                     key+="A"
+            if study=="anchor_all" and not suffix:
+                stage="anchor"
             rows[k+suffix]=(folder(stage,key),key)
     if study=="anchor":
         for k in ("AF6","AF7"):
             rows[k]=(folder("action",k),k)
         rows["AF8"]=(folder("action_all","AF8A"),"AF8A")
+    if study=="anchor_all":
+        for k in ("AF0","AF6","AF7","AF8","AF9"):
+            for d in draws:
+                key=k+(d or ("A" if k in ACTION_CONTROLS else ""))
+                source="action_all" if d or k in ACTION_CONTROLS else "action"
+                rows[k+d]=(folder(source,key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -86,11 +95,13 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="anchor":
+    if study in ("anchor","anchor_all"):
         pairs+=[("AX1","AF6"),("AX8","AF7"),("AX4","AX2"),("AX4","AX3"),
                 ("AX5","AX4"),("AX6","AX4"),("AX6","AX5"),("AX4","AX7"),
                 ("AX7","AF8"),("AX5","AX8"),("AX4","AF6")]
         pairs+=[(k,k+"_original") for k in names]
+        if study=="anchor_all":
+            pairs+=[(k,"AF0") for k in names]+[("AX8","AF9"),("AX1","AF8")]
     elif study in ("action","action_all"):
         pairs+=list(zip(names[2:5],names[1:4]))+[("AF5","AF4"),("AF6","AF4"),("AF7","AF6"),
             ("AF7","AF4"),("AF6","AF6_original"),("AF7","AF7_original"),
