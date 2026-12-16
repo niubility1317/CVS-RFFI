@@ -13,6 +13,7 @@ from iq_inverse import power
 from many import RUN as LORA_PARENT
 from physical_rank_run import config,physical_targets,PhysicalN5,ARMS
 from centered_run import CalibratedN5, ARMS as CENTERED_ARMS
+from noise_action_run import LocalN5, ARMS as NOISE_ARMS
 
 
 FIELDS=("log_signal","log_noise","agc","blocked","echo_fraction_root","delay","spread","image")
@@ -27,7 +28,10 @@ def model(root,side,key):
     if tuple(f[t] for t in keys)!=(side,key,src.as_posix(),parent.as_posix(),SEED,STEPS[side],
                                    2026092701 if side=="wisig" else 2026092702,0,0):
         raise ValueError("Wrong low-rank checkpoint")
-    net=CalibratedN5(key) if key in CENTERED_ARMS else PhysicalN5(config(key)[0])
+    if key in NOISE_ARMS:
+        net=LocalN5(key)
+    else:
+        net=CalibratedN5(key) if key in CENTERED_ARMS else PhysicalN5(config(key)[0])
     return load(root/side/key/"final.pt",net).cuda().eval().requires_grad_(False)
 
 

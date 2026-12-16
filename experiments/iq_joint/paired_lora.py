@@ -6,9 +6,10 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS
 
 RUNS={
+    "local_replay":"20261216-phase1-iq-local-cross-replay-wisig-lora-m64-r52",
     "cross_replay":"20261216-phase1-iq-cross-replay-recovery-wisig-lora-m48-r51",
     "noise_action":"20261216-phase1-iq-local-noise-action-wisig-lora-m32-r50",
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -62,6 +63,8 @@ def analyze(root,archive,study,out):
         names=CROSS_REPLAY_ARMS
     if study=="noise_action":
         names=NOISE_ACTION_ARMS
+    if study=="local_replay":
+        names=LOCAL_REPLAY_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -99,6 +102,11 @@ def analyze(root,archive,study,out):
         for key in ("LR2","HR5"):
             rows[key]=(folder("physical_rank",key),key)
         rows["AF8A"]=(folder("action_all","AF8A"),"AF8A")
+    if study=="local_replay":
+        for key in ("RS0","RS1","RS4","RS5"):
+            rows[key]=(folder("replay_student",key),key)
+        for key in NOISE_ACTION_ARMS:
+            rows[key]=(folder("noise_action",key),key)
     if study=="cross_replay":
         for key in LONG_REPLAY_ARMS[:6]:
             rows[key]=(folder("replay_student",key),key)
@@ -130,7 +138,7 @@ def analyze(root,archive,study,out):
         direct=arm in ("ST0","ST1")
         primary="tuned_raw" if direct else "tuned_restored"
         readouts=("restored",primary) if paired else ("restored",)
-        if arm in CROSS_REPLAY_ARMS:
+        if arm in CROSS_REPLAY_ARMS+LOCAL_REPLAY_ARMS:
             readouts+=("old_student_g","new_student_n5")
         for mode in readouts:
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
@@ -144,7 +152,20 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="cross_replay":
+    if study=="local_replay":
+        pairs=[(k,"N5") for k in names]
+        for i,k in enumerate(names):
+            ref=LONG_REPLAY_ARMS[4*((i//2)%2)+i%2]
+            g=NOISE_ACTION_ARMS[i//2]
+            pairs.extend(((k,ref),(k,g),(k,k+"_original"),(k+"_old_student_g",ref),
+                          (k+"_new_student_n5",ref),(k,k+"_old_student_g"),(k,k+"_new_student_n5")))
+            if i>=4:
+                pairs.append((k,names[i-4]))
+            if i%2:
+                pairs.append((k,names[i-1]))
+            if i%4>=2:
+                pairs.append((k,names[i-2]))
+    elif study=="cross_replay":
         pairs=[(k,"N5") for k in names]
         for i,k in enumerate(names):
             ref=LONG_REPLAY_ARMS[i%6]
