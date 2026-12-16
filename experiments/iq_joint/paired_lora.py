@@ -6,7 +6,7 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -18,6 +18,7 @@ RUNS={
     "anchor_all":"20261216-phase1-iq-gain-repeats-wisig-lora-m32-r42",
     "branch":"20261216-phase1-iq-residual-router-wisig-lora-m16-r43",
     "student":"20261216-phase1-iq-frozen-student-wisig-lora-m16-r44",
+    "physical_rank":"20261216-phase1-iq-physical-rank-wisig-lora-m32-r46",
 }
 
 
@@ -47,6 +48,8 @@ def analyze(root,archive,study,out):
         names=ANCHOR_ARMS
     if study in ("branch","student"):
         names=BRANCH_ARMS if study=="branch" else STUDENT_ARMS
+    if study=="physical_rank":
+        names=LOW_RANK_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -72,7 +75,7 @@ def analyze(root,archive,study,out):
                 key=k+(d or ("A" if k in ACTION_CONTROLS else ""))
                 source="action_all" if d or k in ACTION_CONTROLS else "action"
                 rows[k+d]=(folder(source,key),key)
-    if study in ("branch","student"):
+    if study in ("branch","student","physical_rank"):
         for key in ("AF8A","AF9A"):
             rows[key]=(folder("action_all",key),key)
         for key in ("AX1","AX8"):
@@ -107,7 +110,14 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="branch":
+    if study=="physical_rank":
+        pairs+=[(k,"AF8A") for k in names]
+        pairs+=[("LR2","LR1")]+[(k,"LR2") for k in names[3:8]]
+        pairs+=[(f"HR{i+1}",f"HR{i}") for i in (0,2,4,6)]
+        pairs+=[(f"HR{i}",base) for i,base in ((4,"LR2"),(5,"LR2"),(6,"LR3"),(7,"LR3"))]
+        pairs+=[("HR4","HR2"),("HR5","HR3"),("HR6","HR4"),("HR7","HR5")]
+        pairs+=[(k,k+"_original") for k in names]
+    elif study=="branch":
         pairs+=[(k,"AX1" if i%2==0 else "AX8") for i,k in enumerate(names)]
         pairs+=[(k,"AF8A" if i%2==0 else "AF9A") for i,k in enumerate(names)]
         pairs+=[(k,"BR2") for k in ("BR4","BR6","BR8")]

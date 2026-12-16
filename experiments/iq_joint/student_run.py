@@ -117,7 +117,8 @@ def prepare(side,*,smoke=False):
     print("SOURCE_CACHED",side,total,data["seconds"],flush=True)
 
 
-def train(side,arm,folder,smoke_data=None):
+def train(side,arm,folder,smoke_data=None,*,row=None,loader=None):
+    row=row or arm
     torch.manual_seed(SEED)
     src,origin=joint.origin(side)
     bank=training_bank(side,src)
@@ -126,6 +127,8 @@ def train(side,arm,folder,smoke_data=None):
     smoke=smoke_data is not None
     if smoke:
         data=smoke_data
+    elif loader is not None:
+        data=loader(side,src,origin,row)
     else:
         data=torch.load(b.RUNS/RUN/side/"source.pt",map_location="cpu",weights_only=True)
         validate(data,side,src,origin)
@@ -135,7 +138,7 @@ def train(side,arm,folder,smoke_data=None):
     params=[p for p in student.parameters() if p.requires_grad]
     lr=hyper(arm)
     opt=torch.optim.AdamW(params,lr=lr,fused=True,weight_decay=.0005)
-    steps=STEPS[side]
+    steps=data["meta"]["steps"]
     width=16 if side=="lora" else 96
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps,eta_min=1e-7)
     if arm in MIX:
@@ -143,7 +146,8 @@ def train(side,arm,folder,smoke_data=None):
     else:
         packet=data["raw" if arm in DIRECT else "restored"]
     packet=packet.cuda()
-    data.pop("raw")
+    if "raw" in data:
+        data.pop("raw")
     data.pop("restored")
     ids=data["ids"].view(-1,width)
     index=ids.cuda()
@@ -170,7 +174,7 @@ def train(side,arm,folder,smoke_data=None):
         accepted+=int(keep.view(2,width//2)[:,width//8:].sum().item())
         exposure+=3*width//4
         if j in (0,9) or (j+1)%400==0:
-            print("FIT",side,arm,j+1,steps,float(loss.detach()),round(time.monotonic()-start,1),
+            print("FIT",side,row,j+1,steps,float(loss.detach()),round(time.monotonic()-start,1),
                   accepted,exposure,flush=True)
     if smoke:
         with torch.no_grad():
@@ -183,14 +187,14 @@ def train(side,arm,folder,smoke_data=None):
         shutil.copyfileobj(old,new)
     export(folder/"reader.pt",student)
     b.save(folder/"coverage.json",data["coverage"])
-    b.save(folder/"frozen.json",dict(**data["meta"],stage=arm,base_steps=6000+LONG_STEPS[side],
+    b.save(folder/"frozen.json",dict(**data["meta"],stage=row,base_steps=6000+LONG_STEPS[side],
         teacher=True,student_to_g=False,g_updated=False,f_updated=True,feedback_steps=0,
         pseudo_accepted=accepted,pseudo_exposure=exposure,labelled_identity_updates=True,
         params=sum(p.numel() for p in ActionN5("AF0").parameters()),trainable=sum(p.numel() for p in params),
         raw_slots=steps*width if arm in DIRECT else steps*width//2 if arm in MIX else 0,
         student_lr=lr,cache_seconds=data["seconds"],peak_MiB=torch.cuda.max_memory_allocated()//2**20,
         seconds=time.monotonic()-start))
-    print("FROZEN",side,arm,flush=True)
+    print("FROZEN",side,row,flush=True)
 
 
 def run(stage,side,arm=None):

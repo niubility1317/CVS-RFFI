@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="physical_rank":
+    if measurement=="replay_student":
+        from replay_student_run import RUN, ARMS as arms
+        root=ROOT.parent/RUN
+        runner="replay_student_run.py"
+        min_free=7800
+    elif measurement=="physical_rank":
         from physical_rank_run import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="physical_rank_run.py"
@@ -240,6 +245,10 @@ def schedule(measurement=False):
                 add("smoke",runner,["smoke"],["build"],None)
             else:
                 add("smoke",runner,["smoke"],[],None)
+            if measurement=="replay_student":
+                from replay_student_run import STRATEGIES, strategy
+                for draw in STRATEGIES:
+                    add(draw,runner,[draw],["smoke"],draw+".pt")
             if measurement=="student":
                 add("prepare",runner,["prepare"],["smoke"],"source.pt")
             if measurement=="many":
@@ -248,6 +257,8 @@ def schedule(measurement=False):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
                 previous=side+("-prepare" if measurement=="student" else "-smoke")
+                if measurement=="replay_student":
+                    previous=side+"-"+strategy(arm)
                 if measurement=="rx_finish" and arm in JOINT_ARMS:
                     previous=side+"-train-Z0"
                 if measurement=="rx_bound" and arm not in RX_BASE:
@@ -342,6 +353,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
