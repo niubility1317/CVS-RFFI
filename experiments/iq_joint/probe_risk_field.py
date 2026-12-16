@@ -5,12 +5,12 @@ import sys
 import numpy as np
 import torch
 from torch.nn import functional as F
-from risk_field import observations, RiskNet, ARMS
+from risk_field import observations, RiskNet, ARMS, energy
 from export_unified_g import native_model, policy
 from export_long import held
 from coherent_consensus import phase_tie
 from probe_unified_g import source_reader
-from iq_inverse import power
+from iq_inverse import power, delay
 from bindings import VIEWS,read
 from risk_field_run import metadata
 
@@ -30,6 +30,9 @@ def probe(side,base,parent,root,refs,readers,stats,output):
     chunks=[observations(net,v.cuda()) for v in y.split(12)]
     a,delta,feat,size,gap=[torch.cat(q).cpu() for q in zip(*chunks,strict=True)]
     target=x if side=="wisig" else phase_tie(a,x,torch.zeros(len(x),1))[0]
+    # SNR bins describe the received frame. Only the supervised noise field
+    # is aligned to the recovery frame, exactly as in risk_field_run.prepare.
+    noise_field=energy(delay(y-s,-24)) if side=="wisig" else trace[...,12]
     noise=trace[...,12].mean(1)
     signal=trace[...,11].mean(1)
     snr=10*(signal/noise.clamp_min(1.e-10)).log10()
@@ -56,7 +59,7 @@ def probe(side,base,parent,root,refs,readers,stats,output):
                 alpha,sigma=model.rule(predicted,size,gap)
                 if not model.packet:
                     alpha=F.interpolate(alpha[:,None],size=y.size(1),mode="linear",align_corners=False).squeeze(1)
-                expected=noise[:,None] if model.packet else trace[...,12]
+                expected=noise_field.mean(1,True) if model.packet else noise_field
                 log_err=(6*predicted[...,2].mean(0)-expected.clamp_min(1.e-7).log()).abs()
                 z=a+alpha*delta
                 restored=native_model(side,key,root).cuda()
