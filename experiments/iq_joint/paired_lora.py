@@ -6,9 +6,12 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS
 
 RUNS={
+    "local_anchor":"20261216-phase1-iq-local-anchors-wisig-lora-m20-r55",
+    "local_seed":"20261216-phase1-iq-local-paired-seeds-wisig-lora-m36-r53",
+    "mixed_reader":"20261216-phase1-iq-physical-pair-mix-wisig-lora-m36-r54",
     "local_replay":"20261216-phase1-iq-local-cross-replay-wisig-lora-m64-r52",
     "cross_replay":"20261216-phase1-iq-cross-replay-recovery-wisig-lora-m48-r51",
     "noise_action":"20261216-phase1-iq-local-noise-action-wisig-lora-m32-r50",
@@ -43,7 +46,7 @@ def shifts(x,y,rx_draw):
 
 
 def analyze(root,archive,study,out):
-    extra=study in ("repeats","action_all","anchor_all")
+    extra=study in ("repeats","action_all","anchor_all","local_seed")
     if study not in RUNS or study=="parent":
         raise ValueError(study)
     names=ACTION_ARMS if study=="action" else OBSERVABLE_ARMS
@@ -65,6 +68,12 @@ def analyze(root,archive,study,out):
         names=NOISE_ACTION_ARMS
     if study=="local_replay":
         names=LOCAL_REPLAY_ARMS
+    if study=="local_seed":
+        names=NOISE_ACTION_ARMS[1::2]+("RS5",)
+    if study=="mixed_reader":
+        names=MIXED_READER_ARMS
+    if study=="local_anchor":
+        names=LOCAL_ANCHOR_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -79,6 +88,9 @@ def analyze(root,archive,study,out):
                     key+="A"
             if study=="anchor_all" and not suffix:
                 stage="anchor"
+            if study=="local_seed" and not suffix:
+                stage="replay_student" if k=="RS5" else "local_replay"
+                key="RS5" if k=="RS5" else LOCAL_REPLAY_ARMS[2*NOISE_ACTION_ARMS.index(k)+1]
             rows[k+suffix]=(folder(stage,key),key)
     if study=="anchor":
         for k in ("AF6","AF7"):
@@ -116,6 +128,14 @@ def analyze(root,archive,study,out):
         for key in ("DC0","DC1"):
             rows[key]=(folder("centered",key),key)
         rows["AF8A"]=(folder("action_all","AF8A"),"AF8A")
+    if study=="mixed_reader":
+        rows["RS5"]=(folder("replay_student","RS5"),"RS5")
+        rows["XA27"]=(folder("local_replay","XA27"),"XA27")
+    if study=="local_anchor":
+        for key in ("RS1","RS5"):
+            rows[key]=(folder("replay_student",key),key)
+        for key in ("XA25","XA27"):
+            rows[key]=(folder("local_replay",key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -138,7 +158,9 @@ def analyze(root,archive,study,out):
         direct=arm in ("ST0","ST1")
         primary="tuned_raw" if direct else "tuned_restored"
         readouts=("restored",primary) if paired else ("restored",)
-        if arm in CROSS_REPLAY_ARMS+LOCAL_REPLAY_ARMS:
+        if study=="local_seed" and arm in LOCAL_SEED_G+LOCAL_REPLAY_ARMS:
+            readouts=("restored","old_student_g")
+        elif arm in CROSS_REPLAY_ARMS+LOCAL_REPLAY_ARMS+MIXED_READER_ARMS+LOCAL_ANCHOR_ARMS:
             readouts+=("old_student_g","new_student_n5")
         for mode in readouts:
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
@@ -146,13 +168,46 @@ def analyze(root,archive,study,out):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
                     raise ValueError("Mismatch with frozen score")
             suffix="_original" if paired and mode=="restored" else ""
-            if mode in ("old_student_g","new_student_n5"):
+            if study!="local_seed" and mode in ("old_student_g","new_student_n5"):
                 suffix="_"+mode
             hits[name+suffix]=flag
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="local_replay":
+    if study=="local_anchor":
+        pairs=[]
+        for i,k in enumerate(names):
+            ref="RS5" if i%2 else "RS1"
+            base="XA27" if i%2 else "XA25"
+            primary=k+"_old_student_g"
+            pairs.extend(((primary,"N5"),(primary,ref),(primary,base+"_old_student_g"),
+                          (k+"_original",base+"_original"),(primary,k)))
+            if i in (4,5,8,9):
+                pairs.append((primary,names[i-2]+"_old_student_g"))
+            if i>=6:
+                pairs.append((primary,names[i-4]+"_old_student_g"))
+    elif study=="local_seed":
+        pairs=[("RS5","N5")]
+        for i,k in enumerate(names[:-1]):
+            pairs.extend(((k,"N5"),(k,"RS5"),(k+"_original","N5")))
+            if i:
+                pairs.append((k,names[i-1]))
+    elif study=="mixed_reader":
+        prior="XA27_old_student_g"
+        grid=(prior,"XA27")+names
+        pairs=[]
+        for i,k in enumerate(names,2):
+            pairs.extend(((k,"N5"),(k,"RS5"),(k,"XA27"),(k,prior),
+                          (k+"_new_student_n5","RS5"),(k,k+"_new_student_n5")))
+            if i>=5 and i%5>=2:
+                pairs.append((k,grid[i%5]))
+            if i%5>=2 and i>=5:
+                pairs.append((k,grid[i-i%5]))
+            if i%5>=3:
+                pairs.append((k,grid[i-i%5+2]))
+            if i%5==4:
+                pairs.append((k,grid[i-1]))
+    elif study=="local_replay":
         pairs=[(k,"N5") for k in names]
         for i,k in enumerate(names):
             ref=LONG_REPLAY_ARMS[4*((i//2)%2)+i%2]
