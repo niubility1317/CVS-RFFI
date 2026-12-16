@@ -14,10 +14,17 @@ from many import RUN as LORA_PARENT, LONG_STEPS
 from noise_action_run import LocalN5
 from action_run import WISIG_PARENT, STEPS, SEED
 from unified_g_run import UnifiedG, ARMS
-from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS
+from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS
 
 
 def native_model(side,key,root):
+    if key in CONSENSUS_ARMS:
+        from coherent_consensus_run import meta as expected, Consensus
+        folder=root/side/key
+        actual=b.read(folder/"frozen.json")
+        if any(k not in actual or actual[k]!=v for k,v in expected(side,key).items()):
+            raise ValueError("Wrong consensus components")
+        return load(folder/"final.pt",Consensus(key,b.N[side])).eval().requires_grad_(False)
     if key in CYCLE_POSTERIOR_ARMS+WAVE_CONSISTENCY_ARMS+COHERENT_MODES_ARMS:
         if key in COHERENT_MODES_ARMS:
             from coherent_modes_run import CoherentModes as Model, contract

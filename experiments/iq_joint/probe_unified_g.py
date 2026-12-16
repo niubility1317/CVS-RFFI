@@ -14,8 +14,7 @@ from iq_inverse import power, gradient
 from panel import UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS
 
 
-@torch.inference_mode()
-def probe(side,baseline,obs,local,unified,frozen,refs,reader_root,stats_root,out):
+def source_reader(side,reader_root,stats_root):
     if side not in b.SIDES:
         raise ValueError(side)
     sys.path.insert(0,str(stats_root/"Joint"))
@@ -33,6 +32,12 @@ def probe(side,baseline,obs,local,unified,frozen,refs,reader_root,stats_root,out
                torch.view_as_real(x).transpose(1,2).contiguous())
         with torch.jit.optimized_execution(False):
             return torch.cat([reader(batch) for batch in feats.split(10)])
+    return score
+
+
+@torch.inference_mode()
+def probe(side,baseline,obs,local,unified,frozen,refs,reader_root,stats_root,out):
+    score=source_reader(side,reader_root,stats_root)
     y,trace=held(baseline,side)
     with np.load(refs/(side+"-ref.npz"),allow_pickle=False) as data:
         if str(data["side"])!=side:
