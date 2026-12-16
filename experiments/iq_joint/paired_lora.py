@@ -6,7 +6,7 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_TUNED, ACTION_CONTROLS, JOINT_REPEATS, ANCHOR_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -86,12 +86,13 @@ def analyze(root,archive,study,out):
     np.testing.assert_array_equal(strata["rx"],np.repeat(TARGET,400))
     hits={}
     for name,(_,arm) in rows.items():
-        for mode in ("restored","tuned_restored") if arm in ACTION_TUNED+JOINT_REPEATS+ANCHOR_ARMS else ("restored",):
+        paired=name!="N5" and "tuned_restored" in modes(arm)
+        for mode in ("restored","tuned_restored") if paired else ("restored",):
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
             for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
                     raise ValueError("Mismatch with frozen score")
-            hits[name+("_original" if arm in ACTION_TUNED+JOINT_REPEATS+ANCHOR_ARMS and mode=="restored" else "")]=flag
+            hits[name+("_original" if paired and mode=="restored" else "")]=flag
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
