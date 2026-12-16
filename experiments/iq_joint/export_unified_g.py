@@ -14,10 +14,20 @@ from many import RUN as LORA_PARENT, LONG_STEPS
 from noise_action_run import LocalN5
 from action_run import WISIG_PARENT, STEPS, SEED
 from unified_g_run import UnifiedG, ARMS
-from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS
+from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS
 
 
 def native_model(side,key,root):
+    if key in CYCLE_POSTERIOR_ARMS:
+        from cycle_posterior_run import CyclePosterior, contract
+        if side not in b.SIDES:
+            raise ValueError("Unknown source")
+        folder=root/side/key
+        meta=b.read(folder/"frozen.json")
+        src=b.RUNS/b.RX_RUN/side if side=="wisig" else b.LEGACY_PARENT/side
+        if any(k not in meta or meta[k]!=v for k,v in contract(side,key,src).items()):
+            raise ValueError("Wrong cycle posterior contract")
+        return load(folder/"final.pt",CyclePosterior(key,b.N[side])).eval().requires_grad_(False)
     if key=="N5":
         return read_net(root,side,"Z0" if side=="wisig" else "N5")
     if key=="O7":

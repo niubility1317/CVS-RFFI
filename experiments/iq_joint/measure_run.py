@@ -126,6 +126,9 @@ def held(side,arm,out,net,ref,exact):
                 modes.append("joint")
     if arm in CORRECTIONS:
         modes=["raw","full","calibration"]
+    if hasattr(net,"source_omissions"):
+        modes=net.source_omissions()
+        track=False
     summaries={}
     for view in b.VIEWS[1:]:
         obs=np.load(folder/(view+".npy"),mmap_mode="r",allow_pickle=False)
