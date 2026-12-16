@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import torch
@@ -34,6 +35,15 @@ class CrossReplayTests(unittest.TestCase):
                     ("reader_seed",2026092702),("target_reads",1),("U_label_reads",1)):
             with self.assertRaises(ValueError):
                 c.check_parent({**m,k:v},s,src,p,"LR2")
+
+    def test_completed_stream_reuse_and_torch_path(self):
+        for side,run in (("wisig",c.RUN),("lora",c.PREVIOUS)):
+            self.assertEqual(c.stream_folder(side),c.b.RUNS/run/side)
+        with patch.object(c.torch,"load") as reader:
+            c.mapped(Path("original.pt"))
+            reader.assert_called_once_with("original.pt",map_location="cpu",weights_only=True,mmap=True)
+        with self.assertRaises(ValueError):
+            c.stream_folder("unknown")
 
     def test_packet_and_exposure_match(self):
         data={"ids":torch.tensor([4,4,0,0]),"coverage":{"U":6},"dose":torch.eye(2),"meta":{"side":"lora"}}

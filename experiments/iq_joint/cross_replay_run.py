@@ -12,7 +12,8 @@ from measure_run import predict_native
 from panel import CROSS_REPLAY_ARMS as ARMS
 from predict import decide
 
-RUN="20261216-phase1-iq-cross-replay-wisig-lora-m48-r49"
+RUN="20261216-phase1-iq-cross-replay-recovery-wisig-lora-m48-r51"
+PREVIOUS="20261216-phase1-iq-cross-replay-wisig-lora-m48-r49"
 PARENTS=("LR2","HR5","DC0","DC1")
 STREAMS=tuple(key+"-"+kind for kind in rs.STRATEGIES for key in PARENTS)
 PARAMS=2077517
@@ -71,13 +72,25 @@ def reference(side,src,origin,old):
     return load(base/"reader.pt",fine_reader(ref,side)).eval().requires_grad_(False)
 
 
+def stream_folder(side):
+    # The stopped r49 controller completed all twelve LoRa streams, no WiSig stream.
+    if side not in b.SIDES:
+        raise ValueError(side)
+    return b.RUNS/(PREVIOUS if side=="lora" else RUN)/side
+
+
+def mapped(path):
+    # N607 torch accepts str, but not pathlib.Path, with mmap=True.
+    return torch.load(str(path),map_location="cpu",weights_only=True,mmap=True)
+
+
 def source(side,src,origin,row):
     key,kind,_=axes(row)
     info=metadata(side,src,origin,key,kind)
-    data=torch.load(b.RUNS/RUN/side/(stream(row)+".pt"),map_location="cpu",weights_only=True)
+    data=mapped(stream_folder(side)/(stream(row)+".pt"))
     rs.validate_stream(data,side,kind,info)
     # Compare actual sampled packet order and same-call signal/noise powers, not classifications.
-    original=torch.load(b.RUNS/rs.RUN/side/(kind+".pt"),map_location="cpu",weights_only=True,mmap=True)
+    original=mapped(b.RUNS/rs.RUN/side/(kind+".pt"))
     check_pair(data,original,rs.metadata(side,src,origin,kind))
     return data
 
@@ -100,6 +113,14 @@ def run(stage,side,row=None):
     src,origin=st.joint.origin(side)
     out=b.RUNS/RUN/side
     if stage=="smoke":
+        # Exercise the actual mapping route before any training starts.
+        if side=="lora":
+            for name in ARMS[::2]:
+                source(side,src,origin,name)
+        else:
+            for kind in rs.STRATEGIES:
+                old=mapped(b.RUNS/rs.RUN/side/(kind+".pt"))
+                rs.validate_stream(old,side,kind,rs.metadata(side,src,origin,kind))
         _,exact,_=b.get_reader(side)
         with torch.no_grad():
             sample=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)[:4]])
@@ -117,6 +138,8 @@ def run(stage,side,row=None):
                 decide(ref,torch.cat((old_input,feat)),side)
         return rs.prepare(side,"fresh",smoke=True,restorer=g,info=info)
     if stage in STREAMS:
+        if side=="lora":
+            raise ValueError("Reuse the finished LoRa stream")
         key,kind=stage.split("-")
         info=metadata(side,src,origin,key,kind)
         return rs.prepare(side,kind,restorer=restorer(parent_dir(side,key),key),

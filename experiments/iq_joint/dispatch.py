@@ -260,7 +260,7 @@ def schedule(measurement=False):
                 add("smoke",runner,["smoke"],["build"],None)
             else:
                 add("smoke",runner,["smoke"],[],None)
-            if measurement=="cross_replay":
+            if measurement=="cross_replay" and side=="wisig":
                 for draw in STREAMS:
                     add(draw,runner,[draw],["smoke"],draw+".pt")
             if measurement=="replay_student":
@@ -275,7 +275,7 @@ def schedule(measurement=False):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
                 previous=side+("-prepare" if measurement=="student" else "-smoke")
-                if measurement=="cross_replay":
+                if measurement=="cross_replay" and side=="wisig":
                     previous=side+"-"+stream(arm)
                 if measurement=="replay_student":
                     previous=side+"-"+strategy(arm)

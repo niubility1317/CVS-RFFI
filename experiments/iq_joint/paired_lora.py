@@ -6,9 +6,11 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS
 
 RUNS={
+    "cross_replay":"20261216-phase1-iq-cross-replay-recovery-wisig-lora-m48-r51",
+    "noise_action":"20261216-phase1-iq-local-noise-action-wisig-lora-m32-r50",
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
     "first":"20261216-phase1-iq-observable-n5-wisig-lora-m16-r37",
     "repeats":"20261216-phase1-iq-observable-seeds-wisig-lora-m32-r38",
@@ -56,6 +58,10 @@ def analyze(root,archive,study,out):
         names=LONG_REPLAY_ARMS
     if study=="centered":
         names=CENTERED_ARMS
+    if study=="cross_replay":
+        names=CROSS_REPLAY_ARMS
+    if study=="noise_action":
+        names=NOISE_ACTION_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -93,6 +99,15 @@ def analyze(root,archive,study,out):
         for key in ("LR2","HR5"):
             rows[key]=(folder("physical_rank",key),key)
         rows["AF8A"]=(folder("action_all","AF8A"),"AF8A")
+    if study=="cross_replay":
+        for key in LONG_REPLAY_ARMS[:6]:
+            rows[key]=(folder("replay_student",key),key)
+        for key in ("LR2","HR5","DC0","DC1"):
+            rows[key]=(folder("centered" if key.startswith("DC") else "physical_rank",key),key)
+    if study=="noise_action":
+        for key in ("DC0","DC1"):
+            rows[key]=(folder("centered",key),key)
+        rows["AF8A"]=(folder("action_all","AF8A"),"AF8A")
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -114,16 +129,46 @@ def analyze(root,archive,study,out):
         paired=name!="N5" and "tuned_restored" in modes(arm)
         direct=arm in ("ST0","ST1")
         primary="tuned_raw" if direct else "tuned_restored"
-        for mode in ("restored",primary) if paired else ("restored",):
+        readouts=("restored",primary) if paired else ("restored",)
+        if arm in CROSS_REPLAY_ARMS:
+            readouts+=("old_student_g","new_student_n5")
+        for mode in readouts:
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
             for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
                     raise ValueError("Mismatch with frozen score")
-            hits[name+("_original" if paired and mode=="restored" else "")]=flag
+            suffix="_original" if paired and mode=="restored" else ""
+            if mode in ("old_student_g","new_student_n5"):
+                suffix="_"+mode
+            hits[name+suffix]=flag
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="centered":
+    if study=="cross_replay":
+        pairs=[(k,"N5") for k in names]
+        for i,k in enumerate(names):
+            ref=LONG_REPLAY_ARMS[i%6]
+            g=("LR2","HR5","DC0","DC1")[i//6]
+            pairs.extend(((k,ref),(k,g),(k,k+"_original"),(k+"_old_student_g",ref),
+                          (k+"_new_student_n5",ref),(k,k+"_old_student_g"),(k,k+"_new_student_n5")))
+            if i%6>=2:
+                pairs.append((k,names[i-2]))
+            if i%6>=4:
+                pairs.append((k,names[i-4]))
+            if i%2:
+                pairs.append((k,names[i-1]))
+            if i>=12:
+                pairs.append((k,names[i-12]))
+    elif study=="noise_action":
+        pairs=[(k,"N5") for k in names]
+        for i,k in enumerate(names):
+            dc=CENTERED_ARMS[i%2]
+            pairs.extend(((k,dc),(k,"AF8A"),(k,k+"_original"),(k+"_original",dc+"_original")))
+            if i>=2:
+                pairs.extend(((k,names[i-2]),(k+"_original",names[i-2]+"_original")))
+            if i%2:
+                pairs.append((k,names[i-1]))
+    elif study=="centered":
         pairs+=[(k,"AF8A") for k in names]
         pairs+=[(k,"LR2" if i%2==0 else "HR5") for i,k in enumerate(names)]
         pairs+=[("DC2","DC0"),("DC3","DC1"),("DC4","DC2"),("DC5","DC3"),
