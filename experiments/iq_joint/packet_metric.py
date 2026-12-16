@@ -28,7 +28,7 @@ class MetricInverse(nn.Module):
     def source_omissions(self):
         return ["raw","full","reference","cycle","wave","modes"]
 
-    def represent(self,y):
+    def represent(self,y,*,details=False):
         base=self.base(y)
         z,_,logits,estimate=self.cycle(y,aux=True)
         clean,_,shift=logits.softmax(1).split(1,1)
@@ -39,7 +39,8 @@ class MetricInverse(nn.Module):
         # Use three smooth noise regimes. All coefficients are estimated per source.
         x=(estimate[:,7:8]+1.2)/.55
         weights=torch.cat([-(x-c).square() for c in (0.,1.,2.)],1).softmax(1)
-        return base,torch.stack(terms,1),weights
+        result=base,torch.stack(terms,1),weights
+        return (*result,logits,estimate) if details else result
 
     def design(self,terms):
         if not self.expand:

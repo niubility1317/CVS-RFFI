@@ -14,10 +14,17 @@ from many import RUN as LORA_PARENT, LONG_STEPS
 from noise_action_run import LocalN5
 from action_run import WISIG_PARENT, STEPS, SEED
 from unified_g_run import UnifiedG, ARMS
-from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS
+from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS
 
 
 def native_model(side,key,root):
+    if key in RISK_FIELD_ARMS:
+        from risk_field_run import metadata, RiskField
+        folder=root/side/key
+        actual=b.read(folder/"frozen.json")
+        if any(k not in actual or actual[k]!=v for k,v in metadata(side,key).items()):
+            raise ValueError("Wrong risk components")
+        return load(folder/"final.pt",RiskField(key,b.N[side])).eval().requires_grad_(False)
     if key in PACKET_METRIC_ARMS:
         from packet_metric_run import contract as expected_pm, MetricInverse
         folder=root/side/key

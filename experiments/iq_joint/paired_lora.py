@@ -6,9 +6,10 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS
 
 RUNS={
+    "risk_field":"20261217-phase1-iq-risk-field-wisig-lora-m16-r65",
     "packet_metric":"20261217-phase1-iq-packet-metric-wisig-lora-m8-r64",
     "coherent_consensus":"20261217-phase1-iq-coherent-consensus-wisig-lora-m8-r63",
     "coherent_modes":"20261217-phase1-iq-coherent-modes-wisig-lora-m8-r62",
@@ -101,6 +102,8 @@ def analyze(root,archive,study,out):
         names=CONSENSUS_ARMS
     if study=="packet_metric":
         names=PACKET_METRIC_ARMS
+    if study=="risk_field":
+        names=RISK_FIELD_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -169,6 +172,11 @@ def analyze(root,archive,study,out):
     if study=="locked_factorial":
         for key in ("UG16","UG17"):
             rows[key]=(folder("unified_g",key),key)
+    if study=="risk_field":
+        for key in ("PM0","PM1"):
+            rows[key]=(folder("packet_metric",key),key)
+        rows["O7"]=(folder("first","O7"),"O7")
+        rows["CM3"]=(folder("coherent_modes","CM3"),"CM3")
     if study=="packet_metric":
         rows["CM3"]=(folder("coherent_modes","CM3"),"CM3")
     if study in ("packet_metric","coherent_consensus"):
@@ -222,7 +230,11 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="packet_metric":
+    if study=="risk_field":
+        pairs=[(k,v) for k in names for v in ("N5","O7","PM0","PM1","CM3")]
+        pairs+=[(names[i],names[i-1]) for i in (1,3,5,7)]
+        pairs+=[(names[i],names[i-2]) for i in range(2,8)]
+    elif study=="packet_metric":
         pairs=[(k,v) for k in names for v in ("N5","O7","CP3","WC3","CM3")]
         pairs+=[("PM1","PM0"),("PM2","PM0"),("PM3","PM1"),("PM3","PM2")]
     elif study=="coherent_consensus":
