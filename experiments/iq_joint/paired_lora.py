@@ -6,9 +6,10 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS
 
 RUNS={
+    "coherent_modes":"20261217-phase1-iq-coherent-modes-wisig-lora-m8-r62",
     "wave_consistency":"20261217-phase1-iq-wave-consistency-wisig-lora-m8-r61",
     "cycle_posterior":"20261217-phase1-iq-cycle-posterior-wisig-lora-m8-r60",
     "joint_residual":"20261217-phase1-iq-joint-residual-wisig-lora-m16-r59",
@@ -92,6 +93,8 @@ def analyze(root,archive,study,out):
         names=CYCLE_POSTERIOR_ARMS
     if study=="wave_consistency":
         names=WAVE_CONSISTENCY_ARMS
+    if study=="coherent_modes":
+        names=COHERENT_MODES_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -160,11 +163,13 @@ def analyze(root,archive,study,out):
     if study=="locked_factorial":
         for key in ("UG16","UG17"):
             rows[key]=(folder("unified_g",key),key)
-    if study in ("joint_residual","cycle_posterior","wave_consistency"):
+    if study=="coherent_modes":
+        rows["CP3"]=(folder("cycle_posterior","CP3"),"CP3")
+    if study in ("joint_residual","cycle_posterior","wave_consistency","coherent_modes"):
         for key in ("UG12","UG16"):
             rows[key]=(folder("unified_g",key),key)
         rows["FG04"]=(folder("frozen_guide","FG04"),"FG04")
-    if study in ("unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency"):
+    if study in ("unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency","coherent_modes"):
         rows["O7"]=(folder("first","O7"),"O7")
         for key in ("NA12","NA13"):
             rows[key]=(folder("noise_action",key),key)
@@ -206,7 +211,10 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="wave_consistency":
+    if study=="coherent_modes":
+        pairs=[(k,v) for k in names for v in ("N5","O7","NA13_original","UG16","FG04","CP3")]
+        pairs+=[("CM2","CM0"),("CM2","CM1"),("CM3","CM2")]
+    elif study=="wave_consistency":
         pairs=[(k,v) for k in names for v in ("N5","O7","NA13_original","UG16","FG04")]
         pairs+=[("WC1","WC0"),("WC2","WC0"),("WC3","WC0"),("WC3","WC1"),("WC3","WC2")]
     elif study=="cycle_posterior":
