@@ -117,9 +117,9 @@ def prepare(side,*,smoke=False):
     print("SOURCE_CACHED",side,total,data["seconds"],flush=True)
 
 
-def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None):
+def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None,seed=SEED):
     row=row or arm
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     src,origin=joint.origin(side)
     bank=training_bank(side,src)
     labels=get_labels(side,bank)
@@ -142,7 +142,7 @@ def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None):
     width=16 if side=="lora" else 96
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps,eta_min=1e-7)
     if arm in MIX:
-        packet=mixture(data["raw"],data["restored"],SEED)
+        packet=mixture(data["raw"],data["restored"],seed)
     else:
         packet=data["raw" if arm in DIRECT else "restored"]
     packet=packet.cuda()

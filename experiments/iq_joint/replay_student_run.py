@@ -51,7 +51,8 @@ def prepare(side,kind,*,smoke=False,restorer=None,output=None,info=None):
     bank=st.training_bank(side,src)
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nL=b.ROLES[side][0]
-    sampler=Replay(mates,nL,side,st.SEED,src,kind)
+    seed=st.SEED if info is None else info["seed"]
+    sampler=Replay(mates,nL,side,seed,src,kind)
     ref,exact,project=b.get_reader(side)
     net=restorer if restorer is not None else load(origin/"final.pt",ActionN5("AF0")).cuda().eval().requires_grad_(False)
     width=16 if side=="lora" else 96
@@ -78,7 +79,7 @@ def prepare(side,kind,*,smoke=False,restorer=None,output=None,info=None):
             if j in (0,9) or j%1200==0 or stop==count:
                 print("PREPARE",side,kind,stop,count,round(time.monotonic()-start,1),flush=True)
     if smoke:
-        return st.train(side,"ST4",None,data)
+        return st.train(side,"ST4",None,data,seed=seed)
     data["coverage"]=sampler.coverage()
     check_exposure(kind,data["coverage"])
     for key in ("restored","dose"):
