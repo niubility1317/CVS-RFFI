@@ -52,10 +52,13 @@ class BranchModel(UnitN5):
 
 
 def harder_view(embedding,clean,confidence,trace):
+    return paired_distance(embedding,clean,confidence,trace[...,11:13].mean(1))
+
+
+def paired_distance(embedding,clean,confidence,powers):
     # Two consecutive views per physical packet. A high-noise view gets more
     # weight; choose the larger weighted distance separately within each pair.
     with torch.no_grad():
-        powers=trace[...,11:13].mean(1)
         ratio=powers[:,1]/powers.sum(1).clamp_min(1e-8)
         weight=confidence*(.5+ratio/(ratio+.05))
     distance=1-F.cosine_similarity(embedding,clean.detach())
