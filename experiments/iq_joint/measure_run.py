@@ -122,6 +122,8 @@ def held(side,arm,out,net,ref,exact):
             modes.extend(("actions","rank"))
             if hasattr(net.path,"transfer"):
                 modes.append("transfer")
+            if hasattr(net.path,"joint"):
+                modes.append("joint")
     if arm in CORRECTIONS:
         modes=["raw","full","calibration"]
     summaries={}
