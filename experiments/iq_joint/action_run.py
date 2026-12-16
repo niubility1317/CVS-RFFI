@@ -54,7 +54,7 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
         pred,label,reduction="none")*keep).mean()+.10*F.smooth_l1_loss(features,ground)
     loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
     if hasattr(g,"simulation_loss"):
-        loss=loss+g.simulation_loss(state,z,x,signal,offset,trace)
+        loss=loss+g.simulation_loss(state,z,x,signal,offset,trace,received=y)
     if arm in SUPERVISED:
         gains,base,basis=state
         opt=action_target(base,basis,x,signal,offset,trace,g.path.cap)

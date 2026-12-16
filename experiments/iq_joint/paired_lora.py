@@ -6,7 +6,7 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -19,6 +19,7 @@ RUNS={
     "branch":"20261216-phase1-iq-residual-router-wisig-lora-m16-r43",
     "student":"20261216-phase1-iq-frozen-student-wisig-lora-m16-r44",
     "physical_rank":"20261216-phase1-iq-physical-rank-wisig-lora-m32-r46",
+    "replay_student":"20261216-phase1-iq-full-hard-student-wisig-lora-m16-r47",
 }
 
 
@@ -50,6 +51,8 @@ def analyze(root,archive,study,out):
         names=BRANCH_ARMS if study=="branch" else STUDENT_ARMS
     if study=="physical_rank":
         names=LOW_RANK_ARMS
+    if study=="replay_student":
+        names=LONG_REPLAY_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -80,6 +83,9 @@ def analyze(root,archive,study,out):
             rows[key]=(folder("action_all",key),key)
         for key in ("AX1","AX8"):
             rows[key]=(folder("anchor",key),key)
+    if study=="replay_student":
+        for key in ("ST2","ST3","ST4","ST5"):
+            rows[key]=(folder("student",key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -110,7 +116,12 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="physical_rank":
+    if study=="replay_student":
+        pairs+=[(key,"ST2" if i%2==0 else "ST3") for i,key in enumerate(names)]
+        pairs+=[("RS3","RS1"),("RS5","RS1"),("RS7","RS1"),
+                ("RS4","RS2"),("RS5","RS3"),("RS6","RS4"),("RS7","RS5"),
+                ("RS3","RS2"),("RS5","RS4"),("RS7","RS6")]
+    elif study=="physical_rank":
         pairs+=[(k,"AF8A") for k in names]
         pairs+=[("LR2","LR1")]+[(k,"LR2") for k in names[3:8]]
         pairs+=[(f"HR{i+1}",f"HR{i}") for i in (0,2,4,6)]

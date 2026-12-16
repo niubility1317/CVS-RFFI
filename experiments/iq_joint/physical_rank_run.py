@@ -57,11 +57,14 @@ class LowRank(nn.Module):
         h=self.encoder(QualityFilter.summaries(y,s))
         return self.estimate(h).transpose(1,2)
 
+    def factors(self,q):
+        return 1.+.8*self.route(q.transpose(1,2)).tanh()
+
     def coefficients(self,q,timing,n):
         if q is None:
             return None
         # Only the estimated fields enter the varying part of the rank coefficients.
-        v=1.+.8*self.route(q.transpose(1,2)).tanh()
+        v=self.factors(q)
         v=F.interpolate(v,size=n,mode="linear",align_corners=False)
         p=timing.softmax(1)[:,1:2,None] if timing is not None else 0.
         # The N5 prior is aligned, whereas the supervised fields refer to received time.
@@ -76,11 +79,11 @@ class LowRank(nn.Module):
 
 
 class PhysicalN5(ActionN5):
-    def __init__(self,method,checkpoint=None):
+    def __init__(self,method,checkpoint=None,*,factory=LowRank):
         super().__init__("AF0",checkpoint)
         self.method=method
         self.requires_grad_(False)
-        self.path=LowRank(32 if method=="LR4" else 8,
+        self.path=factory(32 if method=="LR4" else 8,
                           0 if method=="LR0" else 8 if method=="LR5" else 4)
 
     def optimizer_groups(self):
@@ -115,7 +118,7 @@ class PhysicalN5(ActionN5):
     def parts(self,y,omit):
         return self.compute(y,omit,False)
 
-    def simulation_loss(self,state,z,x,signal,offset,trace):
+    def simulation_loss(self,state,z,x,signal,offset,trace,*,received=None):
         if self.method in ("LR0","LR1"):
             return 0.
         q,plain=state
