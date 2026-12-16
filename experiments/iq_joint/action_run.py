@@ -25,7 +25,7 @@ RUN="20261216-phase1-iq-action-n5-wisig-lora-m16-r39"
 SEED=2026121681
 
 
-def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL):
+def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL,*,alignment=None,trace=None):
     if arm not in TUNED:
         raise ValueError("Student not registered")
     L,U,truth=joint.labelled(ids,labels,nL,features.device)
@@ -35,10 +35,13 @@ def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL):
     confidence,targets=teacher.softmax(1).max(1)
     ce=F.cross_entropy(c[L],truth,label_smoothing=.01)+.68*F.cross_entropy(p[L],truth,label_smoothing=.01)
     ssl=(F.cross_entropy(p[U],targets[U],reduction="none")*(confidence[U]>=.95)).mean()
-    return .10*(ce+ssl+1.5*guide(c,emb[:len(features)],teacher,h0))
+    result=.10*(ce+ssl+1.5*guide(c,emb[:len(features)],teacher,h0))
+    if alignment is not None:
+        result=result+alignment(emb[len(features):],h0,confidence,trace)
+    return result
 
 
-def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=None):
+def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=None,*,alignment=None):
     ids,x,y,signal,offset,trace=batch
     idx=torch.tensor(ids.tolist(),device=y.device,dtype=torch.long)
     ground,teacher,h0=(v.index_select(0,idx) for v in cache)
@@ -58,7 +61,8 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
             opt=protect(gains,opt,grad,g.path.cap)
         loss=loss+.20*F.mse_loss(gains,opt)
     if arm in TUNED:
-        loss=loss+student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL)
+        loss=loss+student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL,
+                               alignment=alignment,trace=trace)
     return loss,keep
 
 
@@ -109,8 +113,10 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
         key=arm
         if study is not None:
             key=study.at_step(step,total)
-            study.clean_backward(g,ref,student,project,side,batch,cache)
-        value,keep=objective(g,key,ref,project,side,batch,cache,student,labels,nL)
+            if hasattr(study,"clean_backward"):
+                study.clean_backward(g,ref,student,project,side,batch,cache)
+        value,keep=objective(g,key,ref,project,side,batch,cache,student,labels,nL,
+                             alignment=getattr(study,"alignment",None))
         if not value.isfinite():
             raise FloatingPointError("Nonfinite training loss")
         value.backward()

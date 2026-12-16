@@ -36,6 +36,12 @@ class ActionHead(nn.Module):
                 values.extend((cross.real,cross.imag))
         return torch.stack(values,1)
 
+    def directions(self,a,b,repeated,z):
+        return (a,b,repeated,z,1j*z)[:self.n]
+
+    def encode_blocks(self,x):
+        return self.body(x)
+
     def forward(self,z,a,b,y,s,timing):
         # Conditioning statistics cannot be optimized to make their own targets easier.
         with torch.no_grad():
@@ -44,10 +50,10 @@ class ActionHead(nn.Module):
             est=s+p*(delay(s,-24)-s)
             repeated=repeated_reference(z,PERIOD[int(z.size(1))])[0]-z
             x=self.features(z,a,b,repeated,raw,est)
-        h=self.body(x)
+        h=self.encode_blocks(x)
         alpha,beta=self.global_context(h).chunk(2,1)
         gain=self.out(h*(1+.5*alpha.tanh())+beta).transpose(1,2).tanh()*self.cap
-        basis=torch.stack((a,b,repeated,z,1j*z)[:self.n],1)
+        basis=torch.stack(self.directions(a,b,repeated,z),1)
         weights=F.interpolate(gain.transpose(1,2),size=z.size(1),mode="linear",align_corners=False)
         out=z+(basis*weights).sum(1)
         return out,(gain,z.detach(),basis.detach())
