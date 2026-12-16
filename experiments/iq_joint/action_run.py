@@ -53,6 +53,8 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
     identity=.26*guide(pred,h,teacher,h0)+.08*(F.cross_entropy(
         pred,label,reduction="none")*keep).mean()+.10*F.smooth_l1_loss(features,ground)
     loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
+    if arm=="AF0" and alignment is not None:
+        loss=loss+alignment(h,h0,confidence,trace)
     if hasattr(g,"simulation_loss"):
         loss=loss+g.simulation_loss(state,z,x,signal,offset,trace,received=y)
     if arm in SUPERVISED:
@@ -143,7 +145,7 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
                   accepted,exposure,flush=True)
     if smoke:
         with torch.no_grad():
-            out,_=b.forward(student,exact(g(batch[2])),side)
+            out,_=b.forward(ref if student is None else student,exact(g(batch[2])),side)
             if out.shape!=(len(y),b.CLASSES[side]) or not out.isfinite().all():
                 raise ValueError("Bad source prediction")
         print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)

@@ -116,6 +116,8 @@ class LocalN5(PhysicalN5):
             delta=basis=None
             if self.version!=7 and omit!="actions":
                 delta,basis=self.path.actions(y,s,q)
+                if hasattr(self.path,"transfer") and omit!="transfer":
+                    delta=delta+self.path.transfer(y,s+delta,q)
                 # The branch predicts a RECEIVED-frame correction. Shift exactly
                 # once on the aligned path and leave the denoising output unshifted.
                 p=timing.softmax(1)[:,1:] if timing is not None else 0.
