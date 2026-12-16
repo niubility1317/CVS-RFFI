@@ -31,7 +31,7 @@ def codes_for(anchors,levels,counts,clean,new,mild_start):
 class Replay(TwoVisits):
     def __init__(self,mates,nL,side,seed,src,strategy,*,levels=None,extra=None):
         super().__init__(mates,nL,side,True,extra=extra,seed=seed)
-        if strategy not in ("uniform","replay","fresh"):
+        if strategy not in ("uniform","replay","fresh","balanced_new"):
             raise ValueError("Unknown draw strategy")
         self.strategy=strategy
         if levels is None:
@@ -46,7 +46,7 @@ class Replay(TwoVisits):
             if not np.array_equal(partners,mates):
                 raise ValueError("Source packet ordering differs")
             self.trace=load_trace(side,len(mates))
-            if strategy=="fresh":
+            if strategy in ("fresh","balanced_new"):
                 self.fresh,self.fresh_trace=fresh.read_hard(side,src,len(mates))
         self.levels=levels
         self.draw_count=np.zeros(len(mates),dtype=np.int64)
@@ -59,8 +59,16 @@ class Replay(TwoVisits):
         chosen,slots,clean=super().plan(half)
         nh=len(chosen)//2
         anchors=chosen[:nh]
-        if self.strategy=="uniform":
+        if self.strategy in ("uniform","balanced_new"):
             code=np.where(clean[:nh],-1,slots[:nh]*2+np.arange(2))
+            if self.strategy=="balanced_new":
+                # The two columns are suburban and urban. Keep every original
+                # scene and clean location; replace at most two/four low draws.
+                for col,(start,stop) in enumerate(((12,14),(14,18))):
+                    old=code[:,col]
+                    count=self.seen[anchors,start:stop].sum(1)
+                    change=(old>=0)&(self.scenes[anchors,old]==2+3*col)&(count<stop-start)
+                    code[change,col]=start+count[change]
         else:
             code=codes_for(anchors,self.levels,self.draw_count,clean[:nh],self.strategy=="fresh",self.mild_start)
         active=code>=0
@@ -105,7 +113,7 @@ class Replay(TwoVisits):
             unique=(visits>0).sum(1)
             levels=self.scenes[ids]
             counts=[int(2*visits[levels==i].sum()) for i in range(6)]
-            r.update(unique=int(2*unique.sum()),min_views=int(unique.min()),full=int(2*(unique==(18 if self.strategy=='fresh' else 12)).sum()),
+            r.update(unique=int(2*unique.sum()),min_views=int(unique.min()),full=int(2*(unique==(18 if self.strategy in ("fresh","balanced_new") else 12)).sum()),
                      scenes=counts,new_inputs=int(2*visits[:,12:].sum()),
                      new_unique=int(2*(visits[:,12:]>0).sum()),
                      min_low_suburban=int((visits*(levels==2)).sum(1).min()),

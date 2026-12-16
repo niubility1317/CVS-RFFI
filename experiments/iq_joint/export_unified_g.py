@@ -14,6 +14,7 @@ from many import RUN as LORA_PARENT, LONG_STEPS
 from noise_action_run import LocalN5
 from action_run import WISIG_PARENT, STEPS, SEED
 from unified_g_run import UnifiedG, ARMS
+from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS
 
 
 def native_model(side,key,root):
@@ -21,7 +22,7 @@ def native_model(side,key,root):
         return read_net(root,side,"Z0" if side=="wisig" else "N5")
     if key=="O7":
         return read_continuation(root,side,key)
-    if key!="NA13" and key not in ARMS:
+    if key!="NA13" and key not in ARMS+FROZEN_GUIDE_ARMS+LOCKED_FACTORIAL_ARMS:
         raise ValueError("Not a unified IQ model")
     folder=root/side/key
     m=b.read(folder/"frozen.json")
@@ -33,7 +34,11 @@ def native_model(side,key,root):
             6000+LONG_STEPS[side],2026092701 if side=="wisig" else 2026092702,
             True,0,0,False,True,key=="NA13"):
         raise ValueError("Wrong side, parent or training contract")
-    net=LocalN5(key) if key=="NA13" else UnifiedG(key)
+    # FG changes the source-only objective, not the deployed UG12/UG13 network.
+    architecture=("UG13" if FROZEN_GUIDE_ARMS.index(key)%2 else "UG12") if key in FROZEN_GUIDE_ARMS else key
+    if key in LOCKED_FACTORIAL_ARMS:
+        architecture="UG16"
+    net=LocalN5(key) if key=="NA13" else UnifiedG(architecture)
     return load(folder/"final.pt",net).eval().requires_grad_(False)
 
 

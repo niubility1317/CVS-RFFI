@@ -6,9 +6,11 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS
 
 RUNS={
+    "locked_factorial":"20261217-phase1-iq-locked-factorial-wisig-lora-m12-r58",
+    "frozen_guide":"20261216-phase1-iq-frozen-guidance-wisig-lora-m24-r57",
     "unified_g":"20261216-phase1-iq-unified-recovery-wisig-lora-m40-r56",
     "local_anchor":"20261216-phase1-iq-local-anchors-wisig-lora-m20-r55",
     "local_seed":"20261216-phase1-iq-local-paired-seeds-wisig-lora-m36-r53",
@@ -77,6 +79,10 @@ def analyze(root,archive,study,out):
         names=LOCAL_ANCHOR_ARMS
     if study=="unified_g":
         names=UNIFIED_G_ARMS
+    if study=="frozen_guide":
+        names=FROZEN_GUIDE_ARMS
+    if study=="locked_factorial":
+        names=LOCKED_FACTORIAL_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -139,7 +145,13 @@ def analyze(root,archive,study,out):
             rows[key]=(folder("replay_student",key),key)
         for key in ("XA25","XA27"):
             rows[key]=(folder("local_replay",key),key)
-    if study=="unified_g":
+    if study=="frozen_guide":
+        for key in ("UG12","UG13"):
+            rows[key]=(folder("unified_g",key),key)
+    if study=="locked_factorial":
+        for key in ("UG16","UG17"):
+            rows[key]=(folder("unified_g",key),key)
+    if study in ("unified_g","frozen_guide","locked_factorial"):
         rows["O7"]=(folder("first","O7"),"O7")
         for key in ("NA12","NA13"):
             rows[key]=(folder("noise_action",key),key)
@@ -181,7 +193,23 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="unified_g":
+    if study=="locked_factorial":
+        pairs=[(k,v) for k in names for v in ("N5","O7","NA13_original","UG16","UG17")]
+        pairs+=[("UG17","RV0"),("UG17","RV1"),("RV2","UG16"),("RV3","RV0"),
+                ("RV4","RV1"),("RV5","UG17"),("RV3","RV2"),("RV5","RV4"),
+                ("RV4","RV2"),("RV5","RV3")]
+        pairs=list(dict.fromkeys(pairs))
+    elif study=="frozen_guide":
+        pairs=[]
+        for i,k in enumerate(names):
+            pairs.extend(((k,"N5"),(k,"O7"),(k,"NA13_original"),(k,"UG13" if i%2 else "UG12")))
+            if i%2:
+                pairs.append((k,names[i-1]))
+            if i>=4:
+                pairs.append((k,names[i-2]))
+            if i in (4,5):
+                pairs.append((k,names[i-4]))
+    elif study=="unified_g":
         pairs=[]
         for i,k in enumerate(names):
             pairs.extend(((k,"N5"),(k,"O7"),(k,"NA13_original")))
