@@ -22,7 +22,15 @@ def read_action(root,side,arm):
     if tuple(frozen[k] for k in keys)!=(side,arm,src.as_posix(),parent.as_posix(),SEED,STEPS[side],
                                        2026092701 if side=="wisig" else 2026092702,0,0):
         raise ValueError("Mismatched action continuation")
-    return load(folder/"final.pt",ActionN5(arm)).eval().requires_grad_(False)
+    if arm.startswith("AX"):
+        from gain_anchor_run import AnchorStudy, UnitN5
+        main=AnchorStudy(arm).arm
+        if not frozen["f_updated"] or not frozen["labelled_identity_updates"]:
+            raise ValueError("Expected a matched student")
+        net=UnitN5("AF0" if main=="AF8" else main)
+    else:
+        net=ActionN5(arm)
+    return load(folder/"final.pt",net).eval().requires_grad_(False)
 
 
 def rms(x):

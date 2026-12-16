@@ -82,8 +82,8 @@ def read_continuation(root,side,key):
     return load(folder/"final.pt",Observable(key)).eval().requires_grad_(False)
 
 
-def export(root,base_bundle=None,*,actions=False):
-    dest=root/("Actions" if actions else "Study" if base_bundle else "LongIQ")
+def export(root,base_bundle=None,*,actions=False,anchors=False):
+    dest=root/("Actions" if actions or anchors else "Study" if base_bundle else "LongIQ")
     (dest/"models").mkdir(parents=True,exist_ok=False)
     shutil.copyfile(Path(__file__).with_name("restore_long.py"),dest/"restore.py")
     versions=("N5","Q6")
@@ -95,9 +95,10 @@ def export(root,base_bundle=None,*,actions=False):
                     shutil.copyfile(base_bundle/"models"/name,dest/"models"/name)
         versions=tuple(f"O{i}" for i in range(8))
     constructor=read_continuation if base_bundle else read_net
-    if actions:
+    if actions or anchors:
         from gain_probe import read_action as constructor
-        versions=tuple(f"AF{i}" for i in range(8))
+        from panel import ANCHOR_ARMS, ACTION_ARMS
+        versions=ANCHOR_ARMS if anchors else ACTION_ARMS
     checks=[]
     for side in b.SIDES:
         y,_=held(root,side)
@@ -150,6 +151,8 @@ if __name__=="__main__":
         export(Path(sys.argv[2]))
     elif sys.argv[1]=="quality":
         diagnose(Path(sys.argv[2]),quality=True)
+    elif sys.argv[1]=="anchors":
+        export(Path(sys.argv[2]),Path(sys.argv[3]),anchors=True)
     elif sys.argv[1]=="actions":
         export(Path(sys.argv[2]),Path(sys.argv[3]),actions=True)
     elif sys.argv[1]=="study":

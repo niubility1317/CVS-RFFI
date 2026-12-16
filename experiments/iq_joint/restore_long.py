@@ -6,7 +6,7 @@ import torch
 
 
 MODELS = Path(__file__).resolve().parent/"models"
-VERSIONS = ("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF") for i in range(8)
+VERSIONS = ("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF","AX") for i in range(9)
     if (MODELS/f"{prefix}{i}-wisig-cpu.pt").is_file())
 
 

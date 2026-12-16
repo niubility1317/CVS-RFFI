@@ -25,6 +25,23 @@ class AnchorTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             AnchorStudy("AX0")
 
+    def test_repeats_keep_the_requested_schedule_and_separate_outputs(self):
+        from unittest.mock import patch
+        import gain_repeats_run as repeats
+        for name in ("AX1","AX2A","AF6B","AX9C"):
+            with self.assertRaises(ValueError):
+                repeats.run("train","wisig",name)
+        with patch.object(repeats.first,"run") as call:
+            for row in repeats.ARMS:
+                repeats.run("predict","lora",row)
+                study=call.call_args.kwargs["study"]
+                self.assertEqual(call.call_args.kwargs["seed"],2026121682+int(row.endswith("C")))
+                self.assertEqual(call.call_args.kwargs["row"],row)
+                self.assertEqual(study.row,row[:-1])
+                self.assertEqual(study.arm,AnchorStudy(row[:-1]).arm)
+                self.assertEqual(modes(row),modes(row[:-1]))
+                self.assertIn(row,SCREEN_ARMS)
+
     def test_independent_clean_gradients(self):
         class Reader(nn.Module):
             def __init__(self):
