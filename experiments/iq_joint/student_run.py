@@ -117,7 +117,7 @@ def prepare(side,*,smoke=False):
     print("SOURCE_CACHED",side,total,data["seconds"],flush=True)
 
 
-def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None,seed=SEED):
+def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None,seed=SEED,alignment=None):
     row=row or arm
     torch.manual_seed(seed)
     src,origin=joint.origin(side)
@@ -151,8 +151,9 @@ def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None,s
     data.pop("restored")
     ids=data["ids"].view(-1,width)
     index=ids.cuda()
-    # The hard-view objective consumes only means of the two realized powers.
-    dose=data["dose"].view(-1,width,2).cuda() if arm in HARD else None
+    if arm in HARD:
+        alignment=paired_distance
+    dose=data["dose"].view(-1,width,2).cuda() if alignment is not None else None
     accepted=exposure=0
     start=time.monotonic()
     for j in range(1 if smoke else steps):
@@ -161,7 +162,7 @@ def train(side,arm,folder,smoke_data=None,*,row=None,loader=None,frozen_g=None,s
         features=packet[j*width:(j+1)*width]
         opt.zero_grad(set_to_none=True)
         loss=student_loss("AF6",student,features,side,ground,teacher,h0,local,labels,nL,
-                          alignment=paired_distance if arm in HARD else None,trace=None if dose is None else dose[j])
+                          alignment=alignment,trace=None if dose is None else dose[j])
         if not loss.isfinite():
             raise FloatingPointError("Nonfinite student loss")
         loss.backward()
