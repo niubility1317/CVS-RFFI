@@ -41,7 +41,7 @@ def student_loss(arm,student,features,side,ground,teacher,h0,ids,labels,nL,*,ali
     return result
 
 
-def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=None,*,alignment=None):
+def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=None,*,alignment=None,objectives=None):
     ids,x,y,signal,offset,trace=batch
     idx=torch.tensor(ids.tolist(),device=y.device,dtype=torch.long)
     ground,teacher,h0=(v.index_select(0,idx) for v in cache)
@@ -52,9 +52,11 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
     pred,h=b.forward(ref,features,side)
     identity=.26*guide(pred,h,teacher,h0)+.08*(F.cross_entropy(
         pred,label,reduction="none")*keep).mean()+.10*F.smooth_l1_loss(features,ground)
-    loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
     if arm=="AF0" and alignment is not None:
-        loss=loss+alignment(h,h0,confidence,trace)
+        identity=identity+alignment(h,h0,confidence,trace)
+    if objectives is not None:
+        identity=objectives(ref,project,side,batch,teacher,pred,z,identity)
+    loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
     if hasattr(g,"simulation_loss"):
         loss=loss+g.simulation_loss(state,z,x,signal,offset,trace,received=y)
     if arm in SUPERVISED:
@@ -83,6 +85,8 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
         sampler=TwoVisits(mates,nL,side,True,seed=seed)
         sampler.trace=load_trace(side,len(mates))
     ref,exact,project=b.get_reader(side)
+    if hasattr(study,"begin_reader"):
+        study.begin_reader(ref)
     cache=clean.read_cache(side,b.RUNS/clean.RUN/side)
     model=ActionN5 if study is None else study.model
     g=model("AF0" if arm in ACTION_CONTROLS else arm,origin/"final.pt").cuda()
@@ -123,7 +127,7 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
             if hasattr(study,"clean_backward"):
                 study.clean_backward(g,ref,student,project,side,batch,cache)
         value,keep=objective(g,key,ref,project,side,batch,cache,student,labels,nL,
-                             alignment=getattr(study,"alignment",None))
+                             alignment=getattr(study,"alignment",None),objectives=getattr(study,"objectives",None))
         if not value.isfinite():
             raise FloatingPointError("Nonfinite training loss")
         value.backward()
@@ -143,6 +147,8 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
         if step in (1,10) or step%400==0:
             print("FIT",side,row,step,total,float(value.detach()),round(time.monotonic()-start,1),
                   accepted,exposure,flush=True)
+    if hasattr(study,"end_reader"):
+        study.end_reader(ref)
     if smoke:
         with torch.no_grad():
             out,_=b.forward(ref if student is None else student,exact(g(batch[2])),side)

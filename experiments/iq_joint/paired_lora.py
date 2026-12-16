@@ -6,9 +6,10 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS
 
 RUNS={
+    "unified_g":"20261216-phase1-iq-unified-recovery-wisig-lora-m40-r56",
     "local_anchor":"20261216-phase1-iq-local-anchors-wisig-lora-m20-r55",
     "local_seed":"20261216-phase1-iq-local-paired-seeds-wisig-lora-m36-r53",
     "mixed_reader":"20261216-phase1-iq-physical-pair-mix-wisig-lora-m36-r54",
@@ -74,6 +75,8 @@ def analyze(root,archive,study,out):
         names=MIXED_READER_ARMS
     if study=="local_anchor":
         names=LOCAL_ANCHOR_ARMS
+    if study=="unified_g":
+        names=UNIFIED_G_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -136,6 +139,10 @@ def analyze(root,archive,study,out):
             rows[key]=(folder("replay_student",key),key)
         for key in ("XA25","XA27"):
             rows[key]=(folder("local_replay",key),key)
+    if study=="unified_g":
+        rows["O7"]=(folder("first","O7"),"O7")
+        for key in ("NA12","NA13"):
+            rows[key]=(folder("noise_action",key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -174,7 +181,17 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="local_anchor":
+    if study=="unified_g":
+        pairs=[]
+        for i,k in enumerate(names):
+            pairs.extend(((k,"N5"),(k,"O7"),(k,"NA13_original")))
+            if i%2==0:
+                pairs.append((k,"NA12_original"))
+            else:
+                pairs.append((k,names[i-1]))
+            for j in {4:[2,0],6:[2],8:[4,6],10:[6],12:[10],14:[12],16:[12],18:[14,16]}.get(i-i%2,[]):
+                pairs.append((k,names[j+i%2]))
+    elif study=="local_anchor":
         pairs=[]
         for i,k in enumerate(names):
             ref="RS5" if i%2 else "RS1"

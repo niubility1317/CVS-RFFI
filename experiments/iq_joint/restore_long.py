@@ -6,7 +6,7 @@ import torch
 
 
 MODELS = Path(__file__).resolve().parent/"models"
-CANDIDATES = (("N5","Q6")+tuple(f"{prefix}{i}" for prefix in ("O","AF","AX") for i in range(9))
+CANDIDATES = (("N5","Q6","NA13")+tuple(f"UG{i:02}" for i in range(20))+tuple(f"{prefix}{i}" for prefix in ("O","AF","AX") for i in range(9))
               +tuple(f"AF{i}{suffix}" for i in (8,9) for suffix in "ABC"))
 VERSIONS = tuple(v for v in CANDIDATES if (MODELS/f"{v}-wisig-cpu.pt").is_file())
 DEFAULT = "N5" if "N5" in VERSIONS else "AF8A"

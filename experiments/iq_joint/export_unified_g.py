@@ -1,0 +1,93 @@
+"""Export single-packet IQ-to-IQ models only, with same-side input/output validation."""
+import csv
+from pathlib import Path
+import sys
+import time
+import shutil
+import numpy as np
+import torch
+
+import bindings as b
+from export_long import held, read_net, read_continuation
+from fit import load, policy
+from many import RUN as LORA_PARENT, LONG_STEPS
+from noise_action_run import LocalN5
+from action_run import WISIG_PARENT, STEPS, SEED
+from unified_g_run import UnifiedG, ARMS
+
+
+def native_model(side,key,root):
+    if key=="N5":
+        return read_net(root,side,"Z0" if side=="wisig" else "N5")
+    if key=="O7":
+        return read_continuation(root,side,key)
+    if key!="NA13" and key not in ARMS:
+        raise ValueError("Not a unified IQ model")
+    folder=root/side/key
+    m=b.read(folder/"frozen.json")
+    source=b.RUNS/b.RX_RUN/side if side=="wisig" else b.LEGACY_PARENT/side
+    parent=b.RUNS/WISIG_PARENT/side/"Z0" if side=="wisig" else b.RUNS/LORA_PARENT/side/"N5"
+    keys=("side","stage","source","parent","seed","steps","base_steps","reader_seed",
+          "teacher","target_reads","U_label_reads","student_to_g","g_updated","f_updated")
+    if tuple(m[k] for k in keys)!=(side,key,source.as_posix(),parent.as_posix(),SEED,STEPS[side],
+            6000+LONG_STEPS[side],2026092701 if side=="wisig" else 2026092702,
+            True,0,0,False,True,key=="NA13"):
+        raise ValueError("Wrong side, parent or training contract")
+    net=LocalN5(key) if key=="NA13" else UnifiedG(key)
+    return load(folder/"final.pt",net).eval().requires_grad_(False)
+
+
+def export(root,baseline,dest,keys,results):
+    models=dest/"models"
+    models.mkdir(exist_ok=True,parents=True)
+    src=Path(__file__).with_name("restore_long.py")
+    if not (dest/"restore.py").exists():
+        shutil.copyfile(src,dest/"restore.py")
+    print(torch.__version__,torch.cuda.get_device_name(),torch.get_num_threads(),flush=True)
+    with results.open("x",encoding="utf8",newline="") as stream:
+        w=csv.writer(stream)
+        w.writerow(["side","stage","device","packets","max_abs","relative_rms","p50_ms","p90_ms","bytes"])
+        for side in b.SIDES:
+            y,_=held(baseline,side)
+            sample=y.view(6,50,-1)[:,:3].reshape(-1,b.N[side])
+            for key in keys:
+                net=native_model(side,key,root)
+                for device in ("cpu","cuda"):
+                    file=models/f"{key}-{side}-{device}.pt"
+                    if file.exists():
+                        raise FileExistsError(file)
+                    net=net.to(device)
+                    example=sample[:1].to(device)
+                    frozen=torch.jit.freeze(torch.jit.trace(net,example,check_trace=False))
+                    tags=dict(side=side,length=str(b.N[side]),stage=key,backend=device)
+                    frozen.save(str(file),_extra_files=tags)
+                    loaded=torch.jit.load(str(file),map_location=device).eval()
+                    errors=[]
+                    delays=[]
+                    with torch.inference_mode():
+                        for v in sample.to(device).split(1):
+                            ref=net(v)
+                            actual=loaded(v)
+                            torch.testing.assert_close(actual,ref,atol=2.e-5,rtol=1.e-4)
+                            errors.append([float((actual-ref).abs().max()),
+                                           float((actual-ref).norm()/ref.norm().clamp_min(1.e-9))])
+                        for _ in range(6):
+                            loaded(example)
+                        for v in sample.to(device).split(1):
+                            if device=="cuda":
+                                torch.cuda.synchronize()
+                            start=time.perf_counter()
+                            loaded(v)
+                            if device=="cuda":
+                                torch.cuda.synchronize()
+                            delays.append(1.e3*(time.perf_counter()-start))
+                    row=[side,key,device,len(errors),*np.max(errors,axis=0),*np.percentile(delays,[50,90]),
+                         file.stat().st_size]
+                    w.writerow(row)
+                    stream.flush()
+                    print("VERIFIED",*row,flush=True)
+
+
+if __name__=="__main__":
+    policy()
+    export(*map(Path,sys.argv[1:4]),sys.argv[5:],Path(sys.argv[4]))

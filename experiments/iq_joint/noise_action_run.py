@@ -56,7 +56,7 @@ class ReceiverActions(nn.Module):
 
     def forward(self,y,s,q):
         r=y-s
-        echo=repeated_reference(s,PERIOD[y.size(1)])[0]-s
+        echo=repeated_reference(s,PERIOD[int(y.size(1))])[0]-s
         grad=gradient(s)
         basis=torch.stack((r,1j*r,echo,grad),1)
         parts=torch.cat([iq(v) for v in (y,s,r,grad)],1)
