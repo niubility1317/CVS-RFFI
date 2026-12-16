@@ -53,6 +53,8 @@ def objective(g,arm,ref,project,side,batch,cache,student=None,labels=None,nL=Non
     identity=.26*guide(pred,h,teacher,h0)+.08*(F.cross_entropy(
         pred,label,reduction="none")*keep).mean()+.10*F.smooth_l1_loss(features,ground)
     loss=physical_loss(z,s,timing,y,x,signal,offset)+identity
+    if hasattr(g,"simulation_loss"):
+        loss=loss+g.simulation_loss(state,z,x,signal,offset,trace)
     if arm in SUPERVISED:
         gains,base,basis=state
         opt=action_target(base,basis,x,signal,offset,trace,g.path.cap)
@@ -73,8 +75,11 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
     bank=training_bank(side,src)
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nL=b.ROLES[side][0]
-    sampler=TwoVisits(mates,nL,side,True,seed=seed)
-    sampler.trace=load_trace(side,len(mates))
+    if hasattr(study,"sample"):
+        sampler=study.sample(mates,nL,side,seed,src)
+    else:
+        sampler=TwoVisits(mates,nL,side,True,seed=seed)
+        sampler.trace=load_trace(side,len(mates))
     ref,exact,project=b.get_reader(side)
     cache=clean.read_cache(side,b.RUNS/clean.RUN/side)
     model=ActionN5 if study is None else study.model
@@ -124,7 +129,9 @@ def train(side,arm,folder,*,smoke=False,seed=SEED,row=None,study=None):
             norm=torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
             if smoke and norm<=0:
                 raise ValueError("Missing gradient")
-        if smoke and g.path is not None and g.path.out[-1].weight.grad.abs().sum()<=0:
+        if smoke and hasattr(study,"check_gradient"):
+            study.check_gradient(g)
+        elif smoke and g.path is not None and g.path.out[-1].weight.grad.abs().sum()<=0:
             raise ValueError("No action gradient")
         for opt,schedule in zip(opts,sched):
             opt.step()
@@ -165,7 +172,7 @@ def run(action,side,arm=None,*,seed=SEED,row=None,run_id=RUN,study=None):
     if side not in b.SIDES or (action!="smoke" and arm not in allowed):
         raise ValueError("Unknown action study row")
     if action=="smoke":
-        return train(side,"AF7",None,smoke=True,seed=seed,row=row,study=study)
+        return train(side,arm or "AF7",None,smoke=True,seed=seed,row=row,study=study)
     folder=b.RUNS/run_id/side/row
     if action=="train":
         train(side,arm,folder,seed=seed,row=row,study=study)

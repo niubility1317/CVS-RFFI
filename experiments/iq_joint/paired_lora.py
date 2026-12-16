@@ -6,7 +6,7 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS
 
 RUNS={
     "parent":"20261215-phase1-iq-n5-joint-pamf-wisig-lora-m12-r32",
@@ -16,6 +16,8 @@ RUNS={
     "action_all":"20261216-phase1-iq-action-seeds-wisig-lora-m44-r40",
     "anchor":"20261216-phase1-iq-gain-anchor-wisig-lora-m16-r41",
     "anchor_all":"20261216-phase1-iq-gain-repeats-wisig-lora-m32-r42",
+    "branch":"20261216-phase1-iq-residual-router-wisig-lora-m16-r43",
+    "student":"20261216-phase1-iq-frozen-student-wisig-lora-m16-r44",
 }
 
 
@@ -43,6 +45,8 @@ def analyze(root,archive,study,out):
         names=ACTION_ARMS+ACTION_CONTROLS
     if study in ("anchor","anchor_all"):
         names=ANCHOR_ARMS
+    if study in ("branch","student"):
+        names=BRANCH_ARMS if study=="branch" else STUDENT_ARMS
     draws=("","B","C") if extra else ("",)
     def folder(stage,key):
         return root/RUNS[stage]/"lora"/key
@@ -68,6 +72,11 @@ def analyze(root,archive,study,out):
                 key=k+(d or ("A" if k in ACTION_CONTROLS else ""))
                 source="action_all" if d or k in ACTION_CONTROLS else "action"
                 rows[k+d]=(folder(source,key),key)
+    if study in ("branch","student"):
+        for key in ("AF8A","AF9A"):
+            rows[key]=(folder("action_all",key),key)
+        for key in ("AX1","AX8"):
+            rows[key]=(folder("anchor",key),key)
     # Validate every prediction and prior independent score before using the labels.
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
     from experiments.pamf_lora_main.data import TARGET
@@ -87,7 +96,9 @@ def analyze(root,archive,study,out):
     hits={}
     for name,(_,arm) in rows.items():
         paired=name!="N5" and "tuned_restored" in modes(arm)
-        for mode in ("restored","tuned_restored") if paired else ("restored",):
+        direct=arm in ("ST0","ST1")
+        primary="tuned_raw" if direct else "tuned_restored"
+        for mode in ("restored",primary) if paired else ("restored",):
             flag=blocks[name][:,:,modes(arm).index(mode)]==labels
             for section,part in (("six",flag[1:]),("clean",flag[:1]),("practical_low_urban",flag[-1:])):
                 if int(part.sum())!=metrics[name][section][mode]["correct"]:
@@ -96,7 +107,18 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study in ("anchor","anchor_all"):
+    if study=="branch":
+        pairs+=[(k,"AX1" if i%2==0 else "AX8") for i,k in enumerate(names)]
+        pairs+=[(k,"AF8A" if i%2==0 else "AF9A") for i,k in enumerate(names)]
+        pairs+=[(k,"BR2") for k in ("BR4","BR6","BR8")]
+        pairs+=[("BR4","BR3"),("BR6","BR5"),("BR8","BR7")]
+        pairs+=[(k,k+"_original") for k in names]
+    elif study=="student":
+        pairs+=[(k,"AF8A") for k in names]
+        pairs+=[("ST3","ST1"),("ST5","ST1"),("ST7","ST1"),
+                ("ST3","ST2"),("ST5","ST4"),("ST7","ST6"),
+                ("ST4","ST2"),("ST5","ST3"),("ST6","ST2"),("ST7","ST3")]
+    elif study in ("anchor","anchor_all"):
         pairs+=[("AX1","AF6"),("AX8","AF7"),("AX4","AX2"),("AX4","AX3"),
                 ("AX5","AX4"),("AX6","AX4"),("AX6","AX5"),("AX4","AX7"),
                 ("AX7","AF8"),("AX5","AX8"),("AX4","AF6")]

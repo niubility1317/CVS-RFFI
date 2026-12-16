@@ -30,9 +30,17 @@ class Pyramid(nn.Module):
         nn.init.zeros_(self.decode[-1].weight)
         nn.init.zeros_(self.decode[-1].bias)
 
-    def forward(self, features):
+    def forward(self, features, *, adapter=None):
         x = self.encode(features)
-        h = self.slow(x)
+        if adapter is None:
+            h = self.slow(x)
+        else:
+            # B diag(c) A is parallel to the last 256-by-256 pointwise convolution.
+            xdeep = self.slow[:-1](x)
+            last = self.slow[-1].op
+            activation = last[:-1](xdeep)
+            path,coeff = adapter
+            h = xdeep + last[-1](activation) + path(activation,coeff)
         a,c = self.global_affine(h).chunk(2,1)
         y = self.up(h * (1 + .5*a.tanh()) + c)
         return self.local(features) + self.decode(x+y)

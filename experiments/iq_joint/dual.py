@@ -47,7 +47,7 @@ class DualCorrection(nn.Module):
             return predicted, raw
         return predicted, remove_overlap(raw, predicted)
 
-    def components(self, y, z, timing, *, skip_spectral=False):
+    def components(self, y, z, timing, *, skip_spectral=False, adapter=None):
         p = timing.softmax(1)[:, 1:] if timing is not None else y.real.new_zeros(len(y), 1)
         aligned = y + p * (delay(y, -24) - y)
         prior = (aligned.reshape(-1, WIDTH) @ self.operator).reshape_as(y)
@@ -56,7 +56,7 @@ class DualCorrection(nn.Module):
         raw, predicted = aligned - z, prior - z
         features = torch.cat([iq(v / rms) for v in (z, aligned, prior, raw, predicted, gradient(z))]
                              + [missing[:, None], p[:, :, None].expand(-1, 1, y.size(1))], 1)
-        v = self.kernel(features).tanh()
+        v = (self.kernel(features) if adapter is None else self.kernel(features,adapter=adapter)).tanh()
         a, b = torch.complex(v[:, ::2], v[:, 1::2]).chunk(2, dim=1)
         first, second = self.basis(raw, predicted)
         d1, d2 = filter3(a, first), filter3(b, second)
@@ -65,9 +65,9 @@ class DualCorrection(nn.Module):
             d1, d2 = d1 + rms * u, d2 + rms * v
         return d1, d2
 
-    def forward(self, y, z, timing, omit=""):
+    def forward(self, y, z, timing, omit="", *, adapter=None):
         # The kernel sees both contexts even when a single output contribution is removed.
-        d1, d2 = self.components(y, z, timing, skip_spectral=omit == "spectral")
+        d1, d2 = self.components(y, z, timing, skip_spectral=omit == "spectral",adapter=adapter)
         if omit != "primary":
             z = z + d1
         if omit != "secondary":
