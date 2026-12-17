@@ -134,18 +134,13 @@ def held(net,x,rx,active,identity,wave):
     return reports
 
 
-def train(side,key,out):
-    meta=metadata(side,key)
-    x,w,t,pair,rx,counts=bank(side,meta)
-    gain,active,_=supervision(w,t,pair,meta["label"])
-    torch.manual_seed(SEED)
-    net=make_head(key).cuda()
+def fit_head(net,x,gain,active,rx,epochs,side,key):
     opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00005)
     groups=[(rx==j).nonzero().flatten() for j in range(5)]
     step=0
     start=time.monotonic()
-    for epoch in range(meta["epochs"]):
+    for epoch in range(epochs):
         order=torch.stack([g[torch.randperm(len(g),device="cuda")] for g in groups],1)
         for batch in order.split(20):
             step+=1
@@ -164,6 +159,16 @@ def train(side,key,out):
     if step!=STEPS:
         raise ValueError("Unexpected budget")
     elapsed=time.monotonic()-start
+    return elapsed
+
+
+def train(side,key,out):
+    meta=metadata(side,key)
+    x,w,t,pair,rx,counts=bank(side,meta)
+    gain,active,_=supervision(w,t,pair,meta["label"])
+    torch.manual_seed(SEED)
+    net=make_head(key).cuda()
+    elapsed=fit_head(net,x,gain,active,rx,meta["epochs"],side,key)
     admitted=held(net.eval(),x,rx,active,t,w)
     model=RepeatedInverse(key,b.N[side],native_model(side,"PM0",b.RUNS/PARENT))
     model.value.load_state_dict(net.cpu().state_dict())

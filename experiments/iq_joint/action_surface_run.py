@@ -51,7 +51,7 @@ def identity_cost(logits,h,teacher,h0):
     return conf[:,None]*normalized_cost(distance,.025)
 
 
-def risks(side,a,frame,x,added,teacher,h0,read):
+def risks(side,a,frame,x,added,teacher,h0,read,effect=None):
     goal=spectral(alignment(side,a,x))
     choices=grid().to(x.device)
     # Nine full-packet counterfactuals. The teacher has no per-band TX label.
@@ -66,11 +66,13 @@ def risks(side,a,frame,x,added,teacher,h0,read):
             zip(*(read(v) for v in z.split(48)),strict=True)]
     identity=identity_cost(pred,h,teacher,h0)[:,None]
     noise=per_band(spectral(added)).clamp_min(1.e-8).log().unsqueeze(-1)/6.
-    return local,whole,identity,noise,worse
+    result=local,whole,identity,noise,worse
+    return result if effect is None else (*result,effect(pred,teacher))
 
 
 @torch.no_grad()
-def prepare(side,index,smoke=False,*,run_id=RUN,select=draw_ids,draw_seed=DRAW_SEED):
+def prepare(side,index,smoke=False,*,run_id=RUN,select=draw_ids,draw_seed=DRAW_SEED,
+            augment=None,effect=None):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     extra=extra_bank(side,len(bank))
@@ -118,7 +120,9 @@ def prepare(side,index,smoke=False,*,run_id=RUN,select=draw_ids,draw_seed=DRAW_S
                 noise=current-s
                 if side=="wisig" and code!=24:
                     noise=delay(noise,-24)
-                labels=risks(side,a,frame,x,noise,teacher[seq],h0[seq],read)
+                labels=risks(side,a,frame,x,noise,teacher[seq],h0[seq],read,effect)
+                if augment is not None:
+                    features=augment(frame,features)
                 if smoke:
                     for i,expected in ((0,a),(-1,z)):
                         w=waveform(move(frame,grid()[i].cuda().view(1,1,2)))

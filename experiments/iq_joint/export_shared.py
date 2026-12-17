@@ -32,7 +32,10 @@ class Solve(nn.Module):
         self.value=value
 
     def forward(self,u,v,na,nb,features):
-        return waveform(move((u,v,na,nb),self.value.decide(self.value(features))))
+        frame=u,v,na,nb
+        if hasattr(self.value,"augment"):
+            features=self.value.augment(frame,features)
+        return waveform(move(frame,self.value.decide(self.value(features))))
 
 
 def trace(module,example,path,side,key,device):
