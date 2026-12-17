@@ -40,11 +40,11 @@ def metadata(side,key):
                 objective=ARMS.index(lead)//3 if key!=ARMS[-1] else -1)
 
 
-def build(side):
+def build(side,suffix="",upstream=cf.RUN):
     model=Library(b.N[side])
     for j in range(4):
         key=f"CFX{4*j+1}"
-        m=native_model(side,key,b.RUNS/cf.RUN)
+        m=native_model(side,key+suffix,b.RUNS/upstream)
         if j==0:
             model.unit=m
             state=m.state_dict()
@@ -119,7 +119,7 @@ def records(reader,exact,current,signal,teacher,pool,smoke):
     return x,gain,branch,noise,hit,z,candidates
 
 
-def check_real(side,pool,ref,exact,current,record):
+def check_real(side,pool,ref,exact,current,record,suffix="",upstream=cf.RUN):
     x,gain,branch,noise,_,z,candidates=record
     for key in ARMS[::3]:
         if key==ARMS[-1]:
@@ -142,13 +142,13 @@ def check_real(side,pool,ref,exact,current,record):
         torch.testing.assert_close(result[:1],net(current[:1]),rtol=5.e-4,atol=1.e-4)
         if not b.forward(ref,exact(result),side)[0].isfinite().all():
             raise ValueError("Invalid readout")
-    controls=torch.stack([native_model(side,"CFX"+str(i),b.RUNS/cf.RUN).cuda()(current)
+    controls=torch.stack([native_model(side,"CFX"+str(i)+suffix,b.RUNS/upstream).cuda()(current)
                           for i in (1,5,9,13)]).mean(0)
     torch.testing.assert_close(controls,candidates[:,-1],rtol=3.e-5,atol=2.e-5)
 
 
 @torch.no_grad()
-def prepare(side,index,smoke=False):
+def prepare(side,index,smoke=False,*,suffix="",upstream=cf.RUN,run_id=RUN,definition=metadata):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     extra=extra_bank(side,len(bank))
@@ -158,7 +158,7 @@ def prepare(side,index,smoke=False):
     ids=fresh(groups,mates,nl)[index].flatten()
     trace=load_trace(side,len(bank))
     hard,htags=read_hard(side,src,len(bank))
-    pool=build(side).cuda()
+    pool=build(side,suffix,upstream).cuda()
     ref,exact,_=b.get_reader(side)
     guard=FrozenStudy("FG04")
     guard.begin_reader(ref)
@@ -197,7 +197,7 @@ def prepare(side,index,smoke=False):
             for code,current in obs:
                 record=records(reader,exact,current,s,teacher,pool,smoke)
                 if smoke:
-                    check_real(side,pool,ref,exact,current,record)
+                    check_real(side,pool,ref,exact,current,record,suffix,upstream)
                     reader.close()
                     guard.end_reader(ref)
                     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
@@ -210,8 +210,8 @@ def prepare(side,index,smoke=False):
     data=[torch.cat(v) for v in zip(*out,strict=True)]
     if len(data[-1])!=10000:
         raise ValueError("Partial source shard")
-    with (b.RUNS/RUN/side/f"shard{index}.pt").open("xb") as f:
-        torch.save(dict(index=index,meta=metadata(side,ARMS[0]),data=data),f)
+    with (b.RUNS/run_id/side/f"shard{suffix}{index}.pt").open("xb") as f:
+        torch.save(dict(index=index,meta=definition(side,ARMS[0]+suffix),data=data),f)
 
 
 def coverage(side,info):
@@ -227,11 +227,11 @@ def coverage(side,info):
                      min_views=24,scenes=[v*6 for v in scenes[1:]],new_unique=9600,noise_twins=9600*6)}
 
 
-def bank(side):
+def bank(side,*,suffix="",run_id=RUN,definition=metadata):
     data=[]
     for i in range(SHARDS):
-        q=torch.load(str(b.RUNS/RUN/side/f"shard{i}.pt"),map_location="cpu",weights_only=True,mmap=True)
-        if q["meta"]!=metadata(side,ARMS[0]) or q["index"]!=i:
+        q=torch.load(str(b.RUNS/run_id/side/f"shard{suffix}{i}.pt"),map_location="cpu",weights_only=True,mmap=True)
+        if q["meta"]!=definition(side,ARMS[0]+suffix) or q["index"]!=i:
             raise ValueError("Wrong impact contract")
         data.append(q["data"])
     x,gain,branch,noise,hit,info=[torch.cat(v) for v in zip(*data,strict=True)]
@@ -272,10 +272,10 @@ def held_receiver(net,x,gain,branch,hit,info):
     return results
 
 
-def fit(side,lead):
-    x,gain,branch,noise,hit,info,counts=bank(side)
+def fit(side,lead,*,suffix="",upstream=cf.RUN,run_id=RUN,definition=metadata,seed=SEED):
+    x,gain,branch,noise,hit,info,counts=bank(side,suffix=suffix,run_id=run_id,definition=definition)
     rx=info[:,1]
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     net=Impact().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0015,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00005)
@@ -305,15 +305,15 @@ def fit(side,lead):
         raise ValueError("Incomplete updates")
     elapsed=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",held_receiver(net,x,gain,branch,hit,info))
+    b.save(b.RUNS/run_id/side/(lead+suffix)/"receiver.json",held_receiver(net,x,gain,branch,hit,info))
     model=Recovery(lead,b.N[side])
-    model.base=build(side)
+    model.base=build(side,suffix,upstream)
     model.head=net.cpu()
     for k in group(lead):
-        dest=b.RUNS/RUN/side/k
+        dest=b.RUNS/run_id/side/(k+suffix)
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,k),history=history if k!=ARMS[-1] else [],
+        b.save(dest/"frozen.json",dict(definition(side,k+suffix),history=history if k!=ARMS[-1] else [],
                params=sum(p.numel() for p in model.parameters()),
                trainable=sum(p.numel() for p in net.parameters()) if k!=ARMS[-1] else 0,
                peak_MiB=peak if k==lead else 0,seconds=elapsed if k==lead else 0.))

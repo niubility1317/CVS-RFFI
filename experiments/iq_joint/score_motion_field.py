@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -22,11 +22,20 @@ if IMPACT:
     RUN="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
     ARMS=IMPACT_ARMS
     REFS=("TC1","PR5","CFX1","CFX5","CFX9","CFX13","CFX16")
+REPLICAS=__name__=="__main__" and sys.argv[1:]==["branch_replicas"]
+if REPLICAS:
+    RUN="20261217-phase1-iq-branch-replicas-wisig-lora-m52-r88"
+    ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
+    PAIRED="20261217-phase1-iq-coordinate-seeds-wisig-lora-m68-r84"
+    ARMS=IMPACT_REPEATS
+    REFS=("TC1","PR5",*IMPACT_ARMS,*(f"CFX{i}{s}" for s in ("","B","C") for i in (1,5,9,13,16)))
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if REPLICAS:
+        return IMPACT_ARMS[min(9,IMPACT_ARMS.index(key[:-1])//3*3)]+key[-1]
     if IMPACT:
         return ARMS[min(9,ARMS.index(key)//3*3)]
     return ARMS[ARMS.index(key)&~1]
@@ -38,7 +47,10 @@ def compare(hits,rx):
     sizes=np.bincount(index)*6
     draws=np.random.default_rng(2026122502).integers(count,size=(20000,count))
     for i,a in enumerate(ARMS):
-        for other in (*REFS,*ARMS[:i]):
+        previous=(*REFS,*ARMS[:i])
+        if REPLICAS:
+            previous=tuple(k for k in previous if k in ("TC1","PR5") or k.endswith(a[-1]))
+        for other in previous:
             diff=hits[a].astype(int)-hits[other].astype(int)
             d=diff[1:]
             net=np.bincount(index,weights=d.sum(0))
@@ -60,6 +72,10 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if REPLICAS and key in IMPACT_ARMS:
+            return RUNS/(ORIGINAL+"-scores" if side=="lora" else ORIGINAL)/side/key
+        if REPLICAS and key.startswith("CFX") and key[-1] in "BC":
+            return RUNS/(PAIRED+"-scores" if side=="lora" else PAIRED)/side/key
         if key in MOTION_ARMS:
             return RUNS/(PRIOR+"-scores" if side=="lora" else PRIOR)/side/key
         if key.startswith("CFX"):
@@ -90,6 +106,7 @@ def main():
                 pending.remove(key)
         if pending or not (REMOTE/"remote_complete.json").is_file():
             time.sleep(60)
+    summaries={}
     with tarfile.open(ROOT/"results.tar.gz","x:gz") as tar:
         for side in ("lora","wisig"):
             groups=SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
@@ -113,18 +130,25 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
-            if IMPACT:
-                for lead in ARMS[:12:3]:
+            if REPLICAS:
+                from branch_intervals import resample
+                summaries[side]=resample(hits,meta_rx["rx"],side)
+            if IMPACT or REPLICAS:
+                for lead in (k for k in ARMS if first(k)==k):
                     tar.add(REMOTE/side/lead/"receiver.json",arcname=f"{side}/{lead}/receiver.json",recursive=False)
             elif not TWINS:
                 tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
+        if REPLICAS:
+            from branch_intervals import save_intervals
+            save_intervals(ROOT/"intervals.csv",summaries)
+            tar.add(ROOT/"intervals.csv",arcname="intervals.csv",recursive=False)
     save(ROOT/"finished.json",dict(rows=2*len(ARMS),bytes=(ROOT/"results.tar.gz").stat().st_size))
     print("SERVER_SCORES_READY",flush=True)
 
 
 if __name__=="__main__":
-    if sys.argv[1:] and not (TWINS or IMPACT):
+    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS):
         raise ValueError("Unknown score matrix")
     main()
