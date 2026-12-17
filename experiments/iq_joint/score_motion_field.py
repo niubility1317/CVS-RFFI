@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -53,18 +53,25 @@ if REENTRY:
     ARMS=REENTRY_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11")
 RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
-if RESPONSE:
+IDENTITY=__name__=="__main__" and sys.argv[1:]==["identity_repair"]
+if RESPONSE or IDENTITY:
     RUN="20261217-phase1-iq-noise-response-wisig-lora-m32-r92"
     ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
     INITIAL="20261217-phase1-iq-sample-sensitivity-wisig-lora-m24-r89"
     FROZEN="20261217-phase1-iq-noise-reentry-lag64-wisig-lora-m32-r91"
     ARMS=RESPONSE_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11",*REENTRY_ARMS)
+if IDENTITY:
+    RUN="20261218-phase1-iq-identity-repair-wisig-lora-m16-r93"
+    ARMS=IDENTITY_ARMS
+    REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if IDENTITY:
+        return key
     if REENTRY or RESPONSE:
         return ARMS[ARMS.index(key)&~3]
     if SAMPLE or SAMPLE_REPEAT:
@@ -109,11 +116,11 @@ def main():
             return (ROOT if side=="lora" else REMOTE)/side/key
         if RESPONSE and key in REENTRY_ARMS:
             return RUNS/(FROZEN+"-scores" if side=="lora" else FROZEN)/side/key
-        if (SAMPLE_REPEAT or REENTRY or RESPONSE) and key in SAMPLE_FIELD_ARMS:
+        if (SAMPLE_REPEAT or REENTRY or RESPONSE or IDENTITY) and key in SAMPLE_FIELD_ARMS:
             return RUNS/(INITIAL+"-scores" if side=="lora" else INITIAL)/side/key
         if SAMPLE_REPEAT and key in IMPACT_REPEATS:
             return RUNS/(IMPACT_PAIR+"-scores" if side=="lora" else IMPACT_PAIR)/side/key
-        if (REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE) and key in IMPACT_ARMS:
+        if (REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE or IDENTITY) and key in IMPACT_ARMS:
             return RUNS/(ORIGINAL+"-scores" if side=="lora" else ORIGINAL)/side/key
         if (REPLICAS or SAMPLE_REPEAT) and key.startswith("CFX") and key[-1] in "BC":
             return RUNS/(PAIRED+"-scores" if side=="lora" else PAIRED)/side/key
@@ -177,7 +184,7 @@ def main():
                 summaries[side]=resample(hits,meta_rx["rx"],side,sample=SAMPLE_REPEAT)
                 if SAMPLE_REPEAT:
                     difficult[side]=resample(hits,meta_rx["rx"],side,sample=True,view=6)
-            if IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE:
+            if IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE or IDENTITY:
                 for lead in (k for k in ARMS if first(k)==k):
                     tar.add(REMOTE/side/lead/"receiver.json",arcname=f"{side}/{lead}/receiver.json",recursive=False)
             elif not TWINS:
@@ -196,6 +203,6 @@ def main():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE):
+    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT or REENTRY or RESPONSE or IDENTITY):
         raise ValueError("Unknown score matrix")
     main()
