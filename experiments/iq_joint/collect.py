@@ -17,6 +17,9 @@ if sys.argv[1:]==["measurement"]:
 elif sys.argv[1:]==["period_detail"]:
     from period_detail_run import RUN, ARMS
     ROOT=ROOT.parent/RUN
+elif sys.argv[1:]==["twin_residual"]:
+    from twin_residual_run import RUN, ARMS
+    ROOT=ROOT.parent/RUN
 elif sys.argv[1:]==["temporal_repeats"]:
     from temporal_repeats_run import RUN, ARMS
     ROOT=ROOT.parent/RUN
@@ -320,7 +323,7 @@ def main():
             rows=ROWS if sys.argv[1:] in (["medium_completion"],["efficient_completion"]) else [(s,a) for s in SIDES for a in ARMS]
             if not all((ART/s/a/"archived.txt").exists() for s,a in rows):
                 raise RuntimeError("Unexpected incomplete matrix")
-            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"],["action_surface"],["supported_repair"],["supported_repeats"],["repeated_benefit"],["temporal_critic"],["temporal_repeats"]) else "全量"
+            scope="固定五分之一子集" if sys.argv[1:] in (["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"],["action_surface"],["supported_repair"],["supported_repeats"],["repeated_benefit"],["temporal_critic"],["temporal_repeats"],["twin_residual"]) else "全量"
             label="WiSig 对齐" if SIDES==("wisig",) else ("LoRa 补齐" if len(SIDES)==1 else "双侧")
             note("ANALYZED",f"{label} {len(rows)} 行完成{scope}七景与独立评分",REPORT/"report.md")
             break
