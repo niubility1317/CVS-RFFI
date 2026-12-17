@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -17,11 +17,18 @@ TWINS=__name__=="__main__" and sys.argv[1:]==["motion_twins"]
 ARMS=MOTION_TWIN_ARMS if TWINS else MOTION_ARMS
 REFS=("TC1","PR5","CFX5")+(("MTF4","MTF5","MTF6","MTF7") if TWINS else ())
 RUN="20261217-phase1-iq-motion-twins-wisig-lora-m16-r86" if TWINS else PRIOR
+IMPACT=__name__=="__main__" and sys.argv[1:]==["branch_impact"]
+if IMPACT:
+    RUN="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
+    ARMS=IMPACT_ARMS
+    REFS=("TC1","PR5","CFX1","CFX5","CFX9","CFX13","CFX16")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if IMPACT:
+        return ARMS[min(9,ARMS.index(key)//3*3)]
     return ARMS[ARMS.index(key)&~1]
 
 
@@ -106,7 +113,10 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
-            if not TWINS:
+            if IMPACT:
+                for lead in ARMS[:12:3]:
+                    tar.add(REMOTE/side/lead/"receiver.json",arcname=f"{side}/{lead}/receiver.json",recursive=False)
+            elif not TWINS:
                 tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
@@ -115,6 +125,6 @@ def main():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] and not TWINS:
+    if sys.argv[1:] and not (TWINS or IMPACT):
         raise ValueError("Unknown score matrix")
     main()

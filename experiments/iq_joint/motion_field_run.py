@@ -210,7 +210,7 @@ def predict(side,lead):
 
 
 @torch.no_grad()
-def predict_group(side,keys,folder,definition,rules,factory=Recovery):
+def predict_group(side,keys,folder,definition,rules,factory=Recovery,*,evaluator=evaluate,summarize=None):
     lead=keys[0]
     net=load(folder/lead/"final.pt",factory(rules[0],b.N[side]))
     for key in keys:
@@ -243,7 +243,7 @@ def predict_group(side,keys,folder,definition,rules,factory=Recovery):
         records=[[] for _ in keys]
         for i in range(0,len(x),batch):
             y=b.tensor(x[i:i+batch])
-            outputs,observed=evaluate(net,rules,y,ref,exact,side)
+            outputs,observed=evaluator(net,rules,y,ref,exact,side)
             for rows,audit in zip(activity,observed,strict=True):
                 rows[view].append(audit.cpu())
             calls+=len(set(map(id,outputs)))
@@ -259,6 +259,9 @@ def predict_group(side,keys,folder,definition,rules,factory=Recovery):
         dest=folder/key
         stats={}
         for view,values_by_rx in actions.items():
+            if summarize is not None:
+                stats[view]=summarize(values_by_rx)
+                continue
             w,elastic,ratio=torch.cat(values_by_rx).unbind(1)
             stats[view]=dict(n=len(w),active=int((w>0).sum()),weight=float(w.mean()),
                              elastic=float(elastic.mean()),median=float(ratio.median()),
