@@ -13,7 +13,7 @@ from packet_metric_run import RUN as PARENT
 from repeated_benefit import supervision,loss_fn
 from repeated_benefit_run import held,fit_head
 from risk_field_run import clip_folds
-from supported_repair_run import SEED, RUN as ORIGINAL, metadata as pv_metadata
+from supported_repair_run import RUN as ORIGINAL, metadata as pv_metadata
 
 RUN="20261217-phase1-iq-temporal-critic-wisig-lora-m22-r72"
 
@@ -76,12 +76,14 @@ def smoke(side):
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
 
-def fit_or_bind(side,key,out,meta):
+def fit_or_bind(side,key,out,meta,expected=None):
     model=CriticInverse(key,b.N[side])
     if meta["reused"]:
         first=meta["origin"]
-        src=b.RUNS/(ORIGINAL if first=="PV1" else RUN)/side/first
-        expected=pv_metadata(side,first) if first=="PV1" else metadata(side,first)
+        from pathlib import Path
+        src=Path(meta["fit_source"]).parent
+        if expected is None:
+            expected=pv_metadata(side,first) if first=="PV1" else metadata(side,first)
         previous=b.read(src/"frozen.json")
         if any(k not in previous or previous[k]!=v for k,v in expected.items()):
             raise ValueError("Attempted cross-run or cross-side reuse")
@@ -92,9 +94,9 @@ def fit_or_bind(side,key,out,meta):
         peak=0
     else:
         x,w,t,gain,active,rx,counts=data(side,meta)
-        torch.manual_seed(SEED)
+        torch.manual_seed(meta["seed"])
         net=Critic(key).cuda()
-        elapsed=fit_head(net,x,gain,active,rx,6,side,key)
+        elapsed=fit_head(net,x,gain,active,rx,6,side,meta["stage"])
         admitted=held(net.eval(),x,rx,active,t,w)
         model.prior=native_model(side,"PM0",b.RUNS/PARENT)
         model.value.load_state_dict(net.cpu().state_dict())
