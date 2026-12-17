@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -53,7 +53,8 @@ if REENTRY:
     ARMS=REENTRY_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11")
 RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
-DIRECTION=__name__=="__main__" and sys.argv[1:]==["direction_student"]
+DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
+DIRECTION=DIRECTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["direction_student"])
 PRIORITY=DIRECTION or (__name__=="__main__" and sys.argv[1:]==["identity_priority"])
 IDENTITY=PRIORITY or (__name__=="__main__" and sys.argv[1:]==["identity_repair"])
 if RESPONSE or IDENTITY:
@@ -77,6 +78,11 @@ if DIRECTION:
     RUN="20261218-phase1-iq-direction-student-wisig-lora-m32-r96"
     ARMS=DIRECTION_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11","IPP5","IPP7")
+if DIRECTION_REPEAT:
+    ORIGINAL_DIRECTION=RUN
+    RUN="20261218-phase1-iq-direction-replicas-wisig-lora-m64-r97"
+    ARMS=DIRECTION_REPEATS
+    REFS=(*REFS,*DIRECTION_ARMS)
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -128,6 +134,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if DIRECTION_REPEAT and key in DIRECTION_ARMS:
+            return RUNS/(ORIGINAL_DIRECTION+"-scores" if side=="lora" else ORIGINAL_DIRECTION)/side/key
         if DIRECTION and key in PRIORITY_ARMS:
             return RUNS/(PRIOR_MODEL+"-scores" if side=="lora" else PRIOR_MODEL)/side/key
         if PRIORITY and key in IDENTITY_ARMS:
@@ -197,6 +205,9 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
+            if DIRECTION_REPEAT:
+                from direction_intervals import estimates
+                summaries[side]=estimates(hits,meta_rx["rx"],side)
             if REPLICAS or SAMPLE_REPEAT:
                 from branch_intervals import resample
                 summaries[side]=resample(hits,meta_rx["rx"],side,sample=SAMPLE_REPEAT)
@@ -209,6 +220,10 @@ def main():
                 tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
+        if DIRECTION_REPEAT:
+            from direction_intervals import write_intervals
+            write_intervals(ROOT/"direction-intervals.csv",summaries)
+            tar.add(ROOT/"direction-intervals.csv",arcname="direction-intervals.csv",recursive=False)
         if REPLICAS or SAMPLE_REPEAT:
             from branch_intervals import save_intervals
             save_intervals(ROOT/"intervals.csv",summaries,sample=SAMPLE_REPEAT)

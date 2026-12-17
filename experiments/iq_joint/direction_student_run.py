@@ -139,26 +139,27 @@ def step(net,data,ix,cfg,reader,project):
     return values
 
 
-def fit(side,key):
+def fit(side,key,*,seed=old.SEED,run_id=RUN,definition=metadata,suffix=""):
     cfg=config(key)
     banks,counts,dsp,center=bank(side,cfg)
     def factory():
         net=Predictor(cfg["rank"])
         net.center.copy_(center)
         return net
-    net,hist,secs,peak=old.optimize(banks,side,key,factory,step,cfg,None,None)
+    net,hist,secs,peak=old.optimize(banks,side,key+suffix,factory,step,cfg,None,None,seed=seed)
     model=Recovery(key,b.N[side])
     model.base=old.orig.assemble(side,"NRE0")
     model.dsp=dsp
     model.head=net.cpu()
-    for k in group(key):
-        dest=b.RUNS/RUN/side/k
+    for rule in group(key):
+        k=rule+suffix
+        dest=b.RUNS/run_id/side/k
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,k),history=hist,fields=FIELDS,
+        b.save(dest/"frozen.json",dict(definition(side,k),history=hist,fields=FIELDS,
                params=sum(p.numel() for p in model.parameters()),
                trainable=sum(p.numel() for p in net.parameters()),size_center=float(center),
-               peak_MiB=peak if k==key else 0,seconds=secs if k==key else 0.))
+               peak_MiB=peak if rule==key else 0,seconds=secs if rule==key else 0.))
         print("FROZEN",side,k,flush=True)
 
 
@@ -196,8 +197,8 @@ def held_group(side,keys,folder,net,ref,exact,rules):
             cos=(inner(jac,direction)/(norm(direction)*norm(jac)).clamp_min(1.e-18)).flatten()
             details.append(torch.stack((p,cos,(~prior).float(),(p>=.5).float(),size.exp()),1).cpu())
             choices=dict(raw=y,anchor=net.base.base.unit.spectral.base(y),prior=z)
-            for k in keys:
-                choices[k]=decode(z,direction,p,size,k)
+            for k,rule in zip(keys,rules,strict=True):
+                choices[k]=decode(z,direction,p,size,rule)
             for k,result in choices.items():
                 hits=decide(ref,exact(result),side)==label
                 observed.setdefault(k,[]).append(old.orig.summarize_source(x,s,raw,result,hits,prior).cpu())

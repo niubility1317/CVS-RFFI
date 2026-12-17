@@ -128,9 +128,9 @@ def train_step(net,data,ix,rule,reader,project):
     return torch.stack((loss.detach(),value,ratio))
 
 
-def optimize(banks,side,key,editor,update,rule,reader,project):
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
+def optimize(banks,side,key,editor,update,rule,reader,project,*,seed=SEED):
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=editor().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00001)
