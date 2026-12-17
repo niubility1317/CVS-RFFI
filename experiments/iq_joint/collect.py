@@ -325,8 +325,8 @@ def main():
         try:
             raw=subprocess.check_output([str(SSH/"ssh.exe"),*OPTIONS,"N607",
                 "cat "+ROOT.as_posix()+"/state.json"],timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
-        except subprocess.CalledProcessError as error:
-            print("READ_FAILED",error.returncode,flush=True)
+        except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as error:
+            print("READ_FAILED",str(error),flush=True)
             time.sleep(240)
             continue
         state=json.loads(raw)
