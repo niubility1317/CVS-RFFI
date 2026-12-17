@@ -1,0 +1,39 @@
+{
+  "status": "VERIFIED",
+  "host": "N607",
+  "root": "~/2510044040/CV-SincNet",
+  "readback_time": "2026-12-18 01:00:11",
+  "before": 2660924219392,
+  "after": 2861588078592,
+  "partition_delta": 200663859200,
+  "net_file_bytes": 201710100480,
+  "weight_bytes": 106537091072,
+  "four_rounds_bytes": 1886170140672,
+  "allocated_audit_bytes": 4644864,
+  "by_category_counts": {
+    "scratch_smoke": 108,
+    "old_clean_B": 1976,
+    "replaced_teacher_waveform": 105,
+    "consumed_r49_stream": 12,
+    "old_mopc_enrollment": 900,
+    "early_extra_snapshots": 795,
+    "same_checkpoint": 2055,
+    "archive": 1595
+  },
+  "by_category_bytes": {
+    "scratch_smoke": 6241046528,
+    "old_clean_B": 71355760640,
+    "replaced_teacher_waveform": 13763244032,
+    "consumed_r49_stream": 49019600896,
+    "old_mopc_enrollment": 8456601600,
+    "early_extra_snapshots": 8537636864,
+    "same_checkpoint": 11946045440,
+    "archive": 32394809344
+  },
+  "permanently_removed": 3896,
+  "unmatched_checkpoint_paths": 0,
+  "evidence": "local_artifacts/project_file_management/20261218_deep_r02",
+  "deletion_list": "removed.csv",
+  "retained_mapping": "retained.csv",
+  "report": "REPORT.md"
+}

@@ -1,0 +1,20 @@
+# N607, 2026-12-18. One-time command record, not a replay script.
+cd /home/szu2070436088/2510044040/CV-SincNet
+mkdir local_artifacts/cleanup_20261218_deep_r02
+# SCP n607_retire_20261217.py, n607_retire_20261218.py and b5ebd5f48 n607_legacy_weights_20261218.py
+# Inputs: old.inputs, enrolled.inputs and links.inputs
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/n607_legacy_weights_20261218.py old plan >local_artifacts/cleanup_20261218_deep_r02/old.plan.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/n607_legacy_weights_20261218.py links apply >local_artifacts/cleanup_20261218_deep_r02/links.apply.log 2>&1 </dev/null & echo $!)
+# Old plan changed only before deletion. SCP revision e3e508961 as legacy_v2.py.
+(cd local_artifacts/cleanup_20261218_deep_r02 && mv -n -- old.json old.plan1.json && mv -n -- old.skip old.plan1.skip && test ! -e old.json && test ! -e old.skip)
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/legacy_v2.py old plan
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/legacy_v2.py old apply >local_artifacts/cleanup_20261218_deep_r02/old.apply.log 2>&1 </dev/null & echo $!)
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/legacy_v2.py old verify
+# Local audit directory contains the read-only inventory, digest and copy-matching scripts.
+# SCP archive_candidates.json before remote inventory, then matched.json and n607_release_copies_20261218.py
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/n607_release_copies_20261218.py apply
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/n607_release_copies_20261218.py verify
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep_r02/n607_legacy_weights_20261218.py links verify
+du -s -B1 local_artifacts/cleanup_20261218_deep_r02
+df -B1 .
+df -h .

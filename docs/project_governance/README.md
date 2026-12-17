@@ -89,3 +89,5 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 2026-12-17 N607 历史数据、旧权重与大型日志处理见[深度清理记录](20261217_deep/REPORT.md)。
 
 2026-12-18 N607 已完成实验的训练缓存、断点和历史报告去重见[清理记录](20261218_deep/REPORT.md)。
+
+2026-12-18 N607 旧版 MoPC、已用完的旧缓存和发布副本见[旧版本专项清理](20261218_deep_r02/REPORT.md)。
