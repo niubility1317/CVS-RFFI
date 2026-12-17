@@ -14,7 +14,7 @@ from many import RUN as LORA_PARENT, LONG_STEPS
 from noise_action_run import LocalN5
 from action_run import WISIG_PARENT, STEPS, SEED
 from unified_g_run import UnifiedG, ARMS
-from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, FINGERPRINT_ARMS, PATH_REPLAY_ARMS, PERIOD_DETAIL_ARMS
+from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, FINGERPRINT_ARMS, PATH_REPLAY_ARMS, LOCAL_STEP_ARMS, PERIOD_DETAIL_ARMS
 
 
 def native_model(side,key,root):
@@ -25,6 +25,13 @@ def native_model(side,key,root):
         if any(k not in actual or actual[k]!=v for k,v in metadata(side,key).items()):
             raise ValueError("Wrong detail components")
         return load(folder/"final.pt",DetailInverse(key,b.N[side])).eval().requires_grad_(False)
+    if key in LOCAL_STEP_ARMS:
+        from local_step_run import metadata, Recovery
+        folder=root/side/key
+        actual=b.read(folder/"frozen.json")
+        if any(k not in actual or actual[k]!=v for k,v in metadata(side,key).items()):
+            raise ValueError("Wrong local step policy or side")
+        return load(folder/"final.pt",Recovery(key,b.N[side])).eval().requires_grad_(False)
     if key in PATH_REPLAY_ARMS:
         from path_replay_run import metadata, Recovery
         folder=root/side/key
