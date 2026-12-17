@@ -6,7 +6,7 @@ import tarfile
 import time
 
 from bindings import RUNS,SIM,read,save
-from panel import LOCAL_STEP_ARMS,STEP_REPLAY_ARMS
+from panel import LOCAL_STEP_ARMS,STEP_REPLAY_ARMS,COORDINATE_ARMS
 from paired_lora import RUNS as NAMES,analyze
 from paired_damage import damage
 from plateau_audit import audit
@@ -18,11 +18,12 @@ HISTORY=PREVIOUS/"official-labels"
 
 
 def main(study="local_step"):
-    if study not in ("local_step","step_replay"):
+    if study not in ("local_step","step_replay","coordinate_fusion"):
         raise ValueError("Wrong score matrix")
     replay=study=="step_replay"
-    arms=STEP_REPLAY_ARMS if replay else LOCAL_STEP_ARMS
-    n_pairs=264 if replay else 272
+    fusion=study=="coordinate_fusion"
+    arms=COORDINATE_ARMS if fusion else (STEP_REPLAY_ARMS if replay else LOCAL_STEP_ARMS)
+    n_pairs=414 if fusion else (264 if replay else 272)
     run_name=NAMES[study]
     remote=RUNS/run_name
     dest_root=RUNS/(run_name+"-scores")
@@ -41,7 +42,10 @@ def main(study="local_step"):
     for run in set(mapping.values()):
         (staged/run).symlink_to(PREVIOUS/"scores"/run,target_is_directory=True)
 
-    if replay:
+    if fusion:
+        previous=RUNS/(NAMES["step_replay"]+"-scores")
+        (staged/NAMES["step_replay"]).symlink_to(previous/"scores"/NAMES["step_replay"],target_is_directory=True)
+    if replay or fusion:
         (staged/NAMES["local_step"]).symlink_to(upstream/"scores"/NAMES["local_step"],target_is_directory=True)
 
     def locate(arm,side):
@@ -94,8 +98,8 @@ def main(study="local_step"):
     with tarfile.open(dest_root/"results.tar.gz","x:gz") as dest:
         for side in ("wisig","lora"):
             for key in arms:
-                for name in ("frozen.json","coverage.json","complete.json","ablation.json",
-                             "actions.json","metrics.json","results.csv"):
+                files=("frozen.json","complete.json","ablation.json","actions.json","metrics.json","results.csv")
+                for name in files if fusion else (*files,"coverage.json"):
                     folder=locate(key,side) if name in ("metrics.json","results.csv") else remote/side/key
                     dest.add(folder/name,arcname=f"{side}/{key}/{name}",recursive=False)
             for role in ("damage","rescue"):
