@@ -1,5 +1,6 @@
 """Matched physics, replay and correction-space experiments with frozen PAMF."""
 import sys
+from multiprocessing import get_context
 import time
 import torch
 import bindings as b
@@ -74,8 +75,19 @@ def truth_at(pack,ids,y):
     return torch.where(clean,y,s),torch.where(clean,y,x),hp,state,fir,clean
 
 
+def smoke_trace(side):
+    # The historical simulator and E112 use incompatible modules under the same name.
+    if side=="wisig":
+        import rx_run
+        rx_run.bind()
+    _,ids,table,fir=render(side,0,count=3)
+    return ids,table,fir
+
+
 def smoke(side):
-    data,ids,table,fir=render(side,0,count=3)
+    with get_context("spawn").Pool(1) as pool:
+        ids,table,fir=pool.apply(smoke_trace,(side,))
+    data=parent(side,0)
     y,base,target,*extras=fp.batch(data,ids,12)
     ref,_,project=b.get_reader(side)
     guard=FrozenStudy("FG04")

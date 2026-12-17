@@ -11,7 +11,7 @@ import pairs
 import hard_draws
 from iq_inverse import power
 
-RUN="20261217-phase1-iq-path-replay-wisig-lora-m40-r79"
+RUN="20261217-phase1-iq-path-replay-wisig-lora-m40-r80"
 SHARDS=4
 
 

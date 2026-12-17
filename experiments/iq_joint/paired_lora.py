@@ -10,7 +10,7 @@ from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BR
 
 RUNS={
     "period_detail":"20261217-phase1-iq-period-detail-wisig-lora-m8-r66",
-    "path_replay":"20261217-phase1-iq-path-replay-wisig-lora-m40-r79",
+    "path_replay":"20261217-phase1-iq-path-replay-wisig-lora-m40-r80",
     "fingerprint_preserve":"20261217-phase1-iq-fingerprint-preserve-wisig-lora-m32-r78",
     "rank_repeats":"20261217-phase1-iq-rank-repeats-wisig-lora-m64-r77",
     "pair_rank":"20261217-phase1-iq-pair-rank-wisig-lora-m32-r76",
