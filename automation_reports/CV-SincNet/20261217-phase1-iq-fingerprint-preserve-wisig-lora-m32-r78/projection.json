@@ -1,0 +1,174 @@
+{
+  "wisig": [
+    {
+      "n": 40,
+      "max_logit_delta": 0,
+      "mean_logit_delta": 0,
+      "decision_agreement": 40,
+      "kl": {
+        "valid": 40,
+        "aligned": 40,
+        "kl_difference_sum": 0.3298105001449585
+      },
+      "sequence": {
+        "valid": 38,
+        "aligned": 34,
+        "kl_difference_sum": 0.25240135192871094
+      },
+      "joint": {
+        "valid": 39,
+        "aligned": 38,
+        "kl_difference_sum": 0.29514482617378235
+      }
+    },
+    {
+      "n": 40,
+      "max_logit_delta": 0,
+      "mean_logit_delta": 0,
+      "decision_agreement": 40,
+      "kl": {
+        "valid": 40,
+        "aligned": 40,
+        "kl_difference_sum": 0.08195555955171585
+      },
+      "sequence": {
+        "valid": 36,
+        "aligned": 26,
+        "kl_difference_sum": 0.06799300760030746
+      },
+      "joint": {
+        "valid": 38,
+        "aligned": 35,
+        "kl_difference_sum": 0.071308933198452
+      }
+    },
+    {
+      "n": 40,
+      "max_logit_delta": 0,
+      "mean_logit_delta": 0,
+      "decision_agreement": 40,
+      "kl": {
+        "valid": 40,
+        "aligned": 40,
+        "kl_difference_sum": 0.004789006896317005
+      },
+      "sequence": {
+        "valid": 38,
+        "aligned": 32,
+        "kl_difference_sum": 0.001093659084290266
+      },
+      "joint": {
+        "valid": 40,
+        "aligned": 39,
+        "kl_difference_sum": 0.0031703701242804527
+      }
+    },
+    {
+      "n": 40,
+      "max_logit_delta": 0,
+      "mean_logit_delta": 0,
+      "decision_agreement": 40,
+      "kl": {
+        "valid": 40,
+        "aligned": 40,
+        "kl_difference_sum": 0.24852254986763
+      },
+      "sequence": {
+        "valid": 39,
+        "aligned": 33,
+        "kl_difference_sum": 0.19485662877559662
+      },
+      "joint": {
+        "valid": 38,
+        "aligned": 33,
+        "kl_difference_sum": 0.20703768730163574
+      }
+    }
+  ],
+  "lora": [
+    {
+      "n": 10,
+      "max_logit_delta": 0.0000438690185546875,
+      "mean_logit_delta": 0.000010659843610483222,
+      "decision_agreement": 10,
+      "kl": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 4.052725791931152
+      },
+      "sequence": {
+        "valid": 10,
+        "aligned": 9,
+        "kl_difference_sum": 1.3711073398590088
+      },
+      "joint": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 2.6849217414855957
+      }
+    },
+    {
+      "n": 10,
+      "max_logit_delta": 0.00004124641418457031,
+      "mean_logit_delta": 0.000010201558325206861,
+      "decision_agreement": 10,
+      "kl": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 8.873153686523438
+      },
+      "sequence": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 3.037212371826172
+      },
+      "joint": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 4.715847015380859
+      }
+    },
+    {
+      "n": 10,
+      "max_logit_delta": 0.000043272972106933594,
+      "mean_logit_delta": 0.000010489932719792705,
+      "decision_agreement": 10,
+      "kl": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 6.864143371582031
+      },
+      "sequence": {
+        "valid": 10,
+        "aligned": 8,
+        "kl_difference_sum": 2.455929756164551
+      },
+      "joint": {
+        "valid": 10,
+        "aligned": 9,
+        "kl_difference_sum": 3.8128585815429688
+      }
+    },
+    {
+      "n": 10,
+      "max_logit_delta": 0.00003369152545928955,
+      "mean_logit_delta": 0.00000559424961465993,
+      "decision_agreement": 10,
+      "kl": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 8.220035552978516
+      },
+      "sequence": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 4.274901390075684
+      },
+      "joint": {
+        "valid": 10,
+        "aligned": 10,
+        "kl_difference_sum": 5.1246161460876465
+      }
+    }
+  ]
+}
