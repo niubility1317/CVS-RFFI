@@ -1,0 +1,111 @@
+"""Independent paired analysis on N607 after each motion row freezes."""
+import csv
+import sys
+import tarfile
+import time
+import numpy as np
+from bindings import RUNS,SIM,SPLITS,read,save
+from panel import MOTION_ARMS as ARMS
+from paired_lora import RUNS as NAMES
+from paired_damage import damage
+from predict import modes
+from score import load,score,validate
+from score_coordinate_seeds import HISTORY
+
+RUN="20261217-phase1-iq-motion-field-wisig-lora-m16-r85"
+REMOTE=RUNS/RUN
+ROOT=RUNS/(RUN+"-scores")
+
+
+def first(key):
+    return ARMS[ARMS.index(key)&~1]
+
+
+def compare(hits,rx):
+    receivers,index=np.unique(rx,return_inverse=True)
+    count=len(receivers)
+    sizes=np.bincount(index)*6
+    draws=np.random.default_rng(2026122502).integers(count,size=(20000,count))
+    for i,a in enumerate(ARMS):
+        for other in ("TC1","PR5","CFX5",*ARMS[:i]):
+            diff=hits[a].astype(int)-hits[other].astype(int)
+            d=diff[1:]
+            net=np.bincount(index,weights=d.sum(0))
+            boot=100*net[draws].sum(1)/sizes[draws].sum(1)
+            yield [a,other,int((d>0).sum()),int((d<0).sum()),int(d.sum()),count,
+                   int((net>0).sum()),int((net<0).sum()),d.mean()*100,diff[0].mean()*100,
+                   diff[-1].mean()*100,*np.quantile(boot,[.025,.975])]
+
+
+def main():
+    sys.path.insert(0,str(SIM))
+    from experiments.pamf_lora_main.data import TARGET
+    archive=HISTORY/"official-target.zip"
+    meta=read(HISTORY/"config.json")
+    if not archive.is_file() or not (RUNS/(NAMES["coordinate_fusion"]+"-scores")/"finished.json").is_file():
+        raise ValueError("Original coordinate reference is incomplete")
+    ROOT.mkdir(mode=0o700)
+
+    def locate(key,side):
+        if key in ARMS:
+            return (ROOT if side=="lora" else REMOTE)/side/key
+        if key.startswith("CFX"):
+            prior=NAMES["coordinate_fusion"]
+            root=RUNS/(prior+"-scores")/"scores" if side=="lora" else RUNS
+            return root/prior/side/key
+        if side=="lora":
+            return HISTORY/"scores"/meta["mapping"][key]/side/key
+        return RUNS/meta["wisig_mapping"][key]/side/key
+
+    pending=list(ARMS)
+    deadline=time.monotonic()+8*3600
+    while pending or not (REMOTE/"remote_complete.json").is_file():
+        if time.monotonic()>deadline:
+            raise TimeoutError("Waiting for the complete coordinate matrix")
+        if (REMOTE/"state.json").exists():
+            state=read(REMOTE/"state.json")
+            if state["failed"]:
+                raise RuntimeError(state["failed"])
+            for key in pending.copy():
+                if "lora-predict-"+first(key) not in state["done"]:
+                    continue
+                dest=locate(key,"lora")
+                dest.mkdir(parents=True)
+                for f in ("complete.json","predictions.npz"):
+                    (dest/f).symlink_to(REMOTE/"lora"/key/f)
+                score(dest,"lora",key,archive)
+                pending.remove(key)
+        if pending or not (REMOTE/"remote_complete.json").is_file():
+            time.sleep(60)
+    with tarfile.open(ROOT/"results.tar.gz","x:gz") as tar:
+        for side in ("lora","wisig"):
+            groups=SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
+            labels=archive if side=="lora" else None
+            base,truth,meta_rx=load(locate("TC1",side),side,"TC1",labels)
+            paths={a:str(locate(a,side)) for a in ("TC1","PR5","CFX5",*ARMS)}
+            save(ROOT/("damage-"+side+".json"),damage(side,paths,labels))
+            hits={}
+            for key in paths:
+                array,_=validate(locate(key,side),side,key,groups)
+                if not np.array_equal(base[:,:,0],array[:,:,0]):
+                    raise ValueError("Different blind input")
+                hits[key]=array[:,:,modes(key).index("restored")]==truth
+            with (ROOT/("paired-"+side+".csv")).open("x",encoding="utf8",newline="") as f:
+                w=csv.writer(f)
+                w.writerow(["a","b","fix","harm","net","receivers","rx_up","rx_down","delta_pp",
+                            "clean_pp","low_urban_pp","lower","upper"])
+                w.writerows(compare(hits,meta_rx["rx"]))
+            for key in ARMS:
+                for f in ("complete.json","frozen.json","actions.json","ablation.json","metrics.json",
+                          "results.csv","coverage.json"):
+                    folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
+                    tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
+            tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
+            for name in ("paired-"+side+".csv","damage-"+side+".json"):
+                tar.add(ROOT/name,arcname=name,recursive=False)
+    save(ROOT/"finished.json",dict(rows=2*len(ARMS),bytes=(ROOT/"results.tar.gz").stat().st_size))
+    print("SERVER_SCORES_READY",flush=True)
+
+
+if __name__=="__main__":
+    main()

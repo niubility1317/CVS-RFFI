@@ -18,6 +18,14 @@ from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS,
 
 
 def native_model(side,key,root):
+    from panel import MOTION_ARMS
+    if key in MOTION_ARMS:
+        from motion_field_run import metadata, Recovery
+        folder=root/side/key
+        actual=b.read(folder/"frozen.json")
+        if any(actual.get(k)!=v for k,v in metadata(side,key).items()):
+            raise ValueError("Wrong motion parent or policy")
+        return load(folder/"final.pt",Recovery(key,b.N[side])).eval().requires_grad_(False)
     if key in PERIOD_DETAIL_ARMS:
         from period_detail_run import metadata, DetailInverse
         folder=root/side/key
