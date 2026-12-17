@@ -67,7 +67,11 @@ def eligible(p):
                 and m.get('query_fit') is False and s.get('status') == 'SCORED_COMPLETE'
                 and s.get('truth_last') is True and s.get('rows') == m.get('rows')
                 and s.get('target_feedback') is False and m.get('rows', 0) > 0):
-            intact([d / 'predictions.json', score / 'metrics.json', d / 'fit.jsonl'])
+            intact([d / 'predictions.json', score / 'metrics.json'])
+            # These two profiles can finish without any iterative fit events.
+            trace = d / 'fit.jsonl'
+            check(trace.is_file() and (trace.stat().st_size or m.get('profile') in
+                  ('protonet_cda', 'tweak_m1')), trace)
             return 'old_clean_B'
     elif run in CE and name == 'initial_smoke.pt' and d.name == 'source':
         m, s = marker(d / 'freeze.json'), marker(d.parent / 'scores/complete.json')
