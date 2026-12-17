@@ -1,35 +1,46 @@
 """Post-score source diagnostics, reuse the candidate measurements and the held-out fold."""
 import json
 import torch
-from motion_field import Motion,ARMS
-from motion_field_run import RUN,metadata,coverage
+from motion_field import Motion,ARMS as ORIGINAL
+import motion_field_run as mt
 import bindings as b
 
 
 @torch.no_grad()
-def analyze(side):
+def analyze(side,twins=False):
+    if twins:
+        from motion_twins_run import ARMS,RUN,metadata,original,features,design
+    else:
+        ARMS,RUN,metadata=ORIGINAL,mt.RUN,mt.metadata
     if side=="wisig":
         import rx_run
         rx_run.bind()
     folder=b.RUNS/RUN/side
     parts=[]
+    extra=[]
     for i in range(4):
-        record=torch.load(folder/f"shard{i}.pt",weights_only=True,map_location="cpu")
-        if record["meta"]!=metadata(side,ARMS[0]) or record["index"]!=i:
+        record=torch.load(b.RUNS/mt.RUN/side/f"shard{i}.pt",weights_only=True,map_location="cpu")
+        if record["meta"]!=mt.metadata(side,ORIGINAL[0]) or record["index"]!=i:
             raise ValueError("Unmatched source record")
         parts.append(record["data"])
+        if twins:
+            y,z=original(side,i,record["data"][-1])
+            extra.extend(features(a,c,True) for a,c in zip(y.split(64),z.split(64),strict=True))
     x,gains,_,info=[torch.cat(t) for t in zip(*parts,strict=True)]
-    coverage(side,info)
+    mt.coverage(side,info)
+    extended=torch.cat(extra) if twins else None
     ids,rx,code,scene=info.unbind(1)
     rows=[]
     for k in ARMS[::2]:
-        net=Motion().eval()
+        rich=twins and design(k)[0]
+        inputs=extended if rich else x[:,0]
+        net=Motion(inputs.size(2)).eval()
         meta=b.read(folder/k/"frozen.json")
         if any(meta.get(a)!=v for a,v in metadata(side,k).items()):
             raise ValueError("Wrong fit")
         full=torch.load(folder/k/"final.pt",map_location="cpu",weights_only=True)
         net.load_state_dict({a[5:]:v for a,v in full.items() if a.startswith("head.")},strict=True)
-        scores=torch.cat([net(z)[0] for z in x[:,0].split(256)],1)
+        scores=torch.cat([net(z)[0] for z in inputs.split(256)],1)
         # Take only the calibration head that never fitted this source receiver.
         pred=scores[rx,torch.arange(len(rx))]
         for n in (6,12):
@@ -70,4 +81,6 @@ if __name__=="__main__":
     torch.set_num_threads(2)
     if sys.argv[1] not in b.SIDES:
         raise ValueError("Unknown side")
-    print(json.dumps(analyze(sys.argv[1])))
+    if sys.argv[2:] not in ([],["motion_twins"]):
+        raise ValueError("Invalid source study")
+    print(json.dumps(analyze(sys.argv[1],bool(sys.argv[2:]))))
