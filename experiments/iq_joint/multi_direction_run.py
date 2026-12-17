@@ -13,7 +13,7 @@ from frozen_guide_run import FrozenStudy
 from motion_field_run import predict_group
 from sample_field_run import paired_order
 
-RUN="20261218-phase1-iq-multiple-directions-wisig-lora-m64-r102"
+RUN="20261218-phase1-iq-multiple-directions-wisig-lora-m64-r103"
 FIELDS=("total","repair","protect","size","probability","paired","simulator")
 
 
@@ -112,7 +112,8 @@ def smoke(side):
     ref,exact,_=b.get_reader(side)
     guard=FrozenStudy("FG04")
     guard.begin_reader(ref)
-    with torch.inference_mode():
+    # The frozen LoRa reader inspects its filter version; preserve normal tensor metadata.
+    with torch.no_grad():
         _,y,_,_,_=next(old.old.pool.source_batches(side,0,sampler=old.old.fresh,draw=old.old.DRAW))
         y=y[:8]
         parts=net.proposals(y)
@@ -123,7 +124,8 @@ def smoke(side):
         for row in group(key):
             net.cfg=config(row)
             out=select(config(row)["rule"],*parts)
-            torch.testing.assert_close(net(y[:1]),out[:1],atol=.0008,rtol=.0008)
+            with torch.inference_mode():
+                torch.testing.assert_close(net(y[:1]),out[:1],atol=.0008,rtol=.0008)
             if not b.forward(ref,exact(out),side)[0].isfinite().all():
                 raise ValueError("Nonfinite readout")
     guard.end_reader(ref)

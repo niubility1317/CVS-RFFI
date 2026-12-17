@@ -111,7 +111,7 @@ if SIGNED_REPEAT:
     REFS=(*REFS,*SIGNED_RISK_ARMS,"AVP14B","AVP14C")
 if MULTI:
     ORIGINAL_RISK=RUN
-    RUN="20261218-phase1-iq-multiple-directions-wisig-lora-m64-r102"
+    RUN="20261218-phase1-iq-multiple-directions-wisig-lora-m64-r103"
     ARMS=MULTI_DIRECTION_ARMS
     REFS=("TC1","PR5","CFX5","BIP12","SFD11","DGR0","DGR4","DGR10","DGR14",
           "AVP14","SRK0","SRK1","SRK4","SRK5")
