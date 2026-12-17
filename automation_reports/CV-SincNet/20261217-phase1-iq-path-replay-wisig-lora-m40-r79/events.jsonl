@@ -1,0 +1,4 @@
+{"at": "2026-12-17T07:50:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-17T07:51:04+00:00", "status": "RUNNING", "note": "20 个预登记方案在每侧独立训练，重演使用 CPU，显存和并发允许时与 r78 共同运行。", "evidence": ["E:/type10-7/local_artifacts/20261217-phase1-iq-path-replay-wisig-lora-m40-r79/owner.txt"], "row_id": null}
+{"at": "2026-12-17T07:55:07+00:00", "status": "PARTIAL", "note": "调度报告失败，需核实日志，保留已有产物", "evidence": ["E:\\type10-7\\local_artifacts\\20261217-phase1-iq-path-replay-wisig-lora-m40-r79\\collector.log"], "row_id": null}
+{"at": "2026-12-17T07:57:31+00:00", "status": "FAILED", "note": "LoRa 无查询检查因模拟器导入路径冲突停止，已核实旧 PID 退出且无训练及预测，r80 在独立进程中修复。", "evidence": ["E:/type10-7/local_artifacts/20261217-phase1-iq-path-replay-wisig-lora-m40-r79/workers.txt"], "row_id": null}
