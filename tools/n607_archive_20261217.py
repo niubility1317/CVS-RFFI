@@ -43,7 +43,7 @@ def augment(batch, action):
     check(root.resolve() == root and backup.resolve() == backup, sub)
     if action == 'plan':
         groups = [p for p in root.iterdir() if p.name not in ['requests', 'stop']]
-        check(all(re.fullmatch(r'F0|receivers[1-6]-group[1-3]', p.name) and p.is_dir()
+        check(all(re.fullmatch(r'F0|receivers[1-6]-group[1-3]|budget(630|3150|6300)|forwardD2|leaveD[0-3]', p.name) and p.is_dir()
                   and not p.is_symlink() for p in groups), groups)
         dirs = [d for p in groups for d in p.iterdir()]
         check(len(dirs) == count and len(list((root / 'requests').iterdir())) == count * 2, root)
