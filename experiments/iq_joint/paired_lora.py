@@ -6,10 +6,11 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, SUPPORTED_REPEATS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TEMPORAL_REPEATS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, RANK_REPEATS, FINGERPRINT_ARMS, PATH_REPLAY_ARMS, LOCAL_STEP_ARMS, PERIOD_DETAIL_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, SUPPORTED_REPEATS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TEMPORAL_REPEATS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, RANK_REPEATS, FINGERPRINT_ARMS, PATH_REPLAY_ARMS, LOCAL_STEP_ARMS, STEP_REPLAY_ARMS, PERIOD_DETAIL_ARMS
 
 RUNS={
     "period_detail":"20261217-phase1-iq-period-detail-wisig-lora-m8-r66",
+    "step_replay":"20261217-phase1-iq-matched-replay-wisig-lora-m28-r82",
     "local_step":"20261217-phase1-iq-local-action-wisig-lora-m32-r81",
     "path_replay":"20261217-phase1-iq-path-replay-wisig-lora-m40-r80",
     "fingerprint_preserve":"20261217-phase1-iq-fingerprint-preserve-wisig-lora-m32-r78",
@@ -147,6 +148,8 @@ def analyze(root,archive,study,out):
         names=PATH_REPLAY_ARMS
     if study=="local_step":
         names=LOCAL_STEP_ARMS
+    if study=="step_replay":
+        names=STEP_REPLAY_ARMS
     if study=="period_detail":
         names=PERIOD_DETAIL_ARMS
     draws=("","B","C") if extra else ("",)
@@ -217,7 +220,10 @@ def analyze(root,archive,study,out):
     if study=="locked_factorial":
         for key in ("UG16","UG17"):
             rows[key]=(folder("unified_g",key),key)
-    if study=="local_step":
+    if study=="step_replay":
+        for key in ("LSA14","LSA15"):
+            rows[key]=(folder("local_step",key),key)
+    if study in ("local_step","step_replay"):
         for key in ("HX1","HX8","HX9","HX10","HX11"):
             rows[key]=(folder("path_replay",key),key)
         for trial,key in (("pair_rank","PR5"),("fingerprint_preserve","FP12"),("twin_residual","TR2")):
@@ -237,7 +243,7 @@ def analyze(root,archive,study,out):
     if study in ("candidate_benefit","pair_rank"):
         for key in TWIN_RESIDUAL_ARMS:
             rows[key]=(folder("twin_residual",key),key)
-    if study in ("twin_residual","candidate_benefit","pair_rank","rank_repeats","fingerprint_preserve","path_replay","local_step"):
+    if study in ("twin_residual","candidate_benefit","pair_rank","rank_repeats","fingerprint_preserve","path_replay","local_step","step_replay"):
         for trial,key in (("temporal_critic","TC1"),("temporal_critic","TC4"),("supported_repair","PV1"),
                           ("first","O7"),("risk_field","RF2"),("packet_metric","PM0")):
             rows[key]=(folder(trial,key),key)
@@ -319,7 +325,13 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="local_step":
+    if study=="step_replay":
+        bases=("TC1","TC4","PV1","O7","RF2","PM0","N5","TR2","PR5","FP12","HX1","HX8","HX9","HX10","HX11")
+        all_keys=("LSA14","LSA15",*names)
+        pairs=[(k,v) for k in names for v in (*bases,"LSA14","LSA15")]
+        pairs+=[(all_keys[i],all_keys[i^mask]) for i in range(16) for mask in (1,2,4,8)
+                if i&mask and ((i^mask)>=2 or i==1)]
+    elif study=="local_step":
         bases=("TC1","TC4","PV1","O7","RF2","PM0","N5","TR2","PR5","FP12","HX1","HX8","HX9","HX10","HX11")
         pairs=[(k,v) for k in names for v in bases]
         pairs+=[(names[i],names[i^mask]) for i in range(16) for mask in (1,2,4,8) if i&mask]

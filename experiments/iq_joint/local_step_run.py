@@ -189,8 +189,12 @@ def bank(side):
 
 
 def fit(side,lead):
-    folder=b.RUNS/RUN/side
-    inputs,targets,fields,rx,counts=bank(side)
+    fit_group(side,group(lead),b.RUNS/RUN/side,bank(side),metadata,lead)
+
+
+def fit_group(side,keys,folder,dataset,definition,objective):
+    lead=keys[0]
+    inputs,targets,fields,rx,counts=dataset
     torch.manual_seed(SEED)
     net=Trust().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001,fused=True)
@@ -205,7 +209,7 @@ def fit(side,lead):
         for part in order.split(20):
             ix=part.flatten()
             opt.zero_grad(set_to_none=True)
-            loss=loss_function(lead,net(inputs[ix]),targets[ix],fields[ix],rx[ix])
+            loss=loss_function(objective,net(inputs[ix]),targets[ix],fields[ix],rx[ix])
             if not loss.isfinite():
                 raise FloatingPointError("Invalid training loss")
             loss.backward()
@@ -221,14 +225,14 @@ def fit(side,lead):
         raise ValueError("Unexpected fitting budget")
     elapsed=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
-    model=Recovery(lead,b.N[side])
+    model=Recovery(objective,b.N[side])
     model.pool=load_pool(side)
     model.trust=net.cpu()
-    for key in group(lead):
+    for key in keys:
         dest=folder/key
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,key),history=history,
+        b.save(dest/"frozen.json",dict(definition(side,key),history=history,
                params=sum(p.numel() for p in model.parameters()),trainable=sum(p.numel() for p in net.parameters()),
                peak_MiB=peak if key==lead else 0,seconds=elapsed if key==lead else 0.))
         print("FROZEN",side,key,lead,flush=True)
@@ -254,12 +258,16 @@ def evaluate(net,keys,y,ref,exact,side):
 
 @torch.no_grad()
 def predict(side,lead):
-    folder=b.RUNS/RUN/side
-    keys=group(lead)
-    net=load(folder/lead/"final.pt",Recovery(lead,b.N[side]))
+    predict_group(side,group(lead),b.RUNS/RUN/side,metadata,group(lead))
+
+
+@torch.no_grad()
+def predict_group(side,keys,folder,definition,rules):
+    lead=keys[0]
+    net=load(folder/lead/"final.pt",Recovery(rules[0],b.N[side]))
     for key in keys:
         actual=b.read(folder/key/"frozen.json")
-        if any(actual.get(k)!=v for k,v in metadata(side,key).items()):
+        if any(actual.get(k)!=v for k,v in definition(side,key).items()):
             raise ValueError("Wrong seed, side, fitting or rule")
         # The selection may be shared only across numerically identical frozen states.
         if key!=lead:
@@ -270,8 +278,8 @@ def predict(side,lead):
     net=net.eval().requires_grad_(False).cuda()
     ref,exact,_=b.get_reader(side)
     # Native held summaries are individual diagnostics of each actual rule.
-    for key in keys:
-        model=Recovery(key,b.N[side])
+    for key,rule in zip(keys,rules,strict=True):
+        model=Recovery(rule,b.N[side])
         model.pool=net.pool
         model.trust=net.trust
         held(side,key,folder/key,model.eval().requires_grad_(False).cuda(),ref,exact)
@@ -284,7 +292,7 @@ def predict(side,lead):
         records=[[] for _ in keys]
         for i in range(0,len(x),batch):
             y=b.tensor(x[i:i+batch])
-            outputs,observed=evaluate(net,keys,y,ref,exact,side)
+            outputs,observed=evaluate(net,rules,y,ref,exact,side)
             for rows,audit in zip(activity,observed,strict=True):
                 rows[view].append(audit.cpu())
             calls+=len(set(map(id,outputs)))
