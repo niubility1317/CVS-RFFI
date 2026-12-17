@@ -188,7 +188,7 @@ def validate_effects(net,incumbent,banks,lead):
     return result
 
 
-def fit(side,lead):
+def fit(side,lead,*,loss_fn=objective,run_id=RUN,definition=metadata,outputs=None):
     banks,counts=bank(side)
     cfg=config(lead)
     torch.manual_seed(old.SEED)
@@ -205,7 +205,7 @@ def fit(side,lead):
             x,t,info,prior,label=banks[j]
             for ix in paired_order(info,gen):
                 opt.zero_grad(set_to_none=True)
-                loss,parts=objective(net(x[ix].cuda()),t[ix].cuda(),prior[ix].cuda(),
+                loss,parts=loss_fn(net(x[ix].cuda()),t[ix].cuda(),prior[ix].cuda(),
                                      info[ix,1].cuda(),label[ix].cuda(),cfg)
                 if not loss.isfinite():
                     raise FloatingPointError("Nonfinite risk objective")
@@ -228,15 +228,19 @@ def fit(side,lead):
     model.library=lib
     model.incumbent=incumbent.cpu()
     model.head=net.cpu()
-    for key in group(lead):
-        dest=b.RUNS/RUN/side/key
+    keys=group(lead) if outputs is None else outputs
+    names=dict(zip(group(lead),keys,strict=True))
+    for row in stats:
+        row["arm"]=names[row["arm"]]
+    for key in keys:
+        dest=b.RUNS/run_id/side/key
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,key),history=history,
+        b.save(dest/"frozen.json",dict(definition(side,key),history=history,
                params=sum(p.numel() for p in model.parameters()),trainable=sum(p.numel() for p in net.parameters()),
-               seconds=secs if key==lead else 0.,peak_MiB=peak if key==lead else 0))
+               seconds=secs if key==keys[0] else 0.,peak_MiB=peak if key==keys[0] else 0))
         print("FROZEN",side,key,flush=True)
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",stats)
+    b.save(b.RUNS/run_id/side/keys[0]/"receiver.json",stats)
 
 
 def stats(values):

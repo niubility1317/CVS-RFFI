@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-STEP_CHOICE=__name__=="__main__" and sys.argv[1:]==["step_choice"]
+EXPECTED_UTILITY=__name__=="__main__" and sys.argv[1:]==["expected_utility"]
+STEP_CHOICE=EXPECTED_UTILITY or __name__=="__main__" and sys.argv[1:]==["step_choice"]
 MULTI=STEP_CHOICE or __name__=="__main__" and sys.argv[1:]==["multi_direction"]
 SIGNED_RISK=MULTI or SIGNED_REPEAT or (__name__=="__main__" and sys.argv[1:]==["signed_risk"])
 ACTION_VALUE=SIGNED_RISK or ACTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["action_value"])
@@ -121,6 +122,11 @@ if STEP_CHOICE:
     RUN="20261218-phase1-iq-step-choice-wisig-lora-m64-r105"
     ARMS=STEP_CHOICE_ARMS
     REFS=(*REFS,"MDR20","MDR21","MDR28","MDR29")
+if EXPECTED_UTILITY:
+    ORIGINAL_STEP=RUN
+    RUN="20261218-phase1-iq-expected-utility-wisig-lora-m64-r106"
+    ARMS=EXPECTED_UTILITY_ARMS
+    REFS=(*REFS,*STEP_CHOICE_ARMS)
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -176,6 +182,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if EXPECTED_UTILITY and key in STEP_CHOICE_ARMS:
+            return RUNS/(ORIGINAL_STEP+"-scores" if side=="lora" else ORIGINAL_STEP)/side/key
         if STEP_CHOICE and key in MULTI_DIRECTION_ARMS:
             return RUNS/(ORIGINAL_MULTI+"-scores" if side=="lora" else ORIGINAL_MULTI)/side/key
         if (MULTI or SIGNED_REPEAT) and key in SIGNED_RISK_ARMS:
