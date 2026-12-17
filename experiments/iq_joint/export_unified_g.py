@@ -18,9 +18,11 @@ from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS,
 
 
 def native_model(side,key,root):
-    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS
-    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS:
-        if key in IMPACT_REPEATS:
+    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS
+    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS+SAMPLE_FIELD_ARMS:
+        if key in SAMPLE_FIELD_ARMS:
+            from sample_field_run import metadata, Recovery
+        elif key in IMPACT_REPEATS:
             from branch_replicas_run import metadata, Recovery
         elif key in IMPACT_ARMS:
             from branch_impact_run import metadata, Recovery

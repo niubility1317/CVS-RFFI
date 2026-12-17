@@ -147,8 +147,7 @@ def check_real(side,pool,ref,exact,current,record,suffix="",upstream=cf.RUN):
     torch.testing.assert_close(controls,candidates[:,-1],rtol=3.e-5,atol=2.e-5)
 
 
-@torch.no_grad()
-def prepare(side,index,smoke=False,*,suffix="",upstream=cf.RUN,run_id=RUN,definition=metadata):
+def source_batches(side,index):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     extra=extra_bank(side,len(bank))
@@ -158,18 +157,11 @@ def prepare(side,index,smoke=False,*,suffix="",upstream=cf.RUN,run_id=RUN,defini
     ids=fresh(groups,mates,nl)[index].flatten()
     trace=load_trace(side,len(bank))
     hard,htags=read_hard(side,src,len(bank))
-    pool=build(side,suffix,upstream).cuda()
-    ref,exact,_=b.get_reader(side)
-    guard=FrozenStudy("FG04")
-    guard.begin_reader(ref)
-    reader=FrozenReadout(side,ref)
     gen=torch.Generator(device="cuda").manual_seed(DRAW+index+1)
     chunk=10 if side=="lora" else 40
-    out=[]
     for start in range(0,len(ids),chunk):
         pos=ids[start:start+chunk]
         x=b.tensor(bank[pos,0])
-        teacher=reader(exact(x))
         seq=torch.tensor(pos.tolist(),device="cuda",dtype=torch.long)
         for k in range(19):
             if k<12:
@@ -195,16 +187,31 @@ def prepare(side,index,smoke=False,*,suffix="",upstream=cf.RUN,run_id=RUN,defini
             else:
                 scene=torch.full_like(seq,-1 if k==18 else (2 if k<14 else 5))
             for code,current in obs:
-                record=records(reader,exact,current,s,teacher,pool,smoke)
-                if smoke:
-                    check_real(side,pool,ref,exact,current,record,suffix,upstream)
-                    reader.close()
-                    guard.end_reader(ref)
-                    print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
-                    return
                 info=torch.stack((seq,torch.full_like(seq,start//80),torch.full_like(seq,code),scene),1)
-                out.append([v.cpu() for v in (*record[:5],info)])
-        print("IMPACT_BANK",side,index,start+chunk,len(out)*chunk,flush=True)
+                yield x,current,s,info,len(obs)==1 and code==24
+
+
+@torch.no_grad()
+def prepare(side,index,smoke=False,*,suffix="",upstream=cf.RUN,run_id=RUN,definition=metadata):
+    pool=build(side,suffix,upstream).cuda()
+    ref,exact,_=b.get_reader(side)
+    guard=FrozenStudy("FG04")
+    guard.begin_reader(ref)
+    reader=FrozenReadout(side,ref)
+    out=[]
+    for x,current,s,info,last in source_batches(side,index):
+        if len(out)%25==0:
+            teacher=reader(exact(x))
+        record=records(reader,exact,current,s,teacher,pool,smoke)
+        if smoke:
+            check_real(side,pool,ref,exact,current,record,suffix,upstream)
+            reader.close()
+            guard.end_reader(ref)
+            print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
+            return
+        out.append([v.cpu() for v in (*record[:5],info)])
+        if last:
+            print("IMPACT_BANK",side,index,len(out)*len(x)//25,len(out)*len(x),flush=True)
     reader.close()
     guard.end_reader(ref)
     data=[torch.cat(v) for v in zip(*out,strict=True)]

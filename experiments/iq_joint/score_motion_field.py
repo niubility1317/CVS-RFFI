@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -29,11 +29,19 @@ if REPLICAS:
     PAIRED="20261217-phase1-iq-coordinate-seeds-wisig-lora-m68-r84"
     ARMS=IMPACT_REPEATS
     REFS=("TC1","PR5",*IMPACT_ARMS,*(f"CFX{i}{s}" for s in ("","B","C") for i in (1,5,9,13,16)))
+SAMPLE=__name__=="__main__" and sys.argv[1:]==["sample_field"]
+if SAMPLE:
+    RUN="20261217-phase1-iq-sample-sensitivity-wisig-lora-m24-r89"
+    ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
+    ARMS=SAMPLE_FIELD_ARMS
+    REFS=("TC1","PR5","CFX5","BIP0","BIP2","BIP9","BIP11","BIP12")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if SAMPLE:
+        return ARMS[ARMS.index(key)//3*3]
     if REPLICAS:
         return IMPACT_ARMS[min(9,IMPACT_ARMS.index(key[:-1])//3*3)]+key[-1]
     if IMPACT:
@@ -72,7 +80,7 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
-        if REPLICAS and key in IMPACT_ARMS:
+        if (REPLICAS or SAMPLE) and key in IMPACT_ARMS:
             return RUNS/(ORIGINAL+"-scores" if side=="lora" else ORIGINAL)/side/key
         if REPLICAS and key.startswith("CFX") and key[-1] in "BC":
             return RUNS/(PAIRED+"-scores" if side=="lora" else PAIRED)/side/key
@@ -133,7 +141,7 @@ def main():
             if REPLICAS:
                 from branch_intervals import resample
                 summaries[side]=resample(hits,meta_rx["rx"],side)
-            if IMPACT or REPLICAS:
+            if IMPACT or REPLICAS or SAMPLE:
                 for lead in (k for k in ARMS if first(k)==k):
                     tar.add(REMOTE/side/lead/"receiver.json",arcname=f"{side}/{lead}/receiver.json",recursive=False)
             elif not TWINS:
@@ -149,6 +157,6 @@ def main():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS):
+    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS or SAMPLE):
         raise ValueError("Unknown score matrix")
     main()
