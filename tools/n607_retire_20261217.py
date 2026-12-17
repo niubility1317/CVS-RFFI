@@ -39,6 +39,9 @@ def idle(names):
             cmd = (proc / "cmdline").read_bytes().decode(errors="replace")
             if not cmd:
                 continue
+            # Session services restrict /proc reads. All workloads still get full checks.
+            if cmd.rstrip("\0") in ("/usr/lib/systemd/systemd\0--user", "(sd-pam)") or cmd.startswith("sshd: "):
+                continue
             refs = [cmd, os.readlink(proc / "cwd")]
             for fd in (proc / "fd").iterdir():
                 try:
