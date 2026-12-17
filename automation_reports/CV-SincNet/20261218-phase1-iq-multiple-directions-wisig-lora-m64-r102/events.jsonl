@@ -1,0 +1,3 @@
+{"at": "2026-12-17T21:40:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-17T21:40:38+00:00", "status": "RUNNING", "note": "8 项 N607 定向测试通过，启动双侧真实权重检查、多方向、指纹保护与精确模拟响应、七景评测及服务器独立评分。", "evidence": ["E:/type10-7/local_artifacts/20261218-phase1-iq-multiple-directions-wisig-lora-m64-r102/owner.txt", "E:/type10-7/local_artifacts/20261218-phase1-iq-multiple-directions-wisig-lora-m64-r102/scorer.txt"], "row_id": null}
+{"at": "2026-12-17T21:41:41+00:00", "status": "FAILED", "note": "WiSig 无查询检查通过。LoRa 检查误用严格推理模式导致冻结滤波器无法读取张量版本。调度技术停止，未训练、未预测。", "evidence": ["E:/type10-7/local_artifacts/20261218-phase1-iq-multiple-directions-wisig-lora-m64-r102/loRa-smoke-error.txt"], "row_id": null}
