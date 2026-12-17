@@ -47,6 +47,15 @@ class TwinChart(nn.Module):
         return observe(self.parent,y)
 
 
+class PathSolve(nn.Module):
+    def __init__(self,editor):
+        super().__init__()
+        self.editor=editor
+
+    def forward(self,waves,steps):
+        return self.editor(waves[:,0],waves[:,3])[0]
+
+
 class FingerprintSolve(nn.Module):
     def __init__(self,editor):
         super().__init__()
@@ -125,7 +134,10 @@ def export(source,weights,dest,key):
         for dev in ("cpu","cuda"):
             net=net.to(dev)
             with torch.no_grad():
-                if key.startswith("FP"):
+                if key.startswith("HX"):
+                    args=TwinChart(net.parent)(x.to(dev))
+                    solver=PathSolve(net.editor)
+                elif key.startswith("FP"):
                     args=TwinChart(net.parent)(x.to(dev))
                     solver=FingerprintSolve(net.editor)
                 elif key.startswith(("BQ","PR")):
