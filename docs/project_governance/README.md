@@ -83,3 +83,5 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 ## 2026-11-30 旧数据包与临时归档继续清理
 
 旧数据包、历史发布压缩和重复实验输入的清理及恢复方法见[本轮清理报告](20261130_cleanup_deep_r03/REPORT.md)。
+
+2026-12-17 N607 发布包副本、训练增强缓存及重复权重处理见[清理和恢复记录](20261217_n607/REPORT.md)。
