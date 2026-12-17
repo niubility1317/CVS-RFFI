@@ -45,7 +45,8 @@ def run(side,baseline,models,refs,readers,stats,out,*,keys=ARMS):
                     "mean_direction","edit_relative_to_O7","forced_agree","forced_to_right","forced_to_wrong"])
         for key in keys:
             m=native_model(side,key,models)
-            heads=m.value(feats)
+            inputs=m.value.augment(frame,feats) if hasattr(m.value,"augment") else feats
+            heads=m.value(inputs)
             raw=m.value.decide(heads,True)
             step=m.value.decide(heads)
             support=heads[-1].sigmoid().mean(0) if m.value.rule else torch.ones_like(step[...,:1])
@@ -68,7 +69,10 @@ def run(side,baseline,models,refs,readers,stats,out,*,keys=ARMS):
 
 if __name__=="__main__":
     policy()
-    if sys.argv[1]=="--repeated":
+    if sys.argv[1]=="--temporal":
+        from temporal_critic import ARMS as temporal
+        run(sys.argv[2],*map(Path,sys.argv[3:]),keys=temporal)
+    elif sys.argv[1]=="--repeated":
         from repeated_benefit import ARMS as repeated
         run(sys.argv[2],*map(Path,sys.argv[3:]),keys=repeated)
     else:
