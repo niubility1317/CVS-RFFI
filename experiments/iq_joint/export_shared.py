@@ -16,6 +16,27 @@ from export_long import held
 from export_unified_g import native_model,policy
 
 
+class BenefitSolve(nn.Module):
+    def __init__(self,head):
+        super().__init__()
+        self.head=head
+
+    def forward(self,candidates,ctx,local):
+        from candidate_benefit import choose
+        return choose(candidates,self.head.choice(ctx,local))
+
+
+def load_pool(side,root):
+    from candidate_benefit import Proposals,EDITORS
+    pool=Proposals(b.N[side])
+    for i,key in enumerate(EDITORS):
+        net=native_model(side,key,root)
+        if not i:
+            pool.base=net.parent
+        pool.edits[i]=net.editor
+    return pool.eval()
+
+
 class TwinChart(nn.Module):
     def __init__(self,parent):
         super().__init__()
@@ -69,11 +90,15 @@ def sample(source,side):
     return y.view(6,50,-1)[:,:3].reshape(-1,b.N[side])
 
 
-def prepare(source,pm,dest,*,twin=False):
+def prepare(source,pm,dest,*,twin=False,pool=False):
     dest.mkdir(parents=True,exist_ok=False)
     for side in b.SIDES:
-        anchor="TC1" if twin else "PM0"
-        net=(TwinChart if twin else Chart)(native_model(side,anchor,pm)).eval()
+        if pool:
+            anchor="TR_ALL"
+            net=load_pool(side,pm)
+        else:
+            anchor="TC1" if twin else "PM0"
+            net=(TwinChart if twin else Chart)(native_model(side,anchor,pm)).eval()
         z=sample(source,side)[:1]
         for device in ("cpu","cuda"):
             trace(net.to(device),(z.to(device),),dest/f"chart-{side}-{device}.pt",side,anchor,device)
@@ -91,7 +116,10 @@ def export(source,weights,dest,key):
         for dev in ("cpu","cuda"):
             net=net.to(dev)
             with torch.no_grad():
-                if key.startswith("TR"):
+                if key.startswith("BQ"):
+                    args=net.pool(x.to(dev))
+                    solver=BenefitSolve(net.head)
+                elif key.startswith("TR"):
                     args=TwinChart(net.parent)(x.to(dev))
                     solver=TwinSolve(net.editor)
                 else:
@@ -147,7 +175,9 @@ def export(source,weights,dest,key):
 
 if __name__=="__main__":
     policy()
-    if sys.argv[1] in ("chart","twin_chart"):
+    if sys.argv[1]=="pool_chart":
+        prepare(*map(Path,sys.argv[2:]),pool=True)
+    elif sys.argv[1] in ("chart","twin_chart"):
         prepare(*map(Path,sys.argv[2:]),twin=sys.argv[1]=="twin_chart")
     elif sys.argv[1]=="export":
         export(*map(Path,sys.argv[2:5]),sys.argv[5])
