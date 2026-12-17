@@ -70,14 +70,14 @@ def risks(side,a,frame,x,added,teacher,h0,read):
 
 
 @torch.no_grad()
-def prepare(side,index,smoke=False):
+def prepare(side,index,smoke=False,*,run_id=RUN,select=draw_ids,draw_seed=DRAW_SEED):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     extra=extra_bank(side,len(bank))
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nl=b.ROLES[side][0]
     groups,levels=load_order(side,src,mates,nl)
-    ids=draw_ids(groups,mates,nl,DRAW_SEED)[index].flatten()
+    ids=select(groups,mates,nl,draw_seed)[index].flatten()
     trace=load_trace(side,len(bank))
     hard,htags=read_hard(side,src,len(bank))
     model=native_model(side,"PM0",b.RUNS/PARENT).cuda()
@@ -87,7 +87,7 @@ def prepare(side,index,smoke=False):
     _,teacher,h0=clean.read_cache(side,b.RUNS/clean.RUN/side)
     def read(z):
         return b.forward(ref,exact(z),side)
-    gen=torch.Generator(device="cuda").manual_seed(DRAW_SEED+index+1)
+    gen=torch.Generator(device="cuda").manual_seed(draw_seed+index+1)
     chunk=10 if side=="lora" else 40
     out=[]
     for start in range(0,len(ids),chunk):
@@ -143,8 +143,8 @@ def prepare(side,index,smoke=False):
     data=[torch.cat(q) for q in zip(*out,strict=True)]
     if not all(v.isfinite().all() for v in data):
         raise ValueError("Invalid counterfactual cost")
-    with (b.RUNS/RUN/side/f"shard{index}.pt").open("xb") as f:
-        torch.save(dict(side=side,index=index,source=src.as_posix(),seed=DRAW_SEED,
+    with (b.RUNS/run_id/side/f"shard{index}.pt").open("xb") as f:
+        torch.save(dict(side=side,index=index,source=src.as_posix(),seed=draw_seed,
                         parent=entry(side).as_posix(),data=data),f)
 
 
