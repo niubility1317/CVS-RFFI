@@ -116,7 +116,7 @@ def export(source,weights,dest,key):
         for dev in ("cpu","cuda"):
             net=net.to(dev)
             with torch.no_grad():
-                if key.startswith("BQ"):
+                if key.startswith(("BQ","PR")):
                     args=net.pool(x.to(dev))
                     solver=BenefitSolve(net.head)
                 elif key.startswith("TR"):

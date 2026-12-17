@@ -128,7 +128,7 @@ def prepare(side,index,smoke=False):
         torch.save(dict(index=index,meta=metadata(side,ARMS[0]),data=data),f)
 
 
-def bank(side):
+def bank(side,*,with_ids=False):
     data=[]
     for i in range(SHARDS):
         q=torch.load(b.RUNS/RUN/side/f"shard{i}.pt",map_location="cpu",weights_only=True)
@@ -137,7 +137,8 @@ def bank(side):
         data.append(q["data"])
     ctx,local,labels,info=[torch.cat(v) for v in zip(*data,strict=True)]
     counts=coverage(side,info)
-    return ctx.cuda(),local.cuda(),labels.cuda(),info[:,1].cuda(),counts
+    data=ctx.cuda(),local.cuda(),labels.cuda(),info[:,1].cuda(),counts
+    return (*data,info) if with_ids else data
 
 
 def fit_or_bind(side,key,out):
