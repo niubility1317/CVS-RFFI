@@ -1,0 +1,127 @@
+"""Cache the immutable PM0 chart, then export and exercise each standalone ZIP."""
+import csv
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+import time
+import zipfile
+import numpy as np
+import torch
+from torch import nn
+
+import bindings as b
+from action_surface import chart,move,waveform
+from export_long import held
+from export_unified_g import native_model,policy
+
+
+class Chart(nn.Module):
+    def __init__(self,prior):
+        super().__init__()
+        self.prior=prior
+
+    def forward(self,y):
+        _,_,frame,features=chart(self.prior,y)
+        return (*frame,features)
+
+
+class Solve(nn.Module):
+    def __init__(self,value):
+        super().__init__()
+        self.value=value
+
+    def forward(self,u,v,na,nb,features):
+        return waveform(move((u,v,na,nb),self.value.decide(self.value(features))))
+
+
+def trace(module,example,path,side,key,device):
+    model=torch.jit.freeze(torch.jit.trace(module.eval(),example,check_trace=False))
+    if path.exists():
+        raise FileExistsError(path)
+    model.save(str(path),_extra_files=dict(side=side,length=str(b.N[side]),stage=key,backend=device))
+
+
+def sample(source,side):
+    y,_=held(source,side)
+    return y.view(6,50,-1)[:,:3].reshape(-1,b.N[side])
+
+
+def prepare(source,pm,dest):
+    dest.mkdir(parents=True,exist_ok=False)
+    for side in b.SIDES:
+        net=Chart(native_model(side,"PM0",pm)).eval()
+        z=sample(source,side)[:1]
+        for device in ("cpu","cuda"):
+            trace(net.to(device),(z.to(device),),dest/f"chart-{side}-{device}.pt",side,"PM0",device)
+            print("CHART",side,device,flush=True)
+    print("CHART_READY",flush=True)
+
+
+def export(source,weights,dest,key):
+    chart_dir=dest/"shared"
+    directory=dest/key
+    directory.mkdir()
+    for side in b.SIDES:
+        net=native_model(side,key,weights)
+        x=sample(source,side)[:1]
+        for dev in ("cpu","cuda"):
+            net=net.to(dev)
+            with torch.no_grad():
+                args=Chart(net.prior)(x.to(dev))
+            trace(Solve(net.value),args,directory/f"solver-{side}-{dev}.pt",side,key,dev)
+    file=dest/"single-models"/(key+".zip")
+    file.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(file,"x",compression=zipfile.ZIP_STORED) as z:
+        z.write(Path(__file__).with_name("restore_shared.py"),"restore.py")
+        z.write(dest/"README.md","README.md")
+        z.writestr("VERSION",key)
+        for side in b.SIDES:
+            for dev in ("cpu","cuda"):
+                for source_dir,role in ((chart_dir,"chart"),(directory,"solver")):
+                    q=source_dir/f"{role}-{side}-{dev}.pt"
+                    z.write(q,"models/"+q.name)
+    with tempfile.TemporaryDirectory(dir=dest) as td, (dest/(key+".csv")).open("x",encoding="utf8",newline="") as f:
+        with zipfile.ZipFile(file) as z:
+            if len(z.namelist())!=11:
+                raise ValueError("Incomplete standalone export")
+            z.extractall(td)
+        impl=runpy.run_path(str(Path(td)/"restore.py"))
+        w=csv.writer(f)
+        w.writerow(["model","side","device","n","max_abs","relative_rms","p50_ms","p90_ms","zip_bytes"])
+        for side in b.SIDES:
+            net=native_model(side,key,weights)
+            xs=sample(source,side)
+            for dev in ("cpu","cuda"):
+                api=impl["Restorer"](dev)
+                net=net.to(dev).eval()
+                errors=[]
+                with torch.inference_mode():
+                    for x in xs:
+                        ref=net(x[None].to(dev))[0].cpu()
+                        actual=torch.from_numpy(api(x.numpy()))
+                        torch.testing.assert_close(actual,ref,atol=2.e-5,rtol=1.e-4)
+                        errors.append([float((actual-ref).abs().max()),
+                                       float((actual-ref).norm()/ref.norm().clamp_min(1.e-9))])
+                    for _ in range(6):
+                        api(xs[0].numpy())
+                    delays=[]
+                    for x in xs:
+                        t=time.perf_counter()
+                        api(x.numpy())
+                        delays.append(1.e3*(time.perf_counter()-t))
+                row=[key,side,dev,len(errors),*np.max(errors,axis=0),*np.percentile(delays,[50,90]),file.stat().st_size]
+                w.writerow(row)
+                f.flush()
+                print("ZIP_CHECK",*row,flush=True)
+    print("PACK_OK",key,flush=True)
+
+
+if __name__=="__main__":
+    policy()
+    if sys.argv[1]=="chart":
+        prepare(*map(Path,sys.argv[2:]))
+    elif sys.argv[1]=="export":
+        export(*map(Path,sys.argv[2:5]),sys.argv[5])
+    else:
+        raise ValueError("Invalid export operation")

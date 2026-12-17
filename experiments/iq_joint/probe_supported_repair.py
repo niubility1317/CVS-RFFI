@@ -18,7 +18,7 @@ from supported_repair import ARMS
 
 
 @torch.inference_mode()
-def run(side,baseline,models,refs,readers,stats,out):
+def run(side,baseline,models,refs,readers,stats,out,*,keys=ARMS):
     y,trace=held(baseline,side)
     score=source_reader(side,readers,stats)
     with np.load(refs/(side+"-ref.npz"),allow_pickle=False) as d:
@@ -28,7 +28,7 @@ def run(side,baseline,models,refs,readers,stats,out):
         s=torch.from_numpy(d["s"])
     for col,w in ((11,s),(12,y-s)):
         torch.testing.assert_close(trace[...,col],power(w).reshape(len(y),-1,64).mean(2),rtol=2.e-5,atol=2.e-6)
-    base=native_model(side,"PV0",models)
+    base=native_model(side,keys[0],models)
     chunks=[chart(base.prior,v) for v in y.split(12)]
     a,z,coords,feats=zip(*chunks,strict=True)
     a,z,feats=[torch.cat(q) for q in (a,z,feats)]
@@ -43,7 +43,7 @@ def run(side,baseline,models,refs,readers,stats,out):
         w=csv.writer(f)
         w.writerow(["side","key","scene","n","agree","fix","harm","kl","support","mean_radius",
                     "mean_direction","edit_relative_to_O7","forced_agree","forced_to_right","forced_to_wrong"])
-        for key in ARMS:
+        for key in keys:
             m=native_model(side,key,models)
             heads=m.value(feats)
             raw=m.value.decide(heads,True)
@@ -68,4 +68,8 @@ def run(side,baseline,models,refs,readers,stats,out):
 
 if __name__=="__main__":
     policy()
-    run(sys.argv[1],*map(Path,sys.argv[2:]))
+    if sys.argv[1]=="--repeated":
+        from repeated_benefit import ARMS as repeated
+        run(sys.argv[2],*map(Path,sys.argv[3:]),keys=repeated)
+    else:
+        run(sys.argv[1],*map(Path,sys.argv[2:]))
