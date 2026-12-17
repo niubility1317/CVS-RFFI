@@ -22,7 +22,7 @@ class Restorer:
         meta={"side":"","length":"","stage":"","backend":""}
         path=HOME/"models"/f"{role}-{side}-{self.device}.pt"
         graph=torch.jit.load(str(path),map_location=self.device,_extra_files=meta).eval()
-        anchor="TC1" if self.version.startswith("TR") else "PM0"
+        anchor="TC1" if self.version.startswith(("TR","FP")) else "PM0"
         if self.version.startswith(("BQ","PR")):
             anchor="TR_ALL"
         expected=(side,str(n),anchor if role=="chart" else self.version,self.device)
