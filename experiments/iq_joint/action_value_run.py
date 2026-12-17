@@ -180,11 +180,11 @@ def validate_effects(net,banks,kind):
     return result
 
 
-def fit(side,lead):
+def fit(side,lead,*,seed=SEED,run_id=RUN,definition=metadata,suffix=""):
     banks,counts=bank(side)
     kind=design(lead)[0]
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=Value().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00001)
@@ -207,7 +207,7 @@ def fit(side,lead):
                 losses+=values
                 n+=1
                 if n in (1,10) or n%400==0:
-                    print("FIT",side,lead,n,values.tolist(),round(time.monotonic()-start,2),flush=True)
+                    print("FIT",side,lead+suffix,n,values.tolist(),round(time.monotonic()-start,2),flush=True)
         history.append((losses/800).tolist())
     if n!=UPDATES:
         raise ValueError("Incomplete benefit fitting")
@@ -218,16 +218,17 @@ def fit(side,lead):
     model=Recovery(lead,b.N[side])
     model.library=assemble(side)
     model.head=net.cpu()
-    for key in group(lead):
-        dest=b.RUNS/RUN/side/key
+    for rule in group(lead):
+        key=rule+suffix
+        dest=b.RUNS/run_id/side/key
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,key),history=history,
+        b.save(dest/"frozen.json",dict(definition(side,key),history=history,
                   params=sum(p.numel() for p in model.parameters()),
                   trainable=sum(p.numel() for p in net.parameters()),
-                  seconds=elapsed if key==lead else 0.,peak_MiB=peak if key==lead else 0))
+                  seconds=elapsed if rule==lead else 0.,peak_MiB=peak if rule==lead else 0))
         print("FROZEN",side,key,flush=True)
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",diagnostics)
+    b.save(b.RUNS/run_id/side/(lead+suffix)/"receiver.json",diagnostics)
 
 
 @torch.no_grad()
@@ -254,8 +255,8 @@ def held_group(side,keys,folder,net,ref,exact,rules):
             raw=decide(ref,exact(y),side)==label
             prior=decide(ref,exact(z),side)==label
             choices=dict(raw=y,anchor=net.library.base.base.unit.spectral.base(y),prior=z)
-            for k in keys:
-                choices[k]=choose(k,z,actions,scores)[0]
+            for k,rule in zip(keys,rules,strict=True):
+                choices[k]=choose(rule,z,actions,scores)[0]
             for k,result in choices.items():
                 hits=decide(ref,exact(result),side)==label
                 observed.setdefault(k,[]).append(old.orig.summarize_source(x,s,raw,result,hits,prior).cpu())
