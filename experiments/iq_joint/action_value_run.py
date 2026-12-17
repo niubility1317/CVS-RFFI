@@ -232,7 +232,7 @@ def fit(side,lead,*,seed=SEED,run_id=RUN,definition=metadata,suffix=""):
 
 
 @torch.no_grad()
-def held_group(side,keys,folder,net,ref,exact,rules):
+def held_group(side,keys,folder,net,ref,exact,rules,*,selector=choose):
     src=b.source_parent(side)/"R0"
     clean=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     clean=clean/rms(clean)
@@ -256,7 +256,7 @@ def held_group(side,keys,folder,net,ref,exact,rules):
             prior=decide(ref,exact(z),side)==label
             choices=dict(raw=y,anchor=net.library.base.base.unit.spectral.base(y),prior=z)
             for k,rule in zip(keys,rules,strict=True):
-                choices[k]=choose(rule,z,actions,scores)[0]
+                choices[k]=selector(rule,z,actions,scores)[0]
             for k,result in choices.items():
                 hits=decide(ref,exact(result),side)==label
                 observed.setdefault(k,[]).append(old.orig.summarize_source(x,s,raw,result,hits,prior).cpu())
@@ -276,13 +276,13 @@ def held_group(side,keys,folder,net,ref,exact,rules):
 
 
 @torch.no_grad()
-def evaluate(net,keys,y,ref,exact,side):
+def evaluate(net,keys,y,ref,exact,side,*,selector=choose):
     z,actions,scores=net.proposals(y)
     raw=decide(ref,exact(y),side)
     outputs=[]
     audit=[]
     for key in keys:
-        out,w=choose(key,z,actions,scores)
+        out,w=selector(key,z,actions,scores)
         if not (out.isfinite().all() and scores.isfinite().all()):
             raise FloatingPointError("Invalid action or utility")
         pred=decide(ref,exact(out),side)

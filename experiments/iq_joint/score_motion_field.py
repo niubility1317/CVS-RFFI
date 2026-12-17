@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -55,7 +55,8 @@ if REENTRY:
 RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
-ACTION_VALUE=ACTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["action_value"])
+SIGNED_RISK=__name__=="__main__" and sys.argv[1:]==["signed_risk"]
+ACTION_VALUE=SIGNED_RISK or ACTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["action_value"])
 DIRECTION=ACTION_VALUE or DIRECTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["direction_student"])
 PRIORITY=DIRECTION or (__name__=="__main__" and sys.argv[1:]==["identity_priority"])
 IDENTITY=PRIORITY or (__name__=="__main__" and sys.argv[1:]==["identity_repair"])
@@ -95,6 +96,11 @@ if ACTION_REPEAT:
     RUN="20261218-phase1-iq-action-replicas-wisig-lora-m64-r99"
     ARMS=ACTION_VALUE_REPEATS
     REFS=(*REFS,*ACTION_VALUE_ARMS)
+if SIGNED_RISK:
+    ORIGINAL_VALUE=RUN
+    RUN="20261218-phase1-iq-signed-risk-wisig-lora-m32-r100"
+    ARMS=SIGNED_RISK_ARMS
+    REFS=("TC1","PR5","CFX5","BIP12","SFD11","DGR0","DGR2","DGR4",*ACTION_VALUE_ARMS)
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -148,7 +154,7 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
-        if ACTION_REPEAT and key in ACTION_VALUE_ARMS:
+        if (ACTION_REPEAT or SIGNED_RISK) and key in ACTION_VALUE_ARMS:
             return RUNS/(ORIGINAL_VALUE+"-scores" if side=="lora" else ORIGINAL_VALUE)/side/key
         if (DIRECTION_REPEAT or ACTION_VALUE) and key in DIRECTION_ARMS:
             return RUNS/(ORIGINAL_DIRECTION+"-scores" if side=="lora" else ORIGINAL_DIRECTION)/side/key
