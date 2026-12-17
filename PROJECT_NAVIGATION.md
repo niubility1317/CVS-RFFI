@@ -48,3 +48,5 @@
 2026-11-30 旧数据包、临时归档及重复实验输入继续清理见[本轮清理记录](docs/project_governance/20261130_cleanup_deep_r03/REPORT.md)。
 
 2026-12-17 N607 发布包副本、训练增强缓存及重复权重处理见[清理和恢复记录](docs/project_governance/20261217_n607/REPORT.md)。
+
+2026-12-17 N607 历史数据、旧权重与大型日志处理见[深度清理记录](docs/project_governance/20261217_deep/REPORT.md)。

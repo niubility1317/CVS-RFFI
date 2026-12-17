@@ -1,0 +1,32 @@
+# N607 2026-12-17. Historical record only. One-time paths already consumed.
+cd /home/szu2070436088/2510044040/CV-SincNet
+mkdir local_artifacts/cleanup_20261217_deep
+# Uploaded from local Git: n607_retire_20261217.py (d12e324b6), n607_deep_20261217.py (c2c4c4b07)
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_deep_20261217.py plan
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_deep_20261217.py apply >local_artifacts/cleanup_20261217_deep/streams.log 2>&1 </dev/null & echo $!)
+# Uploaded n607_prune_20261217.py (d932000c5) and the history.inputs / smoke.inputs lists from the local inventory.
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py history plan >local_artifacts/cleanup_20261217_deep/history.plan.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py smoke plan >local_artifacts/cleanup_20261217_deep/smoke.plan.log 2>&1 </dev/null & echo $!)
+(cd local_artifacts/cleanup_20261217_deep && mv -n -- history.json history.all.json)
+# Uploaded reviewed history.json, omitting 32 held candidates recorded in history.held.json.
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py history apply >local_artifacts/cleanup_20261217_deep/history.apply.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py smoke apply >local_artifacts/cleanup_20261217_deep/smoke.apply.log 2>&1 </dev/null & echo $!)
+# Uploaded n607_archive_20261217.py (ac525e28e) and logs.inputs
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py logs plan
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py oct plan >local_artifacts/cleanup_20261217_deep/oct.plan.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py nov plan >local_artifacts/cleanup_20261217_deep/nov.plan.log 2>&1 </dev/null & echo $!)
+# First November plan stopped read-only on missing budget/day pattern. No November mutation.
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py logs apply >local_artifacts/cleanup_20261217_deep/logs.apply.log 2>&1 </dev/null & echo $!)
+# Uploaded 6719d9ab3 revision as archive_v2.py under a separate path.
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/archive_v2.py nov plan >local_artifacts/cleanup_20261217_deep/nov.plan2.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py oct apply >local_artifacts/cleanup_20261217_deep/oct.apply.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261217_deep/archive_v2.py nov apply >local_artifacts/cleanup_20261217_deep/nov.apply.log 2>&1 </dev/null & echo $!)
+# Readbacks from independent SSH calls
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py smoke verify
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py oct verify
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_prune_20261217.py history verify
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/archive_v2.py nov verify
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_deep_20261217.py verify
+nice -n 15 python3 local_artifacts/cleanup_20261217_deep/n607_archive_20261217.py logs verify
+df -B1 .
+df -h .
