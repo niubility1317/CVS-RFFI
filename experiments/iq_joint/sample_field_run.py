@@ -32,10 +32,14 @@ def metadata(side,key):
                 source_bank=base["bank"])
 
 
-def previous(side,index):
-    path=b.RUNS/old.RUN/side/f"shard{index}.pt"
+def previous(side,index,suffix=""):
+    if suffix:
+        import branch_replicas_run as data_source
+    else:
+        data_source=old
+    path=b.RUNS/data_source.RUN/side/f"shard{suffix}{index}.pt"
     q=torch.load(str(path),map_location="cpu",weights_only=True,mmap=True)
-    if q["meta"]!=old.metadata(side,"BIP0") or q["index"]!=index:
+    if q["meta"]!=data_source.metadata(side,"BIP0"+suffix) or q["index"]!=index:
         raise ValueError("Wrong upstream candidate measurement")
     return q["data"]
 
@@ -73,9 +77,9 @@ def check_real(side,pool,y,z,c,x,ref,exact):
 
 
 @torch.no_grad()
-def prepare(side,index,smoke=False):
-    data=previous(side,index)
-    pool=old.build(side).cuda()
+def prepare(side,index,smoke=False,*,suffix="",upstream=old.cf.RUN,run_id=RUN,definition=metadata):
+    data=previous(side,index,suffix)
+    pool=old.build(side,suffix,upstream).cuda()
     ref,exact,project=b.get_reader(side)
     guard=FrozenStudy("FG04")
     guard.begin_reader(ref)
@@ -118,8 +122,8 @@ def prepare(side,index,smoke=False):
     guard.end_reader(ref)
     if total!=10000:
         raise ValueError("Incomplete feature cache")
-    with (b.RUNS/RUN/side/f"shard{index}.pt").open("xb") as f:
-        torch.save(dict(meta=metadata(side,ARMS[0]),index=index,info=data[-1],waves=cache,
+    with (b.RUNS/run_id/side/f"shard{suffix}{index}.pt").open("xb") as f:
+        torch.save(dict(meta=definition(side,ARMS[0]+suffix),index=index,info=data[-1],waves=cache,
                         teacher=torch.cat(proof)),f)
 
 
@@ -152,13 +156,13 @@ def paired_order(info,gen):
     return torch.cat((left,right,other),1)
 
 
-def read_bank(side):
+def read_bank(side,*,suffix="",run_id=RUN,definition=metadata):
     banks=[]
     for i in range(SHARDS):
-        data=previous(side,i)
-        path=b.RUNS/RUN/side/f"shard{i}.pt"
+        data=previous(side,i,suffix)
+        path=b.RUNS/run_id/side/f"shard{suffix}{i}.pt"
         q=torch.load(str(path),map_location="cpu",weights_only=True,mmap=True)
-        if (q["meta"]!=metadata(side,ARMS[0]) or q["index"]!=i or
+        if (q["meta"]!=definition(side,ARMS[0]+suffix) or q["index"]!=i or
                 not torch.equal(q["info"],data[-1]) or q["waves"].shape!=(10000,16,b.N[side])):
             raise ValueError("Wrong sample supervision or order")
         banks.append((q["waves"],*data,q["teacher"]))
@@ -175,6 +179,7 @@ def batch(data,ix):
 
 @torch.no_grad()
 def held_receiver(net,banks):
+    from noise_support_audit import band
     collected=[]
     truth=[]
     metadata_rows=[]
@@ -188,7 +193,12 @@ def held_receiver(net,banks):
             def measures(out,goal):
                 return (power(out-goal).sum(1),power(goal).sum(1),
                         (out.conj()*goal).real.sum(1),power(out).sum(1))
-            metrics=torch.stack((*measures(nq,n),*measures(dq,d)),1)
+            signal=args[0]/rms(args[0])-n
+            mask=band(signal)
+            def inside(t):
+                p=power(torch.fft.fft(t,norm="ortho"))
+                return (p*mask).sum(1),(p*(~mask)).sum(1)
+            metrics=torch.stack((*measures(nq,n),*measures(dq,d),*inside(n),*inside(nq-n),mask.float().mean(1)),1)
             collected.append((q[rx,j].cpu(),gain.cpu(),metrics.cpu()))
         metadata_rows.append(data[-2])
         truth.append((data[-3],data[-1]))
@@ -212,7 +222,7 @@ def held_receiver(net,banks):
         selected=hit[ix,choice][mask]
         ref=teacher[mask,1].bool()
         updated=teacher[mask,2].bool()
-        nerr,nt,nd,npred,derr,dt,dd,dpred=metrics[mask].double().sum(0)
+        nerr,nt,nd,npred,derr,dt,dd,dpred,ni,no,ei,eo,share=metrics[mask].double().sum(0)
         def cos(a,b,c):
             return float(a/(b*c).sqrt()) if b*c>0 else None
         results[name]=dict(n=int(mask.sum()),pairs=len(i),possible=int(((~original)&hit[mask].any(1)).sum()),
@@ -221,17 +231,19 @@ def held_receiver(net,banks):
                  transfer=correlation(scores[mask],gain[mask]),
                  redraw=correlation(scores[i]-scores[j],gain[i]-gain[j]) if len(i) else None,
                  noise_nmse=float(nerr/nt) if nt>0 else None,noise_cos=cos(nd,nt,npred),
+                 in_nmse=float(ei/ni) if ni>0 else None,out_nmse=float(eo/no) if no>0 else None,
+                 band_share=float(share/mask.sum()),
                  field_nmse=float(derr/dt) if dt>0 else None,field_cos=cos(dd,dt,dpred),
                  teacher_fix=int((~ref&updated).sum()),teacher_harm=int((ref&~updated).sum()),
                  teacher_delta=float(teacher[mask,3].mean()))
     return results
 
 
-def fit(side,lead):
+def fit(side,lead,*,suffix="",upstream=old.cf.RUN,run_id=RUN,definition=metadata,seed=SEED):
     start=time.monotonic()
-    banks,counts=read_bank(side)
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
+    banks,counts=read_bank(side,suffix=suffix,run_id=run_id,definition=definition)
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=Field(lead).cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.001,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.000025)
@@ -260,15 +272,15 @@ def fit(side,lead):
         raise ValueError("Incomplete matched exposure")
     elapsed=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",held_receiver(net,banks))
+    b.save(b.RUNS/run_id/side/(lead+suffix)/"receiver.json",held_receiver(net,banks))
     model=Recovery(lead,b.N[side])
-    model.base=old.build(side)
+    model.base=old.build(side,suffix,upstream)
     model.head=net.cpu()
     for k in group(lead):
-        dest=b.RUNS/RUN/side/k
+        dest=b.RUNS/run_id/side/(k+suffix)
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,k),history=history,
+        b.save(dest/"frozen.json",dict(definition(side,k+suffix),history=history,
                params=sum(p.numel() for p in model.parameters()),
                trainable=sum(p.numel() for p in net.parameters()),
                peak_MiB=peak if k==lead else 0,seconds=elapsed if k==lead else 0.))

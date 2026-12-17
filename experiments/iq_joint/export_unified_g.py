@@ -18,9 +18,11 @@ from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS,
 
 
 def native_model(side,key,root):
-    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS
-    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS+SAMPLE_FIELD_ARMS:
-        if key in SAMPLE_FIELD_ARMS:
+    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS
+    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS+SAMPLE_FIELD_ARMS+SAMPLE_FIELD_REPEATS:
+        if key in SAMPLE_FIELD_REPEATS:
+            from sample_replicas_run import metadata, Recovery
+        elif key in SAMPLE_FIELD_ARMS:
             from sample_field_run import metadata, Recovery
         elif key in IMPACT_REPEATS:
             from branch_replicas_run import metadata, Recovery
@@ -34,7 +36,7 @@ def native_model(side,key,root):
         actual=b.read(folder/"frozen.json")
         if any(actual.get(k)!=v for k,v in metadata(side,key).items()):
             raise ValueError("Wrong restoration parent or policy")
-        rule=key[:-1] if key in IMPACT_REPEATS else key
+        rule=key[:-1] if key in IMPACT_REPEATS+SAMPLE_FIELD_REPEATS else key
         return load(folder/"final.pt",Recovery(rule,b.N[side])).eval().requires_grad_(False)
     if key in PERIOD_DETAIL_ARMS:
         from period_detail_run import metadata, DetailInverse

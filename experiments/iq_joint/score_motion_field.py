@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -35,12 +35,22 @@ if SAMPLE:
     ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
     ARMS=SAMPLE_FIELD_ARMS
     REFS=("TC1","PR5","CFX5","BIP0","BIP2","BIP9","BIP11","BIP12")
+SAMPLE_REPEAT=__name__=="__main__" and sys.argv[1:]==["sample_replicas"]
+if SAMPLE_REPEAT:
+    RUN="20261217-phase1-iq-sample-replicas-wisig-lora-m48-r90"
+    ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
+    PAIRED="20261217-phase1-iq-coordinate-seeds-wisig-lora-m68-r84"
+    IMPACT_PAIR="20261217-phase1-iq-branch-replicas-wisig-lora-m52-r88"
+    INITIAL="20261217-phase1-iq-sample-sensitivity-wisig-lora-m24-r89"
+    ARMS=SAMPLE_FIELD_REPEATS
+    REFS=("TC1","PR5",*SAMPLE_FIELD_ARMS,*(k+s for s in ("","B","C") for k in
+            ("CFX5","BIP0","BIP2","BIP9","BIP11","BIP12")))
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
-    if SAMPLE:
+    if SAMPLE or SAMPLE_REPEAT:
         return ARMS[ARMS.index(key)//3*3]
     if REPLICAS:
         return IMPACT_ARMS[min(9,IMPACT_ARMS.index(key[:-1])//3*3)]+key[-1]
@@ -56,7 +66,7 @@ def compare(hits,rx):
     draws=np.random.default_rng(2026122502).integers(count,size=(20000,count))
     for i,a in enumerate(ARMS):
         previous=(*REFS,*ARMS[:i])
-        if REPLICAS:
+        if REPLICAS or SAMPLE_REPEAT:
             previous=tuple(k for k in previous if k in ("TC1","PR5") or k.endswith(a[-1]))
         for other in previous:
             diff=hits[a].astype(int)-hits[other].astype(int)
@@ -80,9 +90,13 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
-        if (REPLICAS or SAMPLE) and key in IMPACT_ARMS:
+        if SAMPLE_REPEAT and key in SAMPLE_FIELD_ARMS:
+            return RUNS/(INITIAL+"-scores" if side=="lora" else INITIAL)/side/key
+        if SAMPLE_REPEAT and key in IMPACT_REPEATS:
+            return RUNS/(IMPACT_PAIR+"-scores" if side=="lora" else IMPACT_PAIR)/side/key
+        if (REPLICAS or SAMPLE or SAMPLE_REPEAT) and key in IMPACT_ARMS:
             return RUNS/(ORIGINAL+"-scores" if side=="lora" else ORIGINAL)/side/key
-        if REPLICAS and key.startswith("CFX") and key[-1] in "BC":
+        if (REPLICAS or SAMPLE_REPEAT) and key.startswith("CFX") and key[-1] in "BC":
             return RUNS/(PAIRED+"-scores" if side=="lora" else PAIRED)/side/key
         if key in MOTION_ARMS:
             return RUNS/(PRIOR+"-scores" if side=="lora" else PRIOR)/side/key
@@ -115,6 +129,7 @@ def main():
         if pending or not (REMOTE/"remote_complete.json").is_file():
             time.sleep(60)
     summaries={}
+    difficult={}
     with tarfile.open(ROOT/"results.tar.gz","x:gz") as tar:
         for side in ("lora","wisig"):
             groups=SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
@@ -138,25 +153,30 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
-            if REPLICAS:
+            if REPLICAS or SAMPLE_REPEAT:
                 from branch_intervals import resample
-                summaries[side]=resample(hits,meta_rx["rx"],side)
-            if IMPACT or REPLICAS or SAMPLE:
+                summaries[side]=resample(hits,meta_rx["rx"],side,sample=SAMPLE_REPEAT)
+                if SAMPLE_REPEAT:
+                    difficult[side]=resample(hits,meta_rx["rx"],side,sample=True,view=6)
+            if IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT:
                 for lead in (k for k in ARMS if first(k)==k):
                     tar.add(REMOTE/side/lead/"receiver.json",arcname=f"{side}/{lead}/receiver.json",recursive=False)
             elif not TWINS:
                 tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
-        if REPLICAS:
+        if REPLICAS or SAMPLE_REPEAT:
             from branch_intervals import save_intervals
-            save_intervals(ROOT/"intervals.csv",summaries)
+            save_intervals(ROOT/"intervals.csv",summaries,sample=SAMPLE_REPEAT)
+            if SAMPLE_REPEAT:
+                save_intervals(ROOT/"low-urban-intervals.csv",difficult,sample=True)
+                tar.add(ROOT/"low-urban-intervals.csv",arcname="low-urban-intervals.csv",recursive=False)
             tar.add(ROOT/"intervals.csv",arcname="intervals.csv",recursive=False)
     save(ROOT/"finished.json",dict(rows=2*len(ARMS),bytes=(ROOT/"results.tar.gz").stat().st_size))
     print("SERVER_SCORES_READY",flush=True)
 
 
 if __name__=="__main__":
-    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS or SAMPLE):
+    if sys.argv[1:] and not (TWINS or IMPACT or REPLICAS or SAMPLE or SAMPLE_REPEAT):
         raise ValueError("Unknown score matrix")
     main()
