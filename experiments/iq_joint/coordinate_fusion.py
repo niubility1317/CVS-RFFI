@@ -59,18 +59,23 @@ def remove_parallel(update,reference):
     return (x-d*(dot/power(d).sum(2,True).clamp_min(1.e-12))).flatten(1)
 
 
-def blend(key,z,band,detail,whole,local):
+def contributions(key,band,detail,whole,local):
     route=ARMS.index(key)
     if route==16:
-        return z+detail
+        return torch.zeros_like(band),detail
     kind=route%4
     if kind==0:
-        return z+band+detail
+        return band,detail
     if kind==1:
-        return z+(1.-whole)*band+whole*detail
+        return (1.-whole)*band,whole*detail
     if kind==2:
-        return z+(1.-local)*band+local*detail
-    return z+band+local*remove_parallel(detail,band)
+        return (1.-local)*band,local*detail
+    return band,local*remove_parallel(detail,band)
+
+
+def blend(key,z,band,detail,whole,local):
+    u,v=contributions(key,band,detail,whole,local)
+    return z+u+v
 
 
 class Recovery(nn.Module):

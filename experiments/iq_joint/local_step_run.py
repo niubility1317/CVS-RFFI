@@ -192,10 +192,10 @@ def fit(side,lead):
     fit_group(side,group(lead),b.RUNS/RUN/side,bank(side),metadata,lead)
 
 
-def fit_group(side,keys,folder,dataset,definition,objective):
+def fit_group(side,keys,folder,dataset,definition,objective,*,seed=SEED):
     lead=keys[0]
     inputs,targets,fields,rx,counts=dataset
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     net=Trust().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00005)

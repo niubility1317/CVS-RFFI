@@ -6,7 +6,7 @@ import torch
 import bindings as b
 import local_step_run as ls
 import pair_rank_run as pr
-from coordinate_fusion import LOCAL,ARMS,Recovery,first,group,origin,blend
+from coordinate_fusion import LOCAL,ARMS,Recovery,first,group,origin,blend,contributions
 from export_unified_g import native_model
 from fit import policy,load,export
 from frozen_guide_run import FrozenStudy
@@ -101,19 +101,26 @@ def evaluate(net,keys,y,ref,exact,side):
         band_size=(power(band).mean(1)/scale).sqrt()
         detail_size=(power(detail).mean(1)/scale).sqrt()
         diff=(power(z-base).mean(1)/scale).sqrt()
-        audit.append(torch.stack((whole[:,0],local.mean(1),band_size,detail_size,diff),1))
+        actual_b,actual_d=contributions(key,band,detail,whole,local)
+        u=(power(actual_b).mean(1)/scale).sqrt()
+        v=(power(actual_d).mean(1)/scale).sqrt()
+        audit.append(torch.stack((whole[:,0],local.mean(1),band_size,detail_size,diff,u,v),1))
         outputs.append(np.asarray(torch.stack((*pred,edit),1).cpu().tolist(),dtype=np.float32))
     return outputs,audit
 
 
 @torch.no_grad()
 def predict(side,lead):
-    folder=b.RUNS/RUN/side
-    keys=group(lead)
-    net=load(folder/lead/"final.pt",Recovery(lead,b.N[side]))
+    predict_group(side,b.RUNS/RUN/side,group(lead),group(lead),metadata)
+
+
+@torch.no_grad()
+def predict_group(side,folder,keys,rules,definition):
+    lead=keys[0]
+    net=load(folder/lead/"final.pt",Recovery(rules[0],b.N[side]))
     for key in keys:
         actual=b.read(folder/key/"frozen.json")
-        if any(k not in actual or actual[k]!=v for k,v in metadata(side,key).items()):
+        if any(k not in actual or actual[k]!=v for k,v in definition(side,key).items()):
             raise ValueError("Invalid composition metadata")
         if key!=lead:
             weights=torch.load(folder/key/"final.pt",map_location="cpu",weights_only=True)
@@ -122,10 +129,10 @@ def predict(side,lead):
                 raise ValueError("Different parent state")
     net=net.eval().requires_grad_(False).cuda()
     ref,exact,_=b.get_reader(side)
-    for key in keys:
-        net.key=key
+    for key,rule in zip(keys,rules,strict=True):
+        net.key=rule
         ls.held(side,key,folder/key,net,ref,exact)
-    net.key=lead
+    net.key=rules[0]
     start=time.monotonic()
     values=[{} for _ in keys]
     activity=[{v:[] for v in b.VIEWS} for _ in keys]
@@ -135,7 +142,7 @@ def predict(side,lead):
         records=[[] for _ in keys]
         for i in range(0,len(x),batch):
             y=b.tensor(x[i:i+batch])
-            outputs,observed=evaluate(net,keys,y,ref,exact,side)
+            outputs,observed=evaluate(net,rules,y,ref,exact,side)
             for rows,audit in zip(activity,observed,strict=True):
                 rows[view].append(audit.cpu())
             calls+=len(set(map(id,outputs)))
@@ -151,8 +158,11 @@ def predict(side,lead):
         dest=folder/key
         stats={}
         for view,values_by_rx in actions.items():
-            whole,local,band,detail,ratio=torch.cat(values_by_rx).unbind(1)
-            stats[view]=dict(n=len(whole),active=int((ratio>1.e-6).sum()),whole=float(whole.mean()),
+            whole,local,band,detail,ratio,u,v=torch.cat(values_by_rx).unbind(1)
+            both=(u>1.e-6)&(v>1.e-6)
+            balanced=both&(torch.minimum(u,v)*9>=torch.maximum(u,v))
+            stats[view]=dict(n=len(whole),weighted_both=int(both.sum()),balanced=int(balanced.sum()),
+                             intermediate=int(((whole>=.1)&(whole<=.9)).sum()),active=int((ratio>1.e-6).sum()),whole=float(whole.mean()),
                              local=float(local.mean()),median=float(ratio.median()),
                              p95=float(torch.quantile(ratio,.95)),above=int((ratio>.012).sum()),
                              band_only=int(((band>1.e-6)&(detail<=1.e-6)).sum()),
