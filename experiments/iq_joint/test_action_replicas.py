@@ -22,7 +22,6 @@ class ActionSeedTests(unittest.TestCase):
                 self.assertEqual(row["origin"],first(key))
                 self.assertEqual(row["updates"],4800 if key==first(key) else 0)
                 self.assertEqual(row["bank"],original["bank"])
-                self.assertEqual(row["updates"],2400 if first(key)==key else 0)
                 for field,value in original.items():
                     if field not in ("seed","stage","origin","shared_prediction"):
                         self.assertEqual(row[field],value)
