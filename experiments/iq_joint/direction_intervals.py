@@ -4,16 +4,16 @@ import numpy as np
 from panel import DIRECTION_ARMS as CANDIDATES
 
 
-def estimates(hits,rx,side,n_boot=20000,*,candidates=CANDIDATES):
+def estimates(hits,rx,side,n_boot=20000,*,candidates=CANDIDATES,matched_ref=None):
     receivers,index=np.unique(rx,return_inverse=True)
     n=len(receivers)
     sizes=np.bincount(index)
     draws=np.random.default_rng(2026123110+int(side=="lora")).integers(n,size=(n_boot,n))
     result={}
     for name in candidates:
-        # The original A and the two repeats share each evaluation packet and SFD11.
-        differences=np.stack([hits[name+suffix].astype(np.int8)-hits["SFD11"].astype(np.int8)
-                              for suffix in ("","B","C")])
+        differences=np.stack([hits[name+s].astype(np.int8)-
+                              hits[matched_ref+s if matched_ref else "SFD11"].astype(np.int8)
+                              for s in ("","B","C")])
         for label,views in (("six",slice(1,None)),("clean",slice(0,1)),("low_suburban",slice(3,4)),
                             ("low_urban",slice(6,7))):
             delta=differences[:,views]

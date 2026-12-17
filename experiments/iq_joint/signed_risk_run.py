@@ -112,11 +112,11 @@ def smoke(side):
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
 
-def fit(side,lead):
+def fit(side,lead,*,seed=old.SEED,run_id=RUN,definition=metadata,suffix=""):
     banks,counts=old.bank(side)
     cfg=config(lead)
-    torch.manual_seed(old.SEED)
-    gen=torch.Generator().manual_seed(old.SEED)
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=Risk(lead).cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,old.UPDATES,eta_min=.00001)
@@ -139,7 +139,7 @@ def fit(side,lead):
                 totals+=parts
                 steps+=1
                 if steps in (1,10) or steps%400==0:
-                    print("FIT",side,lead,steps,parts.tolist(),round(time.monotonic()-start,2),flush=True)
+                    print("FIT",side,lead+suffix,steps,parts.tolist(),round(time.monotonic()-start,2),flush=True)
         history.append((totals/800).tolist())
     if steps!=old.UPDATES:
         raise ValueError("Wrong update budget")
@@ -150,16 +150,17 @@ def fit(side,lead):
     model=Recovery(lead,b.N[side])
     model.library=old.assemble(side)
     model.head=net.cpu()
-    for key in group(lead):
-        dest=b.RUNS/RUN/side/key
+    for rule in group(lead):
+        key=rule+suffix
+        dest=b.RUNS/run_id/side/key
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,key),history=history,
+        b.save(dest/"frozen.json",dict(definition(side,key),history=history,
                params=sum(p.numel() for p in model.parameters()),
                trainable=sum(p.numel() for p in net.parameters()),
-               seconds=elapsed if key==lead else 0.,peak_MiB=peak if key==lead else 0))
+               seconds=elapsed if rule==lead else 0.,peak_MiB=peak if rule==lead else 0))
         print("FROZEN",side,key,flush=True)
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",stats)
+    b.save(b.RUNS/run_id/side/(lead+suffix)/"receiver.json",stats)
 
 
 def run(stage,side,key=None):

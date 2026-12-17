@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -55,7 +55,8 @@ if REENTRY:
 RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
-SIGNED_RISK=__name__=="__main__" and sys.argv[1:]==["signed_risk"]
+SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
+SIGNED_RISK=SIGNED_REPEAT or (__name__=="__main__" and sys.argv[1:]==["signed_risk"])
 ACTION_VALUE=SIGNED_RISK or ACTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["action_value"])
 DIRECTION=ACTION_VALUE or DIRECTION_REPEAT or (__name__=="__main__" and sys.argv[1:]==["direction_student"])
 PRIORITY=DIRECTION or (__name__=="__main__" and sys.argv[1:]==["identity_priority"])
@@ -101,6 +102,12 @@ if SIGNED_RISK:
     RUN="20261218-phase1-iq-signed-risk-wisig-lora-m32-r100"
     ARMS=SIGNED_RISK_ARMS
     REFS=("TC1","PR5","CFX5","BIP12","SFD11","DGR0","DGR2","DGR4",*ACTION_VALUE_ARMS)
+if SIGNED_REPEAT:
+    ORIGINAL_RISK=RUN
+    MATCHED_VALUE="20261218-phase1-iq-action-replicas-wisig-lora-m64-r99"
+    RUN="20261218-phase1-iq-signed-replicas-wisig-lora-m64-r101"
+    ARMS=SIGNED_RISK_REPEATS
+    REFS=(*REFS,*SIGNED_RISK_ARMS,"AVP14B","AVP14C")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -154,6 +161,10 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if SIGNED_REPEAT and key in SIGNED_RISK_ARMS:
+            return RUNS/(ORIGINAL_RISK+"-scores" if side=="lora" else ORIGINAL_RISK)/side/key
+        if SIGNED_REPEAT and key in ACTION_VALUE_REPEATS:
+            return RUNS/(MATCHED_VALUE+"-scores" if side=="lora" else MATCHED_VALUE)/side/key
         if (ACTION_REPEAT or SIGNED_RISK) and key in ACTION_VALUE_ARMS:
             return RUNS/(ORIGINAL_VALUE+"-scores" if side=="lora" else ORIGINAL_VALUE)/side/key
         if (DIRECTION_REPEAT or ACTION_VALUE) and key in DIRECTION_ARMS:
@@ -227,9 +238,11 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
-            if DIRECTION_REPEAT or ACTION_REPEAT:
+            if DIRECTION_REPEAT or ACTION_REPEAT or SIGNED_REPEAT:
                 from direction_intervals import estimates
-                families=ACTION_VALUE_ARMS if ACTION_REPEAT else DIRECTION_ARMS
+                families=SIGNED_RISK_ARMS if SIGNED_REPEAT else ACTION_VALUE_ARMS if ACTION_REPEAT else DIRECTION_ARMS
+                if SIGNED_REPEAT:
+                    difficult[side]=estimates(hits,meta_rx["rx"],side,candidates=families,matched_ref="AVP14")
                 summaries[side]=estimates(hits,meta_rx["rx"],side,candidates=families)
             if REPLICAS or SAMPLE_REPEAT:
                 from branch_intervals import resample
@@ -243,8 +256,11 @@ def main():
                 tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
-        if DIRECTION_REPEAT or ACTION_REPEAT:
+        if DIRECTION_REPEAT or ACTION_REPEAT or SIGNED_REPEAT:
             from direction_intervals import write_intervals
+            if SIGNED_REPEAT:
+                write_intervals(ROOT/"matched-avp14.csv",difficult)
+                tar.add(ROOT/"matched-avp14.csv",arcname="matched-avp14.csv",recursive=False)
             write_intervals(ROOT/"direction-intervals.csv",summaries)
             tar.add(ROOT/"direction-intervals.csv",arcname="direction-intervals.csv",recursive=False)
         if REPLICAS or SAMPLE_REPEAT:
