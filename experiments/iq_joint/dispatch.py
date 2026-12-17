@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="period_detail":
+    if measurement=="action_surface":
+        from action_surface_run import RUN, ARMS as arms, SHARDS
+        root=ROOT.parent/RUN
+        runner="action_surface_run.py"
+        min_free=9100
+    elif measurement=="period_detail":
         from period_detail_run import RUN, ARMS as arms
         root=ROOT.parent/RUN
         runner="period_detail_run.py"
@@ -347,7 +352,7 @@ def schedule(measurement=False):
                 from replay_student_run import STRATEGIES, strategy
                 for draw in STRATEGIES:
                     add(draw,runner,[draw],["smoke"],draw+".pt")
-            if measurement in ("risk_field","band_space"):
+            if measurement in ("risk_field","band_space","action_surface"):
                 for i in range(SHARDS):
                     name=f"shard{i}"
                     add(name,runner,[name],["smoke"],name+".pt")
@@ -386,7 +391,7 @@ def schedule(measurement=False):
                         continue
                     key=f"{side}-{stage}-{arm}"
                     needs=[previous]
-                    if measurement in ("risk_field","band_space") and stage=="train":
+                    if measurement in ("risk_field","band_space","action_surface") and stage=="train":
                         needs=[f"{side}-shard{i}" for i in range(SHARDS)]
                     if measurement=="local_seed" and stage=="predict" and pairing(arm)[0]!="RS5":
                         needs.append(side+"-train-"+pairing(arm)[2])
@@ -454,7 +459,7 @@ def schedule(measurement=False):
         if failed and not running:
             break
         if running or queue:
-            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency","coherent_modes","coherent_consensus","packet_metric","risk_field","period_detail","band_space") and not any(k.endswith("-smoke") for k in running) else 12)
+            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency","coherent_modes","coherent_consensus","packet_metric","risk_field","period_detail","band_space","action_surface") and not any(k.endswith("-smoke") for k in running) else 12)
     if failed:
         raise RuntimeError(str(failed))
     save(root/"remote_complete.json",state)
@@ -462,6 +467,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"],["action_surface"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
