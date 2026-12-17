@@ -74,12 +74,12 @@ def smoke(side):
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
 
-def fit_or_bind(side,key,out):
-    meta=metadata(side,key)
+def fit_or_bind(side,key,out,*,definition=metadata,stage=None):
+    meta=definition(side,key if stage is None else stage)
     model=Recovery(key,b.N[side])
     if meta["reused"]:
         root=out.parent/meta["origin"]
-        expected=metadata(side,meta["origin"])
+        expected=definition(side,meta["origin"])
         previous=b.read(root/"frozen.json")
         if any(previous.get(k)!=v for k,v in expected.items()):
             raise ValueError("Wrong benefit model or receiver")
@@ -91,7 +91,7 @@ def fit_or_bind(side,key,out):
     else:
         x,local,target,rx,counts,info=parent.bank(side,with_ids=True)
         teacher=clean_groups(side,info)
-        torch.manual_seed(SEED)
+        torch.manual_seed(meta["seed"])
         net=RankHead(key).cuda()
         opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001,fused=True)
         sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00005)
@@ -116,7 +116,7 @@ def fit_or_bind(side,key,out):
                 step+=1
                 total+=val.detach()
                 if step in (1,10) or step%200==0:
-                    print("FIT",side,key,step,STEPS,float(val),round(time.monotonic()-start,2),flush=True)
+                    print("FIT",side,meta["stage"],step,STEPS,float(val),round(time.monotonic()-start,2),flush=True)
             history.append(float(total/len(order.split(20))))
         if step!=STEPS:
             raise ValueError("Incomplete training")
@@ -129,7 +129,7 @@ def fit_or_bind(side,key,out):
     b.save(out/"frozen.json",dict(meta,history=history,
            params=sum(p.numel() for p in model.parameters()),trainable=sum(p.numel() for p in model.head.parameters()),
            peak_MiB=peak,seconds=elapsed))
-    print("FROZEN",side,key,meta["origin"],flush=True)
+    print("FROZEN",side,meta["stage"],meta["origin"],flush=True)
 
 
 def run(stage,side,key=None):

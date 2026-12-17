@@ -6,10 +6,11 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, SUPPORTED_REPEATS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TEMPORAL_REPEATS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, PERIOD_DETAIL_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, SUPPORTED_REPEATS, REPEATED_BENEFIT_ARMS, TEMPORAL_CRITIC_ARMS, TEMPORAL_REPEATS, TWIN_RESIDUAL_ARMS, CANDIDATE_BENEFIT_ARMS, PAIR_RANK_ARMS, RANK_REPEATS, PERIOD_DETAIL_ARMS
 
 RUNS={
     "period_detail":"20261217-phase1-iq-period-detail-wisig-lora-m8-r66",
+    "rank_repeats":"20261217-phase1-iq-rank-repeats-wisig-lora-m64-r77",
     "pair_rank":"20261217-phase1-iq-pair-rank-wisig-lora-m32-r76",
     "candidate_benefit":"20261217-phase1-iq-candidate-benefit-wisig-lora-m16-r75",
     "twin_residual":"20261217-phase1-iq-twin-residual-wisig-lora-m16-r74",
@@ -135,6 +136,8 @@ def analyze(root,archive,study,out):
         names=CANDIDATE_BENEFIT_ARMS
     if study=="pair_rank":
         names=PAIR_RANK_ARMS
+    if study=="rank_repeats":
+        names=RANK_REPEATS
     if study=="period_detail":
         names=PERIOD_DETAIL_ARMS
     draws=("","B","C") if extra else ("",)
@@ -205,13 +208,19 @@ def analyze(root,archive,study,out):
     if study=="locked_factorial":
         for key in ("UG16","UG17"):
             rows[key]=(folder("unified_g",key),key)
+    if study=="rank_repeats":
+        for key in PAIR_RANK_ARMS:
+            rows[key]=(folder("pair_rank",key),key)
+        for key in ("TR2","TR6"):
+            rows[key]=(folder("twin_residual",key),key)
+        rows["BQ3"]=(folder("candidate_benefit","BQ3"),"BQ3")
     if study=="pair_rank":
         for key in CANDIDATE_BENEFIT_ARMS:
             rows[key]=(folder("candidate_benefit",key),key)
     if study in ("candidate_benefit","pair_rank"):
         for key in TWIN_RESIDUAL_ARMS:
             rows[key]=(folder("twin_residual",key),key)
-    if study in ("twin_residual","candidate_benefit","pair_rank"):
+    if study in ("twin_residual","candidate_benefit","pair_rank","rank_repeats"):
         for trial,key in (("temporal_critic","TC1"),("temporal_critic","TC4"),("supported_repair","PV1"),
                           ("first","O7"),("risk_field","RF2"),("packet_metric","PM0")):
             rows[key]=(folder(trial,key),key)
@@ -293,7 +302,11 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="pair_rank":
+    if study=="rank_repeats":
+        bases=("TC1","TC4","PV1","O7","RF2","PM0","N5","TR2","TR6","BQ3")
+        pairs=[(k,v) for k in names for v in (*bases,k[:-1])]
+        pairs+=[(names[i],names[i^mask]) for mask in (8,4,2,1) for i in range(32) if i&mask]
+    elif study=="pair_rank":
         bases=("TC1","TC4","PV1","O7","RF2","PM0","N5",*TWIN_RESIDUAL_ARMS,*CANDIDATE_BENEFIT_ARMS)
         pairs=[(k,v) for k in names for v in bases]
         pairs+=[(names[i],names[i^mask]) for mask in (8,4,2,1) for i in range(16) if i&mask]

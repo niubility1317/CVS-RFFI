@@ -28,7 +28,12 @@ def schedule(measurement=False):
     root=ROOT
     arms=ARMS
     min_free=MIN_FREE
-    if measurement=="pair_rank":
+    if measurement=="rank_repeats":
+        from rank_repeats_run import RUN, ARMS as arms, first as group_lead
+        root=ROOT.parent/RUN
+        runner="rank_repeats_run.py"
+        min_free=7800
+    elif measurement=="pair_rank":
         from pair_rank_run import RUN, ARMS as arms, origin
         root=ROOT.parent/RUN
         runner="pair_rank_run.py"
@@ -400,6 +405,17 @@ def schedule(measurement=False):
                 add("prepare",runner,["prepare"],["smoke"],"source.pt")
             if measurement=="many":
                 add("expand",runner,["expand"],["smoke"],"many.json",gpu=False)
+            if measurement=="rank_repeats":
+                for arm in reversed(arms):
+                    lead=group_lead(arm)
+                    train=f"{side}-train-{lead}"
+                    pred=f"{side}-predict-{lead}"
+                    if arm==lead:
+                        queue.append((train,runner,["train",side,lead],[side+"-smoke"],root/side/lead/"frozen.json",True))
+                        queue.append((pred,runner,["predict",side,lead],[train],root/side/lead/"complete.json",True))
+                    if side=="wisig":
+                        queue.append((f"{side}-score-{arm}",runner,["score",side,arm],[pred],root/side/arm/"metrics.json",False))
+                continue
             for arm in reversed(arms):
                 if measurement in ("medium_completion","efficient_completion") and (side,arm) not in ROWS:
                     continue
@@ -514,7 +530,7 @@ def schedule(measurement=False):
         if failed and not running:
             break
         if running or queue:
-            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency","coherent_modes","coherent_consensus","packet_metric","risk_field","period_detail","band_space","action_surface","supported_repair","supported_repeats","repeated_benefit","temporal_critic","temporal_repeats","twin_residual","candidate_benefit","pair_rank") and not any(k.endswith("-smoke") for k in running) else 12)
+            time.sleep(60 if measurement and measurement not in ("cross_replay","noise_action","local_replay","local_seed","mixed_reader","local_anchor","unified_g","frozen_guide","locked_factorial","joint_residual","cycle_posterior","wave_consistency","coherent_modes","coherent_consensus","packet_metric","risk_field","period_detail","band_space","action_surface","supported_repair","supported_repeats","repeated_benefit","temporal_critic","temporal_repeats","twin_residual","candidate_benefit","pair_rank","rank_repeats") and not any(k.endswith("-smoke") for k in running) else 12)
     if failed:
         raise RuntimeError(str(failed))
     save(root/"remote_complete.json",state)
@@ -522,6 +538,6 @@ def schedule(measurement=False):
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"],["action_surface"],["supported_repair"],["supported_repeats"],["repeated_benefit"],["temporal_critic"],["temporal_repeats"],["twin_residual"],["candidate_benefit"],["pair_rank"]):
+    if sys.argv[1:] not in ([],["measurement"],["refinement"],["noise"],["repeat"],["aperture"],["conditional"],["dual"],["replication"],["intervention"],["recovery"],["spectral"],["paired_spectral"],["profile_spectrum"],["many"],["screen"],["grid_seeds"],["stagewise"],["graph_fit"],["calibration"],["guided_cal"],["local_grid"],["medium"],["graph_completion"],["paired_medium"],["medium_completion"],["efficient"],["path_n5"],["joint_n5"],["efficient_completion"],["aligned_joint"],["rx_bound"],["rx_finish"],["observable"],["observable_seeds"],["action"],["action_seeds"],["gain_anchor"],["gain_repeats"],["branch"],["student"],["physical_rank"],["replay_student"],["centered"],["cross_replay"],["noise_action"],["local_replay"],["local_seed"],["mixed_reader"],["local_anchor"],["unified_g"],["frozen_guide"],["locked_factorial"],["joint_residual"],["cycle_posterior"],["wave_consistency"],["coherent_modes"],["coherent_consensus"],["packet_metric"],["risk_field"],["period_detail"],["band_space"],["action_surface"],["supported_repair"],["supported_repeats"],["repeated_benefit"],["temporal_critic"],["temporal_repeats"],["twin_residual"],["candidate_benefit"],["pair_rank"],["rank_repeats"]):
         raise ValueError(sys.argv[1:])
     schedule(sys.argv[1] if len(sys.argv)>1 else False)
