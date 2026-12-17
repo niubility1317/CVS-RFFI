@@ -64,9 +64,9 @@ def describe(y,z,cut=0):
 
 
 class Motion(nn.Module):
-    def __init__(self):
+    def __init__(self,dim=26):
         super().__init__()
-        self.encoder=nn.Sequential(FoldLinear(26,64),nn.SiLU(),FoldLinear(64,32),nn.SiLU())
+        self.encoder=nn.Sequential(FoldLinear(dim,64),nn.SiLU(),FoldLinear(64,32),nn.SiLU())
         self.shape=nn.Sequential(FoldLinear(32*CELLS,96),nn.SiLU(),FoldLinear(96,64),nn.SiLU())
         self.local=FoldLinear(32,2)
         self.decision=FoldLinear(64,12+len(CUTS))
@@ -118,6 +118,12 @@ class Recovery(nn.Module):
         self.head=Motion()
         self.register_buffer("profile",fields(n))
 
+    def inputs(self,y,z):
+        return describe(y,z)
+
+    def allocate(self,key,scores):
+        return weights(key,scores)
+
     def source_omissions(self):
         return ["raw","full","anchor"]
 
@@ -125,5 +131,5 @@ class Recovery(nn.Module):
         z=self.base(y)
         if omit=="anchor":
             return z
-        scores=self.head(describe(y,z))[0]
-        return combine(z,resample(z,self.profile),weights(self.key,scores))
+        scores=self.head(self.inputs(y,z))[0]
+        return combine(z,resample(z,self.profile),self.allocate(self.key,scores))

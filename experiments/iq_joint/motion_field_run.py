@@ -166,7 +166,12 @@ def fit_group(side,keys,folder,dataset,definition,objective,*,seed=SEED):
         raise ValueError("Unexpected fitting budget")
     elapsed=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
-    model=Recovery(objective,b.N[side])
+    freeze(side,keys,folder,definition,objective,net,counts,history,elapsed,peak,step)
+
+
+def freeze(side,keys,folder,definition,objective,net,counts,history,elapsed,peak,step,factory=Recovery):
+    lead=keys[0]
+    model=factory(objective,b.N[side])
     model.base=native_model(side,"TC1",b.RUNS/fp.TC)
     model.head=net.cpu()
     for key in keys:
@@ -181,13 +186,13 @@ def fit_group(side,keys,folder,dataset,definition,objective,*,seed=SEED):
 
 def evaluate(net,keys,y,ref,exact,side):
     base=net.base(y)
-    inputs=describe(y,base)
+    inputs=net.inputs(y,base)
     moved=resample(base,net.profile)
     scores=net.head(inputs)[0]
     outputs=[]
     audit=[]
     for key in keys:
-        w=weights(key,scores)
+        w=net.allocate(key,scores)
         z=combine(base,moved,w)
         if not z.isfinite().all():
             raise FloatingPointError("Nonfinite waveform")
@@ -205,9 +210,9 @@ def predict(side,lead):
 
 
 @torch.no_grad()
-def predict_group(side,keys,folder,definition,rules):
+def predict_group(side,keys,folder,definition,rules,factory=Recovery):
     lead=keys[0]
-    net=load(folder/lead/"final.pt",Recovery(rules[0],b.N[side]))
+    net=load(folder/lead/"final.pt",factory(rules[0],b.N[side]))
     for key in keys:
         actual=b.read(folder/key/"frozen.json")
         if any(actual.get(k)!=v for k,v in definition(side,key).items()):
@@ -222,7 +227,7 @@ def predict_group(side,keys,folder,definition,rules):
     ref,exact,_=b.get_reader(side)
     # Native held summaries are individual diagnostics of each actual rule.
     for key,rule in zip(keys,rules,strict=True):
-        model=Recovery(rule,b.N[side])
+        model=factory(rule,b.N[side])
         model.base=net.base
         model.head=net.head
         held(side,key,folder/key,model.eval().requires_grad_(False).cuda(),ref,exact)

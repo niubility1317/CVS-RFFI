@@ -5,14 +5,18 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS as ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
 from score import load,score,validate
 from score_coordinate_seeds import HISTORY
 
-RUN="20261217-phase1-iq-motion-field-wisig-lora-m16-r85"
+PRIOR="20261217-phase1-iq-motion-field-wisig-lora-m16-r85"
+TWINS=__name__=="__main__" and sys.argv[1:]==["motion_twins"]
+ARMS=MOTION_TWIN_ARMS if TWINS else MOTION_ARMS
+REFS=("TC1","PR5","CFX5")+(("MTF4","MTF5","MTF6","MTF7") if TWINS else ())
+RUN="20261217-phase1-iq-motion-twins-wisig-lora-m16-r86" if TWINS else PRIOR
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -27,7 +31,7 @@ def compare(hits,rx):
     sizes=np.bincount(index)*6
     draws=np.random.default_rng(2026122502).integers(count,size=(20000,count))
     for i,a in enumerate(ARMS):
-        for other in ("TC1","PR5","CFX5",*ARMS[:i]):
+        for other in (*REFS,*ARMS[:i]):
             diff=hits[a].astype(int)-hits[other].astype(int)
             d=diff[1:]
             net=np.bincount(index,weights=d.sum(0))
@@ -49,6 +53,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if key in MOTION_ARMS:
+            return RUNS/(PRIOR+"-scores" if side=="lora" else PRIOR)/side/key
         if key.startswith("CFX"):
             prior=NAMES["coordinate_fusion"]
             root=RUNS/(prior+"-scores")/"scores" if side=="lora" else RUNS
@@ -82,7 +88,7 @@ def main():
             groups=SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
             labels=archive if side=="lora" else None
             base,truth,meta_rx=load(locate("TC1",side),side,"TC1",labels)
-            paths={a:str(locate(a,side)) for a in ("TC1","PR5","CFX5",*ARMS)}
+            paths={a:str(locate(a,side)) for a in (*REFS,*ARMS)}
             save(ROOT/("damage-"+side+".json"),damage(side,paths,labels))
             hits={}
             for key in paths:
@@ -100,7 +106,8 @@ def main():
                           "results.csv","coverage.json"):
                     folder=locate(key,side) if f in ("results.csv","metrics.json") else REMOTE/side/key
                     tar.add(folder/f,arcname=f"{side}/{key}/{f}",recursive=False)
-            tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
+            if not TWINS:
+                tar.add(REMOTE/side/ARMS[-2]/"cuts.json",arcname=f"cuts-{side}.json",recursive=False)
             for name in ("paired-"+side+".csv","damage-"+side+".json"):
                 tar.add(ROOT/name,arcname=name,recursive=False)
     save(ROOT/"finished.json",dict(rows=2*len(ARMS),bytes=(ROOT/"results.tar.gz").stat().st_size))
@@ -108,4 +115,6 @@ def main():
 
 
 if __name__=="__main__":
+    if sys.argv[1:] and not TWINS:
+        raise ValueError("Unknown score matrix")
     main()
