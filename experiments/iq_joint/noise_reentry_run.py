@@ -14,7 +14,7 @@ from noise_reentry import (ARMS,KINDS,Recovery,Sensor,first,group,design,combine
                            consistency,split,select,support,agreement,rms)
 from predict import decide
 
-RUN="20261217-phase1-iq-noise-reentry-wisig-lora-m32-r91"
+RUN="20261217-phase1-iq-noise-reentry-lag64-wisig-lora-m32-r91"
 SOURCES=("SFD5","SFD11")
 
 

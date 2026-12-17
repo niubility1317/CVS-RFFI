@@ -66,16 +66,21 @@ def map_noise(y,z,n):
     # same operator to n. Fitting n directly to z would erase matched signal.
     def fit(u,v,drift):
         c=z*u.conj()
-        local=c.reshape(len(z),-1,64).mean(2)
-        slope=(local[:,1:]*local[:,:-1].conj()).mean(1,True)
-        omega=torch.atan2(slope.imag,slope.real+1.e-7)/64. if drift else torch.zeros_like(slope.real)
+        # A fixed separation cancels the unknown amplitude weights. Two
+        # block means would have different effective times on a fading burst.
+        slope=(c[:,64:]*c[:,:-64].conj()).sum(1,True)
+        omega=torch.angle(slope)/64. if drift else torch.zeros_like(slope.real)
         phase=omega*torch.arange(z.size(1),device=z.device)
         carrier=torch.complex(phase.cos(),phase.sin())
         gain=(c*carrier.conj()).sum(1,True)/power(u).sum(1,True).clamp_min(1.e-7)
         h=carrier*gain
         return power(z-h*u).sum(1,True),h*v
-    a,direct=fit(y,n,True)
-    b,shifted=fit(delay(y,-24),delay(n,-24),False)
+    def best(u,v):
+        a,x=fit(u,v,True)
+        b,w=fit(u,v,False)
+        return torch.minimum(a,b),torch.where(a<b,x,w)
+    a,direct=best(y,n)
+    b,shifted=best(delay(y,-24),delay(n,-24))
     return torch.where(b<a,shifted,direct)
 
 

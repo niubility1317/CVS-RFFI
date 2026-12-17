@@ -47,7 +47,7 @@ if SAMPLE_REPEAT:
             ("CFX5","BIP0","BIP2","BIP9","BIP11","BIP12")))
 REENTRY=__name__=="__main__" and sys.argv[1:]==["noise_reentry"]
 if REENTRY:
-    RUN="20261217-phase1-iq-noise-reentry-wisig-lora-m32-r91"
+    RUN="20261217-phase1-iq-noise-reentry-lag64-wisig-lora-m32-r91"
     ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
     INITIAL="20261217-phase1-iq-sample-sensitivity-wisig-lora-m24-r89"
     ARMS=REENTRY_ARMS

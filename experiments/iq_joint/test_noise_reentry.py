@@ -40,7 +40,9 @@ class NoiseReentry(unittest.TestCase):
             torch.testing.assert_close(map_noise(y,z,n),delay(n,lag)*g,atol=2.e-5,rtol=1.e-5)
         phase=torch.arange(256)*.004
         rotation=torch.polar(torch.ones_like(phase),phase)
-        torch.testing.assert_close(map_noise(y,y*rotation,n),rotation*n,atol=2.e-5,rtol=1.e-5)
+        for lag in (0,-24):
+            z=delay(y,lag)*rotation
+            torch.testing.assert_close(map_noise(y,z,n),delay(n,lag)*rotation,atol=2.e-5,rtol=1.e-5)
 
     def test_compatible_and_opposite_updates(self):
         y,n=torch.randn(2,4,256,dtype=torch.complex64)
