@@ -18,9 +18,11 @@ from panel import FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS,
 
 
 def native_model(side,key,root):
-    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS
-    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS+SAMPLE_FIELD_ARMS+SAMPLE_FIELD_REPEATS+REENTRY_ARMS:
-        if key in REENTRY_ARMS:
+    from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS
+    if key in MOTION_ARMS+MOTION_TWIN_ARMS+IMPACT_ARMS+IMPACT_REPEATS+SAMPLE_FIELD_ARMS+SAMPLE_FIELD_REPEATS+REENTRY_ARMS+RESPONSE_ARMS:
+        if key in RESPONSE_ARMS:
+            from noise_response_run import metadata, Recovery
+        elif key in REENTRY_ARMS:
             from noise_reentry_run import metadata, Recovery
         elif key in SAMPLE_FIELD_REPEATS:
             from sample_replicas_run import metadata, Recovery

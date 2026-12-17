@@ -147,17 +147,17 @@ def check_real(side,pool,ref,exact,current,record,suffix="",upstream=cf.RUN):
     torch.testing.assert_close(controls,candidates[:,-1],rtol=3.e-5,atol=2.e-5)
 
 
-def source_batches(side,index):
+def source_batches(side,index,*,sampler=fresh,draw=DRAW):
     src=b.source_parent(side)
     bank=training_bank(side,src)
     extra=extra_bank(side,len(bank))
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nl=b.ROLES[side][0]
     groups,levels=load_order(side,src,mates,nl)
-    ids=fresh(groups,mates,nl)[index].flatten()
+    ids=sampler(groups,mates,nl)[index].flatten()
     trace=load_trace(side,len(bank))
     hard,htags=read_hard(side,src,len(bank))
-    gen=torch.Generator(device="cuda").manual_seed(DRAW+index+1)
+    gen=torch.Generator(device="cuda").manual_seed(draw+index+1)
     chunk=10 if side=="lora" else 40
     for start in range(0,len(ids),chunk):
         pos=ids[start:start+chunk]
