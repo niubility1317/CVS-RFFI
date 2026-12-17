@@ -128,18 +128,10 @@ def train_step(net,data,ix,rule,reader,project):
     return torch.stack((loss.detach(),value,ratio))
 
 
-def fit(side,key):
-    rule=design(key)
-    banks,counts=bank(side)
-    reader=project=None
-    if rule!="physical":
-        ref,_,project=b.get_reader(side)
-        guard=FrozenStudy("FG04")
-        guard.begin_reader(ref)
-        reader=FrozenReadout(side,ref)
+def optimize(banks,side,key,editor,update,rule,reader,project):
     torch.manual_seed(SEED)
     gen=torch.Generator().manual_seed(SEED)
-    net=Editor().cuda()
+    net=editor().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00001)
     start=time.monotonic()
@@ -151,7 +143,7 @@ def fit(side,key):
             data=banks[i]
             for ix in paired_order(data[2],gen):
                 opt.zero_grad(set_to_none=True)
-                losses=train_step(net,data,ix,rule,reader,project)
+                losses=update(net,data,ix,rule,reader,project)
                 if not losses.isfinite().all():
                     raise FloatingPointError("Nonfinite preservation loss")
                 torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
@@ -162,13 +154,26 @@ def fit(side,key):
                 if step in (1,10) or step%200==0:
                     print("FIT",side,key,step,losses.tolist(),round(time.monotonic()-start,2),flush=True)
         history.append((total/400).tolist())
-    if reader is not None:
-        reader.close()
-        guard.end_reader(ref)
     if step!=UPDATES:
         raise ValueError("Incomplete fingerprint training")
     elapsed=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
+    return net,history,elapsed,peak
+
+
+def fit(side,key):
+    rule=design(key)
+    banks,counts=bank(side)
+    reader=project=None
+    if rule!="physical":
+        ref,_,project=b.get_reader(side)
+        guard=FrozenStudy("FG04")
+        guard.begin_reader(ref)
+        reader=FrozenReadout(side,ref)
+    net,history,elapsed,peak=optimize(banks,side,key,Editor,train_step,rule,reader,project)
+    if reader is not None:
+        reader.close()
+        guard.end_reader(ref)
     model=Recovery(key,b.N[side])
     model.base=orig.assemble(side,"NRE0")
     model.head=net.cpu()

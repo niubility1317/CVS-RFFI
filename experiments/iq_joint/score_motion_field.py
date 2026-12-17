@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS
+from panel import MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -53,7 +53,8 @@ if REENTRY:
     ARMS=REENTRY_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11")
 RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
-IDENTITY=__name__=="__main__" and sys.argv[1:]==["identity_repair"]
+PRIORITY=__name__=="__main__" and sys.argv[1:]==["identity_priority"]
+IDENTITY=PRIORITY or (__name__=="__main__" and sys.argv[1:]==["identity_repair"])
 if RESPONSE or IDENTITY:
     RUN="20261217-phase1-iq-noise-response-wisig-lora-m32-r92"
     ORIGINAL="20261217-phase1-iq-branch-impact-wisig-lora-m26-r87"
@@ -65,6 +66,11 @@ if IDENTITY:
     RUN="20261218-phase1-iq-identity-repair-wisig-lora-m16-r93"
     ARMS=IDENTITY_ARMS
     REFS=("TC1","PR5","CFX5","BIP2","BIP12","SFD4","SFD5","SFD11")
+if PRIORITY:
+    PREVIOUS=RUN
+    RUN="20261218-phase1-iq-identity-priority-wisig-lora-m16-r94"
+    ARMS=PRIORITY_ARMS
+    REFS=(*REFS,"IDP0","IDP2","IDP4")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -114,6 +120,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if PRIORITY and key in IDENTITY_ARMS:
+            return RUNS/(PREVIOUS+"-scores" if side=="lora" else PREVIOUS)/side/key
         if RESPONSE and key in REENTRY_ARMS:
             return RUNS/(FROZEN+"-scores" if side=="lora" else FROZEN)/side/key
         if (SAMPLE_REPEAT or REENTRY or RESPONSE or IDENTITY) and key in SAMPLE_FIELD_ARMS:
