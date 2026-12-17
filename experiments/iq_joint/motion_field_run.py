@@ -210,7 +210,7 @@ def predict(side,lead):
 
 
 @torch.no_grad()
-def predict_group(side,keys,folder,definition,rules,factory=Recovery,*,evaluator=evaluate,summarize=None):
+def predict_group(side,keys,folder,definition,rules,factory=Recovery,*,evaluator=evaluate,summarize=None,held_evaluator=None):
     lead=keys[0]
     net=load(folder/lead/"final.pt",factory(rules[0],b.N[side]))
     for key in keys:
@@ -225,12 +225,14 @@ def predict_group(side,keys,folder,definition,rules,factory=Recovery,*,evaluator
                 raise ValueError("Attempt to share different ranking weights")
     net=net.eval().requires_grad_(False).cuda()
     ref,exact,_=b.get_reader(side)
-    # Native held summaries are individual diagnostics of each actual rule.
-    for key,rule in zip(keys,rules,strict=True):
-        model=factory(rule,b.N[side])
-        model.base=net.base
-        model.head=net.head
-        held(side,key,folder/key,model.eval().requires_grad_(False).cuda(),ref,exact)
+    if held_evaluator is not None:
+        held_evaluator(side,keys,folder,net,ref,exact,rules)
+    else:
+        for key,rule in zip(keys,rules,strict=True):
+            model=factory(rule,b.N[side])
+            model.base=net.base
+            model.head=net.head
+            held(side,key,folder/key,model.eval().requires_grad_(False).cuda(),ref,exact)
     if lead==ARMS[-2]:
         from motion_cuts import evaluate as measured_cuts
         measured_cuts(side,net,folder/lead)
