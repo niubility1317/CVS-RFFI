@@ -48,7 +48,9 @@ def main(directory):
     staged=directory/"scores"
     paths=cfg["mapping"]
     def locate(key,side):
-        return (staged if side=="lora" else root)/paths[key]/side/key
+        if side=="wisig":
+            return root/cfg["wisig_mapping"][key]/side/key
+        return staged/paths[key]/side/key
     for arm,run in paths.items():
         row=locate(arm,"lora")
         row.mkdir(parents=True,exist_ok=True)
