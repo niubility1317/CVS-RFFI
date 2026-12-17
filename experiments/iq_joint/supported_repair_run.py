@@ -73,10 +73,10 @@ def smoke(side):
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
 
-def train(side,key,out):
-    meta=metadata(side,key)
+def train(side,key,out,*,seed=SEED,replicate=None):
+    meta=dict(metadata(side,key),seed=seed,stage=key if replicate is None else replicate)
     features,labels,rx,counts=bank(side,meta)
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     net=ValueHead(key).cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00005)

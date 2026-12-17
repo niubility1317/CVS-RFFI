@@ -6,10 +6,11 @@ import numpy as np
 from bindings import read
 from score import load, validate
 from predict import modes
-from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, PERIOD_DETAIL_ARMS
+from panel import ACTION_ARMS, OBSERVABLE_ARMS, ACTION_CONTROLS, ANCHOR_ARMS, BRANCH_ARMS, STUDENT_ARMS, LOW_RANK_ARMS, LONG_REPLAY_ARMS, CENTERED_ARMS, CROSS_REPLAY_ARMS, NOISE_ACTION_ARMS, LOCAL_REPLAY_ARMS, LOCAL_SEED_G, MIXED_READER_ARMS, LOCAL_ANCHOR_ARMS, UNIFIED_G_ARMS, FROZEN_GUIDE_ARMS, LOCKED_FACTORIAL_ARMS, JOINT_RESIDUAL_ARMS, CYCLE_POSTERIOR_ARMS, WAVE_CONSISTENCY_ARMS, COHERENT_MODES_ARMS, CONSENSUS_ARMS, PACKET_METRIC_ARMS, RISK_FIELD_ARMS, BAND_SPACE_ARMS, ACTION_SURFACE_ARMS, SUPPORTED_REPAIR_ARMS, SUPPORTED_REPEATS, PERIOD_DETAIL_ARMS
 
 RUNS={
     "period_detail":"20261217-phase1-iq-period-detail-wisig-lora-m8-r66",
+    "supported_repeats":"20261217-phase1-iq-supported-repeats-wisig-lora-m32-r70",
     "supported_repair":"20261217-phase1-iq-supported-repair-wisig-lora-m16-r69",
     "action_surface":"20261217-phase1-iq-action-surface-wisig-lora-m16-r68",
     "band_space":"20261217-phase1-iq-band-space-wisig-lora-m20-r67",
@@ -114,6 +115,8 @@ def analyze(root,archive,study,out):
         names=ACTION_SURFACE_ARMS
     if study=="supported_repair":
         names=SUPPORTED_REPAIR_ARMS
+    if study=="supported_repeats":
+        names=SUPPORTED_REPEATS
     if study=="period_detail":
         names=PERIOD_DETAIL_ARMS
     draws=("","B","C") if extra else ("",)
@@ -184,12 +187,15 @@ def analyze(root,archive,study,out):
     if study=="locked_factorial":
         for key in ("UG16","UG17"):
             rows[key]=(folder("unified_g",key),key)
-    if study=="supported_repair":
+    if study=="supported_repeats":
+        for key in SUPPORTED_REPAIR_ARMS:
+            rows[key]=(folder("supported_repair",key),key)
+    if study in ("supported_repair","supported_repeats"):
         for key in ("QS1","QS7"):
             rows[key]=(folder("action_surface",key),key)
-    if study in ("band_space","action_surface","supported_repair"):
+    if study in ("band_space","action_surface","supported_repair","supported_repeats"):
         rows["RF2"]=(folder("risk_field","RF2"),"RF2")
-    if study in ("risk_field","period_detail","band_space","action_surface","supported_repair"):
+    if study in ("risk_field","period_detail","band_space","action_surface","supported_repair","supported_repeats"):
         for key in ("PM0","PM1"):
             rows[key]=(folder("packet_metric",key),key)
         rows["O7"]=(folder("first","O7"),"O7")
@@ -247,7 +253,10 @@ def analyze(root,archive,study,out):
     single={k:v[None] for k,v in hits.items()}
     rx_draw=np.random.default_rng(2026121691).integers(15,size=(20000,15))
     pairs=[(k,"N5") for k in names]+[(k,names[0]) for k in names[1:]]
-    if study=="supported_repair":
+    if study=="supported_repeats":
+        pairs=[(k,v) for k in names for v in ("N5","O7","PM0","PM1","RF2","QS1","QS7",k[:-1])]
+        pairs+=[(names[i],names[i ^ (1<<j)]) for j in range(3) for i in range(16) if i & (1<<j)]
+    elif study=="supported_repair":
         pairs=[(k,v) for k in names for v in ("N5","O7","PM0","PM1","RF2","QS1","QS7")]
         pairs+=[(names[i],names[i ^ (1<<j)]) for j in range(3) for i in range(8) if i & (1<<j)]
     elif study=="action_surface":
