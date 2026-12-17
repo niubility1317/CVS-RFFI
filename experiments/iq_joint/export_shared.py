@@ -16,6 +16,25 @@ from export_long import held
 from export_unified_g import native_model,policy
 
 
+class TwinChart(nn.Module):
+    def __init__(self,parent):
+        super().__init__()
+        self.parent=parent
+
+    def forward(self,y):
+        from twin_residual import observe
+        return observe(self.parent,y)
+
+
+class TwinSolve(nn.Module):
+    def __init__(self,editor):
+        super().__init__()
+        self.editor=editor
+
+    def forward(self,waves,steps):
+        return self.editor(waves,steps)[0]
+
+
 class Chart(nn.Module):
     def __init__(self,prior):
         super().__init__()
@@ -50,13 +69,14 @@ def sample(source,side):
     return y.view(6,50,-1)[:,:3].reshape(-1,b.N[side])
 
 
-def prepare(source,pm,dest):
+def prepare(source,pm,dest,*,twin=False):
     dest.mkdir(parents=True,exist_ok=False)
     for side in b.SIDES:
-        net=Chart(native_model(side,"PM0",pm)).eval()
+        anchor="TC1" if twin else "PM0"
+        net=(TwinChart if twin else Chart)(native_model(side,anchor,pm)).eval()
         z=sample(source,side)[:1]
         for device in ("cpu","cuda"):
-            trace(net.to(device),(z.to(device),),dest/f"chart-{side}-{device}.pt",side,"PM0",device)
+            trace(net.to(device),(z.to(device),),dest/f"chart-{side}-{device}.pt",side,anchor,device)
             print("CHART",side,device,flush=True)
     print("CHART_READY",flush=True)
 
@@ -71,8 +91,13 @@ def export(source,weights,dest,key):
         for dev in ("cpu","cuda"):
             net=net.to(dev)
             with torch.no_grad():
-                args=Chart(net.prior)(x.to(dev))
-            trace(Solve(net.value),args,directory/f"solver-{side}-{dev}.pt",side,key,dev)
+                if key.startswith("TR"):
+                    args=TwinChart(net.parent)(x.to(dev))
+                    solver=TwinSolve(net.editor)
+                else:
+                    args=Chart(net.prior)(x.to(dev))
+                    solver=Solve(net.value)
+            trace(solver,args,directory/f"solver-{side}-{dev}.pt",side,key,dev)
     file=dest/"single-models"/(key+".zip")
     file.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(file,"x",compression=zipfile.ZIP_STORED) as z:
@@ -122,8 +147,8 @@ def export(source,weights,dest,key):
 
 if __name__=="__main__":
     policy()
-    if sys.argv[1]=="chart":
-        prepare(*map(Path,sys.argv[2:]))
+    if sys.argv[1] in ("chart","twin_chart"):
+        prepare(*map(Path,sys.argv[2:]),twin=sys.argv[1]=="twin_chart")
     elif sys.argv[1]=="export":
         export(*map(Path,sys.argv[2:5]),sys.argv[5])
     else:
