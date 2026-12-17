@@ -87,3 +87,5 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 2026-12-17 N607 发布包副本、训练增强缓存及重复权重处理见[清理和恢复记录](20261217_n607/REPORT.md)。
 
 2026-12-17 N607 历史数据、旧权重与大型日志处理见[深度清理记录](20261217_deep/REPORT.md)。
+
+2026-12-18 N607 已完成实验的训练缓存、断点和历史报告去重见[清理记录](20261218_deep/REPORT.md)。

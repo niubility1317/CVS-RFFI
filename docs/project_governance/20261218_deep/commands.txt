@@ -1,0 +1,17 @@
+# One-time command record. N607, 2026-12-18, HK time.
+cd /home/szu2070436088/2510044040/CV-SincNet
+mkdir local_artifacts/cleanup_20261218_deep
+# SCP uploads: n607_retire_20261217.py, n607_report_copies_20261218.py, reports.inputs
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_report_copies_20261218.py plan >local_artifacts/cleanup_20261218_deep/copies.plan.log 2>&1 </dev/null & echo $!)
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_report_copies_20261218.py apply >local_artifacts/cleanup_20261218_deep/copies.apply.log 2>&1 </dev/null & echo $!)
+# SCP uploads: n607_retire_20261218.py, retire.inputs
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_retire_20261218.py plan
+(cd local_artifacts/cleanup_20261218_deep && mv -n -- retire.json retire.all.json && test ! -e retire.json)
+# SCP uploads: retire.json, links.json after excluding referenced files.
+(set -C; nohup ionice -c2 -n7 nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_retire_20261218.py apply >local_artifacts/cleanup_20261218_deep/retire.apply.log 2>&1 </dev/null & echo $!)
+# Separate readbacks
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_report_copies_20261218.py verify
+nice -n 15 python3 local_artifacts/cleanup_20261218_deep/n607_retire_20261218.py verify
+du -s -B1 local_artifacts/cleanup_20261218_deep
+df -B1 .
+df -h .

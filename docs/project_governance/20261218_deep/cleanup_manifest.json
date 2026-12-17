@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-18",
+  "readback_time": "2026-12-18 00:23:57",
+  "host": "N607",
+  "root": "~/2510044040/CV-SincNet",
+  "status": "VERIFIED",
+  "initial_available": 2212266237952,
+  "final_available": 2662388678656,
+  "delta": 450122440704,
+  "net_file_bytes": 453813125120,
+  "december_payload_bytes": 311517175808,
+  "previous_two_and_current_bytes": 1684460040192,
+  "audit_allocated": 7282688,
+  "removed_files": 1366,
+  "linked_files": 12670,
+  "retained_iq_arms": 652,
+  "by_category_bytes": {
+    "dec_resume": 5459496960,
+    "dec_training_streams": 292294332416,
+    "oct_diagnostic_arrays": 34623549440,
+    "dec_restored_iq": 13763346432,
+    "oct_training_arrays": 30402723840,
+    "nov_training_arrays": 16133980160,
+    "copies": 61142978560
+  },
+  "by_category_counts": {
+    "dec_resume": 173,
+    "dec_training_streams": 188,
+    "oct_diagnostic_arrays": 560,
+    "dec_restored_iq": 105,
+    "oct_training_arrays": 200,
+    "nov_training_arrays": 140,
+    "copies": 12670
+  },
+  "removed": "removed.csv",
+  "linked": "linked.csv.gz",
+  "evidence": "local_artifacts/project_file_management/20261218_deep",
+  "report": "REPORT.md"
+}
