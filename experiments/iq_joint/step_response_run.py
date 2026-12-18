@@ -12,7 +12,7 @@ from frozen_guide_run import FrozenStudy
 from fit import policy,export
 from motion_field_run import predict_group
 
-RUN="20261218-phase1-iq-step-response-wisig-lora-m48-r116"
+RUN="20261218-phase1-iq-step-response-wisig-lora-m48-r117"
 SHARDS=fixed.SHARDS
 UPDATES=fixed.UPDATES
 SEED=2026123126
@@ -122,7 +122,8 @@ def bank(side):
 
 
 def step(net,data,ix,cfg):
-    x,t,info,iq,extra=[v.index_select(0,ix).cuda() for v in data[:5]]
+    device=next(net.parameters()).device
+    x,t,info,iq,extra=[v.index_select(0,ix).to(device) for v in data[:5]]
     loss,stats=objective(net(x,iq),t,extra,info[:,1],cfg)
     if not stats.isfinite().all():
         raise FloatingPointError("Nonfinite training response")

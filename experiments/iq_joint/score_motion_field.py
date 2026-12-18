@@ -172,7 +172,7 @@ if EQUAL_AMPLITUDE:
     REFS=(*REFS,*(NATIVE_DETAIL_ARMS[i] for i in (2,3,8,9,14,15,20,21)))
 if STEP_RESPONSE:
     ORIGINAL_AMPLITUDE=RUN
-    RUN="20261218-phase1-iq-step-response-wisig-lora-m48-r116"
+    RUN="20261218-phase1-iq-step-response-wisig-lora-m48-r117"
     ARMS=STEP_RESPONSE_ARMS
     REFS=(*REFS,*(EQUAL_AMPLITUDE_ARMS[i] for i in (1,7,10,12,13,16,19)))
 REMOTE=RUNS/RUN
