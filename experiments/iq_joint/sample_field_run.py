@@ -130,10 +130,13 @@ def prepare(side,index,smoke=False,*,suffix="",upstream=old.cf.RUN,run_id=RUN,de
 def paired_order(info,gen):
     # Exactly 20 draws per receiver, 24 same-channel pairs and 52 other records.
     ids,rx,code,scene=info.unbind(1)
-    left=torch.empty(100,24,dtype=torch.long)
+    n=len(info)//100
+    if not n or n%5 or len(info)!=100*n:
+        raise ValueError("Incomplete receiver-balanced batches")
+    left=torch.empty(n,24,dtype=torch.long)
     right=torch.empty_like(left)
-    other=torch.empty(100,52,dtype=torch.long)
-    a=torch.arange(100)[:,None]
+    other=torch.empty(n,52,dtype=torch.long)
+    a=torch.arange(n)[:,None]
     for r in range(5):
         allowed=rx==r
         i=((code<6)&allowed).nonzero().flatten()
@@ -141,18 +144,18 @@ def paired_order(info,gen):
         rem=(((code>=6)&(code<18)|(code==24))&allowed).nonzero().flatten()
         i=i[(ids[i]*25+code[i]).argsort()]
         j=j[(ids[j]*25+code[j]).argsort()]
-        if not (len(i)==len(j)==480 and len(rem)==1040 and
+        if not (len(i)==len(j)==n*24//5 and len(rem)==n*52//5 and
                 torch.equal(ids[i],ids[j]) and torch.equal(code[i]+18,code[j])
                 and torch.equal(scene[i],scene[j])):
             raise ValueError("Mismatched noise twins")
-        ix=torch.randperm(480,generator=gen)
+        ix=torch.randperm(len(i),generator=gen)
         # The last four slots of each batch omit the receiver a % 5.
         mask=(torch.arange(24)[None]+a+1)%5==r
         left[mask]=i[ix]
         right[mask]=j[ix]
         # Ten per receiver plus two extras for the one with four pairs.
-        loose=torch.cat((torch.arange(50)[None].expand(100,-1)%5,a.expand(-1,2)%5),1)
-        other[loose==r]=rem[torch.randperm(1040,generator=gen)]
+        loose=torch.cat((torch.arange(50)[None].expand(n,-1)%5,a.expand(-1,2)%5),1)
+        other[loose==r]=rem[torch.randperm(len(rem),generator=gen)]
     return torch.cat((left,right,other),1)
 
 

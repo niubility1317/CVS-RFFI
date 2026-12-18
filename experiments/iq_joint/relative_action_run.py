@@ -36,7 +36,7 @@ def metadata(side,key):
                 bank=(b.RUNS/RUN/side).as_posix())
 
 
-def fresh(groups,mates,nl):
+def unoccupied(groups,mates,nl):
     fp=pool.ls.fp
     used=np.r_[fp.subset(nl,len(groups)),fp.draw_ids(groups,mates,nl,fp.OLD_DRAW).ravel(),
                fp.extra_ids(groups,mates,nl,fp.EXTRA).ravel(),fp.fresh(groups,mates,nl).ravel(),
@@ -46,6 +46,11 @@ def fresh(groups,mates,nl):
     free[:nl]=False
     free[used]=False
     free[mates[used]]=False
+    return free,used
+
+
+def fresh(groups,mates,nl):
+    free,used=unoccupied(groups,mates,nl)
     rng=np.random.default_rng(DRAW)
     ids=np.stack([rng.choice(np.flatnonzero(free&(groups==g)),320,replace=False).reshape(SHARDS,80)
                   for g in np.unique(groups)],1)

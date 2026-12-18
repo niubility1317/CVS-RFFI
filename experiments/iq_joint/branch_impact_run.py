@@ -154,11 +154,15 @@ def source_batches(side,index,*,sampler=fresh,draw=DRAW):
     mates=np.load(src/"mate.npy",allow_pickle=False)
     nl=b.ROLES[side][0]
     groups,levels=load_order(side,src,mates,nl)
-    ids=sampler(groups,mates,nl)[index].flatten()
+    selected=sampler(groups,mates,nl)[index]
+    per_rx=selected.shape[1]
+    ids=selected.flatten()
     trace=load_trace(side,len(bank))
     hard,htags=read_hard(side,src,len(bank))
     gen=torch.Generator(device="cuda").manual_seed(draw+index+1)
     chunk=10 if side=="lora" else 40
+    if per_rx%chunk:
+        chunk=per_rx
     for start in range(0,len(ids),chunk):
         pos=ids[start:start+chunk]
         x=b.tensor(bank[pos,0])
@@ -187,7 +191,7 @@ def source_batches(side,index,*,sampler=fresh,draw=DRAW):
             else:
                 scene=torch.full_like(seq,-1 if k==18 else (2 if k<14 else 5))
             for code,current in obs:
-                info=torch.stack((seq,torch.full_like(seq,start//80),torch.full_like(seq,code),scene),1)
+                info=torch.stack((seq,torch.full_like(seq,start//per_rx),torch.full_like(seq,code),scene),1)
                 yield x,current,s,info,len(obs)==1 and code==24
 
 
