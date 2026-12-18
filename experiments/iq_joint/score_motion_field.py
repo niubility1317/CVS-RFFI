@@ -194,7 +194,7 @@ if JOINT_RESPONSE:
     ARMS=JOINT_RESPONSE_ARMS
 if GROUP_PROTECTION:
     ORIGINAL_JOINT=RUN
-    RUN="20261218-phase1-iq-group-protection-wisig-lora-m64-r121"
+    RUN="20261218-phase1-iq-group-protection-wisig-lora-m64-r122"
     ARMS=GROUP_PROTECTION_ARMS
     REFS=(*REFS,*JOINT_RESPONSE_ARMS)
 REMOTE=RUNS/RUN

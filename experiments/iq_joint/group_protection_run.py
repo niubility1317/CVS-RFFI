@@ -17,7 +17,7 @@ from predict import decide
 from risk_field_run import clip_folds
 from joint_response_run import STEPS,EPOCHS,SEED
 
-RUN="20261218-phase1-iq-group-protection-wisig-lora-m64-r121"
+RUN="20261218-phase1-iq-group-protection-wisig-lora-m64-r122"
 RULES=("time","matched_frequency","matched_both","joint","relative",
        "consistent","time_control","agreement")
 FREQUENCY=[m.GRID.index((g,0.,t)) if t else 0 for g,t,f in m.GRID]
@@ -191,9 +191,10 @@ def smoke(side):
                 torch.testing.assert_close((chosen-parts[0]).norm(dim=1),base.norm(dim=1),
                                            rtol=.001,atol=.0001)
             torch.testing.assert_close(model(y[:1]),chosen[:1],rtol=.001,atol=.001)
-        values,_=evaluate(model,group(key),y,ref,exact,side)
-        if len(values)!=8 or any(q.shape!=(len(y),3) for q in values):
-            raise ValueError("Incomplete policy outputs")
+    # The frozen sinc filter tracks tensor versions even in evaluation mode.
+    values,_=evaluate(model,group(key),y,ref,exact,side)
+    if len(values)!=8 or any(q.shape!=(len(y),3) for q in values):
+        raise ValueError("Incomplete policy outputs")
     guard.end_reader(ref)
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,flush=True)
 
