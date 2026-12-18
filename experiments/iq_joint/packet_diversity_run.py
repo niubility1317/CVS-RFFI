@@ -204,14 +204,14 @@ def statistics(data,side,rotate):
     return weights,rate,coverage
 
 
-def fit(side,key):
-    keys=group(key)
+def fit(side,key,*,seed=SEED,destination=RUN,output_keys=None,definition=metadata,probe=False):
+    keys=group(key) if output_keys is None else output_keys
     data=bank(side)
     rotate=config(key)["rotate"]
     weights,rate,counts=statistics(data,side,rotate)
     weights=weights.cuda()
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=m.StatusNet().cuda()
     net.constant.copy_(rate)
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
@@ -237,18 +237,22 @@ def fit(side,key):
             step+=1
             if step in (1,10) or step%200==0:
                 print("FIT",side,key,step,stats.tolist(),round(time.monotonic()-start,2),flush=True)
-        hist.append((total/150).tolist())
-    if step!=STEPS:
+            if probe:
+                break
+        hist.append((total/(1 if probe else 150)).tolist())
+        if probe:
+            break
+    if step!=(1 if probe else STEPS):
         raise ValueError("Incomplete joint fitting")
     secs=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
     model=assemble(side,key)
     model.head=net.cpu()
     for k in keys:
-        dest=b.RUNS/RUN/side/k
+        dest=b.RUNS/destination/side/k
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,k),history=hist,fields=FIELDS,
+        b.save(dest/"frozen.json",dict(definition(side,k),history=hist,fields=FIELDS,
            params=sum(p.numel() for p in model.parameters()),trainable=sum(p.numel() for p in net.parameters()),
            peak_MiB=peak if k==keys[0] else 0,seconds=secs if k==keys[0] else 0.))
         print("FROZEN",side,k,flush=True)
