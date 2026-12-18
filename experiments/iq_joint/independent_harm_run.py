@@ -11,7 +11,7 @@ from fit import policy
 from frozen_guide_run import FrozenStudy
 
 
-RUN="20261218-phase1-iq-independent-harm-wisig-lora-m96-r109"
+RUN="20261218-phase1-iq-independent-harm-wisig-lora-m96-r110"
 
 
 def metadata(side,key):

@@ -91,7 +91,7 @@ class Protection(nn.Module):
         a,b=pair(h,indices)
         refs=b[:,:,:,0]
         context=h.mean(2,True).expand_as(refs)
-        good=self.match(torch.cat((refs,context),3)).squeeze(-1)
+        good=self.match(torch.cat((refs,context),3).flatten(1,2)).reshape(FOLDS,len(x),2)
         relative=torch.cat((b,a-b,(a-b).abs()),4)
         harm=self.harm(relative.flatten(1,3)).reshape(FOLDS,len(x),2,N)
         return good[:,:,:,None].expand_as(harm),harm
