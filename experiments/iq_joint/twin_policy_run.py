@@ -38,10 +38,10 @@ def assemble(side,key):
     return new.eval().requires_grad_(False)
 
 
-def batches(side,index):
+def batches(side,index,*,sampler=old.fresh):
     gen=torch.Generator(device="cuda").manual_seed(REDRAW+index)
     pool=old.upstream.pool
-    for x,y,s,info,_ in pool.source_batches(side,index,sampler=old.fresh,draw=DRAW):
+    for x,y,s,info,_ in pool.source_batches(side,index,sampler=sampler,draw=DRAW):
         code=int(info[0,2])
         if code==24:
             info=info.clone()
