@@ -41,7 +41,8 @@ def assemble(side,key):
 
 def effects(reader,exact,clean,z,waves):
     label=clean[0].argmax(1)
-    ids=torch.arange(len(z),device=z.device).repeat_interleave(N+1)
+    width=waves.size(1)+1
+    ids=torch.arange(len(z),device=z.device).repeat_interleave(width)
     values=[]
     choices=torch.cat((z[:,None],waves),1).flatten(0,1)
     for q,ix in zip(choices.split(96),ids.split(96),strict=True):
@@ -49,7 +50,7 @@ def effects(reader,exact,clean,z,waves):
         hit=(logits.argmax(1)==label[ix]).float()
         similarity=F.cosine_similarity(features[:,:,:2],clean[2][ix,:,:2],dim=3).mean(1)
         values.append(torch.cat((hit[:,None],margin(logits,label[ix])[:,None],similarity),1))
-    return torch.cat(values).reshape(len(z),N+1,4)
+    return torch.cat(values).reshape(len(z),width,4)
 
 
 @torch.no_grad()
@@ -151,12 +152,10 @@ def step(net,data,ix,cfg):
     return stats
 
 
-def fit(side,key):
-    banks,counts=bank(side)
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
-    net=Estimator().cuda()
-    cfg=config(key)
+def optimize(banks,side,key,cfg,*,factory=Estimator,update=step,seed=SEED):
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
+    net=factory().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00001)
     start=time.monotonic()
@@ -168,7 +167,7 @@ def fit(side,key):
             data=banks[j]
             for ix in old.training.paired_order(data[2],gen):
                 opt.zero_grad(set_to_none=True)
-                vals=step(net,data,ix,cfg)
+                vals=update(net,data,ix,cfg)
                 opt.step()
                 sched.step()
                 total+=vals
@@ -180,6 +179,12 @@ def fit(side,key):
         raise ValueError("Incomplete source fit")
     secs=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
+    return net,hist,secs,peak
+
+
+def fit(side,key):
+    banks,counts=bank(side)
+    net,hist,secs,peak=optimize(banks,side,key,config(key))
     model=assemble(side,key)
     model.head=net.cpu()
     for rule in group(key):
@@ -193,7 +198,7 @@ def fit(side,key):
 
 
 @torch.no_grad()
-def evaluate(net,keys,y,ref,exact,side):
+def evaluate(net,keys,y,ref,exact,side,*,selector=choose):
     z,waves,scores=net.proposals(y)
     if not scores.isfinite().all():
         raise FloatingPointError("Nonfinite scores")
@@ -202,7 +207,7 @@ def evaluate(net,keys,y,ref,exact,side):
     results=[]
     audit=[]
     for key in keys:
-        out,w=choose(key,z,waves,scores)
+        out,w=selector(key,z,waves,scores)
         if not out.isfinite().all():
             raise FloatingPointError("Nonfinite blend")
         match=next((result for prev,result in cache if torch.equal(w,prev)),None)
