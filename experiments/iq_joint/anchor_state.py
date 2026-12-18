@@ -69,9 +69,9 @@ def scores(out,ref):
                         advantage(q[:,:,:1].sigmoid(),logit)),-1)
 
 
-def objective(out,obs,stable,ref,rx,clean,proposals,weights,cfg):
+def objective(out,obs,stable,ref,rx,clean,proposals,weights,cfg,*,population=None):
     core,q,logit,_=out
-    loss,stats=prior.objective(core,obs,stable,ref,rx,clean,proposals,weights,cfg)
+    loss,stats=prior.objective(core,obs,stable,ref,rx,clean,proposals,weights,cfg,population=population)
     row=torch.arange(len(rx),device=rx.device)
     teacher=obs[row,ref]
     hit=teacher[:,0]

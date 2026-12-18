@@ -72,10 +72,13 @@ def utilities(outputs,ref):
     return torch.stack((.5*(a+b),expected(common)[0],expected(residual)[0]),-1)
 
 
-def targets(delta,twins):
+def targets(delta,twins,population=None):
     both=torch.stack((delta.relu(),(-delta).relu()),-1)
     if not twins:
         return both,torch.zeros_like(both)
+    if population is not None:
+        d=delta-(population[...,0]-population[...,1])
+        return population,torch.stack((d.relu(),(-d).relu()),-1)
     mate=torch.cat((both[PAIRS:2*PAIRS],both[:PAIRS],both[2*PAIRS:]))
     d=delta-.5*((both+mate)[...,0]-(both+mate)[...,1])
     return .5*(both+mate),torch.stack((d.relu(),(-d).relu()),-1)
@@ -105,10 +108,10 @@ def policy_risk(policy,hit,ref,allowed,clean,proposals,weights,protect):
     return value,((false_negative+excess)*weights).sum(1)*.5/n
 
 
-def objective(outputs,obs,stable,ref,rx,clean,proposals,weights,cfg):
+def objective(outputs,obs,stable,ref,rx,clean,proposals,weights,cfg,*,population=None):
     core,stats=joint.objective(outputs[:2],obs,stable,ref,rx,cfg,pairs=PAIRS)
     hit=obs[:,:,0]
-    shared,residual=targets(hit-hit.gather(1,ref[:,None]),cfg["twins"])
+    shared,residual=targets(hit-hit.gather(1,ref[:,None]),cfg["twins"],population)
     mask=(torch.arange(FOLDS,device=rx.device)[:,None]!=rx[None]).float()
     def measure(logits,truth):
         positive,negative=truth.unbind(2)
