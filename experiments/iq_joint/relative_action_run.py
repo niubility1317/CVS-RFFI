@@ -187,16 +187,16 @@ def replay(info,hit,indices,order,gen,hard):
 
 
 @torch.no_grad()
-def validate(net,banks,lead):
+def validate(net,banks,lead,*,group=group,config=config,utility=utility,select=select):
     keys=group(lead)
     rows=[]
-    for x,target,info,indices in banks:
+    for x,target,info,indices,*extra in banks:
         for j in range(0,len(x),200):
             sl=slice(j,j+200)
             rx=info[sl,1].cuda()
             pos=torch.arange(len(rx),device=rx.device)
             ref=indices[sl].cuda()
-            value=utility(net(x[sl].cuda(),ref)[rx,pos])[None]
+            value=utility(net(x[sl].cuda(),ref,*(q[sl].cuda() for q in extra))[rx,pos])[None]
             hits=target[sl,:,0].cuda().bool()
             novel=~hits[:,:21].any(1)&hits[:,21:].any(1)
             entries=[rx,info[sl,3].cuda(),novel]
@@ -221,13 +221,11 @@ def validate(net,banks,lead):
     return result
 
 
-def fit(side,lead):
-    banks,counts=bank(side)
-    cfg=config(lead)
+def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss):
     torch.manual_seed(SEED)
     order_gen=torch.Generator().manual_seed(SEED)
     replay_gen=torch.Generator().manual_seed(SEED+1)
-    net=Comparator().cuda()
+    net=factory().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,UPDATES,eta_min=.00001)
     step=0
@@ -238,7 +236,7 @@ def fit(side,lead):
     for _ in range(6):
         total=0.
         for j in torch.randperm(SHARDS,generator=order_gen).tolist():
-            x,t,info,ref=banks[j]
+            x,t,info,ref,*extra_inputs=banks[j]
             order=paired_order(info,order_gen)
             extra,weights,observed=replay(info,t[...,0].bool(),ref,order,replay_gen,cfg["hard"])
             visits+=torch.tensor(observed)
@@ -249,8 +247,8 @@ def fit(side,lead):
             for ix,w in zip(batches,mass,strict=True):
                 opt.zero_grad(set_to_none=True)
                 anchor=ref[ix].cuda()
-                raw=net(x[ix].cuda(),anchor)
-                loss,parts=fit_loss(raw,t[ix].cuda(),anchor,info[ix,1].cuda(),w.cuda(),cfg["guide"])
+                raw=net(x[ix].cuda(),anchor,*(q[ix].cuda() for q in extra_inputs))
+                loss,parts=loss_fn(raw,t[ix].cuda(),anchor,info[ix,1].cuda(),w.cuda(),cfg["guide"])
                 if not loss.isfinite():
                     raise FloatingPointError("Nonfinite relative loss")
                 loss.backward()
@@ -272,12 +270,22 @@ def fit(side,lead):
     u["noise_twins"]+=step//2*24
     u["scenes"]=[a+b for a,b in zip(u["scenes"],replays[1:].tolist(),strict=True)]
     secs=time.monotonic()-start
-    diagnostics=validate(net.eval(),banks,lead)
-    peak=torch.cuda.max_memory_allocated()//2**20
+    return net.eval(),history,secs
+
+
+def fit(side,lead):
+    banks,counts=bank(side)
+    net,history,secs=optimize(side,lead,banks,counts,config(lead))
+    diagnostics=validate(net,banks,lead)
     model=assemble(side)
+    freeze(side,lead,model,net,history,secs,diagnostics,counts)
+
+
+def freeze(side,lead,model,net,history,secs,diagnostics,counts,*,run_id=RUN,group=group,metadata=metadata):
+    peak=torch.cuda.max_memory_allocated()//2**20
     model.head=net.cpu()
     for key in group(lead):
-        dest=b.RUNS/RUN/side/key
+        dest=b.RUNS/run_id/side/key
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
         b.save(dest/"frozen.json",dict(metadata(side,key),history=history,
@@ -285,11 +293,11 @@ def fit(side,lead):
                trainable=sum(p.numel() for p in net.parameters()),
                seconds=secs if key==lead else 0.,peak_MiB=peak if key==lead else 0))
         print("FROZEN",side,key,flush=True)
-    b.save(b.RUNS/RUN/side/lead/"receiver.json",diagnostics)
+    b.save(b.RUNS/run_id/side/lead/"receiver.json",diagnostics)
 
 
 @torch.no_grad()
-def evaluate(net,keys,y,ref,exact,side):
+def evaluate(net,keys,y,ref,exact,side,*,config=config,select=select,choose=choose):
     z,moves,scores=net.proposals(y)
     if not scores.isfinite().all():
         raise FloatingPointError("Nonfinite relative risk")
@@ -300,8 +308,8 @@ def evaluate(net,keys,y,ref,exact,side):
     for key in keys:
         cfg=config(key)
         h=REFS.index(cfg["reference"])
-        idx=select(scores[...,:N],scores[0,...,N].long(),h,cfg["rule"])
-        same=idx==scores[0,:,h,N].long()
+        idx=select(scores[...,:-1],scores[0,...,-1].long(),h,cfg["rule"])
+        same=idx==scores[0,:,h,-1].long()
         shared=next((k for k in cache if torch.equal(cache[k][0],idx)),None)
         if shared is None:
             out,w=choose(key,z,moves,scores)

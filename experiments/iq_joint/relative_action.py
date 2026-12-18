@@ -68,6 +68,10 @@ class Comparator(nn.Module):
     def forward(self,x,indices):
         b=len(x)
         h=self.block(x.flatten(0,1)[None].expand(FOLDS,-1,-1)).view(FOLDS,b,N,96)
+        return self.compare(h,indices)
+
+    def compare(self,h,indices):
+        b=len(h[0])
         ref=h.gather(2,indices[None,:,:,None].expand(FOLDS,b,2,96))
         delta=h[:,:,None]-ref[:,:,:,None]
         ctx=h.mean(2,True).unsqueeze(2).expand_as(delta)
