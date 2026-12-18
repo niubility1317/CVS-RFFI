@@ -206,7 +206,7 @@ if TWIN_POLICY:
     REFS=(*REFS,*GROUP_PROTECTION_ARMS)
 if TWIN_REPEAT:
     ORIGINAL_TWIN=RUN
-    RUN="20261218-phase1-iq-twin-repeats-wisig-lora-m128-r124"
+    RUN="20261218-phase1-iq-twin-repeats-wisig-lora-m128-r125"
     ARMS=TWIN_REPEAT_ARMS
     REFS=("TC1","PR5","AVP14","SRK1","CPR7","SIR1","GPR22",*TWIN_POLICY_ARMS)
 REMOTE=RUNS/RUN

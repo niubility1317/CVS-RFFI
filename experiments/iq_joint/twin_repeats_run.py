@@ -1,13 +1,15 @@
 """Two independent repeats of every preregistered TWP training and output rule."""
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from functools import partial
 import bindings as b
 import twin_policy_run as base
 from panel import TWIN_REPEAT_ARMS as ARMS
-from fit import policy
+from fit import load,policy
 from motion_field_run import predict_group
 
-RUN="20261218-phase1-iq-twin-repeats-wisig-lora-m128-r124"
+RUN="20261218-phase1-iq-twin-repeats-wisig-lora-m128-r125"
 SEEDS=(2026123133,2026123134)
 
 
@@ -43,7 +45,23 @@ def run(stage,side,key=None):
     if side not in b.SIDES:
         raise ValueError("Invalid side")
     if stage=="smoke":
-        return base.prepare(side,0,True)
+        base.prepare(side,0,True)
+        # Exercise one real optimizer update and the replica-specific export path.
+        lead=ARMS[-8]
+        seed,rule=mapping(lead)
+        with TemporaryDirectory() as scratch:
+            folder=Path(scratch)/side/lead
+            folder.mkdir(parents=True)
+            def trial(dataset,output):
+                return dict(metadata(dataset,output),steps=1,updates=1,epochs=1)
+            base.fit(side,rule,seed=seed,destination=scratch,output_keys=(lead,),
+                     definition=trial,probe=True)
+            info=b.read(folder/"frozen.json")
+            if info["seed"]!=seed or info["stage"]!=lead or len(info["history"])!=1:
+                raise ValueError("Wrong replica round trip")
+            load(folder/"final.pt",factory(lead,b.N[side]))
+        print("REPLICA_EXPORT_PASS",side,flush=True)
+        return
     seed,rule=mapping(key)
     if stage=="score" and side=="wisig":
         from score import score
@@ -51,7 +69,7 @@ def run(stage,side,key=None):
     if first(key)!=key:
         raise ValueError("Only the group lead may fit or predict")
     if stage=="train":
-        return base.fit(side,rule,seed=seed,destination=RUN,outputs=group(key),definition=metadata)
+        return base.fit(side,rule,seed=seed,destination=RUN,output_keys=group(key),definition=metadata)
     if stage=="predict":
         return predict_group(side,group(key),b.RUNS/RUN/side,metadata,group(key),factory,
                    evaluator=partial(base.old.native.fixed.evaluate,selector=choose),

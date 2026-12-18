@@ -177,7 +177,8 @@ def bank(side):
     return data,counts
 
 
-def fit(side,key,*,seed=SEED,destination=RUN,outputs=None,definition=metadata):
+def fit(side,key,*,seed=SEED,destination=RUN,output_keys=None,definition=metadata,probe=False):
+    keys=group(key) if output_keys is None else output_keys
     data,counts=bank(side)
     weights=m.class_weights(F.one_hot(data[5],b.CLASSES[side]).float(),data[2][:,1]).cuda()
     torch.manual_seed(seed)
@@ -194,8 +195,8 @@ def fit(side,key,*,seed=SEED,destination=RUN,outputs=None,definition=metadata):
             x,obs,info,stable,ctrl,classes,pred=[t[ix].cuda() for t in data]
             opt.zero_grad(set_to_none=True)
             clean=F.one_hot(classes,b.CLASSES[side]).float()
-            outputs=F.one_hot(pred,b.CLASSES[side]).float()
-            loss,stats=m.objective(net(x),obs,stable,ctrl,info[:,1],clean,outputs,weights,config(key))
+            predicted_classes=F.one_hot(pred,b.CLASSES[side]).float()
+            loss,stats=m.objective(net(x),obs,stable,ctrl,info[:,1],clean,predicted_classes,weights,config(key))
             if not stats.isfinite().all():
                 raise FloatingPointError("Nonfinite twin loss")
             loss.backward()
@@ -206,14 +207,17 @@ def fit(side,key,*,seed=SEED,destination=RUN,outputs=None,definition=metadata):
             step+=1
             if step in (1,10) or step%200==0:
                 print("FIT",side,key,step,stats.tolist(),round(time.monotonic()-start,2),flush=True)
-        hist.append((total/150).tolist())
-    if step!=STEPS:
+            if probe:
+                break
+        hist.append((total/(1 if probe else 150)).tolist())
+        if probe:
+            break
+    if step!=(1 if probe else STEPS):
         raise ValueError("Incomplete joint fitting")
     secs=time.monotonic()-start
     peak=torch.cuda.max_memory_allocated()//2**20
     model=assemble(side,key)
     model.head=net.cpu()
-    keys=group(key) if outputs is None else outputs
     for k in keys:
         dest=b.RUNS/destination/side/k
         b.save(dest/"coverage.json",counts)
