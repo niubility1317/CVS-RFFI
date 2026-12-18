@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-RECEIVER_RISK=__name__=="__main__" and sys.argv[1:]==["receiver_risk"]
+COMMON_REPAIR=__name__=="__main__" and sys.argv[1:]==["common_repair"]
+RECEIVER_RISK=COMMON_REPAIR or __name__=="__main__" and sys.argv[1:]==["receiver_risk"]
 INDEPENDENT_HARM=RECEIVER_RISK or __name__=="__main__" and sys.argv[1:]==["independent_harm"]
 FEATURE_RANK=INDEPENDENT_HARM or __name__=="__main__" and sys.argv[1:]==["feature_rank"]
 RELATIVE_ACTION=FEATURE_RANK or __name__=="__main__" and sys.argv[1:]==["relative_action"]
@@ -151,11 +152,18 @@ if RECEIVER_RISK:
     RUN="20261218-phase1-iq-receiver-risk-wisig-lora-m96-r111"
     ARMS=RECEIVER_RISK_ARMS
     REFS=(*REFS,*INDEPENDENT_HARM_ARMS[12:24])
+if COMMON_REPAIR:
+    ORIGINAL_RECEIVER=RUN
+    RUN="20261218-phase1-iq-common-repair-wisig-lora-m48-r112"
+    ARMS=COMMON_REPAIR_ARMS
+    REFS=("TC1","PR5","CFX5","SFD11","AVP14","SRK1","RAC10","RAC30","DHP20","DHP22","DHP40","RBG20","RBG28","RBG47")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if COMMON_REPAIR:
+        return ARMS[ARMS.index(key)//3*3]
     if INDEPENDENT_HARM:
         return ARMS[ARMS.index(key)//12*12]
     if STEP_CHOICE:
@@ -208,6 +216,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if COMMON_REPAIR and key in RECEIVER_RISK_ARMS:
+            return RUNS/(ORIGINAL_RECEIVER+"-scores" if side=="lora" else ORIGINAL_RECEIVER)/side/key
         if RECEIVER_RISK and key in INDEPENDENT_HARM_ARMS:
             return RUNS/(ORIGINAL_INDEPENDENT+"-scores" if side=="lora" else ORIGINAL_INDEPENDENT)/side/key
         if INDEPENDENT_HARM and key in FEATURE_RANK_ARMS:
