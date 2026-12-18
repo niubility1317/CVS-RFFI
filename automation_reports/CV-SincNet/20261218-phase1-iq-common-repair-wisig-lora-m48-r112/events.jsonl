@@ -1,0 +1,3 @@
+{"at": "2026-12-18T03:04:49+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-18T03:05:20+00:00", "status": "RUNNING", "note": "18 项 N607 定向测试通过，启动双侧真实权重检查、共同失配源端教师、八组连续修正学习与三种读出、七景评测及服务器独立评分。", "evidence": ["E:/type10-7/local_artifacts/20261218-phase1-iq-common-repair-wisig-lora-m48-r112/owner.txt", "E:/type10-7/local_artifacts/20261218-phase1-iq-common-repair-wisig-lora-m48-r112/scorer.txt"], "row_id": null}
+{"at": "2026-12-18T03:34:07+00:00", "status": "FAILED", "note": "两侧各四份源端教师分片完成。PyTorch mmap 收到 Path 对象，训练读入失败。零权重、零预测。原分片保留供 r113 按原矩阵复用。", "evidence": ["E:/type10-7/local_artifacts/20261218-phase1-iq-common-repair-wisig-lora-m48-r112/failure.txt"], "row_id": null}
