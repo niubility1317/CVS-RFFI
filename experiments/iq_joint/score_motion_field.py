@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import REPLAY_CORRECTION_ARMS,PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-PAIRED_RANKING=__name__=="__main__" and sys.argv[1:]==["paired_ranking"]
+REPLAY_CORRECTION=__name__=="__main__" and sys.argv[1:]==["replay_correction"]
+PAIRED_RANKING=REPLAY_CORRECTION or __name__=="__main__" and sys.argv[1:]==["paired_ranking"]
 STEP_RESPONSE=PAIRED_RANKING or __name__=="__main__" and sys.argv[1:]==["step_response"]
 EQUAL_AMPLITUDE=STEP_RESPONSE or __name__=="__main__" and sys.argv[1:]==["equal_amplitude"]
 NATIVE_DETAIL=EQUAL_AMPLITUDE or __name__=="__main__" and sys.argv[1:]==["native_detail"]
@@ -181,6 +182,11 @@ if PAIRED_RANKING:
     RUN="20261218-phase1-iq-paired-ranking-wisig-lora-m64-r118"
     ARMS=PAIRED_RANKING_ARMS
     REFS=(*REFS,*STEP_RESPONSE_ARMS[:6],*(STEP_RESPONSE_ARMS[i] for i in (7,13,15,17,19)))
+if REPLAY_CORRECTION:
+    ORIGINAL_RANKING=RUN
+    RUN="20261218-phase1-iq-replay-correction-wisig-lora-m64-r119"
+    ARMS=REPLAY_CORRECTION_ARMS
+    REFS=(*REFS,*PAIRED_RANKING_ARMS)
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
@@ -244,6 +250,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if REPLAY_CORRECTION and key in PAIRED_RANKING_ARMS:
+            return RUNS/(ORIGINAL_RANKING+"-scores" if side=="lora" else ORIGINAL_RANKING)/side/key
         if PAIRED_RANKING and key in STEP_RESPONSE_ARMS:
             return RUNS/(ORIGINAL_RESPONSE+"-scores" if side=="lora" else ORIGINAL_RESPONSE)/side/key
         if STEP_RESPONSE and key in EQUAL_AMPLITUDE_ARMS:

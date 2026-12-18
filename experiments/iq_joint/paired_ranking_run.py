@@ -51,7 +51,7 @@ def flags(data):
     return torch.stack((unique,low,vulnerable),1)
 
 
-def replay_indices(info,flags,hard,gen):
+def replay_indices(info,flags,hard,gen,*,importance=None,power=1.):
     # Draw pairs as indivisible units, reserving the original slots for each RX.
     # Sampling is independent within RX. A held receiver cannot displace other records.
     ids,rx,code,scene=info.unbind(1)
@@ -69,7 +69,15 @@ def replay_indices(info,flags,hard,gen):
         slots=(torch.arange(24)[None]+torch.arange(100)[:,None]+1)%5==r
         loose=torch.cat((torch.arange(50)[None].expand(100,-1)%5,
                           torch.arange(100)[:,None].expand(-1,2)%5),1)==r
-        index=torch.multinomial(torch.maximum(score[left],score[right]),480,True,generator=gen)
+        pair_score=torch.maximum(score[left],score[right])
+        if importance is not None:
+            def correction(s):
+                # Normalize over the sampling distribution within this RX and stratum.
+                ratio=(s.mean()/s).pow(power)
+                return ratio*(s.sum()/(s*ratio).sum())
+            importance[left]=importance[right]=correction(pair_score)
+            importance[other]=correction(score[other])
+        index=torch.multinomial(pair_score,480,True,generator=gen)
         random=torch.multinomial(score[other],1040,True,generator=gen)
         out[:,:24][slots]=left[index]
         out[:,24:48][slots]=right[index]
@@ -104,10 +112,10 @@ class Train:
         self.exposure=torch.zeros(7,dtype=torch.long)
         self.totals=torch.zeros(3,dtype=torch.long)
 
-    def __call__(self,net,data,ix,cfg):
+    def sample(self,data,cfg,**kwargs):
         f=self.flags[id(data)]
         if self.order is None:
-            self.order=iter(replay_indices(data[2],f,cfg["hard"],self.gen))
+            self.order=iter(replay_indices(data[2],f,cfg["hard"],self.gen,**kwargs))
             self.shard=id(data)
             self.left=100
         if self.shard!=id(data):
@@ -119,6 +127,10 @@ class Train:
         self.exposure+=torch.bincount(data[2][take,3]+1,minlength=7)
         count=f[take].sum(0)
         self.totals+=count
+        return take,count
+
+    def __call__(self,net,data,ix,cfg):
+        take,count=self.sample(data,cfg)
         device=next(net.parameters()).device
         indices=torch.cat((ix,take))
         x,t,info,iq,extra=[v.index_select(0,indices).to(device) for v in data[:5]]

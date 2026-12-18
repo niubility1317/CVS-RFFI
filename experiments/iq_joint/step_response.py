@@ -74,14 +74,16 @@ def exchange(effect):
     return torch.cat((effect[24:48],effect[:24],effect[48:]),0)
 
 
-def objective(output,observed,extra,rx,cfg):
+def objective(output,observed,extra,rx,cfg,*,importance=None):
     scores,impact,status=output
     ref,raw,points,effect=unpack(observed,extra)
     diff=points-ref[:,:,None]
     change=diff[...,0]
     mask=(torch.arange(FOLDS,device=rx.device)[:,None]!=rx[None]).float()
+    # Fixed denominators keep the inverse-probability loss unbiased per receiver.
+    measure=mask if importance is None else mask*importance[None]
     def reduce(per):
-        return (per*mask).sum(1)/mask.sum(1).clamp_min(1)
+        return (per*measure).sum(1)/mask.sum(1).clamp_min(1)
     def bce(logit,truth,weight):
         return F.binary_cross_entropy_with_logits(logit,truth[None].expand_as(logit),
                   reduction="none",pos_weight=logit.new_tensor(weight))
@@ -105,7 +107,8 @@ def objective(output,observed,extra,rx,cfg):
     a,b=slice(0,24),slice(24,48)
     both=mask[:,a]*mask[:,b]
     pair=((residual[:,a]-residual[:,b]).square()*power).mean((2,3))
-    paired=(pair*both).sum(1)/both.sum(1).clamp_min(1.)
+    joint=both if importance is None else both*importance[None,a]
+    paired=(pair*joint).sum(1)/both.sum(1).clamp_min(1.)
     total=risk+.25*margin+float(cfg["identity"])*(.5*features+.25*keep)
     total=total+float(cfg["counterfactual"])*(.5*causal+.25*paired)
     return total.sum(),torch.stack([q.mean() for q in
