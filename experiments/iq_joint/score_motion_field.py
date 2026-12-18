@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import TWIN_REPEAT_ARMS,TWIN_POLICY_ARMS,GROUP_PROTECTION_ARMS,JOINT_RESPONSE_ARMS,REPLAY_CORRECTION_ARMS,PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import SWITCH_COST_ARMS,TWIN_REPEAT_ARMS,TWIN_POLICY_ARMS,GROUP_PROTECTION_ARMS,JOINT_RESPONSE_ARMS,REPLAY_CORRECTION_ARMS,PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,8 +56,9 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
+SWITCH_COST=__name__=="__main__" and sys.argv[1:]==["switch_cost"]
 TWIN_REPEAT=__name__=="__main__" and sys.argv[1:]==["twin_repeats"]
-TWIN_POLICY=TWIN_REPEAT or __name__=="__main__" and sys.argv[1:]==["twin_policy"]
+TWIN_POLICY=SWITCH_COST or TWIN_REPEAT or __name__=="__main__" and sys.argv[1:]==["twin_policy"]
 GROUP_PROTECTION=TWIN_POLICY or __name__=="__main__" and sys.argv[1:]==["group_protection"]
 JOINT_RESPONSE=GROUP_PROTECTION or __name__=="__main__" and sys.argv[1:]==["joint_response"]
 REPLAY_CORRECTION=JOINT_RESPONSE or __name__=="__main__" and sys.argv[1:]==["replay_correction"]
@@ -204,6 +205,11 @@ if TWIN_POLICY:
     RUN="20261218-phase1-iq-twin-policy-wisig-lora-m64-r123"
     ARMS=TWIN_POLICY_ARMS
     REFS=(*REFS,*GROUP_PROTECTION_ARMS)
+if SWITCH_COST:
+    ORIGINAL_TWIN=RUN
+    RUN="20261218-phase1-iq-switch-cost-wisig-lora-m64-r126"
+    ARMS=SWITCH_COST_ARMS
+    REFS=(*REFS,*TWIN_POLICY_ARMS)
 if TWIN_REPEAT:
     ORIGINAL_TWIN=RUN
     RUN="20261218-phase1-iq-twin-repeats-wisig-lora-m128-r125"
@@ -272,7 +278,7 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
-        if TWIN_REPEAT and key in TWIN_POLICY_ARMS:
+        if (TWIN_REPEAT or SWITCH_COST) and key in TWIN_POLICY_ARMS:
             return RUNS/(ORIGINAL_TWIN+"-scores" if side=="lora" else ORIGINAL_TWIN)/side/key
         if TWIN_POLICY and key in GROUP_PROTECTION_ARMS:
             return RUNS/(ORIGINAL_PROTECTION+"-scores" if side=="lora" else ORIGINAL_PROTECTION)/side/key
