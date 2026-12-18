@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-STEP_RESPONSE=__name__=="__main__" and sys.argv[1:]==["step_response"]
+PAIRED_RANKING=__name__=="__main__" and sys.argv[1:]==["paired_ranking"]
+STEP_RESPONSE=PAIRED_RANKING or __name__=="__main__" and sys.argv[1:]==["step_response"]
 EQUAL_AMPLITUDE=STEP_RESPONSE or __name__=="__main__" and sys.argv[1:]==["equal_amplitude"]
 NATIVE_DETAIL=EQUAL_AMPLITUDE or __name__=="__main__" and sys.argv[1:]==["native_detail"]
 COMMON_REPAIR=NATIVE_DETAIL or __name__=="__main__" and sys.argv[1:]==["common_repair"]
@@ -175,11 +176,18 @@ if STEP_RESPONSE:
     RUN="20261218-phase1-iq-step-response-wisig-lora-m48-r117"
     ARMS=STEP_RESPONSE_ARMS
     REFS=(*REFS,*(EQUAL_AMPLITUDE_ARMS[i] for i in (1,7,10,12,13,16,19)))
+if PAIRED_RANKING:
+    ORIGINAL_RESPONSE=RUN
+    RUN="20261218-phase1-iq-paired-ranking-wisig-lora-m64-r118"
+    ARMS=PAIRED_RANKING_ARMS
+    REFS=(*REFS,*STEP_RESPONSE_ARMS[:6],*(STEP_RESPONSE_ARMS[i] for i in (7,13,15,17,19)))
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if PAIRED_RANKING:
+        return ARMS[ARMS.index(key)//8*8]
     if NATIVE_DETAIL:
         return ARMS[ARMS.index(key)//6*6]
     if COMMON_REPAIR:
@@ -236,6 +244,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if PAIRED_RANKING and key in STEP_RESPONSE_ARMS:
+            return RUNS/(ORIGINAL_RESPONSE+"-scores" if side=="lora" else ORIGINAL_RESPONSE)/side/key
         if STEP_RESPONSE and key in EQUAL_AMPLITUDE_ARMS:
             return RUNS/(ORIGINAL_AMPLITUDE+"-scores" if side=="lora" else ORIGINAL_AMPLITUDE)/side/key
         if EQUAL_AMPLITUDE and key in NATIVE_DETAIL_ARMS:
