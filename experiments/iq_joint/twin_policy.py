@@ -62,14 +62,15 @@ class TwinSurface(nn.Module):
                 self.difference(h+v).view(FOLDS,len(x),N,2))
 
 
-def utilities(outputs,ref):
+def utilities(outputs,ref,*,population=False):
     q,_,common,residual=outputs
     expected=joint.local.nd.expected
     direct=torch.stack((expected(q)[0],expected(q[...,2:])[0]),-1)
     a,b=control.offset(direct,ref)
     # A common effect at the current reference need not vanish on the other twin.
     # Only the final relative decision, never the training label, is zeroed here.
-    return torch.stack((.5*(a+b),expected(common)[0],expected(residual)[0]),-1)
+    residual_gain=expected(residual)[0]*(2. if population else 1.)
+    return torch.stack((.5*(a+b),expected(common)[0],residual_gain),-1)
 
 
 def targets(delta,twins,population=None):
@@ -77,7 +78,8 @@ def targets(delta,twins,population=None):
     if not twins:
         return both,torch.zeros_like(both)
     if population is not None:
-        d=delta-(population[...,0]-population[...,1])
+        # A rare reversal can differ from the group mean by almost two.
+        d=.5*(delta-(population[...,0]-population[...,1]))
         return population,torch.stack((d.relu(),(-d).relu()),-1)
     mate=torch.cat((both[PAIRS:2*PAIRS],both[:PAIRS],both[2*PAIRS:]))
     d=delta-.5*((both+mate)[...,0]-(both+mate)[...,1])
@@ -123,7 +125,7 @@ def objective(outputs,obs,stable,ref,rx,clean,proposals,weights,cfg,*,population
         return ((main+boost*direction).mean(2)*mask).sum(1)/mask.sum(1)
     common_loss=measure(outputs[2],shared)
     delta_loss=measure(outputs[3],residual)
-    base,common,diff=utilities(outputs,ref).unbind(-1)
+    base,common,diff=utilities(outputs,ref,population=population is not None).unbind(-1)
     blend=.5*(base+common+diff)
     policy=(24.*blend.scatter(2,ref[None,:,None].expand(FOLDS,-1,1),0.)).softmax(2)
     value,cost=policy_risk(policy,hit,ref,mask,clean,proposals,weights,cfg["protect"])

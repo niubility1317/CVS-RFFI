@@ -62,9 +62,9 @@ def advantage(prob,logit):
     return (1.-prob)*rescue-prob*injury
 
 
-def scores(out,ref):
+def scores(out,ref,*,population=False):
     core,q,logit,constant=out
-    base,shared,diff=prior.utilities(core,ref).unbind(-1)
+    base,shared,diff=prior.utilities(core,ref,population=population).unbind(-1)
     return torch.stack((base,.5*(base+shared+diff),advantage(constant[:,None,None],logit),
                         advantage(q[:,:,:1].sigmoid(),logit)),-1)
 

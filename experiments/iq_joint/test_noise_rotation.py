@@ -49,7 +49,23 @@ class RotationTests(unittest.TestCase):
         torch.testing.assert_close(share[1],torch.tensor([[0.,.5],[0.,.5]]))
         delta=torch.tensor([[1.,-1.],[0.,1.]])
         both,diff=m.prior.targets(delta,True,share)
-        torch.testing.assert_close(both[...,0]-both[...,1]+diff[...,0]-diff[...,1],delta)
+        torch.testing.assert_close(both[...,0]-both[...,1]+2.*(diff[...,0]-diff[...,1]),delta)
+
+    def test_minority_reversal(self):
+        delta=torch.tensor([[1.,-1.]])
+        pop=torch.tensor([[[.125,.875],[.875,.125]]])
+        shared,diff=m.prior.targets(delta,True,pop)
+        self.assertTrue((diff.sum(-1)<=1.).all())
+        torch.testing.assert_close(diff.sum(-1),torch.full_like(delta,.875))
+        torch.testing.assert_close(shared[...,0]-shared[...,1]+2.*(diff[...,0]-diff[...,1]),delta)
+        ref=torch.tensor([0,15])
+        net=m.StatusNet()
+        out=net(torch.randn(2,m.prior.joint.FEATURES),ref)
+        plain=m.scores(out,ref)
+        full=m.scores(out,ref,population=True)
+        torch.testing.assert_close(full[...,5],2.*plain[...,5])
+        torch.testing.assert_close(full[...,1],.5*(full[...,0]+full[...,4]+full[...,5]))
+        torch.testing.assert_close(full[...,1],plain[...,1]+.5*plain[...,5])
 
     def test_independent_realization(self):
         signal=torch.randn(5,256,dtype=torch.complex64)

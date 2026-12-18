@@ -86,7 +86,7 @@ def redraw(s,scale,gen):
 
 @torch.no_grad()
 def prepare(side,index,smoke=False):
-    model=assemble(side,ARMS[0]).cuda()
+    model=assemble(side,ARMS[24] if smoke else ARMS[0]).cuda()
     ref,exact,_=b.get_reader(side)
     guard=FrozenStudy("FG04")
     guard.begin_reader(ref)

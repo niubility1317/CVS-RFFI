@@ -23,9 +23,9 @@ def config(key):
                 all_scenes=bool(g%2),population=g>=2,rule=RULES[j])
 
 
-def scores(out,ref):
-    raw=anchor.scores(out,ref)
-    _,common,diff=prior.utilities(out[0],ref).unbind(-1)
+def scores(out,ref,*,population=False):
+    raw=anchor.scores(out,ref,population=population)
+    _,common,diff=prior.utilities(out[0],ref,population=population).unbind(-1)
     return torch.cat((raw,common[...,None],diff[...,None]),3)
 
 
@@ -60,7 +60,7 @@ class Recovery(base.Recovery):
     @torch.no_grad()
     def proposals(self,y):
         z,opt,ctx=self.prepare(y)
-        return z,opt,scores(self.head(ctx,opt[2]),opt[2])
+        return z,opt,scores(self.head(ctx,opt[2]),opt[2],population=config(self.key)["population"])
 
     def forward(self,y):
         return choose(self.key,*self.proposals(y))[0]
