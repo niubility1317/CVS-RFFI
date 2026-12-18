@@ -49,7 +49,7 @@ def schedule(measurement=False):
         runner="action_replicas_run.py"
         min_free=10240
     elif measurement=="common_repair":
-        from common_repair_run import RUN, ARMS as arms, SHARDS, first as group_lead
+        from common_repair_run import RUN, ARMS as arms, first as group_lead
         root=ROOT.parent/RUN
         runner="common_repair_run.py"
         min_free=10240
@@ -563,7 +563,7 @@ def schedule(measurement=False):
                 from replay_student_run import STRATEGIES, strategy
                 for draw in STRATEGIES:
                     add(draw,runner,[draw],["smoke"],draw+".pt")
-            if measurement in ("risk_field","band_space","action_surface","repeated_benefit","temporal_critic","twin_residual","candidate_benefit","fingerprint_preserve","path_replay","local_step","step_replay","motion_field","branch_impact","sample_field","noise_response","identity_repair","direction_student","action_value","step_choice","relative_action","feature_rank","common_repair"):
+            if measurement in ("risk_field","band_space","action_surface","repeated_benefit","temporal_critic","twin_residual","candidate_benefit","fingerprint_preserve","path_replay","local_step","step_replay","motion_field","branch_impact","sample_field","noise_response","identity_repair","direction_student","action_value","step_choice","relative_action","feature_rank"):
                 for i in range(SHARDS):
                     name=f"shard{i}"
                     add(name,runner,[name],["smoke"],name+".pt",gpu=measurement!="path_replay")
@@ -582,7 +582,7 @@ def schedule(measurement=False):
                         name=f"shard{suffix}{i}"
                         add(name,runner,[name],["smoke"],name+".pt")
             if measurement in ("common_repair","receiver_risk","independent_harm","feature_rank","relative_action","expected_utility","step_choice","multi_direction","signed_replicas","signed_risk","action_replicas","action_value","direction_replicas","direction_student","identity_priority","identity_repair","noise_response","noise_reentry","sample_replicas","sample_field","branch_replicas","branch_impact","motion_twins","motion_field","rank_repeats","local_step","step_replay","coordinate_fusion","coordinate_seeds"):
-                deps=([f"{side}-shard{i}" for i in range(SHARDS)] if measurement in ("local_step","step_replay","motion_field","branch_impact","sample_field","noise_response","identity_repair","direction_student","action_value","step_choice","relative_action","feature_rank","common_repair") else [side+"-smoke"])
+                deps=([f"{side}-shard{i}" for i in range(SHARDS)] if measurement in ("local_step","step_replay","motion_field","branch_impact","sample_field","noise_response","identity_repair","direction_student","action_value","step_choice","relative_action","feature_rank") else [side+"-smoke"])
                 for arm in reversed(arms):
                     lead=group_lead(arm)
                     if measurement in ("branch_replicas","sample_replicas"):

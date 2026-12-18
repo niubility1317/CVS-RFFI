@@ -18,7 +18,8 @@ from fit import policy,load,export
 from predict import decide
 from motion_field_run import predict_group
 
-RUN="20261218-phase1-iq-common-repair-wisig-lora-m48-r112"
+BANK_RUN="20261218-phase1-iq-common-repair-wisig-lora-m48-r112"
+RUN="20261218-phase1-iq-common-repair-wisig-lora-m48-r113"
 SHARDS=4
 SEED=2026123124
 value=prior.signed.old
@@ -34,7 +35,7 @@ def metadata(side,key):
            for r,k in [(value.RUN,"AVP14"),(prior.signed.RUN,"SRK1")]]
     return dict(base,stage=key,origin=first(key),shared_prediction=first(key),
                 parent=links[1],sources=links,seed=SEED,draw_seed=prior.DRAW,packets=1600,
-                bank=(b.RUNS/RUN/side).as_posix(),steps=training.UPDATES,
+                bank=(b.RUNS/BANK_RUN/side).as_posix(),steps=training.UPDATES,
                 updates=training.UPDATES if key==first(key) else 0,**config(key))
 
 
@@ -137,7 +138,7 @@ def prepare(side,index,smoke=False):
 def bank(side):
     banks=[]
     for i in range(SHARDS):
-        q=torch.load(b.RUNS/RUN/side/f"shard{i}.pt",map_location="cpu",mmap=True,weights_only=True)
+        q=torch.load(str(b.RUNS/BANK_RUN/side/f"shard{i}.pt"),map_location="cpu",mmap=True,weights_only=True)
         if q["index"]!=i or q["meta"]!=metadata(side,ARMS[0]):
             raise ValueError("Different source or upstream teacher")
         banks.append(q["data"])
@@ -237,9 +238,18 @@ def run(stage,side,key=None):
     if side not in b.SIDES:
         raise ValueError("Wrong dataset")
     if stage=="smoke":
+        banks,_,center=bank(side)
+        batch=training.paired_order(banks[0][2],torch.Generator().manual_seed(SEED))[0]
+        probe=Generator().cuda()
+        probe.center.copy_(center)
+        opt=torch.optim.AdamW(probe.parameters(),lr=.0005,weight_decay=.001,fused=True)
+        vals=train_step(probe,banks[0],batch,config(ARMS[-1]),None,None)
+        torch.nn.utils.clip_grad_norm_(probe.parameters(),1.,error_if_nonfinite=True)
+        opt.step()
+        if not vals.isfinite().all() or not all(t.isfinite().all() for t in probe.parameters()):
+            raise FloatingPointError("Invalid source update")
+        print("COMMON_BANK_UPDATE_PASS",side,vals.tolist(),flush=True)
         return prepare(side,0,True)
-    if stage in [f"shard{i}" for i in range(SHARDS)]:
-        return prepare(side,int(stage[-1]))
     lead=first(key)
     if stage=="score" and side=="wisig":
         from score import score
