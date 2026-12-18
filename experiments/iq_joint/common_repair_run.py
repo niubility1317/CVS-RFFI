@@ -181,7 +181,7 @@ def fit(side,key):
 
 
 @torch.no_grad()
-def held_group(side,keys,folder,net,ref,exact,rules):
+def held_group(side,keys,folder,net,ref,exact,rules,*,selector=choose):
     src=b.source_parent(side)/"R0"
     clean=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     clean=clean/rms(clean)
@@ -206,7 +206,7 @@ def held_group(side,keys,folder,net,ref,exact,rules):
             prior_hit=decide(ref,exact(z),side)==label
             choices=dict(raw=y,anchor=z)
             for k in keys:
-                choices[k]=choose(k,*parts)[0]
+                choices[k]=selector(k,*parts)[0]
             for k,result in choices.items():
                 hits=decide(ref,exact(result),side)==label
                 item=training.orig.summarize_source(x,s,raw,result,hits,prior_hit)
