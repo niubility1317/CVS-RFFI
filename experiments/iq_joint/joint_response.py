@@ -86,7 +86,7 @@ class Surface(nn.Module):
         return y.view(FOLDS,len(x),N,12),d.view(FOLDS,len(x),N,2)
 
 
-def objective(outputs,obs,stable,ref,rx,cfg):
+def objective(outputs,obs,stable,ref,rx,cfg,*,pairs=24):
     logits,noise=outputs
     n=len(obs)
     hit=obs[:,:,0]
@@ -115,7 +115,7 @@ def objective(outputs,obs,stable,ref,rx,cfg):
     error=noise.tanh()-target[None]
     scale=obs.new_tensor([8.,1.])
     counter=reduce((error.square()*scale).mean((2,3)))
-    a,b=slice(0,24),slice(24,48)
+    a,b=slice(0,pairs),slice(pairs,2*pairs)
     both=mask[:,a]*mask[:,b]
     delta=((error[:,a]-error[:,b]).square()*scale).mean((2,3))
     pair=(delta*both).sum(1)/both.sum(1)
