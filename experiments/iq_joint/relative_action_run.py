@@ -221,7 +221,7 @@ def validate(net,banks,lead,*,group=group,config=config,utility=utility,select=s
     return result
 
 
-def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss,clip=clip_folds):
+def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss,clip=clip_folds,scene_weight=None):
     torch.manual_seed(SEED)
     order_gen=torch.Generator().manual_seed(SEED)
     replay_gen=torch.Generator().manual_seed(SEED+1)
@@ -248,6 +248,8 @@ def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss,cl
                 opt.zero_grad(set_to_none=True)
                 anchor=ref[ix].cuda()
                 raw=net(x[ix].cuda(),anchor,*(q[ix].cuda() for q in extra_inputs))
+                if scene_weight is not None:
+                    w=w*scene_weight(info[ix,3])
                 loss,parts=loss_fn(raw,t[ix].cuda(),anchor,info[ix,1].cuda(),w.cuda(),cfg["guide"])
                 if not loss.isfinite():
                     raise FloatingPointError("Nonfinite relative loss")

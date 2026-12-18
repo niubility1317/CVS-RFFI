@@ -117,7 +117,7 @@ def probabilities(raw):
     return change*winner,change*(1-winner),risk
 
 
-def loss_terms(raw,target,indices,rx,importance):
+def loss_terms(raw,target,indices,rx,importance,*,reducer=None):
     delta=prior.relative(target,indices)
     positive=delta[...,0]>0
     negative=delta[...,0]<0
@@ -133,11 +133,14 @@ def loss_terms(raw,target,indices,rx,importance):
         return (per*mask*weight[None]).sum(1)/mask.sum(1).clamp_min(1)
     event=bce(raw[...,0],discord,av.BOOST)
     rank=bce(raw[...,1],positive)*discord[None]*av.BOOST
-    benefit=reduce(event+rank,importance)
     # The conditional loss only trains on references that match the paired clean decision.
     good=bce(raw[...,6],ok[:,:,None])
     bad=bce(raw[...,7],negative,av.BOOST)
-    protection=reduce(good+ok[None,:,:,None]*bad,importance)
+    if reducer is None:
+        benefit=reduce(event+rank,importance)
+        protection=reduce(good+ok[None,:,:,None]*bad,importance)
+    else:
+        benefit,protection=reducer(raw,valid,rx,importance,event+rank,good+ok[None,:,:,None]*bad)
     # Margin, frozen joint and sequence branches, and exact no-added-noise response.
     goal=delta[...,[1,2,3,10]]*raw.new_tensor([1.,32.,32.,32.])
     residual=raw[...,2:6].tanh()-goal[None].tanh()
