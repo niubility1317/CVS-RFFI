@@ -221,7 +221,7 @@ def validate(net,banks,lead,*,group=group,config=config,utility=utility,select=s
     return result
 
 
-def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss):
+def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss,clip=clip_folds):
     torch.manual_seed(SEED)
     order_gen=torch.Generator().manual_seed(SEED)
     replay_gen=torch.Generator().manual_seed(SEED+1)
@@ -252,7 +252,7 @@ def optimize(side,lead,banks,counts,cfg,*,factory=Comparator,loss_fn=fit_loss):
                 if not loss.isfinite():
                     raise FloatingPointError("Nonfinite relative loss")
                 loss.backward()
-                clip_folds(net)
+                clip(net)
                 opt.step()
                 sched.step()
                 step+=1

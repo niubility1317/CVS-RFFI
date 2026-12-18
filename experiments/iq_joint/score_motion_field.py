@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-FEATURE_RANK=__name__=="__main__" and sys.argv[1:]==["feature_rank"]
+INDEPENDENT_HARM=__name__=="__main__" and sys.argv[1:]==["independent_harm"]
+FEATURE_RANK=INDEPENDENT_HARM or __name__=="__main__" and sys.argv[1:]==["feature_rank"]
 RELATIVE_ACTION=FEATURE_RANK or __name__=="__main__" and sys.argv[1:]==["relative_action"]
 EXPECTED_UTILITY=RELATIVE_ACTION or __name__=="__main__" and sys.argv[1:]==["expected_utility"]
 STEP_CHOICE=EXPECTED_UTILITY or __name__=="__main__" and sys.argv[1:]==["step_choice"]
@@ -139,11 +140,18 @@ if FEATURE_RANK:
     RUN="20261218-phase1-iq-feature-rank-wisig-lora-m64-r108"
     ARMS=FEATURE_RANK_ARMS
     REFS=(*REFS,*RELATIVE_ACTION_ARMS)
+if INDEPENDENT_HARM:
+    ORIGINAL_FEATURE=RUN
+    RUN="20261218-phase1-iq-independent-harm-wisig-lora-m96-r109"
+    ARMS=INDEPENDENT_HARM_ARMS
+    REFS=("TC1","PR5","CFX5","BIP12","SFD11","AVP14","SRK1","MDR20","MDR28","STC8","STC13","STC15","EVC8","EVC15","EVC28","EVC29","RAC0","RAC2","RAC4","RAC6","RAC10","RAC26","RAC30","AFC3","AFC6","AFC23","AFC31")
 REMOTE=RUNS/RUN
 ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if INDEPENDENT_HARM:
+        return ARMS[ARMS.index(key)//12*12]
     if STEP_CHOICE:
         return ARMS[ARMS.index(key)&~7]
     if ACTION_VALUE:
@@ -194,6 +202,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if INDEPENDENT_HARM and key in FEATURE_RANK_ARMS:
+            return RUNS/(ORIGINAL_FEATURE+"-scores" if side=="lora" else ORIGINAL_FEATURE)/side/key
         if FEATURE_RANK and key in RELATIVE_ACTION_ARMS:
             return RUNS/(ORIGINAL_RELATIVE+"-scores" if side=="lora" else ORIGINAL_RELATIVE)/side/key
         if RELATIVE_ACTION and key in EXPECTED_UTILITY_ARMS:
