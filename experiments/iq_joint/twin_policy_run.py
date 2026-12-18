@@ -177,11 +177,11 @@ def bank(side):
     return data,counts
 
 
-def fit(side,key):
+def fit(side,key,*,seed=SEED,destination=RUN,outputs=None,definition=metadata):
     data,counts=bank(side)
     weights=m.class_weights(F.one_hot(data[5],b.CLASSES[side]).float(),data[2][:,1]).cuda()
-    torch.manual_seed(SEED)
-    gen=torch.Generator().manual_seed(SEED)
+    torch.manual_seed(seed)
+    gen=torch.Generator().manual_seed(seed)
     net=m.TwinSurface().cuda()
     opt=torch.optim.AdamW(net.parameters(),lr=.0005,weight_decay=.001,fused=True)
     sched=torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00001)
@@ -213,13 +213,14 @@ def fit(side,key):
     peak=torch.cuda.max_memory_allocated()//2**20
     model=assemble(side,key)
     model.head=net.cpu()
-    for k in group(key):
-        dest=b.RUNS/RUN/side/k
+    keys=group(key) if outputs is None else outputs
+    for k in keys:
+        dest=b.RUNS/destination/side/k
         b.save(dest/"coverage.json",counts)
         export(dest/"final.pt",model)
-        b.save(dest/"frozen.json",dict(metadata(side,k),history=hist,fields=FIELDS,
+        b.save(dest/"frozen.json",dict(definition(side,k),history=hist,fields=FIELDS,
            params=sum(p.numel() for p in model.parameters()),trainable=sum(p.numel() for p in net.parameters()),
-           peak_MiB=peak if k==key else 0,seconds=secs if k==key else 0.))
+           peak_MiB=peak if k==keys[0] else 0,seconds=secs if k==keys[0] else 0.))
         print("FROZEN",side,k,flush=True)
 
 
