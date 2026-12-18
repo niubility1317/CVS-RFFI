@@ -1,0 +1,176 @@
+{
+  "status": "VERIFIED",
+  "at": "2026-12-18 12:46:43",
+  "before": 2776282923008,
+  "after": 3541920346112,
+  "partition_delta": 765637423104,
+  "cv_net": 363556663296,
+  "star_net": 425483321344,
+  "net": 789039984640,
+  "audit": 20801908736,
+  "audit_only": 47898624,
+  "pins": 4560,
+  "r111": {
+    "done": 66,
+    "failed": 0,
+    "running": 0,
+    "pending": 0
+  },
+  "n_free": 321934198,
+  "weight": 34414075904,
+  "host": "N607",
+  "cv_retired": {
+    "status": "VERIFIED",
+    "at": "2026-12-18 11:34:42",
+    "count": 391707,
+    "size": 190940614656,
+    "classes": {
+      "restored_cache": 56208408576,
+      "as_cache": 52512768000,
+      "resume": 4968468480,
+      "estimates": 17434214400,
+      "restored_iq": 25927344128,
+      "dura_iq": 32163074048,
+      "smoke": 1726337024
+    },
+    "counts": {
+      "restored_cache": 462,
+      "as_cache": 388500,
+      "resume": 111,
+      "estimates": 180,
+      "restored_iq": 1666,
+      "dura_iq": 322,
+      "smoke": 466
+    },
+    "retained": 4020,
+    "runs": 137,
+    "excluded": [
+      "20261020-phase1-restoration-R38-compression-methods-s2026092701-m2-r44",
+      "20261020-phase1-restoration-R44-pruned-refine-s2026092701-m2-r46",
+      "20261020-phase1-restoration-r17-IQ-joint-compact-s2026092701-m2-r38",
+      "20261021-phase1-restoration-R65-inference-opt-s2026092701-m2-r01"
+    ],
+    "pins": 4560
+  },
+  "star": {
+    "status": "VERIFIED",
+    "at": "2026-12-18 12:46:10",
+    "archive": "STAR-RFFI-records-20261218.tar.xz",
+    "sha256": "fe6d097185cf1dc7b8e90b158b3c514254ec49c3bcadbd8e7694a94634f13c77",
+    "matrices": "STAR-RFFI-confusion-records-20261218.tar.xz",
+    "matrix_sha256": "761a07f885da04232366e3d4c910560e29a39571b7a773e0088997b987f2e835",
+    "records": 21903,
+    "matrix_count": 3138,
+    "payload": 297274,
+    "folders": 15418,
+    "allocated_before": 429223559168,
+    "allocated_after": 3740237824,
+    "archive_size": 3740229972,
+    "by_suffix": {
+      ".jsonl": [
+        10554,
+        64340422656
+      ],
+      ".pyc": [
+        1799,
+        14589952
+      ],
+      ".txt": [
+        64,
+        262144
+      ],
+      ".npy": [
+        11341,
+        3919925248
+      ],
+      ".sh": [
+        8,
+        163840
+      ],
+      ".pth": [
+        2324,
+        27699736576
+      ],
+      ".lock": [
+        76,
+        311296
+      ],
+      ".pt": [
+        2,
+        19533824
+      ],
+      ".json": [
+        6109,
+        36712448
+      ],
+      ".py": [
+        1905,
+        19521536
+      ],
+      ".zip": [
+        71,
+        792952832
+      ],
+      ".npz": [
+        284799,
+        332078305280
+      ],
+      ".csv": [
+        958,
+        67309568
+      ],
+      ".log": [
+        2198,
+        158367744
+      ],
+      ".md": [
+        107,
+        487424
+      ]
+    }
+  },
+  "retained": {
+    "log": {
+      "count": 2049,
+      "removed": 9710182400,
+      "archive": 1755377664,
+      "net": 7954804736,
+      "archives": 7,
+      "skipped": 0
+    },
+    "d92": {
+      "count": 166,
+      "removed": 22968799232,
+      "archive": 534089728,
+      "net": 22434709504,
+      "archives": 27,
+      "skipped": 0
+    },
+    "linked": {
+      "count": 8306,
+      "removed": 29688942592,
+      "archive": 0,
+      "net": 29688942592,
+      "archives": 0,
+      "skipped": 0
+    },
+    "release": {
+      "count": 8190504,
+      "removed": 107762442240,
+      "archive": 15598497792,
+      "net": 92163944448,
+      "archives": 1621,
+      "skipped": 2
+    },
+    "report": {
+      "count": 156359,
+      "removed": 23287590912,
+      "archive": 2866044928,
+      "net": 20421545984,
+      "archives": 19,
+      "skipped": 0
+    }
+  },
+  "notes": "Byte counts use allocated blocks. Two temporary release skips were retried and verified. The 19 report archives are inside the 1621 releases. The CV exclusion list contains the four retained restoration control runs.",
+  "history_sha256": "5d708915b1d2e2b87747d4d4765694e23d2b4ab6b21c3aed8bb8cd33d1cdccee"
+}

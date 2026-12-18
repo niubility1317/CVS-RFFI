@@ -54,3 +54,5 @@
 2026-12-18 N607 已完成实验的训练缓存、断点和历史报告去重见[清理记录](docs/project_governance/20261218_deep/REPORT.md)。
 
 2026-12-18 N607 旧版 MoPC、已用完的旧缓存和发布副本见[旧版本专项清理](docs/project_governance/20261218_deep_r02/REPORT.md)。
+
+2026-12-18 N607 10 月和 11 月历史实验、旧发布副本及 STAR-RFFI 记录压缩见[清理与恢复说明](docs/project_governance/20261218_deep_r03/REPORT.md)。
