@@ -178,16 +178,16 @@ def objective(raw,truth,level,rx,paired,cfg):
     return loss.sum(),torch.stack((loss,flips,margin_loss,harm,layers,twins,measure)).detach().mean(1)
 
 @torch.no_grad()
-def evaluate(net,keys,y,ref,exact,side):
+def evaluate(net,keys,y,ref,exact,side,*,selector=m.select,actions=N):
     # Deduplicate only identical packet/action pairs, never distinct observations.
     a,edits,scores=net.proposals(y)
     if not scores.isfinite().all() or not edits.isfinite().all() or not a.isfinite().all():
         raise FloatingPointError("Invalid edit batch")
     raw=decide(ref,exact(y),side)
-    selection=torch.stack([m.select(k,scores) for k in keys])
-    codes=selection+torch.arange(len(y),device=y.device)[None]*(N+1)
+    selection=torch.stack([selector(k,scores) for k in keys])
+    codes=selection+torch.arange(len(y),device=y.device)[None]*(actions+1)
     flat,inverse=codes.flatten().unique(return_inverse=True)
-    row,idx=flat//(N+1),flat%(N+1)
+    row,idx=flat//(actions+1),flat%(actions+1)
     z=torch.where(idx[:,None]>0,a[row]+edits[row,(idx-1).clamp_min(0)],a[row])
     restored=torch.cat([decide(ref,exact(t),side) for t in z.split(64 if side=="lora" else 256)])
     change=(z-y[row]).abs().square().mean(1).sqrt()/m.rms(y[row]).flatten()
@@ -202,11 +202,11 @@ def evaluate(net,keys,y,ref,exact,side):
     return records,activity
 
 
-def stats(values):
+def stats(values,*,actions=N):
     size,which=torch.cat(values).unbind(1)
     return dict(n=len(which),active=int((which>0).sum()),above=int((size>.012).sum()),
                 median=float(size.median()),p95=float(torch.quantile(size,.95)),
-                **{f"action{i}":int((which==i).sum()) for i in range(N+1)})
+                **{f"action{i}":int((which==i).sum()) for i in range(actions+1)})
 
 
 def smoke(side):
