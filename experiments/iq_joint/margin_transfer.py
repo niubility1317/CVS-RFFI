@@ -38,9 +38,10 @@ def code(dsp,waves):
     return torch.cat((z[:,0],z.mean(1)-z[:,0]),1).flatten(1)
 
 
-def describe(ctx,a,edits,dsp):
+def describe(ctx,a,edits,dsp,*,absolute=None):
     ref=code(dsp,a)
-    moved=code(dsp,(a[:,None]+edits).flatten(0,1)).reshape(len(a),N,1024)
+    waves=a[:,None]+edits if absolute is None else absolute
+    moved=code(dsp,waves.flatten(0,1)).reshape(len(a),N,1024)
     change=moved-ref[:,None]
     scale=rms(a)
     u=(a/scale).reshape(len(a),1,16,-1)

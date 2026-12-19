@@ -178,7 +178,7 @@ def objective(raw,truth,level,rx,paired,cfg):
     return loss.sum(),torch.stack((loss,flips,margin_loss,harm,layers,twins,measure)).detach().mean(1)
 
 @torch.no_grad()
-def evaluate(net,keys,y,ref,exact,side,*,selector=m.select,actions=N):
+def evaluate(net,keys,y,ref,exact,side,*,selector=m.select,actions=N,absolute=False):
     # Deduplicate only identical packet/action pairs, never distinct observations.
     a,edits,scores=net.proposals(y)
     if not scores.isfinite().all() or not edits.isfinite().all() or not a.isfinite().all():
@@ -188,7 +188,8 @@ def evaluate(net,keys,y,ref,exact,side,*,selector=m.select,actions=N):
     codes=selection+torch.arange(len(y),device=y.device)[None]*(actions+1)
     flat,inverse=codes.flatten().unique(return_inverse=True)
     row,idx=flat//(actions+1),flat%(actions+1)
-    z=torch.where(idx[:,None]>0,a[row]+edits[row,(idx-1).clamp_min(0)],a[row])
+    picked=edits[row,(idx-1).clamp_min(0)]
+    z=torch.where(idx[:,None]>0,picked if absolute else a[row]+picked,a[row])
     restored=torch.cat([decide(ref,exact(t),side) for t in z.split(64 if side=="lora" else 256)])
     change=(z-y[row]).abs().square().mean(1).sqrt()/m.rms(y[row]).flatten()
     size=(z-a[row]).abs().square().mean(1).sqrt()/m.rms(a[row]).flatten()
