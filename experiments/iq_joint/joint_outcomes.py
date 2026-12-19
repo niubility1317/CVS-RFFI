@@ -56,7 +56,7 @@ class Response(nn.Module):
         for name,value in zip(("bits","both","wins"),support(),strict=True):
             self.register_buffer(name,value,persistent=False)
 
-    def forward(self,x,d):
+    def forward(self,x,d,*,auxiliary=None):
         h=self.packet(x[None].expand(FOLDS,-1,-1))
         v=self.edit(d.flatten(0,1)[None].expand(FOLDS,-1,-1))
         # Predict local log noise-to-signal ratios from the input only.
@@ -66,7 +66,8 @@ class Response(nn.Module):
         e=(v+adjustment).reshape(FOLDS,len(x),N,128)
         context=h[:,:,None].expand_as(e)
         joint=torch.cat((context,e,context*e),3)
-        local=self.effects(joint.flatten(1,2)).reshape(FOLDS,len(x),N,5)
+        hidden=self.effects[1](self.effects[0](joint.flatten(1,2)))
+        local=self.effects[2](hidden).reshape(FOLDS,len(x),N,5)
         shared=self.shared(torch.cat((h,e.mean(2)),2))
         status=shared[:,:,:4]
         pair=shared[:,:,4:].reshape(FOLDS,len(x),2,-1)
@@ -78,7 +79,10 @@ class Response(nn.Module):
         sets=torch.cat((prob[:,:,:1],prob[:,:,1:2]*gains.exp(),
                         prob[:,:,2:3]*harms.exp(),prob[:,:,3:4]),2)
         wins=(sets@self.wins).reshape(FOLDS,len(x),N+1,N+1)
-        return status,gains,harms,local[...,2:].tanh(),noise,wins
+        out=status,gains,harms,local[...,2:].tanh(),noise,wins
+        if auxiliary is None:
+            return out
+        return out,auxiliary(hidden).reshape(FOLDS,len(x),N,-1).tanh()
 
 
 def prediction(output,cfg):
