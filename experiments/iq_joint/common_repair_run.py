@@ -181,7 +181,7 @@ def fit(side,key):
 
 
 @torch.no_grad()
-def held_group(side,keys,folder,net,ref,exact,rules,*,selector=choose):
+def held_group(side,keys,folder,net,ref,exact,rules,*,selector=choose,anchor_name="SRK1"):
     src=b.source_parent(side)/"R0"
     clean=b.tensor(b.roles(side,"U_s")[0][b.held_ids(side)])
     clean=clean/rms(clean)
@@ -223,7 +223,7 @@ def held_group(side,keys,folder,net,ref,exact,rules,*,selector=choose):
     guard.end_reader(ref)
     for key in keys:
         b.save(folder/key/"ablation.json",dict(n=300,views=views[key],metric="held source U agreement",
-               ablation="anchor is SRK1"))
+               ablation="anchor is "+anchor_name))
     b.save(folder/keys[0]/"receiver.json",views)
 
 
