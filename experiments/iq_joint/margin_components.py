@@ -43,7 +43,7 @@ class Editor(wave.Synthesizer):
         else:
             self.return_path=None
 
-    def forward(self,y,a):
+    def components(self,y,a):
         edits,embedding,stable,instant,level=super().forward(y,a)
         u,d,_,_=wave.native_inputs(y,a)
         scale=rms(a)
@@ -58,7 +58,11 @@ class Editor(wave.Synthesizer):
             stats=blocks(torch.stack((d.abs(),cross.real,cross.imag,25*e.abs(),25*f.abs(),
                         25*(e*d.conj()).real,25*(f*d.conj()).real),1))
             features=torch.cat((stats,level[:,None]),1).flatten(1)
-        scores=self.value(torch.cat((embedding,features),1)).reshape(len(a),3,3)
+        return edits,torch.cat((embedding,features),1),stable,instant,level
+
+    def forward(self,y,a):
+        edits,inputs,stable,instant,level=self.components(y,a)
+        scores=self.value(inputs).reshape(len(a),3,3)
         return edits,scores,stable,instant,level
 
 
