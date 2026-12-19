@@ -124,13 +124,17 @@ class Editor(nn.Module):
         self.restored=Channel()
         self.risk=Evidence()
 
-    def forward(self,y,a):
+    def synthesis(self,y,a):
         raw=y/rms(y)
         anchor=a/rms(a)
         native,n1,p1=self.received(y,raw,aligned_difference(raw,anchor,24))
         detail,n2,p2=self.restored(a,anchor,aligned_difference(anchor,raw,-24))
         waves=torch.stack((y,native,detail),1)
-        scores,aux=self.risk(waves.detach(),a.detach(),torch.cat((n1,n2),1).detach(),self.received.window)
+        return waves,torch.cat((n1,n2),1),p1,p2
+
+    def forward(self,y,a):
+        waves,code,p1,p2=self.synthesis(y,a)
+        scores,aux=self.risk(waves.detach(),a.detach(),code.detach(),self.received.window)
         return waves,scores,aux,p1,p2
 
 
