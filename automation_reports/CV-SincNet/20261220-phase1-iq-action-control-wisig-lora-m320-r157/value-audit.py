@@ -1,0 +1,143 @@
+"""Single-IQ candidate control interventions on held source, with the original heads frozen."""
+import sys,json
+import torch
+import action_control_run as r
+import action_control as m
+from fit import policy,load
+from complex_wave_run import normalized_target
+from fingerprint_preserve import margin
+b=r.b
+
+
+@torch.no_grad()
+def probe(side,g):
+    if side=='wisig':
+        import rx_run
+        rx_run.bind()
+    lead=m.ARMS[g*20]
+    path=b.RUNS/r.RUN/side/lead
+    actual=b.read(path/'frozen.json')
+    assert all(actual[k]==v for k,v in r.metadata(side,lead).items())
+    model=load(path/'final.pt',m.Recovery(lead,b.N[side])).cuda().eval().requires_grad_(False)
+    ref,_,project=b.get_reader(side)
+    guard=r.FrozenStudy('FG04')
+    guard.begin_reader(ref)
+    reader=r.FrozenReadout(side,ref)
+    ids=r.ids_for(side)
+    grouped=[[] for _ in range(6)]
+    all_ids=[]
+    for j in range(8):
+        q=r.cache(side,j,ids[j])[5]
+        pos=q['ids'][::18,0]
+        assert len(pos)==75
+        all_ids.append(pos)
+        x=q['x'].cuda()
+        cl=r.prior.readout(reader,project,side,x)[0]
+        trust,lab=cl.softmax(1).max(1)
+        scenes=q['ids'][:,3].view(-1,18)
+        for scene in range(6):
+            slots=(scenes==scene).long().argmax(1)+torch.arange(75)*18
+            assert torch.equal(pos,q['ids'][slots,0]) and (q['ids'][slots,3]==scene).all()
+            y,a=[t[:,slots].cuda() for t in q['raw'][0]]
+            paired=[]
+            for obs,base in zip(y,a,strict=True):
+                d,f=model.inputs(obs,base)
+                shared=model.bank(base,d,f)
+                def classify(w):
+                    z=r.prior.readout(reader,project,side,w)[0]
+                    return z.argmax(1)==lab,margin(z,lab)
+                good,before=classify(base)
+                raw,_=classify(obs)
+                status=good.long()*2+raw.long()
+                hard=torch.nn.functional.one_hot(status,4).float().log()
+                diff=good!=raw
+                def actual(parts):
+                    p,v=parts
+                    z=r.prior.readout(reader,project,side,torch.cat((base+p,base+v,base+p+v)))[0]
+                    hit=(z.argmax(1)==lab.repeat(3)).float().view(3,-1).T
+                    gaps=margin(z,lab.repeat(3)).view(3,-1).T-before[:,None]
+                    val=.7*(gaps/.12).tanh()+.3*(hit-good.float()[:,None])
+                    return torch.stack((val.relu(),(-val).relu()),-1),hit.bool()
+                shared_target=actual(shared)
+                results=[]
+                for i in range(8,20):
+                    head=model.heads[i]
+                    parts=head.actions(base,d,f,shared)
+                    truth,hit=shared_target if i<16 else actual(parts)
+                    weights,estimate=head.predict(base,f,parts)
+                    pred=estimate[2]
+                    net=pred[...,0]-pred[...,1]
+                    val=truth[...,0]-truth[...,1]
+                    deployed=pred[...,0]-head.cfg['harm_cost']*pred[...,1]
+                    extended=torch.nn.functional.pad(deployed,(1,0))
+                    w=torch.cat((good[:,None],hit),1)
+                    actual_score=torch.nn.functional.pad(val,(1,0))
+                    def chosen(index):
+                        return w.gather(1,index[:,None]).flatten()
+                    policy_hit=chosen(weights.argmax(1))
+                    greedy_hit=chosen(extended.argmax(1))
+                    ideal_hit=chosen(actual_score.argmax(1))
+                    # Group by packet and candidate. Contrasts across draws
+                    # are matched on both the clean source and channel.
+                    row=torch.stack((net,val,hit.float(),good[:,None].expand_as(val).float(),
+                                     policy_hit[:,None].expand_as(val).float(),
+                                     greedy_hit[:,None].expand_as(val).float(),
+                                     ideal_hit[:,None].expand_as(val).float()),2)
+                    results.append(row)
+                paired.append(torch.stack(results).cpu())
+            grouped[scene].append(torch.stack(paired))
+    assert torch.cat(all_ids).unique().numel()==600
+    reader.close()
+    guard.end_reader(ref)
+    def wins(tie):
+        return float((tie>0).double().sum()+.5*(tie==0).double().sum())
+    def cor(a,b):
+        a,b=a.flatten().double(),b.flatten().double()
+        x,y=a-a.mean(),b-b.mean()
+        den=x.norm()*y.norm()
+        return float(x@y/den) if den>0 else None
+    def auc(y,v):
+        plus=v[y].flatten()
+        minus=v[~y].flatten().sort().values
+        if not len(plus) or not len(minus):return None
+        return float((torch.searchsorted(minus,plus)+torch.searchsorted(minus,plus,right=True)).double().mean()/(2*len(minus)))
+    rows=[]
+    for scene,blocks in enumerate([*grouped,sum(grouped,[])]):
+        data=torch.cat(blocks,2)
+        assert data.shape==(2,12,600 if scene<6 else 3600,3,7)
+        assert data.isfinite().all()
+        for h,idx in enumerate(range(8,20)):
+            score,target,hit,anchor,policy_hit,greedy_hit,ideal_hit=data[:,h].unbind(-1)
+            n=score.numel()//3
+            left,right=torch.triu_indices(3,3,offset=1)
+            delta=target[:,:,left]-target[:,:,right]
+            state=score[:,:,left]-score[:,:,right]
+            relevant=delta.abs()>.05
+            flip=((target[0]>.05)&(target[1]<-.05))|((target[0]<-.05)&(target[1]>.05))
+            agree=(score[0]-score[1])*(target[0]-target[1])
+            hard=target.abs()>.05
+            def net(v):
+                return int((v[:,:,0]-anchor[:,:,0]).sum())
+            row=dict(side=side,key=m.group(lead)[idx],code='ABCDEFGHIJKLMNOPQRST'[idx],
+                     scene=b.VIEWS[scene+1] if scene<6 else 'six',n=n,choices=3*n,
+                     pooled=cor(score,target),centered=cor(score-score.mean(2,True),target-target.mean(2,True)),
+                     noise_corr=cor(score[0]-score[1],target[0]-target[1]),
+                     opposite=int(flip.sum()),noise_wins=wins(agree[flip]),
+                     decisive=int(relevant.sum()),rank_wins=wins((delta*state)[relevant]),
+                     signal=int(hard.sum()),auc=auc(target[hard]>0,score[hard]),
+                     greedy_net=net(greedy_hit),largest_weight_net=net(policy_hit),ideal_net=net(ideal_hit),
+                     attainable=int(((hit>0).any(2)&(anchor[:,:,0]==0)).sum()))
+            assert row['ideal_net']==row['attainable']
+            for j,name in enumerate(('physical','detail','joint')):
+                z=hard[:,:,j]
+                row[name+'_n']=int(z.sum())
+                row[name+'_auc']=auc(target[:,:,j][z]>0,score[:,:,j][z])
+                row[name+'_pred']=float(score[:,:,j].double().mean())
+                row[name+'_ref']=float(target[:,:,j].double().mean())
+            rows.append(row)
+    print(json.dumps(rows,allow_nan=False))
+
+
+if __name__=='__main__':
+    policy()
+    probe(sys.argv[1],int(sys.argv[2]))
