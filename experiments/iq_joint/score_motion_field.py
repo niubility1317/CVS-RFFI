@@ -5,7 +5,7 @@ import tarfile
 import time
 import numpy as np
 from bindings import RUNS,SIM,SPLITS,read,save
-from panel import CONDITIONAL_RESIDUAL_ARMS,WINDOW_ACTION_ARMS,PEAK_MARGIN_ARMS,LOCAL_FUSION_ARMS,DIRECT_PAIRED_ARMS,MULTI_REFERENCE_ARMS,CONTRAST_GEOMETRY_ARMS,CANDIDATE_TEACHER_ARMS,NATIVE_PAIR_ARMS,REWARD_FIELD_ARMS,MARGIN_COMPONENT_ARMS,COMPLEX_WAVE_ARMS,DUAL_TIMESCALE_ARMS,DYNAMIC_REPLAY_ARMS,JOINT_OUTCOME_ARMS,RAW_RETURN_ARMS,REFERENCE_TRUST_ARMS,MARGIN_TRANSFER_ARMS,FINGERPRINT_EXPERT_ARMS,EDIT_RISK_ARMS,DETAIL_RESIDUAL_ARMS,BRANCH_CALIBRATION_ARMS,NOISE_ROTATION_ARMS,DIVERSITY_REPEAT_ARMS,PACKET_DIVERSITY_ARMS,ANCHOR_STATE_ARMS,SWITCH_COST_ARMS,TWIN_REPEAT_ARMS,TWIN_POLICY_ARMS,GROUP_PROTECTION_ARMS,JOINT_RESPONSE_ARMS,REPLAY_CORRECTION_ARMS,PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
+from panel import MARGIN_RELEASE_ARMS,CONDITIONAL_RESIDUAL_ARMS,WINDOW_ACTION_ARMS,PEAK_MARGIN_ARMS,LOCAL_FUSION_ARMS,DIRECT_PAIRED_ARMS,MULTI_REFERENCE_ARMS,CONTRAST_GEOMETRY_ARMS,CANDIDATE_TEACHER_ARMS,NATIVE_PAIR_ARMS,REWARD_FIELD_ARMS,MARGIN_COMPONENT_ARMS,COMPLEX_WAVE_ARMS,DUAL_TIMESCALE_ARMS,DYNAMIC_REPLAY_ARMS,JOINT_OUTCOME_ARMS,RAW_RETURN_ARMS,REFERENCE_TRUST_ARMS,MARGIN_TRANSFER_ARMS,FINGERPRINT_EXPERT_ARMS,EDIT_RISK_ARMS,DETAIL_RESIDUAL_ARMS,BRANCH_CALIBRATION_ARMS,NOISE_ROTATION_ARMS,DIVERSITY_REPEAT_ARMS,PACKET_DIVERSITY_ARMS,ANCHOR_STATE_ARMS,SWITCH_COST_ARMS,TWIN_REPEAT_ARMS,TWIN_POLICY_ARMS,GROUP_PROTECTION_ARMS,JOINT_RESPONSE_ARMS,REPLAY_CORRECTION_ARMS,PAIRED_RANKING_ARMS,STEP_RESPONSE_ARMS,EQUAL_AMPLITUDE_ARMS,NATIVE_DETAIL_ARMS,COMMON_REPAIR_ARMS,RECEIVER_RISK_ARMS,INDEPENDENT_HARM_ARMS,FEATURE_RANK_ARMS,RELATIVE_ACTION_ARMS,EXPECTED_UTILITY_ARMS,STEP_CHOICE_ARMS,MULTI_DIRECTION_ARMS,MOTION_ARMS,MOTION_TWIN_ARMS,IMPACT_ARMS,IMPACT_REPEATS,SAMPLE_FIELD_ARMS,SAMPLE_FIELD_REPEATS,REENTRY_ARMS,RESPONSE_ARMS,IDENTITY_ARMS,PRIORITY_ARMS,DIRECTION_ARMS,DIRECTION_REPEATS,ACTION_VALUE_ARMS,ACTION_VALUE_REPEATS,SIGNED_RISK_ARMS,SIGNED_RISK_REPEATS
 from paired_lora import RUNS as NAMES
 from paired_damage import damage
 from predict import modes
@@ -56,7 +56,8 @@ RESPONSE=__name__=="__main__" and sys.argv[1:]==["noise_response"]
 DIRECTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["direction_replicas"]
 ACTION_REPEAT=__name__=="__main__" and sys.argv[1:]==["action_replicas"]
 SIGNED_REPEAT=__name__=="__main__" and sys.argv[1:]==["signed_replicas"]
-CONDITIONAL_RESIDUAL=__name__=="__main__" and sys.argv[1:]==["conditional_residual"]
+MARGIN_RELEASE=__name__=="__main__" and sys.argv[1:]==["margin_release"]
+CONDITIONAL_RESIDUAL=MARGIN_RELEASE or __name__=="__main__" and sys.argv[1:]==["conditional_residual"]
 WINDOW_ACTION=CONDITIONAL_RESIDUAL or __name__=="__main__" and sys.argv[1:]==["window_action"]
 PEAK_MARGIN=WINDOW_ACTION or __name__=="__main__" and sys.argv[1:]==["peak_margin"]
 LOCAL_FUSION=PEAK_MARGIN or __name__=="__main__" and sys.argv[1:]==["local_fusion"]
@@ -362,6 +363,11 @@ if CONDITIONAL_RESIDUAL:
     RUN="20261220-phase1-iq-conditional-residual-wisig-lora-m128-r152"
     ARMS=CONDITIONAL_RESIDUAL_ARMS
     REFS=(*REFS,*WINDOW_ACTION_ARMS)
+if MARGIN_RELEASE:
+    ORIGINAL_CNR=RUN
+    RUN="20261220-phase1-iq-margin-release-wisig-lora-m320-r153"
+    ARMS=MARGIN_RELEASE_ARMS
+    REFS=(*REFS,*CONDITIONAL_RESIDUAL_ARMS)
 if DIVERSITY_REPEAT:
     ORIGINAL_DIVERSITY=RUN
     RUN="20261219-phase1-iq-diversity-repeats-wisig-lora-m160-r129"
@@ -378,6 +384,8 @@ ROOT=RUNS/(RUN+"-scores")
 
 
 def first(key):
+    if MARGIN_RELEASE:
+        return ARMS[ARMS.index(key)//20*20]
     if REWARD_FIELD:
         return ARMS[ARMS.index(key)//8*8]
     if MARGIN_COMPONENTS:
@@ -411,6 +419,46 @@ def first(key):
     return ARMS[ARMS.index(key)&~1]
 
 
+def compare_packed(hits,rx,arms,refs):
+    """Same six-view paired counts and identical first-seed receiver draws as compare."""
+    receivers,index=np.unique(rx,return_inverse=True)
+    count=len(receivers)
+    sizes=np.bincount(index)*6
+    draws=np.random.default_rng(2026122502).integers(count,size=(20000,count))
+    weights=np.stack([(draws==j).sum(1) for j in range(count)]).astype(np.float64)
+    denom=sizes@weights
+    order=(*refs,*arms)
+    per_rx=[]
+    totals=[]
+    masks=[]
+    for key in order:
+        y=hits[key]
+        if y.shape!=(7,len(rx)) or y.dtype!=np.bool_:
+            raise ValueError("Expected boolean hits on clean and all six paired views")
+        per_rx.append(np.bincount(index,weights=y[1:].sum(0)))
+        totals.append([y[1:].sum(),y[0].sum(),y[-1].sum()])
+        masks.append(np.packbits(y[1:]))
+    per_rx=np.stack(per_rx)
+    totals=np.stack(totals)
+    masks=np.stack(masks)
+    bits=np.unpackbits(np.arange(256,dtype=np.uint8)[:,None],axis=1).sum(1).astype(np.uint8)
+    for i in range(len(refs),len(order)):
+        for start in range(0,i,96):
+            end=min(i,start+96)
+            common=bits[masks[start:end]&masks[i]].sum(1,dtype=np.int64)
+            change=totals[i]-totals[start:end]
+            net=per_rx[i]-per_rx[start:end]
+            boot=100*(net@weights)/denom
+            low,high=np.quantile(boot,[.025,.975],axis=1)
+            for j,k in enumerate(range(start,end)):
+                gained=totals[i,0]-common[j]
+                lost=totals[k,0]-common[j]
+                d,clean,urban=change[j]
+                yield [order[i],order[k],int(gained),int(lost),int(d),count,
+                       int((net[j]>0).sum()),int((net[j]<0).sum()),d/sizes.sum()*100,
+                       clean/len(rx)*100,urban/len(rx)*100,low[j],high[j]]
+
+
 def compare(hits,rx):
     receivers,index=np.unique(rx,return_inverse=True)
     count=len(receivers)
@@ -442,6 +490,8 @@ def main():
     def locate(key,side):
         if key in ARMS:
             return (ROOT if side=="lora" else REMOTE)/side/key
+        if MARGIN_RELEASE and key in CONDITIONAL_RESIDUAL_ARMS:
+            return RUNS/(ORIGINAL_CNR+"-scores" if side=="lora" else ORIGINAL_CNR)/side/key
         if CONDITIONAL_RESIDUAL and key in WINDOW_ACTION_ARMS:
             return RUNS/(ORIGINAL_WAC+"-scores" if side=="lora" else ORIGINAL_WAC)/side/key
         if WINDOW_ACTION and key in PEAK_MARGIN_ARMS:
@@ -593,7 +643,10 @@ def main():
                 w=csv.writer(f)
                 w.writerow(["a","b","fix","harm","net","receivers","rx_up","rx_down","delta_pp",
                             "clean_pp","low_urban_pp","lower","upper"])
-                w.writerows(compare(hits,meta_rx["rx"]))
+                if MARGIN_RELEASE:
+                    w.writerows(compare_packed(hits,meta_rx["rx"],ARMS,REFS))
+                else:
+                    w.writerows(compare(hits,meta_rx["rx"]))
             for key in ARMS:
                 for f in ("complete.json","frozen.json","actions.json","ablation.json","metrics.json",
                           "results.csv","coverage.json"):
