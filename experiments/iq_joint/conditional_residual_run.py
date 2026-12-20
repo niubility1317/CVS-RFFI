@@ -88,18 +88,18 @@ def branch_cost(delta,teaching,anchor_ok,weight):
     return (per*weight[:,None]).mean(0)
 
 
-def twin_center(weights):
-    if len(weights)!=74:
-        raise ValueError("Expected two sets of 36 gains followed by two clean controls")
+def twin_center(weights,*,clean_controls=2):
+    if clean_controls not in (0,2) or len(weights)!=72+clean_controls:
+        raise ValueError("Expected two sets of 36 gains and the declared clean controls")
     mid=.5*(weights[:36]+weights[36:72])
     return torch.cat((mid,mid))
 
 
-def twin_cost(reader,project,side,a,d,w,extra,goal,now,labels,weight,level):
+def twin_cost(reader,project,side,a,d,w,extra,goal,now,labels,weight,level,*,clean_controls=2):
     # Re-evaluate the same IQ with the within-channel mean gains. The model never
     # receives its partner's waveform or statistics on the forward path.
     with torch.no_grad():
-        common=twin_center(w)
+        common=twin_center(w,clean_controls=clean_controls)
         obs=a[:72]
         alt=obs+m.gain_edit(obs,d[:72],common)+extra[:72]
         pooled=margin(old.readout(reader,project,side,alt)[0],labels[:72])
