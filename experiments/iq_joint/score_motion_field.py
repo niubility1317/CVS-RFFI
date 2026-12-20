@@ -413,7 +413,7 @@ if EVENT_REPLAY:
     REFS=(*REFS,*EVENT_DIRECTION_ARMS)
 if PATH_CONTRAST:
     ORIGINAL_ERP=RUN
-    RUN="20261221-phase1-iq-path-contrast-wisig-lora-m320-r161"
+    RUN="20261221-phase1-iq-path-contrast-fix-wisig-lora-m320-r161"
     ARMS=PATH_CONTRAST_ARMS
     REFS=(*REFS,*EVENT_REPLAY_ARMS)
 if DIVERSITY_REPEAT:

@@ -23,7 +23,7 @@ from common_repair_run import held_group
 from native_detail_run import evaluate as original_evaluate
 from fit import export,policy,load
 
-RUN="20261221-phase1-iq-path-contrast-wisig-lora-m320-r161"
+RUN="20261221-phase1-iq-path-contrast-fix-wisig-lora-m320-r161"
 SEED=2026125201
 CAL_SEED=2026125251
 FIELDS=("loss","fit","ranking","within","pairs","opposite","simulator","impact","activity",
@@ -90,7 +90,7 @@ def calibration_ids(side):
 
 
 @torch.no_grad()
-def calibration_table(side,model,reader,project,smoke=False):
+def calibration_table(side,model,reader,project):
     xs=[]
     ys=[]
     selected=[]
@@ -99,15 +99,13 @@ def calibration_table(side,model,reader,project,smoke=False):
             xs.append(x.cpu())
             ys.append(y.cpu())
             selected.append(info.cpu())
-        if smoke and len(xs)==3:
-            break
     ids=torch.cat(selected)
     clean=ids[:,2]==24
-    if not smoke:
-        if (not torch.equal(ids[clean,0],torch.as_tensor(calibration_ids(side).ravel()))
-                or torch.bincount(ids[~clean,3]).tolist()!=[1200]*6
-                or not (ids[:,0].unique(return_counts=True)[1]==13).all()):
-            raise ValueError("Broken natural calibration cohort")
+    expected=torch.tensor(calibration_ids(side).ravel().tolist(),dtype=ids.dtype)
+    if (not torch.equal(ids[clean,0],expected)
+            or torch.bincount(ids[~clean,3]).tolist()!=[1200]*6
+            or not (ids[:,0].unique(return_counts=True)[1]==13).all()):
+        raise ValueError("Broken natural calibration cohort")
     pieces=[]
     for x,y in zip(torch.cat(xs).split(60),torch.cat(ys).split(60),strict=True):
         x,y=x.cuda(),y.cuda()
@@ -455,7 +453,10 @@ def smoke(side):
     larger=tuple(t.index_select(0,idx) for t in dataset)
     fitlog=torch.stack([update(head,opt,larger)
                         for head,opt in zip(model.heads[:m.FIT],opts,strict=True)])
-    calibrate(model,calibration_table(side,model,reader,project,smoke=True))
+    profiles=calibrate(model,calibration_table(side,model,reader,project))
+    if len(profiles)!=9 or any(c["n"]!=7800 for c in profiles.values()):
+        raise ValueError("Incomplete calibration readouts")
+    print("FULL_CALIBRATION_PASS",side,len(profiles),7800,flush=True)
     if (not fitlog.isfinite().all() or not (fitlog[:,-1]>0).all()
             or fitlog.shape!=(m.FIT,len(FIELDS))
             or any(p.grad is not None or p.requires_grad for block in
