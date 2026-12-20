@@ -33,7 +33,7 @@ def origin(key):
 def config(key):
     i=ARMS.index(key)%N
     return dict(rule=RULES[i],base="physical" if i in (4,5) else "symmetric",
-                protect=i in (1,3,5) or i>=12,history=i in (2,3) or i>=13,
+                protect=i in (1,3,5) or i>=12,pair_memory=i in (2,3) or i>=13,
                 adaptive=i>=6,filter_bank=i>=8,projected=8<=i<17,
                 state_supervision=i in (7,9) or i>=11,
                 noise_supervision=i in (7,10) or i>=11,

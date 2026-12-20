@@ -20,7 +20,7 @@ from common_repair_run import held_group
 from native_detail_run import evaluate as original_evaluate
 from fit import export,policy,load
 
-RUN="20261220-phase1-iq-counter-filter-wisig-lora-m320-r155"
+RUN="20261220-phase1-iq-counter-filter-fix-wisig-lora-m320-r155"
 SEED=2026124401
 STEPS=600
 FIELDS=("loss","wave","identity","preserve","drift","pairs","base_only","both_hit","raw_only","both_miss",
@@ -179,7 +179,7 @@ def loss_for(head,i,reader,project,side,a,state,target,memory,peer=None):
     if cfg["protect"]:
         guard=protection(now,baseline,good,raw_ok,weight)
         loss=loss+.55*guard
-    if cfg["history"]:
+    if cfg["pair_memory"]:
         history,supplement=history_loss(z,prior_scores,memory)
         loss=loss+.60*history
     if cfg["adaptive"]:

@@ -11,6 +11,8 @@ class CounterFilterTests(unittest.TestCase):
         for i,key in enumerate(m.ARMS):
             for side in ("lora","wisig"):
                 q=r.metadata(side,key)
+                self.assertFalse(set(q)&{"history","fields","params","trainable","pack_params","seconds","peak_MiB"})
+                self.assertEqual(q['pair_memory'],i%20 in (2,3) or i%20>=13)
                 self.assertEqual(q['origin'],"CFL"+str(i//20*20))
                 self.assertEqual(q['source_field'],"CPK"+str(i//20*8))
                 self.assertEqual(q['batch'],146 if i%20>=18 else 74)

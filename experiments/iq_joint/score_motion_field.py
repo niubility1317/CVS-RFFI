@@ -377,7 +377,7 @@ if BALANCED_MODES:
     REFS=(*REFS,*MARGIN_RELEASE_ARMS)
 if COUNTER_FILTER:
     ORIGINAL_BMR=RUN
-    RUN="20261220-phase1-iq-counter-filter-wisig-lora-m320-r155"
+    RUN="20261220-phase1-iq-counter-filter-fix-wisig-lora-m320-r155"
     ARMS=COUNTER_FILTER_ARMS
     REFS=(*REFS,*BALANCED_MODES_ARMS)
 if DIVERSITY_REPEAT:
