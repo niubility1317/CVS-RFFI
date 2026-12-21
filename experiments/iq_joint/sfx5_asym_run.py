@@ -14,7 +14,8 @@ from frozen_guide_run import FrozenStudy
 from lcd6_shared_dispatch import dispatch
 from lcf_prune_run import stats
 
-ROOT = b.RUNS / "20261221-phase1-sfx5-asymmetric-wisig-lora-m18-r01"
+ORIGINAL = b.RUNS / "20261221-phase1-sfx5-asymmetric-wisig-lora-m18-r01"
+ROOT = b.RUNS / "20261221-phase1-sfx5-asymmetric-wisig-lora-m18-r02"
 SEED = 2026122177
 STEPS = 1200
 PARAMS = dict(zip(a.BUDGETS,(13126016,10796880,8314312),strict=True))
@@ -36,6 +37,8 @@ def signature(side,key):
         raise ValueError("Unknown side or arm")
     tier,stage = a.CONFIG[key]
     source = r.ROOT/side/"SFX5" if stage==0 else ROOT/side/a.KEYS[a.KEYS.index(key)-1]
+    if stage==1:
+        source = ORIGINAL/side/a.KEYS[a.KEYS.index(key)-1]
     return dict(key=key,side=side,seed=SEED,parent=str(source/"final.pt"),budget=tier,stage=stage,
                 widths=list(a.BUDGETS[tier]),steps=stage*STEPS,target_reads=0,U_label_reads=0,f_updated=False)
 
@@ -46,7 +49,7 @@ def validate(side,key,meta):
 
 
 def student(side,key):
-    path = ROOT/side/key
+    path = (ORIGINAL if a.CONFIG[key][1]==0 else ROOT)/side/key
     validate(side,key,b.read(path/"frozen.json"))
     return load(path/"final.pt",a.skeleton(key,b.N[side])).eval().requires_grad_(False)
 
@@ -109,34 +112,21 @@ def smoke(side,net,teacher,q):
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,float(norm),float(norm2),flush=True)
 
 
-def prepare(side):
-    start = time.monotonic()
+def reuse(side):
+    # The archived r01 completed the three calibration controls on each side.
+    # Expose them as read-only inputs to the existing group comparison.
     torch.manual_seed(SEED)
-    teacher = parent(side).cuda()
-    ids = r.bank.ids_for(side)
-    q = data(side,0,ids)
-    def signals():
-        gen = torch.Generator().manual_seed(SEED)
-        for j in range(8):
-            source = data(side,j,ids)
-            batches = r.batches(gen)
-            for _ in range(4):
-                ix,_ = next(batches)
-                yield source["data"]["y"][ix].cuda()
-    moments = a.collect(teacher,signals())
-    print("CALIBRATED",side,len(moments),flush=True)
-    cpu = copy.deepcopy(teacher).cpu()
-    for key in reversed(a.KEYS[::3]):
-        model = a.prune(copy.deepcopy(cpu),a.CONFIG[key][0],moments)
-        if key==a.KEYS[-3]:
-            smoke(side,copy.deepcopy(model).cuda(),teacher,q)
-        with torch.no_grad():
-            y = q["data"]["y"][:8].cuda()
-            result = model.cuda()(y)
-            if not result.isfinite().all():
-                raise FloatingPointError("Invalid export")
-        freeze(side,key,model,start,[],0)
-    b.save(ROOT/side/"source.json",dict(side=side,calibration_observations=832,layers=len(moments),
+    q = data(side,0,r.bank.ids_for(side))
+    smoke(side,student(side,"ASD6").cuda(),parent(side).cuda(),q)
+    for key in a.KEYS[::3]:
+        path = ORIGINAL/side/key
+        validate(side,key,b.read(path/"frozen.json"))
+        complete = b.read(path/"complete.json")
+        if (complete["side"]!=side or complete["arm"]!=key or complete["truth_read"] is not False
+                or complete["views"]!=list(b.VIEWS) or not (path/"paired.json").is_file()):
+            raise ValueError("Unfinished original row")
+        (ROOT/side/key).symlink_to(path,target_is_directory=True)
+    b.save(ROOT/side/"source.json",dict(side=side,reused_from=str(ORIGINAL/side),
            target_reads=0,U_label_reads=0,cache=str(r.CACHE/side),teacher=str(r.ROOT/side/"SFX5")))
 
 
@@ -217,12 +207,13 @@ def tasks():
                         [ROOT/side/f for f in files]))
         add("prepare","prepare","all",[],["source.json"])
         for i,k in enumerate(a.KEYS):
-            previous = "prepare" if i%3==0 else "fit-"+a.KEYS[i-1]
-            if i%3:
-                add("fit-"+k,"fit",k,[previous],[k+"/frozen.json"])
-            add("predict-"+k,"predict",k,["fit-"+k] if i%3 else [previous],[k+"/complete.json"])
+            if i%3==0:
+                continue
+            previous = "prepare" if i%3==1 else "fit-"+a.KEYS[i-1]
+            add("fit-"+k,"fit",k,[previous],[k+"/frozen.json"])
+            add("predict-"+k,"predict",k,["fit-"+k],[k+"/complete.json"])
             add("score-"+k,"score",k,["predict-"+k],[k+"/paired.json"])
-        add("score-pairs","score","pairs",["score-"+k for k in a.KEYS],["contrasts.json"])
+        add("score-pairs","score","pairs",["score-"+k for i,k in enumerate(a.KEYS) if i%3],["contrasts.json"])
     return out
 
 
@@ -234,7 +225,7 @@ def main():
     stage,side,key = sys.argv[1:]
     if side not in b.SIDES:
         raise ValueError("Unknown data source")
-    if stage=="score":
+    if stage=="score" and (key=="pairs" or a.CONFIG[key][1]!=0):
         from score_lcd6_shared import run
         run(side,key,ROOT,a.KEYS,controls=("SFX5",))
         return
@@ -242,10 +233,10 @@ def main():
         import rx_run
         rx_run.bind()
     if stage=="prepare":
-        prepare(side)
+        reuse(side)
     elif stage=="fit":
         fit(side,key)
-    elif stage=="predict":
+    elif stage=="predict" and a.CONFIG[key][1]!=0:
         r.evaluate(side,key,ROOT/side/key,student(side,key).cuda(),parent(side).cuda())
     else:
         raise ValueError("Unknown task")

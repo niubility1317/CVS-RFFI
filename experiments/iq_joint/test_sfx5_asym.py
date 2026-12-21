@@ -56,11 +56,20 @@ class AsymTest(unittest.TestCase):
 
     def test_only_frozen_predictions_can_score(self):
         jobs = run.tasks()
-        self.assertEqual(len(jobs),52)
+        self.assertEqual(len(jobs),40)
         self.assertEqual(len({t[0] for t in jobs}),len(jobs))
+        complete = set()
+        for _ in range(len(jobs)):
+            complete.update(name for name,_,_,deps,_ in jobs if set(deps)<=complete)
+        self.assertEqual(complete,{t[0] for t in jobs})
         for name,mode,args,deps,outputs in jobs:
             _,side,k = args
             self.assertTrue(all(run.ROOT/side in x.parents for x in outputs))
+            if mode in ("fit","predict"):
+                self.assertNotIn(k,a.KEYS[::3])
+            if mode=="fit" and a.CONFIG[k][1]==1:
+                self.assertEqual(deps,[side+"-prepare"])
+                self.assertTrue(run.signature(side,k)["parent"].startswith(str(run.ORIGINAL)))
             if mode=="score":
                 self.assertEqual(deps,[side+"-predict-"+k] if k!="pairs"
-                                 else [side+"-score-"+q for q in a.KEYS])
+                                 else [side+"-score-"+q for i,q in enumerate(a.KEYS) if i%3])
