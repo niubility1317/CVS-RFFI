@@ -27,7 +27,7 @@ def jobs(root=ROOT, arms=ARMS, families=MATRICES):
     return tasks
 
 
-def dispatch(root, tasks, count, runner, scorer, occupied):
+def dispatch(root, tasks, count, runner, scorer, occupied, gpu_choices=None):
     root.mkdir()
     logs = root/"logs"
     logs.mkdir()
@@ -58,8 +58,11 @@ def dispatch(root, tasks, count, runner, scorer, occupied):
                         continue
                     script = scorer
                 else:
-                    busy = occupied()
-                    choices = [g for g in available(8000) if g not in used and g not in busy]
+                    if gpu_choices is None:
+                        busy = occupied()
+                        choices = [g for g in available(8000) if g not in used and g not in busy]
+                    else:
+                        choices = gpu_choices(job,running)
                     if not choices:
                         continue
                     gpu = choices[0]
