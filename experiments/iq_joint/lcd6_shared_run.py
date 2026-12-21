@@ -393,7 +393,7 @@ def predict(side,key):
 
 
 @torch.no_grad()
-def evaluate(side, key, dest, student):
+def evaluate(side, key, dest, student, parent=None):
     reference = teacher(side)
     fast = copy_shared(reference)
     reference.cuda()
@@ -403,7 +403,12 @@ def evaluate(side, key, dest, student):
     guard.begin_reader(ref)
     view = np.load(b.source_parent(side)/"R0"/(b.VIEWS[1]+".npy"), mmap_mode="r", allow_pickle=False)
     source = b.tensor(view[:36,0])
-    measured = benchmark({"LCD6":reference,"LCD6_shared_directions":fast,key:student},source,exact,ref,side)
+    models = {"LCD6":reference,"LCD6_shared_directions":fast}
+    if parent is not None:
+        models["SFX5"] = parent
+    models[key] = student
+    measured = benchmark(models,source,exact,ref,side)
+    del models
     b.save(dest/"cost.json",dict(gpu=torch.cuda.get_device_name(),measurements=measured,
            warmup=4,n=32,peak_MiB=torch.cuda.max_memory_allocated()//2**20))
     b.save(dest/"held.json",held(side, reference, student, ref, exact))
