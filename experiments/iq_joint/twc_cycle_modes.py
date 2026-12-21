@@ -111,6 +111,12 @@ class ModalStudent(mp.MultipathStudent):
         self.modal = ModalUpdate()
         self.embed = nn.Conv2d(30*4,64,1)
 
+    def channel(self,x,y,valid):
+        return (*mp.echo_features(x,y,valid),[],None)
+
+    def condition(self,hidden,context):
+        return hidden
+
     def details(self,y,initial,logit):
         n = y.size(1)
         if n!=self.frame.n or y.ndim!=2 or not y.is_complex():
@@ -128,18 +134,19 @@ class ModalStudent(mp.MultipathStudent):
         edits = 0
         for _ in range(count):
             u = z/scale
-            residual,adjoint,correction = mp.echo_features(u,aligned,valid)
+            residual,adjoint,correction,extra,context = self.channel(u,aligned,valid)
             phase,(pilot,pu,py,move) = self.modal(self.frame,u,aligned,residual,correction,shift)
             signals = [u,raw,aligned,aligned-u,gradient(u),ref,coherent(u,period)-u,
-                       residual,adjoint,correction,pilot,pu-u,py-pu,move]
+                       residual,adjoint,correction,pilot,pu-u,py-pu,move,*extra]
             values = torch.stack(signals,1)
             rotate = self.kind in ("canonical","third")
             if rotate:
                 values = values*phase.conj()[:,None]
             x = torch.view_as_real(values).transpose(2,3).flatten(1,2)
             x = torch.cat((x,valid[:,None],shift[:,:,None].expand(-1,1,n)),1)
-            x = F.pad(x,(0,self.frame.pad)).reshape(len(y),30,-1,period//4,4)
-            h = self.layers(self.embed(x.permute(0,1,4,2,3).flatten(1,2)))
+            x = F.pad(x,(0,self.frame.pad)).reshape(len(y),x.size(1),-1,period//4,4)
+            hidden = self.embed(x.permute(0,1,4,2,3).flatten(1,2))
+            h = self.layers(self.condition(hidden,context))
             q = self.read(h).reshape(len(y),6,4,-1,period//4).permute(0,1,3,4,2)
             q = q.flatten(2)[:,:,:n]
             step = torch.complex(q[:,::2],q[:,1::2])

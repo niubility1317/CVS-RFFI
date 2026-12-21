@@ -140,7 +140,7 @@ def source(side,j,ids):
 
 
 def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signature,
-        validate=validate,with_modes=False):
+        validate=validate,with_modes=False,accumulate=None):
     start = time.monotonic()
     teacher = parent(side)
     torch.manual_seed(SEED)
@@ -167,8 +167,12 @@ def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signatur
                 if with_modes:
                     data["paired_iq"] = obj["data"]["y"][3600+pack].cuda()
                 opt.zero_grad(set_to_none=True)
-                loss,log = recipe.objective(net,k,aux,data,reader,transform,side,(steps+1)/STEPS)
-                loss.backward()
+                args = (net,k,aux,data,reader,transform,side,(steps+1)/STEPS)
+                if accumulate is None:
+                    loss,log = recipe.objective(*args)
+                    loss.backward()
+                else:
+                    loss,log = accumulate(*args)
                 norm = nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True)
                 if not log.isfinite().all():
                     raise FloatingPointError("Nonfinite periodic distillation")
@@ -267,7 +271,7 @@ def required(stage,side):
     return max(6800 if side=="lora" else 3500,int(reserved*1.15)+850)
 
 
-def gpu_choices(job,running,*,budget=required):
+def gpu_choices(job,running,*,budget=required,priority=None):
     _,stage,(_,side,_),_,_ = job
     def query(label):
         text = subprocess.check_output(["nvidia-smi","--query-"+label,
@@ -279,14 +283,27 @@ def gpu_choices(job,running,*,budget=required):
     usage = {int(pid):int(mb) for pid,mb in apps if pid.isdigit() and mb.isdigit()}
     choices = []
     need = budget(stage,side)
+    pending = []
+    reserved = {}
+    if priority is not None and not (priority.ROOT/'finished.json').exists():
+        other = b.read(priority.ROOT/'state.json')
+        for name,(pid,card) in other['running'].items():
+            who,mode,_ = name.split('-',2)
+            if card is not None:
+                gap = max(0,priority.required(mode,who)-usage.get(pid,0))
+                reserved[card] = reserved.get(card,0)+gap
+        pending = [priority.required('fit',side) for side in b.SIDES
+                   if any(k.startswith(side+'-fit-') for k in other['pending'])]
     for idx,free,busy in query("gpu=index,memory.free,utilization.gpu"):
         card = int(idx)
-        spare = int(free)
+        spare = int(free)-reserved.get(card,0)
+        if pending and spare>=min(pending):
+            continue
         count = 0
         for name,(proc,assigned,_,_) in running.items():
             if assigned==card:
                 who,mode,_ = name.split("-",2)
-                spare -= max(0,required(mode,who)-usage.get(proc.pid,0))
+                spare -= max(0,budget(mode,who)-usage.get(proc.pid,0))
                 count += 1
         if spare>=need:
             choices.append((count,int(busy)//25,-spare,card))
