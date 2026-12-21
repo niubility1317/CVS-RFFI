@@ -100,7 +100,7 @@ def groups(net):
 
 
 def objective(net,key,aux,q,reader,transform,side,progress,*,details=None,clean_count=4,
-              signal_kd=.012):
+              signal_kd=.012,auxiliary_scale=1.):
     _,_,protocol = CONFIG[key]
     if details is None:
         details = net.details(q["y"],q["initial"],q["logit"])
@@ -141,6 +141,7 @@ def objective(net,key,aux,q,reader,transform,side,progress,*,details=None,clean_
     margin_loss = (weight*risk).mean()
     signal = (weight*wave).mean()+.3*wave[-clean_count:].mean()
     wc,wm = {"signal":(signal_kd,0.),"identity":(.065,.035),"robust":(.05,.045)}[protocol]
-    loss = (signal+.40*base+.4*anchor+.01*edit+.04*hidden+.08*(weight*spectral).mean()
+    loss = (signal+auxiliary_scale*(.40*base+.4*anchor+.01*edit+.04*hidden)
+            +.08*(weight*spectral).mean()
             +ramp*(wc*soft+wm*margin_loss))
     return loss,torch.stack((loss,signal,base,anchor,edit,hidden,spectral.mean(),soft,margin_loss)).detach()
