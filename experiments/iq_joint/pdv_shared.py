@@ -72,7 +72,10 @@ class SharedDirections(nn.Module):
 
     @torch.no_grad()
     def forward(self, y):
-        z = self.base.baseline(y)
+        return self.from_baseline(y,self.base.baseline(y))
+
+    @torch.no_grad()
+    def from_baseline(self,y,z):
         yr, zr = av.rms(y), av.rms(z)
         raw, prior = self.dsp(y/yr), self.dsp(z)
         native = av.pack(y/yr), av.pack(z/zr)

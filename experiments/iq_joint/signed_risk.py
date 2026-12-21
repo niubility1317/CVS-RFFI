@@ -187,7 +187,9 @@ class Recovery(nn.Module):
         self.head=Risk(key)
 
     def proposals(self,y):
-        z,moves,features=self.library(y)
+        return self.score_proposals(*self.library(y))
+
+    def score_proposals(self,z,moves,features):
         fix,harm=probabilities(self.head(features),self.head.factor)
         scores=fix-harm
         return z,moves,torch.stack((scores,adjust(scores,self.head.knots)))

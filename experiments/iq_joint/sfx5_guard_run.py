@@ -170,18 +170,23 @@ def train(side,group):
 @torch.no_grad()
 def predict(side,g):
     models = {k:restore(side,k).cuda() for k in d.GROUPS[g]}
+    predict_group(side,g,models,ROOT,lambda net,y:net.base.common(y),d.finish)
+
+
+@torch.no_grad()
+def predict_group(side,g,models,root,prefix,finish):
     teacher = parent(side).cuda()
     reader,exact,_ = b.get_reader(side)
     guard = FrozenStudy("FG04")
     guard.begin_reader(reader)
     sample = np.load(b.source_parent(side)/"R0"/(b.VIEWS[1]+".npy"),mmap_mode="r",allow_pickle=False)
     y = b.tensor(sample[:36,0])
-    common = next(iter(models.values())).base.common(y[:8])
+    common = prefix(next(iter(models.values())),y[:8])
     for net in models.values():
-        torch.testing.assert_close(net(y[:8]),d.finish(net,common,y[:8]),atol=.0001,rtol=.0001)
+        torch.testing.assert_close(net(y[:8]),finish(net,common,y[:8]),atol=.0001,rtol=.0001)
     cost = benchmark({"SFX5":teacher,**models},y,exact,reader,side)
     for k,net in models.items():
-        path = ROOT/side/k
+        path = root/side/k
         b.save(path/"cost.json",dict(gpu=torch.cuda.get_device_name(),measurements={"SFX5":cost["SFX5"],k:cost[k]},
                                    warmup=4,n=32,peak_MiB=torch.cuda.max_memory_allocated()//2**20))
         b.save(path/"held.json",r.held(side,teacher,net,reader,exact))
@@ -196,9 +201,9 @@ def predict(side,g):
         for i in range(0,len(waves),batch):
             y = b.tensor(waves[i:i+batch])
             raw = decide(reader,exact(y),side)
-            common = first.base.common(y)
+            common = prefix(first,y)
             for k,model in models.items():
-                z = d.finish(model,common,y)
+                z = finish(model,common,y)
                 pred = decide(reader,exact(z),side)
                 delta = (z-y).abs().square().mean(1).sqrt()/rms(y).flatten()
                 records[k].append(torch.stack((raw,pred,delta),1).cpu())
@@ -209,7 +214,7 @@ def predict(side,g):
         print("PREDICT",side,g,name,view,len(waves),round(time.monotonic()-start,2),flush=True)
     guard.end_reader(reader)
     for k,out in outputs.items():
-        dest = ROOT/side/k
+        dest = root/side/k
         with (dest/"predictions.npz").open("xb") as f:
             np.savez_compressed(f,**out)
         b.save(dest/"complete.json",dict(side=side,arm=k,views=list(b.VIEWS),modes=["raw","restored"],

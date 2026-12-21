@@ -140,7 +140,10 @@ class CompactBase(nn.Module):
 
     @torch.no_grad()
     def common(self, y):
-        z = self.parent(y)
+        return self.from_parent(y,self.parent(y))
+
+    @torch.no_grad()
+    def from_parent(self,y,z):
         nd = joint.local.nd
         waves, coherence = nd.transplant(y, z)
         atoms = waves[:, joint.local.BASIS:] - z[:, None]
