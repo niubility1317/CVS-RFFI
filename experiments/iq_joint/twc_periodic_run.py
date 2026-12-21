@@ -139,12 +139,14 @@ def source(side,j,ids):
     return data
 
 
-def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signature,validate=validate):
+def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signature,
+        validate=validate,with_modes=False):
     start = time.monotonic()
     teacher = parent(side)
     torch.manual_seed(SEED)
     gen = torch.Generator().manual_seed(SEED)
-    net = factory(k,features.core(teacher).tc.prior.base).cuda()
+    prior = features.core(teacher).tc.prior
+    net = (factory(k,b.N[side],prior) if with_modes else factory(k,prior.base)).cuda()
     reader,_,transform,guard = first.frozen_reader(side)
     aux = nn.Linear(64,128).cuda()
     early,late = recipe.groups(net)
@@ -162,6 +164,8 @@ def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signatur
             for ix,pack in bank.batches(gen):
                 data = {name:v[ix].cuda() for name,v in obj["data"].items()}
                 data["clean_scores"] = obj["clean"][pack].cuda()
+                if with_modes:
+                    data["paired_iq"] = obj["data"]["y"][3600+pack].cuda()
                 opt.zero_grad(set_to_none=True)
                 loss,log = recipe.objective(net,k,aux,data,reader,transform,side,(steps+1)/STEPS)
                 loss.backward()

@@ -99,9 +99,11 @@ def groups(net):
     return (list(first.requires_grad_(True).parameters()),list(late.requires_grad_(True).parameters()))
 
 
-def objective(net,key,aux,q,reader,transform,side,progress):
+def objective(net,key,aux,q,reader,transform,side,progress,*,details=None):
     _,_,protocol = CONFIG[key]
-    out,obs,z,edits,h = net.details(q["y"],q["initial"],q["logit"])
+    if details is None:
+        details = net.details(q["y"],q["initial"],q["logit"])
+    out,obs,z,edits,h = details
     scale = rms(q["final"])
     def distance(x,t):
         return ((x-phase_fit(t,x))/scale).abs().square().mean(1)
