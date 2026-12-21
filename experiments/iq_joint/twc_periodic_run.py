@@ -192,9 +192,9 @@ def fit(side,k):
 
 
 @torch.no_grad()
-def predict(side,key):
-    dest = ROOT/side/key
-    student = restore(side,key).cuda()
+def predict(side,key,*,root=ROOT,loader=restore):
+    dest = root/side/key
+    student = loader(side,key).cuda()
     reference = prev.last.restore(side,"DCR4","DGD0").cuda()
     parent = prev.stage.parent(side).cuda()
     ref,exact,unused = b.get_reader(side)
@@ -263,7 +263,7 @@ def required(stage,side):
     return max(6800 if side=="lora" else 3500,int(reserved*1.15)+850)
 
 
-def gpu_choices(job,running):
+def gpu_choices(job,running,*,budget=required):
     _,stage,(_,side,_),_,_ = job
     def query(label):
         text = subprocess.check_output(["nvidia-smi","--query-"+label,
@@ -274,7 +274,7 @@ def gpu_choices(job,running):
     apps = query("compute-apps=pid,used_memory")
     usage = {int(pid):int(mb) for pid,mb in apps if pid.isdigit() and mb.isdigit()}
     choices = []
-    need = required(stage,side)
+    need = budget(stage,side)
     for idx,free,busy in query("gpu=index,memory.free,utilization.gpu"):
         card = int(idx)
         spare = int(free)
