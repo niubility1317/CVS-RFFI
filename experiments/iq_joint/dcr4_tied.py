@@ -1,5 +1,4 @@
 """Tied scalar codebooks with an explicit zero code and physical index storage."""
-import numpy as np
 import torch
 from torch import nn
 from torch.nn.utils import parametrize
@@ -20,21 +19,21 @@ PLANS = dict(zip(KEYS, (
 
 def fit_row(w,n,prune,rounds):
     # Fit each bank independently. Reserve code 0 for exact zeros when pruning.
-    mask = np.ones(w.size,dtype=bool)
+    mask = torch.ones(w.numel(),dtype=torch.bool)
     if prune:
-        drop = w.size*prune//1000
-        mask[np.argpartition(np.abs(w),drop)[:drop]] = False
+        drop = w.numel()*prune//1000
+        mask[w.abs().topk(drop,largest=False,sorted=False).indices] = False
     x = w[mask]
     offset = int(bool(prune))
-    means = np.linspace(float(x.min()),float(x.max()),n-offset,dtype=np.float64)
+    means = torch.linspace(float(x.min()),float(x.max()),n-offset,dtype=torch.float64)
     for _ in range(rounds):
-        which = np.searchsorted((means[:-1]+means[1:])*.5,x)
-        count = np.bincount(which,minlength=len(means))
-        np.divide(np.bincount(which,weights=x,minlength=len(means)),count,
-                  out=means,where=count>0)
-    ids = np.zeros(w.size,dtype=np.int64)
+        which = torch.searchsorted((means[:-1]+means[1:])*.5,x.double())
+        count = torch.bincount(which,minlength=len(means))
+        total = torch.bincount(which,weights=x.double(),minlength=len(means))
+        means = torch.where(count>0,total/count.clamp_min(1),means)
+    ids = torch.zeros(w.numel(),dtype=torch.long)
     ids[mask] = which+offset
-    return ids,means.astype(np.float32)
+    return ids,means.float()
 
 
 class Lookup(nn.Module):
@@ -52,9 +51,9 @@ class Lookup(nn.Module):
         self.width = size-int(self.zero)
         if fit:
             entries = [fit_row(row,size,prune,rounds)
-                       for row in w.detach().reshape(groups,-1).numpy()]
-            ids = torch.from_numpy(np.stack([x[0] for x in entries]))
-            self._initial = torch.from_numpy(np.stack([x[1] for x in entries]))
+                       for row in w.detach().reshape(groups,-1)]
+            ids = torch.stack([x[0] for x in entries])
+            self._initial = torch.stack([x[1] for x in entries])
         else:
             ids = torch.zeros((groups,self.length),dtype=torch.long)
             self._initial = torch.zeros((groups,self.width))

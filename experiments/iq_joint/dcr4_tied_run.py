@@ -14,7 +14,7 @@ from lcd6_shared_dispatch import dispatch
 from lcf_prune_run import stats
 
 
-ROOT = b.RUNS/"20261221-phase1-dcr4-tied-wisig-lora-m32-r01"
+ROOT = b.RUNS/"20261221-phase1-dcr4-tied-wisig-lora-m32-r02"
 
 
 def origin(side,parent):
