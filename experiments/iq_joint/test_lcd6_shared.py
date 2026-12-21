@@ -92,6 +92,34 @@ class SharedTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.build("LCD6",256)
 
+    def test_fixed_editor_training(self):
+        from lcd6_fixed_tc1 import plan
+        model = m.Original("LCD6", 256).eval().requires_grad_(False)
+        lib, _, sensor = r.context(model)
+        y = torch.randn(3,256,dtype=torch.complex64)
+        batch = r.extract(lib,y)
+        net = m.Shared()
+        loss, metrics = r.objective(net,None,sensor,"feature",batch,None,None,None,"wisig")
+        loss.backward()
+        self.assertEqual(metrics[1:3].abs().sum().item(),0)
+        self.assertIsNone(net.terms.weight.grad)
+        self.assertGreater(net.branches.weight.grad.abs().sum(),0)
+        for key in m.FIXED:
+            self.assertEqual(modes(key),["raw","restored"])
+            compact = m.build(key,256,model,net)
+            anchor, _ = compact.base.parent.library.base.base(y)
+            torch.testing.assert_close(anchor,batch["z"])
+            with self.assertRaises(ValueError):
+                r.validate("wisig",key,r.signature("wisig","SFX2"))
+        tasks = plan()
+        known = {x[0] for x in tasks}
+        self.assertEqual(len(known),16)
+        for name,stage,args,deps,outputs in tasks:
+            self.assertTrue(set(deps)<=known)
+            self.assertTrue(all(r.FIXED_ROOT in f.parents for f in outputs))
+            if stage=="score" and args[1]!="pairs":
+                self.assertEqual(deps,[args[0]+"-predict-"+args[1]])
+
     def test_score_dependencies(self):
         plan=jobs()
         self.assertEqual(len(set(j[0] for j in plan)),len(plan))

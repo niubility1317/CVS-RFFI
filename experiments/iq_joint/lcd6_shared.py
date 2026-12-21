@@ -8,7 +8,7 @@ import action_surface as surface
 from branch_impact import orientation
 from coherent_consensus import phase_tie
 from iq_inverse import delay
-from panel import LCD6_SHARED_ARMS as ARMS
+from panel import LCD6_SHARED_ARMS as ARMS, LCD6_FIXED_ARMS as FIXED
 from pdv_distill import Recovery as Original
 from pdv_shared import SharedDirections
 from sample_field import rms
@@ -18,6 +18,7 @@ from twin_residual import Context, tokens
 CONFIG = dict(zip(ARMS, (("wave", False, False), ("feature", False, False),
                          ("feature", True, False), ("feature", False, True),
                          ("identity", False, False), ("identity", True, False)), strict=True))
+CONFIG.update(zip(FIXED, (CONFIG["SFX2"], CONFIG["SFX5"]), strict=True))
 
 
 def decode(x, count):

@@ -8,7 +8,7 @@ from score_coordinate_seeds import HISTORY
 from score_lcf_prune import compare
 
 
-def run(side, key, folder=ROOT, arms=ARMS):
+def run(side, key, folder=ROOT, arms=ARMS, controls=()):
     if side not in b.SIDES or key not in (*arms, "pairs"):
         raise ValueError("Unknown row or dataset")
     sys.path.insert(0,str(b.SIM))
@@ -18,6 +18,8 @@ def run(side, key, folder=ROOT, arms=ARMS):
     root = folder/side
     keys = arms if key=="pairs" else [key]
     arrays = {k:validate(root/k,side,k,groups) for k in keys}
+    if key=="pairs":
+        arrays.update({k:validate(ROOT/side/k,side,k,groups) for k in controls})
     original, ids = validate(origin(side),side,"LCD6",groups)
     for data, order in arrays.values():
         if not np.array_equal(data[:,:,0],original[:,:,0]) or any(
@@ -27,7 +29,7 @@ def run(side, key, folder=ROOT, arms=ARMS):
     if key=="pairs":
         result = {}
         for i,k in enumerate(arms):
-            result[k] = {r:compare(arrays[k][0],arrays[r][0],truth,strata["rx"]) for r in arms[:i]}
+            result[k] = {r:compare(arrays[k][0],arrays[r][0],truth,strata["rx"]) for r in (*controls, *arms[:i])}
         b.save(root/"contrasts.json",result)
     else:
         score(root/key,side,key,archive)

@@ -24,6 +24,7 @@ from predict import decide
 CACHE = b.RUNS / "20261221-phase1-lcd6-shared-front-wisig-lora-m12-r01"
 RUN = "20261221-phase1-lcd6-shared-front-wisig-lora-m12-r02"
 ROOT = b.RUNS / RUN
+FIXED_ROOT = b.RUNS / "20261221-phase1-lcd6-fixed-tc1-wisig-lora-m4-r01"
 SEED = 2026122166
 EPOCHS = 4
 STEPS = 2400
@@ -148,8 +149,12 @@ def objective(net, tc, sensor, family, data, x, ref, transform, side):
     y, a, terms = data["y"], data["a"], data["terms"]
     logit, state = data["logits"], data["state"]
     h = net.encode(y, a, terms[:,0], logit, state)
-    t = net.complete(h, a, terms[:,0], logit)
-    z = m.anchor(tc.value, tc.prior.coef, y, a, t, data["weights"], logit, state)
+    if tc is None:
+        # Deployed editor consumes the original, frozen TC1. Its source output is cached.
+        t, z = terms, data["z"]
+    else:
+        t = net.complete(h, a, terms[:,0], logit)
+        z = m.anchor(tc.value, tc.prior.coef, y, a, t, data["weights"], logit, state)
     changes, latent = net.edit(h, y, a, z)
     alpha = fusion.orientation(y, z.detach())[0]
     fused = z + (1.-alpha)*changes[:,0] + alpha*changes[:,1]
@@ -189,7 +194,7 @@ def context(teacher_net):
     return nre.base, nre.base.unit.spectral.base, nre.head[1]
 
 
-def smoke(side, original, y, x):
+def smoke(side, original, y, x, *, fixed=False):
     lib, tc, sensor = context(original)
     ref, exact, transform = b.get_reader(side)
     guard = FrozenStudy("FG04")
@@ -201,14 +206,17 @@ def smoke(side, original, y, x):
         torch.testing.assert_close(row["fused"], prior[:,-1])
         torch.testing.assert_close(m.retain(tc.prior,y)[1], row["terms"][:,0])
     probe = Shared().cuda()
-    log = update(probe, torch.optim.AdamW(probe.parameters(), lr=.0001), tc, sensor,
+    log = update(probe, torch.optim.AdamW(probe.parameters(), lr=.0001), None if fixed else tc, sensor,
                  "identity", row, x, ref, transform, side)
     if log[-1]<=0 or any(t.grad is not None for t in original.parameters()):
         raise ValueError("Unfrozen teacher or missing student gradient")
     with torch.no_grad():
-        for k in ("SFX2", "SFX3", "SFX4"):
+        for k in (m.FIXED if fixed else ("SFX2", "SFX3", "SFX4")):
             # Construct compact deployments before any target prediction.
             compact = m.build(k, b.N[side], original, probe)
+            if fixed:
+                core = compact.base.parent.library.base.base
+                torch.testing.assert_close(core(y)[0], row["z"])
             a = compact(y)
             torch.testing.assert_close(a[:1], compact(y[:1]), rtol=.001, atol=.001)
             decide(ref, exact(a), side)
@@ -259,7 +267,7 @@ def read_bank(side, j, ids):
     return cache
 
 
-def reuse(side):
+def reuse(side, *, fixed=False):
     # r01 completed source extraction before its Torch 2.1 mmap call failed.
     # Reuse the immutable completed source tensors, not any optimization state.
     info = b.read(CACHE / side / "source.json")
@@ -270,8 +278,8 @@ def reuse(side):
     selected = bank.pieces(bank.ids_for(side)[0])[0]
     q = read_bank(side, 0, selected)
     smoke(side, teacher(side).cuda(), q["data"]["y"][:8].cuda(),
-          q["clean"][torch.arange(8)//6].cuda())
-    b.save(ROOT/side/"source.json", dict(info, reused_from=str(CACHE/side)))
+          q["clean"][torch.arange(8)//6].cuda(), fixed=fixed)
+    b.save((FIXED_ROOT if fixed else ROOT)/side/"source.json", dict(info, reused_from=str(CACHE/side)))
     print("SOURCE_REUSE", side, flush=True)
 
 
@@ -282,13 +290,13 @@ def batches(gen):
         yield torch.cat((s, s+900, c+1800)), torch.cat((s//6, s//6, c))
 
 
-def fit(side, family):
-    if family not in MATRICES:
+def fit(side, family, *, fixed=False):
+    if family not in MATRICES or (fixed and family=="wave"):
         raise ValueError(family)
     start = time.monotonic()
     original = teacher(side)
     _, tc, sensor = context(original)
-    tc = tc.cuda()
+    tc = None if fixed else tc.cuda()
     sensor = sensor.cuda()
     ref, transform, guard = None, None, None
     if family == "identity":
@@ -298,6 +306,8 @@ def fit(side, family):
     torch.manual_seed(SEED)
     gen = torch.Generator().manual_seed(SEED)
     net = Shared().cuda()
+    if fixed:
+        net.terms.requires_grad_(False)
     if family == "wave":
         for head in (net.features, net.individual, net.chart):
             head.requires_grad_(False)
@@ -331,10 +341,10 @@ def fit(side, family):
     trainable = sum(t.numel() for t in net.parameters() if t.requires_grad)
     original.cpu()
     net.eval().requires_grad_(False).cpu()
-    for key in ARMS:
+    for key in (m.FIXED if fixed else ARMS):
         if CONFIG[key][0]!=family:
             continue
-        dest = ROOT/side/key
+        dest = (FIXED_ROOT if fixed else ROOT)/side/key
         dest.mkdir()
         student = m.build(key,b.N[side],original,net)
         export(dest/"final.pt", student)
@@ -376,7 +386,7 @@ def held(side, teacher_net, student, ref, exact):
 
 @torch.no_grad()
 def predict(side,key):
-    dest = ROOT/side/key
+    dest = (FIXED_ROOT if key in m.FIXED else ROOT)/side/key
     validate(side,key,b.read(dest/"frozen.json"))
     student = load(dest/"final.pt", m.build(key,b.N[side])).cuda()
     evaluate(side, key, dest, student)

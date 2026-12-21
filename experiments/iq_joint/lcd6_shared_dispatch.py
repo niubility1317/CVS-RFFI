@@ -9,21 +9,21 @@ from dispatch import available
 from lcd6_shared_run import ARMS, CONFIG, ROOT, MATRICES
 
 
-def jobs():
+def jobs(root=ROOT, arms=ARMS, families=MATRICES):
     tasks = []
     for side in SIDES:
         def add(stage, suffix, deps, outputs):
             name = side+"-"+stage+("-"+suffix if suffix else "")
             args = ([stage,side]+([suffix] if suffix else [])) if stage!="score" else [side,suffix]
-            tasks.append((name,stage,args,deps,[ROOT/side/item for item in outputs]))
+            tasks.append((name,stage,args,deps,[root/side/item for item in outputs]))
         add("prepare","",[],["source.json"])
-        for family in MATRICES:
-            keys = [k for k in ARMS if CONFIG[k][0]==family]
+        for family in families:
+            keys = [k for k in arms if CONFIG[k][0]==family]
             add("fit",family,[side+"-prepare"],[k+"/frozen.json" for k in keys])
-        for key in ARMS:
+        for key in arms:
             add("predict",key,[side+"-fit-"+CONFIG[key][0]],[key+"/complete.json"])
             add("score",key,[side+"-predict-"+key],[key+"/paired.json"])
-        add("score","pairs",[side+"-score-"+k for k in ARMS],["contrasts.json"])
+        add("score","pairs",[side+"-score-"+k for k in arms],["contrasts.json"])
     return tasks
 
 
