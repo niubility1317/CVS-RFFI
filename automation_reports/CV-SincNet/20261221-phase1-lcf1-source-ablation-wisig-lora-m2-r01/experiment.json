@@ -1,0 +1,219 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01",
+  "group_id": "lcf1-source-attribution",
+  "display_name": "LCF1 基底决策与宽度剪枝的源域归因",
+  "description": "只用冻结模型，截取配对基底、SRK1、PDV4 三层，并与全宽和半宽读出交叉比较，另测两个补偿训练行。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LCF1",
+    "source_only",
+    "ablation"
+  ],
+  "comparison_group_id": "lcf1-source-only",
+  "parent_run_ids": [
+    "20261221-phase1-lcf1-pruning-wisig-lora-m8-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-21 用户指定整理 LCF1 并开始压缩剪枝优化和性能提升。按 R149 既有双侧开发面板开展同版本对照。",
+  "code": {
+    "commit": "f71531d1099d19cc47bf1bab654d43c35f7bbe3e",
+    "checkout": "E:/codex/home/worktrees/iq-joint-20261214/CVS-RFFI-repo/",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "bindings.held_ids, corrected WiSig R35, LoRa original R02. Five source RX x 60. No exposed roles or target rows read.",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-path-replay-wisig-lora-m40-r80-independent-scoring/official-labels/official-target.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261123-phase1-wisig-r69-paired-main-m6-r01/full_views ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Not applicable. No target data.",
+    "leo_config_ref": "R0 same held U first observation in six stored source practical arrays and clean"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "300 held source U per side. No TX labels, training or target scoring. Frozen PAMF agreement only."
+  },
+  "checkpoint": {
+    "initialization": "Frozen LCP0/1/2/3",
+    "selection_rule": "All declared diagnostic interventions, no fitting or selection",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP3/final.pt"
+    ],
+    "provenance_verdict": "See 20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/experiment.json for R149 and prior ancestry. Both branches strictly use the corresponding side. All eight last-step freezes checked, no U TX or target used in training. No claim of unseen history for the diagnostic set."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01",
+    "gpu_policy": "GPU 3 WiSig, GPU 4 LoRa. At least 6144 MiB free and fewer than two existing Python jobs, one worker per side, exclude running LCP predictor.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01",
+    "launch_command": "mkdir /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01 /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs && ( cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release || exit 1; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=3 PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01-release nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu lcf_source_attribution.py wisig > /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/wisig.log 2>&1 < /dev/null & echo $! ) && ( cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release || exit 1; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=4 PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01-release nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu lcf_source_attribution.py lora > /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/lora.log 2>&1 < /dev/null & echo $! )",
+    "stop_rule": "Halt on invalid source inputs, checkpoint mismatch, numerical error or output conflict. No change to other processes."
+  },
+  "expected_artifacts": [
+    "logs",
+    "attribution.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "clean pseudo-class agreement",
+      "prediction changed",
+      "paired gain and loss of agreement",
+      "relative IQ RMS"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "intervention"
+    ],
+    "prediction_ref": "none, aggregate only",
+    "scorer_ref": "lcf_source_attribution.py paired U diagnostics"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-source",
+      "method": "LCF1-frozen-3x2",
+      "purpose": "Hold source packets fixed and intervene on the anchor and field separately",
+      "config_ref": "experiments/iq_joint/lcf_source_attribution.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release/lcf_source_attribution.py",
+      "data_overrides": {
+        "side": "wisig",
+        "reader": 2026092701,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261215-phase1-iq-physical-rx-wisig-m24-r35/wisig/R0",
+        "source_U": 300,
+        "updates": 0,
+        "target_reads": 0,
+        "U_label_reads": 0,
+        "parents": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP0/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP1/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP2/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/wisig/LCP3/final.pt"
+        ],
+        "batch": 24
+      },
+      "seeds": {
+        "model": 2026124201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122611
+      },
+      "seed_notes": "Model inherited from R149 and the prespecified fit. Same original held selection seed from bindings.py. No new noise, support, or target sample. Stored R0 observation 0.",
+      "k": null,
+      "scenario": "source held clean and six simulated views",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "no gradient updates, 300 held U packets x 7",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/wisig.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release || exit 1; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=3 PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01-release nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu lcf_source_attribution.py wisig > /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/wisig.log 2>&1 < /dev/null & echo $!",
+      "expected_artifacts": [
+        "attribution.json"
+      ]
+    },
+    {
+      "row_id": "lora-source",
+      "method": "LCF1-frozen-3x2",
+      "purpose": "Hold source packets fixed and intervene on the anchor and field separately",
+      "config_ref": "experiments/iq_joint/lcf_source_attribution.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release/lcf_source_attribution.py",
+      "data_overrides": {
+        "side": "lora",
+        "reader": 2026092702,
+        "source": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261214-phase1-iq-joint-r0369-wisig-lora-s2026122611-r02/lora/R0",
+        "source_U": 300,
+        "updates": 0,
+        "target_reads": 0,
+        "U_label_reads": 0,
+        "parents": [
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP0/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP1/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP2/final.pt",
+          "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01/lora/LCP3/final.pt"
+        ],
+        "batch": 24
+      },
+      "seeds": {
+        "model": 2026124201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122611
+      },
+      "seed_notes": "Model inherited from R149 and the prespecified fit. Same original held selection seed from bindings.py. No new noise, support, or target sample. Stored R0 observation 0.",
+      "k": null,
+      "scenario": "source held clean and six simulated views",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "no gradient updates, 300 held U packets x 7",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/lora.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01-release || exit 1; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=4 PYTHONPATH=/home/szu2070436088/2510044040/CV-SincNet/releases/20261221-phase1-lcf1-pruning-wisig-lora-m8-r01-release nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu lcf_source_attribution.py lora > /home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01/logs/lora.log 2>&1 < /dev/null & echo $!",
+      "expected_artifacts": [
+        "attribution.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No new fitted model or target evaluation. Use R149 held U cohort only."
+  ],
+  "registered_at": "2026-12-21T02:49:58+00:00"
+}

@@ -1,0 +1,4 @@
+{"at": "2026-12-21T02:49:58+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-21T02:51:13+00:00", "status": "RUNNING", "note": "N607 进程 3244089、3244091 对应 GPU 3、4。已核实独立工作目录、执行命令、日志增长与真实权重检查。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01"], "row_id": null}
+{"at": "2026-12-21T02:53:23+00:00", "status": "ARTIFACTS_COMPLETE", "note": "两侧各 300 包 × 7 景的 11 对干预已完成，冻结 PAMF 各 86 项状态不变。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01"], "row_id": null}
+{"at": "2026-12-21T02:56:42+00:00", "status": "ANALYZED", "note": "两侧共 176 行逐组核算完成。仅按源侧一致性选择 P-half 做独立验证。参见 overview.md 和 attribution.csv。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcf1-source-ablation-wisig-lora-m2-r01"], "row_id": null}
