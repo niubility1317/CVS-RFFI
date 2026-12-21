@@ -1,0 +1,38 @@
+{
+  "base": {
+    "wisig": 159271,
+    "lora": 28421
+  },
+  "allowed_loss": {
+    "wisig": 47,
+    "lora": 8
+  },
+  "minimum": {
+    "wisig": 159224,
+    "lora": 28413
+  },
+  "tested": 184,
+  "structural_pass": [
+    "RCA5",
+    "ECA12",
+    "RCA0",
+    "ECA5",
+    "ECA4",
+    "ECA3",
+    "ECA2",
+    "TCA3",
+    "TCA2",
+    "ECA0",
+    "TCA6",
+    "TCA1",
+    "TCA0"
+  ],
+  "indexed_pass": [
+    "TWC12",
+    "TWC3",
+    "TWC2"
+  ],
+  "submillion_count": 84,
+  "best_submillion": "FRQ11",
+  "joint": []
+}
