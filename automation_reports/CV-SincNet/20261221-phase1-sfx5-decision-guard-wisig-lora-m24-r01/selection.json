@@ -1,0 +1,35 @@
+{
+  "eligible": [
+    "DCP0",
+    "DCP1"
+  ],
+  "choice": {
+    "key": "DCP1",
+    "params": 14073544,
+    "saving_pct": 0.21593874078276176,
+    "wisig_correct": 159261,
+    "wisig_acc": 78.9985119047619,
+    "wisig_net": 0,
+    "wisig_pp": 0,
+    "wisig_relative_pct": 0.0,
+    "wisig_clean_net": 0,
+    "wisig_clean_pp": 0,
+    "wisig_floor": 159246,
+    "wisig_eligible": true,
+    "lora_correct": 28422,
+    "lora_acc": 78.95,
+    "lora_net": 0,
+    "lora_pp": 0,
+    "lora_relative_pct": 0.0,
+    "lora_clean_net": 0,
+    "lora_clean_pp": 0,
+    "lora_floor": 28420,
+    "lora_eligible": true,
+    "joint": true,
+    "worst_relative_pct": 0.0
+  },
+  "original_counts": {
+    "wisig": 159261,
+    "lora": 28422
+  }
+}
