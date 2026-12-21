@@ -139,15 +139,15 @@ def source(side,j,ids):
     return data
 
 
-def fit(side,k):
+def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signature,validate=validate):
     start = time.monotonic()
     teacher = parent(side)
     torch.manual_seed(SEED)
     gen = torch.Generator().manual_seed(SEED)
-    net = q.PeriodicStudent(k,features.core(teacher).tc.prior.base).cuda()
+    net = factory(k,features.core(teacher).tc.prior.base).cuda()
     reader,_,transform,guard = first.frozen_reader(side)
     aux = nn.Linear(64,128).cuda()
-    early,late = q.groups(net)
+    early,late = recipe.groups(net)
     late.extend(aux.parameters())
     params = early+late
     opt = torch.optim.AdamW([dict(params=early,lr=.00010),dict(params=late,lr=.0004)],
@@ -156,14 +156,14 @@ def fit(side,k):
     ids = bank.r.bank.ids_for(side)
     steps,history = 0,[]
     for ep in range(EPOCHS):
-        sums = torch.zeros(len(q.NAMES),device="cuda")
+        sums = torch.zeros(len(recipe.NAMES),device="cuda")
         for j in torch.randperm(16,generator=gen).tolist():
             obj = source(side,j,ids)
             for ix,pack in bank.batches(gen):
                 data = {name:v[ix].cuda() for name,v in obj["data"].items()}
                 data["clean_scores"] = obj["clean"][pack].cuda()
                 opt.zero_grad(set_to_none=True)
-                loss,log = q.objective(net,k,aux,data,reader,transform,side,(steps+1)/STEPS)
+                loss,log = recipe.objective(net,k,aux,data,reader,transform,side,(steps+1)/STEPS)
                 loss.backward()
                 norm = nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True)
                 if not log.isfinite().all():
@@ -179,11 +179,11 @@ def fit(side,k):
     guard.end_reader(reader)
     if steps!=STEPS or any(p.grad is not None for p in teacher.parameters()):
         raise ValueError("Incomplete schedule or teacher update")
-    dest = ROOT/side/k
+    dest = root/side/k
     dest.mkdir()
     net.eval().requires_grad_(False).cpu()
     export(dest/"final.pt",net)
-    meta = dict(**signature(side,k),**features.size(net),names=q.NAMES,history=history,
+    meta = dict(**signature(side,k),**features.size(net),names=recipe.NAMES,history=history,
                 trainable=sum(p.numel() for p in params),file_bytes=(dest/"final.pt").stat().st_size,
                 fit_seconds=time.monotonic()-start,peak_MiB=torch.cuda.max_memory_allocated()//2**20)
     validate(side,k,meta)
