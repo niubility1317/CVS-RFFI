@@ -27,13 +27,13 @@ def jobs():
     return tasks
 
 
-def main():
-    ROOT.mkdir()
-    logs = ROOT/"logs"
+def dispatch(root, tasks, count, runner, scorer, occupied):
+    root.mkdir()
+    logs = root/"logs"
     logs.mkdir()
     for side in SIDES:
-        (ROOT/side).mkdir()
-    queue, running, done, failed = jobs(), {}, [], {}
+        (root/side).mkdir()
+    queue, running, done, failed = tasks, {}, [], {}
     while True:
         for key,(proc,gpu,fp,outputs) in list(running.items()):
             rc = proc.poll()
@@ -56,13 +56,14 @@ def main():
                 if stage=="score":
                     if used.count(None)>=2:
                         continue
-                    script = "score_lcd6_shared.py"
+                    script = scorer
                 else:
-                    choices = [g for g in available(8000) if g not in used]
+                    busy = occupied()
+                    choices = [g for g in available(8000) if g not in used and g not in busy]
                     if not choices:
                         continue
                     gpu = choices[0]
-                    script = "lcd6_shared_run.py"
+                    script = runner
                 fp = (logs/(key+".log")).open("xb")
                 proc = subprocess.Popen([sys.executable,"-Bu",script,*args],
                          cwd=Path(__file__).resolve().parent,stdin=subprocess.DEVNULL,
@@ -71,16 +72,16 @@ def main():
                 running[key] = (proc,gpu,fp,outputs)
                 queue.remove(job)
                 print("START",key,proc.pid,gpu,flush=True)
-        save(ROOT/"state.tmp",dict(pid=os.getpid(),failed=failed,done=done,
+        save(root/"state.tmp",dict(pid=os.getpid(),failed=failed,done=done,
              running={k:[v[0].pid,v[1]] for k,v in running.items()},pending=[t[0] for t in queue]))
-        (ROOT/"state.tmp").replace(ROOT/"state.json")
+        (root/"state.tmp").replace(root/"state.json")
         if not running and (not queue or failed):
             break
         time.sleep(12)
     if failed:
         raise RuntimeError(failed)
-    save(ROOT/"finished.json",dict(tasks=len(done),rows=2*len(ARMS)))
+    save(root/"finished.json",dict(tasks=len(done),rows=count))
 
 
 if __name__=="__main__":
-    main()
+    dispatch(ROOT, jobs(), 2*len(ARMS), "lcd6_shared_run.py", "score_lcd6_shared.py", set)

@@ -379,6 +379,11 @@ def predict(side,key):
     dest = ROOT/side/key
     validate(side,key,b.read(dest/"frozen.json"))
     student = load(dest/"final.pt", m.build(key,b.N[side])).cuda()
+    evaluate(side, key, dest, student)
+
+
+@torch.no_grad()
+def evaluate(side, key, dest, student):
     reference = teacher(side)
     fast = copy_shared(reference)
     reference.cuda()
