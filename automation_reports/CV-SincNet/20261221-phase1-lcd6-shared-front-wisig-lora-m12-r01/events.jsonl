@@ -1,0 +1,4 @@
+{"at": "2026-12-21T06:45:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-21T06:46:53+00:00", "status": "RUNNING", "note": "N607 调度器 3634374，WiSig 3634466 / GPU 6 和 LoRa 3634473 / GPU 4，实际父子关系、目录、命令、显存和日志确认。两侧真实 LCD6 源包重放及冻结 PAMF 检查通过。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcd6-shared-front-wisig-lora-m12-r01/logs"], "row_id": null}
+{"at": "2026-12-21T06:50:41+00:00", "status": "FAILED", "note": "WiSig 三组均在首次优化前的 read_bank 触发 ValueError。PyTorch 2.1 对 mmap 要求字符串文件名。调度停止，LoRa 正在执行的预处理健康结束，两侧各 8 个源分片，新增训练权重及预测均为 0。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcd6-shared-front-wisig-lora-m12-r01/state.json"], "row_id": null}
+{"at": "2026-12-21T06:50:41+00:00", "status": "REPLACED", "note": "保留源分片。训练改由 20261221-phase1-lcd6-shared-front-wisig-lora-m12-r02 在新目录按原配置完整执行。", "evidence": ["report.md"], "row_id": null}
