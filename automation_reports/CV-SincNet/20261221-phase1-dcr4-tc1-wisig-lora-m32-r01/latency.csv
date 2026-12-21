@@ -1,0 +1,9 @@
+side,model,g_median_ms,g_p95_ms,median_change_percent,repeats,warmup,batch,seed,gpu,torch,input
+wisig,DCR4,160.0845,180.042925,0.0,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+wisig,TCA6,160.24835,191.07435,0.10235,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+wisig,ECA3,161.69525,183.85565,1.00619,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+wisig,QKD4,32.2087,44.96955,-79.88019,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+lora,DCR4,176.4106,197.156425,0.0,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+lora,TCA6,176.33545,197.952625,-0.0426,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+lora,ECA3,176.2167,200.755175,-0.10991,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64
+lora,QKD4,32.6477,42.765575,-81.49335,36,6,1,2026122120,NVIDIA GeForce RTX 5070 Ti,2.10.0+cu128,synthetic_complex64

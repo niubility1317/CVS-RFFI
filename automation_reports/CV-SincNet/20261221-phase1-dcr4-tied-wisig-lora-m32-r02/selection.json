@@ -1,0 +1,43 @@
+{
+  "eligible": [
+    "TWC3"
+  ],
+  "choice": {
+    "key": "TWC3",
+    "independent_floats": 442022,
+    "combined_state_bytes": 68841872,
+    "wisig_net_vs_DCR4": 69,
+    "wisig_pp_vs_DCR4": 0.03422619047619048,
+    "wisig_clean_net_vs_DCR4": 1,
+    "wisig_correct": 159340,
+    "wisig_acc": 79.0376984126984,
+    "wisig_net_vs_SFX5": 79,
+    "wisig_pp_vs_SFX5": 0.039186507936507936,
+    "wisig_relative_vs_SFX5_pct": 0.049604108978343726,
+    "wisig_clean_net_vs_SFX5": 2,
+    "wisig_clean_pp_vs_SFX5": 0.005952380952380952,
+    "wisig_sfx5_tolerance": true,
+    "wisig_floor": 159271,
+    "wisig_eligible": true,
+    "lora_net_vs_DCR4": 11,
+    "lora_pp_vs_DCR4": 0.030555555555555555,
+    "lora_clean_net_vs_DCR4": 0,
+    "lora_correct": 28432,
+    "lora_acc": 78.97777777777777,
+    "lora_net_vs_SFX5": 10,
+    "lora_pp_vs_SFX5": 0.027777777777777776,
+    "lora_relative_vs_SFX5_pct": 0.03518401238477236,
+    "lora_clean_net_vs_SFX5": -1,
+    "lora_clean_pp_vs_SFX5": -0.016666666666666666,
+    "lora_sfx5_tolerance": true,
+    "lora_floor": 28422,
+    "lora_eligible": true,
+    "joint": true,
+    "worst_relative_pct": 0.03870377537736181,
+    "old_tolerance": true
+  },
+  "original_counts": {
+    "wisig": 159261,
+    "lora": 28422
+  }
+}

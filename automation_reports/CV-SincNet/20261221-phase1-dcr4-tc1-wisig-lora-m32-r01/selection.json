@@ -1,0 +1,42 @@
+{
+  "eligible": [
+    "TCA0",
+    "TCA1",
+    "TCA6"
+  ],
+  "choice": {
+    "key": "TCA6",
+    "params": 13649411,
+    "saving_vs_DCR4_pct": 1.197094099243079,
+    "wisig_net_vs_DCR4": 14,
+    "wisig_pp_vs_DCR4": 0.006944444444444444,
+    "wisig_clean_net_vs_DCR4": 0,
+    "wisig_correct": 159285,
+    "wisig_acc": 79.01041666666667,
+    "wisig_net_vs_SFX5": 24,
+    "wisig_pp_vs_SFX5": 0.011904761904761904,
+    "wisig_relative_vs_SFX5_pct": 0.015069602727598094,
+    "wisig_clean_net_vs_SFX5": 1,
+    "wisig_clean_pp_vs_SFX5": 0.002976190476190476,
+    "wisig_floor": 159246,
+    "wisig_eligible": true,
+    "lora_net_vs_DCR4": 5,
+    "lora_pp_vs_DCR4": 0.013888888888888888,
+    "lora_clean_net_vs_DCR4": 0,
+    "lora_correct": 28426,
+    "lora_acc": 78.96111111111111,
+    "lora_net_vs_SFX5": 4,
+    "lora_pp_vs_SFX5": 0.011111111111111112,
+    "lora_relative_vs_SFX5_pct": 0.014073604953908943,
+    "lora_clean_net_vs_SFX5": -1,
+    "lora_clean_pp_vs_SFX5": -0.016666666666666666,
+    "lora_floor": 28420,
+    "lora_eligible": true,
+    "joint": true,
+    "worst_relative_pct": 0.014073604953908943
+  },
+  "original_counts": {
+    "wisig": 159261,
+    "lora": 28422
+  }
+}

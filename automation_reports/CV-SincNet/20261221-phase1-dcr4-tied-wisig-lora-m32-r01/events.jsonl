@@ -1,0 +1,3 @@
+{"at": "2026-12-21T13:03:42+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-21T13:05:09+00:00", "status": "FAILED", "note": "源端重放时 NumPy 同环境导入异常，两侧 prepare 均退出，0 个权重、0 次目标预测。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-tied-wisig-lora-m32-r01/state.json"], "row_id": null}
+{"at": "2026-12-21T13:05:54+00:00", "status": "REPLACED", "note": "首轮无权重或目标预测，原位保留，全部候选接续 20261221-phase1-dcr4-tied-wisig-lora-m32-r02。", "evidence": ["report.md"], "row_id": null}
