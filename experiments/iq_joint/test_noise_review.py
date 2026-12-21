@@ -62,3 +62,13 @@ class NoiseReviewTests(unittest.TestCase):
             self.assertTrue((pred[:,0]==0).all())
             if i>=17:
                 head.load_state_dict(copy.deepcopy(t).specialize(m.BASE[i]).state_dict(),strict=True)
+
+    def test_branch_prediction_is_on_teacher_scale(self):
+        class PerfectBranch:
+            cfg=m.config("NRC15")
+            def predict(self,obs):
+                return torch.zeros(74,8,2),torch.zeros(74,4,16),torch.full((74,8,4),.98)
+        sample=(None,None,None,torch.ones(74,9,dtype=torch.bool),torch.zeros(74,9),
+                torch.ones(74),torch.full((74,9,4),.98),torch.zeros(74,4,16),torch.ones(74,8))
+        _,log=r.loss_for(PerfectBranch(),sample)
+        self.assertEqual(log[r.FIELDS.index("impact")],0.)

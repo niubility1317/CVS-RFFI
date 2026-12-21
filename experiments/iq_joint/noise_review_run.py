@@ -225,7 +225,7 @@ def loss_for(head,data):
         pair=noise_order(estimate,gain,prob)
         sim=F.smooth_l1_loss(pred,noise,beta=.1)
     if cfg["impact"]:
-        feature=F.smooth_l1_loss(branch.tanh(),impact[:,1:],beta=.1)
+        feature=F.smooth_l1_loss(branch,impact[:,1:],beta=.1)
     loss=.06*act+.10*direction_loss+.05*margin_loss+.02*pair+.08*sim+.12*feature
     with torch.no_grad():
         score=m.veto(proposal,logits.sigmoid(),1,0.)
