@@ -101,14 +101,14 @@ def objective(net,key,aux,data,reader,transform,side,progress):
                           weighted.detach().view(1)))
 
 
-def accumulate(net,key,aux,data,reader,transform,side,progress):
+def accumulate(net,key,aux,data,reader,transform,side,progress,*,objective_fn=objective):
     # Original ordering is [24 first draws, 24 second draws, 4 clean].
     if len(data["y"])!=52:
         raise ValueError("Expected 24 pairs and four controls")
     total = 0.
     for index in (0,1):
         part = {k:v[index::2] for k,v in data.items()}
-        loss,log = objective(net,key,aux,part,reader,transform,side,progress)
+        loss,log = objective_fn(net,key,aux,part,reader,transform,side,progress)
         (.5*loss).backward()
         total = total+.5*log
     return total[0],total

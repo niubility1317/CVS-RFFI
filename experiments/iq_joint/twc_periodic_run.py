@@ -271,7 +271,7 @@ def required(stage,side):
     return max(6800 if side=="lora" else 3500,int(reserved*1.15)+850)
 
 
-def gpu_choices(job,running,*,budget=required,priority=None):
+def gpu_choices(job,running,*,budget=required,priority=None,other_queues=()):
     _,stage,(_,side,_),_,_ = job
     def query(label):
         text = subprocess.check_output(["nvidia-smi","--query-"+label,
@@ -285,15 +285,17 @@ def gpu_choices(job,running,*,budget=required,priority=None):
     need = budget(stage,side)
     pending = []
     reserved = {}
-    if priority is not None and not (priority.ROOT/'finished.json').exists():
-        other = b.read(priority.ROOT/'state.json')
+    for queue in (priority,*other_queues):
+        if queue is None or (queue.ROOT/'finished.json').exists():
+            continue
+        other = b.read(queue.ROOT/'state.json')
         for name,(pid,card) in other['running'].items():
             who,mode,_ = name.split('-',2)
             if card is not None:
-                gap = max(0,priority.required(mode,who)-usage.get(pid,0))
+                gap = max(0,queue.required(mode,who)-usage.get(pid,0))
                 reserved[card] = reserved.get(card,0)+gap
-        pending = [priority.required('fit',side) for side in b.SIDES
-                   if any(k.startswith(side+'-fit-') for k in other['pending'])]
+        pending.extend(queue.required('fit',side) for side in b.SIDES
+                       if any(k.startswith(side+'-fit-') for k in other['pending']))
     for idx,free,busy in query("gpu=index,memory.free,utilization.gpu"):
         card = int(idx)
         spare = int(free)-reserved.get(card,0)

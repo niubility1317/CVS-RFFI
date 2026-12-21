@@ -111,6 +111,9 @@ class ModalStudent(mp.MultipathStudent):
         self.modal = ModalUpdate()
         self.embed = nn.Conv2d(30*4,64,1)
 
+    def coordinates(self,initial):
+        return None
+
     def channel(self,x,y,valid):
         return (*mp.echo_features(x,y,valid),[],None)
 
@@ -128,8 +131,13 @@ class ModalStudent(mp.MultipathStudent):
         shift = logit.softmax(1)[:,1:]
         aligned = raw+shift*(delay(raw,-24)-raw)
         valid = 1-shift*(torch.arange(n,device=y.device)>=n-24).float()
-        ref = coherent(aligned,period)
+        rotation = self.coordinates(initial)
         z = obs
+        if rotation is not None:
+            z = z*rotation.conj()
+            raw = raw*rotation.conj()
+            aligned = aligned*rotation.conj()
+        ref = coherent(aligned,period)
         count = 3 if self.kind=="third" else 2
         edits = 0
         for _ in range(count):
@@ -158,6 +166,9 @@ class ModalStudent(mp.MultipathStudent):
             z = z+scale*update/count
             edits = edits+(.035/count)*scale[:,None]*step[:,1:]
         h = h.flatten(2)[:,:,:n//4].transpose(1,2)
+        if rotation is not None:
+            z = z*rotation
+            edits = edits*rotation[:,None]
         return z+edits.sum(1),obs,z,edits,h
 
 
