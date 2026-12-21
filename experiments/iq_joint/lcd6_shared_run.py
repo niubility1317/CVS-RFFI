@@ -21,7 +21,8 @@ from noise_reentry import detail_input, UNITS
 from panel import PANEL
 from predict import decide
 
-RUN = "20261221-phase1-lcd6-shared-front-wisig-lora-m12-r01"
+CACHE = b.RUNS / "20261221-phase1-lcd6-shared-front-wisig-lora-m12-r01"
+RUN = "20261221-phase1-lcd6-shared-front-wisig-lora-m12-r02"
 ROOT = b.RUNS / RUN
 SEED = 2026122166
 EPOCHS = 4
@@ -251,11 +252,27 @@ def prepare(side):
 
 
 def read_bank(side, j, ids):
-    cache = torch.load(ROOT/side/f"source{j}.pt", mmap=True, weights_only=True, map_location="cpu")
+    cache = torch.load(str(CACHE/side/f"source{j}.pt"), mmap=True, weights_only=True, map_location="cpu")
     if (cache["side"]!=side or cache["shard"]!=j or cache["parent"]!=str(origin(side))
             or not torch.equal(cache["ids"], torch.as_tensor(ids.tolist(), dtype=torch.long))):
         raise ValueError("Cross-side or incorrect physical source order")
     return cache
+
+
+def reuse(side):
+    # r01 completed source extraction before its Torch 2.1 mmap call failed.
+    # Reuse the immutable completed source tensors, not any optimization state.
+    info = b.read(CACHE / side / "source.json")
+    if (info["side"] != side or info["parent"] != str(origin(side))
+            or info["packets"] != 1200 or info["source_views"] != 15600
+            or info["target_reads"] or info["U_label_reads"]):
+        raise ValueError("Wrong source bank for recovery")
+    selected = bank.pieces(bank.ids_for(side)[0])[0]
+    q = read_bank(side, 0, selected)
+    smoke(side, teacher(side).cuda(), q["data"]["y"][:8].cuda(),
+          q["clean"][torch.arange(8)//6].cuda())
+    b.save(ROOT/side/"source.json", dict(info, reused_from=str(CACHE/side)))
+    print("SOURCE_REUSE", side, flush=True)
 
 
 def batches(gen):
@@ -414,4 +431,4 @@ if __name__=="__main__":
     if side=="wisig":
         import rx_run
         rx_run.bind()
-    {"prepare":prepare,"fit":fit,"predict":predict}[stage](side,*args)
+    {"prepare":reuse,"fit":fit,"predict":predict}[stage](side,*args)

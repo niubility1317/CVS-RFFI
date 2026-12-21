@@ -10,6 +10,22 @@ class SharedTest(unittest.TestCase):
     def setUp(self):
         torch.manual_seed(74)
 
+    def test_source_mmap_filename(self):
+        from unittest.mock import patch
+        import numpy as np
+        original = dict(side="wisig", shard=1, parent=str(r.origin("wisig")), ids=torch.tensor([3,9]))
+
+        def load_21(name, **kw):
+            if kw["mmap"] and not isinstance(name, str):
+                raise ValueError("f must be a string filename in order to use mmap argument")
+            self.assertTrue(kw["weights_only"])
+            return original
+
+        with patch.object(torch, "load", side_effect=load_21):
+            self.assertIs(r.read_bank("wisig", 1, np.array([3,9])), original)
+            with self.assertRaisesRegex(ValueError,"Cross-side"):
+                r.read_bank("lora", 1, np.array([3,9]))
+
     def test_source_pairs(self):
         ids = torch.zeros(150,18,4,dtype=torch.long)
         ids[:,:,0] = torch.arange(150)[:,None]
