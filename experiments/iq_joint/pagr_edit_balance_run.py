@@ -30,7 +30,7 @@ def inherited(side, source):
 
 
 def validate(side,k,info):
-    source = q.CONFIG[k][0]
+    source = q.ALL_RECIPES[k][0]
     path,old = inherited(side,source)
     for field in ("side","parent_key","parent","center","steps","seed","recipe_origin",
                   "parameters","real_scalars","state_bytes","U_label_reads","target_reads",
@@ -38,13 +38,13 @@ def validate(side,k,info):
         expected = old["recipe"] if field=="recipe_origin" else old[field]
         if info[field]!=expected:
             raise ValueError("Inconsistent direct ancestry: "+field)
-    if (info["key"]!=k or info["recipe"]!=list(q.CONFIG[k]) or info["new_steps"]!=0
+    if (info["key"]!=k or info["recipe"]!=list(q.ALL_RECIPES[k]) or info["new_steps"]!=0
             or info["source_export"]!=str(path/"final.pt") or info["file_bytes"]!=old["file_bytes"]):
         raise ValueError("Changed frozen fit or different split gain")
 
 
-def restore(side,k):
-    d = ROOT/side/k
+def restore(side,k,*,root=ROOT):
+    d = root/side/k
     info = b.read(d/"frozen.json")
     validate(side,k,info)
     if info["file_bytes"]!=(d/"final.pt").stat().st_size:
@@ -56,15 +56,16 @@ def restore(side,k):
 
 
 @torch.no_grad()
-def prepare(side):
+def prepare(side,*,root=ROOT,recipe=q):
     src = b.source_parent(side)/"R0"/(b.VIEWS[1]+".npy")
     y = b.tensor(np.load(src,mmap_mode="r",allow_pickle=False)[:4,0])
-    for idx,source in enumerate(q.SOURCES):
+    for idx,source in enumerate(recipe.SOURCES):
         inherited(side,source)
         net = parent.restore(side,source).cuda()
         baseline = net(y)
-        for group in (idx*4,idx*4+3):
-            models = {k:q.EditBalance(k,b.N[side]).eval().cuda() for k in q.group_keys(group)}
+        width = len(recipe.PLANS)//8
+        for group in (idx*width,(idx+1)*width-1):
+            models = {k:q.EditBalance(k,b.N[side]).eval().cuda() for k in recipe.group_keys(group)}
             for k,m in models.items():
                 m.load_state_dict(net.state_dict(),strict=True)
             outputs = q.grouped(models,y)
@@ -76,17 +77,17 @@ def prepare(side):
                 torch.testing.assert_close(outputs[k],m(y),rtol=.0001,atol=.0001)
                 torch.testing.assert_close(outputs[k][:1],m(y[:1]),rtol=.001,atol=.001)
         print("REAL_CHECKPOINT_NO_QUERY_PASS",side,source,flush=True)
-    b.save(ROOT/side/"source.json",dict(side=side,sources=list(q.SOURCES),new_steps=0,
+    b.save(root/side/"source.json",dict(side=side,sources=list(recipe.SOURCES),new_steps=0,
            target_reads=0,U_label_reads=0,reserved_MiB=torch.cuda.max_memory_reserved()//2**20))
 
 
-def freeze(side,group):
-    for key in q.group_keys(group):
-        path,old = inherited(side,q.CONFIG[key][0])
-        dest = ROOT/side/key
+def freeze(side,group,*,root=ROOT,recipe=q):
+    for key in recipe.group_keys(group):
+        path,old = inherited(side,recipe.CONFIG[key][0])
+        dest = root/side/key
         dest.mkdir()
         shutil.copyfile(path/"final.pt",dest/"final.pt")
-        info = dict(old,key=key,recipe=list(q.CONFIG[key]),recipe_origin=old["recipe"],
+        info = dict(old,key=key,recipe=list(recipe.CONFIG[key]),recipe_origin=old["recipe"],
                     source_export=str(path/"final.pt"),new_steps=0)
         validate(side,key,info)
         if (dest/"final.pt").stat().st_size!=info["file_bytes"]:
@@ -95,16 +96,16 @@ def freeze(side,group):
         print("FROZEN",side,key,flush=True)
 
 
-def tasks():
+def tasks(*,root=ROOT,recipe=q):
     rows = []
     def add(side,stage,suffix,deps,files):
         rows.append((side+"-"+stage+"-"+suffix,stage,[stage,side,suffix],
-                     [side+"-"+d for d in deps],[ROOT/side/f for f in files]))
+                     [side+"-"+d for d in deps],[root/side/f for f in files]))
     for side in ("lora","wisig"):
         add(side,"prepare","source",[],["source.json"])
-    for group in range(12):
+    for group in range(len(recipe.KEYS)//8):
         g = "G"+str(group)
-        keys = q.group_keys(group)
+        keys = recipe.group_keys(group)
         for side in ("lora","wisig"):
             add(side,"fit",g,["prepare-source"],[k+"/frozen.json" for k in keys])
             add(side,"predict",g,["fit-"+g],[k+"/complete.json" for k in keys])

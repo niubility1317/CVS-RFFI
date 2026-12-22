@@ -1,7 +1,7 @@
 """Zero-update PAGR-Net exports with separate gains for pre/post-decision edits."""
 import torch
 import btl1_adaptive as adaptive
-from panel import PAGR_EDIT_ARMS as KEYS
+from panel import PAGR_EDIT_ARMS as KEYS, PAGR_LCF_ARMS
 
 # (TC1 increment, shared edit, final decision/field edit, adaptive mix).
 # No per-dataset branch and no extra learned coefficients.
@@ -15,6 +15,12 @@ PLANS = (
       for l,r in ((1.,2.),(1.3,1.8),(1.8,1.3),(2.,1.))],
 )
 CONFIG = dict(zip(KEYS, ((k,*plan) for k in SOURCES for plan in PLANS), strict=True))
+LCF_PLANS = tuple((alpha,left,right,mix)
+                  for alpha in (1.04,1.12,1.2,1.28)
+                  for left,right in ((.8,2.),(1.,2.25),(1.2,2.4),(1.4,2.15),(1.6,2.4),(2.,2.))
+                  for mix in (.25,.5))
+LCF_CONFIG = dict(zip(PAGR_LCF_ARMS,(("PGD0",*p) for p in LCF_PLANS),strict=True))
+ALL_RECIPES = {**CONFIG,**LCF_CONFIG}
 
 
 def group_keys(group):
@@ -33,7 +39,7 @@ def render(parts, layer, recipe):
 class EditBalance(adaptive.Adaptive):
     def __init__(self,key,n):
         super().__init__("BAG42",n)
-        self.recipe = CONFIG[key]
+        self.recipe = ALL_RECIPES[key]
 
     def forward(self,y):
         if y.ndim!=2 or y.size(1)!=self.n or y.dtype!=torch.complex64:
@@ -44,7 +50,7 @@ class EditBalance(adaptive.Adaptive):
 @torch.no_grad()
 def grouped(models,y):
     first = next(iter(models.values()))
-    if any(m.recipe!=CONFIG[k] or m.recipe[0]!=first.recipe[0] for k,m in models.items()):
+    if any(m.recipe!=ALL_RECIPES[k] or m.recipe[0]!=first.recipe[0] for k,m in models.items()):
         raise ValueError("Mixed direct parents")
     parts = adaptive.packet(first,y)
     return {k:render(parts,m.adjust,m.recipe) for k,m in models.items()}

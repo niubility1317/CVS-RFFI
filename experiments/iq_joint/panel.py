@@ -184,6 +184,8 @@ PAGR_DIRECT_ARMS = tuple("PGD"+str(i) for i in range(72))
 SCREEN_ARMS += PAGR_DIRECT_ARMS
 PAGR_EDIT_ARMS = tuple("PGE"+str(i) for i in range(96))
 SCREEN_ARMS += PAGR_EDIT_ARMS
+PAGR_LCF_ARMS = tuple("PGT"+str(i) for i in range(48))
+SCREEN_ARMS += PAGR_LCF_ARMS
 
 
 def positions(side, ordinal, count):

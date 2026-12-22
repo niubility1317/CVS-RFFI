@@ -6,6 +6,21 @@ from predict import SCREEN_ARMS, modes
 
 
 class BalanceTests(unittest.TestCase):
+    def test_lcf_only_root_and_scoring(self):
+        import pagr_lcf_gain_run as lcf
+        rows = lcf.tasks()
+        self.assertEqual(len(rows),122)
+        self.assertTrue(all(f.is_relative_to(lcf.ROOT) for row in rows for f in row[4]))
+        self.assertEqual(len(set(lcf.PLANS)),48)
+        self.assertFalse(set(lcf.PLANS).intersection(r.q.PLANS))
+        self.assertEqual(set(k[0] for k in lcf.CONFIG.values()),{"PGD0"})
+        self.assertEqual(tuple(k for g in range(6) for k in lcf.group_keys(g)),lcf.KEYS)
+        for key in lcf.KEYS:
+            self.assertIn(key,SCREEN_ARMS)
+            self.assertEqual(modes(key),["raw","restored"])
+        with self.assertRaises(ValueError):
+            lcf.group_keys(6)
+
     def test_matrix(self):
         rows = r.tasks()
         deps = {x[0]:x[3] for x in rows}
