@@ -31,3 +31,7 @@
 ## RUNNING
 
 N607 VERIFIED。2026-12-23 01:25，执行代码 a1c1c2d68，控制器 PID 1425782。两侧同源 BTL1、BAG42 无查询检查通过，主干冻结保护正常。LoRa C0 至 C5 在 GPU 5、7、3、6、2、4，训练 PID 1426530 至 1426535，均从第 1 步推进至第 10 步。LoRa 增益校准在 GPU 1，WiSig 16 片校准完成，GPU 0 已进入 AB 全量预测。已核对发布归档、编译、父子关系、命令、工作目录、显存和日志增长。详见[执行矩阵与分析](matrix.md)。
+
+## ANALYZED
+
+所有 14 个训练或校准作业组已完成七景预测及评分。[WiSig 结果](wisig/report.md) · [LoRa 结果](lora/report.md)

@@ -1,0 +1,28 @@
+{
+  "status": "ANALYZED",
+  "run": "20261223-phase1-pagr-ablation-wisig-lora-m58-r01",
+  "side": "wisig",
+  "group": "C1",
+  "seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "outputs": [
+    "A0",
+    "A7",
+    "C1_unit",
+    "C1_fixed",
+    "C1_adaptive"
+  ],
+  "truth_last": true
+}
