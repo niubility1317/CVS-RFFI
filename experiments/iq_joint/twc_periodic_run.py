@@ -140,13 +140,17 @@ def source(side,j,ids):
 
 
 def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signature,
-        validate=validate,with_modes=False,accumulate=None):
+        validate=validate,with_modes=False,accumulate=None,
+        parent_loader=parent,source_loader=source,full_teacher=False):
     start = time.monotonic()
-    teacher = parent(side)
+    teacher = parent_loader(side)
     torch.manual_seed(SEED)
     gen = torch.Generator().manual_seed(SEED)
-    prior = features.core(teacher).tc.prior
-    net = (factory(k,b.N[side],prior) if with_modes else factory(k,prior.base)).cuda()
+    if full_teacher:
+        net = factory(k,b.N[side],teacher).cuda()
+    else:
+        prior = features.core(teacher).tc.prior
+        net = (factory(k,b.N[side],prior) if with_modes else factory(k,prior.base)).cuda()
     reader,_,transform,guard = first.frozen_reader(side)
     aux = nn.Linear(64,128).cuda()
     early,late = recipe.groups(net)
@@ -160,7 +164,7 @@ def fit(side,k,*,root=ROOT,factory=q.PeriodicStudent,recipe=q,signature=signatur
     for ep in range(EPOCHS):
         sums = torch.zeros(len(recipe.NAMES),device="cuda")
         for j in torch.randperm(16,generator=gen).tolist():
-            obj = source(side,j,ids)
+            obj = source_loader(side,j,ids)
             for ix,pack in bank.batches(gen):
                 data = {name:v[ix].cuda() for name,v in obj["data"].items()}
                 data["clean_scores"] = obj["clean"][pack].cuda()
