@@ -23,6 +23,10 @@ E_SEEDS = {f"20261222-phase1-lora-star-sg100-fresh50-s{s}-r01": s
            for s in (2026092701, 2026092703)}
 
 
+HOST_RETRY = "20261222-phase1-lora-star-sg100-fresh50-s2026092703-r02"
+E_SEEDS[HOST_RETRY] = 2026092703
+
+
 def row_seed(run_id):
     return E_SEEDS.get(run_id, SEED)
 

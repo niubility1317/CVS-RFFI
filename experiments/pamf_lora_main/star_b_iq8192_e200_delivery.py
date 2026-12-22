@@ -25,7 +25,9 @@ ROWS = {
     **{f"sg100-fresh50-s{seed % 100:02d}-fast": (
            rid, "experiments.pamf_lora_main.star_sg100",
            [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
-       for rid, seed in star_sgfix.E_SEEDS.items()},
+       for rid, seed in star_sgfix.E_SEEDS.items() if rid != star_sgfix.HOST_RETRY},
+    "sg100-fresh50-s03-host-fast": (star_sgfix.HOST_RETRY,
+                                   "experiments.pamf_lora_main.star_sg100", list(range(8))),
     "sgfix-fast": (star_sgfix.RUN, "experiments.pamf_lora_main.star_sgfix", list(range(8))),
     **{f"aligned-s{seed % 100:02d}-fast": (run_id, "experiments.pamf_lora_main.star_b_iq8192_aligned_seeds",
                                          [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
@@ -71,6 +73,8 @@ def publish(repo, output, context, ssh_config, variant):
                                            "pool128": 8500}.get(variant, 7500 if run_id in SEEDS else 10500),
         prefer_idle_gpu=variant.endswith("-fast"),
     )
+    if run_id == star_sgfix.HOST_RETRY:
+        runtime.update(min_free_mib=3400, max_compute_processes=32)
     return release(repo, output, runtime, ssh_config)
 
 

@@ -50,6 +50,8 @@ def configure(run_id):
                    star_sg_taper_bins=[80, 96] if taper else None,
                    star_sg_noise_db=[30, 40] if mode == "noise" else None,
                    star_cache_source_iq=True, gpu_memory_fraction=.32)
+        if run_id == fix.HOST_RETRY:
+            cfg["star_host_iq_cache"] = True
         if mode in MODES:
             cfg.update(star_fresh_probability=MODES[mode], star_fresh_snr_db=[12, 31],
                        star_fresh_phase_ms=1., star_fresh_echo=mode == "echo85")
@@ -59,9 +61,9 @@ def configure(run_id):
 
 
 @torch.no_grad()
-def cache_iq(packets, device):
+def cache_iq(packets, device, *, host=False):
     # Cache only deterministic per-packet RMS normalization, never model outputs.
-    cache = torch.empty((len(packets), 2, 8192), device=device, dtype=torch.float32)
+    cache = torch.empty((len(packets), 2, 8192), device="cpu" if host else device, dtype=torch.float32)
     for start in range(0, len(packets), 256):
         idx = slice(start, start + 256)
         cache[idx] = train.sample_iq(packets, idx, "star_b", device)

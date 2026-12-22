@@ -32,8 +32,8 @@ def configure_common():
 def sample_iq(data, indices, method, device):
     if torch.is_tensor(data) and method == "star_b":
         if isinstance(indices, slice):
-            return data[indices]
-        return data.index_select(0, torch.tensor(indices.tolist(), device=data.device))
+            return data[indices].to(device)
+        return data.index_select(0, torch.tensor(indices.tolist(), device=data.device)).to(device)
     return iq_tensor(np.asarray(data[indices]).copy(), method, device)
 
 
@@ -324,9 +324,11 @@ def train_star(config, device):
         fresh = SourceChannel(config["star_sg100"], device, seed)
     if config.get("star_cache_source_iq"):
         from .star_sg100 import cache_iq, noise_view
-        x, u = cache_iq(x, device), cache_iq(u, device)
-        satellite = tuple(cache_iq(draw, device) for draw in satellite)
-        u_sat = cache_iq(u_sat, device)
+        # Keep normalization on the same device, in the same 256-packet blocks.
+        host = config.get("star_host_iq_cache", False)
+        x, u = cache_iq(x, device, host=host), cache_iq(u, device, host=host)
+        satellite = tuple(cache_iq(draw, device, host=host) for draw in satellite)
+        u_sat = cache_iq(u_sat, device, host=host)
         if config.get("star_sg_noise_db"):
             noise_rng = torch.Generator(device=device).manual_seed(seed + 500)
         print("STAR_SOURCE_CACHE", len(x), len(u), time.monotonic() - started, flush=True)
