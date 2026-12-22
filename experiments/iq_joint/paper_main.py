@@ -59,6 +59,27 @@ def readers(side):
             yield seed, model, exact
 
 
+def paper_windows():
+    import numpy as np
+    import bindings as b
+    from experiments.cric_dura_comparison.evaluation import handle
+    cfg = b.wisig_config("predict")
+    for group,count in b.SPLITS.items():
+        source = Path(cfg["tests"][group]["views_root"])
+        expected = b.RUNS/"20261023-phase1-practical-residual-full2x2-m600-r01"/"data"/"views"/("F0-"+group)
+        if source != expected:
+            raise ValueError("Wrong manuscript population")
+        manifest, ids, idx = handle(source, cfg["classes"])
+        if manifest["channel"] != "residual/post_sync/noeq" or len(ids) != count or idx is None:
+            raise ValueError("Expected WiSig residual paper observations")
+        for view in b.VIEWS:
+            path = Path(manifest["clean_ref"]) if view=="clean" else Path(manifest["observations_root"])/(view+".npy")
+            x = np.load(path, mmap_mode="r", allow_pickle=False)
+            if x.shape != (288000,2,256) or x.dtype != np.float32 or idx.max() >= len(x) or idx.min() < 0:
+                raise ValueError("Wrong residual input dimensions")
+            yield group,view,x[idx,0]+1j*x[idx,1],ids
+
+
 def compute(side):
     import numpy as np
     import torch
@@ -88,7 +109,8 @@ def compute(side):
         batch = 128 if side == "wisig" else 16
         started = time.monotonic()
         data = {s:{} for s in SEEDS}
-        for group, view, x, ids in b.observed(side, panel=False):
+        dataset = paper_windows() if RUN == RESIDUAL else b.observed(side, panel=False)
+        for group, view, x, ids in dataset:
             n = b.SPLITS[group] if side == "wisig" else 2000
             if len(x) != n:
                 raise ValueError("Not the full population")
@@ -137,14 +159,18 @@ STARS = ["20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01","20261222-pha
 
 ORIGINAL = ROOT
 REPLAY = "20261222-phase1-pagr-paper-wisig-m3-r02"
-if HERE.name == REPLAY+"-release":
-    RUN, ROOT, SIDES, STARS = REPLAY, PROJECT/"runs"/REPLAY, ("wisig",), []
+RESIDUAL = "20261222-phase1-pagr-paper-residual-wisig-m3-r01"
+for replay in (REPLAY, RESIDUAL):
+    if HERE.name == replay+"-release":
+        RUN, ROOT, SIDES, STARS = replay, PROJECT/"runs"/replay, ("wisig",), []
 
 
 def free_cards(exclude):
-    if RUN == REPLAY:
+    if RUN in (REPLAY, RESIDUAL):
         prior = json.loads((ORIGINAL/"state.json").read_text())
         exclude.update(gpu for _,gpu in prior["workers"].values() if gpu is not None)
+        if RUN == RESIDUAL:
+            exclude.update([1,4,7])  # Cards already assigned to the three running rows.
     def query(key, fields):
         text = subprocess.check_output(["nvidia-smi","--query-"+key+"="+fields,
                                        "--format=csv,noheader,nounits"],text=True)

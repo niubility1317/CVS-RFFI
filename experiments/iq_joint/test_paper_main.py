@@ -75,3 +75,15 @@ def test_wisig_all_three_readers_string_config_paths(tmp_path,monkeypatch):
     src=SimpleNamespace(tri=SimpleNamespace(load_reader=load))
     monkeypatch.setitem(sys.modules,"experiments.pamf_unrolled_restore",SimpleNamespace(wisig_anchored_window_source=src))
     assert [seed for seed,_,_ in main.readers("wisig")]==list(main.SEEDS)
+
+
+def test_manuscript_route_rejects_full_cache(monkeypatch):
+    from types import SimpleNamespace
+    import bindings as b
+    key=next(iter(b.SPLITS))
+    root=b.RUNS/"20261023-phase1-practical-residual-full2x2-m600-r01"/"data"/"views"/("F0-"+key)
+    monkeypatch.setattr(b,"wisig_config",lambda kind:dict(classes=[],tests={key:dict(views_root=str(root))}))
+    wrong=lambda source,classes:({"channel":"full/post_sync/noeq"},np.arange(b.SPLITS[key]),None)
+    monkeypatch.setitem(sys.modules,"experiments.cric_dura_comparison.evaluation",SimpleNamespace(handle=wrong))
+    with pytest.raises(ValueError,match="residual"):
+        next(main.paper_windows())

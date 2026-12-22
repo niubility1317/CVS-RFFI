@@ -63,7 +63,8 @@ def load(folder,side,arm,archive):
     pred,ids=validate(folder,side,arm,SPLITS)
     cfg=wisig_config("score")
     for ordinal,group in enumerate(SPLITS):
-        expected_ids=np.asarray(handle(WFULL/group,cfg["classes"])[1])
+        source = cfg["tests"][group]["views_root"] if arm.startswith("BAG42-s") and folder.parents[1].name == "20261222-phase1-pagr-paper-residual-wisig-m3-r01" else WFULL/group
+        expected_ids=np.asarray(handle(source,cfg["classes"])[1])
         if arm in SCREEN_ARMS:
             expected_ids=expected_ids[positions(side,ordinal,len(expected_ids))]
         if not np.array_equal(ids[group],expected_ids):
