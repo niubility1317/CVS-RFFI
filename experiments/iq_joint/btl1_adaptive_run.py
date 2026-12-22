@@ -1,4 +1,5 @@
 """Fit packet-dependent corrections of the eight original BTL1 compact models."""
+import shutil
 import time
 import sys
 
@@ -15,7 +16,8 @@ from lcd6_shared_dispatch import dispatch
 from predict import decide
 from sfx5_mobile import size
 
-ROOT = b.RUNS/"20261222-phase1-btl1-adaptive-wisig-lora-m48-r01"
+ORIGINAL = b.RUNS/"20261222-phase1-btl1-adaptive-wisig-lora-m48-r01"
+ROOT = b.RUNS/"20261222-phase1-btl1-adaptive-wisig-lora-m48-r02"
 
 
 def inherited(side,k):
@@ -90,6 +92,9 @@ def prepare(side):
 
 
 def source_batches(side):
+    if side=="wisig":
+        import rx_run
+        rx_run.bind()
     ids = prior.bank.bank.r.bank.ids_for(side)
     assigned = torch.cat([prior.bank.packet_ids(j,ids) for j in range(16)])
     if assigned.unique().numel()!=4800 or assigned.min()<b.ROLES[side][0]:
@@ -131,6 +136,25 @@ def freeze(side,group):
         print("FROZEN",side,k,meta["parameters"],flush=True)
 
 
+def completed_lora(group):
+    state = b.read(ORIGINAL/"state.json")
+    if state["running"] or f"lora-fit-G{group}" not in state["done"]:
+        raise ValueError("No completed LoRa fit at handoff")
+    if any("-predict-" in t or "-score-" in t for t in state["done"]):
+        raise ValueError("Original owner entered evaluation")
+    for key in q.group_keys(group):
+        source = ORIGINAL/"lora"/key
+        meta = b.read(source/"frozen.json")
+        validate("lora",key,meta)
+        if (source/"final.pt").stat().st_size!=meta["file_bytes"]:
+            raise ValueError("Incomplete LoRa fit")
+        dest = ROOT/"lora"/key
+        dest.mkdir()
+        shutil.copyfile(source/"final.pt",dest/"final.pt")
+        shutil.copyfile(source/"frozen.json",dest/"frozen.json")
+        print("REUSED",key,meta["parameters"],flush=True)
+
+
 def tasks():
     return routine.tasks(root=ROOT,recipe=q)
 
@@ -149,6 +173,8 @@ class Capacity:
 
     def __call__(self,job,running):
         _,stage,(_,side,_),_,_ = job
+        if side=="lora" and stage=="fit":
+            return [None] if sum(g is None for _,g,_,_ in running.values())<3 else []
         choices = prior.bank.gpu_choices(job,running,budget=required)
         now = time.monotonic()
         key = (stage,side)
@@ -168,6 +194,8 @@ if __name__=="__main__":
         if mode=="score":
             from score_lcd6_shared import run
             run(side,key,ROOT,q.KEYS,controls=("SFX5",))
+        elif mode=="fit" and side=="lora":
+            completed_lora(int(key[1:]))
         elif mode=="fit":
             freeze(side,int(key[1:]))
         else:
