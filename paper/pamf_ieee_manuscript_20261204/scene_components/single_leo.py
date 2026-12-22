@@ -7,7 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import build_components as sh
 from build_ground_scenes import line
 from build_onboard import walk, xy
-from refine_ground import device, label, link
+from refine_ground import (DATA_BLUE, FINE_PALETTE, RF_OCHRE, device, fine_glyph,
+                           fine_ink, label, link)
 from refine_onboard import TONE, NAVY, BLUE, RED
 
 G, dot, box = sh.group, sh.circ, sh.rect
@@ -36,10 +37,12 @@ def building(x, top, w, bottom, shade='#E2E8EB'):
     return s
 
 
-def spacecraft():
+def spacecraft(fine):
     body = sh.satellite('B').split('>',1)[1].rsplit('</g>',1)[0]
-    for a,b in zip(('#1D3449','#477A9C','#D7E6EF','#CB6937'), TONE):
+    for a,b in zip(('#1D3449','#477A9C','#D7E6EF','#CB6937'), FINE_PALETTE if fine else TONE):
         body = body.replace(a,b)
+    if fine:
+        body = fine_glyph(body,1.76,W)
     return G('leo-receiver',body,f'translate({xy(RX)}) rotate(15) scale(1.76) translate(-64 -82)')
 
 
@@ -49,16 +52,18 @@ def processing(show_device_labels):
     for x,t,c in [(118,'Received IQ',NAVY),(348,'DURA',BLUE),(541,'PAMF',BLUE),(732,'Tx ID',NAVY)]:
         s += label(x,99,t,30,c)
     for a,b in [(217,278),(412,473),(607,665)]:
-        s += link((a,89),(b,89),BLUE,2.8,13)
+        s += link((a,89),(b,89),BLUE,2.8,13 if show_device_labels else 11)
     if show_device_labels:
         s += label(1062,201,'LEO satellite',27,NAVY)
+    if not show_device_labels:
+        s = fine_ink(s,.70).replace(BLUE,DATA_BLUE)
     return G('onboard-inference', s)
 
 
-def background_links():
+def background_links(fine):
     s = ''
     for a,b in [((215,187),(883,157)),((750,447),(913,180)),((1017,481),(928,181))]:
-        s += link(a,b,AUX,2.4,12)
+        s += link(a,b,AUX,1.65 if fine else 2.4,10 if fine else 12)
     return G('other-uplinks',s)
 
 
@@ -82,16 +87,18 @@ def obstruction():
     return G('blocked-direct-ray',s)
 
 
-def mirror_path():
+def mirror_path(fine):
     image_x = 2*LEFT-TX[0]
     y = TX[1]+(RX[1]-TX[1])*(LEFT-image_x)/(RX[0]-image_x)
     p = LEFT,y
-    s = link(walk(TX,p,45),walk(p,TX,21),AMBER,3.7,15)
+    s = link(walk(TX,p,45),walk(p,TX,21),AMBER,3.7,12 if fine else 15)
     s += line(f'M{xy(walk(p,TX,22))}L{xy(p)}',AMBER,3.7)
-    s += link(p,walk(RX,p,20),AMBER,3.7,16)
-    s += dot(*p,6.3,AMBER,'white',1.8)
+    s += link(p,walk(RX,p,20),AMBER,3.7,12 if fine else 16)
+    s += dot(*p,4.6 if fine else 6.3,AMBER,'white',1.8)
     s += G('reflection-caption',label(0,-12,'Wall reflection',27,AMBER),
            'translate(375 325) rotate(-16.55)')
+    if fine:
+        s = fine_ink(s,.61).replace(AMBER,RF_OCHRE)
     return G('wall-reflected-ray',s)
 
 
@@ -107,13 +114,17 @@ def scattering():
 
 
 def draw(multi):
-    s = earth()+processing(show_device_labels=multi)+spacecraft()+background_links()+structures()
-    s += obstruction()+mirror_path()
+    fine = not multi
+    s = fine_ink(earth(),.62) if fine else earth()
+    s += processing(show_device_labels=multi)+spacecraft(fine)+background_links(fine)
+    s += fine_ink(structures()+obstruction(),.62) if fine else structures()+obstruction()
+    s += mirror_path(fine)
     if multi:
         s += scattering()
     for name,x,y,k in [('plane',139,181,1.22),('ship',1068,522,1.26),
                        ('dish',720,495,1.10),('tower',312,479.24,1.26)]:
-        obj = device(name,x,y,k,TONE,'tx-'+name)
+        obj = device(name,x,y,k,FINE_PALETTE if fine else TONE,'tx-'+name,
+                     panel_width=W if fine else None)
         s += G('ship-heading',obj,'rotate(6 1068 522)') if name=='ship' else obj
     if multi:
         s += label(312,565,'Reference Tx',27)

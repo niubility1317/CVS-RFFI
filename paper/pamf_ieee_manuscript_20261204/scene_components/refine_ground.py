@@ -15,6 +15,22 @@ WHITE = '#FFFFFF'
 BACK = '#EEF0F1'
 FONTS = 'Times New Roman'
 C = (520,288)
+# Stroke targets are specified for a plate 1040 units wide. Keep glyphs
+# equally fine when the same equipment is enlarged in the inference panel.
+FINE_PALETTE = ('#304D62','#88A9BB','#E2ECF1','#C17B4B')
+DATA_BLUE, RF_OCHRE = '#216589', '#AE6239'
+
+
+def fine_ink(svg, factor):
+    def stroke(m):
+        width = float(m[1])
+        return f'stroke-width="{width*factor:.3f}"' if width else m[0]
+    return re.sub(r'stroke-width="([\d.]+)"', stroke, svg)
+
+
+def fine_glyph(svg, scale, panel_width):
+    # 1.38 units for an ordinary outline, with thinner internal details.
+    return fine_ink(svg, 1.38/2.5 * panel_width/(W*scale))
 
 
 def label(x,y,t,size=26,c=INK,anchor='middle',face=FONTS):
@@ -42,7 +58,7 @@ def link(a,b,c,w,tip,dash='',bend=0):
     return line(run,c,w,dash)+head(q,b,c,tip)
 
 
-def device(k,x,y,scale,theme,key):
+def device(k,x,y,scale,theme,key,*,panel_width=None):
     fn={'dish':shape.dish,'ship':shape.ship,'tower':shape.tower,
         'field':shape.field_station,'car':shape.vehicle,'buoy':shape.buoy,
         'plane':shape.aircraft}[k]
@@ -50,7 +66,10 @@ def device(k,x,y,scale,theme,key):
     artwork=re.sub(' id="[^"]+"','',artwork)
     for src,dst in zip(('#1D3449','#477A9C','#D7E6EF','#CB6937'),theme):
         artwork=artwork.replace(src,dst)
-    artwork=re.sub(r'stroke-width="([\d.]+)"',lambda m:f'stroke-width="{float(m[1])*1.18:.2f}"',artwork)
+    if panel_width:
+        artwork=fine_glyph(artwork,scale,panel_width)
+    else:
+        artwork=re.sub(r'stroke-width="([\d.]+)"',lambda m:f'stroke-width="{float(m[1])*1.18:.2f}"',artwork)
     return G(key,artwork,f'translate({x} {y}) scale({scale}) translate(-64 -46)')
 
 
@@ -186,9 +205,9 @@ SITES={
    ('plane',409,92,.72,(457,100),(490,118)),('tower',630,92,.72,(603,99),(550,118))]),
  ((730,224),(0,41),(696,225),(567,267),[
    ('car',879,227,.72,(832,228),(760,227)),('field',816,166,.64,(781,191),(750,210))]),
- ((674,398),(0,42),(640,381),(579,296),[
+ ((674,398),(0,42),(652,373),(580,289),[
    ('buoy',798,444,.70,(757,433),(704,406)),('ship',837,366,.79,(784,371),(702,393))]),
- ((366,398),(0,42),(400,381),(461,296),[
+ ((366,398),(0,42),(388,373),(460,289),[
    ('car',218,371,.73,(268,379),(336,393)),('field',261,447,.70,(300,430),(336,408))]),
  ((310,224),(0,41),(344,225),(473,267),[
    ('dish',164,225,.79,(199,226),(280,227)),('tower',231,168,.66,(254,188),(289,210))])
@@ -209,22 +228,34 @@ SITES={
 
 def scene(style):
     primary,rf,theme={
-        1:('#245D89','#657785',('#405365','#94AEBD','#DEE8ED','#9BAFBA')),
+        1:(DATA_BLUE, RF_OCHRE, FINE_PALETTE),
         2:('#166B70','#916443',('#354F61','#6D93A8','#DFE9EF','#C08250')),
-        3:('#1C5D76','#B66539',('#294457','#7096AB','#E3EAF0','#C77A48')),
+        3:(DATA_BLUE, RF_OCHRE, FINE_PALETTE),
         4:('#195882','#606E78',('#354E61','#86A4B5','#D7E4EB','#BB764F'))
     }[style]
-    content=terrain(style)
+    fine=style in (1,3)
+    content=fine_ink(terrain(style),.72) if fine else terrain(style)
     for n,(pos,tag,origin,dest,txs) in enumerate(SITES[style],1):
         lines=''
         devices=''
         for m,(kind,x,y,k,a,b) in enumerate(txs,1):
-            lines+=G(f'rf-{n}-{m}',link(a,b,rf,2.6,11,'5.8 5.5'))
-            devices+=device(kind,x,y,k,theme,f'tx-{n}-{m}-{kind}')
+            lines+=G(f'rf-{n}-{m}',link(a,b,rf,1.45 if fine else 2.6,9 if fine else 11,'5.8 5.5'))
+            devices+=device(kind,x,y,k,theme,f'tx-{n}-{m}-{kind}',panel_width=W if fine else None)
         bend=(0,3,-4,0,-3,4)[n] if style==2 else 0
-        data=G('samples-'+str(n),link(origin,dest,primary,3.6,14,bend=bend))
-        content+=G(f'region-{n}',lines+data+devices+radio(*pos,n,style,primary,tag))
-    content+=hub(style,*C)+legend(style,primary,rf)
+        data=G('samples-'+str(n),link(origin,dest,primary,1.95 if fine else 3.6,11 if fine else 14,bend=bend))
+        if fine:
+            receiver=fine_ink(radio(*pos,n,1,primary,tag),.58)
+        else:
+            receiver=radio(*pos,n,style,primary,tag)
+        content+=G(f'region-{n}',lines+data+devices+receiver)
+    if fine:
+        content+=fine_ink(hub(1,*C),.63)
+        content+=G('link-key',link((279,595),(342,595),rf,1.45,9,'5.8 5.5')+
+                   label(357,603,'RF signals',25,INK,'start')+
+                   link((565,595),(628,595),primary,1.95,11)+
+                   label(644,603,'IQ samples',25,INK,'start'))
+    else:
+        content+=hub(style,*C)+legend(style,primary,rf)
     return shape.wrap(W,H,content,'Source data collection for ground training')
 
 
