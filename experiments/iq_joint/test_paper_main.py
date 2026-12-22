@@ -32,3 +32,19 @@ def test_seven_views_per_seed_before_truth(tmp_path):
     np.savez(path,**arrays)
     with pytest.raises(KeyError):
         score.validate(tmp_path,"lora",arm,{"rx":3})
+
+
+def test_queue_only_uses_free_memory_and_does_not_share_cards(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    monkeypatch.setattr(main, "ROOT",tmp_path/"out")
+    monkeypatch.setattr(main.subprocess, "check_output",lambda *a,**k:"0, 6720\n1, 3900\n2, 1000\n3, 9810\n4, 5000\n")
+    jobs=[]
+    def start(cmd,**kwargs):
+        jobs.append((cmd,kwargs["env"]["CUDA_VISIBLE_DEVICES"]))
+        return SimpleNamespace(pid=42,poll=lambda:0)
+    monkeypatch.setattr(main.subprocess, "Popen",start)
+    monkeypatch.setattr(main.time,"sleep",lambda *a:None)
+    main.dispatch()
+    assert [gpu for _,gpu in jobs]==["3","0","4","1","",""]
+    assert [p[-2] for p,_ in jobs[:2]]==main.STARS
+    assert all(p[-2]=="score" for p,_ in jobs[-2:])

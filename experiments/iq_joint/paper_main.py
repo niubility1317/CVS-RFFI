@@ -132,29 +132,27 @@ def score_side(side):
         score(ROOT/side/name(seed), side, name(seed), archive if side=="lora" else None)
     print("SCORED_COMPLETE",side,flush=True)
 
+STARS = ["20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01","20261222-phase1-lora-star-sg100-fresh50-s2026092703-r01"]
+
+
 def free_cards(exclude):
     def query(key, fields):
         text = subprocess.check_output(["nvidia-smi","--query-"+key+"="+fields,
                                        "--format=csv,noheader,nounits"],text=True)
         return [row.replace(" ","").split(",") for row in text.splitlines()]
-    processes = [x[0] for x in query("compute-apps","gpu_uuid")]
-    for rid in ["20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01","20261222-phase1-lora-star-sg100-fresh50-s2026092703-r01"]:
-        state = PROJECT / "runs" / rid / "state.json"
-        if state.is_file():
-            info = json.loads(state.read_text())
-            if info["status"] in ("SOURCE_SMOKE","RUNNING"):
-                exclude.add(info["gpu"])
-    return sorted([(int(free),int(i)) for i,uuid,free in query("gpu","index,uuid,memory.free")
-                   if int(i) not in exclude and processes.count(uuid)<2],reverse=True)
+    return sorted([(int(free),int(i)) for i,free in query("gpu","index,memory.free")
+                   if int(i) not in exclude],reverse=True)
 
 
 def dispatch():
     ROOT.mkdir(exist_ok=False)
-    running, phases, failed = {}, dict.fromkeys(SIDES, "WAITING_GPU"), []
+    running, phases, failed = {}, dict.fromkeys((*SIDES,*STARS), "WAITING_GPU"), []
     def launch(side,stage,gpu):
         env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if gpu is None else str(gpu),
                    OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
         cmd = [sys.executable, "-Bu", str(HERE/"paper_main.py"),stage,side]
+        if side in STARS:
+            cmd = [sys.executable, "-Bu", str(HERE/"star_resume.py"), side, str(gpu)]
         with (ROOT/f"{side}-{stage}.log").open("x") as f:
             proc = subprocess.Popen(cmd,cwd=HERE,env=env,stdin=subprocess.DEVNULL,
                                     stdout=f,stderr=subprocess.STDOUT)
@@ -171,22 +169,28 @@ def dispatch():
             if result:
                 failed.append([side,phases[side],result])
                 phases[side]="FAILED"
+            elif side in STARS:
+                phases[side]="PREDICTIONS_FROZEN"
             elif phases[side]=="predict":
                 launch(side,"score",None)
             else:
                 phases[side]="SCORED_COMPLETE"
-        if not failed and "WAITING_GPU" in phases.values():
+        if "WAITING_GPU" in phases.values():
             available=free_cards({gpu for proc,gpu in running.values() if gpu is not None})
-            for side in ("lora","wisig"):
+            for side in (*STARS,"lora","wisig"):
+                if side in SIDES and any(f[0] in SIDES for f in failed):
+                    if phases[side]=="WAITING_GPU":
+                        phases[side]="STOPPED"
+                    continue
                 if phases[side]!="WAITING_GPU":
                     continue
-                if available and available[0][0]>={"lora":4400,"wisig":2400}[side]:
-                    launch(side,"predict",available.pop(0)[1])
+                if available and available[0][0]>={"lora":4400,"wisig":2400}.get(side,6500):
+                    launch(side,"star" if side in STARS else "predict",available.pop(0)[1])
         state=dict(run=RUN,phases=phases,workers={k:[p.pid,g] for k,(p,g) in running.items()},failed=failed)
         pending=ROOT/"pending.json"
         pending.write_text(json.dumps(state))
         pending.replace(ROOT/"state.json")
-        if not running and (failed or "WAITING_GPU" not in phases.values()):
+        if not running and "WAITING_GPU" not in phases.values():
             break
         time.sleep(20)
     if failed:
