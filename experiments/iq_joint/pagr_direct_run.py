@@ -233,12 +233,11 @@ def bag_reference(side):
 
 
 @torch.no_grad()
-def predict(side,group):
-    root = ROOT
-    keys = q.group_keys(group)
-    students = {k:restore(side,k).cuda() for k in keys}
+def predict(side,group,*,root=ROOT,recipe=q,loader=restore):
+    keys = recipe.group_keys(group)
+    students = {k:loader(side,k).cuda() for k in keys}
     def evaluate(y):
-        return q.grouped(students,y)
+        return recipe.grouped(students,y)
     reference = bag_reference(side).cuda()
     ref,exact,_ = b.get_reader(side)
     guard = FrozenStudy("FG04")
@@ -284,15 +283,15 @@ def predict(side,group):
         print("PREDICTIONS_FROZEN",side,k,flush=True)
 
 
-def score_one(side,key):
+def score_one(side,key,*,root=ROOT,keys=q.KEYS):
     from score_lcd6_shared import HISTORY, validate as verify, load as truth, score, compare
-    if key not in q.CONFIG:
+    if key not in keys:
         raise ValueError("Unknown direct model")
     sys.path.insert(0,str(b.SIM))
     from experiments.pamf_lora_main.data import TARGET
     groups = b.SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
     archive = HISTORY/"official-target.zip" if side=="lora" else None
-    d = ROOT/side/key
+    d = root/side/key
     a,ids = verify(d,side,key,groups)
     base,order = verify(BAG/side/"BAG42",side,"BAG42",groups)
     if (not np.array_equal(a[:,:,0],base[:,:,0])

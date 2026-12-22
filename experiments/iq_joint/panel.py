@@ -182,6 +182,8 @@ SCREEN_ARMS = BTL_ADAPTIVE_ARMS + BTL_SPLIT_ARMS + BTL_RESIDUAL_ARMS + BTF_FACTO
 
 PAGR_DIRECT_ARMS = tuple("PGD"+str(i) for i in range(72))
 SCREEN_ARMS += PAGR_DIRECT_ARMS
+PAGR_EDIT_ARMS = tuple("PGE"+str(i) for i in range(96))
+SCREEN_ARMS += PAGR_EDIT_ARMS
 
 
 def positions(side, ordinal, count):
