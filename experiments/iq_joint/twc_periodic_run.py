@@ -271,7 +271,7 @@ def required(stage,side):
     return max(6800 if side=="lora" else 3500,int(reserved*1.15)+850)
 
 
-def gpu_choices(job,running,*,budget=required,priority=None,other_queues=()):
+def gpu_choices(job,running,*,budget=required,priority=None,other_queues=(),defer_pending=True):
     _,stage,(_,side,_),_,_ = job
     def query(label):
         text = subprocess.check_output(["nvidia-smi","--query-"+label,
@@ -294,6 +294,8 @@ def gpu_choices(job,running,*,budget=required,priority=None,other_queues=()):
             if card is not None:
                 gap = max(0,queue.required(mode,who)-usage.get(pid,0))
                 reserved[card] = reserved.get(card,0)+gap
+        if not defer_pending:
+            continue
         pending.extend(queue.required('fit',side) for side in b.SIDES
                        if any(k.startswith(side+'-fit-') for k in other['pending']))
     for idx,free,busy in query("gpu=index,memory.free,utilization.gpu"):
