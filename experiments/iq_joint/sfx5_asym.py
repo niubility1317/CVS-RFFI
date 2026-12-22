@@ -57,7 +57,7 @@ def resolve(block,left,right,kind):
 
 
 @torch.no_grad()
-def collect(model, batches):
+def collect(model, batches, *, pairs=None, observe=None):
     """Activation moments include an intercept for least-squares reconstruction."""
     moments, handles = [], []
     def hook(index, kind):
@@ -76,12 +76,12 @@ def collect(model, batches):
             moments[index] = g if moments[index] is None else moments[index]+g
         return record
     try:
-        for i,args in enumerate(layers(model)):
+        for i,args in enumerate(layers(model) if pairs is None else pairs):
             _,target = resolve(*args)
             moments.append(None)
             handles.append(target.register_forward_pre_hook(hook(i,args[3])))
         for y in batches:
-            model(y)
+            (model if observe is None else observe)(y)
     finally:
         for h in handles:
             h.remove()
@@ -138,9 +138,9 @@ def fold(a,b,keep,kind,moment):
 
 
 @torch.no_grad()
-def prune(model, budget, moments=None):
+def prune(model, budget, moments=None, *, pairs=None, widths=None):
     # Perform surgery on CPU. All modules are subsequently moved by the caller.
-    pairs = list(layers(model))
+    pairs = list(layers(model)) if pairs is None else pairs
     if moments is not None and len(moments)!=len(pairs):
         raise ValueError("Wrong calibration depth")
     for i,(block,left,right,kind) in enumerate(pairs):
@@ -151,7 +151,7 @@ def prune(model, budget, moments=None):
                 continue
             keep = a.out_channels//2
         else:
-            keep = BUDGETS[budget][kind]
+            keep = (BUDGETS[budget] if widths is None else widths)[kind]
         if kind in (5,6,7):
             if keep==a.weight.size(2):
                 continue
