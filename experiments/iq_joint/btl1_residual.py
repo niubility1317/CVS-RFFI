@@ -82,13 +82,14 @@ def objective(net,k,aux,data,reader,transform,side,progress):
     def distance(x,t):
         return ((x-phase_fit(t,x))/scale).abs().square().mean(1)
 
+    ablation = getattr(net, "ablation", None)
     errors = distance(out,target)
     wave = errors.mean()+.3*errors[-2:].mean()
     base = distance(obs,data["observation"]).mean()
     split = style in ("edits","boundary")
     anchor = distance(z,data["tc"] if split else data["anchor"]).mean()
     correction = wave.new_zeros(())
-    if split:
+    if split and ablation != "C3":
         # Instead of imitating the two original direction branches, supervise
         # the edit before the decision and the full final change from that edit.
         v = data["anchor"]-data["tc"]
@@ -102,17 +103,21 @@ def objective(net,k,aux,data,reader,transform,side,progress):
     def profile(x):
         return (spectrum(x/scale).abs()+.025).log()
     spec = F.smooth_l1_loss(profile(out),profile(target))
-    scores,feature = b.forward(reader,transform(out),side)
-    original,clean = data["teacher_scores"],data["clean_scores"]
-    hint = 1-F.cosine_similarity(feature.flatten(1),data["teacher_feature"],dim=1)
-    soft = (logits_kd(scores,original)+.5*hint).mean()
-    guard,_ = axial.protection(scores,clean,original)
-    confidence,label = clean.softmax(1).max(1)
-    old = axial.margin(original,label)
-    current = axial.margin(scores,label)
-    trusted = (confidence>=.90)*confidence
-    weak = (old>0.)&(old<1.5)
-    boundary = (trusted*weak*F.softplus(.25-current)).mean()
+    soft = guard = boundary = wave.new_zeros(())
+    if ablation != "C1":
+        scores,feature = b.forward(reader,transform(out),side)
+        original = data["teacher_scores"]
+        hint = 1-F.cosine_similarity(feature.flatten(1),data["teacher_feature"],dim=1)
+        soft = (logits_kd(scores,original)+.5*hint).mean()
+        if ablation != "C2":
+            clean = data["clean_scores"]
+            guard,_ = axial.protection(scores,clean,original)
+            confidence,label = clean.softmax(1).max(1)
+            old = axial.margin(original,label)
+            current = axial.margin(scores,label)
+            trusted = (confidence>=.90)*confidence
+            weak = (old>0.)&(old<1.5)
+            boundary = (trusted*weak*F.softplus(.25-current)).mean()
     timing = F.kl_div(logit.log_softmax(1),data["logit"].softmax(1),reduction="batchmean")
     early = ((raw-data["initial"])/rms(y)).abs().square()
     whole,tail = early.mean(),early[:,-24:].mean()

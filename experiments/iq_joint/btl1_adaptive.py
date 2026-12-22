@@ -28,12 +28,16 @@ def packet(model,y):
     initial,logit = model.core.observe(y)
     out,obs,z,edits,h = model.run(y,initial,logit)
     # Predictor inputs are all available in a single forward, even at batch size one.
+    return packet_features(initial,logit,out,obs,z,edits,h)
+
+
+def packet_features(initial,logit,out,obs,z,edits,h):
     vectors = torch.stack((obs-initial,z-obs,edits[:,0],edits[:,1]),1)
     scale = rms(out)
     t = vectors/scale[:,None]
-    gram = torch.bmm(t,t.conj().transpose(1,2)).real/y.shape[1]
+    gram = torch.bmm(t,t.conj().transpose(1,2)).real/out.shape[1]
     level = gram.diagonal(dim1=1,dim2=2).clamp_min(1.e-10).sqrt()
-    i,j = torch.triu_indices(BASIS,BASIS,offset=1,device=y.device)
+    i,j = torch.triu_indices(BASIS,BASIS,offset=1,device=out.device)
     correlation = gram[:,i,j]/(level[:,i]*level[:,j])
     x = torch.cat((h.mean(1),level.log()*.25,correlation,logit.softmax(1)[:,1:]),1)
     return out,vectors,x,gram
@@ -63,8 +67,13 @@ class Adaptive(base.Student):
 
 @torch.no_grad()
 def fit(model,batches):
-    # The four directions are not orthogonal. Solve the joint real least-squares
-    # problem from sufficient statistics rather than estimating four ratios.
+    lhs,rhs,count = moments(model,batches)
+    return solve(lhs,rhs,count).reshape(BASIS,FEATURES+1),count
+
+
+@torch.no_grad()
+def moments(model,batches,*,observe=None):
+    # Use identical joint normal equations for full and restricted feature sets.
     d = FEATURES+1
     device = next(model.parameters()).device
     lhs = torch.zeros(BASIS*d,BASIS*d,dtype=torch.float64,device=device)
@@ -72,6 +81,8 @@ def fit(model,batches):
     count = 0
     for y,teacher in batches:
         out,v,x,g = packet(model,y)
+        if observe is not None:
+            observe(x)
         scale = rms(out)
         target = (phase_fit(teacher,out)-out)/scale
         corr = ((v/scale[:,None]).conj()*target[:,None]).real.mean(-1)
@@ -84,11 +95,15 @@ def fit(model,batches):
         count += y.size(0)
     if count==0 or not lhs.isfinite().all() or not rhs.isfinite().all():
         raise ValueError("Invalid BTL1 regression data")
+    return lhs,rhs,count
+
+
+def solve(lhs,rhs,count):
     diag = lhs.diag().clamp_min(count*1.e-8)
     weight = torch.linalg.solve(.5*(lhs+lhs.T)+.005*torch.diag(diag),rhs)
     if not weight.isfinite().all():
         raise ValueError("Invalid gain weights")
-    return weight.float().reshape(BASIS,d).cpu(),count
+    return weight.float().cpu()
 
 
 @torch.no_grad()

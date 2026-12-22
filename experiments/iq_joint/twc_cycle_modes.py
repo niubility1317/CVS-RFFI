@@ -138,7 +138,7 @@ class ModalStudent(mp.MultipathStudent):
             raw = raw*rotation.conj()
             aligned = aligned*rotation.conj()
         ref = coherent(aligned,period)
-        count = 3 if self.kind=="third" else 2
+        count = getattr(self, "refinement_steps", 3 if self.kind=="third" else 2)
         edits = 0
         for _ in range(count):
             u = z/scale
