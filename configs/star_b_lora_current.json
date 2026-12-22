@@ -50,8 +50,8 @@
     "batch_size_labeled": 16,
     "batch_size_unlabeled": 32,
     "epochs": 100,
-    "source_l_satellite": "Two cached full-packet source L draws",
-    "source_u_satellite": "One cached full-packet source U draw with TX labels hidden",
+    "source_l_satellite": "Two full-packet source-L draws, replaced online with probability 0.5 during training",
+    "source_u_satellite": "One full-packet source-U draw, replaced online with probability 0.5 during training. TX labels hidden.",
     "source_satellite_ce_weight": 0.68,
     "pl_confidence_threshold": 0.95,
     "pl_active_after_epoch": 40,
@@ -80,65 +80,77 @@
     "selection": "E76-E100 inference EMA, followed by source-L BN re-estimation using clean and both satellite draws. E40 teacher calibrated on source V."
   },
   "metrics": {
-    "seed_count": 1,
-    "aggregation": "Single model seed. Equal weights across six satellite scenes, excluding clean.",
+    "seed_count": 3,
+    "aggregation": "Mean and sample SD across three fixed-split model seeds, six scenes averaged per seed. Clean reported separately.",
     "source_l_n_per_seed": 2800,
     "source_v_n_per_seed": 12000,
     "target_clean_n_per_seed": 30000,
     "target_receivers": 15,
     "source_l_accuracy": 1,
-    "source_v_accuracy": 0.9138333333333334,
-    "target_clean_accuracy": 0.9089333333333334,
-    "target_clean_correct": 27268,
-    "target_clean_macro_f1": 0.9076442959358243,
-    "target_six_accuracy": 0.6734666666666667,
-    "target_six_macro_f1": 0.6675656609962268,
-    "training_seconds": 2647.1764555787668,
-    "active_pl_accepted": 219772,
-    "active_pl_exposed": 336000,
-    "active_pl_acceptance": 0.6540833333333333,
+    "source_l_accuracy_sample_sd": 0,
+    "source_v_accuracy": 0.9224166666666668,
+    "source_v_accuracy_sample_sd": 0.0076271627169682684,
+    "target_clean_accuracy": 0.9210888888888888,
+    "target_clean_accuracy_sample_sd": 0.010775349096347062,
+    "target_clean_macro_f1": 0.9205390158719231,
+    "target_clean_macro_f1_sample_sd": 0.011400731587659935,
+    "target_six_accuracy": 0.6769148148148147,
+    "target_six_accuracy_sample_sd": 0.00498282337702078,
+    "target_six_macro_f1": 0.6733171600599753,
+    "target_six_macro_f1_sample_sd": 0.007150969339062271,
+    "training_seconds": 2803.829362140658,
+    "training_seconds_sample_sd": 231.38808684051438,
+    "active_pl_acceptance": 0.6671279761904761,
+    "active_pl_acceptance_sample_sd": 0.030462374071239456,
     "views": {
       "clean": {
-        "n": 30000,
-        "correct": 27268,
-        "accuracy": 0.9089333333333334,
-        "macro_f1": 0.9076442959358243
+        "n_per_seed": 30000,
+        "accuracy": 0.9210888888888888,
+        "accuracy_sample_sd": 0.010775349096347168,
+        "macro_f1": 0.9205390158719231,
+        "macro_f1_sample_sd": 0.011400731587659935
       },
       "practical_high": {
-        "n": 30000,
-        "correct": 24804,
-        "accuracy": 0.8268,
-        "macro_f1": 0.8216760663007149
+        "n_per_seed": 30000,
+        "accuracy": 0.8302333333333335,
+        "accuracy_sample_sd": 0.003960779945639226,
+        "macro_f1": 0.8270800172091919,
+        "macro_f1_sample_sd": 0.005892223746293386
       },
       "practical_mid": {
-        "n": 30000,
-        "correct": 22757,
-        "accuracy": 0.7585666666666666,
-        "macro_f1": 0.7529151452397432
+        "n_per_seed": 30000,
+        "accuracy": 0.7608777777777777,
+        "accuracy_sample_sd": 0.005077765621186595,
+        "macro_f1": 0.7574456869256689,
+        "macro_f1_sample_sd": 0.0070994106298215565
       },
       "practical_low_suburban": {
-        "n": 30000,
-        "correct": 20524,
-        "accuracy": 0.6841333333333334,
-        "macro_f1": 0.6762547662452867
+        "n_per_seed": 30000,
+        "accuracy": 0.6864555555555557,
+        "accuracy_sample_sd": 0.006851790790518713,
+        "macro_f1": 0.6819785114611365,
+        "macro_f1_sample_sd": 0.00943865742876805
       },
       "practical_high_urban": {
-        "n": 30000,
-        "correct": 23439,
-        "accuracy": 0.7813,
-        "macro_f1": 0.7759066941748964
+        "n_per_seed": 30000,
+        "accuracy": 0.7875444444444444,
+        "accuracy_sample_sd": 0.0070139807474733015,
+        "macro_f1": 0.7842013261756966,
+        "macro_f1_sample_sd": 0.00909500597856856
       },
       "practical_mid_urban": {
-        "n": 30000,
-        "correct": 17091,
-        "accuracy": 0.5697,
-        "macro_f1": 0.5636304681015443
+        "n_per_seed": 30000,
+        "accuracy": 0.5722444444444444,
+        "accuracy_sample_sd": 0.0035239392940498247,
+        "macro_f1": 0.5684186651700842,
+        "macro_f1_sample_sd": 0.005765554848386129
       },
       "practical_low_urban": {
-        "n": 30000,
-        "correct": 12609,
-        "accuracy": 0.4203,
-        "macro_f1": 0.4150108259151758
+        "n_per_seed": 30000,
+        "accuracy": 0.4241333333333333,
+        "accuracy_sample_sd": 0.004397095000616247,
+        "macro_f1": 0.42077875341807386,
+        "macro_f1_sample_sd": 0.00619992025948124
       }
     }
   },
@@ -152,19 +164,89 @@
     "encoding": "experiments/pamf_lora_main/star_b_iq8192_compact.py",
     "launch_readback": "E:/type10-7/local_artifacts/20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01/launch_readback.json"
   },
-  "interpretation": "Reference seed 2026092702 on the previously exposed benchmark. E retains the satellite-only taper and regenerates half of source L/U satellite views online. No online augmentation is applied in evaluation.",
+  "interpretation": "Three seeds of the designated STAR E model with a shared LoRa receiver split and 50% online augmentation on source satellite views only. Seed 2026092702 is the original reference. Benchmark exposed prior to version selection.",
   "status": "SCORED_COMPLETE",
   "previous_run_id": "20261215-phase1-lora-star-sg100-filter-s2026092702-r01",
   "validation_run_ids": [
-    "20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01"
+    "20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01",
+    "20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01",
+    "20261222-phase1-lora-star-sg100-fresh50-s2026092703-r02"
   ],
   "model_seeds": [
-    2026092702
+    2026092701,
+    2026092702,
+    2026092703
   ],
   "per_seed": [
     {
+      "seed": 2026092701,
+      "run_id": "20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01",
+      "reused": false,
+      "train": 1,
+      "validation": 0.925,
+      "clean": 0.9294666666666667,
+      "macro_f1": 0.9292823133524166,
+      "six": 0.67465,
+      "six_f1": 0.6710619685107237,
+      "seconds": 3069.6000654827803,
+      "active_pl": 0.645360119047619,
+      "target_clean_correct": 27884,
+      "active_pl_accepted": 216841,
+      "active_pl_exposed": 336000,
+      "L_online": 140166,
+      "U_online": 279814,
+      "code_commit": "1cff92de93ee8ecd2fb7ded80081616cde686434",
+      "report": "automation_reports/CV-SincNet/20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01/report.md",
+      "analysis": "E:/type10-7/local_artifacts/20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01/readout/final-analysis.json",
+      "views": {
+        "clean": {
+          "n": 30000,
+          "correct": 27884,
+          "accuracy": 0.9294666666666667,
+          "macro_f1": 0.9292823133524166
+        },
+        "practical_high": {
+          "n": 30000,
+          "correct": 24880,
+          "accuracy": 0.8293333333333334,
+          "macro_f1": 0.826202008499993
+        },
+        "practical_mid": {
+          "n": 30000,
+          "correct": 22721,
+          "accuracy": 0.7573666666666666,
+          "macro_f1": 0.7537942631411483
+        },
+        "practical_low_suburban": {
+          "n": 30000,
+          "correct": 20432,
+          "accuracy": 0.6810666666666667,
+          "macro_f1": 0.6768081172915157
+        },
+        "practical_high_urban": {
+          "n": 30000,
+          "correct": 23586,
+          "accuracy": 0.7862,
+          "macro_f1": 0.7827702513930234
+        },
+        "practical_mid_urban": {
+          "n": 30000,
+          "correct": 17123,
+          "accuracy": 0.5707666666666666,
+          "macro_f1": 0.5668069555044564
+        },
+        "practical_low_urban": {
+          "n": 30000,
+          "correct": 12695,
+          "accuracy": 0.4231666666666667,
+          "macro_f1": 0.41999021523420554
+        }
+      }
+    },
+    {
       "seed": 2026092702,
       "run_id": "20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01",
+      "reused": true,
       "train": 1,
       "validation": 0.9138333333333334,
       "clean": 0.9089333333333334,
@@ -174,11 +256,192 @@
       "seconds": 2647.1764555787668,
       "active_pl": 0.6540833333333333,
       "target_clean_correct": 27268,
+      "active_pl_accepted": 219772,
+      "active_pl_exposed": 336000,
+      "L_online": 140394,
+      "U_online": 280989,
       "code_commit": "ad6b0d90f5d9042ce1ff7f12db55297f52cd5b48",
       "report": "automation_reports/CV-SincNet/20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01/report.md",
-      "analysis": "E:/type10-7/local_artifacts/20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01/readout/final-analysis.json"
+      "analysis": "E:/type10-7/local_artifacts/20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01/readout/final-analysis.json",
+      "views": {
+        "clean": {
+          "n": 30000,
+          "correct": 27268,
+          "accuracy": 0.9089333333333334,
+          "macro_f1": 0.9076442959358243
+        },
+        "practical_high": {
+          "n": 30000,
+          "correct": 24804,
+          "accuracy": 0.8268,
+          "macro_f1": 0.8216760663007149
+        },
+        "practical_mid": {
+          "n": 30000,
+          "correct": 22757,
+          "accuracy": 0.7585666666666666,
+          "macro_f1": 0.7529151452397432
+        },
+        "practical_low_suburban": {
+          "n": 30000,
+          "correct": 20524,
+          "accuracy": 0.6841333333333334,
+          "macro_f1": 0.6762547662452867
+        },
+        "practical_high_urban": {
+          "n": 30000,
+          "correct": 23439,
+          "accuracy": 0.7813,
+          "macro_f1": 0.7759066941748964
+        },
+        "practical_mid_urban": {
+          "n": 30000,
+          "correct": 17091,
+          "accuracy": 0.5697,
+          "macro_f1": 0.5636304681015443
+        },
+        "practical_low_urban": {
+          "n": 30000,
+          "correct": 12609,
+          "accuracy": 0.4203,
+          "macro_f1": 0.4150108259151758
+        }
+      }
+    },
+    {
+      "seed": 2026092703,
+      "run_id": "20261222-phase1-lora-star-sg100-fresh50-s2026092703-r02",
+      "reused": false,
+      "train": 1,
+      "validation": 0.9284166666666667,
+      "clean": 0.9248666666666666,
+      "macro_f1": 0.9246904383275286,
+      "six": 0.6826277777777778,
+      "six_f1": 0.6813238506729753,
+      "seconds": 2694.711565360427,
+      "active_pl": 0.7019404761904762,
+      "target_clean_correct": 27746,
+      "active_pl_accepted": 235852,
+      "active_pl_exposed": 336000,
+      "L_online": 140061,
+      "U_online": 280016,
+      "code_commit": "b4ccd9e5bfb3929d17f2d212a7ea115ee22c0ae5",
+      "report": "automation_reports/CV-SincNet/20261222-phase1-lora-star-sg100-fresh50-s2026092703-r02/report.md",
+      "analysis": "E:/type10-7/local_artifacts/20261222-phase1-lora-star-sg100-fresh50-s2026092703-r02/readout/final-analysis.json",
+      "views": {
+        "clean": {
+          "n": 30000,
+          "correct": 27746,
+          "accuracy": 0.9248666666666666,
+          "macro_f1": 0.9246904383275286
+        },
+        "practical_high": {
+          "n": 30000,
+          "correct": 25037,
+          "accuracy": 0.8345666666666667,
+          "macro_f1": 0.8333619768268676
+        },
+        "practical_mid": {
+          "n": 30000,
+          "correct": 23001,
+          "accuracy": 0.7667,
+          "macro_f1": 0.7656276523961151
+        },
+        "practical_low_suburban": {
+          "n": 30000,
+          "correct": 20825,
+          "accuracy": 0.6941666666666667,
+          "macro_f1": 0.6928726508466072
+        },
+        "practical_high_urban": {
+          "n": 30000,
+          "correct": 23854,
+          "accuracy": 0.7951333333333334,
+          "macro_f1": 0.7939270329591698
+        },
+        "practical_mid_urban": {
+          "n": 30000,
+          "correct": 17288,
+          "accuracy": 0.5762666666666667,
+          "macro_f1": 0.5748185719042519
+        },
+        "practical_low_urban": {
+          "n": 30000,
+          "correct": 12868,
+          "accuracy": 0.42893333333333333,
+          "macro_f1": 0.4273352191048403
+        }
+      },
+      "cache_storage": "host FP32, identical GPU RMS input normalization"
     }
   ],
   "previous_config": "configs/star_b_lora_sg100_filter_20261215.json",
-  "variant": "fresh50"
+  "variant": "fresh50",
+  "reference_run": {
+    "run_id": "20261215-phase1-lora-star-sg100-fresh50-s2026092702-r01",
+    "model_seed": 2026092702,
+    "metrics": {
+      "seed_count": 1,
+      "aggregation": "Single model seed. Equal weights across six satellite scenes, excluding clean.",
+      "source_l_n_per_seed": 2800,
+      "source_v_n_per_seed": 12000,
+      "target_clean_n_per_seed": 30000,
+      "target_receivers": 15,
+      "source_l_accuracy": 1,
+      "source_v_accuracy": 0.9138333333333334,
+      "target_clean_accuracy": 0.9089333333333334,
+      "target_clean_correct": 27268,
+      "target_clean_macro_f1": 0.9076442959358243,
+      "target_six_accuracy": 0.6734666666666667,
+      "target_six_macro_f1": 0.6675656609962268,
+      "training_seconds": 2647.1764555787668,
+      "active_pl_accepted": 219772,
+      "active_pl_exposed": 336000,
+      "active_pl_acceptance": 0.6540833333333333,
+      "views": {
+        "clean": {
+          "n": 30000,
+          "correct": 27268,
+          "accuracy": 0.9089333333333334,
+          "macro_f1": 0.9076442959358243
+        },
+        "practical_high": {
+          "n": 30000,
+          "correct": 24804,
+          "accuracy": 0.8268,
+          "macro_f1": 0.8216760663007149
+        },
+        "practical_mid": {
+          "n": 30000,
+          "correct": 22757,
+          "accuracy": 0.7585666666666666,
+          "macro_f1": 0.7529151452397432
+        },
+        "practical_low_suburban": {
+          "n": 30000,
+          "correct": 20524,
+          "accuracy": 0.6841333333333334,
+          "macro_f1": 0.6762547662452867
+        },
+        "practical_high_urban": {
+          "n": 30000,
+          "correct": 23439,
+          "accuracy": 0.7813,
+          "macro_f1": 0.7759066941748964
+        },
+        "practical_mid_urban": {
+          "n": 30000,
+          "correct": 17091,
+          "accuracy": 0.5697,
+          "macro_f1": 0.5636304681015443
+        },
+        "practical_low_urban": {
+          "n": 30000,
+          "correct": 12609,
+          "accuracy": 0.4203,
+          "macro_f1": 0.4150108259151758
+        }
+      }
+    }
+  }
 }

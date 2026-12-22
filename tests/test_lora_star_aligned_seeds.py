@@ -69,13 +69,24 @@ def test_official_fresh50_and_archived_filter():
     assert old["superseded_by"] == cfg["run_id"]
     assert RUNS[cfg["run_id"]] == cfg["variant"] == "fresh50"
     assert cfg["training"]["star_fresh_probability"] == .5
-    assert cfg["model_seeds"] == registry["model_seeds_by_method"]["STAR B"] == [2026092702]
+    assert cfg["model_seeds"] == registry["model_seeds_by_method"]["STAR B"] == [2026092701, 2026092702, 2026092703]
     assert cfg["training"]["epochs"] == cfg["checkpoint"]["epoch"] == 100
     assert cfg["input"]["clean_time_taper_bins"] is None
     assert cfg["input"]["star_sg_taper_bins"] == [80, 96]
-    metrics = cfg["metrics"]
-    assert metrics["seed_count"] == len(cfg["per_seed"]) == 1
-    assert metrics["target_clean_accuracy"] == pytest.approx(27268 / 30000)
-    scenes = [v for k, v in metrics["views"].items() if k != "clean"]
-    assert len(scenes) == 6
-    assert metrics["target_six_accuracy"] == pytest.approx(sum(v["correct"] for v in scenes) / 180000)
+    assert cfg["reference_run"]["metrics"]["target_clean_correct"] == 27268
+    from statistics import mean, stdev
+    metrics, rows = cfg["metrics"], cfg["per_seed"]
+    assert metrics["seed_count"] == len(rows) == 3
+    assert [r["seed"] for r in rows] == cfg["model_seeds"]
+    assert [r["run_id"] for r in rows] == cfg["validation_run_ids"]
+    for r in rows:
+        assert RUNS[r["run_id"]] == "fresh50"
+        assert len(r["views"]) == 7 and all(v["n"] == 30000 for v in r["views"].values())
+        six = [v for k, v in r["views"].items() if k != "clean"]
+        assert r["six"] == pytest.approx(sum(v["correct"] for v in six) / 180000)
+        assert r["six_f1"] == pytest.approx(mean(v["macro_f1"] for v in six))
+    for short, field in (("clean", "target_clean_accuracy"), ("six", "target_six_accuracy"),
+                         ("six_f1", "target_six_macro_f1")):
+        values = [r[short] for r in rows]
+        assert metrics[field] == pytest.approx(mean(values))
+        assert metrics[field+"_sample_sd"] == pytest.approx(stdev(values))
