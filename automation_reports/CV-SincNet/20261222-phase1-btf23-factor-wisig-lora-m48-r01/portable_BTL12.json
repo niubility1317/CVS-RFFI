@@ -1,0 +1,23 @@
+{
+  "python": "3.10.19",
+  "torch": "2.10.0+cu128",
+  "numpy": "2.2.6",
+  "wisig": {
+    "parameters": 8827156,
+    "tensors": 1150,
+    "shape": [
+      2,
+      256
+    ],
+    "max_batch_difference": 0.0000010132789611816406
+  },
+  "lora": {
+    "parameters": 8827156,
+    "tensors": 1150,
+    "shape": [
+      2,
+      8192
+    ],
+    "max_batch_difference": 3.769728778024728e-7
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "eligible": [
+    "BTL0",
+    "BTL1",
+    "BTL12"
+  ],
+  "choice": {
+    "key": "BTL12",
+    "params": 8827156,
+    "saving_vs_DCR4_pct": 36.103567865360496,
+    "wisig_net_vs_DCR4": 569,
+    "wisig_pp_vs_DCR4": 0.2822420634920635,
+    "wisig_clean_net_vs_DCR4": 145,
+    "wisig_correct": 159840,
+    "wisig_acc": 79.28571428571428,
+    "wisig_net_vs_SFX5": 579,
+    "wisig_pp_vs_SFX5": 0.28720238095238093,
+    "wisig_relative_vs_SFX5_pct": 0.363554165803304,
+    "wisig_clean_net_vs_SFX5": 146,
+    "wisig_clean_pp_vs_SFX5": 0.43452380952380953,
+    "wisig_sfx5_tolerance": true,
+    "wisig_floor": 159224,
+    "wisig_eligible": true,
+    "lora_net_vs_DCR4": 4,
+    "lora_pp_vs_DCR4": 0.011111111111111112,
+    "lora_clean_net_vs_DCR4": 0,
+    "lora_correct": 28425,
+    "lora_acc": 78.95833333333333,
+    "lora_net_vs_SFX5": 3,
+    "lora_pp_vs_SFX5": 0.008333333333333333,
+    "lora_relative_vs_SFX5_pct": 0.010555203715431708,
+    "lora_clean_net_vs_SFX5": -1,
+    "lora_clean_pp_vs_SFX5": -0.016666666666666666,
+    "lora_sfx5_tolerance": true,
+    "lora_floor": 28413,
+    "lora_eligible": true,
+    "joint": true,
+    "worst_relative_pct": 0.014074100137222476,
+    "dcr4_no_loss": true,
+    "old_tolerance": true
+  },
+  "original_counts": {
+    "wisig": 159261,
+    "lora": 28422
+  }
+}
