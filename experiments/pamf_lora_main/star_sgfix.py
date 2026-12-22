@@ -19,15 +19,24 @@ SEED = 2026092702
 CACHE = "20261213-phase1-lora-five-direct-m15-r01"
 
 
+E_SEEDS = {f"20261222-phase1-lora-star-sg100-fresh50-s{s}-r01": s
+           for s in (2026092701, 2026092703)}
+
+
+def row_seed(run_id):
+    return E_SEEDS.get(run_id, SEED)
+
+
 def declaration(run_id=RUN):
-    return dict(status="PREDICTIONS_FROZEN", run_id=run_id, seed=SEED, variant="star_b",
+    return dict(status="PREDICTIONS_FROZEN", run_id=run_id, seed=row_seed(run_id), variant="star_b",
                 views=list(VIEWS), receivers=list(TARGET), per_receiver=LIMIT,
                 target_truth_read=False)
 
 
 @torch.no_grad()
 def predict(config, *, run_id=RUN, epochs=200):
-    if (config["run_id"], config["seed"], config["method"]) != (run_id, SEED, "star_b"):
+    seed = row_seed(run_id)
+    if (config["run_id"], config["seed"], config["method"]) != (run_id, seed, "star_b"):
         raise ValueError("Unexpected seven-view STAR job")
     base._numerics()
     target = Path(config["target_root"])
@@ -37,14 +46,14 @@ def predict(config, *, run_id=RUN, epochs=200):
     if base._read(cache / "complete.json") != dict(receivers=list(TARGET), views=list(VIEWS[1:]),
                                                     per_rx=LIMIT, truth_read=False):
         raise ValueError("Incomplete practical packet cache")
-    row = f"star_b-{SEED}"
+    row = f"star_b-{seed}"
     folder = root / "F" / row
     meta = base._read(folder / "complete.json")
     if meta["status"] != "SOURCE_FROZEN" or meta["checkpoint"] != "stage1.pt":
         raise ValueError("STAR source row not frozen")
     saved = base._load(folder / "stage1.pt", "cpu")
     for record in (meta, saved):
-        if (record["method"] != "star_b" or record["seed"] != SEED or record["epoch"] != epochs
+        if (record["method"] != "star_b" or record["seed"] != seed or record["epoch"] != epochs
                 or record["target_reads"] or record["U_truth_reads"]):
             raise ValueError("Invalid source checkpoint")
     model = train.models.build("star_b", config).cuda().eval()

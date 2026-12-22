@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from .star_b_iq8192_e200_delivery import ROWS, watch_score, SEEDS
 from .star_sg100 import RUNS as SG100
+from .star_sgfix import row_seed
 
 QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 SSH = Path("C:/Program Files/Git/usr/bin/ssh.exe")
@@ -32,7 +33,7 @@ def remote_text(ssh_config, path):
 
 
 def check_results(source, score, epochs, run_id):
-    seed = SEEDS.get(run_id, SEED)
+    seed = SEEDS.get(run_id, row_seed(run_id))
     budget, warmup = (100, 40) if run_id in SG100 else (200, 80)
     if (source.get("status") != "SOURCE_FROZEN" or source.get("seed") != seed
             or source.get("epoch") != budget or source.get("target_reads")
@@ -55,7 +56,7 @@ def check_results(source, score, epochs, run_id):
 
 
 def finish(root, repo, ssh_config, run_id):
-    seed = SEEDS.get(run_id, SEED)
+    seed = SEEDS.get(run_id, row_seed(run_id))
     artifact = root / "local_artifacts" / run_id / "readout"
     score = json.loads((artifact / f"scores-star_b-{seed}.json").read_text(encoding="utf-8"))
     folder = REMOTE / run_id / "F" / f"star_b-{seed}"

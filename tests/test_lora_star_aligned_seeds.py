@@ -59,19 +59,23 @@ def test_historical_aligned_anchor():
     assert set(cfg["validation_run_ids"]) == {cfg["run_id"], *extension.SEEDS}
 
 
-def test_official_satellite_only_filter():
+def test_official_fresh50_and_archived_filter():
     from experiments.pamf_lora_main.star_sg100 import RUNS
     root = Path(__file__).parents[1]
     registry = json.loads((root / "configs/lora_comparison_methods_current.json").read_text())
     cfg = json.loads((root / registry["versions"]["STAR B"]).read_text())
-    assert RUNS[cfg["run_id"]] == cfg["variant"] == "filter"
+    old = json.loads((root / cfg["previous_config"]).read_text())
+    assert RUNS[old["run_id"]] == old["variant"] == "filter"
+    assert old["superseded_by"] == cfg["run_id"]
+    assert RUNS[cfg["run_id"]] == cfg["variant"] == "fresh50"
+    assert cfg["training"]["star_fresh_probability"] == .5
     assert cfg["model_seeds"] == registry["model_seeds_by_method"]["STAR B"] == [2026092702]
     assert cfg["training"]["epochs"] == cfg["checkpoint"]["epoch"] == 100
     assert cfg["input"]["clean_time_taper_bins"] is None
     assert cfg["input"]["star_sg_taper_bins"] == [80, 96]
     metrics = cfg["metrics"]
     assert metrics["seed_count"] == len(cfg["per_seed"]) == 1
-    assert metrics["target_clean_accuracy"] == pytest.approx(27260 / 30000)
+    assert metrics["target_clean_accuracy"] == pytest.approx(27268 / 30000)
     scenes = [v for k, v in metrics["views"].items() if k != "clean"]
     assert len(scenes) == 6
     assert metrics["target_six_accuracy"] == pytest.approx(sum(v["correct"] for v in scenes) / 180000)

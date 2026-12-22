@@ -10,23 +10,27 @@ from experiments.pamf_lora_main import star_b_iq8192_e200_report as report
 @pytest.mark.parametrize("rid,mode", sg.RUNS.items())
 def test_branch_and_epoch_contract(rid, mode, monkeypatch):
     train, star, runner = sg.train, sg.star, sg.compact.runner
-    for obj, names in [(runner, ("RUN", "METHOD", "job_config", "smoke")),
+    for obj, names in [(sg.compact.warm, ("SEED",)), (sg.compact.warm.original, ("SEED",)),
+                       (runner, ("SEED", "RUN", "METHOD", "job_config", "smoke")),
                        (train.common, ("_star_sampler",)), (train, ("iq_tensor", "predict")),
                        (train.models, ("build", "input_for")),
                        (star, ("RECIPE", "encode_iq", "encode_sg", "encode_view", "objective"))]:
         for name in names:
             monkeypatch.setattr(obj, name, getattr(obj, name))
     sg.configure(rid)
+    seed = int(rid.split("-s20260927")[1][:2]) + 2026092700
+    assert runner.SEED == sg.fix.declaration(rid)["seed"] == seed
     rt = {k: k for k in ("run_root", "code_commit", "source_root", "satellite_root",
                           "u_satellite_root", "ibrff_model_root", "sdg_model_root", "target_root")}
     rt["run_id"] = rid
     for kind in ("smoke", "train", "predict"):
         c = runner.job_config(rt, kind)
         assert ("target_root" in c) == (kind == "predict")
-        assert c["seed"] == 2026092702 and c["star_sg100"] == mode
+        assert c["seed"] == seed and c["star_sg100"] == mode
         assert bool(c["star_sg_noise_db"]) == (mode == "noise")
         assert c.get("star_fresh_probability") == {"fresh50": .50, "fresh85": .85, "echo85": .85, "plmatch": .5, "plequal": .5}.get(mode)
-    assert runner.RUN == report.ROWS[f"sg100-{mode}-fast"][0] == rid
+    suffix = "" if seed == 2026092702 else f"-s{seed % 100:02d}"
+    assert runner.RUN == report.ROWS[f"sg100-{mode}{suffix}-fast"][0] == rid
     assert train.predict.keywords == dict(run_id=rid, epochs=100)
     cfg = star.RECIPE
     assert (cfg.epochs, cfg.frozen_teacher_epoch, cfg.labeled_ce_ramp_end,
@@ -58,6 +62,16 @@ def test_100_epoch_score_and_run_boundary(tmp_path):
     (tmp_path / "complete.json").write_text(json.dumps(sg.fix.declaration()))
     with pytest.raises(ValueError, match="Incomplete"):
         scoring.frozen_matrix(tmp_path, rid)
+
+
+@pytest.mark.parametrize("rid", sg.fix.E_SEEDS)
+def test_fresh50_rejects_original_seed_predictions(tmp_path, rid):
+    wrong = dict(sg.fix.declaration(rid), seed=2026092702)
+    (tmp_path / "complete.json").write_text(json.dumps(wrong))
+    with pytest.raises(ValueError, match="Incomplete"):
+        scoring.frozen_matrix(tmp_path, rid)
+    with pytest.raises(ValueError, match="source-only"):
+        report.check_results(dict(status="SOURCE_FROZEN", seed=2026092702, epoch=100), {}, [], rid)
 
 
 def test_noise_is_independent_and_preserves_scale():

@@ -10,7 +10,7 @@ from .data import CLASSES, TARGET, VIEWS, label_ids, packet_indices, recording
 from .full_packet_data import LIMIT
 from .ra_author_pl_delivery import receive_row, _ssh_program
 from .scoring import macro_f1
-from .star_sgfix import RUN, SEED, declaration
+from .star_sgfix import RUN, row_seed, declaration
 
 
 def frozen_matrix(path, run_id=RUN):
@@ -35,7 +35,8 @@ def collect(submit, ssh_config, dataset, output, *, run_id=RUN):
     output.mkdir(parents=True, exist_ok=True)
     conn = [_ssh_program(), "-F", str(ssh_config), "-T", "-o", "BatchMode=yes",
             "-o", "ConnectTimeout=10", "N607"]
-    row = f"star_b-{SEED}"
+    seed = row_seed(run_id)
+    row = f"star_b-{seed}"
     # Called only after the controller reports PREDICTIONS_FROZEN.
     pred = frozen_matrix(receive_row(conn, folder, output, row), run_id)
     labels = []
@@ -51,7 +52,7 @@ def collect(submit, ssh_config, dataset, output, *, run_id=RUN):
                            macro_f1=macro_f1(y.ravel(), p.ravel()),
                            by_rx=dict(zip(TARGET, ok.mean(1).tolist())),
                            by_tx={str(tx): float(ok[y == i].mean()) for i, tx in enumerate(CLASSES)})
-    score = dict(status="SCORED_COMPLETE", run_id=run_id, seed=SEED, variant="star_b",
+    score = dict(status="SCORED_COMPLETE", run_id=run_id, seed=seed, variant="star_b",
                  truth_last=True, **views["clean"], views=views,
                  six=mean(views[v]["accuracy"] for v in VIEWS[1:]),
                  six_f1=mean(views[v]["macro_f1"] for v in VIEWS[1:]))

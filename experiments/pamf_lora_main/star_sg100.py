@@ -14,6 +14,7 @@ from experiments.star_pamf_practical import training as star
 
 RUNS = {f"20261215-phase1-lora-star-sg100-{v}-s2026092702-r01": v
         for v in ("anchor", "joint", "filter", "noise", *MODES)}
+RUNS.update(dict.fromkeys(fix.E_SEEDS, "fresh50"))
 
 
 def balance_pl(recipe, mode):
@@ -30,6 +31,7 @@ def configure(run_id):
     compact.configure(aligned=True)
     runner = compact.runner
     runner.RUN = run_id
+    runner.SEED = compact.warm.SEED = compact.warm.original.SEED = fix.row_seed(run_id)
     joint = mode != "anchor"
     taper = mode in ("filter", "noise") or mode in MODES
     star.RECIPE = replace(star.RECIPE, epochs=100, frozen_teacher_epoch=40,
@@ -78,4 +80,6 @@ def noise_view(x, generator):
 if __name__ == "__main__":
     config = fix.base._read(Path(sys.argv[2]))
     configure(config["run_id"])
+    if sys.argv[1] != "dispatch" and config["seed"] != compact.runner.SEED:
+        raise ValueError("STAR job seed and run ID disagree")
     compact.runner.main()

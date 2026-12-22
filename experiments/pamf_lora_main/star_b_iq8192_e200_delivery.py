@@ -21,7 +21,11 @@ SG100_GPUS = {"anchor": [0, 4], "joint": [2, 7], "filter": [5, 1], "noise": [6, 
 
 ROWS = {
     **{f"sg100-{variant}-fast": (run_id, "experiments.pamf_lora_main.star_sg100", SG100_GPUS[variant])
-       for run_id, variant in star_sg100.RUNS.items()},
+       for run_id, variant in star_sg100.RUNS.items() if run_id not in star_sgfix.E_SEEDS},
+    **{f"sg100-fresh50-s{seed % 100:02d}-fast": (
+           rid, "experiments.pamf_lora_main.star_sg100",
+           [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
+       for rid, seed in star_sgfix.E_SEEDS.items()},
     "sgfix-fast": (star_sgfix.RUN, "experiments.pamf_lora_main.star_sgfix", list(range(8))),
     **{f"aligned-s{seed % 100:02d}-fast": (run_id, "experiments.pamf_lora_main.star_b_iq8192_aligned_seeds",
                                          [0, 2, 4, 6] if seed == 2026092701 else [1, 3, 5, 7])
@@ -62,7 +66,8 @@ def publish(repo, output, context, ssh_config, variant):
         satellite_root=str(satellite), u_satellite_root=str(u_satellite),
         ibrff_model_root=ctx["ibrff_model_root"], sdg_model_root=ctx["sdg_model_root"],
         external_releases=external, allowed_gpus=gpus,
-        max_compute_processes=8, min_free_mib=8500 if run_id in star_sg100.RUNS else {"sgfix-fast": 7500, "plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
+        max_compute_processes=2 if run_id in star_sgfix.E_SEEDS else 8,
+        min_free_mib=8500 if run_id in star_sg100.RUNS else {"sgfix-fast": 7500, "plainfft-fast": 7500, "compact-fast": 7500, "aligned-fast": 7500,
                                            "pool128": 8500}.get(variant, 7500 if run_id in SEEDS else 10500),
         prefer_idle_gpu=variant.endswith("-fast"),
     )
