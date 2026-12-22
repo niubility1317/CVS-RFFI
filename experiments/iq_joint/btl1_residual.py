@@ -68,7 +68,7 @@ def groups(net):
     return axial.groups(net.core)
 
 
-def objective(net,k,aux,data,reader,transform,side,progress):
+def objective(net,k,aux,data,reader,transform,side,progress,*,response=1.,paired=0.,repair=0.,edit_gain=0.):
     _,style,gain = CONFIG[k]
     if gain!=1. or net.plan!=CONFIG[k]:
         raise ValueError("Only the center export may be fitted")
@@ -102,11 +102,13 @@ def objective(net,k,aux,data,reader,transform,side,progress):
     def profile(x):
         return (spectrum(x/scale).abs()+.025).log()
     spec = F.smooth_l1_loss(profile(out),profile(target))
-    scores,feature = b.forward(reader,transform(out),side)
+    ramp = min(1.,max(0.,(progress-.25)/.25))
+    rendered = out + ramp*edit_gain*edits.sum(1) if edit_gain else out
+    scores,feature = b.forward(reader,transform(rendered),side)
     original,clean = data["teacher_scores"],data["clean_scores"]
     hint = 1-F.cosine_similarity(feature.flatten(1),data["teacher_feature"],dim=1)
     soft = (logits_kd(scores,original)+.5*hint).mean()
-    guard,_ = axial.protection(scores,clean,original)
+    guard,noise = axial.protection(scores,clean,original)
     confidence,label = clean.softmax(1).max(1)
     old = axial.margin(original,label)
     current = axial.margin(scores,label)
@@ -116,11 +118,13 @@ def objective(net,k,aux,data,reader,transform,side,progress):
     timing = F.kl_div(logit.log_softmax(1),data["logit"].softmax(1),reduction="batchmean")
     early = ((raw-data["initial"])/rms(y)).abs().square()
     whole,tail = early.mean(),early[:,-24:].mean()
-    ramp = min(1.,max(0.,(progress-.25)/.25))
     margin = style in ("margin","boundary")
-    loss = (wave+.4*base+.4*anchor+.04*hidden+.08*spec+.012*min(1.,progress/.35)*soft
+    loss = (wave+.4*base+.4*anchor+.04*hidden+.08*spec+.012*response*min(1.,progress/.35)*soft
             +(.3 if progress<.1 else .12)*timing+.3*whole+.06*tail+.004*correction
             +ramp*((.032 if margin else .016)*guard+(.025 if margin else 0.)*boundary))
+    if paired or repair:
+        recovery = (trusted*(old<1.5)*F.softplus(.25-current)).mean()
+        loss = loss+ramp*(paired*noise+repair*recovery)
     return loss,torch.stack((loss,wave,base,anchor,hidden,spec,soft,guard,correction,boundary,
                              timing,whole,tail)).detach()
 
