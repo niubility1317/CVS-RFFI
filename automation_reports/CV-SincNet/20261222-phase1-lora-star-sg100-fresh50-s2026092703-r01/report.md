@@ -31,3 +31,11 @@
 ## QUEUED
 
 N607 VERIFIED. Git 1cff92de9, transfer verified, compile PASS. Checked dispatch PID 1259299, release cwd, argv and state.json WAITING_GPU before source smoke. Independent truth-last controller PID 36596. One 100-epoch fit, 15 receivers x 7 views. No change to the reference seed.
+
+## QUEUED
+
+2026-12-22 用户指定按实际剩余显存调度。原控制器 1259299 只处于 WAITING_GPU/smoke，核实目录仅有 state.json 且没有子进程后退出。新控制器 1265255，代码 831c44229，位于 20261222-phase1-pagr-paper-wisig-lora-m6-r01-release。0–7 卡按实际可用显存至少 6500 MiB 排队，每卡至多一个本任务进程。沿用原发布代码、run ID、训练参数、预测与本地独立评分器。
+
+## FAILED
+
+技术失败。真实源端 smoke 通过，训练进程 1275389 在 GPU 2 为 U 星地视图分配 1.54 GiB 时仅余 1.09 GiB，CUDA OOM。0 轮，未预测，未评分。保留 r01 产物，由独立 r02 同种子重启，保持逐包归一化和模型训练规则。
