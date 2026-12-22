@@ -1,5 +1,7 @@
 # PAGR-Net v1.0 的结构、训练链路与精简方案
 
+**2026-12-23 更新。** 从 LCF1 单段直蒸 PAGR-Net 的 PGT0、PGT2 在原固定面板上实现双侧受扰六景提高，两侧干净准确率均有所下降。[三批 216 个直蒸版本的同包对照](../automation_reports/CV-SincNet/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/summary.md) · [交互比较](../automation_reports/CV-SincNet/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/all.html)。以下保留原 BAG42 的训练与精简分析。
+
 **阶段定版权重为 BAG42。复训建议从同侧冻结 BTL1 起步，每侧只训练一个 BLR22，然后做一次联合岭回归。** 这条路径保留最后一段的教师、特征、损失和预算。日常推理直接加载 BAG42。只有追溯上游教师时才需要从 LCF1 开始。
 
 [交互结构与训练路径](PAGR_NET_V1_MAP.html) · [版本和七景测试](PAGR_NET_V1.md) · [固定配方](../configs/iq_joint_current_recovery.json) · [精简训练函数](../experiments/iq_joint/pagr_v1_fit.py)

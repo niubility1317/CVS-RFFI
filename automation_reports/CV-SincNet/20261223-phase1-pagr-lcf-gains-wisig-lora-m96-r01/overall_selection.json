@@ -1,0 +1,38 @@
+{
+  "winner": "PGT0",
+  "strict": [
+    "PGT0",
+    "PGT2"
+  ],
+  "nondecreasing": [
+    "PGT0",
+    "PGT2"
+  ],
+  "best_balance": "PGT0",
+  "highest_mean": "PGT2",
+  "best_wisig": "PGE24",
+  "best_lora": "PGD11",
+  "per_teacher": {
+    "LCF1": {
+      "n": 104,
+      "best": "PGT0",
+      "strict": 2,
+      "matched_best": "PGE6",
+      "matched_strict": 0
+    },
+    "SFX5": {
+      "n": 56,
+      "best": "PGE43",
+      "strict": 0,
+      "matched_best": "PGE43",
+      "matched_strict": 0
+    },
+    "RCA5": {
+      "n": 56,
+      "best": "PGD16",
+      "strict": 0,
+      "matched_best": "PGD16",
+      "matched_strict": 0
+    }
+  }
+}
