@@ -68,8 +68,8 @@ def validate(side, k, meta):
         raise ValueError("Wrong direct fit, same-side provenance or deployment state")
 
 
-def restore(side,k):
-    d = ROOT/side/k
+def restore(side,k,*,root=ROOT):
+    d = root/side/k
     info = b.read(d/"frozen.json")
     validate(side,k,info)
     if info["file_bytes"]!=(d/"final.pt").stat().st_size:
@@ -149,7 +149,7 @@ def prepare(side):
 
 
 @torch.no_grad()
-def extract(side,name,j):
+def extract(side,name,j,*,root=ROOT):
     ids = physical(side)
     y,x,assigned = inputs(side,j,ids)
     teacher = parent(side,name=name).cuda()
@@ -164,45 +164,52 @@ def extract(side,name,j):
     guard.end_reader(reader)
     if not clean.isfinite().all() or not all(len(v)==3900 and v.isfinite().all() for v in data.values()):
         raise ValueError("Incomplete source supervision")
-    with (ROOT/side/f"{name}_{j}.pt").open("xb") as f:
+    with (root/side/f"{name}_{j}.pt").open("xb") as f:
         torch.save(dict(side=side,shard=j,teacher=str(teacher_path(side,name)),ids=assigned,
                         data=dict(y=y,**data),clean=clean),f)
     print("SOURCE",side,name,j,len(y),flush=True)
 
 
-def source(side,j,ids,*,name):
-    item = torch.load(str(ROOT/side/f"{name}_{j}.pt"),map_location="cpu",weights_only=True,mmap=True)
+def source(side,j,ids,*,name,root=ROOT):
+    item = torch.load(str(root/side/f"{name}_{j}.pt"),map_location="cpu",weights_only=True,mmap=True)
     if (item["side"]!=side or item["shard"]!=j or item["teacher"]!=str(teacher_path(side,name))
             or not torch.equal(item["ids"],bank.packet_ids(j,ids))):
         raise ValueError("Incorrect direct teacher cache")
     return item
 
 
-def fit(side,center):
+def fit(side,center,*,root=ROOT,cache=ROOT):
     name = q.FITS[center][0]
-    bank.fit(side,center,root=ROOT,factory=q.student,recipe=q,signature=signature,validate=validate,
-             parent_loader=partial(parent,name=name),source_loader=partial(source,name=name),
+    bank.fit(side,center,root=root,factory=q.student,recipe=q,signature=signature,validate=validate,
+             parent_loader=partial(parent,name=name),source_loader=partial(source,name=name,root=cache),
              full_teacher=True,accumulate=q.accumulate)
 
 
 @torch.no_grad()
-def freeze(side,group):
-    keys = q.group_keys(group)
-    center = q.CONFIG[keys[0]][0]
+def calibrate(side,center,*,root=ROOT,cache=ROOT):
     name = q.FITS[center][0]
     ids = physical(side)
-    net = restore(side,center).cuda()
+    net = restore(side,center,root=root).cuda()
     def batches():
         step = 32 if side=="lora" else 128
         for j in range(16):
-            data = source(side,j,ids,name=name)["data"]
+            data = source(side,j,ids,name=name,root=cache)["data"]
             for i in range(0,3900,step):
                 yield data["y"][i:i+step].cuda(),data["final"][i:i+step].cuda()
             print("CALIBRATE",side,center,j+1,flush=True)
     start = time.monotonic()
     coeff,count = q.adaptive.fit(net,batches())
     seconds = time.monotonic()-start
-    net.cpu()
+    if count != 62400:
+        raise ValueError("Incomplete direct source calibration")
+    return net.cpu(),coeff,count,seconds
+
+
+@torch.no_grad()
+def freeze(side,group):
+    keys = q.group_keys(group)
+    center = q.CONFIG[keys[0]][0]
+    net,coeff,count,seconds = calibrate(side,center)
     path = ROOT/side/center
     old = b.read(path/"frozen.json")
     for k in keys:
