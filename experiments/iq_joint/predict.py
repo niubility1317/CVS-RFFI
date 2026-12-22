@@ -13,6 +13,8 @@ from paired_spectral import FAMILY as SPECTRAL_FAMILY
 
 
 def modes(arm):
+    if arm in ("BAG42-s2026092701", "BAG42-s2026092702", "BAG42-s2026092703"):
+        return ["raw", "restored"]
     if arm in CROSS_REPLAY_ARMS+LOCAL_REPLAY_ARMS+LOCAL_SEED_G+MIXED_READER_ARMS+LOCAL_ANCHOR_ARMS:
         return ["raw","restored","tuned_raw","tuned_restored","old_student_g","new_student_n5"]
     if arm in LOCAL_SEED_F or arm in JOINT_ARMS or arm in ACTION_TUNED or arm in JOINT_REPEATS or arm in ANCHOR_ARMS+ANCHOR_REPEATS+BRANCH_ARMS+STUDENT_ARMS+LOW_RANK_ARMS+LONG_REPLAY_ARMS+CENTERED_ARMS+NOISE_ACTION_ARMS:

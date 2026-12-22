@@ -125,6 +125,10 @@ def score(folder,side,arm,archive=None):
                 if axis=="tx":
                     for rec in sub.values():
                         del rec["macro_f1"]
+                if view=="six" and axis!="tx" and arm.startswith("BAG42-s"):
+                    for mode in names:
+                        sub[mode]["macro_f1"]=float(np.mean([
+                            details[v][axis][str(key)][mode]["macro_f1"] for v in VIEWS[1:]]))
                 details[view][axis][str(key)]=sub
     with (folder/"results.csv").open("x",encoding="utf8",newline="") as f:
         writer=csv.writer(f)
