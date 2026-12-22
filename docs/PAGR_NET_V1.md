@@ -1,5 +1,7 @@
 # PAGR-Net v1.0 · 逐包自适应增益恢复网络
 
+[逐层结构、训练预算与精简分析](PAGR_NET_V1_TRAINING.md) · [交互结构图与复训起点选择](PAGR_NET_V1_MAP.html)
+
 **PAGR-Net**（Packet-Adaptive Gain Restoration Network）是 WiSig 与 LoRa 联合恢复路线现阶段选定的恢复器。原实验编号 **BAG42**，部署标识 `pagr_net_v1`。本次命名沿用两侧已测试的权重、公式和输入规格。每侧 559,019 个参数，较 LCF1 减少 98.07%，较 DCR4 减少 95.95%。
 
 [版本配置](../configs/iq_joint_current_recovery.json) · [293 版排名](PAGR_NET_V1_ranking.csv) · [原始七景结果](../automation_reports/CV-SincNet/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/scenes.csv) · [最终前向](../experiments/iq_joint/btl1_adaptive.py) · [学生结构和训练损失](../experiments/iq_joint/btl1_residual.py)

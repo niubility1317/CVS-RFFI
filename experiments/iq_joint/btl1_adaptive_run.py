@@ -91,7 +91,7 @@ def prepare(side):
            for k in q.KEYS[::6]],target_reads=0,U_label_reads=0,new_steps=0))
 
 
-def source_batches(side):
+def source_batches(side,*,source_loader=prior.source):
     if side=="wisig":
         import rx_run
         rx_run.bind()
@@ -101,7 +101,7 @@ def source_batches(side):
         raise ValueError("Source U assignment mismatch")
     step = 32 if side=="lora" else 128
     for j in range(16):
-        data = prior.source(side,j,ids)["data"]
+        data = source_loader(side,j,ids)["data"]
         if len(data["y"])!=3900 or data["y"].shape!=data["final"].shape:
             raise ValueError("Incomplete BTL1 observations")
         for i in range(0,3900,step):

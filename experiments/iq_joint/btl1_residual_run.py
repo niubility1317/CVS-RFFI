@@ -110,7 +110,7 @@ def prepare(side):
 
 
 @torch.no_grad()
-def extract(side,j):
+def extract(side,j,*,root=ROOT):
     ids = bank.bank.r.bank.ids_for(side)
     y,x,physical = bank.source_waves(side,j,ids)
     if len(y)!=3900 or not torch.equal(physical,bank.packet_ids(j,ids)):
@@ -128,14 +128,14 @@ def extract(side,j):
     if (len(clean)!=300 or not clean.isfinite().all()
             or not all(len(t)==3900 and t.isfinite().all() for t in data.values())):
         raise ValueError("Incomplete intermediate teacher targets")
-    with (ROOT/side/f"paired{j}.pt").open("xb") as f:
+    with (root/side/f"paired{j}.pt").open("xb") as f:
         torch.save(dict(side=side,shard=j,ids=physical,teacher=signature(side,q.KEYS[0])["parent"],
                         data=dict(y=y,**data),clean=clean),f)
     print("SOURCE",side,j,len(y),flush=True)
 
 
-def source(side,j,ids):
-    item = torch.load(str(ROOT/side/f"paired{j}.pt"),map_location="cpu",weights_only=True,mmap=True)
+def source(side,j,ids,*,root=ROOT):
+    item = torch.load(str(root/side/f"paired{j}.pt"),map_location="cpu",weights_only=True,mmap=True)
     if (item["side"]!=side or item["shard"]!=j or item["teacher"]!=signature(side,q.KEYS[0])["parent"]
             or not torch.equal(item["ids"],bank.packet_ids(j,ids))):
         raise ValueError("Wrong intermediate teacher cache or source assignments")

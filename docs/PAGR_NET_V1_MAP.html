@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAGR-Net v1.0 · 网络结构与复训路径</title>
+<style>
+:root{--ink:#122f38;--muted:#4b6469;--accent:#006d62;--line:#d7e1df;--bg:#f3f6f4;--tan:#fbf1df;--gold:#88501d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1170px;margin:auto;padding:32px 30px 48px}
+header{background:#10343d;color:white;border-radius:20px;padding:30px 36px 26px}header p{color:#c3dcd9}header .over{color:#93e2d1;font-size:13px;letter-spacing:.11em}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.4;margin:9px 0}h1 small{font-size:.56em;font-weight:500;color:#cbebe4}h2{font-size:23px}h3{font-size:17px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid #385860;margin-top:22px;padding-top:17px}.metrics b{display:block;font-size:25px;line-height:1.4}.metrics small{color:#b5d2ce}section{background:white;border-radius:18px;border:1px solid var(--line);margin-top:18px;padding:25px 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,aside{font-size:13px;color:var(--muted)}.tag{color:var(--accent);font-weight:700;margin-right:12px;font-size:15px}button,select{color:inherit;font:inherit;border:1px solid var(--line);background:white;padding:6px 14px;border-radius:9px;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid #99dbcc}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+#flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:19px;margin:20px 0 14px}#flow button{position:relative;text-align:left;min-height:134px;padding:13px 14px}#flow button:not(:last-child):after{content:"→";position:absolute;top:41%;right:-17px;color:var(--accent);pointer-events:none}#flow span,#flow b{display:block}#flow b{font-size:16px;letter-spacing:.01em}#flow span{font-size:13px;opacity:.95}#flow strong{font-size:14px;font-weight:500;display:block;margin-top:13px;font-family:Consolas,monospace}
+.detail{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;background:#edf6f3;padding:16px 21px;border-radius:12px;align-items:center;min-height:138px}.detail p{margin-top:5px;font-size:14px}.math{padding:10px 14px;background:#fff;color:#075c52;border-radius:8px;font-family:Consolas,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}.bar{margin-top:16px;display:flex;gap:2px;height:13px;border-radius:6px;overflow:hidden}.bar i:last-child{min-width:2px}.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;margin:8px 0}.legend span:before{content:"";display:inline-block;background:var(--c);width:10px;height:10px;border-radius:3px;margin-right:6px}
+#plan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}#plan div{padding:12px 16px;background:#eef5f3;border-radius:11px}#plan strong{display:block;font-size:23px}.rail{display:flex;gap:5px;margin:8px 0}.rail i{display:block;height:8px;background:var(--accent);border-radius:6px;min-width:4px}.rail .old{background:var(--line)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid #e1e9e7;vertical-align:top}th{color:var(--muted);font-size:13px}td:nth-child(2),th:nth-child(2){white-space:nowrap;text-align:right}td:first-child{font-weight:700;white-space:nowrap}td:last-child{white-space:nowrap;color:var(--accent)}.done td{color:#627772;background:#f7f9f8}.scroll{overflow:auto;margin-top:10px}.hint{color:var(--gold);background:var(--tan);border-radius:10px;font-size:14px;padding:12px 16px;margin-top:14px}
+a{color:var(--accent);text-underline-offset:3px}footer{padding:18px 6px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.code{font-family:Consolas,monospace}#io{margin-top:6px;color:var(--muted)}#chain{margin:12px 0;color:var(--accent);font-weight:600;overflow-wrap:anywhere}#why{font-size:14px;color:var(--muted)}.note{font-size:14px;margin-top:15px}select{max-width:100%}
+@media(max-width:850px){#flow{grid-template-columns:1fr 1fr;gap:9px}#flow button:not(:last-child):after{content:""}#flow button{min-height:105px}.detail{grid-template-columns:1fr;gap:12px}.metrics{grid-template-columns:1fr 1fr}#plan{gap:6px}#plan div{padding:9px}#plan strong{font-size:19px}section{padding:18px}main{padding:14px}header{padding:21px}td,th{padding:7px 8px}td:nth-child(3){min-width:208px}}
+@media(max-width:550px){body{font-size:14px}h1 small{display:block}.metrics b{font-size:21px}#plan{grid-template-columns:1fr}#plan div{display:flex;justify-content:space-between;align-items:center}#flow b{font-size:15px}#flow strong{font-size:13px}.detail{padding:13px}#flow button{padding:12px}h2{font-size:20px}}
+@media print{body{background:white}main{padding:0}section,header{break-inside:avoid}*{print-color-adjust:exact}footer{display:none}}
+</style></head>
+<body><main>
+<header><div class="over">IQ 恢复研究　/　BAG42　/　阶段定版</div>
+<h1>PAGR-Net v1.0 <small>逐包自适应增益恢复网络</small></h1>
+<p>同一结构，分别训练。单个接收包输入，等长复数 IQ 输出。</p>
+<div class="metrics"><div><b>559,019</b><small>单侧完整参数</small></div><div><b>95.95%</b><small>相对 DCR4 减少</small></div><div><b>78.83234%</b><small>WiSig 受扰六景</small></div><div><b>78.55278%</b><small>LoRa 受扰六景</small></div></div></header>
+<section><div class="top"><h2><span class="tag">01</span>单包前向计算</h2><div id="sides"><button aria-pressed="true" data-side="0">WiSig</button> <button aria-pressed="false" data-side="1">LoRa</button></div></div>
+<p id="io"></p><div id="flow" aria-label="选择模块查看内部计算"></div>
+<div class="detail" aria-live="polite"><div><h3 id="mod"></h3><p id="desc"></p></div><div class="math" id="math"></div></div>
+<p class="note">下方按参数来源划分。最后一段另有 8,320 个辅助投影参数，仅训练时使用。</p>
+<div class="bar"><i style="background:#415f73;flex:192271"></i><i style="background:#178273;flex:77448"></i><i style="background:#5cae97;flex:288996"></i><i style="background:#cc832a;flex:304"></i></div>
+<div class="legend"><span style="--c:#415f73">继承冻结 192,271</span><span style="--c:#178273">低学习率 77,448</span><span style="--c:#5cae97">高学习率 288,996</span><span style="--c:#cc832a">闭式增益 304</span></div>
+<aside>点击模块可切换说明。最后的四项增益同时使用初始值、观测估计、主干输出和时移概率。上图按执行顺序排列。</aside></section>
+<section><div class="top"><h2><span class="tag">02</span>复训要从哪里开始</h2>
+<label>已有权重　<select id="start"><option value="0">LCF1 · 重建全链</option><option value="1">LCD6</option><option value="2">SFX5</option><option value="3">TCA6</option><option value="4">ECA3</option><option value="5">RCA5</option><option value="6">BPD11</option><option value="7">BTF23</option><option selected value="8">BTL1 · 推荐复训</option><option value="9">BLR22</option><option value="10">BAG42 · 直接部署</option></select></label></div>
+<div aria-live="polite"><div id="plan"><div><small>剩余梯度训练</small><strong id="fits"></strong></div><div><small>每侧剩余更新</small><strong id="steps"></strong></div><div><small>省去的更新比例</small><strong id="saved"></strong></div></div>
+<div id="rail" class="rail"></div><div id="chain"></div><p id="why"></p></div>
+<div class="scroll"><table><thead><tr><th>入选产物</th><th>每侧步数</th><th>操作</th><th>当前路径</th></tr></thead><tbody id="route"></tbody></table></div>
+<aside>按已有同侧权重和可用源数据推算。灰色表示已由起点覆盖。比例按 14,656 步计算，不包括校准、源缓存、测试和上游教师原有成本。</aside>
+<div class="hint"><b>两个 4,800 步方案的区别</b>　从 BTL1 复训可以沿用已验证的监督。若从 LCF1 直接蒸馏，需要重建教师特征和增量目标，识别性能尚待验证。</div></section>
+<section><h2><span class="tag">03</span>哪几步值得保留</h2>
+<div class="scroll"><table><thead><tr><th>比较</th><th>WiSig 净正确</th><th>LoRa 净正确</th><th>判断</th></tr></thead><tbody>
+<tr><td>ECA2 → ECA3</td><td>+14</td><td>0</td><td>优先验证能否省 256 步</td></tr>
+<tr><td>BPD11 → BTF23</td><td>+684</td><td>+17</td><td>保留风险增益与裁剪</td></tr>
+<tr><td>BTF23 → BTL1</td><td>+110</td><td>+15</td><td>保留解析压缩</td></tr>
+<tr><td>BLR22 → BDS43</td><td>+638</td><td>−5</td><td>固定编辑增益对照</td></tr>
+<tr><td>BDS43 → BAG42</td><td>+153</td><td>+8</td><td>保留逐包校准</td></tr>
+</tbody></table></div>
+<p class="note">表中是同包受扰六景的配对净变化。BDS43 只用于对照。WiSig 共 201,600 次判定，LoRa 共 36,000 次。固定 20% 测试子集已用于研发筛选。相对 DCR4，BAG42 仍分别少判对 345、142 次。</p></section>
+<footer><a href="PAGR_NET_V1_TRAINING.md">完整技术说明</a><a href="PAGR_NET_V1.md">七景结果与部署</a><a href="PAGR_NET_V1_ranking.csv">293 版排名</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const dims=[['WiSig',256,20,'711,179'],['LoRa',8192,1024,'727,595']];
+const modules=[
+['初始恢复','191,719','对齐特征','40 × 64','40 × 2,048','频谱、局部滤波与时间对齐','两种窗长共用频谱卷积。三抽头复滤波和包内周期参考先修正波形，再估计时移和路径残差。','输入 y → 初始值 i，时移概率 p'],
+['观测修正','159,994','慢分支','48 × 16','48 × 512','从观测和先验各提取一项残差','固定复矩阵以 256 点为单位估计先验。局部和多尺度支路共用 14 通道输入，输出两组三抽头复滤波器。','o = i + 先验修正 + 观测修正'],
+['模态与条件','13,506','模态投影','64 × 32','64 × 32','重新估计当前包的信道和周期特征','每轮根据 17 个延迟基向量求多径修正，用 64 个周期模态产生复数特征。另有六项能量统计调制主干。','每点 18 个复特征 + 2 个实状态 = 38 个实数'],
+['共享主干','193,496','主干网格','64 × 13 × 5','64 × 8 × 256','四层独立，两轮复用','每四点以 152 个实数进入主干。四个轴向块依次沿周期间和周期内交换信息。两轮合计八次块调用，每点读出一个主修正和两项编辑量。','152 → 64 → 24　｜　输出 z、e₁、e₂'],
+['逐包增益','304','仿射映射','75 → 4','75 → 4','对四项复数修正分别调节幅度','64 个均值特征、4 个幅度、6 个相关量和 1 个时移概率共同预测增益。调整值先裁到 ±0.6，再乘 0.5。','输出 = i + g₁(o−i) + g₂(z−o) + g₃e₁ + g₄e₂']];
+let side=0,active=3;
+function flow(){
+ const [name,n,p,c]=dims[side];$('io').textContent=name+'　·　复数 IQ 长度 '+n.toLocaleString('en-US')+'　·　周期 '+p+' 点　·　含缓冲区 '+c+' 个实数';
+ $('sides').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.side)===side));
+ $('flow').replaceChildren();
+ modules.forEach((m,i)=>{const b=document.createElement('button'); b.setAttribute('aria-pressed',i===active);b.innerHTML='<b>'+m[0]+'</b><span>'+m[1]+' 参数</span><strong>'+m[3+side]+'</strong><span>'+m[2]+'</span>';b.onclick=()=>{active=i;flow();$('flow').children[i].focus({preventScroll:true})};$('flow').appendChild(b)});
+ let m=modules[active];$('mod').textContent=m[5];$('desc').textContent=m[6];$('math').textContent=m[7]
+}
+$('sides').onclick=e=>{if(e.target.dataset.side!==undefined){side=Number(e.target.dataset.side);flow()}};
+const stages=[
+['LCD6',2400,'PDP3 决策蒸馏，接半宽时域修正'],
+['SFX5',2400,'八路频谱与四路时域编辑共享特征'],
+['TCA6',0,'DCP1、DGD0、DCR4、TCA6 一次构造'],
+['ECA3',256,'重建并短训编辑主干'],
+['RCA5',0,'折内秩 24 共享投影'],
+['BPD11',4800,'仅训练事件加权风险补偿组'],
+['BTF23',0,'增量乘 1.55，时域条件层裁为 24 维'],
+['BTL1',0,'二阶矩重建与低秩分解，作为直接教师'],
+['BLR22',4800,'两段编辑增量和边界保护，仅保留第 7 组中心'],
+['BAG42',0,'同一份源监督做一次四方向联合回归']];
+function route(){
+ let start=Number($('start').value),todo=stages.slice(start),steps=todo.reduce((sum,r)=>sum+r[1],0);
+ $('steps').textContent=steps.toLocaleString('en-US')+' 步';$('fits').textContent=todo.filter(r=>r[1]).length+' 段';$('saved').textContent=((1-steps/14656)*100).toFixed(2)+'%';
+ $('chain').textContent=[start?stages[start-1][0]:'LCF1',...todo.map(r=>r[0])].join(' → ');
+ $('why').textContent=start===10?'按原生输入长度加载该侧权重，即可部署。':start===9?'保留原教师监督和学生状态，只要求解一次增益。':start===8?'推荐复训路径。16 个分片在主体拟合和末端回归间复用。两侧同构，分别训练。':'以下只计入选路径。零步表示无需梯度更新，仍需完成对应的结构变换或标定。';
+ $('route').innerHTML=stages.map(([k,n,d],i)=>'<tr class="'+(i<start?'done':'')+'"><td>'+k+'</td><td>'+n.toLocaleString('en-US')+'</td><td>'+d+'</td><td>'+(i<start?'已有':n?'训练':'构造或校准')+'</td></tr>').join('');
+ $('rail').innerHTML=stages.map(([k,n],i)=>n?'<i title="'+k+' · '+n+' 步" class="'+(i<start?'old':'')+'" style="flex:'+n+'"></i>':'').join('')
+}
+$('start').onchange=route;flow();route();
+</script></body></html>
