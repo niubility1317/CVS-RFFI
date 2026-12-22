@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import build_components as sh
 from build_ground_scenes import line
 from build_onboard import walk, xy
-from refine_ground import (DATA_BLUE, FINE_PALETTE, RF_OCHRE, device, fine_glyph,
+from refine_ground import (DATA_BLUE, FINE_PALETTE, RF_OCHRE, device,
                            fine_ink, label, link)
 from refine_onboard import TONE, NAVY, BLUE, RED
 
@@ -37,18 +37,53 @@ def building(x, top, w, bottom, shade='#E2E8EB'):
     return s
 
 
+def satellite_art():
+    """Flat LEO bus and articulated antenna. The feed is the local origin."""
+    ink, _, light, copper = FINE_PALETTE
+    white = '#FAFCFD'
+    # Each two-section wing has an exposed hinge and a common array yoke.
+    wings = box(-48,-3,96,6,light,ink,1.6)
+    for side in (-1,1):
+        g = box(34,-6,6,12,ink,ink,1.2,1)
+        g += box(44,-20,93,40,white,ink,1.7,1.5)
+        for x in (46,92):
+            g += box(x,-18,43,36,'#628CA7','none',0)
+            g += line(f'M{x} -6h43 M{x} 6h43 M{x+14.3} -18v36 M{x+28.7} -18v36',
+                      '#DBEAF1',1.05)
+        g += line('M90.5 -20V20',ink,1.6)
+        wings += G('west-array' if side<0 else 'east-array',g,f'scale({side} 1)')
+    bus = sh.path('M-14 -29L-11 -36H11L14 -29Z',light,ink,1.6)
+    bus += sh.path('M-27 -20L-17 -29H17L27 -20V19L17 29H-17L-27 19Z',white,ink,1.8)
+    bus += sh.path('M-27 -20L-17 -29V29L-27 19Z M17 -29L27 -20V19L17 29Z',light,ink,1.4)
+    bus += box(-17,-24,34,9,'#CD905C',ink,1.4)
+    bus += box(-11,-9,22,19,'#6C8EA2',ink,1.4,1)
+    bus += line('M-6 -6V7 M0 -6V7 M6 -6V7',white,1.15)
+    bus += box(-17,17,34,7,'#CD905C',ink,1.4)
+    chassis = G('solar-wings',wings)+G('spacecraft-bus',bus)
+    bracket = sh.path('M17 -39L37 -60L52 -53L32 -31Z',light,ink,1.65)
+    assembly = G('antenna-mount',bracket)+G('spacecraft-platform',chassis,'translate(48 -75) rotate(12)')
+    # The aperture is canted toward the transmitter. Its rim and feed remain
+    # separate paths so the angle can be changed without moving any uplink.
+    dish = dot(4,-53.5,5.6,white,ink,1.6)+dot(4,-53.5,2.25,ink)
+    dish += sh.path('M-34 -23C-27 -56 27 -56 34 -23Z',light,ink,1.8)
+    dish += sh.path('M-34 -23C-32 -34 32 -34 34 -23C32 -12 -32 -12 -34 -23Z',white,ink,1.6)
+    dish += line('M-28 -22L0 -2L28 -22 M0 -23V-2',ink,1.6)
+    dish += box(-4.5,-6,9,8,copper,ink,1.6,1.6)
+    return assembly+G('receive-reflector',dish,'rotate(33)')
+
+
 def spacecraft(fine):
-    body = sh.satellite('B').split('>',1)[1].rsplit('</g>',1)[0]
-    for a,b in zip(('#1D3449','#477A9C','#D7E6EF','#CB6937'), FINE_PALETTE if fine else TONE):
-        body = body.replace(a,b)
     if fine:
-        body = fine_glyph(body,1.76,W)
+        return G('leo-receiver',satellite_art(),f'translate({xy(RX)})')
+    body = sh.satellite('B').split('>',1)[1].rsplit('</g>',1)[0]
+    for a,b in zip(('#1D3449','#477A9C','#D7E6EF','#CB6937'), TONE):
+        body = body.replace(a,b)
     return G('leo-receiver',body,f'translate({xy(RX)}) rotate(15) scale(1.76) translate(-64 -82)')
 
 
 def processing(show_device_labels):
     s = label(32,41,'Onboard inference',31,NAVY,'start')
-    s += line('M285 32H769L831 61', '#9AB1BD', 1.9)
+    s += line('M285 32H769L831 61' if show_device_labels else 'M285 32H769L822 57', '#9AB1BD', 1.9)
     for x,t,c in [(118,'Received IQ',NAVY),(348,'DURA',BLUE),(541,'PAMF',BLUE),(732,'Tx ID',NAVY)]:
         s += label(x,99,t,30,c)
     for a,b in [(217,278),(412,473),(607,665)]:
@@ -134,6 +169,9 @@ def draw(multi):
 
 def build(out,preview):
     out.mkdir(parents=True,exist_ok=True)
+    icon = out/'LEO-satellite.svg'
+    icon.write_text(sh.wrap(300,160,G('satellite',satellite_art(),'translate(102 139)'),
+                            'LEO satellite with receive antenna'),encoding='utf-8')
     files = []
     overview = ''
     for i, name in enumerate(NAMES):
@@ -157,11 +195,11 @@ def build(out,preview):
     sheet.write_text(sh.wrap(W,1402,overview,'单星接收方案对比'),encoding='utf-8')
     files.append(sheet)
     with ZipFile(out/'S2b-single-LEO.zip','w',ZIP_DEFLATED) as z:
-        for f in files:
+        for f in files+[icon]:
             root = ET.parse(f)
             ids = [el.get('id') for el in root.iter() if el.get('id')]
             assert len(ids)==len(set(ids))
-            if f!=sheet:
+            if f in files and f!=sheet:
                 assert ids.count('leo-receiver')==1
                 assert sorted(k for k in ids if k.startswith('tx-'))==['tx-dish','tx-plane','tx-ship','tx-tower']
             z.write(f,f.name)
@@ -170,10 +208,10 @@ def build(out,preview):
         from PyQt6.QtCore import Qt, QSize
         from PyQt6.QtSvg import QSvgRenderer
         app = QGuiApplication([])
-        for f in files:
+        for f in files+[icon]:
             r = QSvgRenderer(str(f))
             assert r.isValid()
-            size = QSize(960,1122) if f==sheet else r.defaultSize()
+            size = QSize(960,1122) if f==sheet else QSize(900,480) if f==icon else r.defaultSize()
             im = QImage(size,QImage.Format.Format_ARGB32)
             im.fill(Qt.GlobalColor.white)
             p = QPainter(im)
