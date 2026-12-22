@@ -194,7 +194,7 @@ def dispatch():
                 if phases[side]!="WAITING_GPU":
                     continue
                 if RUN == REPLAY:
-                    available = [item for item in available if item[0]<6500] or available
+                    available = [item for item in available if 2400<=item[0]<6500] or available
                 if available and available[0][0]>={"lora":4400,"wisig":2400}.get(side,6500):
                     launch(side,"star" if side in STARS else "predict",available.pop(0)[1])
         state=dict(run=RUN,phases=phases,workers={k:[p.pid,g] for k,(p,g) in running.items()},failed=failed)
