@@ -43,14 +43,15 @@ def spacecraft():
     return G('leo-receiver',body,f'translate({xy(RX)}) rotate(15) scale(1.76) translate(-64 -82)')
 
 
-def processing():
+def processing(show_device_labels):
     s = label(32,41,'Onboard inference',31,NAVY,'start')
     s += line('M285 32H769L831 61', '#9AB1BD', 1.9)
     for x,t,c in [(118,'Received IQ',NAVY),(348,'DURA',BLUE),(541,'PAMF',BLUE),(732,'Tx ID',NAVY)]:
         s += label(x,99,t,30,c)
     for a,b in [(217,278),(412,473),(607,665)]:
         s += link((a,89),(b,89),BLUE,2.8,13)
-    s += label(1062,201,'LEO satellite',27,NAVY)
+    if show_device_labels:
+        s += label(1062,201,'LEO satellite',27,NAVY)
     return G('onboard-inference', s)
 
 
@@ -106,7 +107,7 @@ def scattering():
 
 
 def draw(multi):
-    s = earth()+processing()+spacecraft()+background_links()+structures()
+    s = earth()+processing(show_device_labels=multi)+spacecraft()+background_links()+structures()
     s += obstruction()+mirror_path()
     if multi:
         s += scattering()
@@ -114,8 +115,9 @@ def draw(multi):
                        ('dish',720,495,1.10),('tower',312,479.24,1.26)]:
         obj = device(name,x,y,k,TONE,'tx-'+name)
         s += G('ship-heading',obj,'rotate(6 1068 522)') if name=='ship' else obj
-    s += label(312,565,'Reference Tx',27)
-    s += label(709,575,'Earth station',25,STEEL)
+    if multi:
+        s += label(312,565,'Reference Tx',27)
+        s += label(709,575,'Earth station',25,STEEL)
     return s
 
 
