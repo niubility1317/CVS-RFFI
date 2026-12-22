@@ -1,0 +1,1015 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261223-phase1-pagr-ablation-wisig-lora-m58-r01",
+  "group_id": "pagr-bag42-paper-ablation",
+  "display_name": "PAGR-Net 双数据集恢复阶段、逐包增益和训练消融",
+  "description": "每侧 11 个 A/B 新读出与 6 个独立同预算学生的 18 个读出。共 58 个新增输出，各配三份原始 PAMF，合计 174 组七景评测。两侧各自 A0、A7 从已冻结的原稿条件主表复用。每个训练或校准组独立冻结，完成后自动进行全量预测和真值侧评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [
+    "BAG42",
+    "PAGR-Net ablation"
+  ],
+  "tags": [
+    "WiSig",
+    "LoRa",
+    "PAGR-Net",
+    "ablation",
+    "paired",
+    "full-cohort"
+  ],
+  "comparison_group_id": "pagr-fixed-main-20261223",
+  "parent_run_ids": [
+    "20261222-phase1-pagr-paper-residual-wisig-m3-r01",
+    "20261222-phase1-pagr-paper-wisig-lora-m6-r01",
+    "20261222-phase1-btl1-adaptive-wisig-lora-m48-r02",
+    "20261222-phase1-btl1-residual-wisig-lora-m48-r01",
+    "20261222-phase1-btf23-factor-wisig-lora-m48-r01",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261213-phase1-lora-pamf18-sat-m3-r02"
+  ],
+  "replaces_run_id": "20261222-phase1-btl1-adaptive-wisig-lora-m48-r01",
+  "authorization": "2026-12-23 用户明确要求深入分析并发布恢复器消融。沿用本对话 N607 按实际显存授权。仅发布 PAGR-Net 结构、增益和训练消融。",
+  "code": {
+    "commit": "a1c1c2d681ad794babdd68c2412adb24e949c8c7",
+    "checkout": "E:/codex/home/worktrees/pagr-paper-20261222/CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261223-phase1-pagr-ablation-wisig-lora-m58-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original F0-cross_rx 126000 and F0-cross_both 42000. Use the exact reader config views_root and each index.npz positions.; LoRa full 15 x 2000 original physical packet permutations. Training U fixed 16 x 300 original distinct source packets per side.",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-path-replay-wisig-lora-m40-r80-independent-scoring/official-labels/official-target.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11,
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/views/F0-{cross_rx,cross_both} ; LoRa VALIDATED_ONCE lora_rx5_main_v1:392005, native full_iq /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "WiSig residual/post_sync/noeq F0 original manuscript inputs. LoRa native synchronized full_iq. No regeneration of target signals."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Descriptive re-evaluation only. Fixed BAG42 selected on previously exposed 20% subset. No independent generalization or training claims."
+  },
+  "checkpoint": {
+    "initialization": "A/B same published BAG42 in eval mode. B1-B3 regress restricted features on original source U, B4 uses only clipped source mean shift. C0-C5 build the original BLR22 student independently from the same BTL1 in each dataset. Match fixed schedule, no cross-branch or cross-dataset inheritance.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/lora/BAG42/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092701/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092703/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/BLR22/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/BLR22/final.pt"
+    ],
+    "contract_check_ref": "Prior BAG42 experiment.json and docs/PAGR_NET_V1_TRAINING.md. Exact same-side BTL1, paired source shards, 4800 U IDs, marker checks on every load. Matched PAMF E50 WiSig and E112 LoRa frozen original source training. All target packets and seeds match the completed main experiment.",
+    "provenance_verdict": "Same physical role contracts as the frozen main comparisons. BTL1 and upstream teachers fixed from an exposed development benchmark. No target observations enter fitting or calibration. Only previously frozen prediction references consumed by independent score. No claim of blind generalization.",
+    "selection_rule": "Fixed BLR22 4800 updates per student; all variants retained. No selection, threshold change or performance-based retry."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex PAGR paper ablation 20261223",
+    "gpu_policy": "GPU 0-7 按实际剩余显存排队，每张卡最多一个本任务 GPU 子进程。连续两次观测，WiSig 至少 2450 MiB，LoRa 学生拟合至少 6900 MiB，其余 LoRa GPU 工序至少 4150 MiB，最多两个独立 CPU 评分进程。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261223-phase1-pagr-ablation-wisig-lora-m58-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261223-phase1-pagr-ablation-wisig-lora-m58-r01-release && CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py",
+    "stop_rule": "首步同侧 BTL1 与 BAG42 真实权重无查询检查，成功即继续。任一子任务技术错误、输入或冻结不匹配、非有限值或应有产物缺失则停止新派发并保留健康任务和文件。不根据性能停止或改配方。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "logs",
+    "source.json",
+    "calibration.json",
+    "predictions.npz",
+    "complete.json",
+    "per_seed.csv",
+    "subgroups.csv",
+    "gains.csv",
+    "scored.json",
+    "summary.csv",
+    "contrasts.csv",
+    "gain_distribution.csv",
+    "costs.csv",
+    "report.md",
+    "finished.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "Macro-F1",
+      "fix/harm/net",
+      "paired delta pp",
+      "receiver bootstrap range",
+      "gain distribution",
+      "module MAC",
+      "parameter count",
+      "shared load latency"
+    ],
+    "dimensions": [
+      "side",
+      "output",
+      "frozen PAMF seed",
+      "view",
+      "population",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/{side}/{group}/predictions.npz",
+    "scorer_ref": "pagr_ablate_score.py <side> <group>; all new seed/scene predictions frozen and physically aligned before truth. Original A0 and A7 paired references. Receiver-block bootstrap 2000 draws seed 20261223."
+  },
+  "rows": [
+    {
+      "row_id": "wisig-AB",
+      "method": "A1/A2/A3/A4/A4b/A5/A6＋B1/B2/B3/B4，同一冻结主体，无梯度重训",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/AB/calibration.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A4b",
+          "A5",
+          "A6",
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "source-only restricted ridge / fixed outputs",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "No gradient updates. Exact source moments, same diagonal scaling and clipping.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/AB",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-AB.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig AB && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig AB && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig AB",
+      "expected_artifacts": [
+        "heads.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C0",
+      "method": "完整 BLR22 学生与 BAG42 校准配方复训",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C0/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C0_unit",
+          "C0_fixed",
+          "C0_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C0.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C0 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C0 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C0",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C1",
+      "method": "仅移除本阶段冻结识别器软响应、特征方向、间隔保护与边界损失",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C1/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C1_unit",
+          "C1_fixed",
+          "C1_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C1",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C2",
+      "method": "仅移除间隔保护与边界项，保留软响应和特征方向",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C2/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C2_unit",
+          "C2_fixed",
+          "C2_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C2",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C3",
+      "method": "仅移除两项编辑增量的显式损失，保留原 TC1 目标和两编辑头",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C3/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C3_unit",
+          "C3_fixed",
+          "C3_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C3",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C4",
+      "method": "轴向主干两轮改一轮，总步长尺度不变",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C4/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C4_unit",
+          "C4_fixed",
+          "C4_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C4",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C4.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C4",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-C5",
+      "method": "移除两个跨周期注意力支路，保留局部卷积、前馈及周期内注意力",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C5/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C5_unit",
+          "C5_fixed",
+          "C5_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/wisig/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/wisig/C5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/wisig-fit-C5.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit wisig C5 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict wisig C5 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py wisig C5",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-AB",
+      "method": "A1/A2/A3/A4/A4b/A5/A6＋B1/B2/B3/B4，同一冻结主体，无梯度重训",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/AB/calibration.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A4b",
+          "A5",
+          "A6",
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "source-only restricted ridge / fixed outputs",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "No gradient updates. Exact source moments, same diagonal scaling and clipping.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/AB",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-AB.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora AB && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora AB && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora AB",
+      "expected_artifacts": [
+        "heads.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C0",
+      "method": "完整 BLR22 学生与 BAG42 校准配方复训",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C0/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C0_unit",
+          "C0_fixed",
+          "C0_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C0",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C0.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C0 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C0 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C0",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C1",
+      "method": "仅移除本阶段冻结识别器软响应、特征方向、间隔保护与边界损失",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C1/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C1_unit",
+          "C1_fixed",
+          "C1_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C1.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C1 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C1",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C2",
+      "method": "仅移除间隔保护与边界项，保留软响应和特征方向",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C2/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C2_unit",
+          "C2_fixed",
+          "C2_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C2",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C2.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C2 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C2",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C3",
+      "method": "仅移除两项编辑增量的显式损失，保留原 TC1 目标和两编辑头",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C3/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C3_unit",
+          "C3_fixed",
+          "C3_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C3",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C3.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C3 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C3",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C4",
+      "method": "轴向主干两轮改一轮，总步长尺度不变",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C4/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C4_unit",
+          "C4_fixed",
+          "C4_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C4",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C4.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C4 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C4",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    },
+    {
+      "row_id": "lora-C5",
+      "method": "移除两个跨周期注意力支路，保留局部卷积、前馈及周期内注意力",
+      "purpose": "paired_ablation",
+      "config_ref": "experiments/iq_joint/pagr_ablate.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C5/frozen.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "C5_unit",
+          "C5_fixed",
+          "C5_adaptive"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-residual-wisig-lora-m48-r01/lora/paired{j}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Original source bank replay, no resampling of existing observations; shared model/optimizer seed for retrains. A/B uses the original frozen model only. No support. Three readers explicitly listed in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "AdamW fused + source-only ridge",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 steps, effective batch 52 in two microbatches. LR .0001 and .0004 cosine to .000008, WD .001 clip 1. Refit same-side ridge .005.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/lora/C5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/logs/lora-fit-C5.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py fit lora C5 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate.py predict lora C5 && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu pagr_ablate_score.py lora C5",
+      "expected_artifacts": [
+        "calibrated.pt",
+        "calibration.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "gains.csv",
+        "subgroups.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "两侧独立权重，用相同设置。WiSig 126000 条 cross_rx 为主，另列 42000 条 cross_both。LoRa 15 台未见接收机各 2000 包。逐景类别宏平均 F1，再按六景等权，报告三个冻结识别器种子的样本标准差。每个 C 条件仅一个恢复训练种子。",
+    "baseline A0 / A7 只读复用，A1 初始，A2 双残差，A3 主干，A4 主干加第一编辑，A4b 主干加第二编辑，A5 单位，A6 固定 1.4；B1 仅偏置，B2 统计量，B3 隐藏特征，B4 取完整 BAG42 逐包裁剪后在源观测的平均增量。",
+    "上游方法经历固定 20% 研发子集选型。本次为已曝光基准上的配对复测，跨接收机整组重采样区间只作描述。C1 只关闭本阶段直接识别器指导，保留教师上游知识。C5 只移除跨周期注意力，局部卷积仍跨周期。",
+    "共享算力下计时仅供参考。A/B 的成本项记录 BAG42，C 组记录各自校准模型。硬件实测含 4 次预热、32 次测量。"
+  ],
+  "registered_at": "2026-12-22T17:25:11+00:00"
+}

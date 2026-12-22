@@ -1,6 +1,6 @@
 # PAGR-Net 恢复消融设计
 
-**状态为待审阅。本次只发布 STAR E 补种子和两套数据的全量主表。下述新增消融、迁移与压力测试均未启动。**
+**2026-12-23 更新**　A、B、C 三组已发布。执行版增加 A4b 和 B4，覆盖 C0 至 C5，依照[实际消融矩阵](../automation_reports/CV-SincNet/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/matrix.md)和[运行报告](../automation_reports/CV-SincNet/20261223-phase1-pagr-ablation-wisig-lora-m58-r01/report.md)追踪。迁移和额外压力测试仍为建议。
 
 建议论文表 VI 先回答两个问题。恢复收益中有多少来自波形修正，有多少来自逐包增益？源端身份约束能否改善其他冻结识别器的表现？前一个问题用同一份权重做精确配对，后一个问题需要独立重训学生。
 
@@ -70,6 +70,6 @@ C1 仍继承教师的身份知识，论文中标明“移除末段直接身份�
 
 ## 推荐执行顺序
 
-先用 A 组和 B1 验证增益归因。B2、B3 计算成本较低，推荐同时完成。随后按同预算完成 C0、C1、C2、C4，最后补 C3、C5 与迁移、压力测试。各批发布前固定全部指定行并如实报告。当前设计未授权启动任何新增消融。
+先用 A 组和 B1 验证增益归因。B2、B3 计算成本较低，推荐同时完成。随后按同预算完成 C0、C1、C2、C4，最后补 C3、C5 与迁移、压力测试。各批发布前固定全部指定行并如实报告。上述设计保留为首版方案，执行时以已登记的矩阵为准。
 
 [逐包增益与拟合实现](../experiments/iq_joint/btl1_adaptive.py) · [蒸馏损失](../experiments/iq_joint/btl1_residual.py) · [原校准配对证据](../automation_reports/CV-SincNet/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/adaptive_effect.md)
