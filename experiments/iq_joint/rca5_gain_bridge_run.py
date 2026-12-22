@@ -98,10 +98,12 @@ def freeze(side,group):
 
 
 @torch.no_grad()
-def predict(side,group):
-    keys = q.group_keys(group)
-    students = {k:restore(side,k).cuda() for k in keys}
+def predict(side,group,*,root=ROOT,recipe=q,loader=restore,shared=None):
+    keys = recipe.group_keys(group)
+    students = {k:loader(side,k).cuda() for k in keys}
     student = students[keys[0]]
+    def evaluate(y):
+        return student.grouped(y,keys) if shared is None else shared(students,y)
     reference = bank.prev.last.restore(side,"DCR4","DGD0").cuda()
     parent = bank.prev.stage.parent(side).cuda()
     ref,exact,_ = b.get_reader(side)
@@ -111,14 +113,14 @@ def predict(side,group):
     source = b.tensor(view[:36,0])
     models = {"DCR4":reference,"SFX5":parent,**students}
     measured = benchmark(models,source,exact,ref,side)
-    replay = student.grouped(source[:8],keys)
+    replay = evaluate(source[:8])
     for k in keys:
         torch.testing.assert_close(students[k](source[:8]),replay[k],atol=.0001,rtol=.0001)
         sub = {tag:measured[tag] for tag in ("DCR4","SFX5",k)}
-        b.save(ROOT/side/k/"cost.json",dict(gpu=torch.cuda.get_device_name(),measurements=sub,
+        b.save(root/side/k/"cost.json",dict(gpu=torch.cuda.get_device_name(),measurements=sub,
                warmup=4,n=32,peak_MiB=torch.cuda.max_memory_allocated()//2**20))
-        b.save(ROOT/side/k/"held.json",bank.bank.r.held(side,reference,students[k],ref,exact))
-    del reference,parent,models,students
+        b.save(root/side/k/"held.json",bank.bank.r.held(side,reference,students[k],ref,exact))
+    del reference,parent,models
     guard.end_reader(ref)
     data = {k:{} for k in keys}
     start = time.monotonic()
@@ -128,7 +130,7 @@ def predict(side,group):
         for i in range(0,len(x),batch):
             y = b.tensor(x[i:i+batch])
             raw = decide(ref,exact(y),side)
-            for k,z in student.grouped(y,keys).items():
+            for k,z in evaluate(y).items():
                 restored = decide(ref,exact(z),side)
                 delta = (z-y).abs().square().mean(1).sqrt()/rms(y).flatten()
                 records[k].append(torch.stack((raw,restored,delta),1).cpu())
@@ -140,7 +142,7 @@ def predict(side,group):
     guard.end_reader(ref)
     elapsed = time.monotonic()-start
     for k in keys:
-        dest = ROOT/side/k
+        dest = root/side/k
         with (dest/"predictions.npz").open("xb") as stream:
             np.savez_compressed(stream,**data[k])
         b.save(dest/"complete.json",dict(side=side,arm=k,views=list(b.VIEWS),modes=["raw","restored"],
@@ -148,21 +150,21 @@ def predict(side,group):
         print("PREDICTIONS_FROZEN",side,k,flush=True)
 
 
-def tasks():
+def tasks(*,root=ROOT,recipe=q):
     rows = []
     for side in ("lora","wisig"):
         def add(mode,k,deps,files):
             rows.append((side+"-"+mode+"-"+k,mode,[mode,side,k],
-                         [side+"-"+d for d in deps],[ROOT/side/f for f in files]))
+                         [side+"-"+d for d in deps],[root/side/f for f in files]))
         add("prepare","source",[],["source.json"])
         for group in range(8):
             suffix = "G"+str(group)
-            keys = q.group_keys(group)
+            keys = recipe.group_keys(group)
             add("fit",suffix,["prepare-source"],[k+"/frozen.json" for k in keys])
             add("predict",suffix,["fit-"+suffix],[k+"/complete.json" for k in keys])
             for k in keys:
                 add("score",k,["predict-"+suffix],[k+"/paired.json"])
-        add("score","pairs",["score-"+k for k in q.KEYS],["contrasts.json"])
+        add("score","pairs",["score-"+k for k in recipe.KEYS],["contrasts.json"])
     return rows
 
 
