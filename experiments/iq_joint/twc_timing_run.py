@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 import bindings as b
+from cycle_posterior import RANK
 import twc_timing as q
 import twc_local_projection_run as previous
 import twc_periodic_run as prev
@@ -39,13 +40,13 @@ def restore(side,k):
     return load(folder/"final.pt",q.TimingStudent(k,b.N[side])).eval().requires_grad_(False)
 
 
-def prepare(side):
+def prepare(side,*,root=ROOT,recipe=q,factory=q.TimingStudent,metadata=signature,check=validate):
     ids = prev.bank.r.bank.ids_for(side)
     assigned = torch.cat([prev.packet_ids(j,ids) for j in range(16)])
     info = b.read(prev.ROOT/side/"source.json")
     if (assigned.unique().numel()!=4800 or assigned.min()<b.ROLES[side][0]
             or info["side"]!=side or info["target_reads"] or info["U_label_reads"]
-            or info["teacher"]!=signature(side,q.KEYS[0])["parent"]):
+            or info["teacher"]!=metadata(side,recipe.KEYS[0])["parent"]):
         raise ValueError("Wrong source allocation")
     obj = prev.source(side,0,ids)
     ix,pack = next(prev.bank.batches(torch.Generator().manual_seed(SEED)))
@@ -55,14 +56,14 @@ def prepare(side):
     teacher = prev.parent(side,obj["data"]["y"][ix[:2]])
     reader,exact,transform,guard = prev.first.frozen_reader(side)
     torch.manual_seed(SEED)
-    k = q.KEYS[-1]
-    model = q.TimingStudent(k,b.N[side],prev.features.core(teacher).tc.prior).cuda()
-    code = torch.eye(q.freq.prior.modes.RANK,device="cuda",dtype=torch.complex64)
+    k = recipe.KEYS[-1]
+    model = factory(k,b.N[side],prev.features.core(teacher).tc.prior).cuda()
+    code = torch.eye(RANK,device="cuda",dtype=torch.complex64)
     torch.testing.assert_close(model.frame.analysis(model.frame.synthesis(code)),code,
                                atol=.0001,rtol=.0001)
     aux = nn.Linear(64,128).cuda()
-    early,late = q.groups(model)
-    validate(side,k,dict(**signature(side,k),**prev.features.size(model)))
+    early,late = recipe.groups(model)
+    check(side,k,dict(**metadata(side,k),**prev.features.size(model)))
     if any(t.endswith(".codes") for t in model.state_dict()):
         raise ValueError("Unexpected teacher indices")
     with torch.no_grad():
@@ -70,7 +71,7 @@ def prepare(side):
         estimate = model.details(y,*model.observe(y))[0]
         torch.testing.assert_close(model(y[:1]),estimate[:1],rtol=.001,atol=.001)
         prev.decide(reader,exact(estimate[:4]),side)
-    loss,log = q.accumulate(model,k,aux,data,reader,transform,side,1.)
+    loss,log = recipe.accumulate(model,k,aux,data,reader,transform,side,1.)
     params = early+late+list(aux.parameters())
     norm = nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True)
     if (not log.isfinite().all() or norm<=0 or any(p.grad is None for p in params)
@@ -78,23 +79,23 @@ def prepare(side):
         raise ValueError("Invalid source gradients or teacher change")
     guard.end_reader(reader)
     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,prev.features.size(model),float(norm),flush=True)
-    b.save(ROOT/side/"source.json",dict(side=side,teacher=info["teacher"],packets=4800,
+    b.save(root/side/"source.json",dict(side=side,teacher=info["teacher"],packets=4800,
            source_observations=62400,U_label_reads=0,target_reads=0,
            retained=model.retained,reserved_MiB=torch.cuda.max_memory_reserved()//2**20))
 
 
-def tasks():
+def tasks(*,root=ROOT,keys=q.KEYS):
     out = []
     for side in ("lora","wisig"):
         def add(mode,key,deps,files):
             out.append((side+"-"+mode+"-"+key,mode,[mode,side,key],
-                        [side+"-"+dep for dep in deps],[ROOT/side/t for t in files]))
+                        [side+"-"+dep for dep in deps],[root/side/t for t in files]))
         add("prepare","source",[],["source.json"])
-        for k in q.KEYS:
+        for k in keys:
             add("fit",k,["prepare-source"],[k+"/frozen.json"])
             add("predict",k,["fit-"+k],[k+"/complete.json"])
             add("score",k,["predict-"+k],[k+"/paired.json"])
-        add("score","pairs",["score-"+k for k in q.KEYS],["contrasts.json"])
+        add("score","pairs",["score-"+k for k in keys],["contrasts.json"])
     return out
 
 

@@ -67,7 +67,7 @@ def teaching_inputs(data,estimate,logits,progress):
     return torch.lerp(data["initial"],estimate,alpha),torch.lerp(data["logit"],logits,alpha)
 
 
-def objective(net,key,aux,data,reader,transform,side,progress):
+def objective(net,key,aux,data,reader,transform,side,progress,*,return_scores=False):
     y = data["y"]
     candidate,logits = net.align_wave(y)
     inputs = teaching_inputs(data,candidate,logits,progress)
@@ -76,10 +76,10 @@ def objective(net,key,aux,data,reader,transform,side,progress):
     aux_scale = 1.
     if style=="stage":
         aux_scale = 1.-.85*max(0.,(progress-.5)*2)
-    loss,log = freq.prior.modes.mp.previous.objective(
+    loss,log,scores = freq.prior.modes.mp.previous.objective(
         net,"PWC0",aux,data,reader,transform,side,progress,details=parts,
         clean_count=len(y)//13,signal_kd=.012 if style=="signal" else .032,
-        auxiliary_scale=aux_scale)
+        auxiliary_scale=aux_scale,return_scores=True)
     target = data["logit"].softmax(1)
     timing = F.kl_div(logits.log_softmax(1),target,reduction="batchmean")
     error = ((candidate-data["initial"])/rms(y)).abs().square()
@@ -88,8 +88,9 @@ def objective(net,key,aux,data,reader,transform,side,progress):
     timing_weight = .3 if progress<.10 else .12
     loss = loss+timing_weight*timing+.3*whole+.06*tail
     matched = (logits.argmax(1)==target.argmax(1)).float().mean()
-    return loss,torch.cat((loss.detach().view(1),log[1:],timing.detach().view(1),
+    log = torch.cat((loss.detach().view(1),log[1:],timing.detach().view(1),
                             whole.detach().view(1),tail.detach().view(1),matched.view(1)))
+    return (loss,log,scores) if return_scores else (loss,log)
 
 
 def accumulate(net,key,aux,data,reader,transform,side,progress):
