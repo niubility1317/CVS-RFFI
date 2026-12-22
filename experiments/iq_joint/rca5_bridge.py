@@ -91,7 +91,7 @@ class Bridge(nn.Module):
     def prefix(self,y):
         return taps(y,self.prior,self.value,self.edit,self.sensor)
 
-    def finish(self,y,data):
+    def proposal(self,y,data):
         x,a,cp = data[self.cut],data["base"],data["cp"]
         scale = rms(x)
         raw = y/rms(y)
@@ -102,7 +102,10 @@ class Bridge(nn.Module):
         h = tokens(stack)
         hidden = self.trunk(torch.cat((h,p[:,None].expand(-1,h.size(1),-1)),2))
         delta = self.gain*scale*decode(self.output(hidden),1)[:,0]
-        before = x+delta
+        return x+delta,hidden
+
+    def finish(self,y,data):
+        before,hidden = self.proposal(y,data)
         return self.field(y,before),before,hidden
 
     def forward(self,y):
