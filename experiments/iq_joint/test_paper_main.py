@@ -48,3 +48,30 @@ def test_queue_only_uses_free_memory_and_does_not_share_cards(monkeypatch, tmp_p
     assert [gpu for _,gpu in jobs]==["3","0","4","1","",""]
     assert [p[-2] for p,_ in jobs[:2]]==main.STARS
     assert all(p[-2]=="score" for p,_ in jobs[-2:])
+
+
+def test_wisig_all_three_readers_string_config_paths(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    import json
+    import bindings as b
+    root=tmp_path/b.WISIG_RUN
+    (root/"configs").mkdir(parents=True)
+    source=tmp_path/"source_contract.json"
+    source.write_text('{"role":"source"}', encoding="utf8")
+    monkeypatch.setattr(b,"F0",tmp_path)
+    monkeypatch.setattr(b,"RUNS",tmp_path)
+    monkeypatch.setattr(b,"get_reader",lambda side:(object(),None,None))
+    meta={}
+    for seed in main.SEEDS[1:]:
+        row=f"main_split-repl-shuffled_time-3view-s{seed}"
+        folder=str(root/"F"/row/"source")
+        meta[folder]=dict(run_id=b.WISIG_RUN,row_id=row,model_seed=seed)
+        cfg=dict(**meta[folder],source_output=folder,source_contract=str(source))
+        (root/"configs"/f"predict__{row}.json").write_text(json.dumps(cfg),encoding="utf8")
+    def load(folder,contract,device):
+        assert contract=={"role":"source"}
+        import torch
+        return torch.nn.Identity(), meta[folder]
+    src=SimpleNamespace(tri=SimpleNamespace(load_reader=load))
+    monkeypatch.setitem(sys.modules,"experiments.pamf_unrolled_restore",SimpleNamespace(wisig_anchored_window_source=src))
+    assert [seed for seed,_,_ in main.readers("wisig")]==list(main.SEEDS)

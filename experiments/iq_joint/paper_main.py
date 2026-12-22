@@ -43,7 +43,7 @@ def readers(side):
                 Path(cfg["source_output"])) != (b.WISIG_RUN, row, seed, b.F0 / "source_contract.json",
                                                root / "F" / row / "source"):
                 raise ValueError("Unexpected WiSig model or split")
-            model, meta = source.tri.load_reader(cfg["source_output"], b.read(cfg["source_contract"]), "cuda:0")
+            model, meta = source.tri.load_reader(cfg["source_output"], b.read(Path(cfg["source_contract"])), "cuda:0")
             if (meta["run_id"], meta["row_id"], meta["model_seed"]) != (b.WISIG_RUN, row, seed):
                 raise ValueError("Mismatched WiSig checkpoint")
             yield seed, model.eval().requires_grad_(False), exact
@@ -135,7 +135,16 @@ def score_side(side):
 STARS = ["20261222-phase1-lora-star-sg100-fresh50-s2026092701-r01","20261222-phase1-lora-star-sg100-fresh50-s2026092703-r01"]
 
 
+ORIGINAL = ROOT
+REPLAY = "20261222-phase1-pagr-paper-wisig-m3-r02"
+if HERE.name == REPLAY+"-release":
+    RUN, ROOT, SIDES, STARS = REPLAY, PROJECT/"runs"/REPLAY, ("wisig",), []
+
+
 def free_cards(exclude):
+    if RUN == REPLAY:
+        prior = json.loads((ORIGINAL/"state.json").read_text())
+        exclude.update(gpu for _,gpu in prior["workers"].values() if gpu is not None)
     def query(key, fields):
         text = subprocess.check_output(["nvidia-smi","--query-"+key+"="+fields,
                                        "--format=csv,noheader,nounits"],text=True)
@@ -177,13 +186,15 @@ def dispatch():
                 phases[side]="SCORED_COMPLETE"
         if "WAITING_GPU" in phases.values():
             available=free_cards({gpu for proc,gpu in running.values() if gpu is not None})
-            for side in (*STARS,"lora","wisig"):
+            for side in (*STARS,*reversed(SIDES)):
                 if side in SIDES and any(f[0] in SIDES for f in failed):
                     if phases[side]=="WAITING_GPU":
                         phases[side]="STOPPED"
                     continue
                 if phases[side]!="WAITING_GPU":
                     continue
+                if RUN == REPLAY:
+                    available = [item for item in available if item[0]<6500] or available
                 if available and available[0][0]>={"lora":4400,"wisig":2400}.get(side,6500):
                     launch(side,"star" if side in STARS else "predict",available.pop(0)[1])
         state=dict(run=RUN,phases=phases,workers={k:[p.pid,g] for k,(p,g) in running.items()},failed=failed)
