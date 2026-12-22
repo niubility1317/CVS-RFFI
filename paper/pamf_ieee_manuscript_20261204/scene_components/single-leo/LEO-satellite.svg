@@ -1,20 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160" viewBox="0 0 300 160" stroke-linecap="round" stroke-linejoin="round">
-<title>LEO satellite with receive antenna</title>
-<g id="satellite" transform="translate(102 139)">
-<g id="antenna-mount">
-<path d="M17 -39L37 -60L52 -53L32 -31Z" fill="#E2ECF1" stroke="#304D62" stroke-width="1.65" fill-rule="evenodd"/>
-</g><g id="spacecraft-platform" transform="translate(48 -75) rotate(12)">
-<g id="solar-wings">
-<rect x="-48" y="-3" width="96" height="6" rx="0" fill="#E2ECF1" stroke="#304D62" stroke-width="1.6"/><g id="west-array" transform="scale(-1 1)">
-<rect x="34" y="-6" width="6" height="12" rx="1" fill="#304D62" stroke="#304D62" stroke-width="1.2"/><rect x="44" y="-20" width="93" height="40" rx="1.5" fill="#FAFCFD" stroke="#304D62" stroke-width="1.7"/><rect x="46" y="-18" width="43" height="36" rx="0" fill="#628CA7" stroke="none" stroke-width="0"/><path d="M46 -6h43 M46 6h43 M60.3 -18v36 M74.7 -18v36" fill="none" stroke="#DBEAF1" stroke-width="1.05"/><rect x="92" y="-18" width="43" height="36" rx="0" fill="#628CA7" stroke="none" stroke-width="0"/><path d="M92 -6h43 M92 6h43 M106.3 -18v36 M120.7 -18v36" fill="none" stroke="#DBEAF1" stroke-width="1.05"/><path d="M90.5 -20V20" fill="none" stroke="#304D62" stroke-width="1.6"/>
-</g><g id="east-array" transform="scale(1 1)">
-<rect x="34" y="-6" width="6" height="12" rx="1" fill="#304D62" stroke="#304D62" stroke-width="1.2"/><rect x="44" y="-20" width="93" height="40" rx="1.5" fill="#FAFCFD" stroke="#304D62" stroke-width="1.7"/><rect x="46" y="-18" width="43" height="36" rx="0" fill="#628CA7" stroke="none" stroke-width="0"/><path d="M46 -6h43 M46 6h43 M60.3 -18v36 M74.7 -18v36" fill="none" stroke="#DBEAF1" stroke-width="1.05"/><rect x="92" y="-18" width="43" height="36" rx="0" fill="#628CA7" stroke="none" stroke-width="0"/><path d="M92 -6h43 M92 6h43 M106.3 -18v36 M120.7 -18v36" fill="none" stroke="#DBEAF1" stroke-width="1.05"/><path d="M90.5 -20V20" fill="none" stroke="#304D62" stroke-width="1.6"/>
-</g>
-</g><g id="spacecraft-bus">
-<path d="M-14 -29L-11 -36H11L14 -29Z" fill="#E2ECF1" stroke="#304D62" stroke-width="1.6" fill-rule="evenodd"/><path d="M-27 -20L-17 -29H17L27 -20V19L17 29H-17L-27 19Z" fill="#FAFCFD" stroke="#304D62" stroke-width="1.8" fill-rule="evenodd"/><path d="M-27 -20L-17 -29V29L-27 19Z M17 -29L27 -20V19L17 29Z" fill="#E2ECF1" stroke="#304D62" stroke-width="1.4" fill-rule="evenodd"/><rect x="-17" y="-24" width="34" height="9" rx="0" fill="#CD905C" stroke="#304D62" stroke-width="1.4"/><rect x="-11" y="-9" width="22" height="19" rx="1" fill="#6C8EA2" stroke="#304D62" stroke-width="1.4"/><path d="M-6 -6V7 M0 -6V7 M6 -6V7" fill="none" stroke="#FAFCFD" stroke-width="1.15"/><rect x="-17" y="17" width="34" height="7" rx="0" fill="#CD905C" stroke="#304D62" stroke-width="1.4"/>
-</g>
-</g><g id="receive-reflector" transform="rotate(33)">
-<circle cx="4" cy="-53.5" r="5.6" fill="#FAFCFD" stroke="#304D62" stroke-width="1.6"/><circle cx="4" cy="-53.5" r="2.25" fill="#304D62" stroke="none" stroke-width="0"/><path d="M-34 -23C-27 -56 27 -56 34 -23Z" fill="#E2ECF1" stroke="#304D62" stroke-width="1.8" fill-rule="evenodd"/><path d="M-34 -23C-32 -34 32 -34 34 -23C32 -12 -32 -12 -34 -23Z" fill="#FAFCFD" stroke="#304D62" stroke-width="1.6" fill-rule="evenodd"/><path d="M-28 -22L0 -2L28 -22 M0 -23V-2" fill="none" stroke="#304D62" stroke-width="1.6"/><rect x="-4.5" y="-6" width="9" height="8" rx="1.6" fill="#C17B4B" stroke="#304D62" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="354" height="200" viewBox="0 0 354 200" stroke-linecap="round" stroke-linejoin="round">
+<title>LEO V3</title>
+<g id="receiver" transform="translate(113.283 140.522) scale(0.8758)">
+<g id="cylindrical-bus" transform="rotate(-30) scale(.93) translate(56 0)">
+<rect x="39" y="-46" width="8" height="97" rx="0" fill="#9FBDCC" stroke="#29475D" stroke-width="1.7"/><g id="bank--1" transform="scale(1 -1) translate(19 37)">
+<rect x="0" y="0" width="49" height="70" rx="1" fill="#628FA9" stroke="#29475D" stroke-width="1.55"/><path d="M16.33 1V69 M32.67 1V69 M1 17.50H48 M1 35.00H48 M1 52.50H48" fill="none" stroke="#E6F0F3" stroke-width="1.15"/>
+</g><g id="bank-1" transform="scale(1 1) translate(19 37)">
+<rect x="0" y="0" width="49" height="70" rx="1" fill="#628FA9" stroke="#29475D" stroke-width="1.55"/><path d="M16.33 1V69 M32.67 1V69 M1 17.50H48 M1 35.00H48 M1 52.50H48" fill="none" stroke="#E6F0F3" stroke-width="1.15"/>
+</g><path d="M12 -25H85Q102 0 85 25H12Z" fill="#E3EDF1" stroke="#29475D" stroke-width="1.7" fill-rule="evenodd"/><path d="M76 -25H87Q105 0 87 25H76Q91 0 76 -25Z" fill="#9FBDCC" stroke="#29475D" stroke-width="1.7" fill-rule="evenodd"/><path d="M24 -25H34Q50 0 34 25H24Q40 0 24 -25Z" fill="#CB874E" stroke="#29475D" stroke-width="1.4" fill-rule="evenodd"/><path d="M12 -25C30 -25 30 25 12 25C-4 25 -4 -25 12 -25Z" fill="#FFFFFF" stroke="#29475D" stroke-width="1.7" fill-rule="evenodd"/><path d="M49 -12H70M51 -5H72" fill="none" stroke="#29475D" stroke-width="1.4"/><rect x="-4" y="-6" width="17" height="12" rx="1" fill="#9FBDCC" stroke="#29475D" stroke-width="1.7"/><path d="M-23 -43C14 -35 14 35 -23 43Z" fill="#9FBDCC" stroke="#29475D" stroke-width="1.7" fill-rule="evenodd"/><path d="M-23 -43C-48 -43 -48 43 -23 43C2 43 2 -43 -23 -43Z" fill="#FFFFFF" stroke="#29475D" stroke-width="1.7" fill-rule="evenodd"/><path d="M-27 -33L-56 0L-27 33M-23 0H-56" fill="none" stroke="#29475D" stroke-width="1.8"/><circle cx="-56" cy="0" r="4.3" fill="#CB874E" stroke="#29475D" stroke-width="1.7"/>
 </g>
 </g>
 </svg>

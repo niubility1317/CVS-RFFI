@@ -7,7 +7,6 @@ import sys
 import build_components as svg
 from build_ground_scenes import line
 from refine_ground import label
-import single_leo as scene
 
 G, solid, dot = svg.group, svg.solid, svg.circ
 I, W, L, M, B, D, A = '#29475D', '#FFFFFF', '#E3EDF1', '#9FBDCC', '#628FA9', '#335D78', '#CB874E'
@@ -146,13 +145,6 @@ DESIGNS = [
 ]
 
 
-def in_scene(art,leader):
-    body = scene.draw(False)
-    x,y = leader
-    body = body.replace('M285 32H769L822 57', f'M285 32H769L{x} {y}')
-    return body.replace(scene.spacecraft(True),G('leo-receiver',art,'translate(920 162)'))
-
-
 def check(file):
     root = ET.parse(file)
     ids = [e.get('id') for e in root.iter() if e.get('id')]
@@ -164,6 +156,7 @@ def check(file):
 
 
 def export(out):
+    import single_leo as scene
     from PyQt6.QtGui import QGuiApplication, QPainter, QImage
     from PyQt6.QtCore import QByteArray, Qt, QSize
     from PyQt6.QtSvg import QSvgRenderer
@@ -207,7 +200,7 @@ def export(out):
         centered = G('receiver',art,f'translate({tx:.3f} {ty:.3f}) scale({scale:.4f})')
         icon = save('LEO-'+code,354,200,centered,'LEO '+code)
         render(icon,708,400)
-        plate = in_scene(art,leader)
+        plate = scene.draw(False,art,leader)
         variant = save('S2b-1-'+code,scene.W,scene.H,plate,'Onboard inference '+code)
         render(variant,scene.W,scene.H)
         col,row = i%2,i//2
