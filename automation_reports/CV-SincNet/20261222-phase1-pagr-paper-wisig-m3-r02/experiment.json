@@ -1,0 +1,273 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261222-phase1-pagr-paper-wisig-m3-r02",
+  "group_id": "pagr-net-paper-main-20261222",
+  "display_name": "PAGR-Net v1.0 WiSig 全量主表三种子补测",
+  "description": "仅接续未进入目标预测的 WiSig 三行。修复第二、三识别器的源数据契约路径类型。原 LoRa 和 STAR 保持执行。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [
+    "BAG42 WiSig full paired"
+  ],
+  "tags": [
+    "PAGR-Net",
+    "WiSig",
+    "full",
+    "paired"
+  ],
+  "comparison_group_id": "PAGR-main-paired",
+  "parent_run_ids": [
+    "20261222-phase1-btl1-adaptive-wisig-lora-m48-r02",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": "20261222-phase1-pagr-paper-wisig-lora-m6-r01",
+  "authorization": "用户 2026-12-22 指定先发布 WiSig、LoRa 全量主实验，消融仅提交设计。",
+  "code": {
+    "commit": "53ec267497fc89df0b9eb14bb80667273f6a5132",
+    "checkout": "E:/codex/home/worktrees/pagr-paper-20261222/CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261222-phase1-pagr-paper-wisig-m3-r02-release"
+  },
+  "data": {
+    "dataset": "WiSig Main",
+    "version": "Main F0",
+    "representation": "256 complex IQ at 25 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "Full registered cross_rx 126000 and cross_both 42000, no panel",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261123-phase1-wisig-r69-paired-main-m6-r01/full_views ",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "Original Main full post-sync clean plus six practical cache at 25 MHz"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Descriptive re-evaluation only. Fixed BAG42 selected on previously exposed 20% subset. No independent generalization or training claims."
+  },
+  "checkpoint": {
+    "initialization": "Frozen evaluation only. Exact per-side PAGR-Net BAG42, no fine tuning.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth"
+    ],
+    "contract_check_ref": "See 20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/experiment.json (same U bank, lineage and source roles), original E50 and E112 training manifests.",
+    "provenance_verdict": "Matching same-side physical contracts. Source-only fitted weights. Benchmark-exposed selection in the LCF1 / BTL1 / BLR22 / BAG42 chain. Research comparison only.",
+    "selection_rule": "User-designated v1.0 before full replay. Fixed final WiSig E50 and source-V selected LoRa E112; no score feedback."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex PAGR paper main",
+    "gpu_policy": "WiSig 独立调度。按实际剩余显存至少 2400 MiB，避开原队列当前 GPU。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261222-phase1-pagr-paper-wisig-m3-r02",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261222-phase1-pagr-paper-wisig-m3-r02-release && CUDA_VISIBLE_DEVICES=\"\" /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py dispatch",
+    "stop_rule": "Invalid binding, nonfinite values, process failure or incomplete predictions stop further dispatch. Preserve existing rows. No performance stopping."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "smoke.json",
+    "complete.json",
+    "predictions.npz",
+    "metrics.json",
+    "results.csv",
+    "per-side predict/score logs"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro F1",
+      "fix",
+      "harm",
+      "net change pp"
+    ],
+    "dimensions": [
+      "side",
+      "seed",
+      "raw/restored",
+      "scene",
+      "split",
+      "TX",
+      "RX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/{side}/BAG42-s{seed}/predictions.npz",
+    "scorer_ref": "Independent CPU paper_main.py score <side> after three complete seven-view rows per side, equal scene weighting."
+  },
+  "rows": [
+    {
+      "row_id": "wisig-BAG42-s2026092701",
+      "method": "PAMF direct and PAGR-Net + PAMF",
+      "purpose": "Full paired test",
+      "config_ref": "experiments/iq_joint/paper_main.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261222-phase1-pagr-paper-wisig-m3-r02-release/paper_main.py",
+      "data_overrides": {
+        "side": "wisig",
+        "reader": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+        "recovery": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+        "test_n": 168000,
+        "split_counts": {
+          "cross_rx": 126000,
+          "cross_both": 42000
+        }
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No training or support. Original cached IQ. Model seed denotes PAMF. Frozen recovery fit seed 2026122201.",
+      "k": null,
+      "scenario": "clean and six practical views",
+      "optimizer": null,
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen inference only. Each side restores once for all three readers.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig/BAG42-s2026092701",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig-predict.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py predict wisig && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py score wisig",
+      "expected_artifacts": [
+        "predictions.npz",
+        "complete.json",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-BAG42-s2026092702",
+      "method": "PAMF direct and PAGR-Net + PAMF",
+      "purpose": "Full paired test",
+      "config_ref": "experiments/iq_joint/paper_main.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261222-phase1-pagr-paper-wisig-m3-r02-release/paper_main.py",
+      "data_overrides": {
+        "side": "wisig",
+        "reader": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+        "recovery": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+        "test_n": 168000,
+        "split_counts": {
+          "cross_rx": 126000,
+          "cross_both": 42000
+        }
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No training or support. Original cached IQ. Model seed denotes PAMF. Frozen recovery fit seed 2026122201.",
+      "k": null,
+      "scenario": "clean and six practical views",
+      "optimizer": null,
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen inference only. Each side restores once for all three readers.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig/BAG42-s2026092702",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig-predict.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py predict wisig && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py score wisig",
+      "expected_artifacts": [
+        "predictions.npz",
+        "complete.json",
+        "metrics.json",
+        "results.csv"
+      ]
+    },
+    {
+      "row_id": "wisig-BAG42-s2026092703",
+      "method": "PAMF direct and PAGR-Net + PAMF",
+      "purpose": "Full paired test",
+      "config_ref": "experiments/iq_joint/paper_main.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261222-phase1-pagr-paper-wisig-m3-r02-release/paper_main.py",
+      "data_overrides": {
+        "side": "wisig",
+        "reader": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth",
+        "recovery": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+        "test_n": 168000,
+        "split_counts": {
+          "cross_rx": 126000,
+          "cross_both": 42000
+        }
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "No training or support. Original cached IQ. Model seed denotes PAMF. Frozen recovery fit seed 2026122201.",
+      "k": null,
+      "scenario": "clean and six practical views",
+      "optimizer": null,
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen inference only. Each side restores once for all three readers.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig/BAG42-s2026092703",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-m3-r02/wisig-predict.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py predict wisig && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu paper_main.py score wisig",
+      "expected_artifacts": [
+        "predictions.npz",
+        "complete.json",
+        "metrics.json",
+        "results.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "原 BAG42 的固定 20% 子集用于研发选型。此处为已暴露基准的全量描述性复测，三个种子只衡量识别器波动。不得据此宣称独立盲测或用结果重新筛选。",
+    "核对原三视图 WiSig Main 三种子 E50、LoRa 第 18 版六段输入星地增强 E112、原 BAG42 两侧独立权重。WiSig 仅以 cross_rx 为主，cross_both 单列。",
+    "来源、训练链及物理契约见原始实验记录和 docs/PAGR_NET_V1.md。源端指导为 WiSig 2026092701、LoRa 2026092702。各自相同训练划分，未使用目标拟合，研发选型已曝光，保持其原身份。",
+    "r01 WiSig 已在加载源契约时退出，未读取目标。三份原权重不变。原双数据集登记仅 WiSig 由本次接续。"
+  ],
+  "registered_at": "2026-12-22T14:55:59+00:00"
+}
