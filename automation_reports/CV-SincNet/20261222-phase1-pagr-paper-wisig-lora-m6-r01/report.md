@@ -31,3 +31,7 @@
 ## RUNNING
 
 N607 VERIFIED。831c44229，控制器 1265255，LoRa GPU 4 子进程 1265267。源码归档传输、编译、路径和日志增长已核对。三识别器源端权重检查通过。WiSig 在源契约读取时路径类型错误，未读取目标，改由独立 r02 接续。
+
+## PARTIAL
+
+原双侧队列按自身登记为部分完成。LoRa 三种子 105 个接收机与场景组合全部预测冻结并独立评分，直通 71.4748%，恢复后 77.7056%，每个种子的每景直通准确率与既有结果完全一致。详见[LoRa 配对结果](paired_report.md)。本目录 WiSig 行在源端初始化时退出，已在[WiSig 补测](../20261222-phase1-pagr-paper-wisig-m3-r02/paired_report.md) 跨目录补齐。另有[原稿 residual 全量结果](../20261222-phase1-pagr-paper-residual-wisig-m3-r01/paired_report.md)。STAR 703 旧队列的缓存错误通过其独立 r02 处理，单列于 STAR 记录。
