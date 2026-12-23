@@ -106,15 +106,15 @@ def fit(side,g):
         print("FROZEN",side,k,flush=True)
 
 
-def score_one(side,k):
+def score_one(side,k,*,folder=ROOT,keys=q.KEYS):
     from score_lcd6_shared import HISTORY, validate, load as truth, score, compare
-    if k not in q.KEYS:
+    if k not in keys:
         raise ValueError("Unknown calibrated output")
     sys.path.insert(0,str(b.SIM))
     from experiments.pamf_lora_main.data import TARGET
     groups = b.SPLITS if side=="wisig" else dict.fromkeys(TARGET,2000)
     archive = HISTORY/"official-target.zip" if side=="lora" else None
-    dest = ROOT/side/k
+    dest = folder/side/k
     pred,ids = validate(dest,side,k,groups)
     refs = {}
     for name,path in BASES.items():

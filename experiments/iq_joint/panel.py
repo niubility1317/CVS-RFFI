@@ -188,6 +188,8 @@ PAGR_LCF_ARMS = tuple("PGT"+str(i) for i in range(48))
 SCREEN_ARMS += PAGR_LCF_ARMS
 BAND_REPAIR_ARMS = tuple("SBR"+str(i) for i in range(16))
 SCREEN_ARMS += BAND_REPAIR_ARMS
+MARGIN_GAIN_ARMS = tuple("MGC"+str(i) for i in range(8))
+SCREEN_ARMS += MARGIN_GAIN_ARMS
 
 
 def positions(side, ordinal, count):

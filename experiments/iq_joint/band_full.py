@@ -7,9 +7,14 @@ import pgt2_paper as reference
 from band_repair_run import b, q, policy, dispatch
 
 KEY = os.environ["SUBBAND_ARM"]
-if KEY not in ("SBR7","SBR15"):
-    raise ValueError("Only the two fixed primary outputs are eligible")
-PARENT = q.CONFIG[KEY][0]
+if KEY not in ("SBR7","SBR15","MGC7"):
+    raise ValueError("Only preregistered primary outputs are eligible")
+if KEY=="MGC7":
+    import margin_gain_run as route
+    PARENT = route.q.PARENT
+else:
+    route = dev
+    PARENT = q.CONFIG[KEY][0]
 RUN = f"20261224-phase1-{KEY.lower()}-full-wisig-lora-m4-r01"
 ROOT = b.RUNS/RUN
 SEEDS = reference.SEEDS
@@ -23,15 +28,19 @@ def modes(group):
 
 
 def render(net,group,y,heads):
-    z = net.backbone(y)
-    result = net.correct(z,q.features(y,z))
+    if KEY=="MGC7":
+        data = route.q.parts(net.backbone,y)
+        z,result = data[0],net.correct(data)
+    else:
+        z = net.backbone(y)
+        result = net.correct(z,q.features(y,z))
     diagnostics = torch.cat((q.rms(y),q.rms(z),q.rms(result),q.rms(result-z)),1)
     return {KEY:result,PARENT:z},diagnostics
 
 
 @torch.no_grad()
 def prepare(side):
-    net = dev.restore(side,KEY).cuda()
+    net = route.restore(side,KEY).cuda()
     original = dev.backbone(side,PARENT).cuda()
     sample = reference.source_sample(side)[:4]
     pair,_ = render(net,GROUP,sample,{})
@@ -43,7 +52,7 @@ def prepare(side):
         seeds.append(seed)
     if tuple(seeds)!=SEEDS:
         raise ValueError("Mismatched reader seeds")
-    b.save(ROOT/side/"source.json",dict(side=side,model=KEY,parent=PARENT,source=str(dev.ROOT),
+    b.save(ROOT/side/"source.json",dict(side=side,model=KEY,parent=PARENT,source=str(route.ROOT),
            seeds=seeds,target_reads=0,U_label_reads=0,status="PASS"))
     print("SOURCE_CHECKPOINT_PASS",side,KEY,PARENT,flush=True)
 
@@ -78,7 +87,7 @@ if __name__=="__main__":
             if stage=="prepare":
                 prepare(side)
             else:
-                net = dev.restore(side,KEY).cuda()
+                net = route.restore(side,KEY).cuda()
                 (ROOT/side/group).mkdir()
                 reference.old.paired_predict(side,group,ROOT,RUN,net,{},modes(group),render,
                                              reference.source_sample)
