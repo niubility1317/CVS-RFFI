@@ -1,4 +1,4 @@
-"""Rebuild the packet-level condition and source-count figures from the manuscript CSVs."""
+"""Rebuild the architecture data and three performance figures from the manuscript CSVs."""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -31,8 +31,7 @@ lo = pd.read_csv(data/"lora_identifiers.csv")
 lx = list(dict.fromkeys(lo.Method))
 assert len(lx)==7 and lx[-2:]==["STAR","PAMF"]
 
-# A shared table and interval plot puts the two size controls alongside the
-# original architectures. Intervals are sample SDs over eight training seeds.
+# The manuscript typesets these rows with the same booktabs rules as the other tables.
 def architectures():
     core=pd.read_csv(data/"report_architecture_crossrx.csv")
     costs=pd.read_csv(root/"evidence/architecture_efficiency_report_table28.csv").set_index("network")
@@ -55,45 +54,40 @@ def architectures():
     assert len(rows)==15
     pd.DataFrame(rows,columns=["model","parameters","module_2macs_M","accuracy","accuracy_sd",
                               "macro_f1","macro_f1_sd"]).to_csv(data/"architecture_joint.csv",index=False)
-    from matplotlib.patches import Rectangle
-    fig=plt.figure(figsize=(7.12,3.97))
-    ax=fig.add_axes([0,0,1,1])
-    ax.set(xlim=(0,100),ylim=(19.35,-.55))
-    ax.axis("off")
-    ink="#152f45"; accent="#005e65"; muted="#536677"
-    def tx(x,y,s,weight="normal",color=ink,size=7.4,ha="left"):
-        ax.text(x,y,s,fontsize=size,fontweight=weight,color=color,ha=ha,va="center")
-    ax.add_patch(Rectangle((.2,1.04),99.6,4.1,facecolor="#e8f4f3",edgecolor="none"))
-    ax.add_patch(Rectangle((.2,5.34),99.6,1.04,facecolor="#eef2f6",edgecolor="none"))
-    for y in [.91,5.18,18.64]:
-        ax.hlines(y,.25,99.7,color=muted,linewidth=.68)
-    tx(.85,.23,"Identifier","bold")
-    tx(33.8,.23,"Params","bold",ha="right")
-    tx(43.1,.23,"Ops (M)","bold",ha="right")
-    tx(58.35,.23,"Accuracy (%)","bold",ha="center")
-    tx(86.9,.23,"Macro-F1 (%)","bold",ha="center")
-    tx(.85,1.55,"Matched parameter count","bold",accent,7.5)
-    tx(.85,5.86,"Standard architectures","bold",ink,7.5)
-    for j,(name,params,ops,a,sa,f,sf) in enumerate(rows):
-        y=2.57+j if j<3 else 6.93+j-3
-        col=("#0D3861" if j==0 else accent) if j<3 else ink
-        w="bold" if j<3 else "normal"
-        tx(.85,y,name,w,col,7.3)
-        tx(33.8,y,f"{params:,}",w,col,7.15,"right")
-        tx(43.1,y,f"{ops:,.2f}",w,col,7.15,"right")
-        for x0,val,sd in [(46,a,sa),(74.1,f,sf)]:
-            def xx(value):return x0+(value-10)*.165
-            for tick in (20,50,80):
-                ax.vlines(xx(tick),y-.5,y+.5,color="#cad5df",lw=.45,zorder=1)
-            mk=["D","s","^"][j] if j<3 else "o"
-            ax.errorbar(xx(val),y,xerr=sd*.165,fmt=mk,color=col if j<3 else muted,
-                        ecolor=col if j<3 else muted,ms=4.3 if j<3 else 3.1,
-                        elinewidth=.96 if j<3 else .8,capsize=1.65,capthick=.7,zorder=3)
-            tx(x0+25,y,f"{val:.2f} ± {sd:.2f}",w if j!=3 else "bold",col,7.1,"right")
-    for x0 in [46,74.1]:
-        for tick in (20,50,80):
-            tx(x0+(tick-10)*.165,19.07,str(tick),"normal",muted,6.6,"center")
-    fig.savefig(out/"architecture_joint.pdf")
+
+
+def paired_gains():
+    """Show both comparisons for every paired seed, using the same axes across holdouts."""
+    scores = pd.read_csv(data / "matched_ce_seeds.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(3.49, 1.82), sharey=True)
+    fig.subplots_adjust(left=.127, right=.99, top=.731, bottom=.207, wspace=.16)
+    panels = [("cross_rx", "(a) Receiver"), ("cross_both", "(b) Receiver + date")]
+    controls = [("ResNet-18-1D-Small", "ResNet-18-S", "#103F74", "o", -.13),
+                ("CVCNN", "CVCNN", "#CB5834", "s", .13)]
+    for ax, (population, title) in zip(axes, panels):
+        group = scores[scores.test == population]
+        values = group.pivot(index="model_seed", columns="model", values="accuracy_pct")
+        assert values.shape == (8, 3) and not values.isna().any().any()
+        seeds = np.arange(1, 9)
+        for key, label, color, marker, shift in controls:
+            diff = values["PAMF-CE"] - values[key]
+            ax.plot(seeds + shift, diff, ls="none", color=color, marker=marker, label=label,
+                    markerfacecolor=color if marker == "o" else "white",
+                    markeredgewidth=.85, markersize=3.65, zorder=4)
+        ax.set_title(title, fontsize=7.45, pad=4)
+        ax.set_xticks(seeds)
+        ax.set_xlim(.45, 8.55)
+        ax.set_yticks(range(0, 17, 4))
+        ax.set_ylim(0, 16.5)
+        ax.tick_params(labelsize=6.7, pad=1.8)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color="#d8e0e5", linewidth=.5)
+    axes[0].set_ylabel("Accuracy gain (pp)", fontsize=7.15, labelpad=2.8)
+    fig.text(.56, .014, "Paired seed index", ha="center", va="bottom", fontsize=7.2, color="#203b4f")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2,
+               bbox_to_anchor=(.55, 1.025), columnspacing=1.65, frameon=False,
+               handlelength=1.1, handletextpad=.35, fontsize=7.25)
+    fig.savefig(out / "architecture_joint.pdf", bbox_inches="tight", pad_inches=.025)
     plt.close(fig)
 
 
@@ -142,6 +136,7 @@ def conditions():
 
 
 architectures()
+paired_gains()
 conditions()
 fig, ax=plt.subplots(figsize=(3.48,2.98))
 fig.subplots_adjust(left=.14,right=.98,bottom=.30,top=.77)

@@ -17,10 +17,8 @@ def table(label):
             continue
         cells = line.split(r"\\",1)[0].split(" & ")
         key = re.sub(r"\\textbf\{([^}]+)\}",r"\1",cells[0])
-        if not key or key in ("Method","Model","Input to PAMF","Holdout","Receivers"):
+        if not key or key in ("Method","Model","Input to PAMF","Receivers"):
             continue
-        if label == "matched":
-            key = (key, cells.pop(1))
         assert key not in rows
         rows[key] = cells[1:]
     return rows
@@ -89,20 +87,16 @@ for name,(method,order) in {"Supervised":("PAMF-Sup","Permuted"),"Ordinary PL":(
     for v,cell in zip(["clean","six_practical_mean","practical_low_urban"],table("training")[name][1:],strict=True):
         check(cell,values.loc[v].accuracy_mean_pct)
 
-matched=table("matched")
-assert len(matched)==4
 chart=frame("architecture_joint").set_index("model")
-for population,holdout in [("cross_rx","RX"),("cross_both","RX + date")]:
+for population in ["cross_rx","cross_both"]:
     scores=frame("matched_ce_seeds").query("test==@population")
     by_seed=scores.pivot(index="model_seed",columns="model",values="accuracy_pct")
     assert by_seed.shape==(8,3) and not by_seed.isna().any().any()
-    for control,display in (("ResNet-18-1D-Small","ResNet-18-S"),("CVCNN","CVCNN")):
+    for control in ("ResNet-18-1D-Small","CVCNN"):
         diff=by_seed["PAMF-CE"]-by_seed[control]
         assert diff.gt(0).all()
-        mean,low,high=matched[(holdout,display)]
-        pair(mean,diff,8)
-        check(low,diff.min())
-        check(high,diff.max())
+        result=rf"${diff.mean():.2f}\pm{diff.std():.2f}$ pp ({diff.min():.2f}--{diff.max():.2f})"
+        assert result in tex, (population, control, result)
 ce=frame("matched_ce_seeds").query("test=='cross_rx'")
 assert len(ce)==24 and ce.n.eq(126000).all()
 assert np.allclose(ce.accuracy_pct,100*ce.correct/ce.n)

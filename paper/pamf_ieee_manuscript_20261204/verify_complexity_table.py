@@ -1,5 +1,6 @@
-"""Cross-check the joint architecture figure against independent seed and resource tables."""
+"""Cross-check the printed architecture table against independent seed and resource tables."""
 from pathlib import Path
+import re
 
 import numpy as np
 import pandas as pd
@@ -7,7 +8,12 @@ import pandas as pd
 
 root = Path(__file__).resolve().parent
 data = root / 'data'
-assert 'figures/architecture_joint.pdf' in (root / 'main.tex').read_text(encoding='utf8')
+tex = (root / 'main.tex').read_text(encoding='utf8')
+assert 'figures/architecture_joint.pdf' in tex
+body = tex.split(r'\label{tab:architectures}', 1)[1].split(r'\end{tabular}', 1)[0]
+rows = [line.split(' & ') for line in body.splitlines()
+        if ' & ' in line and not line.startswith('Architecture &')]
+assert len(rows) == 15
 shown = pd.read_csv(data / 'architecture_joint.csv').set_index('model')
 assert shown.index.is_unique
 assert len(shown) == 15 and list(shown.index[:3]) == ['PAMF-CE', 'ResNet-18-S', 'CVCNN']
@@ -18,8 +24,11 @@ original = {'PAMF-CE (Three-view)', *shown.index[3:]}
 scores = scores[scores.category.isin(original)]
 assert len(scores) == 13 * 2 * 8
 matched = pd.read_csv(data / 'matched_ce_summary.csv').query("test == 'cross_rx'").set_index('model')
-for name in shown.index:
+for name, cells in zip(shown.index, rows, strict=True):
     r = shown.loc[name]
+    assert re.sub(r'\\textbf\{([^}]+)\}', r'\1', cells[0]) == name
+    entries = [float(v) for cell in cells[1:] for v in re.findall(r'\d+(?:\.\d+)?', cell.replace(',', ''))]
+    np.testing.assert_allclose(entries, r.to_numpy(dtype=float), atol=.00501, rtol=0, err_msg=name)
     if name in shown.index[:3]:
         source = matched.loc['ResNet-18-1D-Small' if name == 'ResNet-18-S' else name]
         assert r.parameters == source.parameters
@@ -36,4 +45,4 @@ for name in shown.index:
         assert len(values) == values.model_seed.nunique() == 8
         np.testing.assert_allclose([r[metric], r[metric + '_sd']],
                                    [values.value.mean(), values.value.std()], atol=1.e-7, rtol=0)
-print('PASS: 15 joint-figure rows, including both matched controls and 13 original cost records.')
+print('PASS: 15 printed architecture rows, including both matched controls and 13 original cost records.')
