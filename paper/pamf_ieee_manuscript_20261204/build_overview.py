@@ -29,15 +29,26 @@ def content(path):
 def scene():
     ground = content("ground-refinements/B1-contours.svg")
     satellite = content("single-leo/S2b-single-LEO.svg")
-    satellite = satellite.replace("DURA precedes", "PAGR-Net precedes")
-    # Give the longer name clear space between its two arrows.
-    satellite = satellite.replace('x="348" y="99"', 'x="345" y="99"')
-    satellite = satellite.replace('>DURA</text>', '>PAGR-Net</text>')
-    satellite = satellite.replace('217.0 89.0Q247.5 89.0 270.6 89.0', '208 89H258')
-    satellite = satellite.replace('M278.00 89.00L267.00 93.95L267.00 84.05Z',
-                                  'M264 89L253 94L253 84Z')
-    satellite = satellite.replace('412.0 89.0Q442.5 89.0 465.6 89.0', '426 89H466')
-    assert "PAGR-Net" in satellite and "DURA" not in satellite
+    ground += ('<g id="shared-transmission"><path d="M336 90 Q497 4 626 147" '
+               'fill="none" stroke="#CB6128" stroke-width="2.4" stroke-dasharray="8 7"/>'
+               '<path d="M634 154L618 147L629 138Z" fill="#CB6128"/>'
+               + text(499, 43, "Shared TX", 25, "#A84618") + '</g>')
+    satellite = satellite.replace("DURA precedes", "Optional PAGR-Net precedes")
+    start = satellite.index('<g id="onboard-inference">')
+    end = satellite.index('<g id="leo-receiver"')
+    infer = ('<g id="onboard-inference">'
+             + text(32, 40, "Onboard inference", 31, anchor="start")
+             + '<path d="M285 31H769L911 65" fill="none" stroke="#9AB1BD" stroke-width="1.33"/>'
+             + text(110, 92, "Received IQ", 30) + text(438, 92, "Blocks", 30)
+             + text(632, 92, "PAMF", 30) + text(812, 92, "Tx ID", 30))
+    for x1, x2 in [(205,377),(498,567),(696,756)]:
+        infer += (f'<path d="M{x1} 83H{x2}" fill="none" stroke="#216589" stroke-width="2.6"/>'
+                  f'<path d="M{x2} 83l-13 -6v12Z" fill="#216589"/>')
+    infer += ('<path d="M227 83V129H246M499 129H518V114L467 103" fill="none" '
+              'stroke="#45687D" stroke-width="2.1" stroke-dasharray="6 5"/>'
+              '<path d="M466 103l10 8 4 -11Z" fill="#45687D"/>'
+              + text(372,137,"Optional PAGR-Net",27,"#245F7D") + '</g>')
+    satellite = satellite[:start] + infer + satellite[end:]
     body = (f'<g transform="translate(0 6)">{ground}</g>'
             '<path d="M1066 25V606" stroke="#B9C9D1" stroke-width="1.6"/>'
             f'<g transform="translate(1092 0)">{satellite}</g>')

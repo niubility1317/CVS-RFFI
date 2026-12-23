@@ -17,8 +17,10 @@ def table(label):
             continue
         cells = line.split(r"\\",1)[0].split(" & ")
         key = re.sub(r"\\textbf\{([^}]+)\}",r"\1",cells[0])
-        if not key or key in ("Method","Model","Input to PAMF"):
+        if not key or key in ("Method","Model","Input to PAMF","Holdout","Receivers"):
             continue
+        if label == "matched":
+            key = (key, cells.pop(1))
         assert key not in rows
         rows[key] = cells[1:]
     return rows
@@ -70,13 +72,13 @@ for side,offset,count in [("wisig",0,126000),("lora",3,30000)]:
         f1=data.pivot(index="seed",columns="view",values="macro_f1")
         for values in (acc,f1):
             np.testing.assert_allclose(values[views[1:]].mean(axis=1),values.six,atol=1.e-7)
-        if output in ("Raw","PGT2"):
+        if output in ("Raw","Restored"):
             row=main["PAMF" if output=="Raw" else "PAMF + PAGR-Net"]
             for j,z in enumerate([acc.clean,acc.six,f1.six]):
                 pair(row[offset+j],z)
         if side=="wisig":
             label=dict(Raw="Received IQ",A1="Initial estimate",A2="Observation correction",
-                       A3="Backbone output",PGT2="Final restoration")[output]
+                       A3="Backbone output",Restored="Final restoration")[output]
             pair(stages[label][0],acc.clean)
             pair(stages[label][1],acc.six)
 
@@ -88,6 +90,19 @@ for name,(method,order) in {"Supervised":("PAMF-Sup","Permuted"),"Ordinary PL":(
         check(cell,values.loc[v].accuracy_mean_pct)
 
 matched=table("matched")
+assert len(matched)==4
+chart=frame("architecture_joint").set_index("model")
+for population,holdout in [("cross_rx","RX"),("cross_both","RX + date")]:
+    scores=frame("matched_ce_seeds").query("test==@population")
+    by_seed=scores.pivot(index="model_seed",columns="model",values="accuracy_pct")
+    assert by_seed.shape==(8,3) and not by_seed.isna().any().any()
+    for control,display in (("ResNet-18-1D-Small","ResNet-18-S"),("CVCNN","CVCNN")):
+        diff=by_seed["PAMF-CE"]-by_seed[control]
+        assert diff.gt(0).all()
+        mean,low,high=matched[(holdout,display)]
+        pair(mean,diff,8)
+        check(low,diff.min())
+        check(high,diff.max())
 ce=frame("matched_ce_seeds").query("test=='cross_rx'")
 assert len(ce)==24 and ce.n.eq(126000).all()
 assert np.allclose(ce.accuracy_pct,100*ce.correct/ce.n)
@@ -99,12 +114,13 @@ for axis,metric in [("a","accuracy_pct"),("b","macro_f1_pct")]:
 summary=frame("matched_ce_summary").query("test=='cross_rx'").set_index("model")
 for name,data in ce.groupby("model"):
     rows=data.set_index("model_seed").loc[ref.index]
-    line=matched["ResNet-18-S" if name=="ResNet-18-1D-Small" else name]
-    check(line[0],summary.loc[name].parameters)
-    check(line[1],summary.loc[name].module_2macs_M)
+    line=chart.loc["ResNet-18-S" if name=="ResNet-18-1D-Small" else name]
+    assert line.parameters==summary.loc[name].parameters
     assert abs(summary.loc[name].parameters/232993-1)<.004
-    pair(line[2],rows.accuracy_pct,8)
-    pair(line[3],rows.macro_f1_pct,8)
+    np.testing.assert_allclose(
+        line[["module_2macs_M","accuracy","accuracy_sd","macro_f1","macro_f1_sd"]].values,
+        [summary.loc[name].module_2macs_M,rows.accuracy_pct.mean(),rows.accuracy_pct.std(),
+         rows.macro_f1_pct.mean(),rows.macro_f1_pct.std()],rtol=0,atol=1e-7)
     if name!="PAMF-CE":
         delta=ref.accuracy_pct-rows.accuracy_pct
         assert delta.gt(0).all()
@@ -124,6 +140,16 @@ cross=rx[rx.Scene!="clean"].pivot_table(index="Receiver",columns="Method",values
 adv=cross.PAMF-cross["DRIFT + PL"]
 rtl=adv.index.str.startswith("rtl_")
 assert len(adv)==15 and rtl.sum()==8 and adv.gt(0).sum()==12
+groups=table("lora_groups")
+for name,mask in [("RTL",rtl),("Other units",~rtl),("All units",np.ones(len(adv),dtype=bool))]:
+    row=groups[name]
+    check(row[0],cross.loc[mask,"DRIFT + PL"].mean())
+    check(row[1],cross.loc[mask,"PAMF"].mean())
+    check(row[2],adv[mask].mean())
+    check(row[3],adv[mask].gt(0).sum(),mask.sum())
+direct=lo[lo.Scene!="clean"].pivot_table(index="Seed",columns="Method",values="Accuracy_pct")
+star_gap=direct.PAMF-direct.STAR
+assert star_gap.gt(0).all() and f"{star_gap.mean():.2f}\\pm{star_gap.std():.2f}" in tex
 seed_scores=rx[rx.Scene!="clean"].pivot_table(index="Seed",columns="Method",values="Accuracy (%)")
 gap=seed_scores.PAMF-seed_scores["DRIFT + PL"]
 np.testing.assert_allclose(gap.mean(),adv.mean())
@@ -152,8 +178,11 @@ assert runs.before_epoch.eq(108).all() and runs.after_epoch.eq(112).all()
 assert f"{100*(runs.PL_accepted/runs.PL_seen).mean():.2f}" in tex
 for side,guide in [("wisig",2026092701),("lora",2026092702)]:
     z=frame(side+"_main_seeds").query("population=='cross_rx' and view=='six'")
+    restored=z[z.output=="Restored"]
+    for effect in ("fix","harm"):
+        assert f"{100*restored[effect].sum()/restored.n.sum():.2f}" in tex
     vals=z.pivot(index="seed",columns="output",values="acc")
-    dif=vals.PGT2-vals.Raw
+    dif=vals.Restored-vals.Raw
     assert len(dif)==3 and dif.gt(0).all()
     for val in [dif.mean(),dif.std(),dif.drop(guide).mean()]:
         assert f"{val:.2f}" in tex

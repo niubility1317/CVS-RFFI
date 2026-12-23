@@ -127,7 +127,10 @@ assert len(data_seen) == 13, data_seen
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
                   'without reference': 'w/o Reference response', 'without SIG-TIME': 'w/o SIG-TIME',
-                  'without time coordinate': 'w/o Time coordinate'}
+                  'without time coordinate': 'w/o Time coordinate',
+                  'fixed traversal': 'Fixed temporal permutation',
+                  'natural traversal': 'w/o Temporal permutation'}
+assert len(rows('tab:ablation')) == 13
 for fields in rows('tab:ablation'):
     if len(fields) != 3 or fields[0] == 'Regime and structure':
         continue
@@ -141,6 +144,8 @@ for fields in rows('tab:ablation'):
         assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051
         assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051
         checks += 2
+moments = branches.query("panel == 'Structure SSL' and variant == 'Moment pooling' and scene == 'six_practical_mean'")
+assert len(moments) == 1 and f"{moments.iloc[0].accuracy_mean_pct:.2f}" in text
 # Verify displayed hardware receiver identifiers against both dataset mappings.
 mapping = pd.read_csv(root / 'data/receiver_id_mapping.csv')
 receiver_specs = {

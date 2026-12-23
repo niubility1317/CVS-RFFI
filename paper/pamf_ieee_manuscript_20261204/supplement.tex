@@ -1,0 +1,237 @@
+\documentclass[journal,10pt]{IEEEtran}
+\ifdefined\pdfminorversion\pdfminorversion=7\fi
+\usepackage{amsmath,amssymb,bm,graphicx,booktabs,array,cite,url}
+\interdisplaylinepenalty=2500
+% Scalar variables are italic. Vectors and matrices use bold italic math.
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\matr}[1]{\bm{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\conj}[1]{\overline{#1}}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\renewcommand\thesection{S-\Roman{section}}
+\renewcommand\theequation{S\arabic{equation}}
+\renewcommand\thetable{S\Roman{table}}
+\begin{document}
+\title{Supplementary Material for PAMF: Physics-Aware Multibranch Fusion for Cross-Receiver RF Fingerprinting Under Simulated Space--Ground Impairments}
+\author{}
+\markboth{}{}
+\maketitle
+This supplement specifies the simulator, waveform transforms, training losses and optional restoration used in the paper. We index samples from zero and chirps from one. Each observation yields one transmitter decision.
+
+\section{Simulated Link and Receiver}
+\subsection{Geometry and Visibility}
+We normalize the measured terrestrial record to unit RMS amplitude before simulating the additional channel. At elevation $\vartheta$ the slant range $R$ and its local rate $v$ are
+\begin{equation}
+\begin{aligned}
+ R(\vartheta)&=\sqrt{(R_E+H)^2-R_E^2\cos^2\vartheta}
+                   -R_E\sin\vartheta,\\
+ v&=\xi\sqrt{\mu/(R_E+H)}\cos\vartheta .
+\end{aligned}
+\end{equation}
+Here $H=600$ km, $R_E=6{,}371$ km, $\mu$ is the terrestrial gravitational parameter and $\xi$ is an equiprobable sign. With $c_0$ the speed of light, $f_D=-f_cv/c_0$. Amplitude is referenced to $60^\circ$ by the factor $R(60^\circ)/(R(\vartheta)+vt)$. This circular-overpass approximation uses neither a measured ephemeris nor an absolute satellite link budget. The WiSig test carrier is 2.45 GHz. Its labeled augmentation uses 2.462 GHz. The LoRa carrier is 868.1 MHz. From $80^\circ$ to $10^\circ$ the absolute orbital shifts before compensation range from 10.73 to 60.86 kHz for WiSig and 3.80 to 21.56 kHz for LoRa.
+
+For each record draw the elevation uniformly in the interval given in Table~I of the paper and draw the path state with the corresponding clear, partial and blocked probabilities. In the time-varying simulation, redraw the state from the same distribution with probability $1-\exp[-\Delta t/(1~\mathrm{s})]$ per sample, otherwise retaining the previous state. The Gaussian shadow process has a 3-m correlation distance at 1 m/s. All three states use the engineering parameters in Table~\ref{tab:profile}. They specify a stress test and have not been inferred from the terrestrial packet labels.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Power and delay assumptions by visibility state. The direct amplitude is lognormal and is absent under blockage.}
+\label{tab:profile}
+\begin{tabular}{@{}lccc@{}}\toprule
+Quantity & Clear & Partial & Blocked\\ \midrule
+$20\log_{10}A$ (dB) & $\mathcal N(0,1^2)$ & $\mathcal N(-8,3^2)$ & $A=0$\\
+Total diffuse power (dB) & $-18$ & $-18$ & $-20$\\
+Ensemble RMS delay (ns) & 20 & 50 & 100\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Path Gains and Fractional Delays}
+Let $P_s$ be total diffuse power in linear units for state $s$. Write $p_k=e^{-k}/\sum_{j=0}^2e^{-j}$ for $k=0,1,2$. The direct component shares the zero-delay tap. The three diffuse responses use independent sums
+\begin{equation}
+ z_k(t)=\sum_{m=1}^{32}a_{km}\exp\!\left(
+  \mathrm j2\pi t\,\frac{v_g f_c}{c_0}\cos\psi_{km}\right),
+\end{equation}
+where $v_g=1$ m/s, $a_{km}\sim\mathcal{CN}(0,1/32)$ and $\psi_{km}$ are independent uniform angles. The tap gains before the range factor are
+\begin{equation}
+ h_k(t)=\frac{\mathbb I\{k=0\}A(t)+\sqrt{P_s p_k}\,z_k(t)}
+ {\sqrt{\mathbb E[A_{\rm clear}^2]+P_{\rm clear}}}.
+\end{equation}
+For the direct component in an unblocked state, $\mathbb E[A_s^2]=\exp(2b\mu_s+2b^2\sigma_s^2)$ with $b=\ln(10)/20$ and dB mean and SD $\mu_s,\sigma_s$. We use this expected power when setting the delay spread.
+
+Let $d=(0,1,3)$ and let $w_k$ be proportional to $P_s p_k+\mathbb I\{k=0\}\mathbb E[A_s^2]$ with $\sum_k w_k=1$. To obtain the desired RMS spread $\tau_s$, use
+\begin{equation}
+ \tau_{s,k}=\frac{\tau_s d_k}{\sqrt{\sum_j w_j(d_j-\sum_i w_i d_i)^2}}.
+\end{equation}
+The impulse response in the paper sums these three delayed paths. Delay in samples is $F_s\tau_{s,k}$. The fractional part uses a unit-sum, 49-tap Kaiser-windowed sinc with shape parameter 8.6. The filter contributes 24 samples of numerical latency. The link adds no independent random timing offset. It is separate from the slant-range propagation time. WiSig freezes geometry, state, shadow and diffuse taps for the short record. LoRa evaluates them on the native grid. Oscillator and tracking phases evolve on both grids.
+
+\subsection{Residual Synchronization and IQ Image}
+With imbalance amplitude $a$ (dB) and angle $\delta$, the widely linear receiver maps $z=I+\mathrm j Q$ to
+\begin{equation}
+ M_{a,\delta}(z)=10^{a/40}e^{-\mathrm j\delta/2}I+
+                \mathrm j10^{-a/40}e^{\mathrm j\delta/2}Q.
+\end{equation}
+The session parameters are uniform on $\pm0.2$ dB and $\pm1^\circ$. Estimates add independent zero-mean Gaussian errors of SD 0.05 dB and $0.2^\circ$. The composition $M_{\hat a,\hat\delta}^{-1}M_{a,\delta}(z)=\alpha z+\beta\bar z$ defines the residual coefficients. The total carrier offset $f=f_D+f_{\rm osc}$ includes a zero-mean Gaussian oscillator term of SD 200 Hz.
+
+Let $Q_{\rm dB}$ denote the simulated signal power relative to the added noise power $10^{-3}$, expressed in dB. The snapshot implementation uses the white-input power proxy from its filter energy. The time-varying implementation measures the filtered waveform power. Define
+\begin{equation}
+ s_q=\clip(10^{(20-Q_{\rm dB})/20},1,10).
+\end{equation}
+For $Q_{\rm dB}\ge5$, the frequency estimate is $\hat f=f-s_q\epsilon_{100}$, where $\epsilon_\nu$ denotes a zero-mean normal frequency error of SD $\nu$ Hz. The residual tracking phase $\eta$ is first-order autoregressive with a 1-ms correlation time and SD $s_q$ degrees. Below 5 dB we use $\hat f=f_D+\epsilon_{500}$ and $\eta=W$, where $W$ starts uniformly on $[-\pi,\pi]$ and has independent Wiener increments of variance $2\pi(1~\mathrm{Hz})/F_s$. The phases in the observation equation are
+\begin{equation}
+ \begin{aligned}
+ \phi_+(t)&=2\pi(f-\hat f)t+\eta(t),\\
+ \phi_-(t)&=-2\pi(f+\hat f)t-2W(t)+\eta(t).
+ \end{aligned}
+\end{equation}
+The image rotates in the opposite direction before compensation, accounting for the sum of the frequencies in $\phi_-$. For the resulting waveform $z$, automatic gain in dB is $\clip(-20\log_{10}\operatorname{RMS}(z),-30,30)$. The quality-dependent errors approximate receiver operation. Actual acquisition failures would require a measurement or a synchronization algorithm operating on the waveform.
+
+\section{Signal Representations}
+\subsection{LoRa Packet to Six Blocks}
+Each method receives eight contiguous SF7 upchirps at 1 MHz with nominal bandwidth $B_c=125$ kHz. The following steps specify PAMF's own front end. Let $T=1.024$ ms. For each chirp keep the 1,000-sample interior $[12,1012)$ plus 125 samples of context on each side, reflecting indices at packet boundaries. Polyphase resampling by $48/125$ yields 480 samples. Discard 48 at each end. Divide the eight 384-sample interiors by their common RMS. Append native samples $[0,24)$ and $[1000,1024)$ divided by the same RMS. This gives 432 complex values per chirp.
+
+At the actual sample times $t$ of each component, multiply by the conjugate of
+\begin{equation}
+ c(t)=\exp\left[\mathrm j2\pi B_c\left(t^2/(2T)-t/2\right)\right].
+\end{equation}
+For the dechirped interior $u[n]$, let $f_0$ be the signed DFT peak bin times 1 kHz. Refine it with a 36-sample lag $\tau=36/(384~\mathrm{kHz})$,
+\begin{equation}
+\begin{aligned}
+ D&=\sum_{n=36}^{383}u[n]\overline{u[n-36]},\\
+ \hat f&=f_0+\arg\!\left(D e^{-\mathrm j2\pi f_0\tau}\right)/(2\pi\tau).
+\end{aligned}
+\end{equation}
+Derotate the interior and both edges by $\hat f$ at their own sample times. Divide by the complex mean of the corrected interior and subtract one. This yields $r_i$ for chirp $i$. The transform requires nonzero finite packet energy and gain magnitudes of at least $10^{-7}$.
+
+Use the first trace, the average of traces 2--7 and their difference as defined in the paper. Within each trace, take interior intervals $[0,208)$ and $[176,384)$. Each interval receives the same native 24-sample prefix and suffix. The two windows overlap by 32 interior samples and share both edges. They are correlated inputs to one decision.
+
+For each block, quadrature and position, estimate the median $m$ and scale $s=\max(1.4826\,\mathrm{MAD},10^{-5})$ across labeled source packets. Set $s_0$ to the temporal median of $s$ within the same block and quadrature. Apply $\operatorname{asinh}((x-m)/\max(s,s_0))$ componentwise, followed by complex unit-RMS normalization for each block. The chirp alignment is packet local. The medians and scales are fixed after source estimation.
+
+\subsection{Spectrum and Nonlinear Encoder}
+For $P_k=|\mathrm{DFT}(\vect q)_k|^2$ and $k=1,\ldots,127$, pair $P_k$ with $P_{-k}$ modulo 256. We omit DC and the Nyquist bin. The four channels are the two values $\log(1+\min(P_{\pm k},10^6))$, the log of $(P_k+\varepsilon)/(P_{-k}+\varepsilon)$ clipped to $[-20,20]$, and $|P_k-P_{-k}|/(P_k+P_{-k}+\varepsilon)$ with $\varepsilon=10^{-8}$. Pooling gives 32 bands.
+
+For the PA branch stack the real and imaginary parts of the 12 polynomial sequences at each sample. Both clipping and envelope conditioning are specified in the paper. The 24 real channels feed three convolution blocks with 48, 64 and 64 outputs, group normalization, SiLU activations and pooling factors 2, 2 and 1. Dropout probability is 0.08. Time averaging, a linear layer and a rectifier give 160 features before normalization and gating.
+
+\subsection{Reference Signals and Descriptors}
+For WiSig let $w$ be the interval $[80,160)$ of a 256-sample block. Estimate the phase increment in radians per sample by
+\begin{equation}
+ C=\sum_{n=20}^{79} w[n]\overline{w[n-20]},\qquad
+ \hat\omega=\arg(C+10^{-12})/20.
+\end{equation}
+Derotate by $\hat\omega$, average four 20-sample periods and normalize the resulting sequence $u$ by its RMS with $10^{-12}$ added to the mean square. Over the bank of unit-RMS short training templates $d_\tau$ with $\tau=0,1/16,\ldots,319/16$ samples, choose the delay maximizing $|g_\tau|$, where $g_\tau=\vect d_\tau^{\mathsf H}\vect u/20$. Use the corresponding complex gain and 20-point DFT bins $\pm1,\ldots,\pm6$ in the relative response. The five additional entries are $|g_\tau|^2$, normalized lag-20 coherence, coherent mean power divided by window power, zero in the frequency-offset slot and window power divided by block power.
+
+For LoRa the template is $c(12~\mu\mathrm{s}+n/(256~\mathrm{kHz}))$ for $n=0,\ldots,255$. Multiply the processed block by its conjugate and use the peak of the 256-point DFT to correct the integer frequency offset. The mean corrected product gives $g$. Use 12 bins obtained by rounding equally spaced points from $-56$ to 56. The five auxiliary entries are $|g|^2$ divided by block power, normalized lag-one coherence of the dechirped block, peak-to-sum DFT magnitude ratio, zero and the central-half to full-block power ratio. The template is applied to all six blocks, including the difference blocks. The common output projection uses a 64-unit SiLU layer followed by a 160-unit layer and layer normalization.
+
+\subsection{Order Dependence of the Signature}
+In the paper's notation let $x_j$ be one projected feature and $t_j=j/7$. Telescoping the increments in the signed area gives
+\begin{equation}
+\begin{aligned}
+ A_{xt}
+ &=\tfrac12\sum_{j=1}^7\big[(x_{j-1}-x_0)/7
+                 -(j-1)(x_j-x_{j-1})/7\big]\\
+ &=\tfrac17\left(\sum_{j=1}^{6}x_j-3x_0-3x_7\right).
+\end{aligned}
+\end{equation}
+For two projected features the same telescoping yields one half the sum of successive two-dimensional cross products, including the closing edge from the last point to the first. This gives a concrete distinction. Suppose a path starts and ends at $(0,0)$, successively visits $(1,0)$, $(1,1)$ and $(0,1)$, and otherwise stays at the origin. The two traversal directions give areas $+1$ and $-1$ with identical displacement, coordinate means and progress areas. The example illustrates orientation sensitivity. It assigns no physical identity to a learned axis.
+
+\section{WiSig Training Objectives}
+\subsection{Labeled Examples}
+We distinguish training the 200-epoch CE architectures, the 50-epoch structural ablations and the full semi-supervised system. The following losses specify the latter. At each of 222 updates per epoch the labeled loader cycles through shuffled batches of 128. An unlabeled epoch traverses 56,700 records in batches of 256 including the shorter final batch. A receiver-aware run thus exposes the model to $30\times56{,}700$ unlabeled examples, counting repetitions.
+
+For two stochastic passes on the same input with class probabilities $p_i,q_i$, write
+\begin{equation}
+\begin{aligned}
+ B_i(\kappa)&=\tfrac12\{\mathrm{CE}(p_i,y_i)+\mathrm{CE}(q_i,y_i)\}\\
+ &\quad+\tfrac{\kappa}{2}\{\mathrm{KL}(p_i\Vert q_i)+
+                         \mathrm{KL}(q_i\Vert p_i)\}.
+\end{aligned}
+\end{equation}
+Write $B(V,\kappa)$ for the mean on set $V$. The labeled targets use smoothing 0.01. Let $A$ denote the ordinary augmented batch, $O$ its ordinary half in a second paired evaluation, $S$ the complementary half with a simulated channel, and $R$ the unmodified batch. Membership of the two halves alternates with the step. The channel is drawn uniformly from low suburban, middle urban and low urban. For epoch $e$,
+\begin{equation}
+\begin{aligned}
+ \mathcal L_{\mathrm L}={}&0.5B(A,1)+0.25B(O,1)+0.25B(S,0)\\
+                 &+0.25B(R,1)+\lambda_e C_{\mathrm L},\\
+ \lambda_e={}&0.1\clip((e-5)/10,0,1).
+\end{aligned}
+\end{equation}
+The four paired terms retain their stated weights, which sum to 1.25. There is no independent consistency penalty on the simulated half.
+
+\subsection{Receiver Contrast and Pseudo-Labels}
+Concatenate channel means and standard deviations over time for each temporal map. Standardize each feature across the batch with detached moments and floor the standard deviation at $10^{-4}$. Normalize each row to obtain $v_i$. For the joint embedding, apply the same standardization directly to the 160 entries. For these features, positives $P_i$ share the class and differ in receiver. Negatives $N_i$ have a different class. Same-class observations from the same receiver are excluded. The temperature is 0.2. The contrast averages over valid anchors and their positives,
+\begin{equation}
+ C_i=-\log |P_i|-\frac{1}{|P_i|}\sum_{j\in P_i}
+ \log\frac{\exp(v_i^{\mathsf T}v_j/0.2)}
+ {\sum_{k\in P_i\cup N_i}\exp(v_i^{\mathsf T}v_k/0.2)}.
+\end{equation}
+The first term subtracts the entropy of a uniform positive target. Skip anchors with an empty positive or negative set. The term is zero if no anchors qualify. $C_{\mathrm L}$ combines shallow and intermediate temporal features. For unlabeled contrast restrict the set to accepted predictions and use their pseudo-labels.
+
+Epochs 1--13 use $\mathcal L_{\mathrm L}$. Epochs 14--20 add ordinary confidence-masked CE with unit weight and hard targets. The next 30 epochs use the receiver-aware objective and the groupwise gradient projection. Rejected examples contribute zero to masked prediction losses with the original subset size in the denominator. The masks and partner indices are computed without gradients.
+
+During receiver-aware training draw a uniform partner among eligible records and reuse it across stochastic passes. At the two temporal pooling levels mix each eligible pair's detached channel means and standard deviations with probability 0.5, using a $\mathrm{Beta}(0.1,0.1)$ coefficient. For mean $\mu_i$, standard deviation $\sigma_i$ and mixed quantities $\mu',\sigma'$, the transformed activation is $\sigma'(v_i-\mu_i)/\sigma_i+\mu'$ with numerical stabilization. Ineligible records retain their original activations.
+
+Write $B_m$ for paired losses with 0.01 smoothing and the confidence mask. On unlabeled records the mixed batch uses an ordinary half $O$ and a raw half $R_h$ in place of the simulated half. Let $C_{\mathrm U}$ denote shallow and intermediate contrast, $C_z$ joint embedding contrast and $\Delta_{\rm ext}$ the average CE change from the unmodified embedding to the extrapolated embedding averaged over the first two ordinary passes, assigning zero to ineligible pairs in the full-batch mean. Both endpoints propagate gradients. The loss has the form
+\begin{equation}
+\begin{aligned}
+ J_m={}&0.5B_m(A,1)+0.25B_m(O,1)\\
+    &+0.25B_m(R_h,0)+0.25B_m(R,1),\\
+ \mathcal L_{\mathrm U}={}&\frac{J_m+0.1 C_{\mathrm U}+0.05 C_z+0.25\Delta_{\rm ext}}{1.25}.
+\end{aligned}\label{eq:unlabeled}
+\end{equation}
+The schedule multiplies the resulting unlabeled gradient by six before projection. At zero eligible pairs the extrapolation change is zero. The main paper gives the separate LoRa schedule and its additional labeled channel view.
+
+\subsection{Interpretation of the Projection}
+For a nonzero labeled gradient $l$ above the numerical threshold, let $u$ be the weighted unlabeled gradient. Put $q=u-\min(0,u^{\mathsf T}l)l/\|l\|^2$ and $z=q\min(1,\|l\|/\|q\|)$ with $z=0$ for $q=0$. For every feasible $v$ we have
+\begin{equation}
+ (u-z)^{\mathsf T}(v-z)=
+ (u-q)^{\mathsf T}(v-z)+(q-z)^{\mathsf T}(v-z)\le0 .
+\end{equation}
+The first inner product is zero for an inactive half-space. Otherwise $u-q$ is a negative multiple of $l$ and $z^{\mathsf T}l=0$. The second is nonpositive by Cauchy--Schwarz, since either $q=z$ or $q-z$ points radially out of the ball at $z$. This proves the nearest-point claim. The labeled inner product with the combined gradient is at least $\|l\|^2$ before optimizer preconditioning.
+
+\section{Optional Waveform Restoration}
+\subsection{Student Network and Training Targets}
+The teacher restorer combines local corrections in the time and frequency domains. Each dataset has its own teacher, distilled student and frozen identifier. For each of 4,800 source records, use the original and two simulated draws from each of six conditions. The resulting 62,400 observations are divided into 16 groups of 3,900. Each optimization step accumulates two microbatches. Each microbatch contains two realizations for each of 12 record--condition pairs and two clean controls. Four epochs of 1,200 steps give 4,800 updates.
+
+The student first estimates an aligned waveform $i$ and a two-way timing posterior to accommodate the 24-sample filter latency. The observation module gives $o$ from the received waveform, timing and initial estimate. The backbone groups samples by cycles of 20 points on WiSig and 1,024 on LoRa, alternating within-cycle and across-cycle operations through two separately parameterized refinements. Denote its output by $b$ and the two residual directions by $e_1,e_2$. The intermediate waveform used during fitting is $x_*=b+e_1+e_2$. At inference, the four directions and gains in the paper give the waveform supplied to PAMF. In particular the backbone row of the stage comparison is $b$.
+
+For training progress $p\in[0,1]$, the observation module blends teacher and student initial estimates and timing logits. The student fraction is $\clip((p-0.10)/0.15,0,1)$. After the first quarter the student supplies both inputs. The teacher provides waveform targets and grouped intermediate features. The frozen identifier provides response targets on the source observations without their transmitter labels.
+
+\subsection{Distillation Loss}
+Define the phase match $\Pi(t,x)=t\,t^{\mathsf H}x/|t^{\mathsf H}x|$ for nonzero inner product, with a numerical denominator floor. For teacher output $t_*$, set $s=\operatorname{RMS}(t_*)$ and $D(x,t)=\norm{x-\Pi(t,x)}^2/(Ns^2)$. Let $L_f$ be the mean final $D$ plus 0.3 times its mean on the two clean controls, $L_o$ and $L_b$ the mean observation and backbone errors, and $L_h$ the smooth-$\ell_1$ error between projected hidden features and teacher features in 16 temporal groups. $L_s$ compares log spectral magnitudes with a 0.025 offset after normalization by $s$. Write $L_e$ for the normalized squared errors of the two phase-aligned teacher increments, each divided by its power plus $(0.02s)^2$. $L_i$ and $L_t$ compare initial estimates normalized by received RMS over all samples and the last 24 samples, respectively. $L_q$ is the teacher-to-student timing KL divergence.
+
+For frozen identifier logits $a_T,a_S$ on teacher and student outputs and embeddings $v_T,v_S$, use
+\begin{equation}
+\begin{aligned}
+ L_r={}&4\,\mathrm{KL}(\operatorname{softmax}(a_T/2)
+                 \Vert\operatorname{softmax}(a_S/2))\\
+       &+0.5[1-\cos(v_T,v_S)].
+\end{aligned}
+\end{equation}
+For the most probable class on the original terrestrial observation, let $c$ be its confidence and $m_T,m_S$ its logit margin over the strongest other class on the corresponding outputs. For $c\ge0.90$ and $m_T>0$, $L_g$ penalizes $[\min(m_T,1.5)-m_S-0.05]_+$ by smooth-$\ell_1$ with transition 0.5. On the subset with $m_T<1.5$, $L_m$ adds $c\operatorname{softplus}(0.25-m_S)$. Both penalties are zero outside their masks and averaged over the microbatch. With $r=\clip((p-0.25)/0.25,0,1)$ the combined loss is
+\begin{equation}
+\begin{aligned}
+ L={}&L_f+0.4(L_o+L_b)+0.04 L_h+0.08L_s\\
+ &+0.012\min(1,p/0.35)L_r+\lambda_q L_q\\
+ &+0.3 L_i+0.06 L_t+0.004L_e\\
+ &+r(0.032L_g+0.025L_m),
+\end{aligned}
+\end{equation}
+where $\lambda_q=0.3$ for $p<0.1$ and 0.12 thereafter. The teacher and identifier remain fixed throughout student training.
+
+\subsection{Joint Regression of the Four Adjustments}
+For record $i$ let $D_i$ be the complex $N\times4$ matrix of waveform directions and $s_i=\operatorname{RMS}(x_{*,i})$. Use $G_i=\Real(D_i^{\mathsf H}D_i)/(Ns_i^2)$ to obtain four levels $\ell_j=\sqrt{\max(G_{i,jj},10^{-10})}$ and six normalized off-diagonal entries $G_{i,jk}/(\ell_j\ell_k)$. Append $0.25\log\ell_j$, those correlations and the second timing probability to the 64 mean hidden features. Augment the resulting 75 entries by one to form $u_i\in\mathbb R^{76}$.
+
+The residual target is $e_i=[\Pi(t_{*,i},x_{*,i})-x_{*,i}]/s_i$. Define $A_i=(D_i/s_i)(I_4\otimes u_i^{\mathsf T})$ and stack the four rows of the affine readout into $\theta\in\mathbb R^{304}$. For $M=62{,}400$ observations set
+\begin{equation}
+ H=\frac1N\sum_i\Real(A_i^{\mathsf H}A_i),\qquad
+ b_H=\frac1N\sum_i\Real(A_i^{\mathsf H}e_i).
+\end{equation}
+The regularized solution satisfies
+\begin{equation}
+ (H+0.005\,\mathrm{diag}(d))\theta=b_H,\qquad
+ d_j=\max(H_{jj},M\,10^{-8}).
+\end{equation}
+The real regression retains cross-products between directions. The fit targets the residual from $x_*$ with unconstrained predictions. The fixed base gains, scale 0.25 and clipping to $[-0.6,0.6]$ enter only in the deployed readout. The bounded quantity is each coefficient adjustment. Signal deviations and transmitter recall are evaluated separately.
+\end{document}

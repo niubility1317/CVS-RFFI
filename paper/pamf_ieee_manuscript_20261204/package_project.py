@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent
 if len(sys.argv) != 2:
     raise SystemExit("Usage: python package_project.py OUTPUT.zip")
 files = [
-    "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
+    "main.tex", "main_revised.pdf", "supplement.tex", "supplement.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
     "README.md", "EVIDENCE_AND_PENDING.md", "REFEREE_REVIEW.md", "package_project.py", "build_network_figures.py",
     "build_report_figures.py", "build_overview.py", "verify_pamf.py",
     "verify_phase1_expansion.py", "verify_complexity_table.py",
@@ -22,6 +22,7 @@ files += re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",tex)
 for name in ("ground_to_space_overview","pamf_network_selected"):
     files.extend([f"figures/{name}.svg", f"figures/{name}.png"])
 tables = [
+    "architecture_joint.csv",
     "pamf_main.csv",
     "wisig_stages.csv",
     "lora_identifiers.csv",
