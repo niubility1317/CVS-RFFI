@@ -29,7 +29,7 @@ def assemble(key, student, coeff):
     return net.eval().requires_grad_(False)
 
 
-def fit_single(side, root, *, key="PGT0", reuse_cache=False):
+def fit_single(side, root, *, key="PGT2", reuse_cache=False):
     """Run one 4800-step source fit, one calibration, and one independent export."""
     if side not in b.SIDES or key not in edit.ALL_RECIPES or edit.ALL_RECIPES[key][0] != "PGD0":
         raise ValueError("Invalid LCF1 route")

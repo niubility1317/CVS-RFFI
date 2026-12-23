@@ -2,9 +2,9 @@
 
 [逐层结构、训练预算与精简分析](PAGR_NET_V1_TRAINING.md) · [交互结构图与复训起点选择](PAGR_NET_V1_MAP.html)
 
-**PAGR-Net**（Packet-Adaptive Gain Restoration Network）是 WiSig 与 LoRa 联合恢复路线现阶段选定的恢复器。原实验编号 **BAG42**，部署标识 `pagr_net_v1`。本次命名沿用两侧已测试的权重、公式和输入规格。每侧 559,019 个参数，较 LCF1 减少 98.07%，较 DCR4 减少 95.95%。
+**PAGR-Net**（Packet-Adaptive Gain Restoration Network）的 v1.0 版本对应历史基线 **BAG42**。当前最终版见 [PGT2](PAGR_NET_PGT2.md)。BAG42 的部署标识 `pagr_net_v1`。本次命名沿用两侧已测试的权重、公式和输入规格。每侧 559,019 个参数，较 LCF1 减少 98.07%，较 DCR4 减少 95.95%。
 
-[版本配置](../configs/iq_joint_current_recovery.json) · [293 版排名](PAGR_NET_V1_ranking.csv) · [原始七景结果](../automation_reports/CV-SincNet/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/scenes.csv) · [最终前向](../experiments/iq_joint/btl1_adaptive.py) · [学生结构和训练损失](../experiments/iq_joint/btl1_residual.py)
+[版本配置](../configs/iq_joint_bag42.json) · [293 版排名](PAGR_NET_V1_ranking.csv) · [原始七景结果](../automation_reports/CV-SincNet/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/scenes.csv) · [最终前向](../experiments/iq_joint/btl1_adaptive.py) · [学生结构和训练损失](../experiments/iq_joint/btl1_residual.py)
 
 ## 为什么选 BAG42
 
@@ -137,4 +137,4 @@ iq = torch.randn(1, 256, dtype=torch.complex64)
 restored = run(model, iq)
 ```
 
-LoRa 使用 `load_recovery("lora", device="cpu")` 和 `[B, 8192]` 输入。推理只依赖本包 IQ 与该侧模型状态，无需教师、辅助投影、识别器或相邻包。两份权重仍名为 `wisig-BAG42.pt` 和 `lora-BAG42.pt`。训练提交、导出提交、实验目录及两侧正确数见[定版配置](../configs/iq_joint_current_recovery.json)。
+LoRa 使用 `load_recovery("lora", device="cpu")` 和 `[B, 8192]` 输入。推理只依赖本包 IQ 与该侧模型状态，无需教师、辅助投影、识别器或相邻包。两份权重仍名为 `wisig-BAG42.pt` 和 `lora-BAG42.pt`。训练提交、导出提交、实验目录及两侧正确数见[定版配置](../configs/iq_joint_bag42.json)。
