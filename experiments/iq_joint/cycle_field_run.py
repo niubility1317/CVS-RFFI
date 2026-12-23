@@ -1,19 +1,29 @@
 """Fixed dual-sided cycle-field study. Source training and independent scoring."""
+import os
 import sys
 import time
 import numpy as np
 import torch
-import cycle_field as q
 import band_repair_run as dev
 import btl1_residual_run as bank
 from band_repair_run import b, policy, export, load, size, direct, dispatch, large
 from predict import decide
 
-ROOT = b.RUNS/"20261224-phase1-iq-cyclefield-wisig-lora-m16-r01"
+STUDY = os.environ.get("CYCLE_STUDY","CGR")
+if STUDY=="CGR":
+    import cycle_field as q
+    ROOT = b.RUNS/"20261224-phase1-iq-cyclefield-wisig-lora-m16-r01"
+elif STUDY=="RPA":
+    import ramp_field as q
+    ROOT = b.RUNS/"20261224-phase1-iq-rampfield-wisig-lora-m16-r01"
+else:
+    raise ValueError("Unknown cycle-field study")
 SEED,STEPS = 2026122401,4800
 
 
 def signature(side,k):
+    if k not in q.KEYS:
+        raise ValueError("Wrong training objective")
     return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                 parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                 packets=4800,source_observations=62400,noise_pairs=28800,
@@ -78,7 +88,7 @@ def held(side,net,reader,exact):
             out = net.recover(data)
             def counts(w):
                 p = decide(reader,exact(w),side)
-                u = q.align(w/q.rms(w),clean)
+                u = q.align(w/q.rms(w),clean) if STUDY=="CGR" else q.match(w/q.rms(w),clean,z)
                 return (p==target).float(),(u-clean).abs().square().mean(1)
             a,c = counts(z)
             g,d = counts(out)

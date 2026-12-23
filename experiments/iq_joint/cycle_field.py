@@ -107,12 +107,12 @@ def grouped(models,y):
     return {k:data[-1]+m.strength*delta for k,m in models.items()}
 
 
-def objective(net,data,clean,clean_scores,anchor_scores,reader,progress):
+def objective(net,data,clean,clean_scores,anchor_scores,reader,progress,*,carrier_fit=None):
     z = data[-1]
     x = clean/rms(clean)
     output = net.recover(data)
     u = output/rms(output)
-    matched = align(u,x)
+    matched = align(u,x) if carrier_fit is None else carrier_fit(u,x,z)
     diff = (matched-x).abs().square().mean(1)
     wave = diff.mean()
     keep = diff[-4:].mean()
@@ -120,7 +120,7 @@ def objective(net,data,clean,clean_scores,anchor_scores,reader,progress):
     twin = (a-b).abs().square().mean()
     def spectrum(t):
         return (torch.fft.fft(t,norm="ortho").abs()+.03).log()
-    shape = F.smooth_l1_loss(spectrum(u),spectrum(x),beta=.2)
+    shape = F.smooth_l1_loss(spectrum(u if carrier_fit is None else matched),spectrum(x),beta=.2)
     step = rms(output-z)/rms(z)
     loss = wave+.35*twin+.60*keep+.08*shape+.05*step.square().mean()
     soft = protect = feature = loss.new_zeros(())

@@ -192,6 +192,8 @@ MARGIN_GAIN_ARMS = tuple("MGC"+str(i) for i in range(8))
 SCREEN_ARMS += MARGIN_GAIN_ARMS
 CYCLE_FIELD_ARMS = tuple("CGR"+str(i) for i in range(8))
 SCREEN_ARMS += CYCLE_FIELD_ARMS
+RAMP_FIELD_ARMS = tuple("RPA"+str(i) for i in range(8))
+SCREEN_ARMS += RAMP_FIELD_ARMS
 
 
 def positions(side, ordinal, count):
