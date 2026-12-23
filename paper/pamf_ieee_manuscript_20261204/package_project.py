@@ -9,7 +9,7 @@ if len(sys.argv) != 2:
     raise SystemExit("Usage: python package_project.py OUTPUT.zip")
 files = [
     "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
-    "README.md", "EVIDENCE_AND_PENDING.md", "package_project.py", "build_network_figures.py",
+    "README.md", "EVIDENCE_AND_PENDING.md", "REFEREE_REVIEW.md", "package_project.py", "build_network_figures.py",
     "build_report_figures.py", "build_overview.py", "verify_pamf.py",
     "verify_phase1_expansion.py", "verify_complexity_table.py",
     "scene_components/ground-refinements/B1-contours.svg",
@@ -19,7 +19,7 @@ files = [
 ]
 tex = (root/"main.tex").read_text(encoding="utf8")
 files += re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",tex)
-for name in ("ground_to_space_overview","pamf_system","pamf_network_selected"):
+for name in ("ground_to_space_overview","pamf_network_selected"):
     files.extend([f"figures/{name}.svg", f"figures/{name}.png"])
 tables = [
     "pamf_main.csv",
@@ -27,6 +27,9 @@ tables = [
     "lora_identifiers.csv",
     "lora_versions.csv",
     "lora_augmentation.csv",
+    "lora_augmentation_pairs.csv",
+    "lora_receiver_pairs.csv",
+    "lora_training.csv",
     "matched_ce_summary.csv",
     "matched_ce_seeds.csv",
     "matched_ce_groups.csv",

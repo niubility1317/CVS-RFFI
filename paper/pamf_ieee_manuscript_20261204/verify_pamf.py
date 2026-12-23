@@ -108,13 +108,62 @@ for name,data in ce.groupby("model"):
     if name!="PAMF-CE":
         delta=ref.accuracy_pct-rows.accuracy_pct
         assert delta.gt(0).all()
-        for v in [delta.mean(),delta.min(),(ref.macro_f1_pct-rows.macro_f1_pct).mean()]:
+        for v in [delta.mean(),delta.std(ddof=1),(ref.macro_f1_pct-rows.macro_f1_pct).mean()]:
             assert f"{v:.2f}" in tex
 by_rx=frame("matched_ce_groups").query("test=='cross_rx' and dimension=='receiver'")
 wins=by_rx.pivot(index="stratum",columns="model",values="accuracy_or_recall_pct").idxmax(axis=1)
 assert wins[wins!="PAMF-CE"].index.tolist()==["1-1"] and len(wins)==7
+# Receiver weighting and seed variability answer separate questions.
+rx=frame("lora_receiver_pairs")
+assert len(rx)==2*3*7*15 and rx.Packets.eq(2000).all()
+assert not rx.duplicated(["Method","Seed","Scene","Receiver"]).any()
+assert np.allclose(rx["Accuracy (%)"],rx.Correct*100/rx.Packets)
+by_method=rx.groupby(["Method","Seed","Scene"]).Correct.sum()
+assert by_method.equals(lo.set_index(["Method","Seed","Scene"]).loc[by_method.index,"Correct"])
+cross=rx[rx.Scene!="clean"].pivot_table(index="Receiver",columns="Method",values="Accuracy (%)")
+adv=cross.PAMF-cross["DRIFT + PL"]
+rtl=adv.index.str.startswith("rtl_")
+assert len(adv)==15 and rtl.sum()==8 and adv.gt(0).sum()==12
+seed_scores=rx[rx.Scene!="clean"].pivot_table(index="Seed",columns="Method",values="Accuracy (%)")
+gap=seed_scores.PAMF-seed_scores["DRIFT + PL"]
+np.testing.assert_allclose(gap.mean(),adv.mean())
+for v in [*abs(gap),gap.mean(),gap.std(),adv[rtl].mean(),adv[~rtl].mean()]:
+    assert f"{v:.2f}" in tex
+
+# Rebuild all six-condition and clean statistics from their individual paired runs.
+ab=frame("lora_augmentation_pairs")
+ag=frame("lora_augmentation").set_index("Scene")
+assert len(ab)==24 and not ab.duplicated(["seed","scene"]).any()
+for v,g in ab.groupby("scene"):
+    assert set(g.seed)==set(seeds)
+    for field,name in [("before_acc_pct","Accuracy_before_pct"),("after_acc_pct","Accuracy_after_pct"),
+                       ("delta_pp","Accuracy_delta_pp"),("before_macro_f1_pct","Macro_F1_before_pct"),
+                       ("after_macro_f1_pct","Macro_F1_after_pct"),("delta_f1_pp","Macro_F1_delta_pp")]:
+        pair(ag.loc[v,name],g[field])
+np.testing.assert_allclose(ab.after_acc_pct-ab.before_acc_pct,ab.delta_pp)
+np.testing.assert_allclose(ab.after_macro_f1_pct-ab.before_macro_f1_pct,ab.delta_f1_pp)
+mask=~ab.scene.isin(["Clean","Six"])
+assert ab[mask].delta_pp.gt(0).all()
+paired=ab[ab.scene=="Six"].set_index("seed")
+np.testing.assert_allclose(ab[mask].groupby("seed").delta_pp.mean(),paired.delta_pp)
+np.testing.assert_allclose(paired.after_acc_pct,seed_scores.PAMF)
+runs=frame("lora_training")
+assert runs.before_epoch.eq(108).all() and runs.after_epoch.eq(112).all()
+assert f"{100*(runs.PL_accepted/runs.PL_seen).mean():.2f}" in tex
+for side,guide in [("wisig",2026092701),("lora",2026092702)]:
+    z=frame(side+"_main_seeds").query("population=='cross_rx' and view=='six'")
+    vals=z.pivot(index="seed",columns="output",values="acc")
+    dif=vals.PGT2-vals.Raw
+    assert len(dif)==3 and dif.gt(0).all()
+    for val in [dif.mean(),dif.std(),dif.drop(guide).mean()]:
+        assert f"{val:.2f}" in tex
+both=frame("matched_ce_seeds").query("test=='cross_both'")
+assert both.n.eq(42000).all() and len(both)==24
+for _,group in both.groupby("model"):
+    assert len(group)==8 and f"{group.accuracy_pct.mean():.2f}" in tex
+
 for name in re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",tex):
     assert (root/name).is_file(),name
 assert not re.search("DURA|BAG42|CoarseOnly",tex)
 assert not set(re.findall(r"\\(?:eq)?ref\{([^}]+)\}",tex))-set(re.findall(r"\\label\{([^}]+)\}",tex))
-print("PASS: both datasets, 147 LoRa records, 5 paired recovery outputs and 24 matched CE evaluations.")
+print("PASS: 147 LoRa method/seed/condition rows, 630 receiver rows, paired augmentation, 5 restoration outputs and both matched CE populations.")
