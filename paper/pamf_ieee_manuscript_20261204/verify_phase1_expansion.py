@@ -79,7 +79,7 @@ for fields in rows('tab:factorial'):
         assert abs(float(value) - match.iloc[0].accuracy_mean_pct) < 0.0051, (method, aug, value)
         checks += 1
 data_settings = pd.read_csv(root / 'data/data_settings.csv')
-# The main paper shows a five-row summary. Detailed receiver lists remain in the archive.
+# Cross-check the fourteen published partitions and the printed receiver keys.
 import ast
 partitions = pd.read_csv(root / 'data/receiver_partitions.csv')
 assert len(partitions) == 14 and not partitions.duplicated(['dataset', 'setting']).any()
@@ -106,16 +106,38 @@ for row in partitions.itertuples(index=False):
         assert target == (expected[:6] if row.setting == '5 source, common targets' else expected), name
         assert (row.classes, row.L, row.U, row.V) == (ref.classes, ref.L, ref.U, ref.V), name
     checks += 6
-summary_rows = {r[0]: r[1:] for r in rows('tab:data')}
-for index, dataset in enumerate(('WiSig', 'LoRa')):
-    ref = partitions[(partitions.dataset == dataset) & (partitions.setting == 'Main split')].iloc[0]
-    counts = {'Transmitter classes': [ref.classes],
-              'Source / target receivers': [len(ref.source_receivers.split()), len(ref.target_receivers.split())],
-              'Labeled / unlabeled': [ref.L, ref.U], 'Source validation': [ref.V],
-              'Cross-receiver test': [126000 if dataset == 'WiSig' else 30000]}
-    for name, values in counts.items():
-        assert [int(x.replace(',', '')) for x in summary_rows[name][index].split('/')] == values
-        checks += 1
+table_text = text.split(r'\label{tab:data}', 1)[1].split(r'\end{table*}', 1)[0]
+keys = dict(re.findall(r'\b([st][1-7])=(\d+-\d+)', table_text))
+for key in ['S10', 'T10']:
+    keys[key] = table_text.split(key + '=', 1)[1].splitlines()[0].split(r'\\', 1)[0].rstrip('.').replace(',', '')
+assert len(keys) == 15
+def decode_receivers(value):
+    return ' '.join(keys[k.strip()] for k in value.split(','))
+printed = [r for r in rows('tab:data') if r[0] != 'Setting']
+assert len(printed) == len(partitions)
+for fields, row in zip(printed, partitions.itertuples(index=False), strict=True):
+    label = fields[0].replace(r'\%', '%')
+    assert label == row.setting, (label, row.setting)
+    if row.dataset == 'LoRa':
+        assert fields[1:3] == ['Five source units', 'Fifteen held-out units']
+        n_test = 30000
+    elif label == '1--6 sources, fixed budget':
+        assert fields[1:3] == ['multiple combinations', 'six receivers']
+        n_test = 108000
+    else:
+        assert decode_receivers(fields[1]) == row.source_receivers
+        assert decode_receivers(fields[2]) == row.target_receivers
+        test_key = {'5 source, common targets': '5 source receivers', '10 classes': '10-class setting'}.get(label, label)
+        n_test = star_settings[test_key][1]
+    counts = [int(x.strip().replace(',', '')) for x in [fields[3], *fields[4].split('/'), *fields[5:]]]
+    assert counts == [row.classes, row.L, row.U, row.V, n_test], label
+    checks += 7
+lora_input = text.split(r'\label{tab:lora_input}', 1)[1].split(r'\end{tabular}', 1)[0]
+inputs = [r for r in rows('tab:lora_input') if r[0] != 'Identifier']
+assert len(inputs) == 4 and any(r[0]=='STAR' for r in inputs)
+assert all(r[1] == r'$2\times8{,}192$' for r in inputs)
+assert not re.search(r'9(?:\{,\}|,)?216', lora_input)
+checks += len(inputs)
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
                   'without reference': 'w/o Reference response', 'without SIG-TIME': 'w/o SIG-TIME',

@@ -31,7 +31,7 @@ lo = pd.read_csv(data/"lora_identifiers.csv")
 lx = list(dict.fromkeys(lo.Method))
 assert len(lx)==7 and lx[-2:]==["STAR","PAMF"]
 
-# Preserve unrounded metrics in the project and plot the two outcomes on a common scale.
+# Use the original five-column figure layout, with one color per matched model.
 def architectures():
     core=pd.read_csv(data/"report_architecture_crossrx.csv")
     costs=pd.read_csv(root/"evidence/architecture_efficiency_report_table28.csv").set_index("network")
@@ -54,37 +54,45 @@ def architectures():
     assert len(rows)==15
     pd.DataFrame(rows,columns=["model","parameters","module_2macs_M","accuracy","accuracy_sd",
                               "macro_f1","macro_f1_sd"]).to_csv(data/"architecture_joint.csv",index=False)
-
-
-def architecture_scores():
-    scores = pd.read_csv(data / "architecture_joint.csv")
-    metrics = [("accuracy", "(a) Accuracy (%)"), ("macro_f1", "(b) Macro-F1 (%)")]
-    fig, axes = plt.subplots(1, 2, figsize=(7.05, 2.83), sharey=True)
-    fig.subplots_adjust(left=.257, right=.986, top=.899, bottom=.105, wspace=.115)
-    highlights = [("#103F74", "o"), ("#CB5834", "D"), ("#127B72", "s")]
-    for ax, (metric, title) in zip(axes, metrics):
-        ax.set_xlim(18, 96)
-        ax.set_xticks([20, 40, 60, 80])
-        ax.set_ylim(len(scores) - .45, -.65)
-        ax.set_yticks(range(len(scores)), labels=scores.model)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0, pad=4, labelsize=7.15)
-        ax.tick_params(axis="x", labelsize=6.9)
-        ax.grid(axis="x", color="#d8e0e5", linewidth=.45)
-        ax.axhline(2.5, color="#9daeb7", linestyle="--", linewidth=.54)
-        ax.set_title(title, fontsize=8.15, pad=5)
-        for i, row in scores.iterrows():
-            mean, sd = row[metric], row[metric + "_sd"]
-            col, marker = highlights[i] if i < 3 else ("#586B7C", "o")
-            ax.errorbar(mean, i, xerr=sd, fmt=marker, color=col, elinewidth=.86,
-                        capsize=1.65, capthick=.74, markersize=3.7 if i < 3 else 3.1,
-                        markerfacecolor=col if i < 3 else "white", markeredgewidth=.8)
-            ax.text(mean+sd+1.6, i, f"{mean:.2f}", ha="left", va="center",
-                    color=col, fontsize=6.7, fontweight="bold" if i < 3 else "normal")
-    for label, (col, _) in zip(axes[0].get_yticklabels(), highlights):
-        label.set_color(col)
-        label.set_weight("bold")
-    fig.savefig(out / "architecture_joint.pdf", bbox_inches="tight", pad_inches=.035)
+    from matplotlib.patches import Rectangle
+    fig=plt.figure(figsize=(7.12,3.97))
+    ax=fig.add_axes([0,0,1,1])
+    ax.set(xlim=(0,100),ylim=(19.35,-.55))
+    ax.axis("off")
+    ink="#192E43"; accent="#103F74"; muted="#576C80"
+    def tx(x,y,s,weight="normal",color=ink,size=7.4,ha="left"):
+        ax.text(x,y,s,fontsize=size,fontweight=weight,color=color,ha=ha,va="center")
+    ax.add_patch(Rectangle((.2,1.04),99.6,4.1,facecolor="#EFF5FB",edgecolor="none"))
+    ax.add_patch(Rectangle((.2,5.34),99.6,1.04,facecolor="#F2F4F6",edgecolor="none"))
+    for y in [.91,5.18,18.64]:
+        ax.hlines(y,.25,99.7,color=muted,linewidth=.68)
+    tx(.85,.23,"Identifier","bold")
+    tx(33.8,.23,"Params","bold",ha="right")
+    tx(43.1,.23,"Ops (M)","bold",ha="right")
+    tx(58.35,.23,"Accuracy (%)","bold",ha="center")
+    tx(86.9,.23,"Macro-F1 (%)","bold",ha="center")
+    tx(.85,1.55,"Matched parameter count","bold",accent,7.5)
+    tx(.85,5.86,"Standard architectures","bold",ink,7.5)
+    for j,(name,params,ops,a,sa,f,sf) in enumerate(rows):
+        y=2.57+j if j<3 else 6.93+j-3
+        col = [accent, "#AD4826", "#106E68"][j] if j < 3 else ink
+        w="bold" if j<3 else "normal"
+        tx(.85,y,name,w,col,7.3)
+        tx(33.8,y,f"{params:,}",w,col,7.15,"right")
+        tx(43.1,y,f"{ops:,.2f}",w,col,7.15,"right")
+        for x0,val,sd in [(46,a,sa),(74.1,f,sf)]:
+            def xx(value):return x0+(value-10)*.165
+            for tick in (20,50,80):
+                ax.vlines(xx(tick),y-.5,y+.5,color="#D5DEE6",lw=.45,zorder=1)
+            mk=["D","s","^"][j] if j<3 else "o"
+            ax.errorbar(xx(val),y,xerr=sd*.165,fmt=mk,color=col if j<3 else muted,
+                        ecolor=col if j<3 else muted,ms=4.3 if j<3 else 3.1,
+                        elinewidth=.96 if j<3 else .8,capsize=1.65,capthick=.7,zorder=3)
+            tx(x0+25,y,f"{val:.2f} ± {sd:.2f}",w if j!=3 else "bold",col,7.1,"right")
+    for x0 in [46,74.1]:
+        for tick in (20,50,80):
+            tx(x0+(tick-10)*.165,19.07,str(tick),"normal",muted,6.6,"center")
+    fig.savefig(out/"architecture_joint.pdf")
     plt.close(fig)
 
 
@@ -128,7 +136,6 @@ def conditions():
 
 
 architectures()
-architecture_scores()
 conditions()
 fig, ax=plt.subplots(figsize=(3.48,2.42))
 fig.subplots_adjust(left=.14,right=.98,bottom=.19,top=.72)

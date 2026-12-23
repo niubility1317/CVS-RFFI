@@ -9,10 +9,10 @@
 | 图 1 | 地面交叉观测与星上接收场景。虚线表示可选恢复路径 | `figures/ground_to_space_overview.svg`、`scene_components/` 和 `build_overview.py` |
 | 图 2 | 单块 PAMF 编码器和六类余弦分类头 | `figures/pamf_network_selected.svg` |
 | 图 3 | PAGR-Net 初始估计、观测校正、两轮细化与增益融合 | `figures/pagr_network.svg`，与第 IV-C 节及表 IX 对应 |
-| 图 4 | WiSig 的 15 个网络，虚线上方为三个参数量匹配网络 | `data/architecture_joint.csv`、`data/report_architecture_crossrx*.csv`、`data/matched_ce_*.csv` 和 `evidence/architecture_efficiency_report_table28.csv` |
+| 图 4 | WiSig 的 15 个网络，顶部为参数量匹配组。展示参数量、运算量及两项性能指标的均值与标准差 | `data/architecture_joint.csv`、`data/report_architecture_crossrx*.csv`、`data/matched_ce_*.csv` 和 `evidence/architecture_efficiency_report_table28.csv` |
 | 图 5、表 VII | 两套数据的干净及六个受损条件 | `data/pamf_main.csv`、`data/lora_identifiers.csv`、`data/star_b_all_summary.csv` 和两套 `*_main_seeds.csv` |
 | 图 6、表 VIII | 接收机数量、划分、标签比例和类别数 | `data/phase1_cross_setting.csv`、`data/phase1_source_receiver_common6.csv`、`data/star_b_all_summary.csv` |
-| 表 I 至 III | 可见性、主划分及 LoRa 各方法输入 | `data/receiver_partitions.csv` 含 14 组配置及设备编号，另见 `data/data_settings.csv`、`data/receiver_id_mapping.csv` 和 `data/lora_versions.csv` |
+| 表 I 至 III | 可见性、14 组数据配置以及 LoRa 的共有输入和各方法预处理 | `data/receiver_partitions.csv` 含 14 组配置及设备编号，另见 `data/data_settings.csv`、`data/receiver_id_mapping.csv` 和 `data/lora_versions.csv` |
 | 表 IV 至 VI | WiSig 分支、局部遍历、信道增强和半监督训练 | `data/branch_summary.csv`、`data/phase1_factorial.csv`、`data/wisig_training.csv`。LoRa 增强对照见 `data/lora_augmentation*.csv` |
 | 表 IX | 同组冻结识别器在五个恢复阶段的结果 | `data/wisig_stages.csv`、`data/wisig_stage_seeds.csv`、`data/wisig_main_seeds.csv` 和 `data/wisig_subgroups.csv` |
 | 补充材料表 SII | WiSig 50 轮训练日程与损失权重 | `supplement.tex`、`data/phase1_u_exposure.csv` |
