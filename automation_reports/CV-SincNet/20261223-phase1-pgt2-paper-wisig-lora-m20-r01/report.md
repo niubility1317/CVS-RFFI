@@ -52,3 +52,9 @@ WiSig 共 19 个新增输出，LoRa 1 个。旧 BAG42 的 C0 至 C5 训练消融
 [双数据集论文主表及文件索引](../../../paper/pgt2_main_20261223/README.md) · [WiSig 消融设计](matrix.md) · [WiSig 解释与负结果](wisig_analysis.md) · [WiSig 七景](wisig/summary.csv) · [LoRa 七景](lora/summary.csv) · [LoRa 配对差](lora/contrasts.csv)
 
 每组的 per_seed.csv 记录每个种子及视图的准确率、Macro-F1、纠错与误伤。逐包预测留在 N607 原运行目录，未纳入 Git。两侧 main 组的计算量和耗时分别见 [WiSig 成本](wisig/costs.csv)与 [LoRa 成本](lora/costs.csv)，计时受共享 GPU 负载影响。旧 BAG42 的训练消融与本次新增的冻结读出分别报告。
+
+## 研究留档
+
+论文主表聚焦 PAMF，恢复部分只展示阶段输出。完整对照与细分结果保留在本次实验目录，供追溯和复核。
+
+[历史主表](diagnostics/matched_main.csv) · [完整读出消融](diagnostics/wisig_ablation.csv) · [交互差值](diagnostics/wisig_interactions.csv) · [发射机分组](diagnostics/wisig_tx_by_stage.csv) · [逐场景配对](diagnostics/paired_scenes.csv) · [接收机、发射机和日期分组](diagnostics/paired_subgroups.csv)

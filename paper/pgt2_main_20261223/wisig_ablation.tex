@@ -1,39 +1,20 @@
-\begin{table*}[t]
+% Requires booktabs. All rows use the same three frozen PAMF identifiers.
+\begin{table}[t]
 \centering
-\caption{Frozen-output ablations on WiSig. Results are percentages across three identifier seeds. The last column gives the six-condition accuracy of PGT2 minus the corresponding row, in percentage points.}
+\caption{PAMF accuracy (\%) on WiSig using the received signal and successive restoration outputs. Six denotes the mean over six impaired conditions.}
 \label{tab:pgt2_wisig_ablation}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrrrr}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-ID & Readout & Clean acc. & Six acc. & Six macro-F1 & Low urban acc. & Difference \\
+Input to PAMF & Clean & Six \\
 \midrule
-Raw & Raw IQ & $88.293\pm1.056$ & $71.165\pm0.410$ & $70.973\pm0.415$ & $51.986\pm0.546$ & $+8.4493$ \\
-A1 & Initial estimate & $87.562\pm1.205$ & $68.491\pm2.086$ & $67.992\pm2.382$ & $48.760\pm1.549$ & $+11.1235$ \\
-A2 & Observation correction & $88.484\pm0.809$ & $73.430\pm1.050$ & $73.864\pm1.039$ & $54.190\pm0.880$ & $+6.1841$ \\
-A3 & Backbone & $88.600\pm0.901$ & $77.454\pm0.807$ & $77.328\pm0.805$ & $64.616\pm0.912$ & $+2.1597$ \\
-A4 & First edit only & $88.579\pm0.912$ & $77.604\pm0.742$ & $77.434\pm0.751$ & $65.048\pm0.862$ & $+2.0101$ \\
-A4b & Second edit only & $88.780\pm0.927$ & $78.489\pm1.011$ & $78.386\pm0.950$ & $65.438\pm1.025$ & $+1.1256$ \\
-A5 & Unit gains & $88.768\pm0.934$ & $78.611\pm0.950$ & $78.452\pm0.896$ & $65.819\pm0.964$ & $+1.0030$ \\
-\midrule
-TC & Backbone gain only & $88.761\pm0.940$ & $78.613\pm0.917$ & $78.426\pm0.867$ & $65.918\pm0.922$ & $+1.0011$ \\
-Last & Final edit gain only & $88.883\pm0.956$ & $79.574\pm0.834$ & $79.236\pm0.699$ & $66.558\pm0.846$ & $+0.0400$ \\
-A6 & Fixed gains & $88.884\pm0.953$ & $79.572\pm0.793$ & $79.197\pm0.667$ & $66.618\pm0.775$ & $+0.0426$ \\
-\midrule
-Equal & Equal edit gains & $88.793\pm0.964$ & $79.233\pm0.887$ & $78.951\pm0.791$ & $66.452\pm0.841$ & $+0.3809$ \\
-Swap & Swapped edit gains & $88.704\pm0.967$ & $78.719\pm0.859$ & $78.474\pm0.815$ & $66.163\pm0.821$ & $+0.8947$ \\
-M50 & Adaptive weight 0.50 & $88.858\pm0.967$ & $79.654\pm0.803$ & $79.297\pm0.666$ & $66.684\pm0.834$ & $-0.0403$ \\
-\midrule
-B1 & Bias only & $88.880\pm0.954$ & $79.570\pm0.801$ & $79.203\pm0.674$ & $66.612\pm0.789$ & $+0.0442$ \\
-B2 & Statistics only & $88.882\pm0.961$ & $79.629\pm0.798$ & $79.261\pm0.667$ & $66.657\pm0.804$ & $-0.0152$ \\
-B3 & Hidden features only & $88.861\pm0.965$ & $79.606\pm0.800$ & $79.240\pm0.670$ & $66.655\pm0.811$ & $+0.0085$ \\
-B4 & Source mean & $88.879\pm0.953$ & $79.561\pm0.828$ & $79.218\pm0.697$ & $66.566\pm0.832$ & $+0.0534$ \\
-\midrule
-BAG42 & Old body, old rule & $89.216\pm0.891$ & $79.237\pm1.031$ & $79.038\pm0.934$ & $66.170\pm0.792$ & $+0.3772$ \\
-BAGnew & Old body, new rule & $89.333\pm0.906$ & $79.643\pm0.893$ & $79.272\pm0.752$ & $66.516\pm0.637$ & $-0.0290$ \\
-PGD0 & New body, old rule & $88.761\pm0.954$ & $79.087\pm0.970$ & $78.894\pm0.875$ & $66.212\pm0.963$ & $+0.5268$ \\
-\midrule
-PGT2 & Full PGT2 & $88.866\pm0.967$ & $79.614\pm0.800$ & $79.248\pm0.669$ & $66.660\pm0.813$ & $+0.0000$ \\
+Received IQ & $88.29\pm1.06$ & $71.16\pm0.41$ \\
+Initial estimate & $87.56\pm1.20$ & $68.49\pm2.09$ \\
+Observation correction & $88.48\pm0.81$ & $73.43\pm1.05$ \\
+Backbone output & $88.60\pm0.90$ & $77.45\pm0.81$ \\
+Final restoration & $88.87\pm0.97$ & $79.61\pm0.80$ \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
