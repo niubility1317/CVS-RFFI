@@ -40,5 +40,5 @@ def export(name):
 
 
 if __name__ == '__main__':
-    for network in (sys.argv[2:] or ('ground_to_space_overview', 'pamf_network_selected')):
+    for network in (sys.argv[2:] or ('ground_to_space_overview', 'pamf_network_selected', 'pagr_network')):
         export(network)

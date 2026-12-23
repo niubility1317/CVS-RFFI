@@ -19,7 +19,7 @@ files = [
 ]
 tex = (root/"main.tex").read_text(encoding="utf8")
 files += re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",tex)
-for name in ("ground_to_space_overview","pamf_network_selected"):
+for name in ("ground_to_space_overview","pamf_network_selected","pagr_network"):
     files.extend([f"figures/{name}.svg", f"figures/{name}.png"])
 tables = [
     "architecture_joint.csv",
@@ -41,6 +41,7 @@ tables = [
     "wisig_training.csv",
     "star_b_all_summary.csv",
     "data_settings.csv",
+    "receiver_partitions.csv",
     "receiver_id_mapping.csv",
     "branch_summary.csv",
     "phase1_factorial.csv",

@@ -31,7 +31,7 @@ lo = pd.read_csv(data/"lora_identifiers.csv")
 lx = list(dict.fromkeys(lo.Method))
 assert len(lx)==7 and lx[-2:]==["STAR","PAMF"]
 
-# The manuscript typesets these rows with the same booktabs rules as the other tables.
+# Preserve unrounded metrics in the project and plot the two outcomes on a common scale.
 def architectures():
     core=pd.read_csv(data/"report_architecture_crossrx.csv")
     costs=pd.read_csv(root/"evidence/architecture_efficiency_report_table28.csv").set_index("network")
@@ -56,38 +56,35 @@ def architectures():
                               "macro_f1","macro_f1_sd"]).to_csv(data/"architecture_joint.csv",index=False)
 
 
-def paired_gains():
-    """Show both comparisons for every paired seed, using the same axes across holdouts."""
-    scores = pd.read_csv(data / "matched_ce_seeds.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(3.49, 1.82), sharey=True)
-    fig.subplots_adjust(left=.127, right=.99, top=.731, bottom=.207, wspace=.16)
-    panels = [("cross_rx", "(a) Receiver"), ("cross_both", "(b) Receiver + date")]
-    controls = [("ResNet-18-1D-Small", "ResNet-18-S", "#103F74", "o", -.13),
-                ("CVCNN", "CVCNN", "#CB5834", "s", .13)]
-    for ax, (population, title) in zip(axes, panels):
-        group = scores[scores.test == population]
-        values = group.pivot(index="model_seed", columns="model", values="accuracy_pct")
-        assert values.shape == (8, 3) and not values.isna().any().any()
-        seeds = np.arange(1, 9)
-        for key, label, color, marker, shift in controls:
-            diff = values["PAMF-CE"] - values[key]
-            ax.plot(seeds + shift, diff, ls="none", color=color, marker=marker, label=label,
-                    markerfacecolor=color if marker == "o" else "white",
-                    markeredgewidth=.85, markersize=3.65, zorder=4)
-        ax.set_title(title, fontsize=7.45, pad=4)
-        ax.set_xticks(seeds)
-        ax.set_xlim(.45, 8.55)
-        ax.set_yticks(range(0, 17, 4))
-        ax.set_ylim(0, 16.5)
-        ax.tick_params(labelsize=6.7, pad=1.8)
+def architecture_scores():
+    scores = pd.read_csv(data / "architecture_joint.csv")
+    metrics = [("accuracy", "(a) Accuracy (%)"), ("macro_f1", "(b) Macro-F1 (%)")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.05, 2.83), sharey=True)
+    fig.subplots_adjust(left=.257, right=.986, top=.899, bottom=.105, wspace=.115)
+    highlights = [("#103F74", "o"), ("#CB5834", "D"), ("#127B72", "s")]
+    for ax, (metric, title) in zip(axes, metrics):
+        ax.set_xlim(18, 96)
+        ax.set_xticks([20, 40, 60, 80])
+        ax.set_ylim(len(scores) - .45, -.65)
+        ax.set_yticks(range(len(scores)), labels=scores.model)
         ax.set_axisbelow(True)
-        ax.grid(axis="y", color="#d8e0e5", linewidth=.5)
-    axes[0].set_ylabel("Accuracy gain (pp)", fontsize=7.15, labelpad=2.8)
-    fig.text(.56, .014, "Paired seed index", ha="center", va="bottom", fontsize=7.2, color="#203b4f")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2,
-               bbox_to_anchor=(.55, 1.025), columnspacing=1.65, frameon=False,
-               handlelength=1.1, handletextpad=.35, fontsize=7.25)
-    fig.savefig(out / "architecture_joint.pdf", bbox_inches="tight", pad_inches=.025)
+        ax.tick_params(axis="y", length=0, pad=4, labelsize=7.15)
+        ax.tick_params(axis="x", labelsize=6.9)
+        ax.grid(axis="x", color="#d8e0e5", linewidth=.45)
+        ax.axhline(2.5, color="#9daeb7", linestyle="--", linewidth=.54)
+        ax.set_title(title, fontsize=8.15, pad=5)
+        for i, row in scores.iterrows():
+            mean, sd = row[metric], row[metric + "_sd"]
+            col, marker = highlights[i] if i < 3 else ("#586B7C", "o")
+            ax.errorbar(mean, i, xerr=sd, fmt=marker, color=col, elinewidth=.86,
+                        capsize=1.65, capthick=.74, markersize=3.7 if i < 3 else 3.1,
+                        markerfacecolor=col if i < 3 else "white", markeredgewidth=.8)
+            ax.text(mean+sd+1.6, i, f"{mean:.2f}", ha="left", va="center",
+                    color=col, fontsize=6.7, fontweight="bold" if i < 3 else "normal")
+    for label, (col, _) in zip(axes[0].get_yticklabels(), highlights):
+        label.set_color(col)
+        label.set_weight("bold")
+    fig.savefig(out / "architecture_joint.pdf", bbox_inches="tight", pad_inches=.035)
     plt.close(fig)
 
 
@@ -108,7 +105,7 @@ def conditions():
                 y=lo[lo.Method==lx[i]].groupby("Scene").Accuracy_pct.mean().loc[order]
             if i in [0,2,3,4]:
                 color={0:"#8997a3",2:"#7d7168",3:"#495862",4:"#6c929b"}[i]
-            strong=i in (1,5,6,7)
+            strong=i in (6,7)
             for a,b in [(0,1),(1,4),(4,7)]:
                 ax.plot(range(a,b),y.iloc[a:b],label=name if a==0 else None,
                        color=color,marker=marker,linestyle=style,
@@ -123,11 +120,6 @@ def conditions():
         ax.tick_params(labelleft=True,labelsize=7)
         ax.set_axisbelow(True)
         ax.grid(axis="y",color="#d8e0e5",linewidth=.45)
-        p=(6,60.642) if side=="wisig" else (3,72.741)
-        ax.annotate("STAR" if side=="wisig" else "DRIFT + PL",xy=p,
-                    xytext=(5.6,84) if side=="wisig" else (2.65,93),
-                    fontsize=6.4,ha="center",color="#913715" if side=="wisig" else "#613e83",
-                    arrowprops=dict(arrowstyle="-",lw=.6,color="#455663",shrinkB=2.5),zorder=10)
     axes[0].set_ylabel("Accuracy (%)")
     fig.legend(*axes[0].get_legend_handles_labels(),loc="upper center",ncol=4,
                bbox_to_anchor=(.51,1.002),columnspacing=1.3,handletextpad=.5,frameon=False,fontsize=7.2)
@@ -136,10 +128,10 @@ def conditions():
 
 
 architectures()
-paired_gains()
+architecture_scores()
 conditions()
-fig, ax=plt.subplots(figsize=(3.48,2.98))
-fig.subplots_adjust(left=.14,right=.98,bottom=.30,top=.77)
+fig, ax=plt.subplots(figsize=(3.48,2.42))
+fig.subplots_adjust(left=.14,right=.98,bottom=.19,top=.72)
 keys=[f"m{i}-natural" if i!=5 else "m5-natural (common receivers)" for i in range(1,7)]
 for i,(key,name,color,marker,style) in enumerate(styles[:-1]):
     z=wi[(wi.view=="six_practical_mean") & (wi.method==key)].set_index("setting").loc[keys]
@@ -155,9 +147,7 @@ ax.set_xlabel("Number of source receivers")
 ax.set_ylabel("Six-condition accuracy (%)")
 ax.grid(axis="y",color="#DDE4E8",linewidth=.5)
 ax.set_axisbelow(True)
-ax.legend(ncol=3,loc="upper center",bbox_to_anchor=(.49,1.50),frameon=False,
+ax.legend(ncol=3,loc="upper center",bbox_to_anchor=(.49,1.52),frameon=False,
           columnspacing=.96,handlelength=1.65,handletextpad=.4,fontsize=6.6)
-fig.text(.56,.086,"Fixed budget, 1 to 6 sources",ha="center",fontsize=6.9,fontweight="bold",color="#203b4f")
-fig.text(.56,.035,"PAMF   51.54 → 71.12%       STAR   51.14 → 71.19%",ha="center",fontsize=6.7)
 fig.savefig(out/"report_source_receivers.pdf",bbox_inches="tight",pad_inches=.035)
 plt.close(fig)

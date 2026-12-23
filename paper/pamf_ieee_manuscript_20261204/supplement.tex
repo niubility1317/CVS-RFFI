@@ -21,7 +21,7 @@
 \author{}
 \markboth{}{}
 \maketitle
-This supplement specifies the simulator, waveform transforms, training losses and optional restoration used in the paper. We index samples from zero and chirps from one. Each observation yields one transmitter decision.
+This supplement specifies the simulator, waveform transforms, training losses and optional restoration used in the paper. We index samples from zero and chirps from one.
 
 \section{Simulated Link and Receiver}
 \subsection{Geometry and Visibility}
@@ -35,11 +35,11 @@ We normalize the measured terrestrial record to unit RMS amplitude before simula
 \end{equation}
 Here $H=600$ km, $R_E=6{,}371$ km, $\mu$ is the terrestrial gravitational parameter and $\xi$ is an equiprobable sign. With $c_0$ the speed of light, $f_D=-f_cv/c_0$. Amplitude is referenced to $60^\circ$ by the factor $R(60^\circ)/(R(\vartheta)+vt)$. This circular-overpass approximation uses neither a measured ephemeris nor an absolute satellite link budget. The WiSig test carrier is 2.45 GHz. Its labeled augmentation uses 2.462 GHz. The LoRa carrier is 868.1 MHz. From $80^\circ$ to $10^\circ$ the absolute orbital shifts before compensation range from 10.73 to 60.86 kHz for WiSig and 3.80 to 21.56 kHz for LoRa.
 
-For each record draw the elevation uniformly in the interval given in Table~I of the paper and draw the path state with the corresponding clear, partial and blocked probabilities. In the time-varying simulation, redraw the state from the same distribution with probability $1-\exp[-\Delta t/(1~\mathrm{s})]$ per sample, otherwise retaining the previous state. The Gaussian shadow process has a 3-m correlation distance at 1 m/s. All three states use the engineering parameters in Table~\ref{tab:profile}. They specify a stress test and have not been inferred from the terrestrial packet labels.
+For each record draw the elevation uniformly in the range specified in Sec.~III of the paper and draw the path state with the corresponding clear, partial and blocked probabilities. In the time-varying simulation, redraw the state from the same distribution with probability $1-\exp[-\Delta t/(1~\mathrm{s})]$ per sample, otherwise retaining the previous state. The Gaussian shadow process has a 3-m correlation distance at 1 m/s. All three states use the engineering parameters in Table~\ref{tab:profile}. They specify a stress test and have not been inferred from the terrestrial packet labels.
 
 \begin{table}[!t]
 \centering\footnotesize
-\caption{Power and delay assumptions by visibility state. The direct amplitude is lognormal and is absent under blockage.}
+\caption{Power and delay by visibility state}
 \label{tab:profile}
 \begin{tabular}{@{}lccc@{}}\toprule
 Quantity & Clear & Partial & Blocked\\ \midrule
@@ -138,8 +138,27 @@ In the paper's notation let $x_j$ be one projected feature and $t_j=j/7$. Telesc
 For two projected features the same telescoping yields one half the sum of successive two-dimensional cross products, including the closing edge from the last point to the first. This gives a concrete distinction. Suppose a path starts and ends at $(0,0)$, successively visits $(1,0)$, $(1,1)$ and $(0,1)$, and otherwise stays at the origin. The two traversal directions give areas $+1$ and $-1$ with identical displacement, coordinate means and progress areas. The example illustrates orientation sensitivity. It assigns no physical identity to a learned axis.
 
 \section{WiSig Training Objectives}
+\begin{table}[!t]
+\caption{PAMF training settings on WiSig}
+\label{tab:implementation}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.88in}p{2.36in}@{}}\toprule
+Setting & Value\\ \midrule
+Optimizer & AdamW, initial rate $2\times10^{-4}$, weight decay $10^{-4}$\\
+Schedule & Cosine decay to $10^{-6}$ over successive segments of 20, 10 and 20 epochs\\
+Batch sizes & 128 labeled, 256 unlabeled, 222 steps per epoch\\
+Epochs 1--13 & Labeled loss only, CE smoothing 0.01\\
+Epochs 14--20 & Ordinary PL, threshold 0.95, weight 1, no smoothing\\
+Epochs 21--50 & Receiver-aware PL, threshold 0.95, weight 6, smoothing 0.01\\
+Simulated views & 64 labeled examples per batch, sampled equally from low suburban, middle urban and low urban\\
+Style mixing & Probability 0.5, $\mathrm{Beta}(0.1,0.1)$ coefficient\\
+Contrast & Temperature 0.2, intermediate and joint weights 0.1 and 0.05 on unlabeled examples\\
+Extrapolation & Step 0.25, CE adjustment weight 0.25\\
+\bottomrule\end{tabular}
+\end{table}
 \subsection{Labeled Examples}
-We distinguish training the 200-epoch CE architectures, the 50-epoch structural ablations and the full semi-supervised system. The following losses specify the latter. At each of 222 updates per epoch the labeled loader cycles through shuffled batches of 128. An unlabeled epoch traverses 56,700 records in batches of 256 including the shorter final batch. A receiver-aware run thus exposes the model to $30\times56{,}700$ unlabeled examples, counting repetitions.
+Table~\ref{tab:implementation} gives the 50-epoch schedule. The labeled loader cycles over shuffled batches. An unlabeled epoch visits all 56,700 records, including the short final batch. The last 30 epochs therefore contain 1,701,000 unlabeled exposures.
 
 For two stochastic passes on the same input with class probabilities $p_i,q_i$, write
 \begin{equation}
@@ -168,7 +187,7 @@ Concatenate channel means and standard deviations over time for each temporal ma
 \end{equation}
 The first term subtracts the entropy of a uniform positive target. Skip anchors with an empty positive or negative set. The term is zero if no anchors qualify. $C_{\mathrm L}$ combines shallow and intermediate temporal features. For unlabeled contrast restrict the set to accepted predictions and use their pseudo-labels.
 
-Epochs 1--13 use $\mathcal L_{\mathrm L}$. Epochs 14--20 add ordinary confidence-masked CE with unit weight and hard targets. The next 30 epochs use the receiver-aware objective and the groupwise gradient projection. Rejected examples contribute zero to masked prediction losses with the original subset size in the denominator. The masks and partner indices are computed without gradients.
+Rejected examples contribute zero to masked prediction losses with the original subset size in the denominator. The masks and partner indices are computed without gradients.
 
 During receiver-aware training draw a uniform partner among eligible records and reuse it across stochastic passes. At the two temporal pooling levels mix each eligible pair's detached channel means and standard deviations with probability 0.5, using a $\mathrm{Beta}(0.1,0.1)$ coefficient. For mean $\mu_i$, standard deviation $\sigma_i$ and mixed quantities $\mu',\sigma'$, the transformed activation is $\sigma'(v_i-\mu_i)/\sigma_i+\mu'$ with numerical stabilization. Ineligible records retain their original activations.
 
