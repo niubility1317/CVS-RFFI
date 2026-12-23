@@ -1,0 +1,33 @@
+% Requires booktabs. All displayed means use three matched identifier seeds.
+\begin{table*}[t]
+\centering
+\caption{Cross-receiver identification on WiSig and LoRa. Entries are percentages reported as the mean $\pm$ sample standard deviation across three identifier seeds. Each recording is reused across the six simulated conditions.}
+\label{tab:pamf_pgt2_matched}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{WiSig (126,000 records)} & \multicolumn{3}{c}{LoRa (30,000 packets)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & Clean acc. & Six acc. & Six macro-F1 & Clean acc. & Six acc. & Six macro-F1 \\
+\midrule
+RIEI + PL & $61.63\pm1.89$ & $49.95\pm1.55$ & $44.58\pm2.77$ & $57.56\pm18.98$ & $46.58\pm14.10$ & $44.40\pm15.78$ \\
+DRIFT + PL & $66.12\pm3.20$ & $56.76\pm2.29$ & $55.97\pm1.28$ & $88.42\pm4.31$ & $69.29\pm5.86$ & $70.07\pm5.39$ \\
+IB-RFF + PL & $66.63\pm2.29$ & $52.57\pm2.17$ & $50.55\pm2.07$ & $84.19\pm1.28$ & $49.02\pm3.03$ & $49.03\pm3.06$ \\
+SDG + PL & $74.32\pm1.52$ & $65.30\pm1.14$ & $65.11\pm0.85$ & $87.40\pm2.05$ & $65.69\pm1.12$ & $65.58\pm1.90$ \\
+Receiver-agnostic RFFI & $69.19\pm3.55$ & $55.63\pm2.30$ & $55.47\pm1.19$ & $83.83\pm2.55$ & $63.57\pm1.61$ & $63.10\pm2.06$ \\
+STAR & $76.17\pm2.56$ & $68.14\pm2.27$ & $68.42\pm2.13$ & $92.11\pm1.08$ & $67.69\pm0.50$ & $67.33\pm0.72$ \\
+PAMF & $88.29\pm1.06$ & $71.16\pm0.41$ & $70.97\pm0.41$ & $94.50\pm0.12$ & $71.47\pm0.20$ & $71.43\pm0.22$ \\
+\midrule
+PAMF + DURA & $88.33\pm1.00$ & $79.90\pm0.82$ & $79.88\pm0.82$ & --- & --- & --- \\
+PAMF + BAG42 & $89.22\pm0.89$ & $79.24\pm1.03$ & $79.04\pm0.93$ & $95.22\pm0.49$ & $77.71\pm0.56$ & $77.68\pm0.56$ \\
+PAMF + PAGR-Net (PGT2) & $88.87\pm0.97$ & $79.61\pm0.80$ & $79.25\pm0.67$ & $95.03\pm0.50$ & $77.66\pm0.64$ & $77.65\pm0.64$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\scriptsize
+Six is the equal-weight mean of six impaired conditions. Macro-F1 is computed separately for each condition. Receiver-agnostic RFFI uses supervision on WiSig and pseudo-labeling on LoRa. LoRa STAR uses 50\% online resampling (version E). Each dataset uses a single frozen restorer per version across all three identifiers. DURA denotes the matched WiSig DURA-LU reference. Dashes denote missing matched data. The full evaluation includes the development subset used for version selection.
+\end{minipage}
+\end{table*}
