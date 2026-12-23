@@ -196,6 +196,8 @@ RAMP_FIELD_ARMS = tuple("RPA"+str(i) for i in range(8))
 SCREEN_ARMS += RAMP_FIELD_ARMS
 PAIRED_FRONT_ARMS = ("PNF0","PNF1")
 SCREEN_ARMS += PAIRED_FRONT_ARMS
+BIAS_FRONT_ARMS = ("BVC0","BVC1")
+SCREEN_ARMS += BIAS_FRONT_ARMS
 
 
 def positions(side, ordinal, count):

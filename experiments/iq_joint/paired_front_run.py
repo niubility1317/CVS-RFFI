@@ -1,20 +1,31 @@
 """Train a single noise estimator per side using the original R148 simulator draws."""
+import os
 import sys
 import time
 import numpy as np
 import torch
 
-import paired_front as q
 import direct_paired_run as original
 import band_repair_run as dev
 from band_repair_run import b, policy, export, load, size, direct, dispatch, large
 from predict import decide
 
-ROOT = b.RUNS/"20261224-phase1-iq-pairedfront-wisig-lora-m4-r01"
+STUDY = os.environ.get("FRONT_STUDY","PNF")
+CONTROL = b.RUNS/"20261224-phase1-iq-pairedfront-wisig-lora-m4-r01"
+if STUDY=="PNF":
+    import paired_front as q
+    ROOT = CONTROL
+elif STUDY=="BVC":
+    import bias_front as q
+    ROOT = b.RUNS/"20261224-phase1-iq-biasfront-wisig-lora-m4-r01"
+else:
+    raise ValueError("Unknown front study")
 SEED, STEPS = 2026122402,7200
 
 
 def signature(side,k):
+    if k not in q.KEYS:
+        raise ValueError("Wrong noise objective")
     return dict(side=side,key=k,recipe=[q.CONFIG[k]],parent_key=q.PARENT,
                 parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                 packets=4800,signals=86400,source_observations=374400,noise_pairs=172800,
@@ -80,6 +91,9 @@ def held(side,net):
     x = b.tensor(b.roles(side,"U_s")[0][ids])
     x = x/q.rms(x)
     report = {}
+    if STUDY=="BVC":
+        control = q.previous(CONTROL,side,b.N[side]).cuda()
+        generator = torch.Generator(device="cuda").manual_seed(SEED+7)
     for view in b.VIEWS:
         if view=="clean":
             y = signal = x
@@ -88,7 +102,7 @@ def held(side,net):
             y,signal = b.tensor(obs[:,0]),b.tensor(obs[:,1])
         if y.shape!=signal.shape or y.shape!=x.shape:
             raise ValueError("Bad held observations")
-        items = []
+        items,detail = [],[]
         for a,s,clean in zip(y.split(20),signal.split(20),x.split(20),strict=True):
             label = decide(ref,exact(clean),side)
             denoised = a-net.cleaner(a)[0]
@@ -96,12 +110,17 @@ def held(side,net):
                     for t in (a,denoised,s)]
             errors = [((t-s)/q.rms(s)).abs().square().mean(-1) for t in (a,denoised)]
             items.append(torch.stack((*hits,*errors),1))
+            if STUDY=="BVC" and view!="clean":
+                detail.append(q.diagnose(net,control,a,s,label,generator,
+                              lambda t:decide(ref,exact(t),side)))
         values = torch.cat(items)
         if not values.isfinite().all():
             raise FloatingPointError("Invalid noise measurement")
         report[view] = dict(n=300,parent_agree=int(values[:,0].sum()),new_agree=int(values[:,1].sum()),
             noiseless_agree=int(values[:,2].sum()),parent_error=float(values[:,3].mean()),
             new_error=float(values[:,4].mean()))
+        if detail:
+            report[view]["diagnostic"] = q.summary(torch.cat(detail))
         print("HELD",view,report[view],flush=True)
     guard.end_reader(ref)
     return report

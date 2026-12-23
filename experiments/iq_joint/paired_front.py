@@ -80,7 +80,7 @@ def grouped(models,y):
     return {k:net.backbone(y-m.strength*noise) for k,m in models.items()}
 
 
-def objective(cleaner,y,signal,level):
+def objective(cleaner,y,signal,level,*,bias_weight=0.):
     # Last four records are unchanged clean controls. Each earlier pair has
     # the same underlying channel and physical transmission but independent noise.
     noise,sigma = cleaner(y)
@@ -97,4 +97,13 @@ def objective(cleaner,y,signal,level):
     quiet = power[-4:].mean()
     calibration = F.smooth_l1_loss((sigma.mean(1,True)+.005).log(),(rel+.005).log(),beta=.25)
     loss = error+.12*twin+80*quiet+.05*calibration
-    return loss,torch.stack((loss,error,twin,quiet,calibration,(rms(noise)/scale).mean())).detach()
+    record = (error,twin,quiet,calibration,(rms(noise)/scale).mean())
+    if bias_weight:
+        # Independent draws conditional on the same noiseless signal give an
+        # unbiased inner-product estimate of squared conditional mean error.
+        # A weight <1 keeps the combined per-pair quadratic nonnegative.
+        a,b = (diff[:-4]/norm[:-4,None].sqrt()).chunk(2)
+        bias = (a.conj()*b).real.mean()
+        loss = loss+bias_weight*bias
+        record = (*record,bias)
+    return loss,torch.stack((loss,*record)).detach()
