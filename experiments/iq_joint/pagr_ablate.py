@@ -198,17 +198,22 @@ def smoke(side):
 
 @torch.no_grad()
 def predict(side,group):
-    folder=ROOT/side/group
     net,heads=read_model(side,group)
+    paired_predict(side, group, ROOT, RUN, net, heads, modes(group), expand, source_sample)
+
+
+@torch.no_grad()
+def paired_predict(side, group, root, run, net, heads, names, render, sample):
+    """One blind pass over the paper cohort. Only benchmark deployment models."""
+    folder=root/side/group
     models=list(paper.readers(side))
     if [s for s,_,_ in models]!=list(SEEDS):
         raise ValueError("Missing original PAMF reader")
-    ref,exact=models[0][1:]
-    source=source_sample(side)
-    perf=benchmark({group:net},source,exact,ref,side)[group]
-    perf.update(gpu=torch.cuda.get_device_name(),reader=SEEDS[0],peak_MiB=torch.cuda.max_memory_allocated()//2**20)
-    b.save(folder/"cost.json",perf)
-    names=modes(group)
+    if sample is not None:
+        ref,exact=models[0][1:]
+        perf=benchmark({group:net},sample(side),exact,ref,side)[group]
+        perf.update(gpu=torch.cuda.get_device_name(),reader=SEEDS[0],peak_MiB=torch.cuda.max_memory_allocated()//2**20)
+        b.save(folder/"cost.json",perf)
     batch=16 if side=="lora" else 128
     values={}
     observations=paper.paper_windows() if side=="wisig" else b.observed(side,panel=False)
@@ -220,7 +225,7 @@ def predict(side,group):
         pred,adjust=[],[]
         for i in range(0,n,batch):
             y=b.tensor(raw[i:i+batch])
-            ys,shift=expand(net,group,y,heads)
+            ys,shift=render(net,group,y,heads)
             if tuple(ys)!=names:
                 raise ValueError("Unexpected output order")
             # Keep paired outputs on the same packets, in original order.
@@ -243,7 +248,7 @@ def predict(side,group):
         print("PREDICT",side,group,cohort,view,n,round(time.monotonic()-start,1),flush=True)
     with (folder/"predictions.npz").open("xb") as f:
         np.savez_compressed(f,**values)
-    b.save(folder/"complete.json",dict(run=RUN,side=side,group=group,views=b.VIEWS,outputs=names,
+    b.save(folder/"complete.json",dict(run=run,side=side,group=group,views=b.VIEWS,outputs=names,
         seeds=SEEDS,reference=BASELINES[side].name,truth_read=False,seconds=time.monotonic()-start))
     print("PREDICTIONS_FROZEN",side,group,flush=True)
 

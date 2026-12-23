@@ -29,12 +29,12 @@ def read_csv(p):
         return list(csv.DictReader(f))
 
 
-def frozen(folder,side,group,groups):
+def frozen(folder,side,group,groups,plan=a):
     meta=b.read(folder/"complete.json")
-    names=modes(group)
+    names=plan.modes(group)
     if (meta["run"],meta["side"],meta["group"],meta["truth_read"],tuple(meta["views"]),
         tuple(meta["seeds"]),tuple(meta["outputs"]),meta["reference"]) != (
-        RUN,side,group,False,b.VIEWS,SEEDS,names,BASELINES[side].name):
+        plan.RUN,side,group,False,b.VIEWS,SEEDS,names,BASELINES[side].name):
         raise ValueError("Wrong run, seed, or output contract")
     arrays,shift,ids=[],[],{}
     with np.load(folder/"predictions.npz",allow_pickle=False) as data:
@@ -57,14 +57,14 @@ def frozen(folder,side,group,groups):
     return np.concatenate(arrays,axis=1),np.concatenate(shift,axis=1),ids
 
 
-def checked_rows(side,group):
+def checked_rows(side,group,plan=a):
     sys.path.extend([str(b.SIM),str(b.SIM/"code")])
     if side=="lora":
         from experiments.pamf_lora_main.data import TARGET
         groups=dict.fromkeys(TARGET,2000)
     else:
         groups=b.SPLITS
-    new,shift,ids=frozen(ROOT/side/group,side,group,groups)
+    new,shift,ids=frozen(plan.ROOT/side/group,side,group,groups,plan)
     baseline=[]
     for seed in SEEDS:
         source=BASELINES[side]/side/paper.name(seed)
@@ -103,10 +103,17 @@ def group_summary(rows):
     return summary
 
 
-def evaluate(side,group):
-    folder=ROOT/side/group
-    block,shift,labels,strata=checked_rows(side,group)
-    names=("A0","A7",*modes(group))
+def evaluate(side,group,plan=a):
+    if plan is a:
+        folder=ROOT/side/group
+        block,shift,labels,strata=checked_rows(side,group)
+        names=("A0","A7",*modes(group))
+        base,mix=(1.,1.,1.4,1.4),.5
+    else:
+        folder=plan.ROOT/side/group
+        block,shift,labels,strata=checked_rows(side,group,plan)
+        names=(*plan.REFS,*plan.modes(group))
+        base,mix=plan.GAINS,plan.MIX
     truth=labels[None,:,None,None]
     hit=block==truth
     rows,subgroups,signals=[],[],[]
@@ -118,7 +125,7 @@ def evaluate(side,group):
                     for value in np.unique(values[mask])]
         for iv,view in enumerate(b.VIEWS):
             s=shift[iv,mask]
-            gains=np.array([1.,1.,1.4,1.4])+.5*np.clip(s,-.6,.6)
+            gains=np.array(base)+mix*np.clip(s,-.6,.6)
             for j in range(4):
                 x=gains[:,j]
                 signals.append(dict(population=pop,view=view,direction=j+1,mean=float(x.mean()),
@@ -158,7 +165,7 @@ def evaluate(side,group):
     with (folder/"score_pairs.npz").open("xb") as f:
         np.savez_compressed(f,hits=np.packbits(hit,axis=1),rx=strata["rx"],
                            **{"mask_"+k:v for k,v in populations.items()})
-    b.save(folder/"scored.json",dict(status="ANALYZED",run=RUN,side=side,group=group,
+    b.save(folder/"scored.json",dict(status="ANALYZED",run=plan.RUN,side=side,group=group,
            seeds=SEEDS,views=b.VIEWS,outputs=names,truth_last=True))
     print("SCORED_COMPLETE",side,group,len(rows),flush=True)
 
@@ -173,24 +180,28 @@ def contrasts():
     return pairs
 
 
-def finish(side):
-    root=ROOT/side
+def finish(side,plan=a):
+    root=(ROOT if plan is a else plan.ROOT)/side
+    groups=GROUPS if plan is a else plan.GROUPS[side]
+    refs=("A0","A7") if plan is a else plan.REFS
+    pairs=contrasts() if plan is a else plan.pairs(side)
     rows,duels,signals,costs=[],[],[],[]
     hits={}
-    for group in GROUPS:
+    for group in groups:
         d=root/group
         meta=b.read(d/"scored.json")
-        if (meta["run"],meta["side"],meta["group"],meta["truth_last"])!=(RUN,side,group,True):
+        if (meta["run"],meta["side"],meta["group"],meta["truth_last"])!=(plan.RUN,side,group,True):
             raise ValueError("Not a completed score")
-        rows.extend(r for r in read_csv(d/"summary.csv") if group=="AB" or r["output"] not in ("A0","A7"))
-        signals.extend(dict(group=group,**r) for r in read_csv(d/"gains.csv"))
-        cost=b.read(d/"cost.json")
-        costs.append(dict(group=group,parameters=cost["parameters"],state_bytes=cost["state_bytes"],
-              macs=cost["module_MACs"],gpu=cost["gpu"],peak_MiB=cost["peak_MiB"],
-              g_ms=cost["g_ms"][0],g_p95_ms=cost["g_ms"][1],
-              gf_ms=cost["gf_ms"][0],gf_p95_ms=cost["gf_ms"][1]))
+        rows.extend(r for r in read_csv(d/"summary.csv") if group==groups[0] or r["output"] not in refs)
+        if plan is a or group==groups[0]:
+            signals.extend(dict(group=group,**r) for r in read_csv(d/"gains.csv"))
+            cost=b.read(d/"cost.json")
+            costs.append(dict(group=group,parameters=cost["parameters"],state_bytes=cost["state_bytes"],
+                  macs=cost["module_MACs"],gpu=cost["gpu"],peak_MiB=cost["peak_MiB"],
+                  g_ms=cost["g_ms"][0],g_p95_ms=cost["g_ms"][1],
+                  gf_ms=cost["gf_ms"][0],gf_p95_ms=cost["gf_ms"][1]))
         with np.load(d/"score_pairs.npz",allow_pickle=False) as data:
-            if group=="AB":
+            if group==groups[0]:
                 rx=data["rx"]
                 masks={k[5:]:data[k] for k in data.files if k.startswith("mask_")}
             elif not np.array_equal(rx,data["rx"]):
@@ -207,7 +218,7 @@ def finish(side):
         levels,codes=np.unique(rxm,return_inverse=True)
         idx=np.random.default_rng(20261223).integers(len(levels),size=(2000,len(levels)))
         denom=np.bincount(codes)
-        for left,right in contrasts():
+        for left,right in pairs:
             x,y=hits[left][:,mask],hits[right][:,mask]
             for iv,v in enumerate(SCENES):
                 sel=slice(1,None) if v=="six" else slice(iv,iv+1)
@@ -226,9 +237,10 @@ def finish(side):
     write_csv(root/"summary.csv",rows)
     write_csv(root/"gain_distribution.csv",signals)
     write_csv(root/"costs.csv",costs)
-    lines=["# "+side+" paired ablations","","Fixed exposed benchmark. Mean and sample SD across three reader seeds.",
+    title="paired ablations" if plan is a else "PGT2 full paired evaluation"
+    lines=["# "+side+" "+title,"","Fixed exposed benchmark. Mean and sample SD across three reader seeds.",
            "Descriptive intervals resample complete receivers. Gains are percentage points.",
-           "Compute time is measured under shared GPU load. The AB cost row measures the original BAG42.",
+           "Compute time is measured under shared GPU load. The first cost row measures the deployed model.",
            "","| Population | Output | Clean % | Six % | Six macro-F1 % | U-L % |",
            "|---|---|---:|---:|---:|---:|"]
     for r in rows:

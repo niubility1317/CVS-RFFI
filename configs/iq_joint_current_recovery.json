@@ -1,42 +1,37 @@
 {
-  "id": "pagr_net_v1",
+  "id": "pagr_net_pgt2",
   "name": "PAGR-Net",
-  "version": "1.0",
+  "version": "PGT2",
   "name_zh": "逐包自适应增益恢复网络",
   "name_en": "Packet-Adaptive Gain Restoration Network",
   "scope": "iq_joint/WiSig-LoRa",
-  "status": "stage_final",
+  "status": "final",
   "selection": "user_designated",
-  "date": "2026-12-22",
-  "experiment_key": "BAG42",
-  "run_id": "20261222-phase1-btl1-adaptive-wisig-lora-m48-r02",
-  "student_run_id": "20261222-phase1-btl1-residual-wisig-lora-m48-r01",
-  "teacher_run_id": "20261222-phase1-btf23-factor-wisig-lora-m48-r01",
-  "original_lora_gain_run_id": "20261222-phase1-btl1-adaptive-wisig-lora-m48-r01",
-  "student_training_commit": "0665436ec223b9c36d6dac2a603ecf68586f9ba2",
-  "export_commit": "4b439fbeeb5d3cb9b6af95376c596a9c0a8b0994",
-  "module": "experiments/iq_joint/btl1_adaptive.py",
-  "constructor": "Adaptive",
-  "teacher": "BTL1",
-  "frozen_student": "BLR22",
+  "date": "2026-12-23",
+  "experiment_key": "PGT2",
+  "run_id": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+  "student_run_id": "20261222-phase1-pagr-direct-wisig-lora-m144-r01",
+  "teacher_run_id": "20261219-phase1-iq-local-fusion-wisig-lora-m128-r149",
+  "student_training_commit": "9603d5eef4464cb94eef190a02051eb1d2df535d",
+  "export_commit": "9650747547f7bd74a809633c1d4aac629eab0371",
+  "module": "experiments/iq_joint/pagr_edit_balance.py",
+  "constructor": "EditBalance",
+  "teacher": "LCF1",
+  "frozen_student": "C0",
   "student_plan": [true, "boundary", 1],
-  "recipe": ["BLR22", 1, 1.4, 0.5],
+  "recipe": ["PGD0", 1.04, 1.0, 2.25, 0.25],
   "gain": {
     "directions": ["obs-initial", "z-obs", "edit_0", "edit_1"],
-    "base": [1, 1, 1.4, 1.4],
+    "base": [1.0, 1.04, 1.0, 2.25],
     "features": 75,
     "clip": [-0.6, 0.6],
-    "mix": 0.5,
+    "mix": 0.25,
     "ridge_diagonal": 0.005,
     "parameters": 304
   },
-  "lineage_from_lcf1": ["LCF1", "LCD6", "SFX5", "DCP1", "DGD0", "DCR4", "TCA6", "ECA3", "RCA5", "BPD11", "BTF23", "BTL1", "BLR22", "BAG42"],
+  "lineage_from_lcf1": ["LCF1", "C0", "PGD0", "PGT2"],
   "gradient_steps_per_side_after_lcf1": {
-    "LCD6": 2400,
-    "SFX5": 2400,
-    "ECA3": 256,
-    "BPD11": 4800,
-    "BLR22": 4800
+    "C0": 4800
   },
   "last_fit": {
     "seed": 2026122201,
@@ -51,7 +46,7 @@
     "target_training_reads": 0
   },
   "deployment": {
-    "package": "PAGR-Net-v1.0-WiSig-LoRa.zip",
+    "package": "PGT2-WiSig-LoRa.zip",
     "entry": "recovery.py",
     "input_dtype": "complex64",
     "output": "same_shape_complex64",
@@ -60,7 +55,8 @@
     "requires_teacher": false,
     "requires_reader": false,
     "weight_indices": 0,
-    "tf32": false
+    "tf32": false,
+    "package_dir": "local_artifacts/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01"
   },
   "evaluation": {
     "split": "fixed_20pct_development_test",
@@ -70,28 +66,37 @@
     "dcr4_max_relative_drop_pct": 0.03,
     "dcr4_tolerance_pass": false,
     "sfx5_max_relative_drop_pct": 0.01,
-    "sfx5_tolerance_pass": false
+    "sfx5_tolerance_pass": false,
+    "reference": "BAG42",
+    "mean_accuracy_pct": 78.76334325396826
   },
   "datasets": {
     "wisig": {
-      "weights": "wisig-BAG42.pt",
+      "weights": "wisig-PGT2.pt",
       "length": 256,
       "period": 20,
       "state_real_scalars": 711179,
-      "clean": [29409, 33600],
-      "impaired": [158926, 201600],
+      "clean": [29213, 33600],
+      "impaired": [159189, 201600],
       "dcr4_correct": 159271,
-      "sfx5_correct": 159261
+      "sfx5_correct": 159261,
+      "bag42_correct": 158926,
+      "bag42_clean_correct": 29409
     },
     "lora": {
-      "weights": "lora-BAG42.pt",
+      "weights": "lora-PGT2.pt",
       "length": 8192,
       "period": 1024,
       "state_real_scalars": 727595,
-      "clean": [5753, 6000],
-      "impaired": [28279, 36000],
+      "clean": [5730, 6000],
+      "impaired": [28283, 36000],
       "dcr4_correct": 28421,
-      "sfx5_correct": 28422
+      "sfx5_correct": 28422,
+      "bag42_correct": 28279,
+      "bag42_clean_correct": 5753
     }
-  }
+  },
+  "source_export": "PGD0",
+  "style": "matched",
+  "training_entry": "experiments/iq_joint/pagr_lcf_single.py:fit_single"
 }
