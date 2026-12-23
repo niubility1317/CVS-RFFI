@@ -144,13 +144,14 @@ def required(stage,side):
 
 
 class Capacity:
-    def __init__(self):
+    def __init__(self,budget=required):
         self.since = {}
+        self.budget = budget
 
     def __call__(self,job,running):
         _,stage,(_,side,_),_,_ = job
         occupied = {gpu for _,gpu,_,_ in running.values()}
-        choices = direct.bank.gpu_choices(job,running,budget=required)
+        choices = direct.bank.gpu_choices(job,running,budget=self.budget)
         now = time.monotonic()
         old = self.since.get((stage,side),{})
         ready = {g:old.get(g,now) for g in choices if g not in occupied}

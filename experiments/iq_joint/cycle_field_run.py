@@ -1,0 +1,204 @@
+"""Fixed dual-sided cycle-field study. Source training and independent scoring."""
+import sys
+import time
+import numpy as np
+import torch
+import cycle_field as q
+import band_repair_run as dev
+import btl1_residual_run as bank
+from band_repair_run import b, policy, export, load, size, direct, dispatch, large
+from predict import decide
+
+ROOT = b.RUNS/"20261224-phase1-iq-cyclefield-wisig-lora-m16-r01"
+SEED,STEPS = 2026122401,4800
+
+
+def signature(side,k):
+    return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
+                packets=4800,source_observations=62400,noise_pairs=28800,
+                target_reads=0,U_label_reads=0,f_updated=False,steps=STEPS,
+                new_steps=STEPS if k in (q.KEYS[3],q.KEYS[7]) else 0)
+
+
+def restore(side,k):
+    path = ROOT/side/k
+    meta = b.read(path/"frozen.json")
+    if (any(meta.get(t)!=v for t,v in signature(side,k).items())
+            or meta["file_bytes"]!=(path/"final.pt").stat().st_size):
+        raise ValueError("Wrong side, fit, or checkpoint")
+    core = large.q.Factor(q.PARENT,b.N[side])
+    net = load(path/"final.pt",q.Recovery(k,core,b.N[side])).eval().requires_grad_(False)
+    if any(meta[t]!=v for t,v in size(net).items()):
+        raise ValueError("Inconsistent deployment size")
+    return net
+
+
+def gather(item,ix,pack,guided):
+    d = item["data"]
+    data = tuple(d[t][ix].cuda() for t in ("y","observation","tc","anchor","final"))
+    clean = d["y"][3600+pack].cuda()
+    scores = item["clean"][pack].cuda() if guided else None
+    anchor = d["teacher_scores"][ix].cuda() if guided else None
+    return data,clean,scores,anchor
+
+
+def verify_source(side,item,net,ref,transform):
+    ids = torch.arange(6)
+    d,clean,scores,_ = gather(item,ids,ids//6,True)
+    if not torch.equal(clean[:1].expand_as(clean),clean):
+        raise ValueError("Broken physical pairing")
+    with torch.no_grad():
+        actual = q.parts(net.backbone,d[0])
+        for src,fresh in zip(d,actual,strict=True):
+            torch.testing.assert_close(src,fresh,rtol=.002,atol=.002)
+        torch.testing.assert_close(b.forward(ref,transform(clean),side)[0],scores,rtol=.002,atol=.002)
+        torch.testing.assert_close(net(d[0]),net.backbone(d[0]))
+        torch.testing.assert_close(net(d[0])[:1],net(d[0][:1]),atol=.001,rtol=.001)
+
+
+@torch.no_grad()
+def held(side,net,reader,exact):
+    ids = b.held_ids(side)
+    if len(ids)!=300 or len(np.unique(ids))!=300:
+        raise ValueError("Wrong U diagnostic population")
+    x = b.tensor(b.roles(side,"U_s")[0][ids])
+    x = x/q.rms(x)
+    report = {}
+    for v in b.VIEWS:
+        obs = x if v=="clean" else b.tensor(np.load(b.source_parent(side)/"R0"/(v+".npy"),
+                            mmap_mode="r",allow_pickle=False)[:,0])
+        if obs.shape!=x.shape:
+            raise ValueError("Incomplete held source draws")
+        rows = []
+        for y,clean in zip(obs.split(24),x.split(24),strict=True):
+            target = decide(reader,exact(clean),side)
+            data = q.parts(net.backbone,y)
+            z = data[-1]
+            out = net.recover(data)
+            def counts(w):
+                p = decide(reader,exact(w),side)
+                u = q.align(w/q.rms(w),clean)
+                return (p==target).float(),(u-clean).abs().square().mean(1)
+            a,c = counts(z)
+            g,d = counts(out)
+            rows.append(torch.stack((a,g,c,d),1))
+        values = torch.cat(rows)
+        if not values.isfinite().all():
+            raise FloatingPointError("Bad held source diagnosis")
+        report[v] = dict(n=len(x),parent_agree=int(values[:,0].sum()),new_agree=int(values[:,1].sum()),
+                         parent_error=float(values[:,2].mean()),new_error=float(values[:,3].mean()))
+        print("HELD",v,report[v],flush=True)
+    return report
+
+
+def fit(side,g,smoke=False):
+    start = time.monotonic()
+    keys = q.group_keys(g)
+    ids = direct.physical(side)
+    parent = dev.backbone(side,q.PARENT)
+    torch.manual_seed(SEED)
+    rng = torch.Generator().manual_seed(SEED)
+    net = q.Recovery(keys[-1],parent,b.N[side]).cuda()
+    net.backbone.eval().requires_grad_(False)
+    ref,exact,transform,guard = direct.bank.first.frozen_reader(side)
+    def reader(t):
+        return b.forward(ref,transform(t),side)
+    opt = torch.optim.AdamW(net.field.parameters(),lr=.00035,weight_decay=.001,fused=True)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00001)
+    history,steps = [],0
+    for epoch in range(4):
+        total = torch.zeros(len(q.FIELDS),device="cuda")
+        for j in torch.randperm(16,generator=rng).tolist():
+            item = bank.source(side,j,ids)
+            if smoke:
+                verify_source(side,item,net,ref,transform)
+            for ix,pack in direct.bank.bank.batches(rng):
+                data = gather(item,ix,pack,net.guided)
+                opt.zero_grad(set_to_none=True)
+                loss,record = q.objective(net,*data,reader,1. if smoke else (steps+1)/STEPS)
+                loss.backward()
+                norm = torch.nn.utils.clip_grad_norm_(net.field.parameters(),1.,error_if_nonfinite=True)
+                if not record.isfinite().all() or (smoke and norm<=0):
+                    raise FloatingPointError("Invalid cycle fit")
+                opt.step()
+                schedule.step()
+                total += torch.cat((record,norm.view(1)))
+                steps += 1
+                if steps in (1,10) or steps%150==0:
+                    print("FIT",side,g,steps,float(loss.detach()),round(time.monotonic()-start,2),flush=True)
+                if smoke:
+                    guard.end_reader(ref)
+                    if any(p.grad is not None for p in net.backbone.parameters()):
+                        raise ValueError("Backbone updated")
+                    print("REAL_CHECKPOINT_NO_QUERY_PASS",side,g,flush=True)
+                    return
+            del item
+        history.append((total/1200).tolist())
+    if steps!=STEPS or any(p.grad is not None for p in net.backbone.parameters()):
+        raise ValueError("Unexpected budget or backbone gradient")
+    elapsed = time.monotonic()-start
+    net.eval().requires_grad_(False)
+    diagnostics = held(side,net,ref,exact)
+    guard.end_reader(ref)
+    net.cpu()
+    for k in keys:
+        d = ROOT/side/k
+        d.mkdir()
+        export(d/"final.pt",net)
+        b.save(d/"frozen.json",dict(**signature(side,k),**size(net),fit_seconds=elapsed,
+               file_bytes=(d/"final.pt").stat().st_size,peak_MiB=torch.cuda.max_memory_reserved()//2**20,
+               history=history,names=list(q.FIELDS),trainable=sum(p.numel() for p in net.field.parameters()),
+               source_diagnostic_key=keys[-1]))
+        b.save(d/"held.json",diagnostics)
+        print("FROZEN",side,k,flush=True)
+
+
+def tasks():
+    jobs = []
+    for s in ("lora","wisig"):
+        def add(stage,k,deps,outputs):
+            jobs.append((s+"-"+stage+"-"+k,stage,[stage,s,k],[s+"-"+d for d in deps],
+                         [ROOT/s/file for file in outputs]))
+        add("prepare","source",[],["source.json"])
+        for g in (1,0):
+            tag = "G"+str(g)
+            keys = q.group_keys(g)
+            add("fit",tag,["prepare-source"],[k+"/frozen.json" for k in keys])
+            add("predict",tag,["fit-"+tag],[k+"/complete.json" for k in keys])
+            for k in keys:
+                add("score",k,["predict-"+tag],[k+"/paired.json"])
+    return sorted(jobs,key=lambda t:0 if t[2][-1]=="G1" else 1)
+
+
+def required(stage,side):
+    if stage=="predict":
+        return 6400 if side=="lora" else 4400
+    return 7100 if side=="lora" else 3900
+
+
+if __name__=="__main__":
+    if len(sys.argv)==1:
+        dispatch(ROOT,tasks(),2*len(q.KEYS),"cycle_field_run.py","cycle_field_run.py",set,dev.Capacity(required))
+    else:
+        policy()
+        mode,side,key = sys.argv[1:]
+        if side not in b.SIDES:
+            raise ValueError("Wrong side")
+        if mode=="score":
+            dev.score_one(side,key,folder=ROOT,keys=q.KEYS)
+        else:
+            if side=="wisig":
+                import rx_run
+                rx_run.bind()
+            if mode=="prepare":
+                for g in (1,0):
+                    fit(side,g,smoke=True)
+                b.save(ROOT/side/"source.json",dict(side=side,parent=q.PARENT,target_reads=0,
+                       U_label_reads=0,reserved_MiB=torch.cuda.max_memory_reserved()//2**20))
+            elif mode=="fit":
+                fit(side,int(key[1:]))
+            elif mode=="predict":
+                direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
+            else:
+                raise ValueError("Wrong task")
