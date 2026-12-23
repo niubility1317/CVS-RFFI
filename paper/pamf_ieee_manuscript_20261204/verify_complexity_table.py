@@ -22,9 +22,11 @@ def number(value):
 
 with (root / 'evidence/architecture_efficiency_report_table28.csv').open(encoding='utf-8', newline='') as f:
     report = list(csv.DictReader(f))
-renamed = {'PAMF-CE (Three-view)': 'PAMF', 'PAMF + DURA': 'PAMF+DURA'}
+renamed = {'PAMF-CE (Three-view)': 'PAMF-CE'}
 assert len(report) == 15
 for row in report:
+    if "DURA" in row["network"]:
+        continue
     name = renamed.get(row['network'], row['network'])
     params, mib, ops = map(number, shown.pop(name))
     assert params == int(row['parameters']), name
@@ -33,5 +35,4 @@ for row in report:
     assert abs(mib - params * 4 / 2**20) < 0.0051, name
 
 assert not shown, shown
-assert round((1 - 499944 / 3847430) * 100, 1) == 87.0
-print('PASS: 15 reported architectures and parameter comparison match the source report')
+print('PASS: all 13 identifier parameter and module cost rows match.')

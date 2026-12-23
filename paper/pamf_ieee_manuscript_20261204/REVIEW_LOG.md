@@ -154,3 +154,10 @@
 - 参照 [IEEE 作者编辑手册](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE-Editorial-Style-Manual-for-Authors.pdf#page=23) 和 [IEEE LaTeX 数学排版指南](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE-Math-Typesetting-Guide-for-LaTeX-Users.pdf#page=2)，统一标量、向量、矩阵、函数名和说明性上下标。本文采用小写粗斜体表示列向量、大写粗斜体表示矩阵。
 - 核对式（1）至（11），区分样本与整窗、训练数据集与损失、向量与单个坐标、转置与共轭转置、实线性算子与伴随。式（4）的输入随直接或恢复路径变化。式（9）以等价的最大值分母处理投影结果为零的情形，并按实现写明阈值。
 - 数值检查涵盖圆度、遮挡概率、带进程坐标的路径面积、900 组梯度输入、64 抽头反射边界滤波、实内积伴随和 IQ 归一化。图 2、图 3 保留可编辑矢量标注，图 8 补嵌文字字体。
+
+## 2026-12-23 PAMF 双数据集修订
+
+- 图 1 采用 B1 与单星 S2b-1 的 V3 卫星，图 2 展示地面更新与两条冻结推理路径，图 3 保留 PAMF 编码器。表 IV 与图 4 按相同种子展示两套数据，LoRa 的 STAR 使用 50% 在线增强。
+- 第 VI-C 节表 VII 新增等参数预算的 ResNet-18-1D-Small 与 CVCNN，列出跨种子和跨接收机观察、计算口径及例外。主表与公平实验分别使用三个和八个识别器种子。
+- PAGR-Net 采用直接蒸馏的 PGT2。恢复消融仅列 WiSig 五个阶段，旧恢复器的附加划分、压力实验与训练对照中的恢复列留在历史记录。论文中的训练控制保留直接识别结果。
+- 本版证据索引见 EVIDENCE_AND_PENDING.md。改版前的说明保存于 evidence/previous_manuscript_notes_20261214.md。

@@ -1,28 +1,56 @@
-"""Create a portable source-and-PDF archive without build intermediates."""
+"""Package the current manuscript, editable figures and the tables used for checks."""
 from pathlib import Path
+import re
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parent
 if len(sys.argv) != 2:
     raise SystemExit("Usage: python package_project.py OUTPUT.zip")
-destination = Path(sys.argv[1]).resolve()
-files = [root / name for name in (
+files = [
     "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
-    "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py", "build_report_figures.py", "build_overview.py", "build_network_figures.py",
-    "verify_results.py", "verify_phase1_expansion.py", "verify_supplement_results.py", "verify_complexity_table.py", "verify_references.py", "package_project.py", "revise_figure_labels.py", "revise_pamf_figure.py", "revise_architecture_comparison.py"
-)]
-excluded_figures = {"pamf_training.pdf", "pamf_architecture.pdf", "dura_architecture.pdf",
-                    "branch_scene_effects.pdf", "branch_scene_effects.png"}
-for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
-                        ("figures", "*.svg"),
-                        ("data", "*.csv"), ("evidence", "*.json"), ("evidence", "*.tex"), ("evidence", "*.csv")):
-    files.extend(sorted(path for path in (root / folder).glob(pattern)
-                        if folder != "figures" or path.name not in excluded_figures))
-missing = [str(path) for path in files if not path.is_file()]
-if missing:
-    raise SystemExit("Missing package inputs: " + ", ".join(missing))
-with ZipFile(destination, "x", compression=ZIP_DEFLATED, compresslevel=9) as archive:
-    for path in files:
-        archive.write(path, Path(root.name) / path.relative_to(root))
-print(f"Created {destination} with {len(files)} files")
+    "README.md", "EVIDENCE_AND_PENDING.md", "package_project.py", "build_network_figures.py",
+    "build_report_figures.py", "build_overview.py", "verify_pamf.py",
+    "verify_phase1_expansion.py", "verify_complexity_table.py",
+    "scene_components/ground-refinements/B1-contours.svg",
+    "scene_components/single-leo/S2b-single-LEO.svg",
+    "evidence/crossref_metadata.json", "evidence/architecture_efficiency_report_table28.csv",
+    "evidence/supplement_heldrx24_scores.csv",
+]
+tex = (root/"main.tex").read_text(encoding="utf8")
+files += re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",tex)
+for name in ("ground_to_space_overview","pamf_system","pamf_network_selected"):
+    files.extend([f"figures/{name}.svg", f"figures/{name}.png"])
+tables = [
+    "pamf_main.csv",
+    "wisig_stages.csv",
+    "lora_identifiers.csv",
+    "lora_versions.csv",
+    "lora_augmentation.csv",
+    "matched_ce_summary.csv",
+    "matched_ce_seeds.csv",
+    "matched_ce_groups.csv",
+    "wisig_main_seeds.csv",
+    "lora_main_seeds.csv",
+    "wisig_stage_seeds.csv",
+    "wisig_subgroups.csv",
+    "wisig_training.csv",
+    "star_b_all_summary.csv",
+    "data_settings.csv",
+    "receiver_id_mapping.csv",
+    "branch_summary.csv",
+    "phase1_factorial.csv",
+    "phase1_cross_setting.csv",
+    "phase1_source_receiver_common6.csv",
+    "phase1_u_exposure.csv",
+    "report_architecture_crossrx.csv",
+    "report_architecture_crossrx_seeds.csv",
+]
+files.extend("data/"+name for name in tables)
+for name in files:
+    if not (root/name).is_file():
+        raise FileNotFoundError(name)
+with ZipFile(Path(sys.argv[1]),"x",compression=ZIP_DEFLATED,compresslevel=9) as bundle:
+    for name in files:
+        bundle.write(root/name,Path(root.name)/name)
+print("Created",sys.argv[1],"with",len(files),"files")

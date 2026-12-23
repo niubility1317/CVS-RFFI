@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1192" height="522" viewBox="0 0 1192 522" stroke-linecap="round" stroke-linejoin="round">
+<title>PAMF training and frozen identification with optional PAGR-Net</title>
+<text x="10" y="26" font-family="Times New Roman" font-size="23" fill="#19384D" font-weight="bold" text-anchor="start">(a) Ground training</text>
+<rect x="10" y="54" width="154" height="100" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="87.0" y="100.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Source IQ</text>
+<text x="87.0" y="124.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Known RX</text>
+<rect x="206" y="40" width="173" height="56" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="292.5" y="64.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Labeled</text>
+<text x="292.5" y="88.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Known TX</text>
+<rect x="206" y="112" width="173" height="56" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="292.5" y="136.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Unlabeled</text>
+<text x="292.5" y="160.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Hidden TX</text>
+<rect x="419" y="40" width="261" height="56" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="549.5" y="64.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Identity supervision</text>
+<text x="549.5" y="88.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">CE and same-TX contrast</text>
+<rect x="419" y="112" width="261" height="56" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="549.5" y="136.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Cross-RX pairing</text>
+<text x="549.5" y="160.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Confident pseudo-labels</text>
+<rect x="721" y="54" width="219" height="100" rx="8" stroke="#197673" fill="#ECF6F3" stroke-width="1.5"/>
+<text x="830.5" y="100.0" font-family="Times New Roman" font-size="21" fill="#197673" font-weight="bold" text-anchor="middle">PAMF update</text>
+<text x="830.5" y="124.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Gradient projection</text>
+<rect x="982" y="54" width="200" height="100" rx="8" stroke="#197673" fill="#ECF6F3" stroke-width="1.5"/>
+<text x="1082.0" y="100.0" font-family="Times New Roman" font-size="21" fill="#197673" font-weight="bold" text-anchor="middle">Frozen PAMF</text>
+<text x="1082.0" y="124.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Encoder and head</text>
+<polyline points="164,104 184,104 184,68 204,68" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(204 68) rotate(0)" fill="#225F82"/>
+<polyline points="379,68 417,68" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(417 68) rotate(0)" fill="#225F82"/>
+<polyline points="680,68 699,68 699,104 719,104" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(719 104) rotate(0)" fill="#225F82"/>
+<polyline points="164,104 184,104 184,140 204,140" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(204 140) rotate(0)" fill="#225F82"/>
+<polyline points="379,140 417,140" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(417 140) rotate(0)" fill="#225F82"/>
+<polyline points="680,140 699,140 699,104 719,104" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(719 104) rotate(0)" fill="#225F82"/>
+<polyline points="940,104 980,104" fill="none" stroke="#197673" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(980 104) rotate(0)" fill="#197673"/>
+<path d="M10 188H1182" stroke="#B9CCD6" stroke-width="1.5"/>
+<text x="10" y="217" font-family="Times New Roman" font-size="23" fill="#19384D" font-weight="bold" text-anchor="start">(b) Inference on an unseen receiver</text>
+<rect x="10" y="268" width="156" height="72" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="88.0" y="300.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Received IQ</text>
+<text x="88.0" y="324.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">One packet</text>
+<rect x="260" y="268" width="210" height="72" rx="8" stroke="#225F82" fill="#F1F6F9" stroke-width="1.5"/>
+<text x="365.0" y="300.0" font-family="Times New Roman" font-size="21" fill="#225F82" font-weight="bold" text-anchor="middle">Input preparation</text>
+<text x="365.0" y="324.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">1 or 6 IQ blocks</text>
+<rect x="511" y="268" width="213" height="72" rx="8" stroke="#197673" fill="#ECF6F3" stroke-width="1.5"/>
+<text x="617.5" y="300.0" font-family="Times New Roman" font-size="21" fill="#197673" font-weight="bold" text-anchor="middle">PAMF encoder</text>
+<text x="617.5" y="324.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Shared over blocks</text>
+<rect x="765" y="268" width="194" height="72" rx="8" stroke="#197673" fill="#ECF6F3" stroke-width="1.5"/>
+<text x="862.0" y="300.0" font-family="Times New Roman" font-size="21" fill="#197673" font-weight="bold" text-anchor="middle">Feature mean</text>
+<text x="862.0" y="324.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">160 dimensions</text>
+<rect x="1000" y="268" width="182" height="72" rx="8" stroke="#197673" fill="#ECF6F3" stroke-width="1.5"/>
+<text x="1091.0" y="300.0" font-family="Times New Roman" font-size="21" fill="#197673" font-weight="bold" text-anchor="middle">Cosine head</text>
+<text x="1091.0" y="324.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">TX identity</text>
+<polyline points="166,304 258,304" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(258 304) rotate(0)" fill="#225F82"/>
+<polyline points="470,304 509,304" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(509 304) rotate(0)" fill="#225F82"/>
+<polyline points="724,304 763,304" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(763 304) rotate(0)" fill="#225F82"/>
+<polyline points="959,304 998,304" fill="none" stroke="#225F82" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(998 304) rotate(0)" fill="#225F82"/>
+<text x="211" y="289" font-family="Times New Roman" font-size="19" fill="#225F82" font-weight="normal" text-anchor="middle">Direct</text>
+<rect x="8" y="398" width="1175" height="117" rx="10" stroke="#D7AF8A" fill="#FFFAF5" stroke-width="1.5"/>
+<text x="205" y="425" font-family="Times New Roman" font-size="21" fill="#A65B22" font-weight="bold" text-anchor="start">Optional PAGR-Net</text>
+<text x="968" y="425" font-family="Times New Roman" font-size="19" fill="#A65B22" font-weight="normal" text-anchor="end">One frozen restorer per dataset</text>
+<rect x="25" y="440" width="210" height="62" rx="8" stroke="#A65B22" fill="#FFF3E7" stroke-width="1.5"/>
+<text x="130.0" y="467.0" font-family="Times New Roman" font-size="21" fill="#A65B22" font-weight="bold" text-anchor="middle">Initial estimate</text>
+<text x="130.0" y="491.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Timing and filtering</text>
+<rect x="273" y="440" width="224" height="62" rx="8" stroke="#A65B22" fill="#FFF3E7" stroke-width="1.5"/>
+<text x="385.0" y="467.0" font-family="Times New Roman" font-size="21" fill="#A65B22" font-weight="bold" text-anchor="middle">Observation update</text>
+<text x="385.0" y="491.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Residual correction</text>
+<rect x="535" y="440" width="287" height="62" rx="8" stroke="#A65B22" fill="#FFF3E7" stroke-width="1.5"/>
+<text x="678.5" y="467.0" font-family="Times New Roman" font-size="21" fill="#A65B22" font-weight="bold" text-anchor="middle">Backbone and two edits</text>
+<text x="678.5" y="491.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Four correction directions</text>
+<rect x="860" y="440" width="304" height="62" rx="8" stroke="#A65B22" fill="#FFF3E7" stroke-width="1.5"/>
+<text x="1012.0" y="467.0" font-family="Times New Roman" font-size="21" fill="#A65B22" font-weight="bold" text-anchor="middle">Packet-adaptive readout</text>
+<text x="1012.0" y="491.0" font-family="Times New Roman" font-size="19" fill="#19384D" font-weight="normal" text-anchor="middle">Restored IQ at native length</text>
+<polyline points="235,471 271,471" fill="none" stroke="#A65B22" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(271 471) rotate(0)" fill="#A65B22"/>
+<polyline points="497,471 533,471" fill="none" stroke="#A65B22" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(533 471) rotate(0)" fill="#A65B22"/>
+<polyline points="822,471 858,471" fill="none" stroke="#A65B22" stroke-width="2.2"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(858 471) rotate(0)" fill="#A65B22"/>
+<polyline points="88,340 88,372 130,372 130,438" fill="none" stroke="#A65B22" stroke-width="2.2" stroke-dasharray="7 5"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(130 438) rotate(90)" fill="#A65B22"/>
+<polyline points="1012,440 1012,369 365,369 365,342" fill="none" stroke="#A65B22" stroke-width="2.2" stroke-dasharray="7 5"/>
+<path d="M0 0L-10 -4.5V4.5Z" transform="translate(365 342) rotate(-90)" fill="#A65B22"/>
+<text x="669" y="363" font-family="Times New Roman" font-size="18" fill="#A65B22" font-weight="normal" text-anchor="middle">Restored path</text>
+</svg>

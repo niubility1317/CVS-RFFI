@@ -1,4 +1,4 @@
-"""Export the two self-contained network SVGs with their editable math labels."""
+"""Export the self-contained scene and network SVGs with their editable math labels."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,7 +14,7 @@ browser = (sys.argv[1] if len(sys.argv) > 1 else shutil.which('chrome')
 
 
 def export(name):
-    source = figures / (name + '_network_selected.svg')
+    source = figures / (name + '.svg')
     _, _, width, height = map(int, ET.parse(source).getroot().get('viewBox').split())
     with TemporaryDirectory(prefix='pamf-fig-', dir=figures.parent) as directory:
         folder = Path(directory)
@@ -31,7 +31,7 @@ def export(name):
                         '--print-to-pdf=' + str(pdf), html.as_uri()],
                        check=True, timeout=45, capture_output=True)
         with fitz.open(pdf) as doc:
-            if len(doc) != 1 or doc[0].get_images() or 'I/Q' not in doc[0].get_text():
+            if len(doc) != 1 or doc[0].get_images() or not doc[0].get_text().strip():
                 raise ValueError(f'Check the vector export of {source.name}')
             doc[0].get_pixmap(matrix=fitz.Matrix(2, 2)).save(folder / 'figure.png')
         pdf.replace(source.with_suffix('.pdf'))
@@ -40,5 +40,5 @@ def export(name):
 
 
 if __name__ == '__main__':
-    for network in ('pamf', 'dura'):
+    for network in (sys.argv[2:] or ('ground_to_space_overview', 'pamf_system', 'pamf_network_selected')):
         export(network)
