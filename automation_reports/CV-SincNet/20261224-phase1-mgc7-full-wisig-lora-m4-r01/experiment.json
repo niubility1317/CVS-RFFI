@@ -1,0 +1,335 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261224-phase1-mgc7-full-wisig-lora-m4-r01",
+  "group_id": "iq-source-margin-full",
+  "display_name": "MGC7 与 BTL1 对照原稿 PGT2，双数据集三识别器全量配对复测",
+  "description": "同一包同时读出大容量主体及其源域间隔校正，逐侧七景三识别器，PGT2 复用同序预测。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [
+    "MGC7",
+    "BTL1"
+  ],
+  "tags": [
+    "MGC7",
+    "BTL1",
+    "PGT2",
+    "full",
+    "PAMF"
+  ],
+  "comparison_group_id": "iq-source-margin-full",
+  "parent_run_ids": [
+    "20261224-phase1-iq-margin-wisig-lora-m16-r01",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261222-phase1-btf23-factor-wisig-lora-m48-r01",
+    "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "沿用统一架构恢复研发及预登记双侧达标后的全量复测。仅冻结预测和独立评分，保留历史定版。",
+  "code": {
+    "commit": "d6fe590b643ba920f6493d81b19289047be24717",
+    "checkout": "E:/codex/home/worktrees/iq-band-20261224/CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261224-phase1-mgc7-full-wisig-lora-m4-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full",
+    "version": "Main F0 + lora_full_packets_v1",
+    "representation": "native complex IQ 256 at 25 MHz / 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json ; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original F0-cross_rx 126000 and F0-cross_both 42000. Use the exact reader config views_root and each index.npz positions.; LoRa full 15 x 2000 original physical packet permutations.",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json ; /home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-path-replay-wisig-lora-m40-r80-independent-scoring/official-labels/official-target.zip",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11,
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "WiSig 14-10,14-7,20-15,20-19,6-15,8-20; LoRa 31..40",
+    "roles": {
+      "wisig": {
+        "L_s": 6300,
+        "U_s": 56700,
+        "held": 300
+      },
+      "lora": {
+        "L_s": 2800,
+        "U_s": 25200,
+        "held": 300
+      }
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005; LoRa lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/views/F0-{cross_rx,cross_both} ; LoRa VALIDATED_ONCE lora_rx5_main_v1:392005, native full_iq /home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-five-direct-m15-r01/full_iq",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "WiSig residual/post_sync/noeq F0 original manuscript inputs. LoRa native synchronized full_iq. No regeneration of target signals."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Both deployments were chosen on an exposed development panel. Descriptive matched full re-evaluation only, no new selection."
+  },
+  "checkpoint": {
+    "initialization": "Read frozen MGC7 on each side. Check embedded parent vs the BTL1 export. Reuse the original PGT2 full paper prediction column.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-iq-margin-wisig-lora-m16-r01/wisig/MGC7/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-iq-margin-wisig-lora-m16-r01/lora/MGC7/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btl1-adaptive-wisig-lora-m48-r02/wisig/BAG42/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092701/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092703/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/wisig/PGD0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/wisig/C0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261219-phase1-iq-local-fusion-wisig-lora-m128-r149/wisig/LCF1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/lora/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/lora/PGD0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/lora/C0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261219-phase1-iq-local-fusion-wisig-lora-m128-r149/lora/LCF1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-rca5-field-bridge-wisig-lora-m48-r01/wisig/BTF23/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-rca5-field-bridge-wisig-lora-m48-r01/lora/BTF23/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-rank-wisig-lora-m32-r01/wisig/RCA5/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-rank-wisig-lora-m32-r01/lora/RCA5/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-edit-wisig-lora-m32-r01/wisig/ECA3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-edit-wisig-lora-m32-r01/lora/ECA3/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-tc1-wisig-lora-m32-r01/wisig/TCA6/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-dcr4-tc1-wisig-lora-m32-r01/lora/TCA6/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-curve-guard-wisig-lora-m24-r01/wisig/DCR4/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-curve-guard-wisig-lora-m24-r01/lora/DCR4/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-direction-guard-wisig-lora-m24-r01/wisig/DGD0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-direction-guard-wisig-lora-m24-r01/lora/DGD0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-decision-guard-wisig-lora-m24-r01/wisig/DCP1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-sfx5-decision-guard-wisig-lora-m24-r01/lora/DCP1/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcd6-shared-front-wisig-lora-m12-r02/wisig/SFX5/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-lcd6-shared-front-wisig-lora-m12-r02/lora/SFX5/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-pdv4-lcf1-decision-distill-wisig-lora-m26-r01/wisig/LCD6/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261221-phase1-pdv4-lcf1-decision-distill-wisig-lora-m26-r01/lora/LCD6/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-rca5-decision-bridge-wisig-lora-m24-r01/wisig/BPD11/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-rca5-decision-bridge-wisig-lora-m24-r01/lora/BPD11/final.pt"
+    ],
+    "selection_rule": "No fitting. Fixed MGC7 and its parent on both sides. Higher six-impaired mean on both full cross_rx populations vs PGT2 is the system criterion. Compare against BTL1 separately.",
+    "provenance_verdict": "MGC7 adds 60 real coefficients fitted on 4,800 same-side U packets, two draws of six conditions plus clean. All qualification inputs frozen. The development panel has been exposed. Original BTL1 data contract and original same-side BTL1 supervision bank, 16 shards, 4800 packets, exact training IDs. Historical development exposure disclosed. Same side and physical U contract as registered parents. PGT2 uses the LCF1 matched direct C0/PGD0 fit. BTL1 factorizes BTF23 from BPD11/RCA5. Historical architecture selection on the exposed benchmark, no new clean-generalization claim. SFX5 and same-side LCD6 ancestry verified from source metadata and real exports, including seed 2026122166, no U labels, F updates or target fitting. Existing SMD source bank has 2400 disjoint same-side R148 U packets and 31200 views per side. SMD students are not inherited. The DCP student selected under the user-approved development protocol is explicitly panel-selected and is not a blind baseline. Teacher training remained source only. Its same-side fixed metadata and physical identity will be checked at load. Both DGD0 exports from DCP1 have been checked against their side, parent and frozen counts. DCP source IQ features come from the same 2400 R148 source packet IDs, checked again on load. DGD selection uses the same exposed panel. DCR4: 13814787 parameters, same-side DGD0, source IQ context reconstruction, 0 gradient steps. Physical bank reuses original SFX5/R148 U IDs. The choice of TCA6 is explicitly from the exposed test subset. No new independent generalization claim. The TC and editor stages have ended and full 16-pair comparisons were used before choosing the same eligible architecture for both sides. No query truth or frozen F used to update this model. WCA comparison completed on the same exposed test panel before choosing ECA3. Fold j omits receiver j from its projection. Calibration uses no target packets. RCA5 source projection uses rank 24 in each fold from ECA3, no target training, U labels or F changes. Both sides qualified together on the exposed panel with 159235/28421. RCA5 specified by user. BTF23 derives from original BPD11 family 3 directly fitted to RCA5, with the two temporal MLPs narrowed to 24 and risk gain 1.55. First-stage winner on both exposed development tests. Same split and physical IDs, same-side U only. No target input in fitting, no alternative student states."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 20261224-phase1-mgc7-full-wisig-lora-m4-r01",
+    "gpu_policy": "One new process/card, 30s sustained free MiB WiSig/LoRa 3200/4200 for source checks and 4400/6400 for prediction, two CPU score slots.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261224-phase1-mgc7-full-wisig-lora-m4-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261224-phase1-mgc7-full-wisig-lora-m4-r01-release || exit 1; SUBBAND_ARM=MGC7 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=\"\" nohup /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py > controller.log 2>&1 < /dev/null & echo $!",
+    "stop_rule": "Stop new dispatch on invalid source, nonfinite values, technical failure, collision or incomplete prediction/scoring, retain partial state. No performance stop. Never stop unrelated owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "logs",
+    "source.json",
+    "predictions.npz",
+    "complete.json",
+    "per_seed.csv",
+    "subgroups.csv",
+    "paired.csv",
+    "scored.json",
+    "summary.csv",
+    "cost.json",
+    "finished.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "Macro-F1",
+      "fix/harm/net",
+      "paired delta pp",
+      "receiver bootstrap range",
+      "module MAC",
+      "parameter count",
+      "latency"
+    ],
+    "dimensions": [
+      "side",
+      "output",
+      "frozen PAMF seed",
+      "view",
+      "population",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/{side}/{group}/predictions.npz",
+    "scorer_ref": "band_full_score.evaluate, matched to original paper PGT2, three-reader paired results and 2,000 RX cluster draws, seed 20261224."
+  },
+  "rows": [
+    {
+      "row_id": "wisig-main",
+      "method": "MGC7 + BTL1",
+      "purpose": "PGT2 and BTL1 paired contrasts",
+      "config_ref": "experiments/iq_joint/band_full.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/wisig/main/complete.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "MGC7",
+          "BTL1"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-residual-wisig-m3-r01/wisig",
+        "teacher": null,
+        "cache": null,
+        "source_physical_U": 0,
+        "source_observations": 0,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main",
+        "parent": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/wisig/BTL1/final.pt",
+        "model_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-iq-margin-wisig-lora-m16-r01/wisig/MGC7/final.pt",
+        "pgt2_predictions": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/wisig/main/predictions.npz"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Frozen restorer, original source seed, no new training. Three reader seeds in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "none, frozen inference",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen output only, no gradient updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/wisig/main",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/logs/wisig-predict-main.log",
+      "command": "SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py prepare wisig main && SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py predict wisig main && SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py score wisig main",
+      "expected_artifacts": [
+        "cost.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "per_seed.csv",
+        "subgroups.csv",
+        "paired.csv"
+      ]
+    },
+    {
+      "row_id": "lora-main",
+      "method": "MGC7 + BTL1",
+      "purpose": "PGT2 and BTL1 paired contrasts",
+      "config_ref": "experiments/iq_joint/band_full.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/lora/main/complete.json",
+      "data_overrides": {
+        "side": "lora",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "MGC7",
+          "BTL1"
+        ],
+        "baseline": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-paper-wisig-lora-m6-r01/lora",
+        "teacher": null,
+        "cache": null,
+        "source_physical_U": 0,
+        "source_observations": 0,
+        "test_n": 30000,
+        "primary_n": 30000,
+        "reader": "full_lr_strong_sat E112",
+        "parent": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-btf23-factor-wisig-lora-m48-r01/lora/BTL1/final.pt",
+        "model_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-iq-margin-wisig-lora-m16-r01/lora/MGC7/final.pt",
+        "pgt2_predictions": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/lora/main/predictions.npz"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026124111,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Frozen restorer, original source seed, no new training. Three reader seeds in data_overrides.",
+      "k": null,
+      "scenario": "clean + six practical, same physical packets",
+      "optimizer": "none, frozen inference",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "Frozen output only, no gradient updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/lora/main",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/logs/lora-predict-main.log",
+      "command": "SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py prepare lora main && SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py predict lora main && SUBBAND_ARM=MGC7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu band_full.py score lora main",
+      "expected_artifacts": [
+        "cost.json",
+        "predictions.npz",
+        "complete.json",
+        "scored.json",
+        "summary.csv",
+        "per_seed.csv",
+        "subgroups.csv",
+        "paired.csv"
+      ]
+    }
+  ],
+  "notes": [
+    "两侧独立权重，用相同设置。WiSig 126000 条 cross_rx 为主，另列 42000 条 cross_both。LoRa 15 台未见接收机各 2000 包。逐景类别宏平均 F1，再按六景等权，报告三个冻结识别器种子的样本标准差。",
+    "固定 MGC7，BTL1 与之共用同一主体前向，PGT2 复用原稿同序预测。比较两侧各自六景准确率，逐种子、分场景和干净单列。",
+    "开发面板与全量复测存在物理包重叠，结果只说明该基准表现。"
+  ],
+  "registered_at": "2026-12-23T18:21:39+00:00"
+}

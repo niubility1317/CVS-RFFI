@@ -1,0 +1,8 @@
+{"at": "2026-12-23T18:21:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-23T18:24:59+00:00", "status": "RUNNING", "note": "已核对本组 PID、工作目录、参数、显存及日志，控制器 2578798。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/logs"], "row_id": null}
+{"at": "2026-12-23T18:49:07+00:00", "status": "PREDICTIONS_COMPLETE", "note": "三份识别器、两个输出、七景均完整。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/wisig/main/complete.json"], "row_id": "wisig-main"}
+{"at": "2026-12-23T18:49:07+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已独立评分，同包 PGT2 指标逐组匹配。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/wisig/main/scored.json"], "row_id": "wisig-main"}
+{"at": "2026-12-23T19:31:10+00:00", "status": "PREDICTIONS_COMPLETE", "note": "三份识别器、两个输出、七景均完整。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/lora/main/complete.json"], "row_id": "lora-main"}
+{"at": "2026-12-23T19:31:10+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已独立评分，同包 PGT2 指标逐组匹配。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/lora/main/scored.json"], "row_id": "lora-main"}
+{"at": "2026-12-23T19:31:17+00:00", "status": "ARTIFACTS_COMPLETE", "note": "双侧完成独立评分与固定全量对照复核。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261224-phase1-mgc7-full-wisig-lora-m4-r01/finished.json"], "row_id": null}
+{"at": "2026-12-23T19:31:17+00:00", "status": "ANALYZED", "note": "PGT2 对照下两侧都提升。BTL1 对照下未取得双侧严格提升。", "evidence": ["overview.md"], "row_id": null}
