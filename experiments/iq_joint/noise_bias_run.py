@@ -11,7 +11,8 @@ from band_repair_run import b, policy, export, load, size, direct, dispatch, lar
 from predict import decide
 from cycle_field_run import gather
 
-ROOT = b.RUNS/"20261224-phase1-iq-noisebias-wisig-lora-m4-r01"
+CACHE = b.RUNS/"20261224-phase1-iq-noisebias-wisig-lora-m4-r01"
+ROOT = b.RUNS/"20261224-phase1-iq-noisebias-wisig-lora-m4-r02"
 SEED,STEPS = 2026122409,4800
 
 
@@ -21,6 +22,7 @@ def signature(side,k):
     return dict(side=side,key=k,recipe=[q.CONFIG[k]],parent_key=q.PARENT,
                 parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                 packets=4800,source_observations=62400,noise_pairs=28800,pre_noise_refs=28800,
+                pre_noise_cache=str(CACHE/side),
                 target_reads=0,U_label_reads=0,f_updated=False,steps=STEPS,
                 new_steps=STEPS if k==q.KEYS[1] else 0)
 
@@ -143,15 +145,14 @@ def fit(side,smoke=False):
         total = torch.zeros(len(q.FIELDS),device="cuda")
         for j in torch.randperm(16,generator=rng).tolist():
             item = bank.source(side,j,ids)
-            path = ROOT/side/("teacher"+str(j)+".pt")
-            if epoch==0:
-                baseline = teach(side,j,ids,item,parent,reader,smoke)
-                if not smoke:
-                    with path.open("xb") as fp:
-                        torch.save(baseline,fp)
-                    print("TEACH",side,j,flush=True)
-            else:
-                baseline = torch.load(path,map_location="cpu",weights_only=True,mmap=True)
+            path = CACHE/side/("teacher"+str(j)+".pt")
+            baseline = torch.load(str(path),map_location="cpu",weights_only=True,mmap=True)
+            if baseline[0].shape!=(1800,b.N[side]) or baseline[1].shape!=(1800,b.CLASSES[side]):
+                raise ValueError("Wrong pre-noise reference shape")
+            if smoke:
+                fresh = teach(side,j,ids,item,parent,reader,True)
+                for value,stored in zip(fresh,baseline,strict=True):
+                    torch.testing.assert_close(value,stored[:24],rtol=.002,atol=.002)
             for ix,pack in direct.bank.bank.batches(rng):
                 if smoke:
                     ix = torch.cat((torch.arange(24),torch.arange(1800,1824),torch.arange(3600,3604)))
