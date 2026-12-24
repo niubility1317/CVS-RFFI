@@ -37,15 +37,15 @@ def restore(side,k):
     return net
 
 
-def paired_rows(rx,mates,levels,nl):
+def paired_rows(rx,mates,levels,nl,shards=SHARDS):
     rows = np.arange(len(rx))
     good = (rows>=nl)&(rows<mates)
     rng = np.random.default_rng(SEED)
-    chosen = np.stack([rng.choice(np.flatnonzero(good&(rx==g)),480,replace=False)
+    chosen = np.stack([rng.choice(np.flatnonzero(good&(rx==g)),48*shards,replace=False)
                        for g in np.unique(rx)])
-    index = chosen.reshape(5,SHARDS,48).transpose(1,0,2).reshape(SHARDS,240)
+    index = chosen.reshape(5,shards,48).transpose(1,0,2).reshape(shards,240)
     both = np.stack((index,mates[index]),axis=1)
-    if (both.min()<nl or np.unique(both).size!=4800
+    if (both.min()<nl or np.unique(both).size!=480*shards
             or not np.array_equal(mates[both[:,1]],both[:,0])
             or not np.array_equal(rx[both[:,0]],rx[both[:,1]])
             or not np.array_equal(levels[both[:,0]],levels[both[:,1]])):
@@ -53,14 +53,14 @@ def paired_rows(rx,mates,levels,nl):
     return both
 
 
-def cache(side):
+def cache(side,*,folder=ROOT,shards=SHARDS):
     root = b.source_parent(side)
     base = training_bank(side,root)
     more = extra_bank(side,len(base))
     mates = np.load(root/"mate.npy",allow_pickle=False)
     nl = b.ROLES[side][0]
     groups,levels = load_order(side,root,mates,nl)
-    for j,idx in enumerate(paired_rows(groups,mates,levels,nl)):
+    for j,idx in enumerate(paired_rows(groups,mates,levels,nl,shards)):
         # The original simulator key is the smaller pair ID plus slot and kind.
         # Slots 0,1,2 rotate elevation and each carry a suburban and urban draw.
         ids = idx.flatten()
@@ -76,13 +76,13 @@ def cache(side):
         data = dict(side=side,shard=j,ids=idx.tolist(),x=iq(first[:,0]),signal=iq(s),
                     sigma=torch.frombuffer(bytearray(noise.astype(np.float32).tobytes()),
                                            dtype=torch.float32).reshape(480,6,1))
-        with (ROOT/side/("block"+str(j)+".pt")).open("xb") as f:
+        with (folder/side/("block"+str(j)+".pt")).open("xb") as f:
             torch.save(data,f)
         print("PAIRED",side,j,len(ids),flush=True)
 
 
-def batches(side,j,rng,noise_rng):
-    path = ROOT/side/("block"+str(j)+".pt")
+def batches(side,j,rng,noise_rng,*,folder=ROOT):
+    path = folder/side/("block"+str(j)+".pt")
     data = torch.load(str(path),map_location="cpu",mmap=True,weights_only=True)
     if data["side"]!=side or data["shard"]!=j or data["signal"].shape!=(480,6,b.N[side]):
         raise ValueError("Unexpected U shard")

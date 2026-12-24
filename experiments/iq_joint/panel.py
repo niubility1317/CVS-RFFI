@@ -214,6 +214,8 @@ CROSS_EQUALIZER_ARMS = tuple("XEQ"+str(i) for i in range(4))
 SCREEN_ARMS += CROSS_EQUALIZER_ARMS
 EDGE_COMPLETION_ARMS = ("ECP0","ECP1","ECP2")
 SCREEN_ARMS += EDGE_COMPLETION_ARMS
+PACKET_MEMORY_ARMS = tuple("PMR"+str(i) for i in range(4))
+SCREEN_ARMS += PACKET_MEMORY_ARMS
 
 
 def positions(side, ordinal, count):
