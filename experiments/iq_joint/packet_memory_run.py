@@ -158,7 +158,14 @@ def tasks():
 
 
 def required(stage,side):
-    return 9400 if side=="lora" else 4600
+    if side=="wisig":
+        return 4600
+    if stage=="prepare":
+        return 8800
+    if stage=="predict":
+        return 6400
+    peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
+    return max(7650,int(peak*1.08)+1250)
 
 
 if __name__=="__main__":
