@@ -178,7 +178,7 @@ def source_parent(side):
     return path
 
 
-def observed(side, *, panel=False):
+def observed(side, *, panel=False, only_view=None):
     from panel import positions
     if side=="lora":
         import e112_recovery as er
@@ -190,6 +190,8 @@ def observed(side, *, panel=False):
         for ordinal,rx in enumerate(er.api.TARGET):
             chosen=positions(side,ordinal,2000) if panel else None
             for view in VIEWS:
+                if only_view is not None and view!=only_view:
+                    continue
                 x = er.full.native(target,rx,2000) if view=="clean" else np.load(
                     cache/f"{rx}-{view}.npy",mmap_mode="r",allow_pickle=False)
                 if x.shape!=(2000,8192) or x.dtype!=np.complex64:
@@ -210,6 +212,8 @@ def observed(side, *, panel=False):
                 chosen=positions(side,ordinal,count)
                 ids,idx=np.asarray(ids)[chosen],np.asarray(idx)[chosen]
             for view in VIEWS:
+                if only_view is not None and view!=only_view:
+                    continue
                 path=Path(manifest["clean_ref"]) if view=="clean" else WFULL/(view+".npy")
                 x=np.load(path,mmap_mode="r",allow_pickle=False)
                 if x.shape!=(168000,2,256) or x.dtype!=np.float32 or idx.min()<0 or idx.max()>=len(x):

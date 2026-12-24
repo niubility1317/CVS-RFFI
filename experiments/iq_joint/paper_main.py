@@ -59,7 +59,7 @@ def readers(side):
             yield seed, model, exact
 
 
-def paper_windows():
+def paper_windows(*,only_view=None):
     import numpy as np
     import bindings as b
     from experiments.cric_dura_comparison.evaluation import handle
@@ -73,6 +73,8 @@ def paper_windows():
         if manifest["channel"] != "residual/post_sync/noeq" or len(ids) != count or idx is None:
             raise ValueError("Expected WiSig residual paper observations")
         for view in b.VIEWS:
+            if only_view is not None and view!=only_view:
+                continue
             path = Path(manifest["clean_ref"]) if view=="clean" else Path(manifest["observations_root"])/(view+".npy")
             x = np.load(path, mmap_mode="r", allow_pickle=False)
             if x.shape != (288000,2,256) or x.dtype != np.float32 or idx.max() >= len(x) or idx.min() < 0:

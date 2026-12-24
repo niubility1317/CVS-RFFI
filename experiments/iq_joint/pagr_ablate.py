@@ -203,7 +203,7 @@ def predict(side,group):
 
 
 @torch.no_grad()
-def paired_predict(side, group, root, run, net, heads, names, render, sample):
+def paired_predict(side, group, root, run, net, heads, names, render, sample, *, only_view=None):
     """One blind pass over the paper cohort. Only benchmark deployment models."""
     folder=root/side/group
     models=list(paper.readers(side))
@@ -216,7 +216,10 @@ def paired_predict(side, group, root, run, net, heads, names, render, sample):
         b.save(folder/"cost.json",perf)
     batch=16 if side=="lora" else 128
     values={}
-    observations=paper.paper_windows() if side=="wisig" else b.observed(side,panel=False)
+    if only_view is not None and only_view not in b.VIEWS:
+        raise ValueError("Unknown paper view")
+    observations=(paper.paper_windows(only_view=only_view) if side=="wisig"
+                  else b.observed(side,panel=False,only_view=only_view))
     start=time.monotonic()
     for cohort,view,raw,ids in observations:
         n=b.SPLITS[cohort] if side=="wisig" else 2000
@@ -248,7 +251,8 @@ def paired_predict(side, group, root, run, net, heads, names, render, sample):
         print("PREDICT",side,group,cohort,view,n,round(time.monotonic()-start,1),flush=True)
     with (folder/"predictions.npz").open("xb") as f:
         np.savez_compressed(f,**values)
-    b.save(folder/"complete.json",dict(run=run,side=side,group=group,views=b.VIEWS,outputs=names,
+    views = b.VIEWS if only_view is None else (only_view,)
+    b.save(folder/"complete.json",dict(run=run,side=side,group=group,views=views,outputs=names,
         seeds=SEEDS,reference=BASELINES[side].name,truth_read=False,seconds=time.monotonic()-start))
     print("PREDICTIONS_FROZEN",side,group,flush=True)
 
