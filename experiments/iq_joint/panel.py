@@ -226,6 +226,8 @@ COHERENT_PHASE_ARMS = tuple("ORC"+str(i) for i in range(4))
 SCREEN_ARMS += COHERENT_PHASE_ARMS
 REPEAT_RISK_ARMS = tuple("NRV"+str(i) for i in range(4))
 SCREEN_ARMS += REPEAT_RISK_ARMS
+PAIRED_CURVATURE_ARMS = tuple("APS"+str(i) for i in range(4))
+SCREEN_ARMS += PAIRED_CURVATURE_ARMS
 
 
 def positions(side, ordinal, count):
