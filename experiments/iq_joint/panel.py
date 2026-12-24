@@ -218,6 +218,8 @@ PACKET_MEMORY_ARMS = tuple("PMR"+str(i) for i in range(4))
 SCREEN_ARMS += PACKET_MEMORY_ARMS
 RELATIONAL_WAVE_ARMS = tuple("RLM"+str(i) for i in range(4))
 SCREEN_ARMS += RELATIONAL_WAVE_ARMS
+READER_TRANSFER_ARMS = tuple("RXT"+str(i) for i in range(4))
+SCREEN_ARMS += READER_TRANSFER_ARMS
 
 
 def positions(side, ordinal, count):
