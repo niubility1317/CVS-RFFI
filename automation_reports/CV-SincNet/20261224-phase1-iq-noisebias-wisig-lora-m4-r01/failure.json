@@ -1,0 +1,26 @@
+{
+  "done": [
+    "lora-prepare-source",
+    "wisig-prepare-source"
+  ],
+  "failed": {
+    "wisig-fit-G0": 1,
+    "lora-fit-G0": 1
+  },
+  "running": {},
+  "logs": {
+    "wisig": {
+      "last": "ValueError: f must be a string filename in order to use mmap argument",
+      "steps": 1200,
+      "elapsed_sec": 100.68,
+      "teachers": 16
+    },
+    "lora": {
+      "last": "ValueError: f must be a string filename in order to use mmap argument",
+      "steps": 1200,
+      "elapsed_sec": 404.76,
+      "teachers": 16
+    }
+  },
+  "predictions": 0
+}
