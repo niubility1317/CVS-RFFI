@@ -42,10 +42,10 @@ def apply_filter(x,taps):
     return torch.fft.ifft(torch.fft.fft(x,n=2*n)*response)[:,:n]
 
 
-def equalize(y,op):
+def equalize(y,op,extend=advance):
     logits,taps,profile = op
     weight = logits.softmax(1)
-    aligned = y+weight[:,2:3]*(advance(y)-y)
+    aligned = y+weight[:,2:3]*(extend(y)-y)
     inv = aligned+apply_filter(aligned,taps)
     a,b = profile.unbind(1)
     return inv+a*inv+b*inv.conj()
@@ -56,6 +56,8 @@ def unpack(x,channels):
 
 
 class Recovery(nn.Module):
+    equalize = staticmethod(equalize)
+
     def __init__(self,key,n):
         super().__init__()
         self.key,self.n,self.period = key,n,PERIOD[n]
@@ -95,7 +97,7 @@ class Recovery(nn.Module):
         re,im,level = unpack(self.noise(h),3).unbind(1)
         noise = unit*torch.complex(re,im)*(.25*level-2.2).sigmoid()
         received = u-noise
-        z = equalize(received,op)
+        z = self.equalize(received,op)
         basis = z/(z.abs()+.04)
         channels = torch.stack((z,received,delay(z,self.period),delay(z,-self.period)),1)
         values = torch.view_as_real(channels*basis[:,None].conj()).movedim(-1,2)
@@ -106,7 +108,7 @@ class Recovery(nn.Module):
         residual = .12*torch.complex(a,b)*basis
         repair = z+residual*(.18/rms(residual)).clamp_max(1.)
         # Local fidelity can retain measured fine detail absent in the estimate.
-        native = equalize(u,op)
+        native = self.equalize(u,op)
         result = repair+(.5*c-1.).sigmoid()*(native-repair)
         weight = 1.-logits.softmax(1)[:,:1]
         out = y+weight*scale*(result/rms(result)-u)
@@ -127,7 +129,7 @@ def distance(value,x,anchor):
     return (match(normalized,clean,anchor)-clean).abs().square().mean(1)
 
 
-def objective(net,y,s,x,kind,reader,progress):
+def objective(net,y,s,x,kind,reader,progress,*,penalty=None):
     output,denoised,op = net.recover(y)
     target = torch.where((kind==2)[:,None],advance(s),s)
     noisy = (kind!=0).float()
@@ -135,9 +137,9 @@ def objective(net,y,s,x,kind,reader,progress):
         return (t*noisy).sum()/noisy.sum()
     e = distance(output,x,target)
     restored = error(e)
-    self_wave = equalize(s/rms(s),op)
+    self_wave = net.equalize(s/rms(s),op)
     own = error(distance(self_wave,x,target))
-    other = error(distance(equalize(switch_pairs(s/rms(s)),op),switch_pairs(x),switch_pairs(target)))
+    other = error(distance(net.equalize(switch_pairs(s/rms(s)),op),switch_pairs(x),switch_pairs(target)))
     # Equal total coefficient in both arms. A donor provides only the operator.
     channel = .5*(own+other) if net.transfer else own
     var = (y-s).abs().square().mean(1)+.002*rms(y).flatten().square()
@@ -154,4 +156,8 @@ def objective(net,y,s,x,kind,reader,progress):
         guide = ((kl+.6*discrepancy)*teacher.softmax(1).amax(1)).mean()
     loss = restored+.8*channel+.12*denoise+.20*timing+2.*clean+.08*min(1.,progress/.2)*guide
     change = (rms(output-y)/rms(y)).mean()
-    return loss,torch.stack((loss,denoise,own,other,restored,timing,clean,guide,change)).detach()
+    extra = ()
+    if penalty is not None:
+        extra = (penalty(output,y,s,kind),)
+        loss = loss+extra[0]
+    return loss,torch.stack((loss,denoise,own,other,restored,timing,clean,guide,change,*extra)).detach()

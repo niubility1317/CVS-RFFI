@@ -144,12 +144,12 @@ def held(side,net,ref,exact):
     return report
 
 
-def fit(side,k,smoke=False):
+def fit(side,k,smoke=False,*,recipe=q,root=ROOT,metadata=signature,build=None):
     start = time.monotonic()
     torch.manual_seed(SEED)
     rng = torch.Generator().manual_seed(SEED)
     noise_rng = torch.Generator(device="cuda").manual_seed(NOISE)
-    net = q.Recovery(k,b.N[side]).cuda()
+    net = (build(side,k) if build is not None else recipe.Recovery(k,b.N[side])).cuda()
     reader = None
     if net.guided:
         ref,exact,transform,guard = direct.bank.first.frozen_reader(side)
@@ -159,11 +159,11 @@ def fit(side,k,smoke=False):
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00001)
     history,steps = [],0
     for epoch in range(EPOCHS):
-        total = torch.zeros(len(q.FIELDS),device="cuda")
+        total = torch.zeros(len(recipe.FIELDS),device="cuda")
         for j in torch.randperm(SHARDS,generator=rng).tolist():
             for data in batches(side,j,rng,noise_rng):
                 opt.zero_grad(set_to_none=True)
-                loss,record = q.objective(net,*data,reader,1. if smoke else (steps+1)/STEPS)
+                loss,record = recipe.objective(net,*data,reader,1. if smoke else (steps+1)/STEPS)
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
                 if not record.isfinite().all() or (smoke and norm<=0):
@@ -194,13 +194,13 @@ def fit(side,k,smoke=False):
         ref,exact,_,guard = direct.bank.first.frozen_reader(side)
     diagnostics = held(side,net,ref,exact)
     guard.end_reader(ref)
-    d = ROOT/side/k
+    d = root/side/k
     d.mkdir()
     net.cpu()
     export(d/"final.pt",net)
-    b.save(d/"frozen.json",dict(**signature(side,k),**size(net),fit_seconds=elapsed,
+    b.save(d/"frozen.json",dict(**metadata(side,k),**size(net),fit_seconds=elapsed,
             file_bytes=(d/"final.pt").stat().st_size,peak_MiB=torch.cuda.max_memory_reserved()//2**20,
-            history=history,names=list(q.FIELDS),trainable=sum(p.numel() for p in net.parameters())))
+            history=history,names=list(recipe.FIELDS),trainable=sum(p.numel() for p in net.parameters())))
     b.save(d/"held.json",diagnostics)
     print("FROZEN",side,k,flush=True)
 
