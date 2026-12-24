@@ -224,6 +224,8 @@ PHASE_PROJECTION_ARMS = tuple("PHC"+str(i) for i in range(4))
 SCREEN_ARMS += PHASE_PROJECTION_ARMS
 COHERENT_PHASE_ARMS = tuple("ORC"+str(i) for i in range(4))
 SCREEN_ARMS += COHERENT_PHASE_ARMS
+REPEAT_RISK_ARMS = tuple("NRV"+str(i) for i in range(4))
+SCREEN_ARMS += REPEAT_RISK_ARMS
 
 
 def positions(side, ordinal, count):
