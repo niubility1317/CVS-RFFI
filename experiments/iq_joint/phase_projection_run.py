@@ -7,7 +7,7 @@ import phase_projection as q
 import band_repair_run as dev
 from band_repair_run import b, policy, export, load, size, direct, dispatch, large
 from cross_equalizer import rms, distance, advance
-from reader_transfer_run import readers
+from reader_transfer_run import ROOT as RXT_ROOT, readers
 from frozen_guide_run import FrozenStudy
 from predict import decide
 
@@ -158,9 +158,21 @@ def required(stage,side):
     return 7700 if side=="lora" else 4900
 
 
+class Capacity(dev.Capacity):
+    def __call__(self,job,running):
+        cards = super().__call__(job,running)
+        # The preceding trial has no GPU jobs left to dispatch. Its last
+        # prediction retains its card until it exits.
+        if cards and (RXT_ROOT/"state.json").is_file() and not (RXT_ROOT/"finished.json").exists():
+            prior = b.read(RXT_ROOT/"state.json")
+            busy = {card for _,card in prior["running"].values()}
+            return [g for g in cards if g not in busy]
+        return cards
+
+
 if __name__=="__main__":
     if len(sys.argv)==1:
-        dispatch(ROOT,tasks(),8,"phase_projection_run.py","phase_projection_run.py",set,dev.Capacity(required))
+        dispatch(ROOT,tasks(),8,"phase_projection_run.py","phase_projection_run.py",set,Capacity(required))
     else:
         policy()
         mode,side,key = sys.argv[1:]
