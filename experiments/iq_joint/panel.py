@@ -220,6 +220,8 @@ RELATIONAL_WAVE_ARMS = tuple("RLM"+str(i) for i in range(4))
 SCREEN_ARMS += RELATIONAL_WAVE_ARMS
 READER_TRANSFER_ARMS = tuple("RXT"+str(i) for i in range(4))
 SCREEN_ARMS += READER_TRANSFER_ARMS
+PHASE_PROJECTION_ARMS = tuple("PHC"+str(i) for i in range(4))
+SCREEN_ARMS += PHASE_PROJECTION_ARMS
 
 
 def positions(side, ordinal, count):
