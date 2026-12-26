@@ -127,11 +127,13 @@ def train(known,outside,rx,day,seed,epochs,folder,device='cuda:0'):
 
 
 class Extract:
+    space = SPACE
+
     def __init__(self,folder,device='cuda:0'):
         self.device = device
         self.models = nn.ModuleList([Encoder(),Encoder()]).to(device).eval()
         with np.load(Path(folder)/'encoders.npz',allow_pickle=False) as a:
-            if str(a['space'])!=SPACE:
+            if str(a['space'])!=self.space:
                 raise ValueError('Wrong twin model')
             weights = {k:to_tensor(a[k],device,np.float32) for k in a.files if k!='space'}
         self.models.load_state_dict(weights,strict=True)

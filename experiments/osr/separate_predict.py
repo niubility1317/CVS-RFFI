@@ -18,7 +18,8 @@ def run(path,config):
     is_gate = path=='osr'
     reuse = cfg['verifier'] in ('admission','revocation','handover')
     twins = cfg['verifier']=='twins'
-    spectral = reuse or twins or cfg['verifier'] in ('spectral','window')
+    calendar = cfg['verifier']=='calendar'
+    spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window')
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
@@ -33,6 +34,8 @@ def run(path,config):
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']
                     and frozen['model_seed']==cfg['seed'],'Mismatch in prior independent evidence')
+        elif calendar:
+            from .calendar import Membership,SPACE,ARMS,Extract
         elif twins:
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='window':
@@ -44,11 +47,11 @@ def run(path,config):
             from .fusion import extract
         folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']==(cfg['verifier'] if cfg['verifier'] in ('window','twins') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==(cfg['verifier'] if cfg['verifier'] in ('window','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==0 and t['OE_rows']==(1728 if twins else 0)
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
-        if twins:
+        if twins or calendar:
             info = t['encoder_training']
             require(info['seed']==cfg['twin_seed'] and info['epochs']==cfg['twin_epochs'] and
                     info['steps']==12*cfg['twin_epochs'],'Wrong twin training schedule')

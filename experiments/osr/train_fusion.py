@@ -25,7 +25,10 @@ def paired_bank(src,role,cfg,rt):
 def run(path,config):
     cfg,rt,root = runtime(config)
     twins = cfg['verifier']=='twins'
-    if twins:
+    calendar = cfg['verifier']=='calendar'
+    if calendar:
+        from .calendar import Calendar as Model,ARMS,source_fit,Extract,train as train_calendar
+    elif twins:
         from .twins import Twins as Model,ARMS,source_fit,Extract,train as train_twins
     elif cfg['verifier']=='window':
         from .window import Windows as Model,ARMS,source_fit,extract
@@ -37,7 +40,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','twins') and path==('osr' if cfg['verifier'] in ('spectral','window','twins') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -60,7 +63,11 @@ def run(path,config):
 
     train = rx!=8
     run_info = {}
-    if twins:
+    if calendar:
+        run_info = train_calendar([v[ix[train]] for v in inputs],rx[train],day[train],y[train],
+                                  cfg['twin_seed'],cfg['twin_epochs'],out)
+        extract = Extract(out)
+    elif twins:
         known_train = [v[ix[train]] for v in inputs]
         anonymous_train = [v[jx[train]] for v in aux]
         run_info = train_twins(known_train,anonymous_train,rx[train],day[train],
@@ -69,8 +76,8 @@ def run(path,config):
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','twins'):
-        source = 'spectral' if cfg['verifier'] in ('window','twins') else 'fusion'
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','twins','calendar') else 'fusion'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']==source and base['path']=='paired' and base['parent']==cfg['parent']
@@ -99,6 +106,9 @@ def run(path,config):
     def predict(tag,f,ids):
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
         require(s.shape==(len(set(ids)),len(ARMS)) and np.isfinite(s).all(),'Invalid held predictions')
+        if calendar and tag in ('known','novel'):
+            with (out/(tag+'-embeddings.npz')).open('xb') as file:
+                np.savez(file,ids=ids,z=f[:,55:,:48])
         with (out/(tag+'.npz')).open('xb') as file:
             np.savez(file,ids=ids,scores=s,arms=ARMS)
     predict('known',descriptors(inputs,ix[check]),np.load(src/'L/ids.npy')[ix[check]])
