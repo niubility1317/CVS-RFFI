@@ -6,7 +6,7 @@ import numpy as np
 from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
-from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget
+from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -19,11 +19,13 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
+RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
 SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HELD)
 
 
 def check_plan(cfg):
-    plans = {'confirm_survival':(2026092702,'MIX08',('7-7','8-8')),
+    plans = {'confirm_relative':(2026092702,'MIX01',('2-1','20-1','7-14','7-7','8-8')),
+             'confirm_survival':(2026092702,'MIX08',('7-7','8-8')),
              'confirm_quantile':(2026092703,'MIX07',('20-1','7-14')),
              'confirm_prefix':(2026092704,'MIX06',('2-1',))}
     if cfg['solver'] in plans:
@@ -49,7 +51,8 @@ def check_plan(cfg):
 
 def survival_scores(state,reference,f):
     """Use a common stage evidence tensor for all three competing admission rules."""
-    if len(state.methods)!=len(reference):
+    compare_relative = state.readout=='relative'
+    if not compare_relative and len(state.methods)!=len(reference):
         raise ValueError('Missing reference')
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
     for j,h in enumerate(state.methods):
@@ -59,15 +62,22 @@ def survival_scores(state,reference,f):
             current = fixed = adaptive = 2.5*outputs['wave']+fused
             continue
         now = .25*outputs['wave']+.75*fused
-        if h.version!=reference[j].stage or h.version!=state.frontiers[j].stage:
-            raise ValueError('Wrong budget history')
-        current = budget.advance(current,now,state.frontiers[j].bias[-1])
-        adaptive = budget.advance(adaptive,now,reference[j].bias[-1])
+        if compare_relative:
+            current = relative.compare(current,now,'relative')
+        else:
+            if h.version!=reference[j].stage or h.version!=state.frontiers[j].stage:
+                raise ValueError('Wrong budget history')
+            current = budget.advance(current,now,state.frontiers[j].bias[-1])
+            adaptive = budget.advance(adaptive,now,reference[j].bias[-1])
         fixed = prefix.advance(fixed,now,1.,1.)
     features = {k:v for k,v in f.items() if k!='observed_iq'}
     anchor = h.anchor.evaluate(features,f['z_id'],f['teacher_probs'])
     scores = {k:outputs[k] for k in ('wave',*wave.HELD)}
-    scores.update(parallel=anchor['parallel' if j else 'B_R'],prefix=fixed,quantile=adaptive,survival=current)
+    scores.update(parallel=anchor['parallel' if j else 'B_R'],prefix=fixed)
+    if compare_relative:
+        scores['relative'] = current
+    else:
+        scores.update(quantile=adaptive,survival=current)
     return scores
 
 
@@ -106,7 +116,8 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('wave','prefix','quantile','survival')
+    physical = cfg['primary'] in ('wave','prefix','quantile','survival','relative')
+    compare_relative = cfg['primary']=='relative'
     compare_budgets = cfg['primary']=='survival'
     reference = []
     require(path in cfg['paths'],'Wrong processing path')
@@ -213,13 +224,13 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
             answers = (survival_scores(state,reference[:len(state.methods)],batch)
-                       if compare_budgets else evaluate(state,batch))
+                       if compare_budgets or compare_relative else evaluate(state,batch))
             require(set(answers)==set(collect),'Missing arm')
             if not start:
                 one = state.predict_one(subset(batch,np.array([0])))
