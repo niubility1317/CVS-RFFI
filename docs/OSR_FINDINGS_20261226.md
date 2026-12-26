@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 三十四轮结论及可复用结果
+## 三十五轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -77,6 +77,7 @@ F\le 0.10 .
 |[r33 模板端点复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md)|63.62|42.87|20.75|12.50|59.38|66.53|+8.12|17.92|
 |[r34 源端跨日精度矩阵](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md)|82.13|49.20|32.93|6.17|52.08|73.36|+3.75|13.54|
 |[r35 参考设备响应](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/report.md)|78.37|46.15|32.21|9.21|57.29|75.71|+3.54|12.08|
+|[r36 响应水平与形状](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/report.md)|77.48|46.31|31.17|9.05|59.17|74.58|+2.29|13.12|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -240,3 +241,7 @@ DURA 下，动态主版相对去偏加显式频偏的动态对照，认对组 AU
 [直接证据和相对响应联合](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/report.md) 在 26 类下已知接收 78.37%、未知拒识 57.29%、正确损失 9.21 个百分点。AUROC 从原四频点动态基准 73.49% 到 75.71%，末批十台从 63.64% 到 69.35%。但在注册前这十台的排序已从 54.65% 到 60.09%，[注册引起的增量](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/registration_gain.csv) 只从 9.00 到 9.26 个百分点。仅相对证据在末轮令 15779 个历史冲突中的 9685 个顺序翻转，冻结点两端均判对的有 2847 个。联合模型的相应数字只有 599 和 70。[具体冲突变化](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/conflicts.csv)。
 
 [更充分的整数权重核验](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/dual.csv) 将 112 列旧分数的 26 类恢复提名必要误收下界从 129 条加强到 134 条。加入本轮八列后降为 52 条，仍超过 48 条限额。这个数是满足两项已知约束时共同单调规则的证明下界，当前联合版实际误收 205 条。
+
+## r36 响应水平与形状
+
+[对 47 项参考响应分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/report.md) 后，中心化版末轮已知接收 77.48%、未知拒识 59.17%、正确损失 9.05 个百分点。相对 r35 恢复路少误收 9 条，净多接对 2 条，全库 AUROC 低 1.13 个百分点。平均偏移版的末批入库排序增量 10.51，中心化版 9.29 个百分点。[全部 128 列的冲突下界](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/results/dual.csv) 仍排除恢复提名下 26 类单调组合达标。

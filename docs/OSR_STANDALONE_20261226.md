@@ -264,3 +264,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 这里用已登记记录检查接口。实际验证传入 `experiments.osr.relative.extract(raw, restored, encoder)[0]`。权重和统计均随注册状态保存。主版 combined_event，直接分和参考响应联合。当前开发面板尚未达到 P0。
+
+## r36 平均偏移和中心化差异
+
+[第 36 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/report.md) 用前六台设备作为固定参考，与 r35 共享 55×320 特征。主版 shape_event 取每个参考响应维度在不同参考上的差值方差，并加入直接分。本版和 r35 的匹配表与状态各自独立。
+
+```python
+from pathlib import Path
+from experiments.osr.profile import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r36")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.profile.extract(raw, restored, encoder)[0]`。末轮 59.17% 的未知拒识和 9.05 个百分点的正确损失仍未达到 P0。

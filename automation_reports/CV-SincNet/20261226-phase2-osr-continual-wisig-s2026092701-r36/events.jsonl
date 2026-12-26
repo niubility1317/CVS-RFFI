@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:36:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:36:28+00:00", "status": "LOCAL_VERIFIED", "note": "10 项测试，四参考子集和真实支持复算通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:36:35+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:36:47+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1664467、进程 1664549 在 GPU 0 执行。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:37:00+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。偏移及中心化两组各 48 维，26 和 20 次迭代完成。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:37:00+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源训练 1728 条、探针 6912，未读查询或目标，16.18 秒。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:37:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段 1728 条独立预测已固定，R17B 双路真值侧评分 576 行完成。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:38:59+00:00", "status": "ANALYZED", "note": "中心化末轮多接对 2 条、少误收 9 条，排序下降。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:38:59+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。源表、独立状态、注册增量、冲突和整数下界均已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:39:00+00:00", "status": "ANALYZED", "note": "中心化主版末批排序增量 9.29 个百分点，低于偏移版的 10.51。主假设未过。", "evidence": ["results/registration_gain.csv"], "row_id": null}
