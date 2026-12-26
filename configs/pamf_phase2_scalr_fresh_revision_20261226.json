@@ -1,0 +1,147 @@
+{
+  "run_id": "20261226-phase2-scalr-revision-mix02-s2026092702-r67",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092702,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "revision",
+  "solver": "fresh_revision",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "8029a0dda8a13dd80a5d48fb",
+        "43a23b6bcb404296d7100ce8",
+        "2b8c222cd63a421c31b801bf",
+        "69e6a03c756383ddb0e5bb3e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "0fd68a8a376754785fd321e8",
+        "344c874cffee9d4537112ddd",
+        "ddfd76d1f585995f63f3e72b",
+        "b129f309e832d06526748b20"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "6baed94a3815fe166fb7ec04",
+        "ce0b59e13e920850fd5fff5b",
+        "12af892899d55894d7894a79",
+        "8a9435c03558f692a82a56ac"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "dbd02c4d1bcd49dfa4494a60",
+        "974641b12ee29418620c40a9",
+        "7bce129ae7d4540b3a96dac9",
+        "2be710c1b7000aa4cd4190cb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "5712b78d4ea51b0505c4fa9a",
+        "3419764ff255cfd45a8e2a9d",
+        "d6237a150d02acbf42f8c497",
+        "693617e5d70271f83ac1fb3e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "ef9f9b390f13bc4fde875d50",
+        "8009e230d9f1a02f3521a965",
+        "c4de785fefe8128cf7b5955e",
+        "b25abdae928af0816734f181"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "ad4188a9d7b566555018c37e",
+        "a6c88757e1d99df40caf9aa4",
+        "539ae4941c86c4cfd069a202",
+        "91de2b6c7c6c4c041d7e1f04"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "e93363296bcdcf95a375a17f",
+        "a0191322bff77b8ddc966e2b",
+        "9027c26c85fd655e2365a3ec",
+        "588e3266194be99702767ecf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "358aa4ef3e380ff79bd11a6e",
+        "de4b65f4dae68f08fd370dec",
+        "762fe30e7b1b7a95172b1a17",
+        "76ea9fa4f2190929fb02ec33"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "6b57f7021cd086dddd16e03b",
+        "1423449cfd0883cba88d4aa8",
+        "50efa36d91fb1887dd81b90e",
+        "81aae33c1d593c092b3eadf6"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "Fixed revision vs R57 and R60. Strict: higher H, old and new nondecreasing vs R57, H gain survives each TX omission, B-C <=5pp. Pilot expansion: P0, H and old above R57, new within 0.5pp of R57 or higher, lower loss than R60. No ablation swap.",
+  "restoration": false,
+  "reference_run": "20261226-phase2-scalr-periodic-mix02-s2026092702-r63"
+}
