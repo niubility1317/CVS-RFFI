@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:36:36+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:36:54+00:00", "status": "RUNNING", "note": "VERIFIED。归档校验和编译通过，调度器 1429320。物理卡 2、3 确认为 PID 1429338、1429534，各 350 MiB。两行 S0Q0 工作目录、参数、真实第四种子无查询检查与初始注册已读回，均越过 R32 的失败位置。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:39:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:39:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:40:06+00:00", "status": "ANALYZED", "note": "R33 S0Q0 H 62.463%，比 R42 +10.391 个百分点。共享信息留出增益 +3.184 个百分点，P0 首次本批差 −1.095 个百分点未通过。", "evidence": ["report.md"], "row_id": null}

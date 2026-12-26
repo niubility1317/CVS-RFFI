@@ -85,6 +85,18 @@ print(result["winner"], result["margin"], result["coordinate_version"])
 |cohort_stability|R23 至 R25、R27 和 R28 的带符号删样本稳定性，正值偏向历史，负值偏向本批。该值未校准为概率|
 |rejection_enabled|固定为 false，拒识决策由 OSR 另行评测|
 
+## 当前原观测独立接收机
+
+[R33 复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 的两个目录分别为 `runs/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/S0Q0/P02/MIX06/2-1` 和 `runs/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/S0Q0/P03/MIX06/2-1`。每次只使用一个目录，加载方式如下。
+
+```python
+state = Registration.load(folder, readout="prefix", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
+使用 2026092704 原 PAMF、同种子 R42 的原观测源桥和源类表。两个池从头注册，严格使用本池状态。单条预测输入只传一份受扰原观测。R32 在支持阶段技术失败，保留原目录，使用修复后的 R33。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。

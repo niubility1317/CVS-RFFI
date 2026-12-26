@@ -29,8 +29,17 @@ def track(folder, main):
             seeds = '、'.join(sorted(set(r['seed'] for r in cells)))
             def emit(code,n,value,ref='',refval='',note='summary.csv',count=len(cells)):
                 labels = desc[code][:]
+                if path=='S0Q0' and '恢复' in labels[6]:
+                    fields = {'P04':'new','P05':'H','S08':'f1','S09':'floor'}
+                    if ('R42',n) in data and (code=='P01' or code in fields):
+                        reference = data['R42',n]
+                        history = float(reference['old'])-a0 if code=='P01' else float(reference[fields[code]])
+                        labels[6:8] = ['同单元 R42 原观测',round(history,6)]
+                    else:
+                        labels[6:8] = ['','']
                 if code=='R05':
-                    labels[4] = '批量 1，含恢复、表征、域适应与分类，拒识关闭'
+                    labels[4] = ('批量 1，含表征、域适应与分类，原观测、拒识关闭' if path=='S0Q0'
+                                 else '批量 1，含恢复、表征、域适应与分类，拒识关闭')
                 if cold:
                     labels[2] = 'C0'
                     labels[4] = labels[4].replace('B 阶段', 'A0 阶段').replace('B ', 'A0 ')

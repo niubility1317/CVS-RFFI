@@ -31,6 +31,14 @@
 |[R27](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/report.md)|[类内可靠性与加权协方差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/comparison.html)|DURA|80.07|65.31|71.913|+5.378|+0.996|4.541|95.637|90.471|-0.310|通过|
 |[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|DURA|80.50|67.22|73.231|+6.696|+2.314|4.109|95.419|90.823|+0.909|通过|
 
+## 原观测独立复验
+
+[R33 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) · [分池查看](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/comparison.html)
+
+R31 原版，P02 和 P03 的 MIX06，2-1 接收机，模型 2026092704。两个物理池共用一台接收机，末轮合计 52,609 条。末轮两单元等权 H 62.463%，比同单元 R42、R13 和 R28 分别变化 +10.391、+9.168、+3.387 个百分点。B 到末轮旧类损失 6.585 个百分点。旧类和历史新增最低保持为 95.912% 和 93.901%，最差本批相对 R13 -1.095 个百分点。独立 P0 未通过。
+
+两折波形度量消融中，联合估计较仅旧类估计的留出旧类变化为 +3.184 个百分点，本批变化为 +1.458 个百分点。
+
 ## 历史双侧恢复独立复验
 
 [R26 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/report.md) · [独立单元对比](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/comparison.html)

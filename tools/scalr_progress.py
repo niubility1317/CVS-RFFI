@@ -56,6 +56,17 @@ def render(root):
                          f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|'
                          f'{min(v["old"]):.3f}|{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|'
                          f'{"通过" if v["P0"] else "未通过"}|')
+    raw = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33'
+    if (raw/'results/verdict.json').exists():
+        v = json.loads((raw/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        target = '../automation_reports/CV-SincNet/'+raw.name
+        parts += ['', '## 原观测独立复验',
+                  f'[R33 报告]({target}/report.md) · [分池查看]({target}/comparison.html)',
+                  'R31 原版，P02 和 P03 的 MIX06，2-1 接收机，模型 2026092704。两个物理池共用一台接收机，末轮合计 52,609 条。'
+                  f'末轮两单元等权 H {v["H"]:.3f}%，比同单元 R42、R13 和 R28 分别变化 {v["gain42"]:+.3f}、{v["gain13"]:+.3f}、{v["gain28"]:+.3f} 个百分点。'
+                  f'B 到末轮旧类损失 {v["loss"]:.3f} 个百分点。旧类和历史新增最低保持为 {min(v["old"]):.3f}% 和 {min(v["historical"]):.3f}%，最差本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
+                  f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
+                  f'两折波形度量消融中，联合估计较仅旧类估计的留出旧类变化为 {v["heldout"]:+.3f} 个百分点，本批变化为 {v["heldout_batch"]:+.3f} 个百分点。']
     confirm = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26'
     if (confirm/'results/verdict.json').exists():
         v = json.loads((confirm/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']
