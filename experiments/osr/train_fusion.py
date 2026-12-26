@@ -1,0 +1,83 @@
+"""Fit the paired verifier once on matched source views. No use of evaluation queries."""
+import os
+import sys
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from experiments.pamf_phase2_practical.io import read,write,require
+from experiments.pamf_phase2_practical.scalr_pilot import runtime,_freeze
+from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features,head_columns
+from .train_exposure import data,sample
+from .train_contrast import novel_public
+from .fusion import Fusion,ARMS,source_fit,extract
+
+
+def paired_bank(src,role,cfg,rt):
+    x,m = data(src,role,cfg,rt,'raw')
+    g,o = data(src,role,cfg,rt,'dura')
+    require(x.shape==g.shape and set(m)==set(o) and all(np.array_equal(m[k],o[k]) for k in m),
+            'Mismatched physical bank')
+    return (x,g),m
+
+
+def run(path,config):
+    cfg,rt,root = runtime(config)
+    require(cfg['verifier']=='fusion' and path=='dura' and cfg['paths']==['raw','dura'],
+            'Unexpected fused run')
+    out = root/'source-paired'
+    out.mkdir()
+    start = perf_counter()
+    reader,bridge,_ = _freeze(cfg,rt)
+    columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    src = root.parent/cfg['source_bank']/'cache'
+    inputs,l = paired_bank(src,'L',cfg,rt)
+    aux,o = paired_bank(src,'OE',cfg,rt)
+    ix,jx = sample(l,o,np.random.default_rng(cfg['pair_seed']))
+    rx,day,y = (l[k][ix] for k in ('rx_i','day_i','y'))
+    require(np.array_equal(rx,o['rx_i'][jx]) and np.array_equal(day,o['day_i'][jx]),'Receiver day mismatch')
+
+    def encoder(iq,restored):
+        f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
+        return bridge.transform(f,restored=restored,old_columns=columns),f
+
+    def descriptors(bank,idx):
+        return extract(bank[0][idx],bank[1][idx],encoder)
+
+    train = rx!=8
+    feature = descriptors(inputs,ix[train])
+    t = perf_counter()
+    params,diag = source_fit(feature,rx[train],day[train],y[train])
+    require(np.isfinite(params['table']).all(),'Invalid fused coefficients')
+    with (out/'basis.npz').open('xb') as file:
+        np.savez(file,**params)
+    write(out/'frozen.json',dict(path='paired',model=cfg['verifier'],seed=cfg['pair_seed'],source=cfg['source_bank'],
+          L_s_rows=int(train.sum()),OE_rows=0,OE_TX_read=False,holdout_rx_index=8,
+          parent=cfg['parent'],target_reads=0,query_reads=0,fit_probes=6912,fits=diag,
+          solve_seconds=perf_counter()-t,train_seconds=perf_counter()-start,
+          source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
+    print('FROZEN_SHARED',int(train.sum()),flush=True)
+    supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
+    check = np.flatnonzero((rx==8)&(day!=1))
+    require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
+    state = Fusion.register(descriptors(inputs,ix[supp]).reshape(6,5,43,320),params=params)
+
+    def predict(tag,f,ids):
+        s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
+        require(s.shape==(len(set(ids)),len(ARMS)) and np.isfinite(s).all(),'Invalid held predictions')
+        with (out/(tag+'.npz')).open('xb') as file:
+            np.savez(file,ids=ids,scores=s,arms=ARMS)
+    predict('known',descriptors(inputs,ix[check]),np.load(src/'L/ids.npy')[ix[check]])
+    predict('auxiliary',descriptors(aux,jx[check]),np.load(src/'OE/ids.npy')[jx[check]])
+    raw,ids = novel_public(src,rt,cfg,'raw')
+    restored,other = novel_public(src,rt,cfg,'dura')
+    require(np.array_equal(ids,other),'Novel paths differ')
+    predict('novel',extract(raw,restored,encoder),ids)
+    write(out/'blind.json',dict(path='paired',counts=[288,288,420],truth_read=False,arms=list(ARMS)))
+    print('HELD_PREDICTED paired 288 288 420',flush=True)
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])
+    os.execv(sys.executable,[sys.executable,'-u','-m','experiments.osr.gallery_predict',*sys.argv[1:]])

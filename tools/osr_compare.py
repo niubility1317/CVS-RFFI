@@ -12,6 +12,11 @@ def render(folder, dest):
     page = PAGE
     if data['status']['costs']['raw']['records'][0].get('candidate_reused'):
         page = page.replace('单条延迟含输入路径、PAMF、分类和拒识','R42 提名直接复用，拟合耗时记零。单条延迟含输入路径、PAMF 和拒识，省去 R42 提名')
+    if data['status'].get('joint_verifier'):
+        page = page.replace('<label>输入<select','<label>R42 提名来源<select')
+        page = page.replace('<div id="controls">','<p>两个分类器共用一次拒识决定。切换提名只影响身份正确性。raw_only 和 restored_only 分别只用单路证据，融合组同时使用相同信号的原始和恢复特征。</p><div id="controls">')
+        page = page.replace('资源开销 · 同一输入路径','资源开销 · 单次共享计算')
+        page = page.replace('单条延迟含输入路径、PAMF 和拒识，省去 R42 提名','单条延迟包含一次恢复、两次 PAMF 与拒识，不含提名计算，两张表的相同耗时只计一次')
     if 'r20_fit_s' in data['status']['costs']['raw']['records'][0]:
         page = page.replace('R42 先提名','SCALR R20 先提名').replace('R42 拟合 ms','R20 拟合 ms')
         page = page.replace('x.r42_fit_s*1000','x.r20_fit_s*1000').replace('单条延迟含输入路径、PAMF、分类和拒识','计时含输入路径、PAMF、R20 和局部门控，另需已缓存的 r06 分数')

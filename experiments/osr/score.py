@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='rival':
+    if cfg.get('verifier')=='fusion':
+        from .fusion import ARMS,PRIMARY
+    elif cfg.get('verifier')=='rival':
         from .rival import ARMS,PRIMARY
     elif cfg.get('verifier')=='response':
         from .response import ARMS,PRIMARY
@@ -193,6 +195,9 @@ def verify_predictions(root,cfg):
                         and np.all(f['logits'][np.arange(len(q)),p]==f['logits'].max(1))
                         and s.shape==(len(q),len(ARMS)) and np.isfinite(s).all(),'Prediction mismatch')
                 result[path,n] = (p,s)
+    if cfg.get('verifier')=='fusion':
+        for n in cfg['stages']:
+            require(np.array_equal(result['raw',n][1],result['dura',n][1]),'Shared gate changed with candidate')
     return ids,result
 
 
@@ -219,7 +224,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -335,9 +340,26 @@ def score(root,cfg):
                        opened_as_new=int((m&opening&gate&(p>=last)).sum()),
                        lost_correct=int((m&opening&~gate&hit).sum()),gained_correct=int((m&opening&gate&hit).sum())))
             last = n
+    overlap = []
     for n in cfg['stages']:
         r,rs = results['raw',n]
         d,ds = results['dura',n]
+        if cfg.get('verifier')=='fusion':
+            for path,name in [('raw','raw_only'),('dura','restored_only')]:
+                with np.load(root.parent/cfg['response_ref']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
+                    require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],results[path,n][0])
+                            and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Different reference')
+                    baseline = ref['score'][:,list(ref['arms']).index('ordinary_freq')]
+                    require(np.array_equal(baseline>=0,rs[:,ARMS.index(name)]>=0),'Single-path anchor changed')
+            a,b = [rs[:,ARMS.index(name)]>=0 for name in ['raw_only','restored_only']]
+            for role,m in [('known',y<n),('unknown',y>=n),('permanent',y>=cfg['stages'][-1]),
+                           ('restored_hit',d==y),('restored_miss',(y<n)&(d!=y))]:
+                for event,u in [('both',a&b),('neither',~a&~b),('raw_only',a&~b),('restored_only',~a&b)]:
+                    mask = m&u
+                    accepted = {name:int((mask&(rs[:,ARMS.index(name)]>=0)).sum())
+                                for name in ('mean','joint','change','restored_update','joint_update',PRIMARY)}
+                    overlap.append(dict(n=n,role=role,event=event,total=int(m.sum()),count=int(mask.sum()),
+                                        **accepted))
         for j,arm in enumerate(ARMS):
             good = lambda pred,s: np.where(y<n,(y==pred)&(s[:,j]>=0),s[:,j]<0)
             u,v = good(r,rs),good(d,ds)
@@ -351,6 +373,9 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if overlap:
+        write(out/'overlap.json',overlap)
+        write(out/'source.json',dict(paired=read(root/'source-paired/frozen.json')))
     if rivals:
         write(out/'rivals.json',rivals)
     if collision:
@@ -363,7 +388,7 @@ def score(root,cfg):
         write(out/'changes.json',changes)
     if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response','rival'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
-    write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
+    write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,joint_verifier=bool(overlap),
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
          costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)

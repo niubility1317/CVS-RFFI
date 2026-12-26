@@ -22,9 +22,22 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion'),'Wrong path or method')
     params = None
-    if cfg['verifier']=='tails':
+    fused = cfg['verifier']=='fusion'
+    if fused:
+        from .fusion import Fusion as Model,extract as dual_features,ARMS
+        folder = root/'source-paired'
+        trained = read(folder/'frozen.json')
+        require(path=='dura' and trained['path']=='paired' and trained['model']=='fusion'
+                and trained['seed']==cfg['pair_seed'] and trained['source']==cfg['source_bank']
+                and trained['parent']==cfg['parent'] and trained['holdout_rx_index']==8
+                and trained['fit_probes']==6912 and not trained['OE_TX_read']
+                and trained['target_reads']==trained['query_reads']==trained['OE_rows']==0,
+                'Incompatible joint verifier')
+        with np.load(folder/'basis.npz',allow_pickle=False) as f:
+            params = dict(f)
+    elif cfg['verifier']=='tails':
         from .tails import Tail as Model,features,ARMS
         folder = root.parent/cfg['drift_parent']/('source-'+path)
         trained = read(folder/'frozen.json')
@@ -114,10 +127,14 @@ def run(path,config):
     reader,bridge,_ = _freeze(cfg,rt)
     engine = load_G(rt,'cuda:0') if path=='dura' else None
     columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
-    def encoder(iq):
+    def encoder(iq,restored=engine is not None):
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
-        return bridge.transform(f,restored=engine is not None,old_columns=columns),f
+        return bridge.transform(f,restored=restored,old_columns=columns),f
     def extract(iq):
+        if fused:
+            input_copy = iq.copy()
+            restored = _restore(engine,iq,'cuda:0',cfg['batch'],True)
+            return dual_features(input_copy,restored,encoder)
         if engine is not None:
             iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
         if cfg['verifier'] in ('response','rival'):
@@ -133,6 +150,12 @@ def run(path,config):
     done = read(prior/path/'complete.json')
     require(done['path']==path and done['model_seed']==cfg['seed'] and done['parent']==cfg['parent']
             and not done['query_fit'] and not done['truth_read'],'Wrong candidate reference')
+    if fused:
+        raw_ref = read(prior/'raw/complete.json')
+        require(raw_ref['path']=='raw' and raw_ref['model_seed']==cfg['seed']
+                and raw_ref['parent']==cfg['parent'] and not raw_ref['query_fit'] and not raw_ref['truth_read'],
+                'Incompatible raw candidate')
+        (root/'raw').mkdir()
     ids,names,records = [],[],[]
     qids = verifier = None
     for n,sid in zip(cfg['stages'],cfg['splits'],strict=True):
@@ -174,11 +197,15 @@ def run(path,config):
         require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(), 'Missing evidence')
         with (out/f'pred-{n}.npz').open('xb') as file:
             np.savez(file,ids=qids,y=y,score=s,evidence=ev,logits=z,nearest=d,arms=ARMS,split=sid)
+        if fused:
+            yr,zr,dr = candidate(prior/'raw'/f'pred-{n}.npz',qids,sid,n)
+            with (root/'raw'/f'pred-{n}.npz').open('xb') as file:
+                np.savez(file,ids=qids,y=yr,score=s,evidence=ev,logits=zr,nearest=dr,arms=ARMS,split=sid)
         records.append(dict(classes=n,split=sid,added=len(new_ids),support_feature_s=t1-t0,
           r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=(verifier.cuts.tolist() if cfg['verifier']!='gallery' else verifier.proxies.tolist()),
           osr_bytes=(out/f'verifier-{n}.npz').stat().st_size,osr_runtime_arrays=array_bytes(verifier),
           b1_median_ms=float(np.median(times[2:])),b1_p95_ms=float(np.quantile(times[2:],.95)),
-          b1_scope='path+PAMF+verification; R42 decision reused',
+          b1_scope=('shared raw+DURA+2xPAMF+verification; both R42 decisions reused' if fused else 'path+PAMF+verification; R42 decision reused'),
           query_features_s=qsecs if not start else 0.,decision_s=infer,query_count=len(qids),
           peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
         if cfg['verifier']=='tails' and n==cfg['stages'][-1]:
@@ -199,8 +226,12 @@ def run(path,config):
                 max_abs=np.max(abs(alternate-s),axis=0).tolist(),
                 changed=np.sum((s>=0)!=(alternate>=0),axis=0).tolist(),count=len(qids))
         print('PREDICTED',path,n,len(y),records[-1]['peak_cuda_mib'],flush=True)
-    write(out/'complete.json',dict(path=path,records=records,query_fit=False,truth_read=False,
-          model_seed=cfg['seed'],arms=list(ARMS),parent=cfg['parent'],gpu=os.environ['CUDA_VISIBLE_DEVICES']))
+    done = dict(path=path,records=records,query_fit=False,truth_read=False,
+                model_seed=cfg['seed'],arms=list(ARMS),parent=cfg['parent'],gpu=os.environ['CUDA_VISIBLE_DEVICES'])
+    if fused:
+        done.update(shared_state_dir='dura',shared_cost=True,verifier_paths=['raw','dura'])
+        write(root/'raw/complete.json',dict(done,path='raw'))
+    write(out/'complete.json',done)
 
 
 if __name__=='__main__':

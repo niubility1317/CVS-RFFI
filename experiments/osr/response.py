@@ -91,7 +91,7 @@ def fit_linear(z,y):
     return dict(table=np.stack(table)),diagnostic
 
 
-def episodes(x,rx,day,y):
+def episodes(x,rx,day,y,measure=measurements):
     if len(rx)!=1728 or set(rx)!={1,3,4,6} or set(day)!={1,2,3} or set(y)!=set(range(6)):
         raise ValueError('Expected four training receivers with three days and six identities')
     tasks,labels,gaps = [],[],[]
@@ -102,7 +102,7 @@ def episodes(x,rx,day,y):
             if ref.shape!=(6,24) or len(q)!=288:
                 raise ValueError('Unbalanced source cells')
             for start in (0,5):
-                z,gap = measurements(x[q],x[ref[:,start:start+5]])
+                z,gap = measure(x[q],x[ref[:,start:start+5]])
                 tasks.append(z)
                 gaps.append(gap)
                 labels.append(y[q])
