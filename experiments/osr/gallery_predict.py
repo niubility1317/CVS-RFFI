@@ -22,7 +22,7 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble'),'Wrong path or method')
     params = None
     if cfg['verifier']=='paired':
         from .paired import Paired as Model, ARMS
@@ -41,14 +41,20 @@ def run(path,config):
                         and trained['OE_rows']==1728,'Wrong auxiliary source')
             with np.load(folder/'pair.npz',allow_pickle=False) as f:
                 params.update({key+'_'+k:f[k] for k in f.files})
-    elif cfg['verifier']=='contrast':
-        from .contrast_space import ContrastSpace as Model, ARMS
-        from .expansion import features
+    elif cfg['verifier'] in ('contrast','preamble'):
+        if cfg['verifier']=='preamble':
+            from .preamble import Preamble as Model,features,ARMS
+        else:
+            from .contrast_space import ContrastSpace as Model, ARMS
+            from .expansion import features
         folder = root/('source-'+path)
         trained = read(folder/'frozen.json')
         require(trained['source']==cfg['source_bank'] and trained['seed']==cfg['pair_seed']
                 and trained['path']==path and trained['parent']==cfg['parent'] and not trained['OE_TX_read']
                 and trained['query_reads']==trained['target_reads']==0,'Wrong contrast source or phase')
+        if cfg['verifier']=='preamble':
+            require(trained['model']=='preamble' and trained['fit_probes']==6912
+                    and trained['holdout_rx_index']==8,'Wrong preamble model')
         with np.load(folder/'basis.npz',allow_pickle=False) as a:
             params = dict(a)
     elif cfg['verifier']=='representation':

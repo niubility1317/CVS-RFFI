@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='paired':
+    if cfg.get('verifier')=='preamble':
+        from .preamble import ARMS,PRIMARY
+    elif cfg.get('verifier')=='paired':
         from .paired import ARMS,PRIMARY
     elif cfg.get('verifier')=='contrast':
         from .contrast_space import ARMS,PRIMARY
@@ -154,7 +156,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier')=='paired':
+                if cfg.get('verifier') in ('paired','preamble'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -255,7 +257,7 @@ def score(root,cfg):
         write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
-    if cfg.get('verifier') in ('transfer','representation','exposure','contrast'):
+    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),

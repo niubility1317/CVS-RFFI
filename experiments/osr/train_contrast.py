@@ -32,7 +32,7 @@ def novel_public(src,rt,cfg,path):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    require(cfg['verifier']=='contrast' and path in cfg['paths'],'Wrong fit configuration')
+    require(cfg['verifier'] in ('contrast','preamble') and path in cfg['paths'],'Wrong fit configuration')
     out = root/('source-'+path)
     out.mkdir()
     start = perf_counter()
@@ -44,17 +44,15 @@ def run(path,config):
     ix,jx = sample(l,o,np.random.default_rng(cfg['pair_seed']))
     rx,day,y = (l[k][ix] for k in ('rx_i','day_i','y'))
     require(np.array_equal(rx,o['rx_i'][jx]) and np.array_equal(day,o['day_i'][jx]),'Domain mismatch')
+    physical = cfg['verifier']=='preamble'
+    if physical:
+        from .preamble import Preamble,source_fit,features as decode,ARMS as current_arms
+    else:
+        decode,current_arms = features,ARMS
     def extract(iq):
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
-        return features(bridge.transform(f,restored=path=='dura',old_columns=columns),f,iq).astype(np.float32)
+        return decode(bridge.transform(f,restored=path=='dura',old_columns=columns),f,iq).astype(np.float32)
     train = rx!=8
-    known = compact(extract(x[ix[train]]))
-    aux = compact(extract(z[jx[train]]))
-    t0 = perf_counter()
-    params = fit_bank(known,aux,rx[train],y[train])
-    require(np.isfinite(params['basis']).all() and np.isfinite(params['prior']).all(),'Nonfinite fit')
-    with (out/'basis.npz').open('xb') as f:
-        np.savez(f,**params)
     prior = root.parent/cfg['diagnostic_parent']/('source-'+path)
     frozen = read(prior/'frozen.json')
     require(frozen['parent']==cfg['parent'] and frozen['path']==path and frozen['seed']==cfg['pair_seed']
@@ -62,21 +60,38 @@ def run(path,config):
             and not frozen['OE_TX_read'] and frozen['holdout_rx_index']==8,'Wrong frozen R08 diagnostic')
     with np.load(prior/'pair.npz',allow_pickle=False) as f:
         old = dict(f)
+    t0 = perf_counter()
+    if physical:
+        coeff = source_fit(extract(x[ix[train]]),rx[train],day[train],y[train],old)
+        params = dict(old,coeff=coeff)
+        require(np.isfinite(coeff).all(),'Nonfinite preamble model')
+        extra = dict(coeff=coeff.tolist(),fit_probes=6912,training_OE_rows=0,model='preamble')
+    else:
+        known = compact(extract(x[ix[train]]))
+        aux = compact(extract(z[jx[train]]))
+        t0 = perf_counter()
+        params = fit_bank(known,aux,rx[train],y[train])
+        require(np.isfinite(params['basis']).all() and np.isfinite(params['prior']).all(),'Nonfinite fit')
+        extra = dict(prior=params['prior'].tolist())
+    with (out/'basis.npz').open('xb') as f:
+        np.savez(f,**params)
     write(out/'frozen.json',dict(path=path,seed=cfg['pair_seed'],source=cfg['source_bank'],
-          L_s_rows=int(train.sum()),OE_rows=int(train.sum()),OE_TX_read=False,held_rows_each=432,
-          holdout_rx_index=8,parent=cfg['parent'],target_reads=0,query_reads=0,
+          L_s_rows=int(train.sum()),OE_rows=0 if physical else int(train.sum()),OE_TX_read=False,held_rows_each=432,
+          holdout_rx_index=8,parent=cfg['parent'],target_reads=0,query_reads=0,**extra,
           solve_seconds=perf_counter()-t0,train_seconds=perf_counter()-start,
-          prior=params['prior'].tolist(),source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
-    print('FROZEN_SPACE',path,params['prior'].mean((0,2)).tolist(),flush=True)
+          source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
+    print('FROZEN_SPACE',path,cfg['verifier'],flush=True)
     supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
-    f = extract(x[ix[supp]]).reshape(6,5,21,320)
-    states = [ContrastSpace.register(f,params=params),Exposure.register(f,params=old)]
-    names = ['r09_'+k for k in ARMS]+['r08_'+k for k in OLD_ARMS]
+    f = extract(x[ix[supp]]).reshape(6,5,-1,320)
+    current = (Preamble if physical else ContrastSpace).register(f,params=params)
+    reference = Exposure.register(f[:,:,:21],params=old)
+    prefix = 'r11_' if physical else 'r09_'
+    names = [prefix+k for k in current_arms]+['r08_'+k for k in OLD_ARMS]
     def predict(tag,iq,ids):
         feat = extract(iq)
-        s = np.column_stack([model.scores(feat)[0] for model in states])
+        s = np.column_stack([current.scores(feat)[0],reference.scores(feat[:,:21])[0]])
         require(np.isfinite(s).all() and len(set(ids))==len(s),'Invalid held-device output')
         with (out/(tag+'.npz')).open('xb') as file:
             np.savez(file,ids=ids,scores=s,arms=names)
