@@ -4,7 +4,7 @@
 
 ## 原观测联测的加载入口
 
-当前通过独立 P0 的读出为 `spectral`（R43 方法，R44 独立复验）。本说明使用 `5851723780fc2af661b87a526c6a3f5e1a969307` 的完整交接入口，兼容 R43、R44 和 R45 的原观测状态。N607 项目目录为 `/home/szu2070436088/2510044040/CV-SincNet`，解释器为 `/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python`。代码和状态均在 N607 项目内按运行目录分开存放。注册状态不包含查询真值、拒识阈值或目标训练后的神经网络权重。
+新增的 `subband`（R48，R49 复验）和既有的 `spectral`（R43，R44 复验）均已通过各自的独立 P0。R49 调用方式见下文同名小节，每台接收机保留自己的注册状态。以下 R44 示例使用 `5851723780fc2af661b87a526c6a3f5e1a969307` 的完整交接入口，兼容 R43、R44 和 R45 的原观测状态。N607 项目目录为 `/home/szu2070436088/2510044040/CV-SincNet`，解释器为 `/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python`。代码和状态均在 N607 项目内按运行目录分开存放。注册状态不包含查询真值、拒识阈值或目标训练后的神经网络权重。
 
 以下例子读取 R44 的 P02、2-1 单元。将工作目录设为已发布的 `/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-guard-mix03-s2026092701-r46-release`，其中包含与 R44 状态匹配的原观测交接代码。分配到的单张物理卡在进程内为 cuda:0。请将 iq 绑定到本次任务获准处理的一条 received IQ，原始形状 (2,256)，数据类型 float32。仅使用当前记录，禁止用查询统计校准。
 
@@ -273,6 +273,25 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge,
 可改为 14-7，或按 N=0、5、10、20 读取同一接收机的前缀状态。新接收机使用 Registration.start，readout 选择 subband，path 选择 S0Q0，后续 append 每轮只接收新增身份的样本和连续编码。B 也需保存 subband-0.npz，C 另保存 subband-5、10、20.npz。该文件保存当前支持拟合的局部核，并在 C 包含匹配的 R43 谱核。原始得分为新方法进行历史保护前的全类证据。历史函数按当前单条记录重算，推理过程中不使用历史查询缓存。
 
 两台实机注册状态分别从 16 类追加到 26 类，直接回载、不同批量重排和单条调用的最大得分差为 9.59×10⁻¹³ 以内。检查记录来自注册支持，拒识关闭。
+
+## R49 开发外接收机的局部频带投影
+
+[R49](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49/report.md) 与 R48 使用相同 subband 判别器，注册状态从各自的物理支持独立建立。N607 工作目录为 `/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49-release`，源模型种子为 2026092703。使用本页开头的导入和项目根目录，调用方式如下。
+
+```python
+run = "20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_confirm_subband_20261226.json"
+cfg, rt, _ = context(config)
+reader, bridge, rule = _freeze(cfg, rt)
+source_classes = read(rt["source_contract"])["classes"]
+folder = project / "runs" / run / "S0Q0/P02/MIX06/2-1"
+state = Registration.load(folder, readout="subband", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+同一调用适用于 P02、P03 的 2-1、20-1、7-14、7-7、8-8，整套目录应一起替换。对照 R43 和 R13 仅在本轮同一支持上重新建立。严禁将开发池支持状态迁入，或按查询重估窗口、幅度统计与决策尺度。
 
 ## 历史 R29 独立接收机
 

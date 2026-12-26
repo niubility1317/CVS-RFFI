@@ -1,0 +1,5 @@
+{"at": "2026-12-26T11:47:55+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:48:48+00:00", "status": "RUNNING", "note": "VERIFIED。代码归档与远端编译通过，GitHub 读回 aa7ca7de477d435b44399a7cdedf0b7d1bdfed72。调度器 1616565。工作进程 1616644、1616774、1617009、1617088、1617166、1617244、1617319、1617487、1617568、1617645，实际物理 GPU 依次为 2、3、4、5、7、6、0、1、2、3，实测 350 至 386 MiB。命令、目录、无查询检查、注册进度已核实。OSR r29 就绪和预约为空。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:52:48+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:52:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:53:49+00:00", "status": "ANALYZED", "note": "R48 独立复验 P0 通过。十单元旧类、新类、H 和宏 F1 均提高。H +2.560 个百分点，净多对 6,126 条，旧类损失相对降低 11.16%。正向指标相对提高 10% 和保持率 100% 尚有差距。", "evidence": ["report.md"], "row_id": null}
