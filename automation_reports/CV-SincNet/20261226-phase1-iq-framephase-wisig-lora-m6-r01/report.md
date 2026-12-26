@@ -39,3 +39,7 @@ N607 VERIFIED。两侧真实权重无查询冒烟已通过。已核对控制器�
 | wisig-fit-SFP2 | 1258956 | 4 | 472 | 617 |
 | lora-fit-SFP1 | 1259033 | 7 | 1688 | 614 |
 | wisig-fit-SFP1 | 1259113 | 5 | 472 | 620 |
+
+## 完成记录
+
+N607 VERIFIED。SFP3 的开发面板受扰六景为 WiSig 78.7956%、LoRa 78.5583%，相对 BTL1 净正确数分别变化 -1082、-161。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_SFP3.json)
