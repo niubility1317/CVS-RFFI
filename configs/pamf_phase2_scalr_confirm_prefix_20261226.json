@@ -1,0 +1,50 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092704,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "prefix",
+  "solver": "confirm_prefix",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "647ec96213bf0e46b2d90a1f",
+        "f1ecd50c9f4c8a2310eadfcc",
+        "867783e25b0a0113e17579b7",
+        "e72ea16433d48ac67170f3ac"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0198"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "d822f65f599fa2a432c069dd",
+        "640493a7fad653e77ef84baf",
+        "35b3a48e2f8369e3b2d435be",
+        "ad9cc4aeb179c4932c62a1ba"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0359"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "S0Q0 only. Mean of two preregistered units. Require H >= matched R42 +1pp, H >R13, each arrival recall vs R13 >=-0.5pp. Old loss <=8pp, min old and historical retention >=95% and >=90%. No promotion of ablations or test-driven reruns. Report transfer separately.",
+  "restoration": false
+}

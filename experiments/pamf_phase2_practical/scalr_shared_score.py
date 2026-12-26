@@ -34,7 +34,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver') in ('confirm_pressure','confirm_wave')
+    confirm = cfg.get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix')
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
@@ -110,7 +110,8 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel','pressure','wave_old')
+                    for ref in (('identity','joint') if cold else ('R42','parallel','pressure','wave')
+                                if cfg.get('solver')=='confirm_prefix' else ('R42','parallel','pressure','wave_old')
                                 if cfg.get('solver')=='confirm_wave' else ('R42','parallel') if confirm
                                 else ('R42','parallel','wave','frontier') if cfg.get('solver')=='prefix'
                                 else ('R42','parallel','wave','pressure') if cfg.get('solver')=='frontier'
@@ -126,7 +127,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix') else
+                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix') else
                               'layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','quality','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
@@ -177,6 +178,8 @@ def score(config):
             verdict[path].update(gain30=last['H']-matrix[20,'frontier']['H'],extend=verdict[path]['P0'])
         if cfg.get('solver')=='frontier':
             verdict[path].update(gain28=last['H']-matrix[20,'wave']['H'],extend=verdict[path]['P0'])
+        if cfg.get('solver')=='confirm_prefix':
+            verdict[path]['gain28'] = last['H']-matrix[20,'wave']['H']
         if cfg.get('solver')=='confirm_wave':
             verdict[path]['gain25'] = last['H']-matrix[20,'pressure']['H']
         if cfg.get('solver') in ('quality','wave'):

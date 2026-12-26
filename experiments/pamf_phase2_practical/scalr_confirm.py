@@ -6,7 +6,7 @@ import numpy as np
 from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
-from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave
+from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -17,7 +17,18 @@ ARMS = ('R42','parallel','pressure',*loc.HELD)
 WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 
 
+PREFIX_ARMS = (*WAVE_ARMS,'prefix')
+
+
 def check_plan(cfg):
+    if cfg['solver']=='confirm_prefix':
+        require(cfg['primary']=='prefix' and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
+                and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==2026092704
+                and not {'previous_predictions','committee_support','wave_support',
+                         'anchor_support','pressure_support'}.intersection(cfg),'Invalid raw confirmation')
+        require(len(cfg['units'])==2 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
+                {(pool,'MIX06','2-1') for pool in ('P02','P03')},'Unmatched receiver or episode')
+        return
     physical = cfg['solver']=='confirm_wave'
     seed,episode,rxs = ((2026092703,'MIX05',('7-7','8-8')) if physical
                         else (2026092702,'MIX04',('20-1','7-14')))
@@ -32,12 +43,17 @@ def check_plan(cfg):
 
 def evaluate(state,f):
     h = state.methods[-1]
+    if state.readout=='prefix':
+        states = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
+        combined = prefix.infer(state.methods,states,f)[0]['prefix']
     iq = f.get('observed_iq')
     f = {k:v for k,v in f.items() if k!='observed_iq'}
     values,distance,raw,z = method.infer(state.methods,state.policies,state.corrections,f)
     anchor = h.anchor.evaluate(f,f['z_id'],f['teacher_probs'])
     scores = dict(pressure=values['pressure'],parallel=anchor['parallel' if len(h.names)>6 else 'B_R'])
-    if state.readout=='wave':
+    if state.readout in ('wave','prefix'):
+        if state.readout=='prefix':
+            scores['prefix'] = combined
         base = scores['pressure']
         if len(h.names)==6:
             scores.update({key:base for key in ('wave_old','wave',*wave.HELD)})
@@ -53,21 +69,23 @@ def evaluate(state,f):
 
 def predict(config,index,path):
     import torch
-    from .features import load_G
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary']=='wave'
-    require(path=='S1Q1','Only the passing DURA path may be confirmed')
+    physical = cfg['primary'] in ('wave','prefix')
+    require(path in cfg['paths'],'Wrong processing path')
     u = cfg['units'][index]
     out = task_dir(root,path,u)
     out.mkdir(parents=True,exist_ok=False)
     reader,bridge,fixed = _freeze(cfg,rt)
-    engine = load_G(rt,'cuda:0')
-    probe = np.random.default_rng(0).normal(size=(2,2,256)).astype(np.float32)
-    test = mapping(reader,bridge,engine,list(range(6)),probe,2)
-    require(np.isfinite(loc.coordinates(test)).all(),'DURA probe')
-    print('DURA_SMOKE_PASS',flush=True)
-    models = [reader,engine.pipeline.model]
+    engine,models = None,[reader]
+    if path=='S1Q1':
+        from .features import load_G
+        engine = load_G(rt,'cuda:0')
+        probe = np.random.default_rng(0).normal(size=(2,2,256)).astype(np.float32)
+        test = mapping(reader,bridge,engine,list(range(6)),probe,2)
+        require(np.isfinite(loc.coordinates(test)).all(),'DURA probe')
+        print('DURA_SMOKE_PASS',flush=True)
+        models.append(engine.pipeline.model)
     before = [[v.clone() for v in m.state_dict().values()] for m in models]
     cap,capsule = bindings(cfg,rt,u)
     ref = root.parent/u['r42']/'predictions'/u['rx']
@@ -106,7 +124,7 @@ def predict(config,index,path):
             state.waves[-1].save(files[-1])
         controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
         if not n:
-            controls['A0'] = matched(ref,capsule,spec,'LocalRidge','Q1','A0',cfg['seed'])
+            controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
         rows.append(dict(n=n,split_id=sid,files=controls))
         fits.append(dict(n=n,mode=cfg['primary'],new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
                          bytes=sum(file.stat().st_size for file in files),new_receiver=True))
@@ -143,7 +161,8 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        collect = {a:[] for a in (WAVE_ARMS if physical else ARMS) if a!='R42'}
+        table = PREFIX_ARMS if state.readout=='prefix' else WAVE_ARMS if physical else ARMS
+        collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
             answers = evaluate(state,batch)
