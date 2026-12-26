@@ -7,7 +7,7 @@ from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
 from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative, scalr_modulate as modulate
-from .milkr import scalr_spectral as spectral
+from .milkr import scalr_spectral as spectral, scalr_guard as guard
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -21,13 +21,15 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
+GUARD_ARMS = ('R42','parallel','prefix','spectral',*guard.NAMES,*spectral.HELD)
 SPECTRAL_ARMS = ('R42','parallel','wave','prefix','modulate',*spectral.NAMES)
 MODULATE_ARMS = (*RELATIVE_ARMS,'modulate')
 SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HELD)
 
 
 def check_plan(cfg):
-    plans = {'confirm_spectral':(2026092704,'MIX04',('2-1','20-1','7-14','7-7','8-8')),
+    plans = {'confirm_guard':(2026092702,'MIX05',('2-1','20-1','7-14','7-7','8-8')),
+             'confirm_spectral':(2026092704,'MIX04',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_modulate':(2026092703,'MIX02',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_relative':(2026092702,'MIX01',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_survival':(2026092702,'MIX08',('7-7','8-8')),
@@ -123,14 +125,15 @@ def evaluate(state,f):
 
 def spectral_scores(state,f):
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
-    return spectral.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=True)[0]
+    method = guard if state.readout=='guard' else spectral
+    return method.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=True)[0]
 
 
 def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('spectral','wave','prefix','quantile','survival','relative','modulate')
+    physical = cfg['primary'] in ('guard','spectral','wave','prefix','quantile','survival','relative','modulate')
     compare_relative = cfg['primary'] in ('relative','modulate')
     compare_budgets = cfg['primary']=='survival'
     reference = []
@@ -184,8 +187,9 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
-        if state.readout in ('quantile','survival','spectral') and n:
-            files.append(out/f'{state.readout}-{n}.npz')
+        if state.readout in ('quantile','survival','spectral','guard') and n:
+            prefix_name = 'spectral' if state.readout=='guard' else state.readout
+            files.append(out/f'{prefix_name}-{n}.npz')
             state.frontiers[-1].save(files[-1])
         control_fit_s = 0.
         if compare_budgets:
@@ -238,12 +242,12 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
-            answers = (spectral_scores(state,batch) if state.readout=='spectral' else
+            answers = (spectral_scores(state,batch) if state.readout in ('spectral','guard') else
                        survival_scores(state,reference[:len(state.methods)],batch)
                        if compare_budgets or compare_relative else evaluate(state,batch))
             require(set(answers)==set(collect),'Missing arm')

@@ -34,7 +34,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral')
+    confirm = cfg.get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []

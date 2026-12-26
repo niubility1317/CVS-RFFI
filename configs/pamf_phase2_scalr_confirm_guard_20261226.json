@@ -1,0 +1,146 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-guard-mix05-s2026092702-r47",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092702,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "guard",
+  "solver": "confirm_guard",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "89563a0b928a4155ed6b80f8",
+        "edbe61e42268982faf6ae992",
+        "8ac24a78638afebe2f654161",
+        "481858166477f1c253eaccbb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0191"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "e1623c821f0381eb3e2bc354",
+        "4ca03cd9cce5fe814c8a3025",
+        "30d6dd79c5d673937e67e2c1",
+        "6e40ca57c33f20469e7bb98e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0192"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "544d6ca85d03bc94fec3b6e8",
+        "8a02bd85fa6e086e89b60767",
+        "62b847514817f55cbaa0c6cb",
+        "0cf51edb90ab3d2d1e6fa3f6"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0193"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "06c3ca9fd7524f925b9a3dc1",
+        "5bced3ea965dd98bc3469a64",
+        "668781619f37e674b49c6d20",
+        "4b8468f1fbe67f366151eaf0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0194"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "5c2c9e984bf98c1f49a8d40f",
+        "cf85ac3abe5dd6a62adefd81",
+        "aa53bbf946484fd076109096",
+        "4bfdf236834427f4c7aed8fa"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0195"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "e8eab9d348c12299401f609d",
+        "f67426ff47fa353f82f8c74e",
+        "c751315b1ad3b5a248962e0d",
+        "443a41fec6707a0687ee58d3"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0352"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "4d6ae123886d5e6db498b1b4",
+        "1c981afd48b80bc207a14fae",
+        "6e726645277bd29ad8e87a54",
+        "baeed4e364d1a0ed5e185003"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0353"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "756224de022138c638c8c987",
+        "02dfdcf0510045fa6cf95915",
+        "91fc86db72381ca4e435fc03",
+        "c5458d7267a0205bab6b851d"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0354"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "7835a2ce5bfde44bd8f7bda5",
+        "4b49078c1cdfeb94339e1cc1",
+        "e4b8a418e7d7afdecc7638cc",
+        "83f92539b9dd0716b099785c"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0355"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "63a934efdcaf77cd69829451",
+        "4d3ee21ca0aeffe3214a45d4",
+        "d6951bf44dd8d5b79802d422",
+        "dd09598fff6590f719113733"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0356"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "Independent guarded S0Q0 ten units. Evaluate all P0 without exception. Raw stability objective <=5pp cumulative old loss. Report unchanged spectral holdouts vs old only and matched R43 tradeoff. No tuning or reassignment.",
+  "restoration": false
+}
