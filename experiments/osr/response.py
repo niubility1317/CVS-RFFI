@@ -52,8 +52,29 @@ def measurements(q,x):
     gaps = abs(np.angle(np.exp(1j*phase)))
     g = np.log(gaps+1e-4)
     freq = np.stack((g.min(2),g.mean(2),np.median(g,axis=2)),axis=2)
-    return np.concatenate((group(slice(0,16)),group(slice(21,37)),group(slice(37,53)),freq),
-                          axis=2),np.median(gaps,axis=2)
+    parts = [group(slice(0,16)),group(slice(21,37))]
+    if x.shape[2]==54:
+        parts.append(group(slice(37,53)))
+    return np.concatenate([*parts,freq],axis=2),np.median(gaps,axis=2)
+
+
+def optimize_pair(z,ix,true,weight):
+    d = z.shape[-1]
+    sub = z[:,:,ix]
+    mu,sd = sub.mean((0,1)),np.maximum(sub.std((0,1)),1e-5)
+    design = (sub-mu)/sd
+    def loss(t):
+        score = design@t[:-1]+t[-1]
+        cost = np.sum(weight*np.logaddexp(0.,np.where(true,-score,score)))+.005*(t[:-1]@t[:-1])
+        grad = weight*(expit(score)-true)
+        return cost,np.r_[np.einsum('nc,ncd->d',grad,design)+.01*t[:-1],grad.sum()]
+    fit = minimize(loss,np.zeros(len(ix)+1),method='L-BFGS-B',jac=True)
+    if not fit.success:
+        raise RuntimeError(fit.message)
+    w = np.zeros(d+1)
+    w[ix] = fit.x[:-1]/sd
+    w[-1] = fit.x[-1]-w[ix]@mu
+    return w,dict(features=len(ix),iterations=fit.nit,start=float(np.log(2)),end=float(fit.fun))
 
 
 def fit_linear(z,y):
@@ -64,29 +85,16 @@ def fit_linear(z,y):
     arms = (plain,neutral,np.r_[plain,freq],np.r_[neutral,freq],np.r_[neutral,response,freq])
     table,diagnostic = [],{}
     for name,ix in zip(ARMS[:5],arms,strict=True):
-        sub = z[:,:,ix]
-        mu,sd = sub.mean((0,1)),np.maximum(sub.std((0,1)),1e-5)
-        design = (sub-mu)/sd
-        def loss(t):
-            score = design@t[:-1]+t[-1]
-            cost = np.sum(weight*np.logaddexp(0.,np.where(true,-score,score)))+.005*(t[:-1]@t[:-1])
-            grad = weight*(expit(score)-true)
-            return cost,np.r_[np.einsum('nc,ncd->d',grad,design)+.01*t[:-1],grad.sum()]
-        fit = minimize(loss,np.zeros(len(ix)+1),method='L-BFGS-B',jac=True)
-        if not fit.success:
-            raise RuntimeError(fit.message)
-        w = np.zeros(d+1)
-        w[ix] = fit.x[:-1]/sd
-        w[-1] = fit.x[-1]-w[ix]@mu
+        w,info = optimize_pair(z,ix,true,weight)
         table.append(w)
-        diagnostic[name] = dict(features=len(ix),iterations=fit.nit,start=float(np.log(2)),end=float(fit.fun))
+        diagnostic[name] = info
     return dict(table=np.stack(table)),diagnostic
 
 
-def source_fit(x,rx,day,y):
+def episodes(x,rx,day,y):
     if len(rx)!=1728 or set(rx)!={1,3,4,6} or set(day)!={1,2,3} or set(y)!=set(range(6)):
         raise ValueError('Expected four training receivers with three days and six identities')
-    tasks,labels = [],[]
+    tasks,labels,gaps = [],[],[]
     for r in np.unique(rx):
         for d in np.unique(day):
             ref = np.stack([np.flatnonzero((rx==r)&(day==d)&(y==i)) for i in range(6)])
@@ -94,9 +102,16 @@ def source_fit(x,rx,day,y):
             if ref.shape!=(6,24) or len(q)!=288:
                 raise ValueError('Unbalanced source cells')
             for start in (0,5):
-                tasks.append(measurements(x[q],x[ref[:,start:start+5]])[0])
+                z,gap = measurements(x[q],x[ref[:,start:start+5]])
+                tasks.append(z)
+                gaps.append(gap)
                 labels.append(y[q])
-    return fit_linear(np.concatenate(tasks),np.concatenate(labels))
+    return np.concatenate(tasks),np.concatenate(labels),np.concatenate(gaps)
+
+
+def source_fit(x,rx,day,y):
+    z,target,_ = episodes(x,rx,day,y)
+    return fit_linear(z,target)
 
 
 def logits(q,x,params):
@@ -106,15 +121,19 @@ def logits(q,x,params):
 
 
 class Response:
+    version,arms,depth,width = VERSION,ARMS,54,148
+    predict = staticmethod(logits)
+    required = ('table',)
+
     def __init__(self,x,counts,cuts,params):
         self.x,self.counts,self.cuts,self.params = x,counts,cuts,params
 
     @classmethod
     def register(cls,batch,previous=None,params=None):
-        if batch.ndim!=4 or batch.shape[1:]!=(5,54,320) or not len(batch):
+        if batch.ndim!=4 or batch.shape[1:]!=(5,cls.depth,320) or not len(batch):
             raise ValueError('Expected five response descriptors per device')
         if previous is None:
-            if params is None or params['table'].shape!=(5,148):
+            if params is None or params['table'].shape!=(5,cls.width):
                 raise ValueError('Frozen response comparator required')
             x,counts,cuts = batch.copy(),[],[]
         else:
@@ -122,7 +141,7 @@ class Response:
                 raise ValueError('Source remains fixed')
             x = np.concatenate([previous.x,batch])
             params,counts,cuts = previous.params,previous.counts,previous.cuts.tolist()
-        held = np.concatenate([logits(x[:,i],np.delete(x,i,axis=1),params)[0] for i in range(5)],axis=1)
+        held = np.concatenate([cls.predict(x[:,i],np.delete(x,i,axis=1),params)[0] for i in range(5)],axis=1)
         stats = [np.quantile(mixture(h),.05) for h in held]
         for h in held[2:]:
             if counts:
@@ -134,7 +153,7 @@ class Response:
         return cls(x,counts+[len(x)],np.array(cuts+[stats]),params)
 
     def scores(self,q):
-        heads,gaps = logits(q,self.x,self.params)
+        heads,gaps = self.predict(q,self.x,self.params)
         scores = [mixture(h)-self.cuts[-1,j] for j,h in enumerate(heads)]
         for j in (2,3,4):
             for i,n in enumerate(self.counts):
@@ -148,25 +167,25 @@ class Response:
             scores.append(guard)
         return np.column_stack(scores),np.column_stack((gaps,*heads))
 
-    def verify_one(self,feature,candidate,arm=PRIMARY):
+    def verify_one(self,feature,candidate,arm=None):
         if not 0<=candidate<len(self.x):
             raise ValueError('Unknown candidate')
         s,ev = self.scores(feature[None])
-        ix = ARMS.index(arm)
+        ix = self.arms.index(self.arms[-1] if arm is None else arm)
         h = ev.reshape(6,len(self.x))[1+(ix if ix<5 else ix-3)]
         known = float(expit(mixture(h[None])[0]))
         hit = known*float(softmax(h)[candidate])
         margin = float(s[0,ix])
-        return dict(candidate=int(candidate),accepted=margin>=0,margin=margin,version=VERSION,
+        return dict(candidate=int(candidate),accepted=margin>=0,margin=margin,version=self.version,
                     proxy=dict(correct=hit,wrong=known-hit,unknown=1-known),evidence=h.tolist())
 
     def save(self,path):
         with Path(path).open('xb') as f:
-            np.savez(f,version=VERSION,support=self.x,counts=self.counts,cuts=self.cuts,**self.params)
+            np.savez(f,version=self.version,support=self.x,counts=self.counts,cuts=self.cuts,**self.params)
 
     @classmethod
     def load(cls,path):
         with np.load(path,allow_pickle=False) as f:
-            if str(f['version'])!=VERSION or f['counts'][-1]!=len(f['support']) or f['table'].shape!=(5,148):
+            if str(f['version'])!=cls.version or f['counts'][-1]!=len(f['support']) or f['table'].shape!=(5,cls.width):
                 raise ValueError('Wrong response snapshot')
-            return cls(f['support'],f['counts'].tolist(),f['cuts'],dict(table=f['table']))
+            return cls(f['support'],f['counts'].tolist(),f['cuts'],{k:f[k] for k in cls.required})

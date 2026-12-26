@@ -22,7 +22,7 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival'),'Wrong path or method')
     params = None
     if cfg['verifier']=='tails':
         from .tails import Tail as Model,features,ARMS
@@ -52,8 +52,10 @@ def run(path,config):
                         and trained['OE_rows']==1728,'Wrong auxiliary source')
             with np.load(folder/'pair.npz',allow_pickle=False) as f:
                 params.update({key+'_'+k:f[k] for k in f.files})
-    elif cfg['verifier'] in ('contrast','preamble','drift','response'):
-        if cfg['verifier']=='response':
+    elif cfg['verifier'] in ('contrast','preamble','drift','response','rival'):
+        if cfg['verifier']=='rival':
+            from .rival import Rival as Model,extract as response_features,ARMS
+        elif cfg['verifier']=='response':
             from .response import Response as Model,extract as response_features,ARMS
         elif cfg['verifier']=='drift':
             from .drift import Drift as Model,features,ARMS
@@ -70,8 +72,8 @@ def run(path,config):
         if cfg['verifier']=='preamble':
             require(trained['model']=='preamble' and trained['fit_probes']==6912
                     and trained['holdout_rx_index']==8,'Wrong preamble model')
-        if cfg['verifier']=='response':
-            require(trained['model']=='response' and trained['fit_probes']==6912
+        if cfg['verifier'] in ('response','rival'):
+            require(trained['model']==cfg['verifier'] and trained['fit_probes']==6912
                     and trained['holdout_rx_index']==8 and trained['OE_rows']==0,'Wrong response model')
         if cfg['verifier']=='drift':
             require(trained['model']=='drift' and trained['inherited']==cfg['drift_parent']
@@ -118,7 +120,7 @@ def run(path,config):
     def extract(iq):
         if engine is not None:
             iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
-        if cfg['verifier']=='response':
+        if cfg['verifier'] in ('response','rival'):
             return response_features(iq,encoder)
         return features(*encoder(iq),iq)
 

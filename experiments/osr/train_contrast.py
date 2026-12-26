@@ -32,7 +32,7 @@ def novel_public(src,rt,cfg,path):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    require(cfg['verifier'] in ('contrast','preamble','drift','response') and path in cfg['paths'],'Wrong fit configuration')
+    require(cfg['verifier'] in ('contrast','preamble','drift','response','rival') and path in cfg['paths'],'Wrong fit configuration')
     out = root/('source-'+path)
     out.mkdir()
     start = perf_counter()
@@ -46,8 +46,11 @@ def run(path,config):
     require(np.array_equal(rx,o['rx_i'][jx]) and np.array_equal(day,o['day_i'][jx]),'Domain mismatch')
     physical = cfg['verifier']=='preamble'
     drift = cfg['verifier']=='drift'
-    response = cfg['verifier']=='response'
-    if response:
+    response = cfg['verifier'] in ('response','rival')
+    if cfg['verifier']=='rival':
+        from .rival import Rival,source_fit,extract as response_features,ARMS as current_arms
+        Model,prefix = Rival,'r15_'
+    elif response:
         from .response import Response,source_fit,extract as response_features,ARMS as current_arms
         Model,prefix = Response,'r14_'
     elif drift:
@@ -80,7 +83,7 @@ def run(path,config):
         t0 = perf_counter()
         params,diag = source_fit(features_train,rx[train],day[train],y[train])
         require(np.isfinite(params['table']).all(),'Nonfinite response fit')
-        extra = dict(fits=diag,model='response',fit_probes=6912,training_OE_rows=0)
+        extra = dict(fits=diag,model=cfg['verifier'],fit_probes=6912,training_OE_rows=0)
     elif drift:
         prior = root.parent/cfg['drift_parent']/('source-'+path)
         base = read(prior/'frozen.json')

@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='response':
+    if cfg.get('verifier')=='rival':
+        from .rival import ARMS,PRIMARY
+    elif cfg.get('verifier')=='response':
         from .response import ARMS,PRIMARY
     elif cfg.get('verifier')=='tails':
         from .tails import ARMS,PRIMARY
@@ -217,7 +219,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -238,8 +240,20 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
-            if cfg.get('verifier')=='response':
+            if cfg.get('verifier') in ('response','rival'):
                 rivals.extend(response_pairs(root/path/f'pred-{n}.npz',ids,path,n,y,p,ARMS))
+            if cfg.get('verifier')=='rival':
+                with np.load(root.parent/cfg['response_ref']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
+                    require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],p)
+                            and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Different r14 control')
+                    for tag,which in [('ordinary_freq','ordinary_freq'),(PRIMARY,'ordinary_update'),
+                                      (PRIMARY,'response_update')]:
+                        a = s[:,ARMS.index(tag)]>=0
+                        b = ref['score'][:,list(ref['arms']).index(which)]>=0
+                        pairs.append(dict(path=path,n=n,arm=tag,control='r14_'+which,
+                            corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
+                            prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
+                            prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
             if cfg.get('verifier')=='tails':
                 for ref_id,controls in [(cfg['drift_parent'],['base_offset','offset_update']),
                                         (cfg['bias_reference'],['agreement_update','omit_update'])]:
@@ -347,7 +361,7 @@ def score(root,cfg):
         write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
-    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response'):
+    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response','rival'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
