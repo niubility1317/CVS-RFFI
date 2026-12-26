@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='survival':
+        from .milkr import scalr_survival
+        return scalr_survival
     if cfg.get('solver')=='quantile':
         from .milkr import scalr_quantile
         return scalr_quantile
@@ -50,7 +53,7 @@ def correction(cfg):
 
 
 def parent_solver(cfg):
-    return {'quantile':'prefix','prefix':'frontier','frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+    return {'survival':'quantile','quantile':'prefix','prefix':'frontier','frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
 
 
 def arms(cfg):
@@ -82,7 +85,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('frontier','prefix','quantile','confirm_prefix','confirm_quantile'):
+    if cfg.get('solver') in ('frontier','prefix','quantile','survival','confirm_prefix','confirm_quantile'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -151,7 +154,7 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
         if cfg.get('solver')=='admission' and not n:
             entry['files']['odds'] = entry['files']['parallel']
-        elif cfg.get('solver')=='quantile' and not n:
+        elif cfg.get('solver') in ('quantile','survival') and not n:
             entry['files'].update({a:entry['files']['prefix'] for a in correction(cfg).NAMES})
         elif correction(cfg) and not n and cfg['solver']!='prefix':
             entry['files'].update({a:entry['files']['parallel'] for a in correction(cfg).NAMES})
@@ -233,7 +236,7 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver'] in ('frontier','prefix','quantile'):
+            if cfg['solver'] in ('frontier','prefix','quantile','survival'):
                 root_dir = Path(rt['project'])/'runs'
                 wave_file = task_dir(root_dir/cfg.get('wave_support',transfer),path,u)/f'wave-{n}.npz'
                 wave_bank = cohort.wave.Wave.load(wave_file,states)
@@ -257,11 +260,11 @@ def predict(config, index, path):
                     delta += file.stat().st_size
                     diag = dict(alpha=policy.alpha,beta=policy.beta,deficit=policy.deficit,
                                 retained=policy.counts.tolist(),requested=policy.targets.tolist())
-                if n and cfg['solver']=='quantile':
+                if n and cfg['solver'] in ('quantile','survival'):
                     tic = perf_counter()
                     policy = cohort.Budget.fit(heads+[states],wave_bank)
                     fit_s = perf_counter()-tic
-                    file = out/f'quantile-{n}.npz'
+                    file = out/f"{cfg['solver']}-{n}.npz"
                     policy.save(file)
                     policy = cohort.Budget.load(file,states)
                     delta += file.stat().st_size
@@ -408,7 +411,7 @@ def predict(config, index, path):
     pos[union] = np.arange(len(union))
     tic = perf_counter()
     f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'],
-                include_wave=cfg.get('solver') in ('wave','frontier','prefix','quantile'))
+                include_wave=cfg.get('solver') in ('wave','frontier','prefix','quantile','survival'))
     print('FEATURES', path, len(union), flush=True)
     feature_seconds = perf_counter()-tic
     tic = perf_counter()

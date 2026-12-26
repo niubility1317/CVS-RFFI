@@ -4,10 +4,15 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_wave
+from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_wave, scalr_survival
 from .milkr.prior_fusion import head_columns
 
-BUDGETS = {'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget}
+BUDGETS = {'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
+           'survival':scalr_survival.Budget}
+RAW = ('prefix',*BUDGETS)
+WAVE = ('wave',*RAW)
+PRESSURE = ('pressure','quality',*WAVE)
+READOUTS = ('local_full','cohort','resample','admission',*PRESSURE)
 
 
 @dataclass(frozen=True)
@@ -22,24 +27,24 @@ class Registration:
     @classmethod
     def start(cls, old_classes, mapped, labels, ids, *, path, version, fixed, readout):
         """Initialize B using this receiver's 30 old-class supports and its frozen source rule."""
-        if readout in ('frontier','prefix','quantile') and path!='S0Q0':
+        if readout in RAW and path!='S0Q0':
             raise ValueError('The readout requires raw received records')
-        if path not in ('S0Q0','S1Q1') or readout not in ('local_full','cohort','resample','admission','pressure','quality','wave','frontier','prefix','quantile'):
+        if path not in ('S0Q0','S1Q1') or readout not in READOUTS:
             raise ValueError('Unknown registration readout or input path')
-        if readout in ('wave','frontier','prefix','quantile'):
+        if readout in WAVE:
             mapped = dict(mapped)
             iq = mapped.pop('observed_iq')
         head = scalr_local.Step.register(old_classes,mapped,labels,ids,path,version,fixed,())
         first = scalr_resample.Committee.fit(head) if readout=='admission' else None
-        waves = (scalr_wave.Wave.append(head,iq,None),) if readout in ('wave','frontier','prefix','quantile') else ()
-        return cls((head,),(first,),readout,(None,) if readout in ('pressure','quality','wave','frontier','prefix','quantile') else (),waves,
+        waves = (scalr_wave.Wave.append(head,iq,None),) if readout in WAVE else ()
+        return cls((head,),(first,),readout,(None,) if readout in PRESSURE else (),waves,
                    (None,) if readout in BUDGETS else ())
 
     @classmethod
     def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None, correction_dir=None, wave_dir=None,
              frontier_dir=None, budget_dir=None):
         """Inputs are individual receiver directories. n counts registered new classes."""
-        if readout not in ('local_full','cohort','resample','admission','pressure','quality','wave','frontier','prefix','quantile') or n not in (0,5,10,20):
+        if readout not in READOUTS or n not in (0,5,10,20):
             raise ValueError('Unrecognized readout or session')
         if readout!='local_full' and n and policy_dir is None:
             raise ValueError('A matching policy directory is required')
@@ -47,13 +52,13 @@ class Registration:
         decisions = frontier_dir if readout=='frontier' else budget_dir
         if readout in BUDGETS and n and decisions is None:
             raise ValueError('Matching budget policy directory required')
-        if readout in ('wave','frontier','prefix','quantile') and wave_dir is None:
+        if readout in WAVE and wave_dir is None:
             raise ValueError('Waveform state directory required')
-        if readout in ('pressure','quality','wave','frontier','prefix','quantile') and n and correction_dir is None:
+        if readout in PRESSURE and n and correction_dir is None:
             raise ValueError('Matching pressure correction files required')
         for number in (0,5,10,20):
             h = scalr_local.Step.load(Path(support_dir)/f'local-{number}.npz',heads)
-            if readout in ('frontier','prefix','quantile') and h.path!='S0Q0':
+            if readout in RAW and h.path!='S0Q0':
                 raise ValueError('The readout requires raw received records')
             if readout in BUDGETS:
                 frontiers.append(BUDGETS[readout].load(
@@ -72,10 +77,10 @@ class Registration:
                 policy = scalr_quality.Weights.load(Path(policy_dir)/f'quality-{number}.npz',h)
             else:
                 policy = scalr_resample.Committee.load(Path(policy_dir)/f'resample-{number}.npz',h)
-            if readout in ('pressure','quality','wave','frontier','prefix','quantile'):
+            if readout in PRESSURE:
                 corrections.append(scalr_pressure.Pressure.load(
                     Path(correction_dir)/f'pressure-{number}.npz', h.version) if number else None)
-            if readout in ('wave','frontier','prefix','quantile'):
+            if readout in WAVE:
                 waves.append(scalr_wave.Wave.load(Path(wave_dir)/f'wave-{number}.npz',h))
             heads.append(h)
             policies.append(policy)
@@ -86,7 +91,7 @@ class Registration:
     def append(self,new_classes,mapped,labels,ids,*,version):
         """Return a new state. Provide only new support, labels in the expanded table."""
         h = self.methods[-1]
-        if self.readout in ('wave','frontier','prefix','quantile'):
+        if self.readout in WAVE:
             mapped = dict(mapped)
             iq = mapped.pop('observed_iq')
         data = scalr_local.Step.register(h.names+tuple(new_classes),mapped,labels,ids,h.path,
@@ -101,10 +106,10 @@ class Registration:
         else:
             policy = scalr_resample.Committee.fit(data)
         corrections = self.corrections
-        if self.readout in ('pressure','quality','wave','frontier','prefix','quantile'):
+        if self.readout in PRESSURE:
             corrections += (scalr_pressure.Pressure.fit(chain),)
         waves = self.waves
-        if self.readout in ('wave','frontier','prefix','quantile'):
+        if self.readout in WAVE:
             waves += (scalr_wave.Wave.append(data,iq,waves[-1]),)
         frontiers = self.frontiers
         if self.readout in BUDGETS:
@@ -120,10 +125,12 @@ class Registration:
         elif self.readout=='quality':
             states = tuple(zip(self.policies,self.corrections,strict=True))
             result = scalr_quality.predict_one(self.methods,states,mapped)
-        elif self.readout in ('wave','frontier','prefix','quantile'):
+        elif self.readout in WAVE:
             states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
             if self.readout=='prefix':
                 result = scalr_prefix.predict_one(self.methods,states,mapped)
+            elif self.readout=='survival':
+                result = scalr_survival.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
             elif self.readout=='quantile':
                 result = scalr_quantile.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
             elif self.readout=='frontier':
@@ -155,4 +162,4 @@ class Registration:
             raise ValueError('Restoration must match the support path')
         columns = head_columns(list(source_classes),list(self.methods[0].names))
         return self.predict_one(mapping(reader,bridge,engine,columns,signal[None],1,
-                                        include_wave=self.readout in ('wave','frontier','prefix','quantile')))
+                                        include_wave=self.readout in WAVE))

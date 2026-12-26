@@ -110,7 +110,8 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel','wave','prefix')
+                    for ref in (('identity','joint') if cold else ('R42','parallel','prefix','quantile')
+                                if cfg.get('solver')=='survival' else ('R42','parallel','wave','prefix')
                                 if cfg.get('solver')=='confirm_quantile' else ('R42','parallel','pressure','wave')
                                 if cfg.get('solver')=='confirm_prefix' else ('R42','parallel','pressure','wave_old')
                                 if cfg.get('solver')=='confirm_wave' else ('R42','parallel') if confirm
@@ -129,7 +130,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix','quantile','confirm_quantile') else
+                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix','quantile','confirm_quantile','survival') else
                               'layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','quality','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
@@ -176,6 +177,8 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
+        if cfg.get('solver')=='survival':
+            verdict[path].update(gain34=last['H']-matrix[20,'quantile']['H'],extend=verdict[path]['P0'])
         if cfg.get('solver') in ('quantile','confirm_quantile'):
             verdict[path].update(gain31=last['H']-matrix[20,'prefix']['H'],extend=verdict[path]['P0'])
         if cfg.get('solver')=='prefix':

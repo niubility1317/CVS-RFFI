@@ -21,13 +21,13 @@ def contrast(previous,now):
     return p,right.argmax(1)+k,gap
 
 
-def thresholds(previous,now,y,ref):
+def thresholds(previous,now,y,ref,tolerances=(.05,.10)):
     """An additive margin b retains the prefix for gap+b >= 0."""
     p,arrival,gap = contrast(previous,now)
     k = previous.shape[1]
     output = np.zeros((len(NAMES),2))
     stats = []
-    for j,(group,tol) in enumerate(((p<6,.05),(p>=6,.1))):
+    for j,(group,tol) in enumerate(zip((p<6,p>=6),tolerances,strict=True)):
         protect = group & (p==y)
         m = int(protect.sum())
         need = int((group&(y>=k)&(ref==y)).sum())
@@ -56,6 +56,8 @@ class Budget:
     stage: str
     bias: np.ndarray
     stats: np.ndarray
+
+    select = staticmethod(thresholds)
 
     @classmethod
     def fit(cls,chain,bank):
@@ -93,7 +95,7 @@ class Budget:
                     previous = prefix.advance(previous,now,1.,1.)
                 start = stop
             ref[te] = state.anchor.evaluate(q,q['z_id'],q['teacher_probs'])['parallel'].argmax(1)
-        return cls(h.version,*thresholds(prior,evidence,y,ref))
+        return cls(h.version,*cls.select(prior,evidence,y,ref))
 
     def save(self,file):
         with open(file,'xb') as stream:
@@ -107,7 +109,7 @@ class Budget:
             return cls(h.version,z['bias'],z['stats'])
 
 
-def infer(chain,policies,f):
+def infer(chain,policies,f,names=NAMES):
     if len(policies)!=len(chain) or not all(h.path=='S0Q0' for h in chain):
         raise ValueError('A raw support trajectory is required')
     states = [entry[0] for entry in policies]
@@ -116,21 +118,21 @@ def infer(chain,policies,f):
         v,dist,local,z = wave.infer(chain[:j+1],states[:j+1],f)
         fused = state[0].evaluate(f['observed_iq'])[2]+.5*local
         if not j:
-            outputs = {name:2.5*v['wave']+fused for name in NAMES}
+            outputs = {name:2.5*v['wave']+fused for name in names}
             continue
         if rule.stage!=h.version:
             raise ValueError('Wrong threshold stage')
         now = .25*v['wave']+.75*fused
-        outputs = {name:advance(outputs[name],now,b) for name,b in zip(NAMES,rule.bias,strict=True)}
+        outputs = {name:advance(outputs[name],now,b) for name,b in zip(names,rule.bias,strict=True)}
     return outputs,dist,fused,z
 
 
-def predict_one(chain,policies,mapped):
+def predict_one(chain,policies,mapped,names=NAMES):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('One received record required')
-    values,dist,raw,z = infer(chain,policies,mapped)
+    values,dist,raw,z = infer(chain,policies,mapped,names)
     h = chain[-1]
-    score = values['quantile']
+    score = values[names[-1]]
     return dict(classes=h.names,path=h.path,coordinate_version=h.version,scores=score[0],
                 raw_scores=raw[0],local_distances=np.array([dist[0,h.y==j].min() for j in range(len(h.names))]),
                 group_gap=float(loc._gap(score)[0]) if len(h.names)>6 else None,
