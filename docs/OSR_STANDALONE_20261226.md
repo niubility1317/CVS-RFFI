@@ -114,3 +114,20 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 这是只用已注册特征测试重载的示例，部署时改用当前包的独立前端特征。窗口组默认 first_event，只是事前登记的实验主版。其末阶段 AUROC 72.85%，未超过固定基准。各方案共用相同 R17B 提名，不依据本面板替换验证模型。
+
+## r27 交错周期编码器
+
+[第 27 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/report.md) 的独立拒识器在每包原 55 行描述符上追加 10 行训练好的嵌入，输入共 65×320。原始和 DURA 信号都来自同一条记录。前端调用 `extractor(raw, restored, encoder)`，其中 `encoder` 是前文的冻结 PAMF 和源端映射函数。部署时单包数组形状为 1×2×256，取返回数组首项送入 `verify_one`。适应和增量分类器均可另行更换。若更换独立前端或其坐标系，需重新构造对应的合法注册统计。
+
+```python
+from pathlib import Path
+from experiments.osr.twins import Extract, Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r27")
+extractor = Extract(folder / "source-paired", "cpu")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+重载示例使用已登记特征做接口检查。实际使用时传入当前包的特征。拒识主版为 open_event，末轮拒识 51.67%。自监督网络倾向识别同次发射，跨日验证仍弱，当前仅用于研究。

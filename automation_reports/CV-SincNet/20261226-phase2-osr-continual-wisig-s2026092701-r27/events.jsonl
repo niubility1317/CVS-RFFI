@@ -1,0 +1,10 @@
+{"at": "2026-12-26T11:25:07+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:26:32+00:00", "status": "LOCAL_VERIFIED", "note": "17 项针对性检查通过。真实支持加合成查询复核、匿名输入隔离和等暴露检查完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:26:38+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:27:50+00:00", "status": "RUNNING", "note": "VERIFIED。物理卡 0，训练和预测在同一独立进程完成交接。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:27:50+00:00", "status": "TRAINING_COMPLETE", "note": "独立编码器各 384 步、55296 对。三个匹配器均收敛，实测匿名包曝光 27648。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:27:50+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。两份编码器和四种匹配表冻结，三组源留出已预测。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:28:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "独立留出齐全。开发 1728 条×4 阶段，R17B 两套提名独立评分 576 行。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:31:12+00:00", "status": "ANALYZED", "note": "八种拒识、R17B 双路完成。末轮固定未知 232/480。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:31:12+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已回读单独编码器、校准表、各阶段状态、源留出、全量汇总及交互页。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:31:12+00:00", "status": "ANALYZED", "note": "同包 AUROC 87.69%，跨日身份 59.54%。共同误收 164 条均未纠回，主假设失败。", "evidence": ["results/common.csv"], "row_id": null}
