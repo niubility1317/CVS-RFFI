@@ -12,6 +12,9 @@ def render(folder, dest):
     page = PAGE
     if data['status']['costs']['raw']['records'][0].get('candidate_reused'):
         page = page.replace('单条延迟含输入路径、PAMF、分类和拒识','R42 提名直接复用，拟合耗时记零。单条延迟含输入路径、PAMF 和拒识，省去 R42 提名')
+    if 'r20_fit_s' in data['status']['costs']['raw']['records'][0]:
+        page = page.replace('R42 先提名','SCALR R20 先提名').replace('R42 拟合 ms','R20 拟合 ms')
+        page = page.replace('x.r42_fit_s*1000','x.r20_fit_s*1000').replace('单条延迟含输入路径、PAMF、分类和拒识','计时含输入路径、PAMF、R20 和局部门控，另需已缓存的 r06 分数')
     dest.write_text(page.replace('DATA_JSON',payload),encoding='utf8')
 
 

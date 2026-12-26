@@ -76,6 +76,8 @@ def worker(path,preferred):
     try:
         env = dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
         module = 'gallery_predict' if 'reference_run' in CFG else 'predict'
+        if CFG.get('verifier')=='r20':
+            module = 'joint_predict'
         if CFG.get('verifier') in ('transfer','representation'):
             module = 'source_pairs'
         p = subprocess.Popen([sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG],env=env)

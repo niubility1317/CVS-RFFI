@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='representation':
+    if cfg.get('verifier')=='r20':
+        from .r20_gate import ARMS,PRIMARY
+    elif cfg.get('verifier')=='representation':
         from .channel_repr import ARMS,PRIMARY
     elif cfg.get('verifier')=='transfer':
         from .transfer import ARMS,PRIMARY
@@ -114,6 +116,7 @@ def score(root,cfg):
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
     rows,devices,pairs,changes = [],[],[],[]
+    joint = []
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -142,7 +145,28 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
-            if data!=root:
+            if cfg.get('verifier')=='r20':
+                with np.load(root.parent/cfg['gate_run']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
+                    require(np.array_equal(ids,ref['ids']) and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],
+                            'R06 ID mismatch')
+                    old = ref['y']
+                    previous_gate = ref['score'][:,list(ref['arms']).index('joint_guard')]
+                    require(np.array_equal(previous_gate,s[:,0]),'R06 gate changed under R20')
+                with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as original:
+                    require(np.array_equal(ids,original['ids']) and np.array_equal(old,original['y']),
+                            'R42 candidate reference differs')
+                for gate in ('same_r06',PRIMARY):
+                    accepted = s[:,ARMS.index(gate)]>=0
+                    for who,candidate in [('R42',old),('R20',p)]:
+                        correct = candidate==y
+                        joint.append(dict(path=path,n=n,gate=gate,head=who,
+                            B=macro(y,known,correct),A=macro(y,known,accepted&correct),
+                            W=macro(y,known,accepted&~correct),R=macro(y,~known,~accepted),
+                            total_known=int(known.sum()),net_correct=int((accepted&correct).sum()),
+                            gain_vs_R42=int((known&accepted&correct&(old!=y)).sum()),
+                            loss_vs_R42=int((known&accepted&~correct&(old==y)).sum()),
+                            total_disagreements=int((known&(candidate!=old)).sum())))
+            elif data!=root:
                 with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
                     for control in ('cosine','robust_local'):
@@ -195,6 +219,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if joint:
+        write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
     if cfg.get('verifier') in ('transfer','representation'):
