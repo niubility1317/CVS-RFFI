@@ -104,5 +104,58 @@ def main():
                             k//10, k//50, u//10, lower, 1-lower/u, a, b, c, value, int(lower > u//10)])
 
 
+def delta(config):
+    """Post-score diagnostics against r21-r34. Do not train or select a fusion rule."""
+    from experiments.osr.score import methods
+    cfg, _, root = runtime(config)
+    assert read(root/'summary/status.json')['complete']
+    ids, results = verify_predictions(root, cfg)
+    arms, _ = methods(cfg)
+    truth = read(root.parent/cfg['reference_run']/'private/truth.json')
+    index = {row['id']: row['y'] for row in truth['queries']}
+    assert set(ids) == set(index) and len(ids) == 1728
+    y = np.array([index[i] for i in ids])
+    assert np.array_equal(np.bincount(y), np.full(36, 48))
+    out = csv.writer(sys.stdout, lineterminator='\n')
+    out.writerow(['n', 'path', 'extra', 'width', 'before', 'reversed', 'joint', 'after',
+                  'matching', 'forced_unknown', 'unknown_limit', 'ceiling_R', 'a', 'b', 'c', 'flow'])
+    for n, split in zip(cfg['stages'], cfg['splits'], strict=True):
+        bank = []
+        for number in range(21, 35):
+            d = root.parent/(cfg['run_id'][:-2]+str(number))
+            assert read(d/'summary/status.json')['complete']
+            with np.load(d/'osr'/f'pred-{n}.npz', allow_pickle=False) as f:
+                assert np.array_equal(f['ids'], ids) and str(f['split']) == split
+                assert f['names'].tolist() == truth['roster'][:n]
+                bank.append(f['score'])
+        old = np.column_stack(bank)
+        assert old.shape == (len(y),112) and np.isfinite(old).all()
+        known = y < n
+        graph = conflicts(old[known], old[~known])
+        new = results['dura', n][1]
+        with np.load(root/'osr'/f'pred-{n}.npz', allow_pickle=False) as f:
+            assert np.array_equal(f['ids'], ids)
+            groups = f['evidence'].reshape(len(ids), 4, n)
+        assert np.isfinite(groups).all()
+        cases = [(arm, new[:, j:j+1]) for j, arm in enumerate(arms)]
+        cases += [('all_new', new)]
+        cases += [('vector_'+arm, groups[:, j]) for j, arm in enumerate(arms[::2])]
+        for label, z in cases:
+            left = graph & conflicts(z[known], z[~known])
+            joint = ''
+            if z.shape[1] == 1:
+                joint = int((graph & (z[known] >= 0) & (z[~known].T < 0)).sum())
+                assert joint <= graph.sum()-left.sum()
+            for path in ('raw', 'dura'):
+                hit = results[path, n][0][known] == y[known]
+                m, _, low, a, b, c, f = certificates(left, hit)
+                u = (~known).sum()
+                out.writerow([n, path, label, z.shape[1], graph.sum(), graph.sum()-left.sum(), joint,
+                              left.sum(), m, low, u//10, 1-low/u, a, b, c, f])
+
+
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) == 1:
+        main()
+    else:
+        delta(sys.argv[1])

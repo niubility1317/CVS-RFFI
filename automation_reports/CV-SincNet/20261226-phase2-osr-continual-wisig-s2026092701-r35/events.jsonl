@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:26:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:27:11+00:00", "status": "LOCAL_VERIFIED", "note": "14 项测试，逐参考复算与历史控制一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:27:17+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:27:32+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1656068，进程 1656146，物理 0，实际权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:27:58+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。四参考匹配训练 34560 对，三组系数均已冻结，源留出预测 288、288、420 条。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:27:58+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。四个训练接收机 1728 条；直接、相对和联合输入维数 1、94、95，耗时 17.58 秒。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:28:28+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段各 1728 条预测完成，独立真值侧评分 576 行已固定，OSR 已释放预约。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:33:09+00:00", "status": "ANALYZED", "note": "末轮 AUROC 75.71%，净少误收 15 条，恢复正确接收损失相对四频点 1.923 个百分点。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:33:10+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段复算、参考响应源表、冲突变化和独立顶点松弛后的整数证据完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:33:10+00:00", "status": "ANALYZED", "note": "主版通过局部末轮机制检查，P0 未过。120 列共同单调函数在恢复路末轮至少误收 52 条。", "evidence": ["results/dual.csv"], "row_id": null}

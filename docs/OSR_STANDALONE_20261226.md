@@ -248,3 +248,19 @@ print(check["version"], check["arm"], extractor.maps.shape)
 ```
 
 示例只检查重载。实际单包输入为 `extractor(raw, restored, encoder)[0]`。映射只使用两条同步路径的冻结原生分支。主版 day_event 增加了末批联合成功，也增加了未知误收，仍限开发使用。
+
+## r35 参考设备响应
+
+[第 35 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/report.md) 使用 r22 的同一组 55×320 输入特征。前六台是固定参考，后续注册只追加。验证首批设备时去掉设备本身的参考列，后来加入的设备可使用六台参考。分类器可单独替换。原六台的支持和顺序是本版拒识状态的一部分。
+
+```python
+from pathlib import Path
+from experiments.osr.relative import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r35")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+这里用已登记记录检查接口。实际验证传入 `experiments.osr.relative.extract(raw, restored, encoder)[0]`。权重和统计均随注册状态保存。主版 combined_event，直接分和参考响应联合。当前开发面板尚未达到 P0。
