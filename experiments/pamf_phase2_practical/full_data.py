@@ -32,6 +32,7 @@ def legacy_reference(directory, classes, receivers):
             data = pickle.load(f)
         tx = list(map(str, data['tx_list'])); rx = list(map(str, data['rx_list']))
         days = list(map(str, data['capture_date_list'])); eq = list(data['equalized_list']).index(1)
+        x = None  # A compact file can have no selected receiver or TX.
         for r in set(receivers) & set(rx):
             for c in set(classes) & set(tx):
                 for di, day in enumerate(days):

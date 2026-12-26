@@ -77,3 +77,12 @@ def test_forbidden_fields_physical_duplicates_and_overlap():
             take(bad,cfg,sid,0,6,[])
     with pytest.raises(ValueError):
         take(d,cfg,sid,0,6,[3])
+
+
+def test_compact_without_selected_receiver(tmp_path):
+    import pickle
+    from experiments.pamf_phase2_practical.full_data import legacy_reference
+    sample = dict(tx_list=['tx'],rx_list=['different'],capture_date_list=['day'],equalized_list=[1])
+    for name in ['ManySig','ManyTx','ManyRx','SingleDay']:
+        (tmp_path/(name+'.pkl')).write_bytes(pickle.dumps(sample))
+    assert legacy_reference(tmp_path,['tx'],['1-20','24-12'])==({}, {})
