@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='standalone':
+    if cfg.get('verifier')=='spectral':
+        from .spectral import ARMS,PRIMARY
+    elif cfg.get('verifier')=='standalone':
         from .portable import ARMS,PRIMARY
     elif cfg.get('verifier')=='cohort':
         from .cohort import ARMS,PRIMARY
@@ -234,7 +236,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
 
 
 def verify_predictions(root,cfg):
-    if cfg.get('verifier')=='standalone':
+    if cfg.get('verifier') in ('standalone','spectral'):
         from .join_outputs import verify_outputs
         return verify_outputs(root,cfg)
     ARMS,_ = methods(cfg)
@@ -285,7 +287,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -364,7 +366,7 @@ def score(root,cfg):
                             gain_vs_R42=int((known&accepted&correct&(old!=y)).sum()),
                             loss_vs_R42=int((known&accepted&~correct&(old==y)).sum()),
                             total_disagreements=int((known&(candidate!=old)).sum())))
-            elif data!=root and cfg.get('verifier')!='standalone':
+            elif data!=root and cfg.get('verifier') not in ('standalone','spectral'):
                 with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
                     for control in ('cosine','robust_local'):
@@ -384,9 +386,10 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         **unknown_changes(known,a,b)))
-            if last and cfg.get('verifier') in ('transition','cohort','standalone'):
+            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral'):
                 row,events = opening_rows(root,path,n,last,ids,y,p,s,results,ARMS,truth['roster'],cfg['stages'][-1],
-                                          cohort=cfg['verifier']=='cohort',separate=cfg['verifier']=='standalone')
+                                          cohort=cfg['verifier'] in ('cohort','spectral'),
+                                          separate=cfg['verifier'] in ('standalone','spectral'))
                 openings.extend(row)
                 claims.extend(events)
             if last and cfg.get('verifier')=='expansion':
@@ -503,10 +506,16 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
-    if cfg.get('verifier')=='standalone':
-        from .join_outputs import diagnostics
+    costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
+             for p in cfg['paths']}
+    if cfg.get('verifier') in ('standalone','spectral'):
+        from .join_outputs import diagnostics,retention
+        costs['osr'] = read(root/'osr/complete.json')
+        if 'classifier_ref' in cfg:
+            write(out/'retention.json',retention(root,cfg,ids,y,results,truth['roster'],ARMS))
+        training = root if cfg['verifier']=='spectral' else root.parent/cfg['fusion_ref']
         write(out/'components.json',diagnostics(root,cfg,ids,y,results))
-        write(out/'source.json',dict(paired=read(root.parent/cfg['fusion_ref']/'source-paired/frozen.json')))
+        write(out/'source.json',dict(paired=read(training/'source-paired/frozen.json')))
     if persistent:
         write(out/'persistent.json',persistent)
     if openings:
@@ -534,7 +543,7 @@ def score(root,cfg):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,joint_verifier=bool(overlap),
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
-         costs={p:read(root/p/'complete.json') for p in (['osr'] if cfg.get('verifier')=='standalone' else [])+cfg['paths']},builder=read(data/'built.json')))
+         costs=costs,classifier_ref=cfg.get('classifier_ref'),builder=read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 
 

@@ -13,7 +13,7 @@ def load(root):
     require(summary['complete'] and summary['predictions']==8 and summary['queries']==1728,
             'Both full registration paths must close before source scoring')
     records = {}
-    shared = summary.get('joint_verifier',False)
+    shared = summary.get('joint_verifier',False) or 'osr' in summary['costs']
     for path in (['paired'] if shared else ['raw','dura']):
         folder = root/('source-'+path)
         marker = read(folder/'blind.json')

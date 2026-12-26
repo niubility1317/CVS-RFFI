@@ -16,13 +16,17 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
-    require(cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']],'Unexpected job')
+    spectral = cfg['verifier']=='spectral'
+    require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
-        from .portable import Membership,SPACE,ARMS,PRIMARY
-        from .fusion import extract
-        folder = root.parent/cfg['fusion_ref']/'source-paired'
+        if spectral:
+            from .spectral import Membership,SPACE,ARMS,extract
+        else:
+            from .portable import Membership,SPACE,ARMS
+            from .fusion import extract
+        folder = (root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']=='fusion' and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==('spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==t['OE_rows']==0
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
@@ -65,7 +69,7 @@ def run(path,config):
         f = mapping(iq)
         t1 = perf_counter()
         if is_gate:
-            state = Membership.register(tx,added,f.reshape(len(tx),5,43,320),state,
+            state = Membership.register(tx,added,f.reshape(len(tx),5,Membership.depth,320),state,
                                         params if state is None else None,space=SPACE)
         else:
             state = R17B.register(tx,added,f,y,fixed,path,state)

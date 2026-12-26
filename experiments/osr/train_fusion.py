@@ -24,13 +24,15 @@ def paired_bank(src,role,cfg,rt):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    if cfg['verifier']=='shared_negative':
+    if cfg['verifier']=='spectral':
+        from .spectral import Spectral as Model,ARMS,source_fit,extract
+    elif cfg['verifier']=='shared_negative':
         from .shared_negative import SharedNegative as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='quality':
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative') and path=='dura' and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral') and path==('osr' if cfg['verifier']=='spectral' else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -55,7 +57,7 @@ def run(path,config):
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative'):
+    if cfg['verifier'] in ('quality','shared_negative','spectral'):
         prior = root.parent/cfg['fusion_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']=='fusion' and base['path']=='paired' and base['parent']==cfg['parent']
@@ -79,7 +81,7 @@ def run(path,config):
     supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
-    state = Model.register(descriptors(inputs,ix[supp]).reshape(6,5,43,320),params=params)
+    state = Model.register(descriptors(inputs,ix[supp]).reshape(6,5,feature.shape[1],320),params=params)
 
     def predict(tag,f,ids):
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
@@ -98,4 +100,5 @@ def run(path,config):
 
 if __name__=='__main__':
     run(*sys.argv[1:])
-    os.execv(sys.executable,[sys.executable,'-u','-m','experiments.osr.gallery_predict',*sys.argv[1:]])
+    worker = 'separate_predict' if sys.argv[1]=='osr' else 'gallery_predict'
+    os.execv(sys.executable,[sys.executable,'-u','-m','experiments.osr.'+worker,*sys.argv[1:]])

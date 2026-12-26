@@ -6,7 +6,7 @@ from .portable import ARMS,PRIMARY,SPACE
 from .r17_adapter import VERSION
 
 
-def join(g,f,split):
+def join(g,f,split,arms=ARMS):
     """No candidate confidence or category affects the membership margins."""
     ids,names = g['ids'],g['names']
     n = len(names)
@@ -16,16 +16,26 @@ def join(g,f,split):
     index = np.array([names.tolist().index(name) for name in f['names']])
     z,y,s = f['logits'],f['y'],g['score']
     require(z.shape==(len(ids),n) and np.isfinite(z).all() and np.array_equal(z.argmax(1),y)
-            and tuple(g['arms'])==ARMS and s.shape==(len(ids),len(ARMS)) and np.isfinite(s).all(),
+            and tuple(g['arms'])==arms and s.shape==(len(ids),len(arms)) and np.isfinite(s).all(),
             'Malformed completed outputs')
     return index[y],s
 
 
+def classifier_root(root,cfg):
+    return root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root
+
+
 def verify_outputs(root,cfg):
+    heads = classifier_root(root,cfg)
+    if cfg['verifier']=='spectral':
+        from .spectral import SPACE as space,ARMS as arms
+        groups = 4
+    else:
+        space,arms,groups = SPACE,ARMS,1
     records = {}
     for path in ['osr',*cfg['paths']]:
-        a = read(root/path/'complete.json')
-        require(a['path']==path and a['module']==(SPACE if path=='osr' else VERSION)
+        a = read((root if path=='osr' else heads)/path/'complete.json')
+        require(a['path']==path and a['module']==(space if path=='osr' else VERSION)
                 and a['model_seed']==cfg['seed'] and a['parent']==cfg['parent'] and not a['query_fit']
                 and not a['truth_read'] and [r['split'] for r in a['records']]==cfg['splits'],
                 'Missing or incompatible independent output')
@@ -34,25 +44,30 @@ def verify_outputs(root,cfg):
         with np.load(root/'osr'/f'pred-{n}.npz',allow_pickle=False) as g:
             if ids is None:
                 ids = g['ids']
-            require(str(g['space'])==SPACE and len(g['names'])==n and g['names'].tolist()[:len(names)]==names
-                    and np.array_equal(ids,g['ids']) and g['evidence'].shape==(len(ids),n)
+            require(str(g['space'])==space and len(g['names'])==n and g['names'].tolist()[:len(names)]==names
+                    and np.array_equal(ids,g['ids']) and g['evidence'].shape==(len(ids),groups*n)
                     and 'logits' not in g and 'y' not in g,'Broken independent gate')
             names = g['names'].tolist()
             for path in cfg['paths']:
-                with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                with np.load(heads/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(str(f['version'])==VERSION and str(f['arm'])==('B_R' if n==6 else 'full')
                             and 'score' not in f,'Unexpected classifier')
-                    records[path,n] = join(g,f,sid)
+                    records[path,n] = join(g,f,sid,arms)
     return ids,records
 
 
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
+    heads = classifier_root(root,cfg)
+    if cfg['verifier']=='spectral':
+        from .spectral import ARMS as arms,PRIMARY as primary
+    else:
+        arms,primary = ARMS,PRIMARY
     rows = []
     for n in cfg['stages']:
         for path in cfg['paths']:
             p,s = results[path,n]
-            with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as f:
+            with np.load(heads/path/f'pred-{n}.npz',allow_pickle=False) as f:
                 z,h = f['logits'],f['raw_scores']
                 require(np.array_equal(ids,f['ids']) and z.shape==h.shape,'Broken pre-composition fields')
                 if n>6:
@@ -60,8 +75,30 @@ def diagnostics(root,cfg,ids,y,results):
                 for label,mask in [('hit',p==y),('miss',(y<n)&(p!=y)),('unknown',y>=n)]:
                     if mask.any():
                         rows.append(dict(path=path,n=n,group=label,count=int(mask.sum()),
-                            accepted=int((mask&(s[:,ARMS.index(PRIMARY)]>=0)).sum()),
+                            accepted=int((mask&(s[:,arms.index(primary)]>=0)).sum()),
                             pre_peak=float(h[mask].max(1).mean()),post_peak=float(z[mask].max(1).mean()),
                             zero_post_peak=int((z[mask].max(1)==0).sum()),
                             valid=float(f['valid'][mask].mean()) if n>6 else None))
+    return rows
+
+
+def retention(root,cfg,ids,y,results,roster,arms):
+    # Score-side decomposition only, on a registered panel with identical query IDs.
+    rows = []
+    for n in cfg['stages']:
+        now = results['dura',n][1]
+        with np.load(classifier_root(root,cfg)/'osr'/f'pred-{n}.npz',allow_pickle=False) as old:
+            require(np.array_equal(ids,old['ids']) and str(old['split'])==cfg['splits'][cfg['stages'].index(n)],
+                    'Unpaired OSR reference')
+            for k in ['joint','event_odds']:
+                prior = old['score'][:,old['arms'].tolist().index(k)]
+                require(np.array_equal(now[:,arms.index(k)]>=0,prior>=0),'Reference gate decision changed')
+            ref = prior>=0
+        for j in range(len(roster)):
+            m = y==j
+            role = 'known' if j<n else 'future' if j<cfg['stages'][-1] else 'permanent'
+            for flag in (True,False):
+                match = m&(ref==flag)
+                rows.append(dict(n=n,tx=roster[j],role=role,prior=flag,count=int(match.sum()),
+                            **{arm:int((match&(now[:,i]>=0)).sum()) for i,arm in enumerate(arms)}))
     return rows
