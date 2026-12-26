@@ -1,0 +1,45 @@
+{
+  "paired": {
+    "path": "paired",
+    "model": "fusion",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fit_probes": 6912,
+    "fits": {
+      "raw_only": {
+        "features": 51,
+        "iterations": 33,
+        "start": 0.6931471805599453,
+        "end": 0.315225829820396
+      },
+      "restored_only": {
+        "features": 51,
+        "iterations": 28,
+        "start": 0.6931471805599453,
+        "end": 0.20629763852729924
+      },
+      "joint": {
+        "features": 102,
+        "iterations": 42,
+        "start": 0.6931471805599453,
+        "end": 0.19111529943455885
+      },
+      "change": {
+        "features": 141,
+        "iterations": 45,
+        "start": 0.6931471805599453,
+        "end": 0.1824853180643969
+      }
+    },
+    "solve_seconds": 6.514665983617306,
+    "train_seconds": 16.873482660390437,
+    "source_gpu_mib": 52.0
+  }
+}

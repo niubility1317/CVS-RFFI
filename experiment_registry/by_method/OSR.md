@@ -21,3 +21,4 @@
 |OSR 局部误匹配尾部与注册次序重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r13/report.md)|
 |OSR 频偏补偿与冻结网络频移响应|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r14/report.md)|
 |OSR 频偏近邻负例加权与似然修正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r15/report.md)|
+|OSR 同包原始与恢复特征融合及变化方向|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r16/report.md)|
