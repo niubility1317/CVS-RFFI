@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:21:24+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:22:14+00:00", "status": "RUNNING", "note": "VERIFIED。已完成归档比较和编译。调度器 1491283。十行 PID 依次为 1491301、1491376、1491480、1491694、1491769、1491845、1491920、1492057、1492147、1492224，实际物理卡为 2、3、4、5、6、7、0、1、2、3，读回显存 350 至 386 MiB。开集队列无就绪任务时按实测余量补位。核对每行 CWD、原观测 S0Q0 命令、真实权重无查询检查和日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:25:24+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:25:27+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:26:08+00:00", "status": "ANALYZED", "note": "MIX01 十单元 H 65.462%，20 个波形留出折均为正。首次新类相对 R13 −4.265 个百分点，独立 P0 未通过。", "evidence": ["report.md"], "row_id": null}

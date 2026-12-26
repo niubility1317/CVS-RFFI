@@ -34,13 +34,47 @@ def records(root, key, number):
     return rid,rows,scores
 
 
+def independent_rows(root):
+    panel = [
+        ('R33','R31','20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33'),
+        ('R35','R34','20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35'),
+        ('R37','R36','20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37'),
+        ('R39','R38','20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39'),
+    ]
+    lines = ['## 原观测复验一览',
+             '复验按面板分别判定。各面板接收机、任务或模型种子不同，部分物理记录重合。表内增益只相对同一行的匹配对照计算，跨行比较仅供描述。分数与保持率用百分数，差值和损失用百分点。',
+             '|复验|主版|单元|H|对 R42|对 R13|旧类损失|原旧最低保持|历史新增最低保持|最差本批差|留出旧类差|本批域差|P0|',
+             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
+    for tag,method,rid in panel:
+        folder = root/'automation_reports/CV-SincNet'/rid
+        if not (folder/'results/verdict.json').exists():
+            continue
+        v = json.loads((folder/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        cells = len(json.loads((folder/'experiment.json').read_text(encoding='utf-8'))['rows'])
+        deficits = [name for name,failed in (
+            ('对 R42',v['gain42']<1),('对 R13',v['gain13']<=0),('本批',min(v['batch'])<-.5),
+            ('损失',v['loss']>8),('原旧保持',min(v['old'])<95),('历史保持',min(v['historical'])<90))
+                    if failed]
+        if bool(deficits)==v['P0']:
+            raise ValueError(f'Inconsistent P0 decision in {rid}')
+        ref = '../automation_reports/CV-SincNet/'+rid
+        status = '未过'+'、'.join(deficits) if deficits else '通过'
+        lines.append(f'|[{tag}]({ref}/report.md)|[{method}]({ref}/comparison.html)|{cells}|{v["H"]:.3f}|'
+                     f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|{min(v["old"]):.3f}|'
+                     f'{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|{v["heldout"]:+.3f}|'
+                     f'{v["heldout_batch"]:+.3f}|{status}|')
+    lines.append('最后两列分差取自固定分类预算的波形核留出消融。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
+    return lines
+
+
 def render(root):
     data = [(tag,arm,label,records(root,key,tag)) for tag,key,arm,label in RUNS]
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
-             '本页汇总已完成独立评分的开发实验。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。历史双路径实验的两条路径使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。',
-             '## 各版主方法',
+             *independent_rows(root),
+             '## 原观测与历史开发结果',
+             '开发实验均已完成独立评分。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。历史双路径实验的两条路径使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。',
              '表中 H、召回、保持率用百分数表示，损失及差值单位为百分点。保持率列取各相邻阶段均值中的最小值。按预先声明的主版汇总，具体处理路径、阶段、消融、逐设备与逐场景结果可从报告进入。',
              '|版本|方法|输入|旧类|新类|H|对 R42|对 R13|旧类损失|旧类最低保持|历史新增最低保持|最差本批差|P0|',
              '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
@@ -92,6 +126,17 @@ def render(root):
                   f'旧类损失 {v["loss"]:.3f} 个百分点，原旧和历史新增最低保持 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最弱本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
                   f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
                   f'波形消融中，加入新类的域信息使留出旧类和本批分别变化 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
+    broad = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39'
+    if (broad/'results/verdict.json').exists():
+        v = json.loads((broad/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        target = '../automation_reports/CV-SincNet/'+broad.name
+        parts += ['', '### 全部开发外接收机的原观测复验',
+                  f'[R39 结果与成本]({target}/report.md) · [逐单元对比]({target}/comparison.html)',
+                  'R38 固定原版。P02 和 P03 的 MIX01，2-1、20-1、7-14、7-7、8-8，模型 2026092702。末轮 262,664 条。'
+                  f'十单元等权 H {v["H"]:.3f}%，比原 R42、R13 与 R31 分别变化 {v["gain42"]:+.3f}、{v["gain13"]:+.3f}、{v["gain31"]:+.3f} 个百分点。'
+                  f'旧类累计损失 {v["loss"]:.3f} 个百分点，旧类与历史新增最低保持 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最弱本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
+                  f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
+                  f'互补留出度量中，联合估计使留出旧类和本批分别变化 {v["heldout"]:+.3f} 与 {v["heldout_batch"]:+.3f} 个百分点。']
     confirm = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26'
     if (confirm/'results/verdict.json').exists():
         v = json.loads((confirm/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']

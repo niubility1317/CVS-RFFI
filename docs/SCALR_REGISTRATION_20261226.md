@@ -129,6 +129,16 @@ state = Registration.load(folder, readout="survival", n=20, policy_dir=folder,
 result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
 ```
 
+## R39 五台接收机的原观测入口
+
+[R39](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/report.md) 的原观测状态位于 `runs/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/S0Q0/<物理池>/MIX01/<接收机>`。物理池 P02 或 P03，接收机 2-1、20-1、7-14、7-7 或 8-8。使用 2026092702 的 PAMF、同种子 C4/C8 原观测投影与源类表。每次只使用对应单元的 folder。
+
+```python
+state = Registration.load(folder, readout="relative", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
