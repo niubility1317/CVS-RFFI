@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='wave':
+        from .milkr import scalr_wave
+        return scalr_wave
     if cfg.get('solver')=='quality':
         from .milkr import scalr_quality
         return scalr_quality
@@ -38,7 +41,7 @@ def correction(cfg):
 
 
 def parent_solver(cfg):
-    return {'quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+    return {'wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
 
 
 def arms(cfg):
@@ -86,11 +89,14 @@ def bindings(cfg, rt, u):
     return cap, m['capsule_id']
 
 
-def mapping(reader, bridge, engine, columns, iq, batch):
+def mapping(reader, bridge, engine, columns, iq, batch, *, include_wave=False):
     if engine is not None:
         iq = _restore(engine, iq, 'cuda:0', batch, True)
     features, _ = orbit_features(reader, iq, 'cuda:0', batch, True)
-    return bridge.transform(features, restored=engine is not None, old_columns=columns)
+    mapped = bridge.transform(features, restored=engine is not None, old_columns=columns)
+    if include_wave:
+        mapped['observed_iq'] = iq
+    return mapped
 
 
 def matched(directory, capsule, spec, arm, path, stage, seed):
@@ -199,7 +205,31 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver']=='quality' and n:
+            if cfg['solver']=='wave':
+                wave_iq = task['support_x'][cut:]
+                if engine is not None:
+                    wave_iq = _restore(engine,wave_iq,'cuda:0',cfg['shots'],True)
+                feature_s = perf_counter()-tic
+                committee,correction_state = None,None
+                delta = 0
+                tic = perf_counter()
+                if n:
+                    source_dir = Path(rt['project'])/'runs'
+                    vote_file = task_dir(source_dir/cfg['committee_support'],path,u)/f'resample-{n}.npz'
+                    rule_file = task_dir(source_dir/transfer,path,u)/f'pressure-{n}.npz'
+                    committee = cohort.pressure.votes.Committee.load(vote_file,states)
+                    correction_state = cohort.pressure.Pressure.load(rule_file,states.version)
+                    delta = vote_file.stat().st_size+rule_file.stat().st_size
+                reload_s += perf_counter()-tic
+                tic = perf_counter()
+                wave = cohort.Wave.append(states,wave_iq,policies[-1][0] if n else None)
+                fit_s = perf_counter()-tic
+                file = out/f'wave-{n}.npz'
+                wave.save(file)
+                policies.append((cohort.Wave.load(file,states),committee,correction_state))
+                delta += file.stat().st_size
+                diag = dict(feature_s_shared=feature_s,wave_bytes=file.stat().st_size)
+            elif cfg['solver']=='quality' and n:
                 pressure_file = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'pressure-{n}.npz'
                 base_pressure = cohort.pressure.Pressure.load(pressure_file,states.version)
                 reload_s += perf_counter()-tic
@@ -314,7 +344,8 @@ def predict(config, index, path):
     pos = np.full(len(bank), -1, np.int64)
     pos[union] = np.arange(len(union))
     tic = perf_counter()
-    f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'])
+    f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'],
+                include_wave=cfg.get('solver')=='wave')
     print('FEATURES', path, len(union), flush=True)
     feature_seconds = perf_counter()-tic
     tic = perf_counter()
