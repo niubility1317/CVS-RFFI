@@ -2,7 +2,7 @@
 
 **拒识器可在没有身份提名时独立注册和判断。** 当前域适应与增量分类模块按用户指定使用 [SCALR R17B 主版](PAMF_PHASE2_SCALR_CONTINUOUS_20261213.md)。更新分类模块时保留独立拒识器和原始拒识输出，按同批设备、同一单包重新联合评分。所有结果均为开发证据。
 
-[接口实现](../experiments/osr/portable.py) · [R17B 适配器](../experiments/osr/r17_adapter.py) · [独立执行入口](../experiments/osr/separate_predict.py) · [后置对齐](../experiments/osr/join_outputs.py) · [r21 实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md) · [交互表](OSR_DEVELOPMENT_20261226.html)
+[r44 注册重放](#从源端参数独立注册和增量更新) · [接口实现](../experiments/osr/portable.py) · [R17B 适配器](../experiments/osr/r17_adapter.py) · [独立执行入口](../experiments/osr/separate_predict.py) · [后置对齐](../experiments/osr/join_outputs.py) · [r21 实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md) · [交互表](OSR_DEVELOPMENT_20261226.html)
 
 ## 两个模块如何协作
 
@@ -408,3 +408,47 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.replicates.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.125%，恢复正确损失 9.13 个百分点，P0 仍未通过。
+
+### 从源端参数独立注册和增量更新
+
+本例只依赖 [r44 拒识器](../experiments/osr/replicates.py)、本版的源端表和合法支持。第一批传入源参数，随后只向前一版追加本批新设备。实际接入时将示例中按批切出的设备名、物理 ID 和特征换成当期获准的注册资料，特征形状为 `[新增设备数,5,57,320]`。当前实现每批至少需要两台。域适应与增量分类可以独立更新。若注册集合发生变化，两边应使用同一批获准设备和标识，联测时按设备名对齐。若更换了拒识器前端或特征定义，则另建拒识状态。
+
+下面从保存的状态中只取本批注册数据进行重放，用完整快照作对照。单包拒识完成后逐个切换提名，只改变展示的候选和相应的身份统计。请在 OSR 工作树根目录的独立 Python 进程中运行。
+
+```python
+from pathlib import Path
+import sys
+import numpy as np
+from experiments.osr.replicates import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r44")
+with np.load(folder / "source-paired/basis.npz", allow_pickle=False) as f:
+    params = {"table": f["table"]}
+
+previous = None
+for n in (6, 11, 16, 26):
+    frozen = Membership.load(folder / f"osr/state-{n}.npz")
+    i = 0 if previous is None else len(previous.names)
+    updated = Membership.register(
+        frozen.names[i:], frozen.ids[5*i:], frozen.gate.x[i:],
+        previous=previous, params=params if i == 0 else None, space=SPACE,
+    )
+    assert updated.names == frozen.names and updated.ids == frozen.ids
+    np.testing.assert_array_equal(updated.gate.x, frozen.gate.x)
+    np.testing.assert_allclose(updated.gate.cuts, frozen.gate.cuts, rtol=0, atol=1e-10)
+    probes = frozen.gate.x.reshape(5*n, 57, 320)
+    a, _ = updated.scores(probes, space=SPACE)
+    b, _ = frozen.scores(probes, space=SPACE)
+    np.testing.assert_allclose(a, b, rtol=0, atol=1e-10)
+    np.testing.assert_array_equal(a >= 0, b >= 0)
+    d = updated.verify_one(probes[-1], space=SPACE)
+    for name in reversed(updated.names):
+        merged = updated.attach(d, name)
+        assert (merged["accepted"], merged["margin"]) == (d["accepted"], d["margin"])
+    print(n, a.size, np.max(abs(updated.gate.cuts-frozen.gate.cuts)), np.max(abs(a-b)))
+    previous = updated
+
+assert not any("scalr" in k.lower() or "r17_adapter" in k for k in sys.modules)
+```
+
+实测四阶段共比较 2360 个分数，包含八种拒识配置和各阶段全部注册支持。Windows 本地重放与 N607 保存的阈值最大绝对差约为 8.88×10⁻¹⁵，分数约为 7.11×10⁻¹⁵，接收与拒绝完全一致。每个阶段另取一条支持作为单包示例，依次连接该阶段所有提名，合计 59 次，拒识决定和分数均未变化。这是独立性检查，跨日开集表现见[第 44 轮独立评分](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r44/report.md)。
