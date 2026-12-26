@@ -19,6 +19,8 @@ def methods(cfg):
         from .handover import ARMS,PRIMARY
     elif cfg.get('verifier')=='revocation':
         from .revocation import ARMS,PRIMARY
+    elif cfg.get('verifier')=='endpoint':
+        from .endpoint import ARMS,PRIMARY
     elif cfg.get('verifier')=='removal':
         from .removal import ARMS,PRIMARY
     elif cfg.get('verifier')=='order':
@@ -259,7 +261,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
 
 
 def verify_predictions(root,cfg):
-    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'):
         from .join_outputs import verify_outputs
         return verify_outputs(root,cfg)
     ARMS,_ = methods(cfg)
@@ -310,7 +312,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -389,7 +391,7 @@ def score(root,cfg):
                             gain_vs_R42=int((known&accepted&correct&(old!=y)).sum()),
                             loss_vs_R42=int((known&accepted&~correct&(old==y)).sum()),
                             total_disagreements=int((known&(candidate!=old)).sum())))
-            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'):
+            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'):
                 with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
                     for control in ('cosine','robust_local'):
@@ -409,11 +411,11 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         **unknown_changes(known,a,b)))
-            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'):
+            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'):
                 row,events = opening_rows(root,path,n,last,ids,y,p,s,results,ARMS,truth['roster'],cfg['stages'][-1],
                                           cohort=cfg['verifier'] in ('cohort','spectral','window','tangent','twins','calendar','calibration'),
-                                          separate=cfg['verifier'] in ('standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'),
-                                          entry=cfg['verifier'] in ('admission','order','removal','revocation','handover'),
+                                          separate=cfg['verifier'] in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'),
+                                          entry=cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover'),
                                           reordered=cfg['verifier']=='order')
                 openings.extend(row)
                 claims.extend(events)
@@ -533,7 +535,7 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
              for p in cfg['paths']}
-    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','revocation','handover','window','tangent','twins','calendar','calibration'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','twins','calendar','calibration'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')
         if 'classifier_ref' in cfg:
@@ -551,7 +553,7 @@ def score(root,cfg):
             from .join_outputs import revocations
             training = root.parent/cfg['spectral_ref']
             write(out/'revocations.json',revocations(root,cfg,ids,y,results,truth['roster'],ARMS))
-        if cfg['verifier'] in ('order','removal'):
+        if cfg['verifier'] in ('order','removal','endpoint'):
             training = root.parent/cfg['spectral_ref']
         if cfg['verifier']=='admission':
             from .join_outputs import entry_causes

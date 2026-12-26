@@ -75,6 +75,8 @@ def replay(h, counts, cuts, params, fit_last=False):
 
 
 class Removal(admission.Admission):
+    version = VERSION
+
     @classmethod
     def register(cls, batch, previous=None, params=None):
         state = super().register(batch, previous, params)
@@ -101,7 +103,7 @@ class Removal(admission.Admission):
     def load(cls, path):
         with np.load(path, allow_pickle=False) as f:
             counts = f['counts'].tolist()
-            if str(f['version']) != VERSION or f['support'].shape != (counts[-1], 5, DEPTH, 320):
+            if str(f['version']) != cls.version or f['support'].shape != (counts[-1], 5, DEPTH, 320):
                 raise ValueError('Incorrect winner-removal snapshot')
             params = dict(table=f['table'])
             for i, n in enumerate(counts[1:], 2):
