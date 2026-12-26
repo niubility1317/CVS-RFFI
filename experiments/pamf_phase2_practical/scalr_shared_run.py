@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def arms(cfg):
+    if cfg.get('solver')=='cold':
+        from .milkr.scalr_cold import MODES as cold_modes
+        return cold_modes
     if cfg.get('solver') == 'local':
         from .milkr.scalr_local import ARMS as candidates, HELD
         return (*ARMS, *candidates, *HELD)
@@ -288,7 +291,11 @@ if __name__ == '__main__':
         from .scalr_shared_dispatch import launch
         launch(args.config)
     elif args.action == 'predict':
-        predict(args.config, args.index, args.path)
+        if read(args.config).get('solver')=='cold':
+            from .scalr_cold_run import predict as cold_predict
+            cold_predict(args.config,args.index,args.path)
+        else:
+            predict(args.config, args.index, args.path)
     else:
         from .scalr_shared_score import score
         score(args.config)

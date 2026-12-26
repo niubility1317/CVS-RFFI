@@ -33,6 +33,7 @@ def csv_file(root, name, records):
 def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
+    cold = cfg.get('solver')=='cold'
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
@@ -108,7 +109,7 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in ('R42','parallel','identity','old','joint'):
+                    for ref in (('identity','joint') if cold else ('R42','parallel','identity','old','joint')):
                         right = table[ref] == y
                         for key, group in [('old',y<6), ('historical',(y>=6)&(y<cut)), ('added',y>=cut)]:
                             if group.any():
@@ -117,7 +118,7 @@ def score(config):
                                 pairs.append(dict(record, ref=ref, group=key, count=int(group.sum()),
                                              wins=wins, losses=losses, net=wins-losses,
                                              changed=int((group & (pred!=table[ref])).sum())))
-                for fold in range(2):
+                for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
                     prefix = ('layer_' if cfg.get('solver')=='local' else
                               'protect_' if 'previous_predictions' in cfg else '')
@@ -129,7 +130,8 @@ def score(config):
                 previous_q, prev, cut = q, table, 6+n
     for name, data in [('units',details), ('retention',groups), ('paired',pairs), ('costs',costs),
                        ('devices',device), ('slices',slices), ('heldout',shared)]:
-        csv_file(out, name+'.csv', data)
+        if data:
+            csv_file(out, name+'.csv', data)
     summary, verdict = [], {}
     for path in cfg['paths']:
         matrix = {}
@@ -144,6 +146,15 @@ def score(config):
                 summary.append(dict(path=path,n=n,arm=arm,units=len(rows),**avg))
         a = cfg['primary']
         last = matrix[20,a]
+        if cold:
+            ref = matrix[20,'identity']
+            delta = last['H']-ref['H']
+            gain_old = last['old']-ref['old']
+            gain_batch = last['added']-ref['added']
+            verdict[path] = dict(scope='C0', H=last['H'], delta=delta, old_delta=gain_old,
+                                 batch_delta=gain_batch, loss=last['loss'],
+                                 cold_pass=bool(delta>0 and gain_old>=0 and gain_batch>=-.5))
+            continue
         gain = last['H'] - matrix[20,'R42']['H']
         diff = last['H'] - matrix[20,'parallel']['H']
         batch = [matrix[n,a]['added']-matrix[n,'parallel']['added'] for n in cfg['sessions'][1:]]
