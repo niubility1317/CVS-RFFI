@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='admission':
+    if cfg['verifier']=='revocation':
+        from .revocation import SPACE as space,ARMS as arms
+        groups = 2
+    elif cfg['verifier']=='admission':
         from .admission import SPACE as space,ARMS as arms
         groups = 2
     elif cfg['verifier']=='spectral':
@@ -62,7 +65,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='admission':
+    if cfg['verifier']=='revocation':
+        from .revocation import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='admission':
         from .admission import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='spectral':
         from .spectral import ARMS as arms,PRIMARY as primary
@@ -148,3 +153,37 @@ def entry_causes(root,cfg,ids,y,results,arms):
                             entry_budget=int(budget.sum()),later_lost=int(lost.sum()),
                             budget_true_winner=int((budget&(w[b]==y)).sum())))
     return out
+
+
+def revocations(root,cfg,ids,y,results,roster,arms):
+    """Truth-side accounting for direct withdrawals and inherited exclusions."""
+    rows = []
+    floor = np.ones(len(ids),bool)
+    for i,n in enumerate(cfg['stages']):
+        last = cfg['stages'][i-1] if i else 0
+        s = results['dura',n][1]
+        r = s[:,4]>=0
+        floor &= s[:,2]>=0
+        require(np.all(~floor|r),'Control lost an all-global acceptance')
+        with np.load(root.parent/cfg['admission_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as original:
+            require(np.array_equal(original['ids'],ids) and str(original['split'])==cfg['splits'][i]
+                    and np.array_equal(original['score'][:,[0,1,2,3,5]]>=0,s[:,:5]>=0),
+                    'Original admission decisions changed')
+        for j in range(5,8):
+            accept = s[:,j]>=0
+            require(not (accept&~r).any(),'Renewal must be a subset of unchanged admission')
+            lost = r&~accept
+            prev = results['dura',last][1] if last else s
+            direct = lost&(prev[:,j]>=0)
+            inherited = lost&~direct
+            restored = (prev[:,4]>=0)&(prev[:,j]<0)&accept
+            for c,tx in enumerate(roster):
+                label = 'old' if c<6 else 'history' if c<last else 'batch' if c<n else 'future' if c<cfg['stages'][-1] else 'permanent'
+                m = y==c
+                count = lambda v:int((m&v).sum())
+                rows.append(dict(n=n,arm=arms[j],tx=tx,role=label,count=int(m.sum()),control=count(r),
+                     retained=count(accept),always=count(floor),always_removed=count(floor&lost),
+                     direct=count(direct),inherited=count(inherited),reopened=count(restored),
+                     correct_raw_lost=count(lost&(results['raw',n][0]==y)),
+                     correct_dura_lost=count(lost&(results['dura',n][0]==y))))
+    return rows

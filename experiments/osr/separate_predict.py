@@ -16,12 +16,15 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
-    reuse = cfg['verifier']=='admission'
+    reuse = cfg['verifier'] in ('admission','revocation')
     spectral = reuse or cfg['verifier']=='spectral'
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
-            from .admission import Membership,SPACE,ARMS,extract
+            if cfg['verifier']=='revocation':
+                from .revocation import Membership,SPACE,ARMS,extract
+            else:
+                from .admission import Membership,SPACE,ARMS,extract
             cache = root.parent/cfg['spectral_ref']
             frozen = read(cache/'osr/complete.json')
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']

@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='admission':
+    if cfg.get('verifier')=='revocation':
+        from .revocation import ARMS,PRIMARY
+    elif cfg.get('verifier')=='admission':
         from .admission import ARMS,PRIMARY
     elif cfg.get('verifier')=='spectral':
         from .spectral import ARMS,PRIMARY
@@ -238,7 +240,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
 
 
 def verify_predictions(root,cfg):
-    if cfg.get('verifier') in ('standalone','spectral','admission'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','revocation'):
         from .join_outputs import verify_outputs
         return verify_outputs(root,cfg)
     ARMS,_ = methods(cfg)
@@ -289,7 +291,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission','revocation'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -368,7 +370,7 @@ def score(root,cfg):
                             gain_vs_R42=int((known&accepted&correct&(old!=y)).sum()),
                             loss_vs_R42=int((known&accepted&~correct&(old==y)).sum()),
                             total_disagreements=int((known&(candidate!=old)).sum())))
-            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission'):
+            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission','revocation'):
                 with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
                     for control in ('cosine','robust_local'):
@@ -388,11 +390,11 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         **unknown_changes(known,a,b)))
-            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission'):
+            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission','revocation'):
                 row,events = opening_rows(root,path,n,last,ids,y,p,s,results,ARMS,truth['roster'],cfg['stages'][-1],
                                           cohort=cfg['verifier'] in ('cohort','spectral'),
-                                          separate=cfg['verifier'] in ('standalone','spectral','admission'),
-                                          entry=cfg['verifier']=='admission')
+                                          separate=cfg['verifier'] in ('standalone','spectral','admission','revocation'),
+                                          entry=cfg['verifier'] in ('admission','revocation'))
                 openings.extend(row)
                 claims.extend(events)
             if last and cfg.get('verifier')=='expansion':
@@ -511,12 +513,16 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
              for p in cfg['paths']}
-    if cfg.get('verifier') in ('standalone','spectral','admission'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','revocation'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')
         if 'classifier_ref' in cfg:
             write(out/'retention.json',retention(root,cfg,ids,y,results,truth['roster'],ARMS))
         training = root if cfg['verifier']=='spectral' else root.parent/cfg['fusion_ref']
+        if cfg['verifier']=='revocation':
+            from .join_outputs import revocations
+            training = root.parent/cfg['spectral_ref']
+            write(out/'revocations.json',revocations(root,cfg,ids,y,results,truth['roster'],ARMS))
         if cfg['verifier']=='admission':
             from .join_outputs import entry_causes
             training = root.parent/cfg['spectral_ref']
