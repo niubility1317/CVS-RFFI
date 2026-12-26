@@ -33,6 +33,8 @@ def run(path,config):
     elif cfg['verifier']=='precision':
         from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
         from .spectral import extract
+    elif cfg['verifier']=='conditional':
+        from .conditional import Conditional as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='competition':
         from .competition import Competitive as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='support_transfer':
@@ -57,7 +59,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -96,9 +98,9 @@ def run(path,config):
         extract = Extract(out)
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','precision','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','precision','twins','calendar') else 'fusion'
-        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition'):
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','precision','twins','calendar') else 'fusion'
+        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional'):
             source = 'relative'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
