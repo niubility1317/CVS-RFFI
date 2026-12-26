@@ -75,3 +75,26 @@ print(decision["arm"], decision["accepted"], decision["margin"])
 ```
 
 该示例只重载注册状态并测试单条接口。部署时用 `experiments.osr.spectral.extract(raw,restored,encoder)` 生成待验证记录。r23 重用 r22 的单包证据和合法支持，不接受域适应后的分类分数作为独立验证输入。r23 主版为 consensus，单设备赔率 peak_event 是同轮对照。两者都未达到 P0。见 [四频点实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r22/report.md)、[新增准入与历史保留上限](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/report.md)。
+
+## r24 和 r25 的撤销与接替
+
+两轮的独立前端都沿用 r22。r24 在每个新注册阶段重新检查旧赢家的竞争证据。r25 保持当前竞争分复核，在两套证据指向同一本批新设备、且匹配强度达标时允许接替。这里的“接替”只改变独立拒识器的接收决定，实际分类提名始终由 R17B 提供。复核和再次准入均只基于当前一包，不保留拒绝查询。
+
+|运行|加载模块|默认臂|状态目录|
+|---|---|---|---|
+|[r24](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r24/report.md)|`experiments.osr.revocation`|renew_both|`local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r24/osr`|
+|[r25](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r25/report.md)|`experiments.osr.handover`|handover_replay|`local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r25/osr`|
+
+```python
+from pathlib import Path
+from experiments.osr import handover, revocation
+
+base = Path("E:/type10-7/local_artifacts")
+for suffix, api in [("24", revocation), ("25", handover)]:
+    folder = base / ("20261226-phase2-osr-continual-wisig-s2026092701-r" + suffix)
+    model = api.Membership.load(folder / "osr/state-26.npz")
+    result = model.verify_one(model.gate.x[0, 0], space=api.SPACE)
+    print(result["version"], result["arm"], result["margin"])
+```
+
+示例中的注册特征仅检查接口。完整单包输入、可选身份展示与新增支持排列同前。r25 在 r24 当前竞争分撤销版上挽回了 36 条恢复提名正确记录，同时多放行了 20 条未知。两个版本均仅为开发方案，尚未满足 P0。

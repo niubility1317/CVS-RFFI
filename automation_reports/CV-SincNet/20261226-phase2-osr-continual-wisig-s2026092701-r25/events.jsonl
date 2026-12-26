@@ -1,0 +1,8 @@
+{"at": "2026-12-26T11:02:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:02:52+00:00", "status": "LOCAL_VERIFIED", "note": "16 项测试通过，六个冻结基准和重放条件复核。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:03:01+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:03:15+00:00", "status": "RUNNING", "note": "VERIFIED。物理 0，独立 OSR 进程及真实权重检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:03:28+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段预测和三种交接前后包含关系已核实，独立评分 576 行。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:04:11+00:00", "status": "ANALYZED", "note": "交接挽回末批 31/48 条，固定未知多误收 20 条，超出 2 个百分点限制。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:04:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段重载通过，逐条包含与诊断分解齐备。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:04:11+00:00", "status": "ANALYZED", "note": "主版较不交接多接对 36 条 DURA 已知，也多放行 20 条未知，P0 未通过。", "evidence": ["results/handover.csv"], "row_id": null}
