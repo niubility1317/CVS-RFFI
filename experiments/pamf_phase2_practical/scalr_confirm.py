@@ -36,7 +36,8 @@ def check_plan(cfg):
                 and len(cfg['units'])==2 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
                 {('P01','MIX03','1-1'),('P01','MIX03','14-7')},'Unexpected raw development condition')
         return
-    plans = {'confirm_guard':(2026092702,'MIX05',('2-1','20-1','7-14','7-7','8-8')),
+    plans = {'confirm_subband':(2026092703,'MIX06',('2-1','20-1','7-14','7-7','8-8')),
+             'confirm_guard':(2026092702,'MIX05',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_spectral':(2026092704,'MIX04',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_modulate':(2026092703,'MIX02',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_relative':(2026092702,'MIX01',('2-1','20-1','7-14','7-7','8-8')),
@@ -47,7 +48,7 @@ def check_plan(cfg):
         seed,episode,receivers = plans[cfg['solver']]
         require(cfg['solver']=='confirm_'+cfg['primary'] and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
                 and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==seed
-                and not {'previous_predictions','committee_support','wave_support',
+                and not {'previous_predictions','committee_support','wave_support','reference_run',
                          'anchor_support','pressure_support'}.intersection(cfg),'Invalid raw confirmation')
         require(len(cfg['units'])==2*len(receivers) and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
                 {(pool,episode,rx) for pool in ('P02','P03') for rx in receivers},'Unmatched receiver or episode')
@@ -272,7 +273,7 @@ def predict(config,index,path):
         collect = {a:[] for a in table if a not in row['files']}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
-            answers = (band_scores(state,batch) if state.readout=='subband' else
+            answers = (band_scores(state,batch,controls=cfg['solver']=='confirm_subband') if state.readout=='subband' else
                        spectral_scores(state,batch) if state.readout in ('spectral','guard') else
                        survival_scores(state,reference[:len(state.methods)],batch)
                        if compare_budgets or compare_relative else evaluate(state,batch))

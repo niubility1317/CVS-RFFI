@@ -69,7 +69,7 @@ def parent_solver(cfg):
 
 
 def arms(cfg):
-    if cfg.get('solver')=='subband':
+    if cfg.get('solver') in ('subband','confirm_subband'):
         from .scalr_confirm import SUBBAND_ARMS
         return SUBBAND_ARMS
     if cfg.get('solver')=='confirm_guard':
@@ -115,7 +115,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('subband','budget','frontier','prefix','quantile','survival','relative','modulate','spectral','guard','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
+    if cfg.get('solver') in ('subband','confirm_subband','budget','frontier','prefix','quantile','survival','relative','modulate','spectral','guard','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -569,7 +569,7 @@ if __name__ == '__main__':
         if read(args.config).get('solver')=='budget':
             from .scalr_budget_run import predict as budget_predict
             budget_predict(args.config,args.index,args.path)
-        elif read(args.config).get('solver') in ('subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
+        elif read(args.config).get('solver') in ('subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
             from .scalr_confirm import predict as confirm_predict
             confirm_predict(args.config,args.index,args.path)
         elif read(args.config).get('solver')=='cold':

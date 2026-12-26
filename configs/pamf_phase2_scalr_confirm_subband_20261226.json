@@ -1,0 +1,146 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092703,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "subband",
+  "solver": "confirm_subband",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "647ec96213bf0e46b2d90a1f",
+        "f1ecd50c9f4c8a2310eadfcc",
+        "867783e25b0a0113e17579b7",
+        "e72ea16433d48ac67170f3ac"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0198"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "bf90286915f7e9cac00aef88",
+        "a9e0ea8b856906580332bc33",
+        "5c22371d8ae2f6b47747e9b5",
+        "092a8fce714afd432c14d60e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0199"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "f05618615b916755342a9216",
+        "300c801b8654134e68dcaefd",
+        "c7eb2df6120e7cdf060b1648",
+        "8727a0e64a0ebc20f0ecc0c8"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0200"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "96e5041dc829923028d384ee",
+        "c633771375f6224c58e40a1b",
+        "0f7e0d6ff0245c59b2682983",
+        "bb1a9bff7522ffcccc2e27eb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0201"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX06",
+      "splits": [
+        "cf07681b4bb4d0a15426b5bd",
+        "ee44b385be5128ce68da21a2",
+        "d16461a91c3a4dca5c275259",
+        "ce6bf434e9923821087c95bc"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0202"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "d822f65f599fa2a432c069dd",
+        "640493a7fad653e77ef84baf",
+        "35b3a48e2f8369e3b2d435be",
+        "ad9cc4aeb179c4932c62a1ba"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0359"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "c69b7f362d03b3a3c4b49da2",
+        "ad09f8c3709ea58ecc2b08a0",
+        "7322cab012a78da3600dfa3c",
+        "701e56bd5a5fa99c2d814259"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0360"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "b7cb9af490022da48e6351ba",
+        "df58dfaa268ed72650c08d14",
+        "202b7f79d56533debbcbd5b4",
+        "2fb0999e31e5dd3bbbc2cfa5"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0361"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "a289b858fde3c2094abffca5",
+        "36e240609d50056dcda6465a",
+        "bda584586b422a6cc37a134b",
+        "d02180173bb1c30f1438a6b7"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0362"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX06",
+      "splits": [
+        "c5cfe2377b015bad9856bb7d",
+        "6169ac371655566b676e0edd",
+        "a5cfdd19e4d6f4cda789005f",
+        "95758db07c949ff929be5419"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0363"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "Ten fixed raw-only units. Report R43 matched deltas and individual attainment of +10% relative recall/H/F1, 100% retention and 10% reduced cumulative loss, plus original P0. Never replace the primary by an ablation.",
+  "restoration": false
+}
