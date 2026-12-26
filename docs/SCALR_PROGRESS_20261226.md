@@ -40,6 +40,14 @@ R31 原版，P02 和 P03 的 MIX06，2-1 接收机，模型 2026092704。两个�
 
 两折波形度量消融中，联合估计较仅旧类估计的留出旧类变化为 +3.184 个百分点，本批变化为 +1.458 个百分点。
 
+### 分组约束的独立复验
+
+[R35 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/report.md) · [逐单元视图](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/comparison.html)
+
+R34 原版。P02 与 P03 的 MIX07，20-1 和 7-14，模型 2026092703。末轮四单元共 105,744 条受扰原观测。H 为 67.618%，相对 R42、R13、R31 分别变化 +7.941、+7.432、+0.373 个百分点。旧类损失 8.705 个百分点，原旧与历史新增最低保持分别为 94.816% 和 93.283%，最差本批相对 R13 +3.196 个百分点。按预登记未通过独立 P0。
+
+固定波形度量读出的留出旧类增益为 +3.361 个百分点，本批变化 +1.209 个百分点。
+
 ## 历史双侧恢复独立复验
 
 [R26 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/report.md) · [独立单元对比](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/comparison.html)

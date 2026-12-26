@@ -101,6 +101,16 @@ result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes
 
 使用 2026092704 原 PAMF、同种子 R42 的原观测源桥和源类表。两个池从头注册，严格使用本池状态。单条预测输入只传一份受扰原观测。R32 在支持阶段技术失败，保留原目录，使用修复后的 R33。
 
+## R35 原观测分组约束复验
+
+[R35 复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/report.md) 的目录为 `runs/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/S0Q0/<物理池>/MIX07/<接收机>`。物理池 P02 或 P03，接收机 20-1 或 7-14，PAMF 和源桥均为 2026092703。取匹配单元的完整目录作为 folder。
+
+```python
+state = Registration.load(folder, readout="quantile", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。

@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:51:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:52:15+00:00", "status": "RUNNING", "note": "VERIFIED。传输与编译核实，调度器 1451068。物理 GPU 2、3、4、5 分别对应 PID 1451332、1451407、1451609、1451684，初始显存各 350 MiB。四行命令均指定 S0Q0、当前工作目录，真实模型无查询检查及独立注册日志已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:56:33+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:56:36+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:57:16+00:00", "status": "ANALYZED", "note": "更正 PREDICTIONS_COMPLETE 说明，四个 S0Q0 单元均已完整核实。总体 H 67.618%，共享留出旧类 +3.361 个百分点。首次旧类保持和累计损失未过 P0。", "evidence": ["report.md"], "row_id": null}
