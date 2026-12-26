@@ -468,3 +468,29 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 真实输入入口为 `experiments.osr.mirror.extract(raw, restored, encoder)[0]`，支持重放使用 r44 示例时须改为本版导入路径和目录。镜像统计依赖特定导频，LoRa 应使用通用接口和自身源端状态。
+
+## WiSig 和 LoRa 的同一单包接口
+
+[双波形试验](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/report.md) · [按方向比较](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/compare.html) · [实现](../experiments/osr/frames.py)
+
+从项目 OSR 工作树运行下列代码。每条记录使用一维复数数组。注册特征由本模块自动计算。LoRa Full 每包长 8192，WiSig G10 长 256。状态包含各自的设备和注册支持，两边使用同一算法，各自创建状态。下例以合成数据说明调用方式，末尾读回两个真实状态。
+
+```python
+from pathlib import Path
+import numpy as np
+from experiments.osr.frames import State, register
+
+rng = np.random.default_rng(7)
+def packets(n):
+    return rng.normal(size=(n, 5, 8192)) + 1j * rng.normal(size=(n, 5, 8192))
+
+prior = register(("a", "b"), list(range(10)), packets(2))
+current = register(("c", "d"), list(range(10, 20)), packets(2), previous=prior)
+print(current.verify_one(packets(1)[0, 0]))
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-shared-waveform-s2026092701-r01")
+for p in ("lora/0/state-8.npz", "wisig/1/state-4.npz"):
+    model = State.load(root / p)
+    print(model.length, model.sizes)
+```
+
+实际注册时传入真实且互斥的物理 ID，首次至少两台，每台五条。新状态用 `current.save(path)` 写入未占用路径。每次 `verify_one` 只接收单包和可选拒识规则，判定后再接入外部提名。该源端试验的严格准入拦住了本来希望接收的新设备，尚无部署性能结论。

@@ -1,0 +1,8 @@
+{"at": "2026-12-26T14:19:48+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T14:20:18+00:00", "status": "LOCAL_VERIFIED", "note": "双长度、角色隔离、距离复算、合成全矩阵通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:20:25+00:00", "status": "LANDED", "note": "VERIFIED。包校验与远端编译完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:20:36+00:00", "status": "RUNNING", "note": "VERIFIED。N607 PID 1788997，CPU，目录与命令正确，日志增长，LoRa 实包加载通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:21:33+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两侧共 12 个状态和 24 份预测，独立评分 288 行及 3072 行分组，已从设备计数复核。", "evidence": ["report.md"], "row_id": "OSR-shared"}
+{"at": "2026-12-26T14:23:16+00:00", "status": "ANALYZED", "note": "从支持留一复核准入失败，跨方向对比已完成。", "evidence": ["report.md"], "row_id": "OSR-shared"}
+{"at": "2026-12-26T14:23:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "12 份状态，24 份预测，288 个比较项，36 组交互筛选已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:23:17+00:00", "status": "ANALYZED", "note": "主版 LoRa 先拒后收 0/960、WiSig 0/320，扩库缺乏有效准入，方向差异明显。", "evidence": ["results/summary.csv"], "row_id": null}

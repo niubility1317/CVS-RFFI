@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261226-phase2-osr-shared-waveform-s2026092701-r01",
+  "group_id": "phase2-osr-shared-waveform",
+  "display_name": "通用单包拒识 · LoRa Full 与 WiSig G10 源端持续注册",
+  "description": "比较功率、帧差和帧中心化，按固定、全局、局部尺度和限额准入组成十二组。两接收机同机与互换配对。",
+  "kind": "diagnostic",
+  "stage": "Phase2-OSR-source-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "WiSig",
+    "LoRa"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261029-phase3-star-representation-s2026092701-r01",
+    "20261122-phase1-lora-full-aligned-data-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "GOAL_OSR 与用户要求的 LoRa 泛用性验证，仅读两侧 L_s",
+  "code": {
+    "commit": "6feb39c5fe2556dcc6eac4b8fe4249335183d386",
+    "checkout": "codex/osr-20261226",
+    "environment": "N607 CVS-RFFI Python 3.10.19, NumPy, SciPy, CPU single-thread",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-osr-shared-waveform-s2026092701-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full + WiSig G10",
+    "version": "lora_full_packets_v1 + STAR_REPRESENTATION_ROLE_COMPLETE",
+    "representation": "complex64 8192 @ 1MHz / 256 @ 25MHz",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md#OSR + configs/osr_waveform_source.json",
+    "physical_ids_ref": "L_s_metadata.npz/ids and cache/L/ids.npy, /home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01/*/*/private.npz",
+    "label_map_ref": "metadata y within each L_s only",
+    "source_receivers": [
+      "b200_1",
+      "b210_1",
+      "WiSig1",
+      "WiSig3"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "Source labels 0-9, 0-5, seeded permutation, last two permanently unknown",
+    "roles": {
+      "L_s": 9100,
+      "U_s": 0,
+      "V": 0
+    },
+    "train_ratio": "5-shot, 40 held records per device per receiver",
+    "capsule_id": "osr-source-lora-full-1226-r01 + osr-source-wisig-g10-1226-r01",
+    "split_id": [
+      "osr-source-lora-full-1226-r01-0-2",
+      "osr-source-lora-full-1226-r01-0-4",
+      "osr-source-lora-full-1226-r01-0-6",
+      "osr-source-lora-full-1226-r01-0-8",
+      "osr-source-lora-full-1226-r01-2-2",
+      "osr-source-lora-full-1226-r01-2-4",
+      "osr-source-lora-full-1226-r01-2-6",
+      "osr-source-lora-full-1226-r01-2-8",
+      "osr-source-wisig-g10-1226-r01-1-2",
+      "osr-source-wisig-g10-1226-r01-1-4",
+      "osr-source-wisig-g10-1226-r01-3-2",
+      "osr-source-wisig-g10-1226-r01-3-4"
+    ],
+    "validation_ref": "existing source contracts; enrollment leave-one-per-TX-out",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01/*/*/{batch-*,probe}.npz",
+    "leo_config_ref": "WiSig fixed G10 received / LoRa native source"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "held L_s predictive diagnostic only; no formal query",
+    "external_method_exception": null,
+    "claim_scope": "Independent standalone membership. No classifier, identification loss or P0 claim."
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [],
+    "contract_check_ref": "report.md + two source manifests",
+    "provenance_verdict": "No learned checkpoint; register with current L_s only",
+    "selection_rule": "centering plus guarded, fixed before predictions"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "OSR-01a2b13c",
+    "gpu_policy": "CPU analytic source diagnostic, no GPU claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-osr-shared-waveform-s2026092701-r01-release/run.log",
+    "local_artifact_root": "local_artifacts/20261226-phase2-osr-shared-waveform-s2026092701-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.waveform_source configs/osr_waveform_source.json",
+    "stop_rule": "Stop on bad roles, lengths, physical overlap, numerical errors or invalid output; no performance stop."
+  },
+  "expected_artifacts": [
+    "*/*/state-*.npz",
+    "*/*/pred-*.npz",
+    "complete.json",
+    "metrics.json",
+    "device.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "C",
+      "R",
+      "auc",
+      "fixed_far",
+      "registered",
+      "growth",
+      "opened",
+      "closed",
+      "conversion",
+      "b1",
+      "p95",
+      "fit",
+      "size"
+    ],
+    "dimensions": [
+      "dataset",
+      "enroll_rx",
+      "probe_rx",
+      "n",
+      "arm",
+      "tx",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01/*/*/pred-*.npz",
+    "scorer_ref": "experiments.osr.waveform_source score"
+  },
+  "rows": [
+    {
+      "row_id": "OSR-shared",
+      "method": "Log spectrogram 3 representations x 4 boundaries, centered_guarded primary",
+      "purpose": "primary",
+      "config_ref": "configs/osr_waveform_source.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01/complete.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": null,
+        "split": 2026122602,
+        "data": null,
+        "augmentation": null,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Only one deterministic source role split. No neural parameters, augmentation or stochastic inference. Run group seed denotes inherited WiSig bank.",
+      "k": 5,
+      "scenario": "LoRa native 2-4-6-8 + WiSig received 2-4, same/cross RX",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "5 labeled supports, no gradient steps; 288 rows",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-shared-waveform-s2026092701-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-osr-shared-waveform-s2026092701-r01-release/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.waveform_source configs/osr_waveform_source.json",
+      "expected_artifacts": [
+        "*/*/state-*.npz",
+        "*/*/pred-*.npz",
+        "complete.json",
+        "metrics.json",
+        "device.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-26T14:19:48+00:00"
+}
