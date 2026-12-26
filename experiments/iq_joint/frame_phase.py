@@ -1,7 +1,7 @@
 """Separate source-only phase references from deployment-time delay estimation."""
 import torch
 import frame_guard as base
-from frame_guard import PARENT, grouped, rms
+from frame_guard import PARENT, grouped, rms, wave_error
 from panel import FRAME_PHASE_ARMS as KEYS
 from ramp_field import reference_rotation
 from iq_inverse import delay

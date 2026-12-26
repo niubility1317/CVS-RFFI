@@ -31,6 +31,7 @@ class Tests(unittest.TestCase):
             def loss(k):
                 return q.objective(k,a,x,a,read(x),read(a),read,a,2)[1]
             corrected,control=loss("SFP1"),loss("SFP2")
+            torch.testing.assert_close(q.wave_error(a,x).mean(),control[1])
             self.assertLess(float(corrected[1]),.001)
             self.assertGreater(float(control[1]),1.)
             torch.testing.assert_close(corrected[2:],control[2:])
