@@ -392,3 +392,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.slope.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.75%，恢复正确损失 10.90 个百分点，P0 未通过。
+
+## r44 重复测量距离
+
+[第 44 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r44/report.md) 从原始和恢复波形中按时间平衡的两组周期估计谱特征。主版 replicate_event 保留估计误差修正后的有符号距离，pooled_event 使用两组特征均值的平方距离。形状仍为 57×320，但输入空间与 r43 不兼容，注册状态需由本版提取器重建。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.replicates import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r44")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.replicates.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.125%，恢复正确损失 9.13 个百分点，P0 仍未通过。

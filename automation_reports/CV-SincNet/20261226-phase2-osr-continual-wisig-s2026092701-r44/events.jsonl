@@ -1,0 +1,10 @@
+{"at": "2026-12-26T13:48:27+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:48:47+00:00", "status": "LOCAL_VERIFIED", "note": "12 项检查和独立复数外积、重放对照核验通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:48:55+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:52:57+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 7，命令、目录、进程、显存与无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:53:13+00:00", "status": "TRAINING_COMPLETE", "note": "两个 107 维版本均 34 次迭代，训练 24.63 秒，源留出 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:53:14+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源训练仅 1728 条 L_s，零目标输入及查询读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:55:24+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T14:01:34+00:00", "status": "ANALYZED", "note": "双组测量与修正距离对照完成。四阶段状态可重载，固定未知的三次误收净增均低于 2 个百分点。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T14:01:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:01:35+00:00", "status": "ANALYZED", "note": "六类低仰角城市修正比均值 AUROC 高 0.254 个百分点，拒识上限降至 20.85%。末轮 78.53% 接收，58.125% 拒识，恢复损失 9.13 个百分点。P0 未通过。", "evidence": ["results/deletion.csv"], "row_id": null}
