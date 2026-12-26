@@ -10,7 +10,7 @@ from experiments.pamf_phase2_practical.scalr_pilot import runtime, _freeze
 from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features, _restore, array_bytes, head_columns
 from experiments.pamf_phase2_practical.features import load_G
 from .predict import take, check
-from .gallery import Gallery,views,ARMS
+
 
 
 def candidate(file,ids,sid,n):
@@ -23,7 +23,13 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier']=='gallery','Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion'),'Wrong path or method')
+    if cfg['verifier']=='expansion':
+        from .expansion import Expansion as Model,features,ARMS
+    else:
+        from .gallery import Gallery as Model,views,ARMS
+        def features(mapped,orbit,iq):
+            return views(mapped,orbit)
     out = root/path
     out.mkdir()
     print('WORKER',os.getpid(),os.getcwd(),os.environ['CUDA_VISIBLE_DEVICES'],path,flush=True)
@@ -34,7 +40,7 @@ def run(path,config):
         if engine is not None:
             iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
-        return views(bridge.transform(f,restored=engine is not None,old_columns=columns),f)
+        return features(bridge.transform(f,restored=engine is not None,old_columns=columns),f,iq)
 
     probe = np.random.default_rng(90).normal(size=(2,2,256)).astype('f')
     require(np.isfinite(extract(probe)).all(), 'Path smoke failed')
@@ -57,10 +63,10 @@ def run(path,config):
         t0 = perf_counter()
         f = extract(iq)
         t1 = perf_counter()
-        verifier = Gallery.register(f.reshape(n-start,cfg['shots'],*f.shape[1:]),verifier)
+        verifier = Model.register(f.reshape(n-start,cfg['shots'],*f.shape[1:]),verifier)
         t2 = perf_counter()
         verifier.save(out/f'verifier-{n}.npz')
-        verifier = Gallery.load(out/f'verifier-{n}.npz')
+        verifier = Model.load(out/f'verifier-{n}.npz')
         times = []
         for _ in range(12):
             t = perf_counter()
@@ -86,7 +92,7 @@ def run(path,config):
         with (out/f'pred-{n}.npz').open('xb') as file:
             np.savez(file,ids=qids,y=y,score=s,evidence=ev,logits=z,nearest=d,arms=ARMS,split=sid)
         records.append(dict(classes=n,split=sid,added=len(new_ids),support_feature_s=t1-t0,
-          r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=verifier.proxies.tolist(),
+          r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=(verifier.cuts.tolist() if cfg['verifier']=='expansion' else verifier.proxies.tolist()),
           osr_bytes=(out/f'verifier-{n}.npz').stat().st_size,osr_runtime_arrays=array_bytes(verifier),
           b1_median_ms=float(np.median(times[2:])),b1_p95_ms=float(np.quantile(times[2:],.95)),
           b1_scope='path+PAMF+verification; R42 decision reused',

@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='gallery':
+    if cfg.get('verifier')=='expansion':
+        from .expansion import ARMS,PRIMARY
+    elif cfg.get('verifier')=='gallery':
         from .gallery import ARMS,PRIMARY
     else:
         from .verifier import ARMS,PRIMARY
@@ -107,7 +109,7 @@ def score(root,cfg):
     subsets = {'all':np.ones(len(y),bool)}
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
-    rows,devices,pairs = [],[],[]
+    rows,devices,pairs,changes = [],[],[],[]
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -146,6 +148,32 @@ def score(root,cfg):
                             corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                             prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                             prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if cfg.get('comparison_run'):
+                with np.load(root.parent/cfg['comparison_run']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
+                    require(np.array_equal(ids,ref['ids']) and np.array_equal(p,ref['y'])
+                            and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Comparison is not paired')
+                    b = ref['score'][:,list(ref['arms']).index('open_update')]>=0
+                    a = s[:,ARMS.index(PRIMARY)]>=0
+                    pairs.append(dict(path=path,n=n,arm=PRIMARY,control='r03_open_update',
+                        corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
+                        prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
+                        prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if last and cfg.get('verifier')=='expansion':
+                with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as current:
+                    win,gain = current['evidence'][:,-2:].T
+                before = results[path,last][1][:,ARMS.index(PRIMARY)]>=0
+                opening = ~before & (s[:,ARMS.index('refresh')]>=0)
+                gate = (win>=0)&(gain>=0)
+                accept = s[:,ARMS.index(PRIMARY)]>=0
+                require(np.array_equal(~before&accept, opening&gate),'Expansion outside authorized local region')
+                masks = dict(permanent=y>=cfg['stages'][-1],future=(y>=n)&(y<cfg['stages'][-1]),
+                             batch=(y>=last)&(y<n),historical=y<last)
+                for name,m in masks.items():
+                    changes.append(dict(path=path,n=n,role=name,count=int(m.sum()),
+                       proposed=int((m&opening).sum()),blocked_old_winner=int((m&opening&(win<0)).sum()),
+                       blocked_gain=int((m&opening&(win>=0)&(gain<0)).sum()),opened=int((m&opening&gate).sum()),
+                       opened_as_new=int((m&opening&gate&(p>=last)).sum()),
+                       lost_correct=int((m&opening&~gate&hit).sum()),gained_correct=int((m&opening&gate&hit).sum())))
             last = n
     for n in cfg['stages']:
         r,rs = results['raw',n]
@@ -163,6 +191,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if changes:
+        write(out/'changes.json',changes)
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
          costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(data/'built.json')))
