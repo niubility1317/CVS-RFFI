@@ -1,0 +1,5 @@
+{"at": "2026-12-26T12:59:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:59:43+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1688835，预测 PID 1688850、1688927 分别位于物理 GPU 2、3。已核对工作目录、配置、命令、GPU UUID、显存和日志增长，两行无查询探测通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:01:46+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:01:48+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:02:13+00:00", "status": "ANALYZED", "note": "原始观测双尺度相位核通过开发门槛。较 band_free 旧类损失少 0.395 个百分点，累计新类少 0.118 个百分点，H 增加 0.120 个百分点。", "evidence": ["report.md"], "row_id": null}

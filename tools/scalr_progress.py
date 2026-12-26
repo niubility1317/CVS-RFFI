@@ -23,6 +23,8 @@ RUNS = (
     ('R43','spectral','spectral','邻频相位与局部幅度'),
     ('R46','guard','guard','历史首选一致性保护'),
     ('R48','subband','subband','局部频带投影与稳定准入'),
+    ('R50','witness','witness','高阶投影与双向核对'),
+    ('R52','cycle','cycle','延迟相位与旧类核对'),
 )
 
 
@@ -48,6 +50,8 @@ def independent_rows(root):
         ('R44','R43','20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44'),
         ('R47','R46','20261226-phase2-scalr-confirm-guard-mix05-s2026092702-r47'),
         ('R49','R48','20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49'),
+        ('R51','R50','20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51'),
+        ('R53','R52','20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53'),
     ]
     lines = ['## 各轮预登记主版的原观测复验',
              '复验按面板分别判定。各面板接收机、任务或模型种子不同，部分物理记录重合。表内增益只相对同一行的匹配对照计算，跨行比较仅供描述。分数与保持率用百分数，差值和损失用百分点。',
@@ -71,7 +75,45 @@ def independent_rows(root):
                      f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|{min(v["old"]):.3f}|'
                      f'{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|{v["heldout"]:+.3f}|'
                      f'{v["heldout_batch"]:+.3f}|{status}|')
-    lines.append('最后两列为等分类预算的身份留出消融。R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
+    lines.append('最后两列为等分类预算的身份留出消融。R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
+    return lines
+
+
+def band_free_rows(root):
+    panel = [
+        ('R50 开发','witness','20261226-phase2-scalr-witness-mix03-s2026092701-r50'),
+        ('R51 复验','witness','20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51'),
+        ('R52 开发','cycle','20261226-phase2-scalr-cycle-mix03-s2026092701-r52'),
+        ('R53 复验','cycle','20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53'),
+    ]
+    lines = ['## R48 band_free 的后续优化',
+             '[逐接收机交互对比](SCALR_BAND_FREE_20261226.html)',
+             '每行只与同一批物理查询上的 band_free 比较。前后两列损失来自相同的六类起点。新类指标覆盖累计注册的全部 20 类，H 逐单元计算后取均值。召回和 H 以 % 计，损失及差值为百分点，降损比例为相对百分比。正的降损比例表示改善。',
+             '|运行|主版|单元|原损失|新损失|降损比例|基线新类召回|新类召回|新类差|H 差|原旧与新增同时改善|主方案判据|',
+             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
+    for label,method,rid in panel:
+        path = root/'automation_reports/CV-SincNet'/rid/'results'
+        if not (path/'verdict.json').exists():
+            continue
+        with (path/'summary.csv').open(encoding='utf-8-sig') as f:
+            s = {r['arm']:r for r in csv.DictReader(f) if r['n']=='20'}
+        with (path/'units.csv').open(encoding='utf-8-sig') as f:
+            u = {(r['pool'],r['rx'],r['arm']):r for r in csv.DictReader(f) if r['n']=='20'}
+        paired = [(v,u[p,rx,'band_free']) for (p,rx,key),v in u.items() if key==method]
+        both = sum(float(x['loss'])<float(y['loss']) and float(x['new'])>float(y['new']) for x,y in paired)
+        v = json.loads((path/'verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        a,b = s['band_free'],s[method]
+        old,new = float(a['loss']),float(b['loss'])
+        ref = '../automation_reports/CV-SincNet/'+rid
+        decision = '通过' if v['extend'] else '未通过'
+        lines.append(f'|[{label}]({ref}/report.md)|[{method}]({ref}/comparison.html)|{len(paired)}|'
+                     f'{old:.3f}|{new:.3f}|{100*(1-new/old):+.2f}%|{float(a["new"]):.3f}|{float(b["new"]):.3f}|'
+                     f'{v["delta_free"]["new"]:+.3f}|{v["delta_free"]["H"]:+.3f}|{both}/{len(paired)}|{decision}|')
+    lines += ['R51 在 MIX07 通过 P0。与同条件 band_free 相比，末轮累计新增提高 0.333 个百分点，旧类损失相对降低 3.10%，净多判对 737 条。十个单元累计新类均提高，七个单元同时降低了旧类损失。',
+              'R53 在 MIX08 的十个单元都降低了旧类损失并提高了累计新增。末轮旧类损失从 9.735 降到 8.400 个百分点，相对降低 13.72%，新增提高 1.485 个百分点，净多判对 3,974 条。P0 只差旧类损失超过上限的 0.400 个百分点。',
+              'R50 给局部频带匹配增加高阶核，再用多层身份读出核对前后两位候选。R52 从原始观测直接计算 80 点延迟相位，旧类的额外保护要求多层特征和延迟相位共同支持。两者保留原始 B 读出和每类 5 条的预算。',
+              '开发均用 P01 MIX03。复验按各自预登记的其他接收机、两池和种子重建，R51 使用 MIX07 和 04 种子，R53 使用 MIX08 和 03 种子。主方案要求 P0 通过、旧损降低、累计新类下降至多 0.5 个百分点。R52 还要求 H 严格提高。开发测试有历史披露，跨面板的差异包含任务与种子变化。',
+              '[注册支持内留一回放](SCALR_BAND_FREE_REPLAY_20261226.csv)仅供假设筛查。原顺序、交错顺序及固定随机顺序使用相同的支持，短序列也有重复，回放正确数按出现次数统计。正式预测前缀只使用截至当轮的本机支持。']
     return lines
 
 
@@ -189,6 +231,7 @@ def render(root):
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
+             *band_free_rows(root),
              *local_bands(root),
              '## R43 的原观测复验',
              'R43 的双谱核与历史排名保护在 [R44 十单元闭集联测](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md)通过独立 P0。K5、P02/P03、MIX04、模型种子 2026092704。末轮旧类 73.612%、新增 61.776%、H 67.081%。相对配对 R42 和 R13 提高 11.166、9.013 个百分点。最差一批新增仍领先 R13 2.872 个百分点。',
@@ -294,11 +337,11 @@ def render(root):
                   f'按预登记{"通过" if v["P0"] else "未通过"}独立 P0。',
                   f'只看波形度量的两折留出消融，联合估计较仅旧类估计的旧类与本批变化为 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
-              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。R48 为局部频带投影核留出。', '',
+              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。R48、R50 和 R52 分别使用原子带、高阶子带、子带与延迟相位联合核。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20','R28','R43','R48'):
+        if tag not in ('R18','R19','R20','R28','R43','R48','R50','R52'):
             continue
         rid,_,v = item
         values = [v.get(path,{}).get(k) for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
@@ -328,7 +371,7 @@ def render(root):
               '若目标特征写成身份均值加共享偏移和类内扰动，只有新增身份时，可将任意向量加到每个身份均值并从共享偏移扣除，观测不变。类内中心化能消去身份均值与平移，因此本线优先估计类内扰动，而不从无锚定的新设备单独推断绝对平移。',
               '设每类物理支持数为 K，群体身份数为 C。在每个身份均值未知时，类内残差的合计自由度为 C(K−1)。K=1 时该量为零。固定坐标下的联合核求解与分块更新可做数值比较。若重估残差白化，则所有已注册身份必须进入新坐标重算。递推保留历史判别会引入次序效应，需与等支持的次序对照分开评估。',
               '', '## 交付记录',
-              'R18 至 R49 共登记 31 次运行，R42 为既有正式基线编号。30 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
+              'R18 至 R53 共登记 35 次运行，R42 为既有正式基线编号。34 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
               'R41、R43、R44、R46 的报告正文曾把场景 0 至 3 与相同编号的日期合并，已从原始 slices.csv 按 axis=scene 重新汇总。原预测、逐单元汇总、P0 判据和身份留出表均保持。',
               '', '## 评测范围',
               'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。当前暂停双侧恢复目标，只评测原观测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。']

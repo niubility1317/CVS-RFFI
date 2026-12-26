@@ -1,0 +1,5 @@
+{"at": "2026-12-26T12:54:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:55:49+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1683835，十个预测 PID 1683868、1683945、1684020、1684207、1684287、1684377、1684452、1684529、1684607、1684743 按顺序使用物理 GPU 2、3、4、5、6、7、0、1、2、3。已核实每行 CWD、配置、命令、显存、真实权重无查询检查与日志增长。开集 r38 共享队列无等待。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:59:18+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:59:21+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:59:43+00:00", "status": "ANALYZED", "note": "十单元完整评分，旧类损失下降 0.253 个百分点，新类和 H 分别提高 0.333 和 0.312 个百分点，净多判对 737 条。", "evidence": ["report.md"], "row_id": null}

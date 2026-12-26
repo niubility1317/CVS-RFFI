@@ -1,0 +1,1057 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51",
+  "group_id": "phase2-scalr-independent",
+  "display_name": "R51 高频带投影与双向候选核对十单元复验",
+  "description": "两个物理池分别在五台开发外接收机上从头建立 R50，原观测单路径，换新模型种子和混合任务。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "Phase2",
+    "shared_covariance",
+    "raw_only",
+    "raw_only",
+    "raw_only",
+    "raw_only",
+    "raw_only",
+    "raw_only",
+    "raw_only"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261226-phase2-scalr-witness-mix03-s2026092701-r50",
+    "20261101-phase2-r42-mix16-mgpu-m4-r07"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User update 20261226, raw only. GOAL_SCALR.md with physical 2 and 3 preferred, OSR first, 0..7 eligible.",
+  "code": {
+    "commit": "2fe9fcdb1451c57823a2c73211bffa8025bb1ed3",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release"
+  },
+  "data": {
+    "dataset": "/home/szu2070436088/2510044040/CV-SincNet/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "eq1 first256 float64 raw -> original FP32 unit-RMS -> fixed practical residual/post_sync/no additional EQ",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "2-1",
+      "20-1",
+      "7-14",
+      "7-7",
+      "8-8"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX07:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX07:20-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX07:7-14",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX07:7-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX07:8-8",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX07:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX07:20-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX07:7-14",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX07:7-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX07:8-8"
+    ],
+    "split_id": {
+      "P02": {
+        "2-1": {
+          "5": [
+            "7ff97c82b7f4dca7de1fa01d",
+            "af62e6927004059490a52ce8",
+            "49390a46ad579dc107ddfd85",
+            "89fce565afd1b84c545078b2"
+          ]
+        },
+        "20-1": {
+          "5": [
+            "6ff03a6809a0ddf87b6b7150",
+            "4768e36a601ae1645a3b8d2b",
+            "8e5b88c44f7fb641e4752774",
+            "c6ffd3d4a9c1d79b634601ed"
+          ]
+        },
+        "7-14": {
+          "5": [
+            "17dca8ab496e72dccb31c1b0",
+            "4b2a4fec332db62b04b2f006",
+            "4c4f135ab4bdd7e00431a203",
+            "41b28dcf3aa6c598142df5f6"
+          ]
+        },
+        "7-7": {
+          "5": [
+            "dc7627f809ad3090cc6ac137",
+            "84d346b7200a234fd979497b",
+            "c740bcd69b3b05682b141fc4",
+            "f0e3d1b3575c1118c6ee76d0"
+          ]
+        },
+        "8-8": {
+          "5": [
+            "e8b1887229a4eca41f070d45",
+            "676cb601e2efb79d057024ab",
+            "b822be0b88a410273117d7cc",
+            "0400329cad6949bdf6af9bcc"
+          ]
+        }
+      },
+      "P03": {
+        "2-1": {
+          "5": [
+            "0634cc03e5c993ff062adcbc",
+            "fa5bdb4624ae842dcbb2a165",
+            "89fb23dbe4cce55131e8d403",
+            "27c81147e53fd3d16511083a"
+          ]
+        },
+        "20-1": {
+          "5": [
+            "35cfdac53bc1e548e8c9e9e7",
+            "1568a071d91618f7fb934832",
+            "8e35087280769f0ec421d407",
+            "5e9b25250e4760c48b78fede"
+          ]
+        },
+        "7-14": {
+          "5": [
+            "29fa52d2be2f1554dc451e3c",
+            "447e88c3e726aac11d86c054",
+            "2c0c0651aaa1dbf9c619b330",
+            "bab2fd72bd61f574f0314a62"
+          ]
+        },
+        "7-7": {
+          "5": [
+            "aecbaa1b348fed9bc1725e6f",
+            "66745bad318fb3d278e58e73",
+            "1ce5f1a77b3a6b9962949f12",
+            "954fe3696a5eb751920e15c3"
+          ]
+        },
+        "8-8": {
+          "5": [
+            "334f2eeda5bf1e89026a049e",
+            "eb990342b606e7e60ca6b9fd",
+            "1fe445bc9def4c40349ea8b0",
+            "0e8cd8c9748bc72f6e39f4b6"
+          ]
+        }
+      }
+    },
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/capsules/{P02,P03}/MIX07/{2-1,20-1,7-14,7-7,8-8}",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P02",
+        "P03"
+      ],
+      "episodes": [
+        "MIX07"
+      ],
+      "receivers": [
+        "2-1",
+        "20-1",
+        "7-14",
+        "7-7",
+        "8-8"
+      ],
+      "model_seeds": [
+        2026092704
+      ],
+      "query": "All registered natural complement S0Q0"
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "Raw-only S0Q0 R50 independent of P01 MIX03 development choices. Existing benchmark, no claim of a blind dataset."
+  },
+  "checkpoint": {
+    "initialization": "reuse original full source-only Tri-SIG-TIME SSL",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092704/source",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092704/source_orbit_cca.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "MATCHING_SOURCE_ONLY_FROZEN_REUSE",
+    "selection_rule": "Original E50/11100 source-only fixed Tri-SIG-TIME SSL s2026092704, immutable R42 r07 seed-specific fixed K1 prior (ridge 0.01), raw source projection only. Target initialized anew for each unit."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51",
+    "gpu_policy": "Physical 2/3 first; eight GPUs eligible, OSR first and shared lock. 2500 MiB estimated peak plus 3072 MiB reserve per GPU. Raw observations only.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51",
+    "launch_command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run launch --config configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "S0Q0/<pool>/MIX07/<RX>/complete.json",
+    "S0Q0/<pool>/MIX07/<RX>/fits.json",
+    "S0Q0/<pool>/MIX07/<RX>/witness-20.npz",
+    "results/verdict.json",
+    "results/summary.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "R",
+      "old",
+      "new",
+      "H",
+      "F1",
+      "floor",
+      "historical and current additions",
+      "adjacent retention",
+      "held-out device transfer",
+      "top2 and top5",
+      "paired switches",
+      "fit and storage"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/<pool>/MIX07/<rx>/complete.json",
+    "scorer_ref": "experiments.pamf_phase2_practical.scalr_shared_score.score",
+    "primary": "R50 witness vs matched band_free and subband, R42, R13 and R43, ten new units S0Q0",
+    "secondary": "Independent held transfer with fixed classifier; physical previous-correct counts; B1 measured without rejection.",
+    "success": "Predeclared primary witness vs matched R48 band_free. Confirm on P0 and strictly lower old loss and cumulative new recall within 0.5 pp of band_free or better at N20. Report H and exact deltas. No ablation promotion."
+  },
+  "rows": [
+    {
+      "row_id": "P02-MIX07-RX2-1-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX07/2-1",
+        "split_ids": {
+          "5": [
+            "7ff97c82b7f4dca7de1fa01d",
+            "af62e6927004059490a52ce8",
+            "49390a46ad579dc107ddfd85",
+            "89fce565afd1b84c545078b2"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0205",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 6996946639391100633,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P02/MIX07/2-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-0.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 0 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX07-RX20-1-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX07/20-1",
+        "split_ids": {
+          "5": [
+            "6ff03a6809a0ddf87b6b7150",
+            "4768e36a601ae1645a3b8d2b",
+            "8e5b88c44f7fb641e4752774",
+            "c6ffd3d4a9c1d79b634601ed"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0206",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 14182881425546190619,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P02/MIX07/20-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-1.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 1 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX07-RX7-14-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX07/7-14",
+        "split_ids": {
+          "5": [
+            "17dca8ab496e72dccb31c1b0",
+            "4b2a4fec332db62b04b2f006",
+            "4c4f135ab4bdd7e00431a203",
+            "41b28dcf3aa6c598142df5f6"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0207",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 15883202951019410768,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P02/MIX07/7-14",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-2.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 2 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX07-RX7-7-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX07/7-7",
+        "split_ids": {
+          "5": [
+            "dc7627f809ad3090cc6ac137",
+            "84d346b7200a234fd979497b",
+            "c740bcd69b3b05682b141fc4",
+            "f0e3d1b3575c1118c6ee76d0"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0208",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 17875198232731466412,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P02/MIX07/7-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-3.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 3 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX07-RX8-8-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX07/8-8",
+        "split_ids": {
+          "5": [
+            "e8b1887229a4eca41f070d45",
+            "676cb601e2efb79d057024ab",
+            "b822be0b88a410273117d7cc",
+            "0400329cad6949bdf6af9bcc"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0209",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 3997773167816056196,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P02/MIX07/8-8",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-4.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 4 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX07-RX2-1-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX07/2-1",
+        "split_ids": {
+          "5": [
+            "0634cc03e5c993ff062adcbc",
+            "fa5bdb4624ae842dcbb2a165",
+            "89fb23dbe4cce55131e8d403",
+            "27c81147e53fd3d16511083a"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0366",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 4236454973332573371,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P03/MIX07/2-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-5.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 5 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX07-RX20-1-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX07/20-1",
+        "split_ids": {
+          "5": [
+            "35cfdac53bc1e548e8c9e9e7",
+            "1568a071d91618f7fb934832",
+            "8e35087280769f0ec421d407",
+            "5e9b25250e4760c48b78fede"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0367",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 8439929531045564607,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P03/MIX07/20-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-6.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 6 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX07-RX7-14-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX07/7-14",
+        "split_ids": {
+          "5": [
+            "29fa52d2be2f1554dc451e3c",
+            "447e88c3e726aac11d86c054",
+            "2c0c0651aaa1dbf9c619b330",
+            "bab2fd72bd61f574f0314a62"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0368",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 15804918024441521348,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P03/MIX07/7-14",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-7.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 7 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX07-RX7-7-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX07/7-7",
+        "split_ids": {
+          "5": [
+            "aecbaa1b348fed9bc1725e6f",
+            "66745bad318fb3d278e58e73",
+            "1ce5f1a77b3a6b9962949f12",
+            "954fe3696a5eb751920e15c3"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0369",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 8907012755189976488,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P03/MIX07/7-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-8.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 8 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX07-RX8-8-S0Q0",
+      "method": "SCALR-witness-confirm",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51-release/configs/pamf_phase2_scalr_confirm_witness_20261226.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX07/8-8",
+        "split_ids": {
+          "5": [
+            "334f2eeda5bf1e89026a049e",
+            "eb990342b606e7e60ca6b9fd",
+            "1fe445bc9def4c40349ea8b0",
+            "0e8cd8c9748bc72f6e39f4b6"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0370",
+        "arms_B": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1",
+          "A0"
+        ],
+        "arms_C": [
+          "R42",
+          "parallel",
+          "spectral",
+          "band_free",
+          "subband",
+          "w_power",
+          "w_vote",
+          "w_keep",
+          "witness",
+          "w_old0",
+          "w_joint0",
+          "w_old1",
+          "w_joint1"
+        ]
+      },
+      "seeds": {
+        "model": 2026092704,
+        "split": null,
+        "data": 2026102901,
+        "support": 315575230318012430,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX07",
+      "optimizer": "R13 anchor, R20 multilayer kernel, R23 jackknife R25 pressure, R28 physical projection kernels and R31 prefix scoring, R40 bounded protection and R43 spectral contrast plus R48 local projectors and R50 sharper kernel with reciprocal corroboration from current supports.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old classes and 5+5+10 new classes, 5 labeled physical samples each. No new neural updates.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0/P03/MIX07/8-8",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/S0Q0-9.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_confirm_witness_20261226.json --index 9 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "witness-20.npz",
+        "pred-witness-20.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "No target-state reuse. B 30, N5/10/20 cumulative supports 55/80/130. Null split seed because immutable split handles are fixed; no new augmentation or stochastic evaluation. R50 parent is the hypothesis only."
+  ],
+  "registered_at": "2026-12-26T12:54:23+00:00"
+}

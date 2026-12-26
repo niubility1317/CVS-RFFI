@@ -1,0 +1,5 @@
+{"at": "2026-12-26T12:51:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:51:35+00:00", "status": "RUNNING", "note": "VERIFIED。N607 调度 PID 1678635，工作进程 1678663 与 1678781 对应物理 GPU 2、3。已核实发布目录、命令、配置、显存和日志增长。两个进程均通过真实权重无查询探测，注册已从 30 条推进至 80 条。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:54:10+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:54:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:54:49+00:00", "status": "ANALYZED", "note": "原观测开发联测已评分，累计旧损下降 0.0215 个百分点，累计新类下降 0.0985 个百分点。P0 和复验门槛通过。", "evidence": ["report.md"], "row_id": null}

@@ -293,6 +293,40 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge,
 
 同一调用适用于 P02、P03 的 2-1、20-1、7-14、7-7、8-8，整套目录应一起替换。对照 R43 和 R13 仅在本轮同一支持上重新建立。严禁将开发池支持状态迁入，或按查询重估窗口、幅度统计与决策尺度。
 
+## R50 与 R52 的原观测注册
+
+[分接收机比较](SCALR_BAND_FREE_20261226.html)展示相对 band_free 的变化。R51 已通过独立 P0。R53 的原始旧类和累计新增在十个配对单元均改善，累计旧类损失仍为 8.400 个百分点，超过 P0 上限。两种读出保留独立名称，既有 R48 默认配置不变。
+
+两种方法共用 R48 的六类起点。R50 的 `witness` 加入局部高阶核，再由多层身份分支核对两组候选。R52 的 `cycle` 在一条原始观测内部比较相隔 80 点的样本，增加两个尺度的相位证据。两者都用当前及历史注册支持重建前缀。不同方法的核数量和分类器状态不同，应选用对应目录和读出名称。
+
+|实验|读出|种子|部署路径|运行记录|
+|---|---|---|---|---|
+|R50|witness|2026092701|S0Q0 / P01 / MIX03|[20261226-phase2-scalr-witness-mix03-s2026092701-r50](../automation_reports/CV-SincNet/20261226-phase2-scalr-witness-mix03-s2026092701-r50/report.md)|
+|R51|witness|2026092704|S0Q0 / P02、P03 / MIX07|[20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/report.md)|
+|R52|cycle|2026092701|S0Q0 / P01 / MIX03|[20261226-phase2-scalr-cycle-mix03-s2026092701-r52](../automation_reports/CV-SincNet/20261226-phase2-scalr-cycle-mix03-s2026092701-r52/report.md)|
+|R53|cycle|2026092703|S0Q0 / P02、P03 / MIX08|[20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53/report.md)|
+
+从表中选取一条记录，使用该行 N607 发布目录和配置加载冻结的 reader、bridge 和 source_classes。下面以 R51 的 P02 和接收机 2-1 为例，切换到其他运行时同时更换 run、method、pool、episode、rx 和匹配的源模型。
+
+```python
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+run = "20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51"
+method, pool, episode, rx = "witness", "P02", "MIX07", "2-1"
+folder = project / "runs" / run / "S0Q0" / pool / episode / rx
+state = Registration.load(folder, readout=method, n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+使用 n=0、5、10、20 选取同一接收机同一划分的前缀。新建时以 `path="S0Q0"` 和对应 readout 调用 `Registration.start`，其后只追加这批新增的物理记录与连续编码。每个阶段都保留 `local`、`wave` 与方法名开头的核状态，后三阶段另需 `resample`、`pressure`。核内含该阶段支持形成的投影参数，增量接入时对当前支持全集联合重拟合。单条输入为 (2,256) float32，推理无恢复器、无拒识。返回的 scores 保留历史顺序，raw_scores 是应用历史保护前的证据，两个版本的分数尺度各不相同。
+
+[支持内回放计数](SCALR_BAND_FREE_REPLAY_20261226.csv)只使用 P01 MIX03 的注册样本。可从项目根目录运行 `python -m tools.scalr_witness_replay <原始支持导出父目录> <新CSV路径>`，父目录下需有 R20、R28 两个原始运行的 S0Q0 支持导出。该脚本不读查询文件。复验按本单元的固定支持重建，不导入开发接收机的任何拟合状态。
+
+每个发布目录为 `/home/szu2070436088/2510044040/CV-SincNet/releases/<run>-release`。模型配置见对应运行记录，实际加载的前缀目录为 `runs/<run>/S0Q0/<pool>/<episode>/<rx>`。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
