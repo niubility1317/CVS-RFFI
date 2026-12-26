@@ -7,7 +7,7 @@ from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
 from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative, scalr_modulate as modulate
-from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband, scalr_witness as witness, scalr_cycle as cycle
+from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband, scalr_witness as witness, scalr_cycle as cycle, scalr_coherent as coherent
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -21,6 +21,7 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
+COHERENT_ARMS = ('R42','parallel','spectral','band_free','subband','cycle',*coherent.NAMES,*coherent.HELD)
 CYCLE_ARMS = ('R42','parallel','spectral','band_free','subband',*cycle.NAMES,*cycle.HELD)
 WITNESS_ARMS = ('R42','parallel','spectral','band_free','subband',*witness.NAMES,*witness.HELD)
 SUBBAND_ARMS = ('R42','parallel','spectral',*subband.NAMES,*subband.HELD)
@@ -31,6 +32,22 @@ SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HE
 
 
 def check_plan(cfg):
+    if cfg['solver'] in ('coherent','replay_coherent','confirm_coherent'):
+        receivers = ('2-1','20-1','7-14','7-7','8-8')
+        seed,episode,pools,rxs,source = {
+            'coherent':(2026092701,'MIX03',('P01',),('1-1','14-7'),
+                        '20261226-phase2-scalr-cycle-mix03-s2026092701-r52'),
+            'replay_coherent':(2026092703,'MIX08',('P02','P03'),receivers,
+                               '20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53'),
+            'confirm_coherent':(2026092704,'MIX01',('P02','P03'),receivers,None)
+        }[cfg['solver']]
+        require(cfg['primary']=='coherent' and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
+                and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==seed
+                and cfg.get('reference_run')==source and not {'previous_predictions','committee_support',
+                'wave_support','anchor_support','pressure_support'}.intersection(cfg),'Unexpected multi-delay inputs')
+        require(len(cfg['units'])==len(pools)*len(rxs) and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
+                {(pool,episode,rx) for pool in pools for rx in rxs},'Unexpected multi-delay matrix')
+        return
     if cfg['solver'] in ('subband','witness','cycle'):
         source = ('20261226-phase2-scalr-subband-mix03-s2026092701-r48' if cfg['solver'] in ('witness','cycle')
                   else '20261226-phase2-scalr-spectral-mix03-s2026092701-r43')
@@ -152,12 +169,14 @@ def previous_controls(root,cfg,u,capsule,spec):
             and artifact['truth_read'] is False and artifact['query_fit'] is False,'Different raw reference row')
     row, = [r for r in artifact['rows'] if r['split_id']==spec['split_id'] and r['n']==spec['new_count']]
     keep = ('spectral','parallel','band_free','subband') if cfg['solver'] in ('witness','cycle') else ('spectral','parallel')
+    if cfg['primary']=='coherent':
+        keep = ('spectral','parallel','band_free','subband','cycle')
     return {key:row['files'][key] for key in keep}
 
 
 def band_scores(state,f,controls=False):
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
-    model = {'cycle':cycle,'witness':witness,'subband':subband}[state.readout]
+    model = {'coherent':coherent,'cycle':cycle,'witness':witness,'subband':subband}[state.readout]
     return model.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=controls)[0]
 
 
@@ -165,7 +184,7 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('cycle','witness','subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
+    physical = cfg['primary'] in ('coherent','cycle','witness','subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
     compare_relative = cfg['primary'] in ('relative','modulate')
     compare_budgets = cfg['primary']=='survival'
     reference = []
@@ -219,7 +238,7 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
-        if state.readout in ('subband','witness','cycle') or (state.readout in ('quantile','survival','spectral','guard') and n):
+        if state.readout in ('subband','witness','cycle','coherent') or (state.readout in ('quantile','survival','spectral','guard') and n):
             prefix_name = 'spectral' if state.readout=='guard' else state.readout
             files.append(out/f'{prefix_name}-{n}.npz')
             state.frontiers[-1].save(files[-1])
@@ -237,7 +256,7 @@ def predict(config,index,path):
         controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
         if not n:
             controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
-        if cfg['solver'] in ('subband','witness','cycle'):
+        if cfg['solver'] in ('subband','witness','cycle','coherent','replay_coherent'):
             controls.update(previous_controls(root,cfg,u,capsule,spec))
         rows.append(dict(n=n,split_id=sid,files=controls))
         fits.append(dict(n=n,mode=cfg['primary'],new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
@@ -276,13 +295,13 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (CYCLE_ARMS if state.readout=='cycle' else WITNESS_ARMS if state.readout=='witness' else SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (COHERENT_ARMS if state.readout=='coherent' else CYCLE_ARMS if state.readout=='cycle' else WITNESS_ARMS if state.readout=='witness' else SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a not in row['files']}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
-            answers = (band_scores(state,batch,controls=cfg['solver'] in ('confirm_subband','confirm_witness','confirm_cycle'))
-                       if state.readout in ('subband','witness','cycle') else
+            answers = (band_scores(state,batch,controls=cfg['solver'] in ('confirm_subband','confirm_witness','confirm_cycle','confirm_coherent'))
+                       if state.readout in ('subband','witness','cycle','coherent') else
                        spectral_scores(state,batch) if state.readout in ('spectral','guard') else
                        survival_scores(state,reference[:len(state.methods)],batch)
                        if compare_budgets or compare_relative else evaluate(state,batch))
