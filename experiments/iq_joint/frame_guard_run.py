@@ -23,6 +23,9 @@ elif STUDY=="FSV":
 elif STUDY=="JSP":
     import midpoint_edit as q
     ROOT = b.RUNS/"20261226-phase1-iq-midpoint-wisig-lora-m8-r01"
+elif STUDY=="FLV":
+    import flow_edit as q
+    ROOT = b.RUNS/"20261226-phase1-iq-flow-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown frame study")
 SEED = 2026122609
@@ -166,16 +169,19 @@ def fit(side,k,smoke=False):
                 cache = torch.load(ROOT/side/f"midpoint{j}.pt",map_location="cpu",weights_only=True)
                 if not torch.equal(cache[0],q.indices(train)):
                     raise ValueError("Wrong midpoint training rows")
-            total = torch.zeros(6,device="cuda")
+            total = torch.zeros(7 if STUDY=="FLV" else 6,device="cuda")
             for ix,pack in batches(train,rng):
                 y,base,x,c,t = batch(item,ix,pack)
                 opt.zero_grad(set_to_none=True)
-                z = net.correct(y,base)
-                target = x
-                if STUDY=="JSP":
-                    mid = q.midpoint(parent,item["data"]["y"],ix[:12]) if smoke else q.take(cache,ix).cuda()
-                    target = q.teacher(k,mid,base)
-                loss, log = q.objective(k,z,target,base,c,t,reader,y,12)
+                if STUDY=="FLV":
+                    loss,log = q.training(net,y,base,x,c,t,reader)
+                else:
+                    z = net.correct(y,base)
+                    target = x
+                    if STUDY=="JSP":
+                        mid = q.midpoint(parent,item["data"]["y"],ix[:12]) if smoke else q.take(cache,ix).cuda()
+                        target = q.teacher(k,mid,base)
+                    loss, log = q.objective(k,z,target,base,c,t,reader,y,12)
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(net.frames.parameters(),1.,error_if_nonfinite=True)
                 opt.step()

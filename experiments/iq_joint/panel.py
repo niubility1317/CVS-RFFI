@@ -246,6 +246,8 @@ FOLDED_EDIT_ARMS = tuple("FSV"+str(i) for i in range(4))
 SCREEN_ARMS += FOLDED_EDIT_ARMS
 MIDPOINT_EDIT_ARMS = tuple("JSP"+str(i) for i in range(4))
 SCREEN_ARMS += MIDPOINT_EDIT_ARMS
+FLOW_EDIT_ARMS = tuple("FLV"+str(i) for i in range(4))
+SCREEN_ARMS += FLOW_EDIT_ARMS
 
 
 def positions(side, ordinal, count):
