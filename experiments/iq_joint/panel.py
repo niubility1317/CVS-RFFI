@@ -236,6 +236,8 @@ FRAME_PHASE_ARMS = ("SFP1","SFP2","SFP3")
 SCREEN_ARMS += FRAME_PHASE_ARMS
 COVARIANCE_ARMS = tuple("WNR"+str(i) for i in range(4))
 SCREEN_ARMS += COVARIANCE_ARMS
+GROUP_MARGIN_ARMS = ("GMR1","GMR2","GMR3")
+SCREEN_ARMS += GROUP_MARGIN_ARMS
 
 
 def positions(side, ordinal, count):
