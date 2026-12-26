@@ -167,3 +167,19 @@ print(check["version"], check["arm"], model.gate.params["coeff"][-1, 1])
 ```
 
 `coeff` 每行对应一个注册设备，分别保存单分数和双分数校准的原分权重、跨日权重、截距。该版本与 r28 共享特征空间，状态文件必须用各自的类加载。本版末轮已知接收 75.88%、未知拒识 57.92%，尚为研究状态。
+
+## r30 双训练字段响应
+
+[第 30 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r30/report.md) 采用同一条观测的两段训练字段。独立前端 `experiments.osr.tangent.extract(raw, restored, encoder)` 按本次冻结的受扰和 DURA 契约分别使用 24、0 点偏移，返回每包 67×320。此处 24 点是对合法训练数据的核对结果，只适用于匹配的模拟链路。变更上游时先检查信号时窗与特征空间，分类提名模块可独立换用。
+
+```python
+from pathlib import Path
+from experiments.osr.tangent import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r30")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+重载示例只用注册特征测试接口，部署时传入当前包的独立特征。主版 combined_event 组合线性响应、投影失真和四频点证据，仍处于开发阶段。

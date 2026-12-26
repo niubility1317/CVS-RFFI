@@ -1,0 +1,10 @@
+{"at": "2026-12-26T11:50:15+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:52:01+00:00", "status": "LOCAL_VERIFIED", "note": "14 项测试和合成卷积复算、实际支持原对照复算通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:52:44+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:52:59+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1624162、训练进程 1624181，物理 0，真实无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:53:28+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。L_s 1728 条，三个比较器各 6912 个探针，未读目标及查询，源留出 288/288/420 已冻结。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:53:28+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。三组拟合分别 51、50、53 次迭代，源阶段 20.74 秒。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:53:59+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段 1728 条独立预测均已固定。R17B 双路独立评分 576 行，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:55:30+00:00", "status": "ANALYZED", "note": "固定未知下，末轮前 16 类 AUROC 78.69%，末批 10 类 61.69%。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:55:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。源表、四状态、源端逐设备和固定群体排序已复算。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:55:30+00:00", "status": "ANALYZED", "note": "联合响应主版纠回持续误收 4 项，总误收多 1 项，P0 未过。", "evidence": ["results/fixed_auc.csv"], "row_id": null}
