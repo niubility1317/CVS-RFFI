@@ -20,6 +20,9 @@ elif STUDY=="SFP":
 elif STUDY=="FSV":
     import folded_edit as q
     ROOT = b.RUNS/"20261226-phase1-iq-folded-wisig-lora-m8-r01"
+elif STUDY=="JSP":
+    import midpoint_edit as q
+    ROOT = b.RUNS/"20261226-phase1-iq-midpoint-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown frame study")
 SEED = 2026122609
@@ -124,6 +127,23 @@ def diagnostic(side, net, ref, exact, ids, groups, held_rx):
                 views={v:report(held[held[:,1]==i]) for i,v in enumerate(b.VIEWS)})
 
 
+@torch.no_grad()
+def build_midpoints(side,parent,ids,groups,held_rx):
+    started = time.monotonic()
+    for j in range(16):
+        item = bank.source(side,j,ids)
+        train,_ = split(item,groups,held_rx)
+        keys = q.indices(train)
+        wave = item["data"]["y"]
+        values = torch.cat([q.midpoint(parent,wave,ix).cpu() for ix in keys.split(24 if side=="lora" else 128)])
+        if values.shape!=(1440,b.N[side]) or not values.isfinite().all():
+            raise ValueError("Incomplete source midpoint teacher")
+        with (ROOT/side/f"midpoint{j}.pt").open("xb") as f:
+            torch.save((keys,values),f)
+        print("MIDPOINT",side,j+1,(j+1)*1440,flush=True)
+    return dict(midpoints=23040,midpoint_seconds=time.monotonic()-started)
+
+
 def fit(side,k,smoke=False):
     started = time.monotonic()
     info = signature(side,k)
@@ -142,12 +162,20 @@ def fit(side,k,smoke=False):
         for j in torch.randperm(16,generator=rng).tolist():
             item = bank.source(side,j,ids)
             train,held = split(item,groups,info["held_rx"])
+            if STUDY=="JSP" and not smoke:
+                cache = torch.load(ROOT/side/f"midpoint{j}.pt",map_location="cpu",weights_only=True)
+                if not torch.equal(cache[0],q.indices(train)):
+                    raise ValueError("Wrong midpoint training rows")
             total = torch.zeros(6,device="cuda")
             for ix,pack in batches(train,rng):
                 y,base,x,c,t = batch(item,ix,pack)
                 opt.zero_grad(set_to_none=True)
                 z = net.correct(y,base)
-                loss, log = q.objective(k,z,x,base,c,t,reader,y,12)
+                target = x
+                if STUDY=="JSP":
+                    mid = q.midpoint(parent,item["data"]["y"],ix[:12]) if smoke else q.take(cache,ix).cuda()
+                    target = q.teacher(k,mid,base)
+                loss, log = q.objective(k,z,target,base,c,t,reader,y,12)
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(net.frames.parameters(),1.,error_if_nonfinite=True)
                 opt.step()
@@ -165,9 +193,14 @@ def fit(side,k,smoke=False):
                         torch.testing.assert_close(sample[:1],net(y[:1]),atol=.001,rtol=.001)
                         decide(ref,exact(sample),side)
                     guard.end_reader(ref)
+                    extra = {}
+                    if STUDY=="JSP":
+                        print("REAL_CHECKPOINT_NO_QUERY_PASS",side,k,flush=True)
+                        extra = build_midpoints(side,parent,ids,groups,info["held_rx"])
                     b.save(ROOT/side/"source.json",dict(side=side, target_reads=0,U_label_reads=0,
-                           reserved_MiB=torch.cuda.max_memory_reserved()//2**20,**size(net)))
-                    print("REAL_CHECKPOINT_NO_QUERY_PASS",side,size(net),flush=True)
+                           reserved_MiB=torch.cuda.max_memory_reserved()//2**20,**size(net),**extra))
+                    if STUDY!="JSP":
+                        print("REAL_CHECKPOINT_NO_QUERY_PASS",side,size(net),flush=True)
                     return
             if not total.isfinite().all():
                 raise FloatingPointError("Nonfinite training trace")
