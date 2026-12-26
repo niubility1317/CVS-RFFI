@@ -238,6 +238,8 @@ COVARIANCE_ARMS = tuple("WNR"+str(i) for i in range(4))
 SCREEN_ARMS += COVARIANCE_ARMS
 GROUP_MARGIN_ARMS = ("GMR1","GMR2","GMR3")
 SCREEN_ARMS += GROUP_MARGIN_ARMS
+NOISE_EXTRAPOLATION_ARMS = tuple("NSE"+str(i) for i in range(4))
+SCREEN_ARMS += NOISE_EXTRAPOLATION_ARMS
 
 
 def positions(side, ordinal, count):
