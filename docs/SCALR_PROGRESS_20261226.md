@@ -2,7 +2,21 @@
 
 **当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。
 
-## 当前已复验的原观测方法
+## R43 同条件改进试验
+
+R48 在 8 点和 16 点的重叠频带中计算归一化复投影，分别补充初始旧类和后续注册证据。R43 同时提供逐条重新计算的历史竞争分差。两方法接收相同的物理支持和查询，每身份 5 条，序列为 6、11、16、26 类。
+
+|实验|R43 H|R48 H|H 差|旧类差|新增差|宏 F1 差|最弱类差|R43 损失|R48 损失|原旧最低保持|历史新增最低保持|明细|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+|[R48 开发](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/report.md)|69.470|71.789|+2.319|+2.681|+2.023|+2.377|+0.339|5.829|4.827|97.481|95.741|[分阶段](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/results/vs_r43.csv) · [交互](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/comparison.html)|
+
+H 和保持率用百分数，变化与损失用百分点。目标表按各自匹配的 R43 重算，正向识别指标相对提高 10%，旧类损失相对降低 10%，两组相邻正确保持率均以 100% 为目标。原 P0 作为单独的阶段判据。
+
+开发用已公布的 P01/MIX03 两台接收机，模型种子 2026092701。独立复验用 P02、P03 的 MIX06，种子 2026092703，在五台开发外接收机上重建两个方法。两组仅在各自匹配行内比较，不跨面板相减。R49 与更早的历史研究存在采集来源重合。
+
+[支持回放](SCALR_ORDER_SUBBAND_20261226.csv)只包含注册支持内的分折诊断。R48 的本批正确数为 408/600，R43 为 400/600。两者原正确转错均为 22 条，分母分别是 588 和 576。
+
+## R43 的原观测复验
 
 R43 的双谱核与历史排名保护在 [R44 十单元闭集联测](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md)通过独立 P0。K5、P02/P03、MIX04、模型种子 2026092704。末轮旧类 73.612%、新增 61.776%、H 67.081%。相对配对 R42 和 R13 提高 11.166、9.013 个百分点。最差一批新增仍领先 R13 2.872 个百分点。
 
@@ -84,6 +98,7 @@ K1 为单样本条件岭和投影核组合。K5 使用 R43。K10、K20 分别按
 |[R40](../automation_reports/CV-SincNet/20261226-phase2-scalr-modulate-mix03-s2026092701-r40/report.md)|[有界历史置信度调制](../automation_reports/CV-SincNet/20261226-phase2-scalr-modulate-mix03-s2026092701-r40/comparison.html)|原观测|71.63|64.57|67.913|+8.205|+8.011|7.506|95.828|94.367|+4.097|通过|
 |[R43](../automation_reports/CV-SincNet/20261226-phase2-scalr-spectral-mix03-s2026092701-r43/report.md)|[邻频相位与局部幅度](../automation_reports/CV-SincNet/20261226-phase2-scalr-spectral-mix03-s2026092701-r43/comparison.html)|原观测|73.30|66.02|69.470|+9.762|+9.568|5.829|96.900|96.258|+6.818|通过|
 |[R46](../automation_reports/CV-SincNet/20261226-phase2-scalr-guard-mix03-s2026092701-r46/report.md)|[历史首选一致性保护](../automation_reports/CV-SincNet/20261226-phase2-scalr-guard-mix03-s2026092701-r46/comparison.html)|原观测|74.74|65.01|69.525|+9.817|+9.623|4.397|97.203|96.887|+3.928|通过|
+|[R48](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/report.md)|[局部频带投影与稳定准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/comparison.html)|原观测|75.98|68.04|71.789|+12.081|+11.887|4.827|97.481|95.741|+7.267|通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -152,7 +167,7 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。R48 为局部频带投影核留出。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
@@ -161,6 +176,7 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/results/heldout.csv)|+4.258|-1.066|+1.914|+0.139|
 |[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/results/heldout.csv)|+3.867|+0.054|+0.166|+0.371|
 |[R43](../automation_reports/CV-SincNet/20261226-phase2-scalr-spectral-mix03-s2026092701-r43/results/heldout.csv)|+3.539|-0.774|—|—|
+|[R48](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/results/heldout.csv)|+1.707|+0.022|—|—|
 
 ## C0 冷启动
 

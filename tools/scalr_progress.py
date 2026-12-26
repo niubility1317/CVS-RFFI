@@ -22,6 +22,7 @@ RUNS = (
     ('R40','modulate','modulate','有界历史置信度调制'),
     ('R43','spectral','spectral','邻频相位与局部幅度'),
     ('R46','guard','guard','历史首选一致性保护'),
+    ('R48','subband','subband','局部频带投影与稳定准入'),
 )
 
 
@@ -71,6 +72,34 @@ def independent_rows(root):
                      f'{v["heldout_batch"]:+.3f}|{status}|')
     lines.append('最后两列为等分类预算的身份留出消融。R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
     return lines
+
+
+def local_bands(root):
+    rows = []
+    for label,rid in [('R48 开发','20261226-phase2-scalr-subband-mix03-s2026092701-r48'),
+                      ('R49 复验','20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49')]:
+        folder = root/'automation_reports/CV-SincNet'/rid
+        if not (folder/'results/vs_r43.csv').exists():
+            continue
+        ref = '../automation_reports/CV-SincNet/'+rid
+        with (folder/'results/vs_r43.csv').open(encoding='utf-8-sig') as f:
+            data = {r['metric']:r for r in csv.DictReader(f) if r['n']=='20'}
+        vals = [f"{float(data['H'][k]):.3f}" for k in ('baseline','value')]
+        vals += [f"{float(data[k]['change_pp']):+.3f}" for k in ('H','old','new','f1','floor')]
+        vals += [f"{float(data['loss'][k]):.3f}" for k in ('baseline','value')]
+        verdict = json.loads((folder/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        vals += [f"{min(verdict[k]):.3f}" for k in ('old','historical')]
+        rows.append(f'|[{label}]({ref}/report.md)|'+'|'.join(vals)+f'|[分阶段]({ref}/results/vs_r43.csv) · [交互]({ref}/comparison.html)|')
+    if not rows:
+        return []
+    return ['## R43 同条件改进试验',
+            'R48 在 8 点和 16 点的重叠频带中计算归一化复投影，分别补充初始旧类和后续注册证据。R43 同时提供逐条重新计算的历史竞争分差。两方法接收相同的物理支持和查询，每身份 5 条，序列为 6、11、16、26 类。',
+            '|实验|R43 H|R48 H|H 差|旧类差|新增差|宏 F1 差|最弱类差|R43 损失|R48 损失|原旧最低保持|历史新增最低保持|明细|',
+            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|',
+            *rows,
+            'H 和保持率用百分数，变化与损失用百分点。目标表按各自匹配的 R43 重算，正向识别指标相对提高 10%，旧类损失相对降低 10%，两组相邻正确保持率均以 100% 为目标。原 P0 作为单独的阶段判据。',
+            '开发用已公布的 P01/MIX03 两台接收机，模型种子 2026092701。独立复验用 P02、P03 的 MIX06，种子 2026092703，在五台开发外接收机上重建两个方法。两组仅在各自匹配行内比较，不跨面板相减。R49 与更早的历史研究存在采集来源重合。',
+            '[支持回放](SCALR_ORDER_SUBBAND_20261226.csv)只包含注册支持内的分折诊断。R48 的本批正确数为 408/600，R43 为 400/600。两者原正确转错均为 22 条，分母分别是 588 和 576。']
 
 
 def raw_panels(root):
@@ -157,7 +186,8 @@ def render(root):
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
-             '## 当前已复验的原观测方法',
+             *local_bands(root),
+             '## R43 的原观测复验',
              'R43 的双谱核与历史排名保护在 [R44 十单元闭集联测](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md)通过独立 P0。K5、P02/P03、MIX04、模型种子 2026092704。末轮旧类 73.612%、新增 61.776%、H 67.081%。相对配对 R42 和 R13 提高 11.166、9.013 个百分点。最差一批新增仍领先 R13 2.872 个百分点。',
              '双谱核互补留出中，加入新类残差使末轮留出旧类提高 3.204 个百分点，本批下降 0.226 个百分点。旧类累计损失 7.904 个百分点，距 5 个百分点尚差 2.904 个百分点。五台接收机中有三台单独超过 8 个百分点，报告保留逐机差异。十个单元的 H 增益与完整基准均分分开计算。',
              *raw_panels(root),
@@ -261,11 +291,11 @@ def render(root):
                   f'按预登记{"通过" if v["P0"] else "未通过"}独立 P0。',
                   f'只看波形度量的两折留出消融，联合估计较仅旧类估计的旧类与本批变化为 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
-              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。', '',
+              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果，R46 复用 R43 的原始留出实验。R48 为局部频带投影核留出。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20','R28','R43'):
+        if tag not in ('R18','R19','R20','R28','R43','R48'):
             continue
         rid,_,v = item
         values = [v.get(path,{}).get(k) for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]

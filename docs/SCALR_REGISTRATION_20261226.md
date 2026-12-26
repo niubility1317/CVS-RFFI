@@ -258,6 +258,22 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge,
 
 读取同一支持上的匹配 R43 判别，只需把 readout 换成 spectral。每种读出分别从 B 向末轮重算历史分数，开集阈值和参考分布由对应方向独立建立。
 
+## R48 局部频带投影
+
+[R48 开发比较](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/report.md) 已固定使用原观测 K5 与 R43 相同的物理划分。将本页开头的工作目录改为 `/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-subband-mix03-s2026092701-r48-release`，run 为 `20261226-phase2-scalr-subband-mix03-s2026092701-r48`，配置为 `configs/pamf_phase2_scalr_subband_20261226.json`。reader、bridge、rule 和 source_classes 均由该次发布匹配的 2026092701 源模型提供。
+
+```python
+folder = project / "runs" / run / "S0Q0/P01/MIX03/1-1"
+state = Registration.load(folder, readout="subband", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+可改为 14-7，或按 N=0、5、10、20 读取同一接收机的前缀状态。新接收机使用 Registration.start，readout 选择 subband，path 选择 S0Q0，后续 append 每轮只接收新增身份的样本和连续编码。B 也需保存 subband-0.npz，C 另保存 subband-5、10、20.npz。该文件保存当前支持拟合的局部核，并在 C 包含匹配的 R43 谱核。原始得分为新方法进行历史保护前的全类证据。历史函数按当前单条记录重算，推理过程中不使用历史查询缓存。
+
+两台实机注册状态分别从 16 类追加到 26 类，直接回载、不同批量重排和单条调用的最大得分差为 9.59×10⁻¹³ 以内。检查记录来自注册支持，拒识关闭。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。

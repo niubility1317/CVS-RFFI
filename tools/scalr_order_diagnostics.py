@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from experiments.pamf_phase2_practical.milkr import scalr_cohort as held
-from experiments.pamf_phase2_practical.milkr import scalr_modulate as method, scalr_spectral as spectral, scalr_guard as guard
+from experiments.pamf_phase2_practical.milkr import scalr_modulate as method, scalr_spectral as spectral, scalr_guard as guard, scalr_subband as bands
 from experiments.pamf_phase2_practical.milkr.scalr_transfer import physical_folds
 
 
@@ -30,7 +30,7 @@ def diagnostic(root,rx):
         for index,group in enumerate(groups):
             use = np.concatenate([np.flatnonzero(y==i) for i in np.r_[np.arange(6),group]])
             label = np.repeat(np.arange(11),5)
-            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate',*spectral.CANDIDATES,*guard.NAMES)}
+            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate',*spectral.CANDIDATES,*guard.NAMES,*bands.NAMES)}
             for tr,te in physical_folds(label,ids[use]):
                 support,reader = [],[]
                 test = held.subset(features,use[te])
@@ -44,23 +44,28 @@ def diagnostic(root,rx):
                     signal = aux.evaluate(x[use[te]])[2]
                     out,_,local,_ = method.votes.infer(support,reader,test)
                     fused = signal+.5*local
+                    state = bands.Bank.fit(replace(item,path='S0Q0'),aux)
+                    cross = bands.gram(method.wave.project(x[use[te]]),aux.support)
+                    evidence = state.evidence(cross)[0]
                     if not lo:
                         previous = 2.5*out['resample']+fused
+                        start = previous+.5*evidence
                 now = .25*method.wave.fuse(out['resample'],signal,True)+.75*fused
                 scores = dict(unprotected=now,prefix=method.advance(previous,now,1.,1.),
                               relative=method.joint.compare(previous,now,'relative'),
                               modulate=method.compare(previous,now,'modulate'))
                 # inner_step is generic. Here the observations are explicitly from S0Q0.
-                bank = spectral.Spectral.fit(replace(item,path='S0Q0'),aux)
-                extra = bank.evaluate(x[use[te]])[0]
+                extra = state.spectral.evaluate(x[use[te]])[0]
                 scores.update({key:spectral.update(previous,now,extra,key) for key in spectral.CANDIDATES})
                 scores.update({key:guard.update(previous,now,extra,key) for key in guard.NAMES})
+                new = now+.5*extra.mean(0)+1.5*evidence
+                scores.update({key:bands.advance(start,scores['spectral'],new,key) for key in bands.NAMES})
                 truth = label[te]
-                correct = previous.argmax(1)==truth
                 ref = item.anchor.evaluate(test,test['z_id'],test['teacher_probs'])['parallel'].argmax(1)
                 for name,value in scores.items():
                     if name=='unprotected':
                         value = method.advance(previous,now,1.,0.)
+                    correct = (start if name in bands.NAMES else previous).argmax(1)==truth
                     valid = value.argmax(1)==truth
                     counts[name] += [correct.sum(),(correct&~valid).sum(),(valid&(truth>=6)).sum(),
                                      ((ref==truth)&(truth>=6)).sum()]
