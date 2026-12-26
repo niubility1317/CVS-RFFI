@@ -59,10 +59,12 @@ class Tests(unittest.TestCase):
         cards[1] = ("1",11000)
         live = dict(REC=dict(reservations=[dict(gpu=4,pid=23,peak_mib=6500)]))
         self.assertEqual(d.choices(cards,{},live,5000),[1])
-        live["OSR"] = dict(ready=[dict(peak_mib=9000)])
+        live["OSR"] = dict(jobs=[dict(status="READY",peak_mib=7400)])
         self.assertEqual(d.choices(cards,{},live,5000),[])
         self.assertEqual(d.choices(cards,{("4",23):6200},live,5000),[4])
-        live["OSR"]["ready"][0]["peak_mib"] = 13000
+        live["OSR"]["jobs"][0]["peak_mib"] = 13000
+        self.assertEqual(d.choices(cards,{},live,5000),[])
+        live["OSR"]["jobs"][0].update(status="RESERVED",gpu=1)
         self.assertEqual(d.choices(cards,{},live,5000),[])
         done = set()
         for name,mode,args,deps,files in r.tasks():

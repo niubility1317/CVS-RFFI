@@ -44,7 +44,7 @@ def assignment(side):
     ids = direct.physical(side)
     src = b.source_parent(side)
     groups,_ = load_order(side,src,np.load(src/"mate.npy",allow_pickle=False),b.ROLES[side][0])
-    return ids, torch.from_numpy(np.asarray(groups,dtype=np.int64))
+    return ids, torch.tensor(groups.tolist(),dtype=torch.long)
 
 
 def split(item, groups, held_rx):

@@ -25,15 +25,21 @@ def choices(cards, apps, states, need):
     occupancy = dict.fromkeys(ORDER,0)
     ready = []
     for line,state in states.items():
-        for r in state.get("reservations",[]):
+        jobs = state.get("jobs")
+        entries = state.get("reservations",[]) if jobs is None else [
+            j for j in jobs if j["status"] in ("RESERVED","STARTING","RUNNING")]
+        for r in entries:
             g = int(r["gpu"])
             occupancy[g] += 1
             used = apps.get((cards[g][0],r.get("pid")),0)
             free[g] -= max(0,int(r["peak_mib"])-used)
         if line.upper().startswith("OSR"):
-            for job in state.get("ready") or state.get("ready_tasks") or []:
+            pending = (state.get("ready") or state.get("ready_tasks") or []) if jobs is None else [
+                j for j in jobs if j["status"]=="READY"]
+            for job in pending:
                 peak = job.get("peak_mib") if isinstance(job,dict) else None
-                ready.append(int(peak or state.get("peak_mib") or state.get("expected_peak_mib") or 8192))
+                need_osr = int(peak or state.get("peak_mib") or state.get("expected_peak_mib") or 8192)
+                ready.append(need_osr+max(0,3072-MARGIN))
     # Account for ready OSR work once, preserving one growth lane for a large waiting job.
     protected = set()
     for peak in sorted(ready,reverse=True):
@@ -86,7 +92,7 @@ def dispatch(root,tasks,count,runner,required):
                 fcntl.flock(lock,fcntl.LOCK_EX)
                 if gpu not in eligible(need):
                     continue
-                entry = dict(task=name,gpu=gpu,pid=None,peak_mib=need)
+                entry = dict(task=name,gpu=gpu,pid=None,peak_mib=need,uuid=snapshot()[0][gpu][0])
                 live[name] = (None,entry,outputs)
                 waiting.remove(job)
                 publish()
@@ -127,7 +133,7 @@ def dispatch(root,tasks,count,runner,required):
                                  cwd=Path(__file__).resolve().parent,stdin=subprocess.DEVNULL,
                                  stdout=fp,stderr=subprocess.STDOUT,
                                  env=dict(os.environ,CUDA_DEVICE_ORDER="PCI_BUS_ID",
-                                          CUDA_VISIBLE_DEVICES="" if gpu is None else str(gpu)))
+                                          CUDA_VISIBLE_DEVICES="" if gpu is None else entry["uuid"]))
             except OSError:
                 live.pop(name,None)
                 failed[name] = "launch"
