@@ -22,11 +22,11 @@ def build():
                         ['B','C','A','W','loss','R','H','auc','oscr','fixed_delta','near_reject','joint','upper_R']}))
     assert len({(r['ver'],r['arm'],r['path'],r['subset'],r['n']) for r in rows})==len(rows)
     all_rows = [r for r in rows if r['subset']=='all']
-    assert len(all_rows)==400
+    assert len(all_rows)==len(RUNS)*64
     for path in ('raw','dura'):
         for n in (6,11,16,26):
             group = [r for r in all_rows if r['path']==path and r['n']==n]
-            assert len(group)==32 and len({r['B'] for r in group})==1
+            assert len(group)==len(RUNS)*8 and len({r['B'] for r in group})==1
             assert all(r['auc']+1e-9>=r['C']*r['R'] for r in group)
     dest = Path('docs/OSR_DEVELOPMENT_20261226.html')
     dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links),ensure_ascii=False,
