@@ -1,0 +1,73 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092703,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S1Q1"
+  ],
+  "primary": "wave",
+  "solver": "confirm_wave",
+  "units": [
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "06c3ca9fd7524f925b9a3dc1",
+        "5bced3ea965dd98bc3469a64",
+        "668781619f37e674b49c6d20",
+        "4b8468f1fbe67f366151eaf0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0194"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX05",
+      "splits": [
+        "5c2c9e984bf98c1f49a8d40f",
+        "cf85ac3abe5dd6a62adefd81",
+        "aa53bbf946484fd076109096",
+        "4bfdf236834427f4c7aed8fa"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0195"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "7835a2ce5bfde44bd8f7bda5",
+        "4b49078c1cdfeb94339e1cc1",
+        "e4b8a418e7d7afdecc7638cc",
+        "83f92539b9dd0716b099785c"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0355"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX05",
+      "splits": [
+        "63a934efdcaf77cd69829451",
+        "4d3ee21ca0aeffe3214a45d4",
+        "d6951bf44dd8d5b79802d422",
+        "dd09598fff6590f719113733"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0356"
+    }
+  ],
+  "expected_peak_mib": [
+    3800
+  ],
+  "reserve_mib": 3072,
+  "gate": "Independent S1Q1 P0: final H >= R42 +1pp and >R13, each added vs R13 >=-0.5pp, old loss <=8pp, minimum old and historical retention >=95% and >=90%. Four units equally weighted. Only a P0 pass proceeds to the full K5 N20 reference. P1 is assessed separately. No tuning or selective repeats."
+}

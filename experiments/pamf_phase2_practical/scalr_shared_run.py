@@ -45,6 +45,9 @@ def parent_solver(cfg):
 
 
 def arms(cfg):
+    if cfg.get('solver')=='confirm_wave':
+        from .scalr_confirm import WAVE_ARMS
+        return WAVE_ARMS
     if cfg.get('solver')=='confirm_pressure':
         from .scalr_confirm import ARMS as confirm_arms
         return confirm_arms
@@ -452,7 +455,7 @@ if __name__ == '__main__':
         from .scalr_shared_dispatch import launch
         launch(args.config)
     elif args.action == 'predict':
-        if read(args.config).get('solver')=='confirm_pressure':
+        if read(args.config).get('solver') in ('confirm_pressure','confirm_wave'):
             from .scalr_confirm import predict as confirm_predict
             confirm_predict(args.config,args.index,args.path)
         elif read(args.config).get('solver')=='cold':

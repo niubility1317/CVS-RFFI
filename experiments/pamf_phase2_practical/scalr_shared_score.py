@@ -34,7 +34,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver')=='confirm_pressure'
+    confirm = cfg.get('solver') in ('confirm_pressure','confirm_wave')
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
@@ -110,7 +110,8 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel') if confirm
+                    for ref in (('identity','joint') if cold else ('R42','parallel','pressure','wave_old')
+                                if cfg.get('solver')=='confirm_wave' else ('R42','parallel') if confirm
                                 else ('R42','parallel','pressure','wave_old') if cfg.get('solver')=='wave'
                                 else ('R42','parallel','identity','old','joint')):
                         right = table[ref] == y
@@ -123,7 +124,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('wave_' if cfg.get('solver')=='wave' else
+                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave') else
                               'layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','quality','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
@@ -170,6 +171,8 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
+        if cfg.get('solver')=='confirm_wave':
+            verdict[path]['gain25'] = last['H']-matrix[20,'pressure']['H']
         if cfg.get('solver') in ('quality','wave'):
             delta = last['H'] - matrix[20,'pressure']['H']
             verdict[path].update(gain25=delta,extend=bool(verdict[path]['P0'] and delta>0))
