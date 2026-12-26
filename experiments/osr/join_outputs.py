@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='spectral':
+    if cfg['verifier']=='admission':
+        from .admission import SPACE as space,ARMS as arms
+        groups = 2
+    elif cfg['verifier']=='spectral':
         from .spectral import SPACE as space,ARMS as arms
         groups = 4
     else:
@@ -59,7 +62,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='spectral':
+    if cfg['verifier']=='admission':
+        from .admission import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='spectral':
         from .spectral import ARMS as arms,PRIMARY as primary
     else:
         arms,primary = ARMS,PRIMARY
@@ -102,3 +107,44 @@ def retention(root,cfg,ids,y,results,roster,arms):
                 rows.append(dict(n=n,tx=roster[j],role=role,prior=flag,count=int(match.sum()),
                             **{arm:int((match&(now[:,i]>=0)).sum()) for i,arm in enumerate(arms)}))
     return rows
+
+
+def entry_causes(root,cfg,ids,y,results,arms):
+    """Extra rejection relative to each global rule, attributed by first eligible stage."""
+    out = []
+    stages = cfg['stages']
+    scores = np.stack([results['dura',n][1] for n in stages])
+    winners = []
+    for i,n in enumerate(stages):
+        with np.load(root/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
+            require(np.array_equal(f['ids'],ids),'Unpaired admission rows')
+            winners.append(f['evidence'].reshape(len(y),2,n).argmax(-1))
+        with np.load(root.parent/cfg['spectral_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as orig:
+            require(np.array_equal(orig['ids'],ids) and
+                    np.array_equal(orig['score'][:,[0,1,6,7]]>=0,scores[i,:,:4]>=0),
+                    'Spectral control decisions changed')
+    winners = np.stack(winners)
+    for j in (1,3,4,5,6,7):
+        g = int(j>=3)
+        glob,accepted = scores[:,:,2*g]>=0,scores[:,:,j]>=0
+        w = winners[:,:,g]
+        for i,n in enumerate(stages):
+            for path in cfg['paths']:
+                pred = results[path,n][0]
+                for hit in (True,False):
+                    for b,end in enumerate(stages[:i+1]):
+                        begin = stages[b-1] if b else 0
+                        m = (y>=begin)&(y<end)&((pred==y)==hit)
+                        rejected = m&glob[i]&~accepted[i]
+                        never = rejected&~accepted[b:i+1].any(0)
+                        budget = never&glob[b]&(w[b]>=begin)
+                        missed = never&~glob[b]
+                        rival = never&glob[b]&(w[b]<begin)
+                        lost = rejected&~never
+                        require(rejected.sum()==sum(int(t.sum()) for t in [missed,rival,budget,lost]),
+                                'Incomplete first-entry assignment')
+                        out.append(dict(path=path,n=n,enrolled=end,arm=arms[j],hit=hit,count=int(m.sum()),
+                            extra_reject=int(rejected.sum()),entry_global=int(missed.sum()),entry_old=int(rival.sum()),
+                            entry_budget=int(budget.sum()),later_lost=int(lost.sum()),
+                            budget_true_winner=int((budget&(w[b]==y)).sum())))
+    return out

@@ -16,15 +16,23 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
-    spectral = cfg['verifier']=='spectral'
+    reuse = cfg['verifier']=='admission'
+    spectral = reuse or cfg['verifier']=='spectral'
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
-        if spectral:
+        if reuse:
+            from .admission import Membership,SPACE,ARMS,extract
+            cache = root.parent/cfg['spectral_ref']
+            frozen = read(cache/'osr/complete.json')
+            require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
+                    and not frozen['query_fit'] and frozen['parent']==cfg['parent']
+                    and frozen['model_seed']==cfg['seed'],'Mismatch in prior independent evidence')
+        elif spectral:
             from .spectral import Membership,SPACE,ARMS,extract
         else:
             from .portable import Membership,SPACE,ARMS
             from .fusion import extract
-        folder = (root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
+        folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
         require(t['model']==('spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
@@ -66,7 +74,14 @@ def run(path,config):
         names.extend(tx)
         require(names[:6]==rt['old_classes'] and len(set(names))==n,'Registration order mismatch')
         t0 = perf_counter()
-        f = mapping(iq)
+        if reuse:
+            with np.load(cache/'osr'/f'state-{n}.npz',allow_pickle=False) as frozen:
+                require(str(frozen['space'])==SPACE and names==frozen['names'].tolist()
+                        and ids==frozen['ids'].tolist() and np.array_equal(params['table'],frozen['table']),
+                        'Unmatched support snapshot')
+                f = frozen['support'][-len(tx):]
+        else:
+            f = mapping(iq)
         t1 = perf_counter()
         if is_gate:
             state = Membership.register(tx,added,f.reshape(len(tx),5,Membership.depth,320),state,
@@ -102,13 +117,22 @@ def run(path,config):
                 qids = q['ids']
                 require(len(set(qids))==len(qids)==len(q['iq']),'Repeated query ID')
                 tic = perf_counter()
-                qfeat = mapping(q['iq'])
+                if not reuse:
+                    qfeat = mapping(q['iq'])
                 seconds = perf_counter()-tic
         require(not set(qids)&set(ids),'Query and support overlap')
         t = perf_counter()
         if is_gate:
-            parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
-            s,h = [np.concatenate(v) for v in zip(*parts)]
+            if reuse:
+                with np.load(cache/'osr'/f'pred-{n}.npz',allow_pickle=False) as ref:
+                    require(str(ref['space'])==SPACE and np.array_equal(ref['ids'],qids)
+                            and str(ref['split'])==sid and ref['names'].tolist()==names,
+                            'Mismatched frozen per-record evidence')
+                    before,after = ref['evidence'][:,:n],ref['evidence'][:,3*n:4*n]
+                s,h = state.gate.margins(before,after),np.column_stack((before,after))
+            else:
+                parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
+                s,h = [np.concatenate(v) for v in zip(*parts)]
             require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(),'Unusable scores')
             payload = dict(arms=ARMS,score=s,evidence=h,space=SPACE)
         else:
@@ -123,7 +147,7 @@ def run(path,config):
         with (out/f'pred-{n}.npz').open('xb') as file_out:
             np.savez(file_out,ids=qids,names=names,split=sid,**payload)
         records.append(dict(classes=n,split=sid,added=len(added),support_feature_s=t1-t0,
-          fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),
+          evidence_reused=reuse,fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),
           b1_p95_ms=float(np.quantile(timings[2:],.95)),query_features_s=seconds if not records else 0.,
           decision_s=elapsed,query_count=len(qids),peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
         print('PREDICTED',path,n,len(qids),records[-1]['peak_cuda_mib'],flush=True)
