@@ -69,7 +69,9 @@ def dispatch(root,tasks,count,runner,required):
         (root/side).mkdir()
     shared = PROJECT/"runtime"/"phase2_gpu"
     shared.mkdir(parents=True,exist_ok=True)
-    queue = shared/"REC.json"
+    # A previous REC run can still be scoring/predicting in REC.json.
+    # All three owners enumerate *.json. Never overwrite another run's reservations.
+    queue = shared/f"REC-{root.name}.json"
     if queue.exists():
         previous = read(queue)
         if previous.get("ready") or previous.get("reservations"):

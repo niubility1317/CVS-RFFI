@@ -70,6 +70,9 @@ class Recovery(nn.Module):
     def correct(self, y, z):
         unit = z/rms(z)
         e = align(y/rms(y), unit)-unit
+        return self.edit(z,unit,e)
+
+    def edit(self, z, unit, e):
         d = .5*sum(frame(unit, e) for frame in self.frames)
         d = d-unit*(unit.conj()*d).mean(1, True)
         return z+rms(z)*d*(.08/rms(d)).clamp_max(1.)

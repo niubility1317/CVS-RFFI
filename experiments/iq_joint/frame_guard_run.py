@@ -3,14 +3,22 @@ import sys
 import time
 import numpy as np
 import torch
-import frame_guard as q
+import os
 import band_repair_run as dev
 import btl1_residual_run as bank
 from band_repair_run import b, policy, export, load, size, direct, large
 from risk_field_run import load_order
 from predict import decide
 
-ROOT = b.RUNS/"20261226-phase1-iq-frameguard-wisig-lora-m8-r01"
+STUDY = os.environ.get("REC_FRAME_STUDY","SFQ")
+if STUDY=="SFQ":
+    import frame_guard as q
+    ROOT = b.RUNS/"20261226-phase1-iq-frameguard-wisig-lora-m8-r01"
+elif STUDY=="SFP":
+    import frame_phase as q
+    ROOT = b.RUNS/"20261226-phase1-iq-framephase-wisig-lora-m6-r01"
+else:
+    raise ValueError("Unknown frame study")
 SEED = 2026122609
 EPOCHS = 2
 STEPS = EPOCHS*16*120
