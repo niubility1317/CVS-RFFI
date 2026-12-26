@@ -1,0 +1,10 @@
+{"at": "2026-12-26T13:19:04+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:19:28+00:00", "status": "LOCAL_VERIFIED", "note": "已核实提交、源模型、11 项测试和真实支持前缀的独立复算。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:19:34+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:19:53+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，训练进程、命令、CWD、显存及无查询前向已验证。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:19:58+00:00", "status": "TRAINING_COMPLETE", "note": "两组一维标定均 7 次迭代，用时 3.54 秒。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:19:58+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。1728 条源 L_s，零 OE 拟合、目标与查询读取，模型冻结。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:20:43+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:24:33+00:00", "status": "ANALYZED", "note": "条件残差降低相关性，末轮未知拒识 42.29%，边际版 70.00% 但正确损失 16.51 个百分点。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:24:33+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:24:33+00:00", "status": "ANALYZED", "note": "末轮冲突减少 2440 对，六场景联合整数界仍排除当前 168 列在 6/11 类以单调融合达标。P0 未通过。", "evidence": ["results/scene_bound.csv"], "row_id": null}

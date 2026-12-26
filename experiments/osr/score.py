@@ -305,6 +305,23 @@ def verify_predictions(root,cfg):
     return ids,result
 
 
+P0_SUBSETS = ('all', 'practical_high', 'practical_mid', 'practical_low_suburban',
+              'practical_high_urban', 'practical_mid_urban', 'practical_low_urban')
+
+
+def development_p0(rows, arm, paths, stages):
+    expected = {(p, n, s) for p in paths for n in stages for s in P0_SUBSETS}
+    selected = [r for r in rows if r['arm'] == arm and r['subset'] in P0_SUBSETS
+                and r['path'] in paths and r['n'] in stages]
+    if not expected or len(selected) != len(expected):
+        return False
+    if {(r['path'], r['n'], r['subset']) for r in selected} != expected:
+        return False
+    return all(r['C'] is not None and r['C'] >= .90-1e-12
+               and r['R'] is not None and r['R'] >= .90-1e-12
+               and r['loss'] is not None and r['loss'] <= .02+1e-12 for r in selected)
+
+
 def score(root,cfg):
     ids,results = verify_predictions(root,cfg)
     ARMS,PRIMARY = methods(cfg)
@@ -542,8 +559,7 @@ def score(root,cfg):
             pairs.append(dict(path='dura',n=n,arm=arm,control='raw_same_arm',
                         known_gain=int(((y<n)&v&~u).sum()),known_loss=int(((y<n)&u&~v).sum()),
                         unknown_gain=int(((y>=n)&v&~u).sum()),unknown_loss=int(((y>=n)&u&~v).sum())))
-    target = [r for r in rows if r['arm']==PRIMARY and r['subset']=='all']
-    passed = all(r['C']>=.90 and r['R'] is not None and r['R']>=.90 and r['loss']<=.02 for r in target)
+    passed = development_p0(rows, PRIMARY, cfg['paths'], cfg['stages'])
     out = root/'summary'
     out.mkdir()
     write(out/'metrics.json',rows)
@@ -603,7 +619,7 @@ def score(root,cfg):
     if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response','rival'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,joint_verifier=bool(overlap),
-         P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
+         P0_development=passed,P0_subsets=list(P0_SUBSETS),independent_confirmation=False,queries=len(ids),predictions=len(results),
          costs=costs,classifier_ref=cfg.get('classifier_ref'),builder=read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 

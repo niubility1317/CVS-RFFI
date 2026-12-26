@@ -344,3 +344,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.competition.extract(raw, restored, encoder)[0]`。末轮未知拒识 55.42%，恢复正确损失 9.13 个百分点，P0 未通过。
+
+## r41 误匹配条件残差
+
+[第 41 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r41/report.md) 采用 r35 的 55×320 特征输入。主版 conditional_event 估计其他模板能解释的响应。边际版 marginal_event 只做逐模板标准化。每次注册在当时的合法支持上重建统计量，并按阶段保存历史映射。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.conditional import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r41")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.conditional.extract(raw, restored, encoder)[0]`。末轮未知拒识 42.29%，恢复正确损失 12.18 个百分点，P0 未通过。
