@@ -1,0 +1,16 @@
+{"at": "2026-12-26T08:21:21+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:21:51+00:00", "status": "LOCAL_VERIFIED", "note": "源角色互斥，五项回归与合成 GPU 拟合通过，匹配基线共用原数据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:21:58+00:00", "status": "LANDED", "note": "VERIFIED。传输、编译与新目录已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:22:16+00:00", "status": "RUNNING", "note": "VERIFIED 控制器 1317057，raw GPU1 PID 1317092。双路 DURA 等待已有任务可用容量。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:22:16+00:00", "status": "RUNNING", "note": "GPU 1，PID 1317092，真实源权重检查通过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:22:16+00:00", "status": "QUEUED", "note": "OSR READY，检查八卡峰值和在跑任务的显存预留。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:23:04+00:00", "status": "TRAINING_COMPLETE", "note": "两组各 900 步，模型已冻结。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:23:04+00:00", "status": "PREDICTIONS_COMPLETE", "note": "GPU1，四阶段 1728 条查询。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:23:04+00:00", "status": "RUNNING", "note": "GPU6 PID 1318709，PPID 1317057。空闲 16339 MiB、其他行未体现 4972 MiB，真实模型检查通过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:23:31+00:00", "status": "TRAINING_COMPLETE", "note": "GPU6 完成两臂各 900 步，模型已冻结。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:23:31+00:00", "status": "TRAINING_COMPLETE", "note": "两路完成等预算训练。DURA 已转入预测，等待全预测后单独评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:24:40+00:00", "status": "PREDICTIONS_COMPLETE", "note": "双路 4×1728 完整。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:24:40+00:00", "status": "ANALYZED", "note": "末阶段 OE 条件门控多拒绝 62 条未知，正确损失 3.93pp。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:24:40+00:00", "status": "ANALYZED", "note": "末阶段 OE 条件门控少拒绝 33 条未知，损失 2.48pp。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:24:41+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED，完整日志和 8 份开集状态已取回，576 个评分切片及配对表已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:24:41+00:00", "status": "ANALYZED", "note": "同预算增加 OE 后全库排序提高，但双路动态拒识下降，未通过联合判据。", "evidence": ["results/status.json"], "row_id": null}
