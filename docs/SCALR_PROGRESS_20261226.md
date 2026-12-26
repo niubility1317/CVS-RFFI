@@ -12,6 +12,7 @@
 |[R35](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/report.md)|[R34](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35/comparison.html)|4|67.618|+7.941|+7.432|8.705|94.816|93.283|+3.196|+3.361|+1.209|未过损失、原旧保持|
 |[R37](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/report.md)|[R36](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/comparison.html)|4|66.067|+8.223|+7.355|7.723|95.322|93.931|-3.265|+4.290|+1.509|未过本批|
 |[R39](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/report.md)|[R38](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/comparison.html)|10|65.462|+6.977|+6.972|6.294|96.863|95.842|-4.265|+3.664|+1.497|未过本批|
+|[R41](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/report.md)|[R40](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/comparison.html)|10|65.613|+8.257|+7.794|8.091|95.842|94.890|-1.314|+3.575|+1.519|未过本批、损失|
 
 最后两列分差取自固定分类预算的波形核留出消融。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。
 
@@ -79,6 +80,14 @@ R36 原版。P02/P03 的 MIX08，7-7、8-8，模型种子 2026092702。末轮共
 R38 固定原版。P02 和 P03 的 MIX01，2-1、20-1、7-14、7-7、8-8，模型 2026092702。末轮 262,664 条。十单元等权 H 65.462%，比原 R42、R13 与 R31 分别变化 +6.977、+6.972、-0.181 个百分点。旧类累计损失 6.294 个百分点，旧类与历史新增最低保持 96.863%、95.842%，最弱本批相对 R13 -4.265 个百分点。独立 P0 未通过。
 
 互补留出度量中，联合估计使留出旧类和本批分别变化 +3.664 与 +1.497 个百分点。
+
+### 历史保护调制的十单元复验
+
+[R41 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/report.md) · [分接收机比较](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/comparison.html)
+
+R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模型种子 2026092703。十单元末轮共 262,664 条。平均 H 65.613%，比 R42、R13、R31 分别变化 +8.257、+7.794、+0.345 个百分点。旧类损失 8.091 个百分点，最低保持为原旧 95.842%、历史新增 94.890%。本批相对 R13 最差 -1.314 个百分点。独立 P0 未通过。
+
+波形度量互补留出旧类和本批分别变化 +3.575 和 +1.519 个百分点。
 
 ## 历史双侧恢复独立复验
 

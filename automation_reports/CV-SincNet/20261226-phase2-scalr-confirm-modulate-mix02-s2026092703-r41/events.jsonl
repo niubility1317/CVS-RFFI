@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:37:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:39:45+00:00", "status": "RUNNING", "note": "VERIFIED。归档及编译通过。调度器 1509875，十个工作进程为 1509908、1510041、1510225、1510312、1510388、1510464、1510610、1510690、1510794、1510870，物理卡按次序为 2、3、4、5、6、7、0、1、2、3。各自实测显存 386 MiB。已核对全部命令、工作目录、无查询模型检查及 30 至 130 条独立注册日志。开集没有等待的就绪任务。Git 远端读回与发布提交一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:41:43+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:41:45+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:42:12+00:00", "status": "ANALYZED", "note": "原观测复验 H 65.613%，相对 R42 +8.257 个百分点。首批差和旧类累计损失未过 P0。留出旧类 +3.575 个百分点。", "evidence": ["report.md"], "row_id": null}

@@ -41,6 +41,7 @@ def independent_rows(root):
         ('R35','R34','20261226-phase2-scalr-confirm-quantile-mix07-s2026092703-r35'),
         ('R37','R36','20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37'),
         ('R39','R38','20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39'),
+        ('R41','R40','20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41'),
     ]
     lines = ['## 原观测复验一览',
              '复验按面板分别判定。各面板接收机、任务或模型种子不同，部分物理记录重合。表内增益只相对同一行的匹配对照计算，跨行比较仅供描述。分数与保持率用百分数，差值和损失用百分点。',
@@ -138,6 +139,17 @@ def render(root):
                   f'旧类累计损失 {v["loss"]:.3f} 个百分点，旧类与历史新增最低保持 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最弱本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
                   f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
                   f'互补留出度量中，联合估计使留出旧类和本批分别变化 {v["heldout"]:+.3f} 与 {v["heldout_batch"]:+.3f} 个百分点。']
+    modulated = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41'
+    if (modulated/'results/verdict.json').exists():
+        v = json.loads((modulated/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        target = '../automation_reports/CV-SincNet/'+modulated.name
+        parts += ['', '### 历史保护调制的十单元复验',
+                  f'[R41 报告]({target}/report.md) · [分接收机比较]({target}/comparison.html)',
+                  'R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模型种子 2026092703。十单元末轮共 262,664 条。'
+                  f'平均 H {v["H"]:.3f}%，比 R42、R13、R31 分别变化 {v["gain42"]:+.3f}、{v["gain13"]:+.3f}、{v["gain31"]:+.3f} 个百分点。'
+                  f'旧类损失 {v["loss"]:.3f} 个百分点，最低保持为原旧 {min(v["old"]):.3f}%、历史新增 {min(v["historical"]):.3f}%。本批相对 R13 最差 {min(v["batch"]):+.3f} 个百分点。'
+                  f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
+                  f'波形度量互补留出旧类和本批分别变化 {v["heldout"]:+.3f} 和 {v["heldout_batch"]:+.3f} 个百分点。']
     confirm = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26'
     if (confirm/'results/verdict.json').exists():
         v = json.loads((confirm/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']
