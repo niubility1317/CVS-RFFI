@@ -1,0 +1,8 @@
+{"at": "2026-12-26T12:04:29+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:04:51+00:00", "status": "LOCAL_VERIFIED", "note": "10 项测试、四阶段真实支持和留类风险复算通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:04:57+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:05:10+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1638118，进程 1638200，物理 0，初始实占 350 MiB。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:05:27+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。无查询检查和 4×1728 预测完成，隔离评分完成，OSR 已释放预约。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:06:26+00:00", "status": "ANALYZED", "note": "配对差版末轮多接对 11 条，同时多误收 26 条，已追溯首次放行位置。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:06:27+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四状态、三次预算、固定群体及 417 行来源统计已复算。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:06:27+00:00", "status": "ANALYZED", "note": "末批联合成功增加两条，26 条额外误收中同一模板占 21 条。P0 未达标。", "evidence": ["results/origin.csv"], "row_id": null}

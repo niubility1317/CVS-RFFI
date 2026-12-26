@@ -199,3 +199,19 @@ print(check["version"], check["arm"], model.gate.params["orders_26"].shape)
 ```
 
 示例只验证状态。单条输入由 `experiments.osr.order.extract(raw, restored, encoder)` 的首项提供。末轮的 47 行虚拟顺序包含 1 个反转新增、20 个轮换新增、26 个轮换全库。实际支持始终按原顺序载入。主版会增加未知误收，仅作研究。
+
+## r32 新赢家提前入库与移除
+
+[第 32 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/report.md) 沿用 r22 的 55×320 输入，比较本批最强模板处在虚拟初始组和移除它后的接收裕量。只用当期支持估计额外开放限额，原来的接收决定全部保留。下面用已注册记录做单条接口检查。
+
+```python
+from pathlib import Path
+from experiments.osr.removal import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r32")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], model.gate.params["rule_26"][-1])
+```
+
+实际使用 `experiments.osr.removal.extract(raw, restored, encoder)[0]` 作为当前包特征。rule_26 末行依次表示门限、是否免限、探针数、合格模拟未知数、预算、实际开放数。末轮额外未知误收 26 条，当前版本用于分析补充放行的风险。
