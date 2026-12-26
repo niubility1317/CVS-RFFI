@@ -1,0 +1,132 @@
+"""Separate processes produce either membership scores or identity nominations, never both."""
+import os
+import sys
+from time import perf_counter
+
+import numpy as np
+
+from experiments.pamf_phase2_practical.io import read,require,write
+from experiments.pamf_phase2_practical.scalr_pilot import runtime,_freeze
+from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features,_restore,head_columns,subset
+from experiments.pamf_phase2_practical.features import load_G
+from .predict import check,take
+
+
+def run(path,config):
+    import torch
+    cfg,rt,root = runtime(config)
+    is_gate = path=='osr'
+    require(cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']],'Unexpected job')
+    if is_gate:
+        from .portable import Membership,SPACE,ARMS,PRIMARY
+        from .fusion import extract
+        folder = root.parent/cfg['fusion_ref']/'source-paired'
+        t = read(folder/'frozen.json')
+        require(t['model']=='fusion' and t['path']=='paired' and t['parent']==cfg['parent']
+                and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
+                and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==t['OE_rows']==0
+                and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
+        with np.load(folder/'basis.npz',allow_pickle=False) as f:
+            params = dict(f)
+    else:
+        from .r17_adapter import R17B,VERSION
+        require(cfg['r17b_commit']==VERSION,'Unexpected R17B version')
+    out = root/path
+    out.mkdir()
+    print('WORKER',os.getpid(),os.getcwd(),os.environ['CUDA_VISIBLE_DEVICES'],path,flush=True)
+    reader,bridge,fixed = _freeze(cfg,rt)
+    engine = load_G(rt,'cuda:0') if path!='raw' else None
+    columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    def encoder(iq,restored):
+        f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
+        return bridge.transform(f,restored=restored,old_columns=columns),f
+    def mapping(iq):
+        if is_gate:
+            return extract(iq.copy(),_restore(engine,iq,'cuda:0',cfg['batch'],True),encoder)
+        if engine is not None:
+            iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
+        return encoder(iq,engine is not None)[0]
+    probe = np.random.default_rng(90).normal(size=(2,2,256)).astype('f')
+    smoke = mapping(probe)
+    require(np.isfinite(smoke if is_gate else smoke['teacher_probs']).all(),'Path smoke failed')
+    print('PATH_SMOKE_PASS',path,flush=True)
+    cap = root.parent/cfg['reference_run']/'capsule'
+    check(read(cap/'manifest.json'),cfg)
+    ids,names,records = [],[],[]
+    qids = state = None
+    for n,sid in zip(cfg['stages'],cfg['splits'],strict=True):
+        with np.load(cap/(sid+'.npz'),allow_pickle=False) as batch:
+            added,tx,iq = take(batch,cfg,sid,len(names),n,ids)
+            y = batch['y']
+        ids.extend(added)
+        names.extend(tx)
+        require(names[:6]==rt['old_classes'] and len(set(names))==n,'Registration order mismatch')
+        t0 = perf_counter()
+        f = mapping(iq)
+        t1 = perf_counter()
+        if is_gate:
+            state = Membership.register(tx,added,f.reshape(len(tx),5,43,320),state,
+                                        params if state is None else None,space=SPACE)
+        else:
+            state = R17B.register(tx,added,f,y,fixed,path,state)
+        t2 = perf_counter()
+        file = out/f'state-{n}.npz'
+        state.save(file)
+        if is_gate:
+            state = Membership.load(file)
+        timings = []
+        for _ in range(12):
+            t = perf_counter()
+            one = mapping(probe[:1])
+            if is_gate:
+                decision = state.verify_one(one[0],space=SPACE)
+            else:
+                decision = state.predict(one)[0]
+            torch.cuda.synchronize()
+            timings.append(1000*(perf_counter()-t))
+        if is_gate:
+            for name in names:
+                a = state.attach(decision,name)
+                require((a['margin'],a['accepted'])==(decision['margin'],decision['accepted']),
+                        'Candidate affected standalone decision')
+        else:
+            require(np.isfinite(decision).all() and decision.shape==(1,n),'Invalid R17B single output')
+        print('FROZEN',path,n,round(t2-t0,3),flush=True)
+        if qids is None:
+            with np.load(cap/'query.npz',allow_pickle=False) as q:
+                require(set(q)=={'ids','iq'},'Unexpected query field')
+                qids = q['ids']
+                require(len(set(qids))==len(qids)==len(q['iq']),'Repeated query ID')
+                tic = perf_counter()
+                qfeat = mapping(q['iq'])
+                seconds = perf_counter()-tic
+        require(not set(qids)&set(ids),'Query and support overlap')
+        t = perf_counter()
+        if is_gate:
+            parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
+            s,h = [np.concatenate(v) for v in zip(*parts)]
+            require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(),'Unusable scores')
+            payload = dict(arms=ARMS,score=s,evidence=h,space=SPACE)
+        else:
+            parts = [state.predict(subset(qfeat,slice(i,i+128))) for i in range(0,len(qids),128)]
+            z,h = [np.concatenate(v) for v in list(zip(*parts))[:2]]
+            require(z.shape==h.shape==(len(qids),n) and np.isfinite(z).all() and np.isfinite(h).all(),
+                    'Unusable R17B scores')
+            payload = dict(y=z.argmax(1),logits=z,raw_scores=h,version=VERSION,arm='full' if n>6 else 'B_R')
+            if n>6:
+                payload['valid'] = np.concatenate([v[2] for v in parts])
+        elapsed = perf_counter()-t
+        with (out/f'pred-{n}.npz').open('xb') as file_out:
+            np.savez(file_out,ids=qids,names=names,split=sid,**payload)
+        records.append(dict(classes=n,split=sid,added=len(added),support_feature_s=t1-t0,
+          fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),
+          b1_p95_ms=float(np.quantile(timings[2:],.95)),query_features_s=seconds if not records else 0.,
+          decision_s=elapsed,query_count=len(qids),peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+        print('PREDICTED',path,n,len(qids),records[-1]['peak_cuda_mib'],flush=True)
+    write(out/'complete.json',dict(path=path,records=records,query_fit=False,truth_read=False,
+          model_seed=cfg['seed'],parent=cfg['parent'],gpu=os.environ['CUDA_VISIBLE_DEVICES'],
+          module=SPACE if is_gate else VERSION))
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])

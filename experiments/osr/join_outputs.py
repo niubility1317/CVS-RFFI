@@ -1,0 +1,67 @@
+"""Evaluation only. Join completed, independent outputs on opaque IDs and enrolled names."""
+import numpy as np
+
+from experiments.pamf_phase2_practical.io import read,require
+from .portable import ARMS,PRIMARY,SPACE
+from .r17_adapter import VERSION
+
+
+def join(g,f,split):
+    """No candidate confidence or category affects the membership margins."""
+    ids,names = g['ids'],g['names']
+    n = len(names)
+    require(len(set(ids))==len(ids) and len(set(names))==n and np.array_equal(ids,f['ids'])
+            and str(g['split'])==str(f['split'])==split,'Different query IDs or splits')
+    require(set(f['names'])==set(names) and len(f['names'])==n,'Different enrollment sets')
+    index = np.array([names.tolist().index(name) for name in f['names']])
+    z,y,s = f['logits'],f['y'],g['score']
+    require(z.shape==(len(ids),n) and np.isfinite(z).all() and np.array_equal(z.argmax(1),y)
+            and tuple(g['arms'])==ARMS and s.shape==(len(ids),len(ARMS)) and np.isfinite(s).all(),
+            'Malformed completed outputs')
+    return index[y],s
+
+
+def verify_outputs(root,cfg):
+    records = {}
+    for path in ['osr',*cfg['paths']]:
+        a = read(root/path/'complete.json')
+        require(a['path']==path and a['module']==(SPACE if path=='osr' else VERSION)
+                and a['model_seed']==cfg['seed'] and a['parent']==cfg['parent'] and not a['query_fit']
+                and not a['truth_read'] and [r['split'] for r in a['records']]==cfg['splits'],
+                'Missing or incompatible independent output')
+    ids,names = None,[]
+    for n,sid in zip(cfg['stages'],cfg['splits'],strict=True):
+        with np.load(root/'osr'/f'pred-{n}.npz',allow_pickle=False) as g:
+            if ids is None:
+                ids = g['ids']
+            require(str(g['space'])==SPACE and len(g['names'])==n and g['names'].tolist()[:len(names)]==names
+                    and np.array_equal(ids,g['ids']) and g['evidence'].shape==(len(ids),n)
+                    and 'logits' not in g and 'y' not in g,'Broken independent gate')
+            names = g['names'].tolist()
+            for path in cfg['paths']:
+                with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                    require(str(f['version'])==VERSION and str(f['arm'])==('B_R' if n==6 else 'full')
+                            and 'score' not in f,'Unexpected classifier')
+                    records[path,n] = join(g,f,sid)
+    return ids,records
+
+
+def diagnostics(root,cfg,ids,y,results):
+    """Evidence before concatenation is diagnostic only. The gate never sees it."""
+    rows = []
+    for n in cfg['stages']:
+        for path in cfg['paths']:
+            p,s = results[path,n]
+            with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                z,h = f['logits'],f['raw_scores']
+                require(np.array_equal(ids,f['ids']) and z.shape==h.shape,'Broken pre-composition fields')
+                if n>6:
+                    require(np.all(z[:,6:].max(1)==0.),'Unexpected new-group normalization')
+                for label,mask in [('hit',p==y),('miss',(y<n)&(p!=y)),('unknown',y>=n)]:
+                    if mask.any():
+                        rows.append(dict(path=path,n=n,group=label,count=int(mask.sum()),
+                            accepted=int((mask&(s[:,ARMS.index(PRIMARY)]>=0)).sum()),
+                            pre_peak=float(h[mask].max(1).mean()),post_peak=float(z[mask].max(1).mean()),
+                            zero_post_peak=int((z[mask].max(1)==0).sum()),
+                            valid=float(f['valid'][mask].mean()) if n>6 else None))
+    return rows

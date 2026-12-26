@@ -82,6 +82,8 @@ def worker(path,preferred):
             module = 'train_fusion'
         if CFG.get('verifier')=='exposure':
             module = 'train_exposure'
+        if CFG.get('verifier')=='standalone':
+            module = 'separate_predict'
         if CFG.get('verifier')=='r20':
             module = 'joint_predict'
         if CFG.get('verifier') in ('transfer','representation'):
@@ -116,10 +118,13 @@ def main():
     print('BEGIN',RUN,os.getpid(),flush=True)
     if 'reference_run' not in CFG:
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
-    with ThreadPoolExecutor(max_workers=2 if 'reference_run' in CFG else 1) as pool:
+    standalone = CFG.get('verifier')=='standalone'
+    with ThreadPoolExecutor(max_workers=3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
         ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative','transition','cohort') else CFG['paths']
-        jobs=[pool.submit(worker,path,i) for i,path in enumerate(ready)]
+        if standalone:
+            ready = ['osr','raw','dura']
+        jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
         for job in jobs:
             job.result()
     subprocess.run([sys.executable,'-u','-m','experiments.osr.score',CONFIG],check=True)
