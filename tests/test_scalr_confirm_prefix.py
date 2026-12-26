@@ -11,8 +11,9 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-def test_independent_raw_only():
-    cfg = json.loads((Path(__file__).resolve().parents[1]/'configs/pamf_phase2_scalr_confirm_prefix_20261226.json').read_text())
+@pytest.mark.parametrize('suffix', ['', '_r33'])
+def test_independent_raw_only(suffix):
+    cfg = json.loads((Path(__file__).resolve().parents[1]/f'configs/pamf_phase2_scalr_confirm_prefix_20261226{suffix}.json').read_text())
     c.check_plan(cfg)
     assert set(arms(cfg))==set(c.PREFIX_ARMS)
     for change in [dict(restoration=True),dict(paths=['S1Q1']),dict(pressure_support='earlier'),
@@ -31,6 +32,7 @@ def test_fresh_receiver_matches_raw_single_readout():
     ids = np.array([f'r{i}' for i in range(55)])
     y = np.repeat(np.arange(11),5)
     cfg = json.loads(json.dumps(dict(fixed(),ridge=.01)))
+    cfg['config'][1] = 'nearest'
     base = c.Registration.start(names[:6],take(data,slice(0,30)),y[:30],ids[:30],path='S0Q0',
                                 version='raw-6',fixed=cfg,readout='prefix')
     last = base.append(names[6:],take(data,slice(30,None)),y[30:],ids[30:],version='raw-11')
@@ -44,3 +46,24 @@ def test_fresh_receiver_matches_raw_single_readout():
         for key in ('wave','wave_old',*c.wave.HELD):
             np.testing.assert_allclose(controls[key],out[key],atol=1e-9)
     assert not np.allclose(c.evaluate(base,q)['parallel'],c.evaluate(base,q)['prefix'])
+
+
+def test_inactive_bandwidth_keeps_multishot_predictions_and_single_shot_guard():
+    from experiments.pamf_phase2_practical.milkr import scalr_incremental as inc
+    for k in (1,4,5):
+        cfg = json.loads(json.dumps(dict(fixed(),ridge=.01)))
+        features = example(114,6*k)
+        args = (features,np.repeat(np.arange(6),k),np.arange(6*k))
+        before = inc.fit_B(*args,fixed=cfg)
+        cfg['config'][1] = 'nearest'
+        if k==1:
+            with pytest.raises(ValueError):
+                inc.fit_B(*args,fixed=cfg)
+        else:
+            after = inc.fit_B(*args,fixed=cfg)
+            query = example(507,7)
+            np.testing.assert_array_equal(before.evaluate(query)[0][0],after.evaluate(query)[0][0])
+            assert cfg['config'][1]=='nearest'
+        cfg['config'][1] = 'invalid'
+        with pytest.raises(ValueError):
+            inc.fit_B(*args,fixed=cfg)

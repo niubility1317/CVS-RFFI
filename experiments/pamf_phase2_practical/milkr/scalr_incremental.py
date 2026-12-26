@@ -207,7 +207,12 @@ class State:
 
 
 def fit_B(features, labels, ids, *, fixed):
-    if (tuple(fixed['config']) != ('signature_identity', 'all', .5, 'single')
+    # The all-pairs experts above are fixed for multi-shot registration. The
+    # source K=1 bandwidth field is inactive there, including the K=4 inner fits.
+    configs = {('signature_identity', 'all', .5, 'single')}
+    if len(labels)>OLD:
+        configs.add(('signature_identity', 'nearest', .5, 'single'))
+    if (tuple(fixed['config']) not in configs
             or fixed['confidence_rule'] != orbit.RULE or fixed['K1_residual_strength'] != 1.
             or fixed['prior_weight'] != .5 or fixed['orbit_ensemble_weight'] != .5
             or fixed['ridge_reference_classes'] != OLD):
