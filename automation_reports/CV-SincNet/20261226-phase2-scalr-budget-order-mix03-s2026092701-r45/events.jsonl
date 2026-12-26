@@ -1,0 +1,5 @@
+{"at": "2026-12-26T11:02:53+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:03:34+00:00", "status": "RUNNING", "note": "VERIFIED。调度器 1542707，八行 PID 1543089、1543334、1543552、1543795、1544045、1544250、1544454、1544596，依序为物理 GPU 2、3、4、5、6、7、0、1。实测显存每行 350 至 386 MiB。已核对归档与编译、各工作目录和命令、实际 GPU、无查询检查和注册日志增长。OSR r25 运行时保留其显存预约，按余量派发。GitHub 分支与本地 4db086fe1008ff0b00e4ce817e0a0f8a83af8162 一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:19:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部正逆序预测已固定，单元 truth_read 与 query_fit 为 false。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:19:36+00:00", "status": "ARTIFACTS_COMPLETE", "note": "8 个预算单元独立评分完成，全部时间、设备和配对汇总已回收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:20:06+00:00", "status": "ANALYZED", "note": "P2 通过全部矩阵完整性检查。原观测末轮 H 依次 37.261%、69.248%、75.375%、78.700%。K5 逆序比正序低 0.762 个百分点。", "evidence": ["report.md"], "row_id": null}

@@ -71,11 +71,42 @@ def independent_rows(root):
     return lines
 
 
+def budget_rows(root):
+    folder = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-budget-order-mix03-s2026092701-r45'
+    if not (folder/'results/verdict.json').exists():
+        return []
+    data = {}
+    with (folder/'results/summary.csv').open(encoding='utf-8-sig') as stream:
+        for r in csv.DictReader(stream):
+            data[int(r['k']),int(r['n']),r['arm']] = r
+    ref = '../automation_reports/CV-SincNet/'+folder.name
+    parts = ['## 每类支持预算和身份到达顺序',
+             f'[R45 报告]({ref}/report.md) · [曲线、分批遗忘和实际成本]({ref}/comparison.html) · [按设备查看]({ref}/results/devices.csv)',
+             'P01/MIX03 开发面板，两接收机等权。每个 K 使用各自独立的官方划分。正序按 2、3、5、10 类进入，逆序在末轮完整支持上回放。分数用百分数，差值和损失用百分点。',
+             '|K|N2 H|N5 H|N10 H|N20 H|末轮对 R42|逆序减正序|末轮旧类|末轮新增|宏 F1|最弱类|旧类损失|',
+             '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for k in (1,5,10,20):
+        last = data[k,20,'forward']
+        h = float(last['H'])
+        gain = h-float(data[k,20,'R42']['H'])
+        order = float(data[k,20,'reverse']['H'])-h
+        results = [f"{float(data[k,n,'forward']['H']):.3f}" for n in (2,5,10,20)]
+        results += [f'{gain:+.3f}',f'{order:+.3f}']
+        results += [f'{float(last[key]):.3f}' for key in ('old','new','f1','floor','loss')]
+        parts.append(f'|{k}|'+'|'.join(results)+'|')
+    parts.append('K1 为单样本条件岭和投影核组合。K5 使用 R43。K10、K20 分别按每类两组、四组互斥的五条记录平均全类得分。K5 的原到达顺序另在 R43 对照。不同 K 的支持与查询补集同时改变。')
+    return parts
+
+
 def render(root):
     data = [(tag,arm,label,records(root,key,tag)) for tag,key,arm,label in RUNS]
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
+             '## 当前已复验的原观测方法',
+             'R43 的双谱核与历史排名保护在 [R44 十单元闭集联测](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md)通过独立 P0。K5、P02/P03、MIX04、模型种子 2026092704。末轮旧类 73.612%、新增 61.776%、H 67.081%。相对配对 R42 和 R13 提高 11.166、9.013 个百分点。最差一批新增仍领先 R13 2.872 个百分点。',
+             '双谱核互补留出中，加入新类残差使末轮留出旧类提高 3.204 个百分点，本批下降 0.226 个百分点。旧类累计损失 7.904 个百分点，距 5 个百分点尚差 2.904 个百分点。五台接收机中有三台单独超过 8 个百分点，报告保留逐机差异。十个单元的 H 增益与完整基准均分分开计算。',
+             *budget_rows(root),
              *independent_rows(root),
              '## 原观测与历史开发结果',
              '开发实验均已完成独立评分。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。历史双路径实验的两条路径使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。',
@@ -175,16 +206,16 @@ def render(root):
                   f'按预登记{"通过" if v["P0"] else "未通过"}独立 P0。',
                   f'只看波形度量的两折留出消融，联合估计较仅旧类估计的旧类与本批变化为 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
-              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。', '',
+              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。R43 起的谱核消融仅有原观测结果。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20','R28'):
+        if tag not in ('R18','R19','R20','R28','R43'):
             continue
         rid,_,v = item
-        values = [v[path][k] for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
+        values = [v.get(path,{}).get(k) for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
         parts.append(f'|[{tag}](../automation_reports/CV-SincNet/{rid}/results/heldout.csv)|'
-                     +'|'.join(f'{x:+.3f}' for x in values)+'|')
+                     +'|'.join('—' if x is None else f'{x:+.3f}' for x in values)+'|')
     for tag,arm,label,item in data:
         if tag!='R21':
             continue

@@ -1,8 +1,37 @@
 # SCALR 连续注册与单条判别
 
-统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。适用于本轮 P01/MIX03、模型种子 2026092701、每类 5 条支持。接收机 1-1 与 14-7 各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
+统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-## 当前原观测入口
+## 原观测联测的加载入口
+
+当前通过独立 P0 的读出为 `spectral`（R43 方法，R44 独立复验）。本说明使用 `5851723780fc2af661b87a526c6a3f5e1a969307` 的完整交接入口，兼容 R43、R44 和 R45 的原观测状态。N607 项目目录为 `/home/szu2070436088/2510044040/CV-SincNet`，解释器为 `/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python`。代码和状态均在 N607 项目内按运行目录分开存放。注册状态不包含查询真值、拒识阈值或目标训练后的神经网络权重。
+
+以下例子读取 R44 的 P02、2-1 单元。将工作目录设为已发布的 `/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-guard-mix03-s2026092701-r46-release`，其中包含与 R44 状态匹配的原观测交接代码。分配到的单张物理卡在进程内为 cuda:0。请将 iq 绑定到本次任务获准处理的一条 received IQ，原始形状 (2,256)，数据类型 float32。仅使用当前记录，禁止用查询统计校准。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.io import read
+from experiments.pamf_phase2_practical.scalr_pilot import _freeze
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+project = Path("/home/szu2070436088/2510044040/CV-SincNet")
+run = "20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_confirm_spectral_20261226.json"
+cfg, rt, _ = context(config)
+reader, bridge, rule = _freeze(cfg, rt)
+source_classes = read(rt["source_contract"])["classes"]
+folder = project / "runs" / run / "S0Q0/P02/MIX04/2-1"
+state = Registration.load(folder, readout="spectral", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+R44 使用 2026092704 的冻结 PAMF 和同种子源投影，R43、R45 使用 2026092701。换到 R45 时同时把 run 和配置换为 `20261226-phase2-scalr-budget-order-mix03-s2026092701-r45` 与 `configs/pamf_phase2_scalr_budget_20261226.json`，按下文 Budget 入口加载。换到 R43 时使用 `20261226-phase2-scalr-spectral-mix03-s2026092701-r43` 和 `configs/pamf_phase2_scalr_spectral_20261226.json`，按下文分别载入支持文件。原 R42 桥在源域拟合时有配对历史，原观测推理全程不调用恢复器。
+
+## 原观测开发目录示例
 
 自 R30 起，本线只接入受扰原观测 S0Q0。查询与注册均以当前接收机唯一固定观测为输入。推理使用冻结 PAMF 与原 R42 桥的原观测投影，默认 engine 为空。桥的历史源端训练用过配对的原观测和恢复观测。本次运行无恢复网络或恢复后输入。
 
@@ -104,7 +133,7 @@ print(result["winner"], result["margin"], result["coordinate_version"])
 
 ## 增量更新与拒识交接
 
-新接收机从 `Registration.start(old_classes, mapped, labels, ids, path=path, version=version, fixed=fixed, readout=readout)` 开始，输入本接收机 30 条合法旧类支持。fixed 来自 R42 的 source_selection.json 中的 K1_rule；映射、标签和物理 ID 逐行对应。使用 B 之前先核对同源 PAMF、R42 桥、恢复器和任务数据的权限。
+新接收机从 `Registration.start(old_classes, mapped, labels, ids, path=path, version=version, fixed=fixed, readout=readout)` 开始，输入本接收机 30 条合法旧类支持。fixed 来自 R42 的 source_selection.json 中的 K1_rule；映射、标签和物理 ID 逐行对应。使用 B 前核对同源 PAMF、原观测 R42 桥和当前数据权限。
 
 `earlier.append(new_classes, mapped, labels, ids, version=coordinate_version)` 返回新对象。仅传本批的类名、同路径的支持映射、在扩展后类表中的连续整数列号和物理 ID。每类 5 条，禁止历史重复。R28 的 start、append 和 predict_one 在原特征字典中另传 `observed_iq`，形状为 (条数, 2, 256)，来自同一次特征提取使用的原观测或 DURA 输出，predict_received 自动生成这一项。更新时重算到达集合的局部度量，保留历史函数作对比。R22 重做支持内留出，R23 重建删样本读出。调用方需要同时为新坐标重新计算拒识参考。
 
