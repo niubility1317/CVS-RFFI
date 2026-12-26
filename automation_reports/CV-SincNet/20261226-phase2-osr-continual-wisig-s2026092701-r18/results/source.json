@@ -1,0 +1,109 @@
+{
+  "paired": {
+    "path": "paired",
+    "model": "shared_negative",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 1728,
+    "OE_TX_read": false,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fit_probes": 6912,
+    "fits": {
+      "miners": {
+        "held1_0": {
+          "features": 51,
+          "iterations": 34,
+          "start": 0.6931471805599453,
+          "end": 0.3292214032216212
+        },
+        "held1_1": {
+          "features": 51,
+          "iterations": 31,
+          "start": 0.6931471805599453,
+          "end": 0.22212231278133193
+        },
+        "held3_0": {
+          "features": 51,
+          "iterations": 34,
+          "start": 0.6931471805599453,
+          "end": 0.27642569817678425
+        },
+        "held3_1": {
+          "features": 51,
+          "iterations": 27,
+          "start": 0.6931471805599453,
+          "end": 0.16656476372128134
+        },
+        "held4_0": {
+          "features": 51,
+          "iterations": 31,
+          "start": 0.6931471805599453,
+          "end": 0.3222027830040084
+        },
+        "held4_1": {
+          "features": 51,
+          "iterations": 28,
+          "start": 0.6931471805599453,
+          "end": 0.21449141713114828
+        },
+        "held6_0": {
+          "features": 51,
+          "iterations": 33,
+          "start": 0.6931471805599453,
+          "end": 0.3252065360488862
+        },
+        "held6_1": {
+          "features": 51,
+          "iterations": 32,
+          "start": 0.6931471805599453,
+          "end": 0.21466216186630482
+        }
+      },
+      "models": {
+        "known": {
+          "iterations": 62,
+          "start": 1.0150347630467653,
+          "end": 0.319084903726579,
+          "auxiliary_probes": 0,
+          "auxiliary_mass": 0.0,
+          "effective_probes": 6912.0,
+          "mining_score": -2.402789796363686
+        },
+        "known_hard": {
+          "iterations": 67,
+          "start": 1.0150347630467653,
+          "end": 0.3976178983258994,
+          "auxiliary_probes": 0,
+          "auxiliary_mass": 0.0,
+          "effective_probes": 3949.714285714286,
+          "mining_score": -1.4290391766899102
+        },
+        "exposed": {
+          "iterations": 60,
+          "start": 1.0150347630467653,
+          "end": 0.3335688098949363,
+          "auxiliary_probes": 3456,
+          "auxiliary_mass": 0.5,
+          "effective_probes": 6912.0,
+          "mining_score": -1.9563344659614572
+        },
+        "exposed_hard": {
+          "iterations": 71,
+          "start": 1.0150347630467653,
+          "end": 0.4004321263239087,
+          "auxiliary_probes": 3456,
+          "auxiliary_mass": 0.5749421296296297,
+          "effective_probes": 3949.714285714286,
+          "mining_score": -0.9772773632070787
+        }
+      }
+    },
+    "solve_seconds": 22.26338005065918,
+    "train_seconds": 35.730523333884776,
+    "source_gpu_mib": 52.0
+  }
+}

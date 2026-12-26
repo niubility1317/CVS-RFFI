@@ -3,9 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,18)]
+RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,19)]
 BASE = Path('automation_reports/CV-SincNet')
-METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证','频偏漂移与碰撞','局部极值与秩','去频偏与响应','频偏困难负例','同包双路融合','双路质量加权']
+METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证','频偏漂移与碰撞','局部极值与秩','去频偏与响应','频偏困难负例','同包双路融合','双路质量加权','共同误收负例']
 
 
 def build():
@@ -39,14 +39,16 @@ def build():
         overlap = [r for r in csv.DictReader(f) if r['role']=='permanent']
     with (BASE/RUNS[15]/'results/quality.csv').open(encoding='utf-8-sig') as f:
         quality = list(csv.DictReader(f))
+    with (BASE/RUNS[16]/'results/shared.csv').open(encoding='utf-8-sig') as f:
+        shared = list(csv.DictReader(f))
     dest = Path('docs/OSR_DEVELOPMENT_20261226.html')
-    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links,collisions=collisions,rivals=rivals,mined=mined,overlap=overlap,quality=quality),ensure_ascii=False,
+    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links,collisions=collisions,rivals=rivals,mined=mined,overlap=overlap,quality=quality,shared=shared),ensure_ascii=False,
                     separators=(',',':'),allow_nan=False).replace('<',r'\u003c')),encoding='utf8')
 
 
 HTML = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WiSig 开放注册 · 十六轮配对实验</title>
+<title>WiSig 开放注册 · 十七轮配对实验</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152d3b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px}
 h1{font-size:32px;margin:5px 0}h2{font-size:20px;margin:24px 0 8px}p{color:#455e6e;margin:6px 0 12px}
@@ -62,8 +64,8 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 .mark{height:10px;background:#137b75}.line{position:absolute;height:16px;width:2px;top:-3px;background:#d55a35}
 </style><main><small>OSR　/　WiSig　/　RX 1-20　/　5-shot　/　2026-12-26</small>
 <h1>注册库从 6 台扩到 26 台后，拒识有多难？</h1>
-<p>16 轮共用 1,728 条查询和 10 台全程未知设备。R42 对应 960 个工作点，R20 对应 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。r16、r17 各自的两行共用同一套拒识分，输入选项仅切换 R42 的分类提名，未知接收判定和计算成本只计一次。</p>
-<nav><label>分类器<select id="head"><option value="R42">R42 · 十五轮</option><option value="R20">R20 · 联测</option></select></label><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
+<p>17 轮共用 1,728 条查询和 10 台全程未知设备。R42 对应 1024 个工作点，R20 对应 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。r16 至 r18 每轮的两行共用同一套拒识分，输入选项仅切换 R42 的分类提名，未知接收判定和计算成本只计一次。</p>
+<nav><label>分类器<select id="head"><option value="R42">R42 · 十六轮</option><option value="R20">R20 · 联测</option></select></label><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
 <label>注册数量<select id="n"><option>26</option><option>16</option><option>11</option><option>6</option></select></label>
 <label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部方法</option><option value="primary">仅预登记主版</option></select></label></nav>
 <div id="result"></div>
@@ -80,13 +82,15 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 <p>r15 · 同一批已知信号。并列频偏最近的错误设备按训练权重均分。后三行共用同一套双表征，最后两行固定同一组拟合参数，仅改变似然修正。</p>
 <section id="mined"></section>
 <h2>同一批未知记录，两路犯错有多少重叠？</h2><p>r16 · 全程未知 480 条。前两路各用自己的冻结单路边界。每组后四列表示在不同融合策略下仍被误收的条数，四组互斥。切换注册数量可查看同一批设备在各阶段的变化。</p>
-<section id="overlap"></section></div>
+<section id="overlap"></section>
+<h2>共同误收集中在哪些未注册设备？</h2><p>r18 · 10 台全程未知设备，每台有 48 条跨日记录。两路均放行的列是 r16 两个单路验证器同时误收的记录数。后三列统计这些记录中仍通过新一轮动态边界的条数，点击上方注册数量比较增量。</p>
+<section id="shared"></section></div>
 <div id="qualityBox"><h2>信号质量是否改变恢复信号的权重？</h2><p>r17 · 按所选日期或场景统计当前阶段的类别宏平均。权重先在一条记录的全体候选间平均。后两列是未知误收或已知接收，均用动态更新。固定权重和质量加权共用冻结的两路匹配器。</p><section id="quality"></section></div>
 <h2>各方法的同一工作点</h2><p>蓝绿色底行为事先登记的主版。所有控制项均使用支持集或独立源端确定的工作点。分场景仅统计实际出现的设备。</p>
 <section id="detail"></section><h2>同一拒识边界下，更换分类器的效果</h2><p>固定在 26 类和全部查询，保持 r06 的接收判定。原始受扰输入从 514 条正确接收增至 528 条，双路 DURA 从 669 条降至 660 条。两条输入路径的未知拒识分别保持 26.88% 和 28.54%。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/results/joint.csv">下载交叉对照</a></p><h2>原始报告与状态</h2><div id="links" class="links"></div>
 <p>本页只汇总已曝光开发结果。多接收机、多种子及独立注册顺序的正式确认尚未完成。相同物理记录上的重复方法和注册阶段不增加独立样本数。</p>
 </main><script id="data" type="application/json">DATA_JSON</script><script>
-const $=k=>document.getElementById(k),{rows,links,collisions,rivals,mined,overlap,quality}=JSON.parse($('data').textContent)
+const $=k=>document.getElementById(k),{rows,links,collisions,rivals,mined,overlap,quality,shared}=JSON.parse($('data').textContent)
 $('subset').innerHTML=[...new Set(rows.map(r=>r.subset))].map(x=>'<option value="'+x+'">'+(x==='all'?'全部日期与场景':x)+'</option>').join('')
 $('links').innerHTML=links.map(x=>'<div>'+x.ver+' '+x.title+'　<a href="'+x.folder+(x.ver==='r17'?'/compare.corrected.html':'/compare.html')+'">交互表</a> · <a href="'+x.folder+'/report.md">报告</a></div>').join('')
 const pct=x=>x==null?'—':(x*100).toFixed(2),max=(r,k)=>Math.max(...r.map(x=>x[k]??0))
@@ -124,6 +128,7 @@ function update(){
  $('qualityBox').hidden=$('head').value!=='R42'
  const roleNames={known:'已知',unknown:'全部未知',permanent:'全程未知'}
  table('quality',['设备组','记录数','DURA 平均权重 %','原始权重过半 %','固定权重接收 %','联合质量接收 %'],quality.filter(t=>+t.n===n&&t.subset===$('subset').value).map(t=>[t.role==='unknown',roleNames[t.role],t.count,...[t.mean_weight,t.raw_favored,t.fixed_accept,t.pair_accept].map(pct)]))
+ table('shared',['发射机','两路均放行','无辅助 + 加权','匿名辅助','匿名辅助 + 加权'],shared.filter(x=>+x.n===n).sort((u,v)=>+v.both-+u.both).map(x=>[+x.both>=40,x.tx,x.both,x.known_hard_update,x.exposed_update,x.hard_update]))
  table('detail',['轮次与方法','已知接收','正确接收','接收错认','正确损失','未知拒识','AUROC','OSCR','开集 H','拒识上限'],now.filter(x=>x.primary||$('scope').value==='all').map(x=>[x.primary,x.ver+'　'+x.arm,...[x.C,x.A,x.W,x.loss,x.R,x.auc,x.oscr,x.H,x.upper_R].map(pct)]))
 }
 document.querySelectorAll('select').forEach(e=>e.onchange=update);update()

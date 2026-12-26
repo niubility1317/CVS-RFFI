@@ -1,0 +1,13 @@
+{"at": "2026-12-26T09:49:53+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:49:57+00:00", "status": "LOCAL_VERIFIED", "note": "15 项测试通过，已冻结四种源负例方案、预设主要比较及同组命中分解。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:50:06+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:50:31+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0 真实模型无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:50:57+00:00", "status": "TRAINING_COMPLETE", "note": "共享源匹配器完成，困难样本与无辅助对照均固定。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:50:57+00:00", "status": "TRAINING_COMPLETE", "note": "共享拟合与三类盲预测完成，未接开发查询。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:50:57+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。四个等预算模型已收敛，三组源端盲预测齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:51:44+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段分数均已关联原始提名。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:51:44+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段分数均已关联恢复后提名，独立评分完成。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:52:44+00:00", "status": "ANALYZED", "note": "共享边界原始提名正确接收 42.87%，未知拒识 21.67%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:52:44+00:00", "status": "ANALYZED", "note": "恢复提名正确接收 55.45%，共同误收 322 条中仍通过 301 条。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:52:44+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四个状态、独立源评测、两种提名与逐设备共同误收分解已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:52:44+00:00", "status": "ANALYZED", "note": "困难源负例加权未降低共同误收，冻结工作点总体未知误收净增 33 条。", "evidence": ["results/shared.csv"], "row_id": null}

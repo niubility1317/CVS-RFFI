@@ -1,0 +1,438 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "hard_update",
+  "joint_verifier": true,
+  "P0_development": false,
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 8,
+  "costs": {
+    "raw": {
+      "path": "raw",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.9840618949383497,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.01933227013796568,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "osr_bytes": 1658276,
+          "osr_runtime_arrays": 1656944,
+          "b1_median_ms": 298.8778888247907,
+          "b1_p95_ms": 378.9937846362591,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 9.960044097155333,
+          "decision_s": 0.5340490657836199,
+          "query_count": 1728,
+          "peak_cuda_mib": 738.0
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.901409462094307,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.03855514153838158,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ]
+          ],
+          "osr_bytes": 3034348,
+          "osr_runtime_arrays": 3033008,
+          "b1_median_ms": 407.0050287991762,
+          "b1_p95_ms": 423.75215822830796,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.9411067869514227,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.4396743308752775,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.0662129269912839,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ],
+            [
+              -0.18903799524805703,
+              -0.19138740948909239,
+              -0.8823528349640654,
+              -0.4029321386819025,
+              -1.1273455317457401,
+              2.5037752047808075,
+              1.9412653869022907,
+              1.731506672124577
+            ]
+          ],
+          "osr_bytes": 4410420,
+          "osr_runtime_arrays": 4409072,
+          "b1_median_ms": 364.1141504049301,
+          "b1_p95_ms": 388.59728281386197,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 1.3346158657222986,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.8300033519044518,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.15923547558486462,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ],
+            [
+              -0.18903799524805703,
+              -0.19138740948909239,
+              -0.8823528349640654,
+              -0.4029321386819025,
+              -1.1273455317457401,
+              2.5037752047808075,
+              1.9412653869022907,
+              1.731506672124577
+            ],
+            [
+              -0.03254290012963307,
+              -0.07555538363702285,
+              -0.8685448154314418,
+              -0.362112064919885,
+              -0.9258556526712287,
+              2.2976173051181674,
+              1.702555689242566,
+              1.6755825037686374
+            ]
+          ],
+          "osr_bytes": 7162492,
+          "osr_runtime_arrays": 7161136,
+          "b1_median_ms": 262.6901282928884,
+          "b1_p95_ms": 295.08961346000433,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 2.1178655959665775,
+          "query_count": 1728,
+          "peak_cuda_mib": 1556.0
+        }
+      ],
+      "query_fit": false,
+      "truth_read": false,
+      "model_seed": 2026092701,
+      "arms": [
+        "joint",
+        "known",
+        "known_hard",
+        "exposed",
+        "exposed_hard",
+        "known_hard_update",
+        "exposed_update",
+        "hard_update"
+      ],
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "shared_state_dir": "dura",
+      "shared_cost": true,
+      "verifier_paths": [
+        "raw",
+        "dura"
+      ]
+    },
+    "dura": {
+      "path": "dura",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.9840618949383497,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.01933227013796568,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "osr_bytes": 1658276,
+          "osr_runtime_arrays": 1656944,
+          "b1_median_ms": 298.8778888247907,
+          "b1_p95_ms": 378.9937846362591,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 9.960044097155333,
+          "decision_s": 0.5340490657836199,
+          "query_count": 1728,
+          "peak_cuda_mib": 738.0
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.901409462094307,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.03855514153838158,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ]
+          ],
+          "osr_bytes": 3034348,
+          "osr_runtime_arrays": 3033008,
+          "b1_median_ms": 407.0050287991762,
+          "b1_p95_ms": 423.75215822830796,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.9411067869514227,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.4396743308752775,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.0662129269912839,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ],
+            [
+              -0.18903799524805703,
+              -0.19138740948909239,
+              -0.8823528349640654,
+              -0.4029321386819025,
+              -1.1273455317457401,
+              2.5037752047808075,
+              1.9412653869022907,
+              1.731506672124577
+            ]
+          ],
+          "osr_bytes": 4410420,
+          "osr_runtime_arrays": 4409072,
+          "b1_median_ms": 364.1141504049301,
+          "b1_p95_ms": 388.59728281386197,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 1.3346158657222986,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.8300033519044518,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.15923547558486462,
+          "calibration": [
+            [
+              -0.44322422211256146,
+              -0.33466130259433935,
+              -1.1662862780374192,
+              -0.9642185245272255,
+              -1.4097442059840632,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.2882781088307978,
+              -0.101731885380105,
+              -0.964130384638506,
+              -0.8498065467561632,
+              -1.467648499636801,
+              3.831048312343899,
+              1.5333762718337836,
+              1.0736778962724864
+            ],
+            [
+              -0.18903799524805703,
+              -0.19138740948909239,
+              -0.8823528349640654,
+              -0.4029321386819025,
+              -1.1273455317457401,
+              2.5037752047808075,
+              1.9412653869022907,
+              1.731506672124577
+            ],
+            [
+              -0.03254290012963307,
+              -0.07555538363702285,
+              -0.8685448154314418,
+              -0.362112064919885,
+              -0.9258556526712287,
+              2.2976173051181674,
+              1.702555689242566,
+              1.6755825037686374
+            ]
+          ],
+          "osr_bytes": 7162492,
+          "osr_runtime_arrays": 7161136,
+          "b1_median_ms": 262.6901282928884,
+          "b1_p95_ms": 295.08961346000433,
+          "b1_scope": "shared raw+DURA+2xPAMF+verification; both R42 decisions reused",
+          "query_features_s": 0.0,
+          "decision_s": 2.1178655959665775,
+          "query_count": 1728,
+          "peak_cuda_mib": 1556.0
+        }
+      ],
+      "query_fit": false,
+      "truth_read": false,
+      "model_seed": 2026092701,
+      "arms": [
+        "joint",
+        "known",
+        "known_hard",
+        "exposed",
+        "exposed_hard",
+        "known_hard_update",
+        "exposed_update",
+        "hard_update"
+      ],
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "shared_state_dir": "dura",
+      "shared_cost": true,
+      "verifier_paths": [
+        "raw",
+        "dura"
+      ]
+    }
+  },
+  "builder": {
+    "unique_physical": 2038,
+    "support": 130,
+    "query": 1728,
+    "reference": 180,
+    "compact_excluded": true,
+    "overlap": 0,
+    "receiver": "1-20",
+    "dates": [
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "neighborhood": "Independent RX24-12 clean 5-record FFT96 centroid, nearest quartile"
+  }
+}
