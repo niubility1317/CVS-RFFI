@@ -240,6 +240,8 @@ GROUP_MARGIN_ARMS = ("GMR1","GMR2","GMR3")
 SCREEN_ARMS += GROUP_MARGIN_ARMS
 NOISE_EXTRAPOLATION_ARMS = tuple("NSE"+str(i) for i in range(4))
 SCREEN_ARMS += NOISE_EXTRAPOLATION_ARMS
+FISHER_EDIT_ARMS = tuple("FNG"+str(i) for i in range(4))
+SCREEN_ARMS += FISHER_EDIT_ARMS
 
 
 def positions(side, ordinal, count):
