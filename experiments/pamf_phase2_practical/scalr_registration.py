@@ -4,12 +4,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival
+from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival
 from .milkr.prior_fusion import head_columns
 
 BUDGETS = {'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
            'survival':scalr_survival.Budget}
-RAW = ('prefix','relative',*BUDGETS)
+RAW = ('prefix','relative','modulate',*BUDGETS)
 WAVE = ('wave',*RAW)
 PRESSURE = ('pressure','quality',*WAVE)
 READOUTS = ('local_full','cohort','resample','admission',*PRESSURE)
@@ -127,7 +127,9 @@ class Registration:
             result = scalr_quality.predict_one(self.methods,states,mapped)
         elif self.readout in WAVE:
             states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
-            if self.readout=='relative':
+            if self.readout=='modulate':
+                result = scalr_modulate.predict_one(self.methods,states,mapped)
+            elif self.readout=='relative':
                 result = scalr_relative.predict_one(self.methods,states,mapped)
             elif self.readout=='prefix':
                 result = scalr_prefix.predict_one(self.methods,states,mapped)

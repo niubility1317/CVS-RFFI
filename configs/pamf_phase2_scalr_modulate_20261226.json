@@ -1,0 +1,56 @@
+{
+  "run_id": "20261226-phase2-scalr-modulate-mix03-s2026092701-r40",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "raw_parallel": "20261213-phase2-scalr-continuous-mix03-s2026092701-r17",
+  "units": [
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    }
+  ],
+  "primary": "modulate",
+  "gate": "Only native received S0Q0. Require all P0 on the matched development panel for the primary to proceed to an independent raw panel. Other arms cannot qualify.",
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "previous_predictions": "20261226-phase2-scalr-relative-mix03-s2026092701-r38",
+  "solver": "modulate",
+  "anchor_support": "20261226-phase2-scalr-local-mix03-s2026092701-r20",
+  "committee_support": "20261226-phase2-scalr-resample-mix03-s2026092701-r23",
+  "restoration": false,
+  "pressure_support": "20261226-phase2-scalr-pressure-mix03-s2026092701-r25",
+  "wave_support": "20261226-phase2-scalr-wave-mix03-s2026092701-r28"
+}

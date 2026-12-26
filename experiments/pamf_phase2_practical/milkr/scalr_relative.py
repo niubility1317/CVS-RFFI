@@ -26,7 +26,7 @@ def compare(previous,now,name):
     return out
 
 
-def infer(chain,states,f):
+def infer(chain,states,f,names=NAMES,update=compare):
     if len(states)!=len(chain) or not all(h.path=='S0Q0' for h in chain):
         raise ValueError('A matched raw trajectory is required')
     values = {}
@@ -35,19 +35,19 @@ def infer(chain,states,f):
         signal = state[0].evaluate(f['observed_iq'])[2]
         fused = signal+.5*local
         if not j:
-            values = {name:2.5*out['wave']+fused for name in NAMES}
+            values = {name:2.5*out['wave']+fused for name in names}
             continue
         now = .25*out['wave']+.75*fused
-        values = {name:compare(values[name],now,name) for name in NAMES}
+        values = {name:update(values[name],now,name) for name in names}
     return values,distance,fused,z
 
 
-def predict_one(chain,states,mapped):
+def predict_one(chain,states,mapped,names=NAMES,update=compare):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('A single received record is required')
-    values,distance,fused,z = infer(chain,states,mapped)
+    values,distance,fused,z = infer(chain,states,mapped,names,update)
     h = chain[-1]
-    score = values['relative']
+    score = values[names[-1]]
     return dict(classes=h.names,path=h.path,coordinate_version=h.version,scores=score[0],
                 raw_scores=fused[0],local_distances=np.array([distance[0,h.y==i].min() for i in range(len(h.names))]),
                 group_gap=float(loc._gap(score)[0]) if len(h.names)>6 else None,
