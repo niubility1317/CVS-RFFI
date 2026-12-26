@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='fusion':
+    if cfg.get('verifier')=='quality':
+        from .quality import ARMS,PRIMARY
+    elif cfg.get('verifier')=='fusion':
         from .fusion import ARMS,PRIMARY
     elif cfg.get('verifier')=='rival':
         from .rival import ARMS,PRIMARY
@@ -195,7 +197,7 @@ def verify_predictions(root,cfg):
                         and np.all(f['logits'][np.arange(len(q)),p]==f['logits'].max(1))
                         and s.shape==(len(q),len(ARMS)) and np.isfinite(s).all(),'Prediction mismatch')
                 result[path,n] = (p,s)
-    if cfg.get('verifier')=='fusion':
+    if cfg.get('verifier') in ('fusion','quality'):
         for n in cfg['stages']:
             require(np.array_equal(result['raw',n][1],result['dura',n][1]),'Shared gate changed with candidate')
     return ids,result
@@ -224,7 +226,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -340,10 +342,43 @@ def score(root,cfg):
                        opened_as_new=int((m&opening&gate&(p>=last)).sum()),
                        lost_correct=int((m&opening&~gate&hit).sum()),gained_correct=int((m&opening&gate&hit).sum())))
             last = n
-    overlap = []
+    overlap,quality_rows = [],[]
     for n in cfg['stages']:
         r,rs = results['raw',n]
         d,ds = results['dura',n]
+        if cfg.get('verifier')=='quality':
+            with np.load(root.parent/cfg['fusion_ref']/'dura'/f'pred-{n}.npz',allow_pickle=False) as ref:
+                require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],d)
+                        and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Changed fusion inputs')
+                def old(name):
+                    return ref['score'][:,list(ref['arms']).index(name)]>=0
+                for name in ('mean','joint'):
+                    require(np.array_equal(old(name),ds[:,ARMS.index(name)]>=0),'Frozen comparison changed')
+                a,b = old('raw_only'),old('restored_only')
+                for path,pred in [('raw',r),('dura',d)]:
+                    k = y<n
+                    hit = pred==y
+                    accept = ds[:,ARMS.index(PRIMARY)]>=0
+                    for control in ('joint_update','change_update','restored_update'):
+                        other = old(control)
+                        pairs.append(dict(n=n,path=path,arm=PRIMARY,control='r16_'+control,
+                            corrected_accept=int((k&hit&accept&~other).sum()),lost_accept=int((k&hit&~accept&other).sum()),
+                            prevented_wrong=int((k&~hit&~accept&other).sum()),added_wrong=int((k&~hit&accept&~other).sum()),
+                            prevented_unknown=int((~k&~accept&other).sum()),added_unknown=int((~k&accept&other).sum())))
+            with np.load(root/'dura'/f'pred-{n}.npz',allow_pickle=False) as f:
+                require(np.array_equal(ids,f['ids']) and f['evidence'].shape==(len(y),6*n),'Bad gate rows')
+                level = f['evidence'][:,:n].mean(1)
+                require(((level>=0)&(level<=1)).all(),'Invalid mixing weights')
+            for label,m in subsets.items():
+                for role,which in [('known',y<n),('unknown',y>=n),('permanent',y>=cfg['stages'][-1])]:
+                    mask = m&which
+                    if not mask.any():
+                        continue
+                    quality_rows.append(dict(n=n,subset=label,role=role,count=int(mask.sum()),
+                       mean_weight=macro(y,mask,level),raw_favored=macro(y,mask,level<.5),
+                       raw_accept=macro(y,mask,a),restored_accept=macro(y,mask,b),
+                       fixed_accept=macro(y,mask,ds[:,5]>=0),packet_accept=macro(y,mask,ds[:,6]>=0),
+                       pair_accept=macro(y,mask,ds[:,7]>=0)))
         if cfg.get('verifier')=='fusion':
             for path,name in [('raw','raw_only'),('dura','restored_only')]:
                 with np.load(root.parent/cfg['response_ref']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
@@ -352,12 +387,13 @@ def score(root,cfg):
                     baseline = ref['score'][:,list(ref['arms']).index('ordinary_freq')]
                     require(np.array_equal(baseline>=0,rs[:,ARMS.index(name)]>=0),'Single-path anchor changed')
             a,b = [rs[:,ARMS.index(name)]>=0 for name in ['raw_only','restored_only']]
+        if cfg.get('verifier') in ('fusion','quality'):
             for role,m in [('known',y<n),('unknown',y>=n),('permanent',y>=cfg['stages'][-1]),
                            ('restored_hit',d==y),('restored_miss',(y<n)&(d!=y))]:
                 for event,u in [('both',a&b),('neither',~a&~b),('raw_only',a&~b),('restored_only',~a&b)]:
                     mask = m&u
                     accepted = {name:int((mask&(rs[:,ARMS.index(name)]>=0)).sum())
-                                for name in ('mean','joint','change','restored_update','joint_update',PRIMARY)}
+                                for name in ARMS}
                     overlap.append(dict(n=n,role=role,event=event,total=int(m.sum()),count=int(mask.sum()),
                                         **accepted))
         for j,arm in enumerate(ARMS):
@@ -373,6 +409,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if quality_rows:
+        write(out/'quality.json',quality_rows)
     if overlap:
         write(out/'overlap.json',overlap)
         write(out/'source.json',dict(paired=read(root/'source-paired/frozen.json')))

@@ -11,7 +11,7 @@ from experiments.pamf_phase2_practical.scalr_pilot import runtime,_freeze
 from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features,head_columns
 from .train_exposure import data,sample
 from .train_contrast import novel_public
-from .fusion import Fusion,ARMS,source_fit,extract
+
 
 
 def paired_bank(src,role,cfg,rt):
@@ -24,7 +24,11 @@ def paired_bank(src,role,cfg,rt):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    require(cfg['verifier']=='fusion' and path=='dura' and cfg['paths']==['raw','dura'],
+    if cfg['verifier']=='quality':
+        from .quality import Quality as Model,ARMS,source_fit,extract
+    else:
+        from .fusion import Fusion as Model,ARMS,source_fit,extract
+    require(cfg['verifier'] in ('fusion','quality') and path=='dura' and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -48,7 +52,17 @@ def run(path,config):
     train = rx!=8
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
-    params,diag = source_fit(feature,rx[train],day[train],y[train])
+    frozen = {}
+    if cfg['verifier']=='quality':
+        prior = root.parent/cfg['fusion_ref']/'source-paired'
+        base = read(prior/'frozen.json')
+        require(base['model']=='fusion' and base['path']=='paired' and base['parent']==cfg['parent']
+                and base['seed']==cfg['pair_seed'] and base['source']==cfg['source_bank']
+                and base['query_reads']==base['target_reads']==base['OE_rows']==0 and not base['OE_TX_read']
+                and base['holdout_rx_index']==8 and base['fit_probes']==6912,'Wrong paired source')
+        with np.load(prior/'basis.npz',allow_pickle=False) as a:
+            frozen = dict(table=a['table'])
+    params,diag = source_fit(feature,rx[train],day[train],y[train],**frozen)
     require(np.isfinite(params['table']).all(),'Invalid fused coefficients')
     with (out/'basis.npz').open('xb') as file:
         np.savez(file,**params)
@@ -61,7 +75,7 @@ def run(path,config):
     supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
-    state = Fusion.register(descriptors(inputs,ix[supp]).reshape(6,5,43,320),params=params)
+    state = Model.register(descriptors(inputs,ix[supp]).reshape(6,5,43,320),params=params)
 
     def predict(tag,f,ids):
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])

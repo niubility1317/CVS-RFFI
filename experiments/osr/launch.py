@@ -78,7 +78,7 @@ def worker(path,preferred):
         module = 'gallery_predict' if 'reference_run' in CFG else 'predict'
         if CFG.get('verifier') in ('contrast','preamble','drift','response','rival'):
             module = 'train_contrast'
-        if CFG.get('verifier')=='fusion':
+        if CFG.get('verifier') in ('fusion','quality'):
             module = 'train_fusion'
         if CFG.get('verifier')=='exposure':
             module = 'train_exposure'
@@ -118,7 +118,7 @@ def main():
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
     with ThreadPoolExecutor(max_workers=2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
-        ready = ['dura'] if CFG.get('verifier')=='fusion' else CFG['paths']
+        ready = ['dura'] if CFG.get('verifier') in ('fusion','quality') else CFG['paths']
         jobs=[pool.submit(worker,path,i) for i,path in enumerate(ready)]
         for job in jobs:
             job.result()

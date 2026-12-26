@@ -22,14 +22,17 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality'),'Wrong path or method')
     params = None
-    fused = cfg['verifier']=='fusion'
+    fused = cfg['verifier'] in ('fusion','quality')
     if fused:
-        from .fusion import Fusion as Model,extract as dual_features,ARMS
+        if cfg['verifier']=='quality':
+            from .quality import Quality as Model,extract as dual_features,ARMS
+        else:
+            from .fusion import Fusion as Model,extract as dual_features,ARMS
         folder = root/'source-paired'
         trained = read(folder/'frozen.json')
-        require(path=='dura' and trained['path']=='paired' and trained['model']=='fusion'
+        require(path=='dura' and trained['path']=='paired' and trained['model']==cfg['verifier']
                 and trained['seed']==cfg['pair_seed'] and trained['source']==cfg['source_bank']
                 and trained['parent']==cfg['parent'] and trained['holdout_rx_index']==8
                 and trained['fit_probes']==6912 and not trained['OE_TX_read']
