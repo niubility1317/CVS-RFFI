@@ -18,10 +18,19 @@ CONFIG = 'configs/pamf_phase2_scalr_shared_20261226.json'
 ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
-def arms(cfg):
+def correction(cfg):
+    if cfg.get('solver')=='resample':
+        from .milkr import scalr_resample
+        return scalr_resample
     if cfg.get('solver')=='cohort':
-        from .milkr.scalr_cohort import NAMES
-        return (*arms(dict(cfg,solver='local')), *NAMES)
+        from .milkr import scalr_cohort
+        return scalr_cohort
+    return None
+
+
+def arms(cfg):
+    if correction(cfg):
+        return (*arms(dict(cfg,solver='local')), *correction(cfg).NAMES)
     if cfg.get('solver')=='cold':
         from .milkr.scalr_cold import MODES as cold_modes
         return cold_modes
@@ -89,11 +98,10 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
-        parent = arms(dict(cfg,solver='local')) if cfg.get('solver')=='cohort' else ARMS
+        parent = arms(dict(cfg,solver='local')) if correction(cfg) else ARMS
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
-        if cfg.get('solver')=='cohort' and not n:
-            from .milkr.scalr_cohort import NAMES
-            entry['files'].update({a:entry['files']['parallel'] for a in NAMES})
+        if correction(cfg) and not n:
+            entry['files'].update({a:entry['files']['parallel'] for a in correction(cfg).NAMES})
         if cfg.get('solver') == 'local' and not n:
             from .milkr.scalr_local import ARMS as candidates
             entry['files'].update({a:entry['files']['parallel'] for a in candidates})
@@ -133,9 +141,9 @@ def predict(config, index, path):
     heads, parallels, specs, rows, fits = [], [], [], [], []
     transfer = cfg.get("previous_predictions")
     local = cfg.get('solver') == 'local'
-    cohort = cfg.get('solver')=='cohort'
+    cohort = correction(cfg)
     if cohort:
-        from .milkr import scalr_local as t20, scalr_cohort as t22
+        from .milkr import scalr_local as t20
         parent_dir = task_dir(Path(rt['project'])/'runs'/transfer, path, u)
         policies = []
     elif local:
@@ -171,18 +179,25 @@ def predict(config, index, path):
             reload_s = perf_counter()-tic
             tic = perf_counter()
             if n:
-                policy = t22.Policy.fit(heads+[states])
-                fit_s = perf_counter()-tic
-                file = out/f'cohort-{n}.npz'
-                t22.save(file,policy,states.version)
-                policies.append(t22.load(file,states.version))
+                file = out/f"{cfg['primary']}-{n}.npz"
+                if cfg['solver']=='resample':
+                    policy = cohort.Committee.fit(states)
+                    fit_s = perf_counter()-tic
+                    policy.save(file)
+                    policies.append(cohort.Committee.load(file,states))
+                    diag = dict(folds=len(policy.models))
+                else:
+                    policy = cohort.Policy.fit(heads+[states])
+                    fit_s = perf_counter()-tic
+                    cohort.save(file,policy,states.version)
+                    policies.append(cohort.load(file,states.version))
+                    diag = dict(valid=policy.valid, displaced=policy.displaced, blocked=policy.blocked,
+                                eligible=policy.eligible, cap=policy.cap)
                 delta = file.stat().st_size
-                diag = dict(valid=policy.valid, displaced=policy.displaced, blocked=policy.blocked,
-                            eligible=policy.eligible, cap=policy.cap)
             else:
                 policies.append(None)
                 delta, fit_s, diag = 0, 0., {}
-            fits.append(dict(n=n,mode='cohort',reload_s=reload_s,fit_s=fit_s,new_rows=len(y),
+            fits.append(dict(n=n,mode=cfg['primary'],reload_s=reload_s,fit_s=fit_s,new_rows=len(y),
                              feature_source='R20 same support state',bytes=source.stat().st_size+delta,
                              policy_bytes=delta,**diag))
         elif local:
@@ -254,11 +269,11 @@ def predict(config, index, path):
             batch = subset(f, take)
             bx, bp = coordinates(batch), batch['teacher_probs']
             if cohort:
-                scores, _, _ = t22.infer(heads[:t+1], policies[:t+1], batch)
+                scores = cohort.infer(heads[:t+1], policies[:t+1], batch)[0]
                 if start == 0:
-                    result = t22.predict_one(heads[:t+1], policies[:t+1], subset(batch,np.array([0])))
-                    require(np.allclose(result['scores'],scores['cohort'][0],atol=1e-8,rtol=0),
-                            'R22 single/batch drift')
+                    result = cohort.predict_one(heads[:t+1], policies[:t+1], subset(batch,np.array([0])))
+                    require(np.allclose(result['scores'],scores[cfg['primary']][0],atol=1e-8,rtol=0),
+                            'Correction single/batch drift')
             elif local:
                 scores, _, _ = t20.infer(heads[:t+1], batch)
                 if start == 0:
