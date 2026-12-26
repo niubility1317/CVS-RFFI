@@ -37,15 +37,21 @@ def residual(h, model):
     return np.stack((z, (z @ precision)/np.sqrt(np.diag(precision))))
 
 
-def removed(held, h, y):
+class Coordinate:
+    fit = staticmethod(null_model)
+    project = staticmethod(residual)
+    blocks = 1
+
+
+def removed(held, h, y, geometry=Coordinate):
     """Drop a whole transmitter (all probes and its template) before fitting the null."""
     out = np.full((2, *h.shape), -np.inf)
     for i in np.unique(y):
         keep = np.arange(h.shape[1]) != i
         row = y == i
-        part = null_model(held[:, keep][:, :, keep])
+        part = geometry.fit(held[:, keep][:, :, keep])
         selected = np.ix_(row, keep)
-        out[:, selected[0], selected[1]] = residual(h[selected], part)
+        out[:, selected[0], selected[1]] = geometry.project(h[selected], part)
     return out
 
 
@@ -54,7 +60,7 @@ def quartet(q, x, table):
     return measurements @ table[0, :138] + table[0, -1]
 
 
-def source_fit(x, rx, day, y, table):
+def source_fit(x, rx, day, y, table, *, geometry=Coordinate, arms=ARMS):
     if table.shape != (4, 139):
         raise ValueError('Expected frozen r35 comparisons')
 
@@ -66,15 +72,15 @@ def source_fit(x, rx, day, y, table):
     raw, truth, refs = episodes(x, rx, day, y, measure=trial)
     training = []
     for block, label, folds in zip(raw.reshape(24, 288, 6), truth.reshape(24, 288), refs):
-        scores = removed(folds, block, label)
+        scores = removed(folds, block, label, geometry)
         i = np.arange(len(label))
-        scores[:, i, label] = residual(block, null_model(folds))[:, i, label]
+        scores[:, i, label] = geometry.project(block, geometry.fit(folds))[:, i, label]
         training.append(scores)
     data = np.concatenate(training, axis=1)
     true = truth[:, None] == np.arange(6)
     weights = np.where(true, .5, .1)/len(truth)
     fits, info = [], {}
-    for arm, scores in zip(ARMS[4::2], data):
+    for arm, scores in zip(arms[4::2], data):
         coef, diag = optimize_pair(scores[..., None], np.array([0]), true, weights)
         if not np.isfinite(coef).all() or coef[0] <= 0:
             raise ValueError('Invalid conditional score orientation')
@@ -108,10 +114,10 @@ def step(z, start, previous, rule, fit=False):
     return np.minimum(margin, np.maximum(previous, gate))
 
 
-def calibrate(held, counts, params):
+def calibrate(held, counts, params, geometry):
     n = counts[-1]
-    params[f'null_{n}'] = null_model(held)
-    true = affine(residual(held.reshape(-1, n), params[f'null_{n}']), params)
+    params[f'null_{n}'] = geometry.fit(held)
+    true = affine(geometry.project(held.reshape(-1, n), params[f'null_{n}']), params)
     rules = np.zeros((2, 7))
     rules[:, 0] = [np.quantile(transition.pool(z), .05) for z in true]
     params[f'rule_{n}'] = rules
@@ -123,7 +129,7 @@ def calibrate(held, counts, params):
     for j, size in enumerate(counts):
         # Older snapshots see later entrants as naturally missing identities.
         raw = held[:, :old, :size].reshape(-1, size)
-        omitted = removed(held[:, :size, :size], raw, y)
+        omitted = removed(held[:, :size, :size], raw, y, geometry)
         for k, z in enumerate(affine(omitted, params)):
             previous[k] = step(z, counts[j-1] if j else 0, previous[k],
                                params[f'rule_{size}'][k], fit=size == n)
@@ -131,6 +137,7 @@ def calibrate(held, counts, params):
 
 class Conditional(spectral.Spectral):
     version = VERSION
+    geometry = Coordinate
 
     @classmethod
     def register(cls, batch, previous=None, params=None):
@@ -157,7 +164,7 @@ class Conditional(spectral.Spectral):
             rows.append(np.stack((threshold, threshold, entry)))
             diag.append(check[1])
         counts = counts+[len(x)]
-        calibrate(held[0], counts, params)
+        calibrate(held[0], counts, params, cls.geometry)
         return cls(x, counts, np.concatenate((cuts, np.array(rows)[None])),
                    np.stack(audit+[diag]), params)
 
@@ -169,7 +176,7 @@ class Conditional(spectral.Spectral):
                             admission.history(z, z, self.counts, self.cuts[:, k])[:, 1]))
         previous = [None, None]
         for j, n in enumerate(self.counts):
-            current = affine(residual(direct[:, :n], self.params[f'null_{n}']), self.params)
+            current = affine(self.geometry.project(direct[:, :n], self.params[f'null_{n}']), self.params)
             rules = self.params[f'rule_{n}']
             for k, z in enumerate(current):
                 previous[k] = step(z, self.counts[j-1] if j else 0, previous[k], rules[k])
@@ -187,7 +194,7 @@ class Conditional(spectral.Spectral):
             params = dict(table=f['table'], tilt=f['tilt'])
             for n in counts:
                 model, rule = f[f'null_{n}'], f[f'rule_{n}']
-                if model.shape != (n+2, n) or rule.shape != (2, 7):
+                if model.shape != (cls.geometry.blocks*n+2, n) or rule.shape != (2, 7):
                     raise ValueError('Incomplete calibration')
                 params.update({f'null_{n}': model, f'rule_{n}': rule})
             return cls(f['support'], counts, f['cuts'], f['audit'], params)
