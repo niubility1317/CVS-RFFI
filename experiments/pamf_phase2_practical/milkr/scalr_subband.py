@@ -18,11 +18,16 @@ def windows(x):
         yield (view/np.maximum(norm,1e-10)).transpose(1,0,2).copy()
 
 
-def gram(x,y):
+def gram(x,y,*,sharp=False):
     out = []
     for a,b in zip(windows(x),windows(y),strict=True):
         # Sum squared rank-one projector kernels. No cross-query products.
-        out.append(np.mean(abs(a@b.conj().transpose(0,2,1))**4,axis=0))
+        response = abs(a@b.conj().transpose(0,2,1))**4
+        out.append(response.mean(0))
+        if sharp and len(out)==1:
+            eighth = (response**2).mean(0)
+    if sharp:
+        out.append(eighth)
     return np.stack(out)
 
 
@@ -37,18 +42,19 @@ class Bank:
     weights: np.ndarray
     bias: np.ndarray
     spectral: object
+    kernel = staticmethod(gram)
 
     @classmethod
     def fit(cls,h,bank):
         if h.path!='S0Q0' or h.version!=bank.stage or len(h.y)!=len(bank.support):
             raise ValueError('Raw registration mismatch')
-        g = gram(bank.support,bank.support)
+        g = cls.kernel(bank.support,bank.support)
         coef = wave.fit_operators(g,h.y,('joint',*wave.HELD))
         source = parent.Spectral.fit(h,bank) if len(h.names)>6 else None
         return cls(h.version,*coef,source)
 
     def evidence(self,cross):
-        v = wave.evidence(cross,self.weights,self.bias)
+        v = wave.evidence(cross[:2],self.weights[:2],self.bias[:2])
         # Holdout pairs share the classifier and use no scale fitted on excluded identities.
         held = {name:(.75*v[:,0]+.25*v[:,j+2]).mean(0) for j,name in enumerate(HELD)}
         return (.75*normalize(v[:,0])+.25*normalize(v[:,1])).mean(0),held
@@ -71,10 +77,15 @@ class Bank:
             return cls(h.version,d['weights'],d['bias'],s)
 
 
+def free_scores(previous,updated):
+    k = previous.shape[1]
+    return (parent.modulate.compare(previous,updated,'modulate') if k==6
+            else parent.advance(previous,updated,1.,1.))
+
+
 def advance(previous,reference,updated,name):
     k = previous.shape[1]
-    proposed = (parent.modulate.compare(previous,updated,'modulate') if k==6
-                else parent.advance(previous,updated,1.,1.))
+    proposed = free_scores(previous,updated)
     original_gap = reference[:,:k].max(1)-reference[:,k:].max(1)
     new_gap = proposed[:,:k].max(1)-proposed[:,k:].max(1)
     gap = .5*(original_gap+new_gap)
@@ -92,13 +103,13 @@ def advance(previous,reference,updated,name):
     return np.column_stack((loc.center(previous)+gap[:,None],loc.center(updated[:,k:])))
 
 
-def infer(chain,states,f,*,controls=False):
+def stages(chain,states,f):
     if not chain or len(states)!=len(chain) or any(h.path!='S0Q0' for h in chain):
         raise ValueError('Expected a raw registration prefix')
     banks,models = zip(*states,strict=True)
     iq = f['observed_iq']
     # Wave.append concatenates immutable samples. Every earlier kernel uses only its own columns.
-    cross = gram(wave.project(iq),banks[-1][0].support)
+    cross = models[-1].kernel(wave.project(iq),banks[-1][0].support)
     for j,(h,bank,model) in enumerate(zip(chain,banks,models,strict=True)):
         if model.stage!=h.version or bank[0].stage!=h.version:
             raise ValueError('Inconsistent local band state')
@@ -108,17 +119,25 @@ def infer(chain,states,f,*,controls=False):
         if not j:
             reference = 2.5*values['wave']+fused
             updated = reference+.5*local
-            result = {name:updated for name in NAMES}
+            yield updated,reference,raw,distance,z,held,cross[:,:,:len(h.y)]
             continue
         extra = model.spectral.evaluate(iq)[0]
         now = .25*values['wave']+.75*fused
         reference = parent.update(reference,now,extra,'spectral')
         updated = now+.5*extra.mean(0)+1.5*local
-        result = {key:advance(previous,reference,updated,key) for key,previous in result.items()}
+        yield updated,reference,raw,distance,z,held,cross[:,:,:len(h.y)]
+
+
+def infer(chain,states,f,*,controls=False):
+    for j,(updated,reference,_,distance,z,held,_) in enumerate(stages(chain,states,f)):
+        if not j:
+            result = {name:updated for name in NAMES}
+        else:
+            result = {key:advance(previous,reference,updated,key) for key,previous in result.items()}
     result.update(held)
     if controls:
         inputs = {key:v for key,v in f.items() if key!='observed_iq'}
-        anchor = h.anchor.evaluate(inputs,f['z_id'],f['teacher_probs'])
+        anchor = chain[-1].anchor.evaluate(inputs,f['z_id'],f['teacher_probs'])
         result.update(spectral=reference,parallel=anchor['parallel' if j else 'B_R'])
     return result,distance,updated,z
 

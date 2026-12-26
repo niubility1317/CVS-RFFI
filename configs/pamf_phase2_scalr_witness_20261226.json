@@ -1,0 +1,51 @@
+{
+  "run_id": "20261226-phase2-scalr-witness-mix03-s2026092701-r50",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "witness",
+  "solver": "witness",
+  "units": [
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "Predeclared primary witness vs matched R48 band_free. Expand on P0 and strictly lower old loss and cumulative new recall within 0.5 pp of band_free or better at N20. Report H and exact deltas. No ablation promotion.",
+  "restoration": false,
+  "reference_run": "20261226-phase2-scalr-subband-mix03-s2026092701-r48"
+}

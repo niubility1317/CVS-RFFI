@@ -7,7 +7,7 @@ from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
 from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative, scalr_modulate as modulate
-from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband
+from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband, scalr_witness as witness
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -21,6 +21,7 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
+WITNESS_ARMS = ('R42','parallel','spectral','band_free','subband',*witness.NAMES,*witness.HELD)
 SUBBAND_ARMS = ('R42','parallel','spectral',*subband.NAMES,*subband.HELD)
 GUARD_ARMS = ('R42','parallel','prefix','spectral',*guard.NAMES,*spectral.HELD)
 SPECTRAL_ARMS = ('R42','parallel','wave','prefix','modulate',*spectral.NAMES)
@@ -29,14 +30,17 @@ SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HE
 
 
 def check_plan(cfg):
-    if cfg['solver']=='subband':
-        require(cfg['primary']=='subband' and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
+    if cfg['solver'] in ('subband','witness'):
+        source = ('20261226-phase2-scalr-subband-mix03-s2026092701-r48' if cfg['solver']=='witness'
+                  else '20261226-phase2-scalr-spectral-mix03-s2026092701-r43')
+        require(cfg['primary']==cfg['solver'] and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
                 and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==2026092701
-                and cfg['reference_run']=='20261226-phase2-scalr-spectral-mix03-s2026092701-r43'
+                and cfg['reference_run']==source
                 and len(cfg['units'])==2 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
                 {('P01','MIX03','1-1'),('P01','MIX03','14-7')},'Unexpected raw development condition')
         return
-    plans = {'confirm_subband':(2026092703,'MIX06',('2-1','20-1','7-14','7-7','8-8')),
+    plans = {'confirm_witness':(2026092704,'MIX07',('2-1','20-1','7-14','7-7','8-8')),
+             'confirm_subband':(2026092703,'MIX06',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_guard':(2026092702,'MIX05',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_spectral':(2026092704,'MIX04',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_modulate':(2026092703,'MIX02',('2-1','20-1','7-14','7-7','8-8')),
@@ -143,21 +147,23 @@ def previous_controls(root,cfg,u,capsule,spec):
     folder = task_dir(root.parent/cfg['reference_run'],'S0Q0',u)
     artifact = read(folder/'complete.json')
     require(artifact['seed']==cfg['seed'] and artifact['path']=='S0Q0' and artifact['capsule_id']==capsule
-            and artifact['truth_read'] is False and artifact['query_fit'] is False,'Different R43 row')
+            and artifact['truth_read'] is False and artifact['query_fit'] is False,'Different raw reference row')
     row, = [r for r in artifact['rows'] if r['split_id']==spec['split_id'] and r['n']==spec['new_count']]
-    return {key:row['files'][key] for key in ('spectral','parallel')}
+    keep = ('spectral','parallel','band_free','subband') if cfg['solver']=='witness' else ('spectral','parallel')
+    return {key:row['files'][key] for key in keep}
 
 
 def band_scores(state,f,controls=False):
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
-    return subband.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=controls)[0]
+    model = witness if state.readout=='witness' else subband
+    return model.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=controls)[0]
 
 
 def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
+    physical = cfg['primary'] in ('witness','subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
     compare_relative = cfg['primary'] in ('relative','modulate')
     compare_budgets = cfg['primary']=='survival'
     reference = []
@@ -211,7 +217,7 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
-        if state.readout=='subband' or (state.readout in ('quantile','survival','spectral','guard') and n):
+        if state.readout in ('subband','witness') or (state.readout in ('quantile','survival','spectral','guard') and n):
             prefix_name = 'spectral' if state.readout=='guard' else state.readout
             files.append(out/f'{prefix_name}-{n}.npz')
             state.frontiers[-1].save(files[-1])
@@ -229,7 +235,7 @@ def predict(config,index,path):
         controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
         if not n:
             controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
-        if cfg['solver']=='subband':
+        if cfg['solver'] in ('subband','witness'):
             controls.update(previous_controls(root,cfg,u,capsule,spec))
         rows.append(dict(n=n,split_id=sid,files=controls))
         fits.append(dict(n=n,mode=cfg['primary'],new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
@@ -268,12 +274,13 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (WITNESS_ARMS if state.readout=='witness' else SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a not in row['files']}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
-            answers = (band_scores(state,batch,controls=cfg['solver']=='confirm_subband') if state.readout=='subband' else
+            answers = (band_scores(state,batch,controls=cfg['solver'] in ('confirm_subband','confirm_witness'))
+                       if state.readout in ('subband','witness') else
                        spectral_scores(state,batch) if state.readout in ('spectral','guard') else
                        survival_scores(state,reference[:len(state.methods)],batch)
                        if compare_budgets or compare_relative else evaluate(state,batch))
