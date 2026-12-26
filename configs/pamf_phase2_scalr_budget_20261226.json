@@ -1,0 +1,139 @@
+{
+  "run_id": "20261226-phase2-scalr-budget-order-mix03-s2026092701-r45",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "sessions": [
+    0,
+    2,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "restoration": false,
+  "solver": "budget",
+  "primary": "forward",
+  "published": "20261226-phase2-scalr-spectral-mix03-s2026092701-r43",
+  "units": [
+    {
+      "k": 20,
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "1b06929f4cf40455636c4616",
+        "068b3aa52b3a2ee82f65d934",
+        "0929614f141b94675c23db35",
+        "987f7ba36d05662956674a1e",
+        "2b4b8a56cdbf63fdc7d6f13d"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "k": 20,
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "e223568f21762e05565f500d",
+        "5dd241f723d7487245f73ac9",
+        "de7c8e1caa378217f989517b",
+        "b8d4ed973049b9ab18d7cac0",
+        "67bfc3b0102eb0eb98cfe6a2"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    },
+    {
+      "k": 10,
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "adb795f4819054126b205fd9",
+        "5875b06ebbb4604330aa47ed",
+        "5db6ccbbf0b3d9fc931f756d",
+        "323502951d2c53aa9bfeb8c0",
+        "b310109b07a01e794b508d01"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "k": 10,
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "6cf14a29b6242285a384f90e",
+        "bba31ae6ba60a3e76417e5db",
+        "18676374b1b5ad6e17a1f1c1",
+        "7dec2fe680c8d9871fc056ee",
+        "b4e764f211c92a96ce9d8026"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    },
+    {
+      "k": 5,
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ba83ba30610a73acbbeab171",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "k": 5,
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "517aaba43b252e6df1ea40bd",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    },
+    {
+      "k": 1,
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "ba42fffff7b68b366f4fd356",
+        "0bfef9e27556c33d4fbee8ce",
+        "bbf8c23d00b3322497f057e8",
+        "743e7180abbd230805f2bbb4",
+        "a06a3b40cbf904398913f1e9"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0014"
+    },
+    {
+      "k": 1,
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "splits": [
+        "8eb3bd89eeb38c7ade07521e",
+        "241e2f1dccec8bb9e7713fae",
+        "ac464aee45e2ca71aa899f12",
+        "7b9e7cba160172f8d558ae47",
+        "077c98ca860b99b6dfab329f"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092701-c0015"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "P2 descriptive paired full K,N matrix. All four K and all legal N in two P01 receivers, terminal reverse and same K5 published reference. No retuning or rank selection."
+}

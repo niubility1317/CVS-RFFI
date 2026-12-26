@@ -106,7 +106,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('frontier','prefix','quantile','survival','relative','modulate','spectral','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
+    if cfg.get('solver') in ('budget','frontier','prefix','quantile','survival','relative','modulate','spectral','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -519,6 +519,9 @@ def predict(config, index, path):
 
 
 def verify(cfg, rt, root):
+    if cfg.get('solver')=='budget':
+        from .scalr_budget_run import verify as verify_budget
+        return verify_budget(cfg,rt,root)
     for path in cfg['paths']:
         for u in cfg['units']:
             cap, capsule = bindings(cfg, rt, u)
@@ -548,7 +551,10 @@ if __name__ == '__main__':
         from .scalr_shared_dispatch import launch
         launch(args.config)
     elif args.action == 'predict':
-        if read(args.config).get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
+        if read(args.config).get('solver')=='budget':
+            from .scalr_budget_run import predict as budget_predict
+            budget_predict(args.config,args.index,args.path)
+        elif read(args.config).get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
             from .scalr_confirm import predict as confirm_predict
             confirm_predict(args.config,args.index,args.path)
         elif read(args.config).get('solver')=='cold':
@@ -557,5 +563,8 @@ if __name__ == '__main__':
         else:
             predict(args.config, args.index, args.path)
     else:
-        from .scalr_shared_score import score
+        if read(args.config).get('solver')=='budget':
+            from .scalr_budget_score import score
+        else:
+            from .scalr_shared_score import score
         score(args.config)
