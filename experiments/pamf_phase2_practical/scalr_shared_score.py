@@ -122,7 +122,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','confirm_pressure') else
+                    prefix = ('layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','quality','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
                     shared.append(dict(stage, fold=fold, identities=[names[i] for i in which],
@@ -168,5 +168,8 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
+        if cfg.get('solver')=='quality':
+            delta = last['H'] - matrix[20,'pressure']['H']
+            verdict[path].update(gain25=delta,extend=bool(verdict[path]['P0'] and delta>0))
     csv_file(out, 'summary.csv', summary)
     write(out/'verdict.json', verdict)

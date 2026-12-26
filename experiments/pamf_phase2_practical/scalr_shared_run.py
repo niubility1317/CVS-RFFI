@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='quality':
+        from .milkr import scalr_quality
+        return scalr_quality
     if cfg.get('solver')=='pressure':
         from .milkr import scalr_pressure
         return scalr_pressure
@@ -34,12 +37,16 @@ def correction(cfg):
     return None
 
 
+def parent_solver(cfg):
+    return {'quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+
+
 def arms(cfg):
     if cfg.get('solver')=='confirm_pressure':
         from .scalr_confirm import ARMS as confirm_arms
         return confirm_arms
     if correction(cfg):
-        parent = 'resample' if cfg['solver'] in ('admission','pressure') else 'local'
+        parent = parent_solver(cfg)
         return (*arms(dict(cfg,solver=parent)), *correction(cfg).NAMES)
     if cfg.get('solver')=='cold':
         from .milkr.scalr_cold import MODES as cold_modes
@@ -108,7 +115,7 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
-        method = 'resample' if cfg.get('solver') in ('admission','pressure') else 'local'
+        method = parent_solver(cfg)
         parent = arms(dict(cfg,solver=method)) if correction(cfg) else ARMS
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
         if cfg.get('solver')=='admission' and not n:
@@ -192,7 +199,19 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver']=='pressure' and n:
+            if cfg['solver']=='quality' and n:
+                pressure_file = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'pressure-{n}.npz'
+                base_pressure = cohort.pressure.Pressure.load(pressure_file,states.version)
+                reload_s += perf_counter()-tic
+                tic = perf_counter()
+                weights = cohort.Weights.fit(states)
+                fit_s = perf_counter()-tic
+                file = out/f'quality-{n}.npz'
+                weights.save(file)
+                policies.append((cohort.Weights.load(file,states),base_pressure))
+                delta = file.stat().st_size + pressure_file.stat().st_size
+                diag = dict(fold_correlations=weights.corr.tolist())
+            elif cfg['solver']=='pressure' and n:
                 source_committee = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'resample-{n}.npz'
                 committee = cohort.votes.Committee.load(source_committee,states)
                 reload_s += perf_counter()-tic
