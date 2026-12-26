@@ -452,3 +452,19 @@ assert not any("scalr" in k.lower() or "r17_adapter" in k for k in sys.modules)
 ```
 
 实测四阶段共比较 2360 个分数，包含八种拒识配置和各阶段全部注册支持。Windows 本地重放与 N607 保存的阈值最大绝对差约为 8.88×10⁻¹⁵，分数约为 7.11×10⁻¹⁵，接收与拒绝完全一致。每个阶段另取一条支持作为单包示例，依次连接该阶段所有提名，合计 59 次，拒识决定和分数均未变化。这是独立性检查，跨日开集表现见[第 44 轮独立评分](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r44/report.md)。
+
+## r45 WiSig 专用镜像对照
+
+[第 45 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r45/report.md) 的镜像项依赖 WiSig 短训练频点，只作为专用对照。拒识独立于提名，注册使用本版参数与特征。与 r44 维数相同，输入空间已更改。下列代码仅检查状态重载。
+
+```python
+from pathlib import Path
+from experiments.osr.mirror import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r45")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+真实输入入口为 `experiments.osr.mirror.extract(raw, restored, encoder)[0]`，支持重放使用 r44 示例时须改为本版导入路径和目录。镜像统计依赖特定导频，LoRa 应使用通用接口和自身源端状态。

@@ -50,4 +50,5 @@
 |独立 OSR 全模板响应匹配与历史边界更新|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r42/report.md)|
 |独立 OSR 短训练字段有符号和偶对称相位轨迹|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r43/report.md)|
 |独立 OSR 平衡周期重复测量与噪声修正距离|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r44/report.md)|
+|独立 OSR 波形专用对照 · 镜像与三阶差分|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r45/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|

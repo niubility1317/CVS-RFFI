@@ -1,0 +1,10 @@
+{"at": "2026-12-26T14:10:21+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T14:10:47+00:00", "status": "LOCAL_VERIFIED", "note": "9 项聚焦测试、两路频谱代数和四阶段旧对照校验通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:10:54+00:00", "status": "LANDED", "note": "VERIFIED。单包校验及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:11:15+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0，进程、命令、目录、日志增长和真实无查询检查均已读回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:11:32+00:00", "status": "TRAINING_COMPLETE", "note": "半差与半和分别 31、33 次迭代，源阶段 19.16 秒，独立留出 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T14:11:32+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。1728 条 L_s，源拟合读取目标和查询次数均为 0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:12:25+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T14:14:06+00:00", "status": "ANALYZED", "note": "镜像专用对照完成。注册状态独立重载，四个阶段配对和两路 R17B 提名已核对。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T14:14:07+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:14:07+00:00", "status": "ANALYZED", "note": "RX8 未见单独镜像半和 50.56% 和 50.79%，组合末轮排序 75.51%，P0 未通过。", "evidence": ["results/mirror_pairs.csv"], "row_id": null}
