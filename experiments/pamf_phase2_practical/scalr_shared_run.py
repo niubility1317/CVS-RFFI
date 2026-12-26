@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='frontier':
+        from .milkr import scalr_frontier
+        return scalr_frontier
     if cfg.get('solver')=='wave':
         from .milkr import scalr_wave
         return scalr_wave
@@ -41,7 +44,7 @@ def correction(cfg):
 
 
 def parent_solver(cfg):
-    return {'wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+    return {'frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
 
 
 def arms(cfg):
@@ -66,8 +69,15 @@ def arms(cfg):
     return ARMS
 
 
+def validate_observation(cfg):
+    if cfg.get('solver')=='frontier':
+        require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
+                'Frontier requires observed support and queries only')
+
+
 def context(config):
     cfg = read(config)
+    validate_observation(cfg)
     project = Path.cwd().parents[1]
     rt = read(project/'releases'/(cfg['parent']+'-release')/'runtime.json')
     require(rt['code_commit'] == cfg['parent_commit'] and rt['arm'] == 'R42'
@@ -150,7 +160,6 @@ def historical(cfg, rt, u, path, capsule, spec):
 
 def predict(config, index, path):
     import torch
-    from .features import load_G
     from .milkr import scalr_persistence
     cfg, rt, root = context(config)
     u = cfg['units'][index]
@@ -158,8 +167,10 @@ def predict(config, index, path):
     out = task_dir(root, path, u)
     out.mkdir(parents=True, exist_ok=False)
     reader, bridge, fixed = _freeze(cfg, rt)
-    engine = load_G(rt, 'cuda:0') if path == 'S1Q1' else None
-    if engine is not None:
+    engine = None
+    if path=='S1Q1':
+        from .features import load_G
+        engine = load_G(rt, 'cuda:0')
         probe = np.random.default_rng(0).normal(size=(2, 2, 256)).astype(np.float32)
         test = mapping(reader, bridge, engine, list(range(6)), probe, 2)
         require(np.isfinite(coordinates(test)).all(), 'DURA smoke')
@@ -208,7 +219,32 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver']=='wave':
+            if cfg['solver']=='frontier':
+                root_dir = Path(rt['project'])/'runs'
+                wave_file = task_dir(root_dir/transfer,path,u)/f'wave-{n}.npz'
+                wave_bank = cohort.wave.Wave.load(wave_file,states)
+                delta = wave_file.stat().st_size
+                vote,rule,policy = None,None,None
+                if n:
+                    vote_file = task_dir(root_dir/cfg['committee_support'],path,u)/f'resample-{n}.npz'
+                    correction_file = task_dir(root_dir/cfg['pressure_support'],path,u)/f'pressure-{n}.npz'
+                    vote = cohort.votes.Committee.load(vote_file,states)
+                    rule = cohort.wave.pressure.Pressure.load(correction_file,states.version)
+                    delta += vote_file.stat().st_size+correction_file.stat().st_size
+                reload_s += perf_counter()-tic
+                fit_s,diag = 0.,{}
+                if n:
+                    tic = perf_counter()
+                    policy = cohort.Frontier.fit(heads+[states],wave_bank)
+                    fit_s = perf_counter()-tic
+                    file = out/f'frontier-{n}.npz'
+                    policy.save(file)
+                    policy = cohort.Frontier.load(file,states)
+                    delta += file.stat().st_size
+                    diag = dict(alpha=policy.alpha,beta=policy.beta,deficit=policy.deficit,
+                                retained=policy.counts.tolist(),requested=policy.targets.tolist())
+                policies.append(((wave_bank,vote,rule),policy))
+            elif cfg['solver']=='wave':
                 wave_iq = task['support_x'][cut:]
                 if engine is not None:
                     wave_iq = _restore(engine,wave_iq,'cuda:0',cfg['shots'],True)
@@ -348,7 +384,7 @@ def predict(config, index, path):
     pos[union] = np.arange(len(union))
     tic = perf_counter()
     f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'],
-                include_wave=cfg.get('solver')=='wave')
+                include_wave=cfg.get('solver') in ('wave','frontier'))
     print('FEATURES', path, len(union), flush=True)
     feature_seconds = perf_counter()-tic
     tic = perf_counter()
