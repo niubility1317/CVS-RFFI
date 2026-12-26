@@ -14,3 +14,4 @@
 |OSR 逐包相位不变表征与跨信道一致性|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r06/report.md)|
 |OSR 联测 SCALR R20 及冻结边界纠回|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md)|
 |OSR 同预算全库判别与辅助未知负例|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r08/report.md)|
+|OSR 匿名方差对比子空间与未见源设备检验|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r09/report.md)|

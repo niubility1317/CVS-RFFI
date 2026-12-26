@@ -1,0 +1,13 @@
+{"at": "2026-12-26T08:31:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:32:03+00:00", "status": "LOCAL_VERIFIED", "note": "同源盲验证与对比方差模型已冻结预登记，六项测试和独立角色审查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:32:09+00:00", "status": "LANDED", "note": "传输、编译及独立发布目录核验完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:32:23+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1333663，GPU0 PID 1333691、GPU1 PID 1333694，物理卡、工作目录、命令、显存和日志增长已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:32:45+00:00", "status": "TRAINING_COMPLETE", "note": "GPU 0 已冻结方差投影和 6 类诊断函数，288/288/420 预测齐备。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:32:45+00:00", "status": "TRAINING_COMPLETE", "note": "GPU 1 已冻结，同样本诊断与跨接收机算子切换已核实。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:32:45+00:00", "status": "TRAINING_COMPLETE", "note": "两路方向、方差先验和源端盲预测均已保存，跨接收机四阶段执行中。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:33:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "原始路径及独立源端两模型输出齐全。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:33:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "双路 4×1728 及独立源端输出齐全。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:33:54+00:00", "status": "ANALYZED", "note": "动态主版末轮 R 7.92%，低于控制。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:33:54+00:00", "status": "ANALYZED", "note": "末轮动态 R 14.79%。源端辅助和留出三设备差距显著。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:33:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。双路完整后独立评分，576 个注册切片及 32 个留出对照、8 份可加载状态均核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:33:55+00:00", "status": "ANALYZED", "note": "加入匿名总体后独立源留出 AUROC 部分提高，26 类两路均不及旧六类对照，P0 未过。", "evidence": ["results/held.csv"], "row_id": null}
