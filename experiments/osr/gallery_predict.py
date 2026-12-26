@@ -22,7 +22,7 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure'),'Wrong path or method')
     params = None
     if cfg['verifier']=='representation':
         from .channel_repr import Representation as Model, Extract, ARMS
@@ -32,13 +32,18 @@ def run(path,config):
                 and trained['target_reads']==trained['query_reads']==0 and trained['parent']==cfg['parent'],
                 'Wrong representation provenance')
         features = Extract(folder)
-    elif cfg['verifier']=='transfer':
-        from .transfer import Transfer as Model,features,ARMS
+    elif cfg['verifier'] in ('exposure','transfer'):
+        if cfg['verifier']=='exposure':
+            from .exposure import Exposure as Model,features,ARMS
+        else:
+            from .transfer import Transfer as Model,features,ARMS
         folder = root/('source-'+path)
         trained = read(folder/'frozen.json')
         require(trained['path']==path and trained['seed']==cfg['pair_seed'] and trained['steps']==cfg['steps']
                 and trained['target_reads']==trained['query_reads']==0 and trained['parent']==cfg['parent'],
                 'Wrong pair-model provenance')
+        if cfg['verifier']=='exposure':
+            require(trained['source']==cfg['source_bank'] and not trained['OE_TX_read'],'Wrong OE permission')
         with np.load(folder/'pair.npz',allow_pickle=False) as frozen:
             params = dict(frozen)
     elif cfg['verifier']=='expansion':

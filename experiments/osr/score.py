@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='r20':
+    if cfg.get('verifier')=='exposure':
+        from .exposure import ARMS,PRIMARY
+    elif cfg.get('verifier')=='r20':
         from .r20_gate import ARMS,PRIMARY
     elif cfg.get('verifier')=='representation':
         from .channel_repr import ARMS,PRIMARY
@@ -223,7 +225,7 @@ def score(root,cfg):
         write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
-    if cfg.get('verifier') in ('transfer','representation'):
+    if cfg.get('verifier') in ('transfer','representation','exposure'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
