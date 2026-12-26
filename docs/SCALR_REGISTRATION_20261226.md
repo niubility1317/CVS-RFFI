@@ -244,6 +244,20 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge, source_classe
 
 [R46 开发试验](../automation_reports/CV-SincNet/20261226-phase2-scalr-guard-mix03-s2026092701-r46/report.md)复用 R43 对应接收机的原观测支持文件。将 R43 加载代码中的 readout 改为 guard 即可。预测仍按各阶段分别递推历史，三路都认为同一本批身份最强时免除额外保护，前一轮赢家已是新增身份时同样免除。此方法只改变决策，未新增训练、支持或模型参数。调用 observed_candidates 仍会提供相同定义的保护前后得分。
 
+## R47 一致性保护的独立状态
+
+[R47 复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-guard-mix05-s2026092702-r47/report.md)使用第二种子 2026092702。沿用首段代码，工作目录改为 `/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-scalr-confirm-guard-mix05-s2026092702-r47-release`，run 改为 `20261226-phase2-scalr-confirm-guard-mix05-s2026092702-r47`，配置改为 `configs/pamf_phase2_scalr_confirm_guard_20261226.json`。目录为 S0Q0/P02/MIX05/2-1，其他单元按实际物理池 P02、P03 及 2-1、20-1、7-14、7-7、8-8 替换。两种判别共享同目录的支持与谱核权重。使用以下调用载入保护版。
+
+```python
+folder = project / "runs" / run / "S0Q0/P02/MIX05/2-1"
+state = Registration.load(folder, readout="guard", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+读取同一支持上的匹配 R43 判别，只需把 readout 换成 spectral。每种读出分别从 B 向末轮重算历史分数，开集阈值和参考分布由对应方向独立建立。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。

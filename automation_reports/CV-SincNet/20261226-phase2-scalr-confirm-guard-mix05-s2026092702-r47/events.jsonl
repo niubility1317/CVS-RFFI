@@ -1,0 +1,5 @@
+{"at": "2026-12-26T11:23:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:24:43+00:00", "status": "RUNNING", "note": "VERIFIED。归档比对和远端编译通过。调度器 1567082，十个工作进程 1567169、1567300、1567450、1567527、1567645、1567720、1567797、1567872、1567956、1568163，按次序位于物理 GPU 2、3、4、5、6、7、0、1、2、3，实测各 386 MiB。已核实命令、工作目录、真实权重无查询检查与全部 30 至 130 条的增量日志。开集就绪和预约为空。GitHub 远端发布提交 51087b134ead1cfc69ea107956845f1b23a4b8a4 已独立读回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:27:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:27:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:29:05+00:00", "status": "ANALYZED", "note": "十单元一致性保护未通过首批 P0。R46 H 64.853%，损失 5.823 个百分点。相对 R43 全部十单元原旧提升、新增下降，末轮净少对 1,257 条。R43 对照仍满足 P0。", "evidence": ["report.md"], "row_id": null}
