@@ -1,0 +1,5 @@
+{"at": "2026-12-26T13:32:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:33:34+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1726023，两个预测进程 1726069、1726144 的实际物理卡为 GPU 2 和 3。发布目录与命令正确，真实权重无查询检查通过，两个进程均已从初始注册继续到后续注册。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:35:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:35:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:35:57+00:00", "status": "ANALYZED", "note": "两台开发接收机均达到旧类损失 5 个百分点以内且累计新增不降。原始旧类挤出少 351 条，净多判对 1292 条。", "evidence": ["report.md"], "row_id": null}

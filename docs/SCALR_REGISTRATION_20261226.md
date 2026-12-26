@@ -2,6 +2,8 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
+R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
 ## 原观测联测的加载入口
 
 新增的 `subband`（R48，R49 复验）和既有的 `spectral`（R43，R44 复验）均已通过各自的独立 P0。R49 调用方式见下文同名小节，每台接收机保留自己的注册状态。以下 R44 示例使用 `5851723780fc2af661b87a526c6a3f5e1a969307` 的完整交接入口，兼容 R43、R44 和 R45 的原观测状态。N607 项目目录为 `/home/szu2070436088/2510044040/CV-SincNet`，解释器为 `/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python`。代码和状态均在 N607 项目内按运行目录分开存放。注册状态不包含查询真值、拒识阈值或目标训练后的神经网络权重。
@@ -292,6 +294,82 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge,
 ```
 
 同一调用适用于 P02、P03 的 2-1、20-1、7-14、7-7、8-8，整套目录应一起替换。对照 R43 和 R13 仅在本轮同一支持上重新建立。严禁将开发池支持状态迁入，或按查询重估窗口、幅度统计与决策尺度。
+
+## R57 旧类双重核对
+
+以旧类平均损失不超过 5 个百分点为优先目标时，两个复验均达到目标的版本是 R57。R54 的累计新类召回更高，MIX08 的旧类损失为 5.213 个百分点。保留两种独立读出和原 R52 配置。
+
+[分接收机对照](SCALR_R52_20261226.html)可切换 5、10、20 个累计新增身份。表中的变化以 R52 为共同对照，R57 系列另列相对 R54 的变化。R57 在 R54 基础上只增加一条旧类保护规则。上一轮的原始旧类首选同时得到冻结六类头和多层局部候选分差支持时，历史组得到额外保护。历史新增沿用 R54 的现有保护，所有处理都只使用本条原始观测和当前接收机的合法注册状态。
+
+|运行|读出|模型种子|数据|用途|
+|---|---|---:|---|---|
+|[R57](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix03-s2026092701-r57/report.md)|endorse|2026092701|P01 / MIX03|开发|
+|[R58](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix08-s2026092703-r58/report.md)|endorse|2026092703|P02、P03 / MIX08|原 R53 同划分比较|
+|[R59](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix01-s2026092704-r59/report.md)|endorse|2026092704|P02、P03 / MIX01|跨种子复验|
+
+使用提交 `f404b7752690c64749400649054fa3d1c28bdd16`。以 R58 为例，reader、bridge 和 source_classes 均来自 2026092703 的匹配源模型和原始侧投影。每个运行的配置、命令和输出路径见该行报告。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.io import read
+from experiments.pamf_phase2_practical.scalr_pilot import _freeze
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+project = Path("/home/szu2070436088/2510044040/CV-SincNet")
+run = "20261226-phase2-scalr-endorse-mix08-s2026092703-r58"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_replay_endorse_20261226.json"
+cfg, rt, _ = context(config)
+reader, bridge, rule = _freeze(cfg, rt)
+source_classes = read(rt["source_contract"])["classes"]
+folder = project / "runs" / run / "S0Q0/P02/MIX08/2-1"
+state = Registration.load(folder, readout="endorse", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+支持初始六类和增量 5、10、20 类，保存每个前缀的 `local`、`wave` 和 `endorse` 文件，增量阶段另需 `resample` 与 `pressure`。只传单条 (2,256) float32 受扰原观测。原始证据和历史保护后的闭集分数分别由 `raw_scores` 和 `scores` 给出，拒识关闭。R57 的身份留出结论沿用同一套 R54 度量消融。核参数的重拟合不读取对照的查询输出。下文支持回放命令会同时复算 R54 和 R57。
+
+## R54 多延迟联合判别
+
+[逐阶段查看旧类损失和新增召回](SCALR_R52_20261226.html)。R54 至 R56 使用同一 `coherent` 读出，执行提交 `59ca7bf484abec9db0d8197ada83d5e54ae871f6`。部署前选择与接收机和支持协议一致的状态。完整运行目录、配置和原始观测来源见各行记录。
+
+|运行|支持池|任务|种子|用途|
+|---|---|---|---:|---|
+|[R54](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix03-s2026092701-r54/report.md)|P01|MIX03|2026092701|开发|
+|[R55](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix08-s2026092703-r55/report.md)|P02、P03|MIX08|2026092703|原 R53 同划分比较|
+|[R56](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-coherent-mix01-s2026092704-r56/report.md)|P02、P03|MIX01|2026092704|跨种子复验|
+
+R54 把一条固定 IQ 内 80、100、120、140 点延迟的相位换算为共同步长，并将相位核和局部频带核相乘。六类 B 的判别与 R52 相同。注册新身份时，对历史首选分组处理。原始六类用冻结六类头核对，历史新增用当前相位与本批候选比较。只给整个前缀增加同一分差，保留组内已有排序。支持、查询都用 S0Q0，不载入恢复器。
+
+以 R55 的 2-1 为例，使用原有 `reader`、`bridge`、`source_classes` 加载流程，源模型与 2026092703 匹配。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.io import read
+from experiments.pamf_phase2_practical.scalr_pilot import _freeze
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+project = Path("/home/szu2070436088/2510044040/CV-SincNet")
+run = "20261226-phase2-scalr-coherent-mix08-s2026092703-r55"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_replay_coherent_20261226.json"
+cfg, rt, _ = context(config)
+reader, bridge, rule = _freeze(cfg, rt)
+source_classes = read(rt["source_contract"])["classes"]
+folder = project / "runs" / run / "S0Q0/P02/MIX08/2-1"
+state = Registration.load(folder, readout="coherent", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+输入为一条 (2,256) 的 float32 原始观测。返回的 scores 已包含历史保护，raw_scores 是保护前的全类证据。拒识关闭，坐标版本随支持前缀更新。各阶段保留 local、wave、coherent 三个状态文件，后三个阶段还需要 resample 和 pressure。读取 n=0、5、10、20 时，保留此前所有阶段在同一目录。用 `Registration.start` 或 `append` 新建状态时只传当前接收机合法支持，按实际新增类顺序接入。模型会重新拟合当前前缀的核参数。
+
+开发诊断可用 `python -m tools.scalr_witness_replay <支持导出父目录> <新CSV> --multi-delay`。需要原 R20、R28 的 P01 MIX03 K5 注册支持导出。[回放表](SCALR_COHERENT_REPLAY_20261226.csv)中的不同次序共用样本。正式评分的物理查询只在全部预测固定后由独立评分器读取真值。
 
 ## R50 与 R52 的原观测注册
 

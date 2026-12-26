@@ -1,0 +1,5 @@
+{"at": "2026-12-26T13:35:24+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:36:01+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1729841，按单元顺序的工作进程为 1729856、1729933、1730050、1730234、1730444、1730610、1730694、1730770、1730892、1730969。实际物理 GPU 为 2、3、4、5、6、7、0、1、2、3。已逐行核对配置、命令、发布目录、GPU UUID、无查询探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:40:37+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:40:40+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:41:27+00:00", "status": "ANALYZED", "note": "完整同划分比较通过 P0。十个单元新旧均改善，六个达到 5 个百分点。累计旧类损失 5.213 个百分点，新增提高 1.816 个百分点。", "evidence": ["report.md"], "row_id": null}

@@ -2,6 +2,31 @@
 
 **当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。
 
+## R52 的多延迟优化
+
+[按接收机和注册阶段比较](SCALR_R52_20261226.html) · [仅支持样本的留一回放](SCALR_COHERENT_REPLAY_20261226.csv)
+
+R54 以 R52 为固定对照，保留相同的六类起点和历史内部排序。从一条原始接收记录中合并四个延迟的相位，联合比较相位与局部频带。对原六类和历史新增分别核对冻结头预测与相位排名。R57 在同样的核上增加旧类保护，要求冻结源头和当前接收机多层局部读出共同支持上一轮的首选。
+
+目标按末轮原始六类宏召回损失不超过 5 个百分点、累计 20 个新类的宏召回不低于匹配 R52 判断。下表同时给出等权平均和逐单元达标数。召回率按百分数，其余差值和损失按百分点。
+
+|面板|R52 旧损|本版旧损|R52 新类|本版新类|新类差|H 差|宏 F1 差|新旧均改善|达标单元|平均达标|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+|[R54 开发](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix03-s2026092701-r54/report.md)|5.157|3.262|71.816|74.733|+2.917|+2.427|+2.634|2/2|2/2|是|
+|[R55 同划分](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix08-s2026092703-r55/report.md)|8.400|5.213|72.412|74.228|+1.816|+2.580|+2.271|10/10|6/10|否|
+|[R56 跨种子](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-coherent-mix01-s2026092704-r56/report.md)|5.871|3.927|70.721|72.903|+2.182|+2.076|+2.034|10/10|9/10|是|
+|[R57 开发](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix03-s2026092701-r57/report.md)|5.157|3.109|71.816|74.235|+2.419|+2.239|+2.422|2/2|2/2|是|
+|[R58 同划分](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix08-s2026092703-r58/report.md)|8.400|4.955|72.412|73.575|+1.164|+2.379|+2.005|10/10|6/10|是|
+|[R59 跨种子](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix01-s2026092704-r59/report.md)|5.871|3.749|70.721|72.245|+1.524|+1.818|+1.770|10/10|9/10|是|
+
+R57 的两组十单元复验都满足平均损失不超过 5 个百分点且累计新类不下降的目标。MIX08 由 8.400 降至 4.955 个百分点，MIX01 由 5.871 降至 3.749 个百分点。相对 R52，两组新类召回分别提高 1.164 和 1.524 个百分点。20 个配对单元的新旧类均提高，15 个单元达到严格目标。分面板统计，未合并为 20 台独立接收机。
+
+R54 保留更多新类召回。R57 相对 R54 用 0.652 和 0.658 个百分点的累计新类召回换得旧类损失再降低 0.258 和 0.177 个百分点。单看第二批新加入的 5 个身份，R57 在两组中较 R52 分别下降 0.360 和 0.520 个百分点。每个阶段的累计新增和末轮历史新增仍高于 R52。
+
+各单元的旧类损失仍有差异。MIX08 中 P02 的 2-1、7-14、8-8 及 P03 的 7-7 超过 5 个百分点，MIX01 中为 P03 的 7-14。原始身份 6-15 的平均损失在两个面板中均最高，分别为 14.889 和 8.494 个百分点。各项结果只用于报告，未用于按身份或接收机设定规则。
+
+R54 以 P01 MIX03 支持进行开发。R55 用 P02、P03 的 MIX08 和 03 种子，逐行引用 R53 同条件预测。R56 换用 MIX01 和 04 种子，逐行重建两套读出。各面板在开发测试前固定。R57、R58 和 R59 分别在 R54、R55 和 R56 的同一划分上复验双重核对。不同任务使用相同的五台复验接收机，历史基准存在采集重合。
+
 ## R48 band_free 的后续优化
 
 [逐接收机交互对比](SCALR_BAND_FREE_20261226.html)
@@ -101,8 +126,12 @@ K1 为单样本条件岭和投影核组合。K5 使用 R43。K10、K20 分别按
 |[R49](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49/report.md)|[R48](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-subband-mix06-s2026092703-r49/comparison.html)|10|69.402|+12.544|+11.086|6.434|96.131|96.750|+4.548|+1.821|+0.141|通过|
 |[R51](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/report.md)|[R50](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirmwitness-mix07-s2026092704-r51/comparison.html)|10|70.513|+12.901|+12.163|7.905|95.217|95.860|+8.605|+2.549|+0.444|通过|
 |[R53](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53/report.md)|[R52](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-cycle-mix08-s2026092703-r53/comparison.html)|10|71.567|+14.631|+13.729|8.400|95.067|94.416|+15.091|+1.541|+1.294|未过损失|
+|[R55](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix08-s2026092703-r55/report.md)|[R54](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix08-s2026092703-r55/comparison.html)|10|74.147|+17.211|+16.309|5.213|97.486|95.165|+17.990|+1.580|+0.747|通过|
+|[R56](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-coherent-mix01-s2026092704-r56/report.md)|[R54](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-coherent-mix01-s2026092704-r56/comparison.html)|10|74.257|+16.044|+15.667|3.927|97.989|97.105|+14.708|+1.362|+0.612|通过|
+|[R58](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix08-s2026092703-r58/report.md)|[R57](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix08-s2026092703-r58/comparison.html)|10|73.945|+17.009|+16.108|4.955|97.581|95.318|+16.670|+1.580|+0.747|通过|
+|[R59](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix01-s2026092704-r59/report.md)|[R57](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix01-s2026092704-r59/comparison.html)|10|74.000|+15.787|+15.409|3.749|98.078|97.228|+13.413|+1.362|+0.612|通过|
 
-最后两列为等分类预算的身份留出消融。R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。
+最后两列为等分类预算的身份留出消融。R55 和 R56 用多延迟相位与乘积核，R58 和 R59 复用各自对应的同核留出对照，R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。
 
 ## 原观测与历史开发结果
 
@@ -132,6 +161,8 @@ K1 为单样本条件岭和投影核组合。K5 使用 R43。K10、K20 分别按
 |[R48](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/report.md)|[局部频带投影与稳定准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/comparison.html)|原观测|75.98|68.04|71.789|+12.081|+11.887|4.827|97.481|95.741|+7.267|通过|
 |[R50](../automation_reports/CV-SincNet/20261226-phase2-scalr-witness-mix03-s2026092701-r50/report.md)|[高阶投影与双向核对](../automation_reports/CV-SincNet/20261226-phase2-scalr-witness-mix03-s2026092701-r50/comparison.html)|原观测|75.28|71.84|73.515|+13.807|+13.613|5.531|96.619|94.327|+12.033|通过|
 |[R52](../automation_reports/CV-SincNet/20261226-phase2-scalr-cycle-mix03-s2026092701-r52/report.md)|[延迟相位与旧类核对](../automation_reports/CV-SincNet/20261226-phase2-scalr-cycle-mix03-s2026092701-r52/comparison.html)|原观测|75.65|71.82|73.677|+13.969|+13.776|5.157|97.310|93.773|+12.844|通过|
+|[R54](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix03-s2026092701-r54/report.md)|[多延迟联合判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix03-s2026092701-r54/comparison.html)|原观测|77.55|74.73|76.105|+16.397|+16.203|3.262|97.937|94.489|+17.337|通过|
+|[R57](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix03-s2026092701-r57/report.md)|[旧类双重核对](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix03-s2026092701-r57/comparison.html)|原观测|77.70|74.23|75.916|+16.208|+16.014|3.109|98.014|94.483|+16.801|通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -212,6 +243,8 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 |[R48](../automation_reports/CV-SincNet/20261226-phase2-scalr-subband-mix03-s2026092701-r48/results/heldout.csv)|+1.707|+0.022|—|—|
 |[R50](../automation_reports/CV-SincNet/20261226-phase2-scalr-witness-mix03-s2026092701-r50/results/heldout.csv)|+1.974|+0.037|—|—|
 |[R52](../automation_reports/CV-SincNet/20261226-phase2-scalr-cycle-mix03-s2026092701-r52/results/heldout.csv)|+1.503|+0.750|—|—|
+|[R54](../automation_reports/CV-SincNet/20261226-phase2-scalr-coherent-mix03-s2026092701-r54/results/heldout.csv)|+1.780|+0.425|—|—|
+|[R57](../automation_reports/CV-SincNet/20261226-phase2-scalr-endorse-mix03-s2026092701-r57/results/heldout.csv)|+1.780|+0.425|—|—|
 
 ## C0 冷启动
 
@@ -247,7 +280,7 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 
 ## 交付记录
 
-R18 至 R53 共登记 35 次运行，R42 为既有正式基线编号。34 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。
+R18 至 R59 共登记 41 次运行，R42 为既有正式基线编号。40 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。
 
 R41、R43、R44、R46 的报告正文曾把场景 0 至 3 与相同编号的日期合并，已从原始 slices.csv 按 axis=scene 重新汇总。原预测、逐单元汇总、P0 判据和身份留出表均保持。
 

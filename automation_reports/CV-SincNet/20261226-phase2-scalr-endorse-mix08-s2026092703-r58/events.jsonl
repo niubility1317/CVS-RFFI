@@ -1,0 +1,5 @@
+{"at": "2026-12-26T13:48:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:49:19+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1749636。首批八进程 1749725、1749800、1749876、1750080、1750162、1750371、1750878、1750982，对应物理 GPU 4、5、6、7、0、1、4、7。已核对 CWD、配置、进程、显存和无查询检查。启动时 GPU 2、3 的余量低于 5572 MiB，按共享规则等待其他容量。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:55:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:55:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:55:48+00:00", "status": "ANALYZED", "note": "同条件十个单元全部改善。平均旧类损失降至 4.955 个百分点，累计新增提高 1.164 个百分点。六个单元达到严格目标。", "evidence": ["report.md"], "row_id": null}

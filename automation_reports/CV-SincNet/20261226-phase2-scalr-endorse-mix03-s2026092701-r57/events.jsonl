@@ -1,0 +1,5 @@
+{"at": "2026-12-26T13:45:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:46:00+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1744091，按单元顺序的工作进程为 1744526、1744842。实际物理 GPU 为 2、3。已逐行核对配置、命令、发布目录、GPU UUID、无查询探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:48:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:48:20+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:48:42+00:00", "status": "ANALYZED", "note": "两单元通过严格目标和扩展门槛。旧损降到 3.109 个百分点，新类召回较 R52 高 2.419、较 R54 低 0.498 个百分点。", "evidence": ["report.md"], "row_id": null}
