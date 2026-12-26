@@ -360,3 +360,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.conditional.extract(raw, restored, encoder)[0]`。末轮未知拒识 42.29%，恢复正确损失 12.18 个百分点，P0 未通过。
+
+## r42 整组设备响应匹配
+
+[第 42 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r42/report.md) 采用 r35 的 55×320 特征输入。主版 whitened_event 匹配设备对所有注册模板的响应向量，并使用背景协方差白化。普通版 pattern_event 保留同一响应向量并使用单位阵。每次注册在当时的合法支持上重建统计量，并按阶段保存历史映射。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.signature import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r42")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.signature.extract(raw, restored, encoder)[0]`。末轮未知拒识 60.625%，恢复正确损失 15.87 个百分点，P0 未通过。

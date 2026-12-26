@@ -1,0 +1,10 @@
+{"at": "2026-12-26T13:28:14+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:28:32+00:00", "status": "LOCAL_VERIFIED", "note": "12 项检查和独立白化复算通过，登记本地执行版本。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:28:40+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:28:57+00:00", "status": "RUNNING", "note": "VERIFIED。N607 物理 GPU 0，日志 66→542 字节，无查询前向、CWD、GPU 与命令核对通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:29:05+00:00", "status": "TRAINING_COMPLETE", "note": "两组标定用时 3.56 秒，普通投影迭代 8 次，白化投影迭代 7 次。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:29:05+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。仅使用 1728 条源 L_s，拟合时查询与目标读取均为 0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:29:52+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:31:39+00:00", "status": "ANALYZED", "note": "整组白化投影在 26 类时动态 AUROC 69.24%，恢复正确损失 15.87 个百分点。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:31:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:31:39+00:00", "status": "ANALYZED", "note": "联测确认 6、11 类的场景约束仍排除 176 列单调融合达标。P0 与预登记主假设未过。", "evidence": ["results/scene_bound.csv"], "row_id": null}
