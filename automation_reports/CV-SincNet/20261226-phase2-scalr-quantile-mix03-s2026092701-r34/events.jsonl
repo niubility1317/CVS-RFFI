@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:46:28+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:46:46+00:00", "status": "RUNNING", "note": "VERIFIED。发布包比对及编译完毕，调度进程 1443502。两行对应 PID 1443538、1443796，物理 2、3，各初始 350 MiB。实际命令均为 S0Q0、当前发布根，已读回无查询检查和注册日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:48:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:48:56+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:49:31+00:00", "status": "ANALYZED", "note": "仅 S0Q0，末轮 H 67.925%，旧类损失 7.245 个百分点，主版通过开发 P0，触发独立复验。", "evidence": ["report.md"], "row_id": null}

@@ -21,6 +21,7 @@
 |[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|原观测|68.81|61.59|64.996|+5.288|+5.095|2.710|91.514|89.643|+3.358|未通过|
 |[R30](../automation_reports/CV-SincNet/20261226-phase2-scalr-frontier-mix03-s2026092701-r30/report.md)|[原观测保持与接纳联合约束](../automation_reports/CV-SincNet/20261226-phase2-scalr-frontier-mix03-s2026092701-r30/comparison.html)|原观测|70.15|63.64|66.739|+7.031|+6.837|1.366|93.017|89.052|+6.191|未通过|
 |[R31](../automation_reports/CV-SincNet/20261226-phase2-scalr-prefix-mix03-s2026092701-r31/report.md)|[历史身份排名保持](../automation_reports/CV-SincNet/20261226-phase2-scalr-prefix-mix03-s2026092701-r31/comparison.html)|原观测|73.59|62.76|67.747|+8.038|+7.845|5.539|96.993|96.522|+1.844|通过|
+|[R34](../automation_reports/CV-SincNet/20261226-phase2-scalr-quantile-mix03-s2026092701-r34/report.md)|[按身份组估计保持与接纳分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quantile-mix03-s2026092701-r34/comparison.html)|原观测|71.89|64.39|67.925|+8.217|+8.024|7.245|96.363|93.441|+3.984|通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -57,7 +58,7 @@ R31 原版，P02 和 P03 的 MIX06，2-1 接收机，模型 2026092704。两个�
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30 与 R31 使用其原观测对照。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31 和 R34 使用其原观测对照。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
