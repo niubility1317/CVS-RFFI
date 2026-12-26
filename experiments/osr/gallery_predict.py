@@ -12,7 +12,6 @@ from experiments.pamf_phase2_practical.features import load_G
 from .predict import take, check
 
 
-
 def candidate(file,ids,sid,n):
     with np.load(file,allow_pickle=False) as f:
         require(str(f['split'])==sid and np.array_equal(f['ids'],ids)
@@ -23,8 +22,18 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion'),'Wrong path or method')
-    if cfg['verifier']=='expansion':
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer'),'Wrong path or method')
+    params = None
+    if cfg['verifier']=='transfer':
+        from .transfer import Transfer as Model,features,ARMS
+        folder = root/('source-'+path)
+        trained = read(folder/'frozen.json')
+        require(trained['path']==path and trained['seed']==cfg['pair_seed'] and trained['steps']==cfg['steps']
+                and trained['target_reads']==trained['query_reads']==0 and trained['parent']==cfg['parent'],
+                'Wrong pair-model provenance')
+        with np.load(folder/'pair.npz',allow_pickle=False) as frozen:
+            params = dict(frozen)
+    elif cfg['verifier']=='expansion':
         from .expansion import Expansion as Model,features,ARMS
     else:
         from .gallery import Gallery as Model,views,ARMS
@@ -63,7 +72,8 @@ def run(path,config):
         t0 = perf_counter()
         f = extract(iq)
         t1 = perf_counter()
-        verifier = Model.register(f.reshape(n-start,cfg['shots'],*f.shape[1:]),verifier)
+        init = {'params':params} if not start and params is not None else {}
+        verifier = Model.register(f.reshape(n-start,cfg['shots'],*f.shape[1:]),verifier,**init)
         t2 = perf_counter()
         verifier.save(out/f'verifier-{n}.npz')
         verifier = Model.load(out/f'verifier-{n}.npz')
@@ -92,7 +102,7 @@ def run(path,config):
         with (out/f'pred-{n}.npz').open('xb') as file:
             np.savez(file,ids=qids,y=y,score=s,evidence=ev,logits=z,nearest=d,arms=ARMS,split=sid)
         records.append(dict(classes=n,split=sid,added=len(new_ids),support_feature_s=t1-t0,
-          r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=(verifier.cuts.tolist() if cfg['verifier']=='expansion' else verifier.proxies.tolist()),
+          r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=(verifier.cuts.tolist() if cfg['verifier']!='gallery' else verifier.proxies.tolist()),
           osr_bytes=(out/f'verifier-{n}.npz').stat().st_size,osr_runtime_arrays=array_bytes(verifier),
           b1_median_ms=float(np.median(times[2:])),b1_p95_ms=float(np.quantile(times[2:],.95)),
           b1_scope='path+PAMF+verification; R42 decision reused',

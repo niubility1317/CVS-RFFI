@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='expansion':
+    if cfg.get('verifier')=='transfer':
+        from .transfer import ARMS,PRIMARY
+    elif cfg.get('verifier')=='expansion':
         from .expansion import ARMS,PRIMARY
     elif cfg.get('verifier')=='gallery':
         from .gallery import ARMS,PRIMARY
@@ -193,6 +195,8 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     if changes:
         write(out/'changes.json',changes)
+    if cfg.get('verifier')=='transfer':
+        write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
          costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(data/'built.json')))
