@@ -1,0 +1,10 @@
+{"at": "2026-12-26T10:11:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:11:39+00:00", "status": "LOCAL_VERIFIED", "note": "12 项针对性检查通过。四阶段真实支持及独立合成验证的基线最大分差 7.11e-15。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:11:47+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:11:55+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:12:40+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核对四组原始提名和八个同包门控。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:12:40+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段共享状态冻结，1728 条逐阶段预测，独立评分通过完整性检查。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:13:37+00:00", "status": "ANALYZED", "note": "主版原始提名末轮正确接收 38.78%，拒识 37.50%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:13:37+00:00", "status": "ANALYZED", "note": "主版恢复提名末轮正确接收 48.56%，拒识 37.50%，损失 8.17 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:13:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四份独立状态、双提名预测与 354 条分组归因齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:13:37+00:00", "status": "ANALYZED", "note": "双侧扣除拦下 r19 的 28 条持续误收，另放行 79 条，末轮 AUROC 61.00%，P0 未通过。", "evidence": ["results/persistent.csv"], "row_id": null}
