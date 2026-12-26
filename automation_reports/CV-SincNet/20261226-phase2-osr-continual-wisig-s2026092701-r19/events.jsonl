@@ -1,0 +1,10 @@
+{"at": "2026-12-26T09:59:25+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:59:29+00:00", "status": "LOCAL_VERIFIED", "note": "11 项测试，历史删列与物理删除一致，两个 r16 实际状态对照复核通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:59:38+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:59:57+00:00", "status": "RUNNING", "note": "VERIFIED。单进程使用物理 0，真实模型无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:00:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段原始提名和共享分数齐全。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:00:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段恢复提名齐全，恢复两个 r16 基准。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:04:16+00:00", "status": "ANALYZED", "note": "原始提名末轮接收 81.57%，正确接收 37.90%，拒识 48.13%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:04:16+00:00", "status": "ANALYZED", "note": "恢复提名末轮正确接收 48.24%，损失 8.49 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:04:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段状态可独立重载，双提名和逐条转移汇总完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:04:16+00:00", "status": "ANALYZED", "note": "首次扩库固定误收净增 1/480，但联合成功降到 55/240。第二步超限，P0 未通过。", "evidence": ["results/openings.csv"], "row_id": null}
