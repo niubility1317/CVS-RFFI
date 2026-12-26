@@ -1,0 +1,4 @@
+{"at": "2026-12-26T07:35:17+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T07:35:58+00:00", "status": "LOCAL_VERIFIED", "note": "已固定矩阵、源祖先、失败条件和执行提交，聚焦测试通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:36:19+00:00", "status": "LANDED", "note": "单包 SHA 比较通过，N607 编译产物、配置与目录已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:36:50+00:00", "status": "FAILED", "note": "FAILED，首个 compact 无匹配 RX 导致 UnboundLocalError。未产生观测、预测或性能结果。", "evidence": ["report.md"], "row_id": null}

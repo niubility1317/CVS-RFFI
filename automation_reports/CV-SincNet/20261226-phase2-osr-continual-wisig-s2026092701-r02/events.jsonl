@@ -1,0 +1,11 @@
+{"at": "2026-12-26T07:37:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T07:37:09+00:00", "status": "LOCAL_VERIFIED", "note": "无交集 compact 回归和物理去重通过，修复已定点复核，原矩阵保持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:37:15+00:00", "status": "LANDED", "note": "VERIFIED，独立目录、单包比对及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:37:36+00:00", "status": "RUNNING", "note": "VERIFIED 控制器 1245423、构建进程 1245433、工作目录和首个读取进度，尚未评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:38:37+00:00", "status": "PREDICTIONS_COMPLETE", "note": "GPU0 PID1246910。六类至 26 类均已固定，1728 条查询。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:38:37+00:00", "status": "RUNNING", "note": "GPU1 PID1247436，PPID1245423，读回工作目录、命令、实际卡号和显存 782 MiB，真实权重检查通过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:39:17+00:00", "status": "PREDICTIONS_COMPLETE", "note": "GPU1 PID1247436 四阶段预测均完整。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:39:17+00:00", "status": "ANALYZED", "note": "同批独立评分完整，开发 P0 未过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:39:17+00:00", "status": "ANALYZED", "note": "同批独立评分完整，开发 P0 未过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:39:17+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。64 行与 576 个分组评分、两路四阶段拒识状态已读回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:40:18+00:00", "status": "ANALYZED", "note": "VERIFIED。八种规则均未过 P0。26 类双路恢复主方法 C 83.97%、R 26.67%、损失 5.53pp。", "evidence": ["results/status.json"], "row_id": null}

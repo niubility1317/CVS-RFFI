@@ -1,0 +1,82 @@
+"""Create a self-contained development report from aggregate truth-side exports."""
+import json
+import sys
+from pathlib import Path
+
+
+def render(folder, dest):
+    data = {k:json.loads((folder/(k+'.json')).read_text('utf8')) for k in ('status','metrics','devices','pairs')}
+    if not data['status']['complete']:
+        raise ValueError('Incomplete predictions')
+    payload = json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
+    dest.write_text(PAGE.replace('DATA_JSON',payload),encoding='utf8')
+
+
+PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>持续注册开集实验 · WiSig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#152838;font:15px/1.6 system-ui,'Microsoft Yahei',sans-serif}
+main{max-width:1240px;margin:auto;padding:30px 22px 50px}h1{font-size:30px;letter-spacing:-1px;margin:5px 0}
+h2{font-size:20px;margin:25px 0 9px}p{margin:6px 0 16px;color:#455f73}
+label{display:flex;flex-direction:column;gap:4px;color:#526573;font-size:13px}
+select{background:white;color:#152838;border:1px solid #bccbd5;border-radius:6px;font:inherit;padding:7px 10px}
+#controls{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0}section{border:1px solid #dce4eb;background:white;border-radius:10px;overflow:auto;margin:9px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e7edf1}
+th{font-weight:600;background:#e9eff5;color:#334e63}td:first-child,th:first-child{text-align:left}
+tr.sel{background:#def1ec}tbody tr:hover{background:#f1f7fd}.small{color:#57778c;font-size:13px}b{color:#06695c}
+#note{padding:16px 20px;background:#152f45;color:#f1f8fa;border-radius:8px;margin-top:12px}
+#note strong{color:#92edcf}i{display:inline-block;background:#228577;height:7px;border-radius:1px}span{color:#c15338}
+</style><main><div class="small" id="context"></div>
+<h1>注册库扩容后，哪些设备被放行？</h1>
+<p>同一批查询跟踪至 26 类。R42 先提名，验证器只决定接收或拒绝。下表为留接收机开发结果。</p>
+<div id="controls"><label>输入<select id="route"><option value="raw">原始受扰</option><option value="dura">双路 DURA</option></select></label>
+<label>拒识方法<select id="arm"></select></label><label>场景或日期<select id="slice"></select></label>
+<label>对照阶段<select id="count"></select></label></div>
+<div id="note" role="status"></div>
+<h2>每轮身份验证</h2>
+<p>数值为按设备宏平均的百分数，正确损失与误收变化用百分点。空白组显示为“—”。</p>
+<section id="stages"></section>
+<h2>同阶段的分数与排序上限</h2>
+<p>R 上限只用于诊断，表示满足接收率至少 90% 和正确损失至多 2 个百分点时，该分数在当前样本上可达到的最高拒识率。模型使用支持集冻结的门限。</p>
+<section id="methods"></section>
+<h2>身份转换和固定未知风险</h2>
+<p>联合成功指同条记录在注册前被拒，注册后正确接收。近邻组按独立接收机的频谱轮廓预先划分。新增和纠回为配对记录数。</p>
+<section id="trans"></section>
+<h2>各设备表现 · 全部日期与场景</h2>
+<p>已注册设备显示正确接收率，未知设备显示拒识率。每组按表现从低到高排列。</p>
+<section id="dev"></section><h2>资源开销 · 同一输入路径</h2>
+<p>单条延迟含输入路径、PAMF、分类和拒识，以合成观测实测。状态文件仅计拒识器。拟合不含特征提取。</p>
+<section id="cost"></section><p class="small">数据来自冻结预测后的独立评分。切换控件仅查看分组，无在线门限选择。已曝光开发集不参与正式确认。</p></main>
+<script id="data" type="application/json">DATA_JSON</script><script>
+const data=JSON.parse(document.getElementById('data').textContent), M=data.metrics,$=id=>document.getElementById(id)
+const pct=x=>x==null?'—':(100*x).toFixed(2),num=x=>x==null?'—':x
+const roles={old:'原始旧类',batch:'本批注册',history:'历史注册',future:'未来注册',permanent:'全程未知'}
+const options=(id,v)=>$(id).innerHTML=[...new Set(v)].map(x=>'<option value="'+x+'">'+(x==='all'?'全部':x)+'</option>').join('')
+options('arm',M.map(r=>r.arm));options('slice',M.map(r=>r.subset));options('count',M.map(r=>r.n))
+$('arm').value=data.status.primary;$('count').value=26
+$('context').textContent='WiSig　/　RX '+data.status.builder.receiver+'　/　5-shot　/　'+data.status.queries+' 条独立查询　/　开发评测'
+function table(id,labels,rows,chosen) {
+ $(id).innerHTML='<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a[0]===chosen?'sel':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function update(){
+ let path=$('route').value,n=+$('count').value,arm=$('arm').value,subset=$('slice').value
+ const active=M.filter(r=>r.path===path&&r.subset===subset),group=active.filter(r=>r.arm===arm),r=group.find(r=>r.n===n)
+ const stats=x=>[x.B,x.C,x.A,x.W,x.FR,x.R,x.loss,x.H].map(pct)
+ const ok=r.C>=.9&&r.R>=.9&&r.loss<=.02
+ $('note').innerHTML='<strong>'+n+' 类 · '+(ok?'本切片三项达标':'本切片未通过三项联合检查')+'</strong>　已知 '+r.known+' 条，未知 '+r.unknown+' 条。已知接收 '+pct(r.C)+'%，未知拒识 '+pct(r.R)+'%，正确损失 '+pct(r.loss)+' 个百分点。'
+ table('stages',['类别数','闭集正确','已知接收','正确接收','接收错认','误拒','未知拒识','正确损失','开集 H'],group.map(x=>[x.n,...stats(x)]),n)
+ table('methods',['方法','接收','正确接收','拒识','正确损失','AUROC','OSCR','R 上限'],active.filter(x=>x.n===n).map(x=>[x.arm,...[x.C,x.A,x.R,x.loss,x.auc,x.oscr,x.upper_R].map(pct)]),arm)
+ table('trans',['类别数','注册前拒识','本批正确接收','联合成功','近邻拒识','近邻误入本批','固定未知拒识','误收变化','新增','纠回'],group.map(x=>[x.n,...[x.before,x.batch.correct,x.joint,x.near.reject,x.near_to_batch,x.permanent.reject,x.fixed_delta].map(pct),num(x.fixed_added),num(x.fixed_removed)]),n)
+ let records=data.devices.filter(x=>x.path===path&&x.n===n&&x.arm===arm)
+ let value=x=>x.A??x.R
+ records.sort((a,b)=>Object.keys(roles).indexOf(a.role)-Object.keys(roles).indexOf(b.role)||value(a)-value(b))
+ table('dev',['设备','身份','条数','闭集正确','已知接收','正确接收','未知拒识','比例'],records.map(x=>[x.tx,roles[x.role],x.count,pct(x.B),pct(x.A==null?null:x.C),pct(x.A),pct(x.R),'<i style="width:'+Math.round(160*value(x))+'px"></i>']))
+ table('cost',['类别数','新增支持','提取 ms','R42 拟合 ms','拒识拟合 ms','状态 KiB','中位 ms','P95 ms'],data.status.costs[path].records.map(x=>[x.classes,x.added,...[x.support_feature_s*1000,x.r42_fit_s*1000,x.osr_fit_s*1000,x.osr_bytes/1024,x.b1_median_ms,x.b1_p95_ms].map(v=>v.toFixed(2))]),n)
+}
+document.querySelectorAll('select').forEach(x=>x.onchange=update);update()
+</script></html>"""
+
+if __name__=='__main__':
+    render(Path(sys.argv[1]),Path(sys.argv[2]))
