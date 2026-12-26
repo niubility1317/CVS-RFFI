@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='window':
+    if cfg['verifier']=='twins':
+        from .twins import SPACE as space,ARMS as arms
+        groups = 4
+    elif cfg['verifier']=='window':
         from .window import SPACE as space,ARMS as arms
         groups = 4
     elif cfg['verifier']=='handover':
@@ -71,7 +74,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='window':
+    if cfg['verifier']=='twins':
+        from .twins import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='window':
         from .window import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='handover':
         from .handover import ARMS as arms,PRIMARY as primary
@@ -104,7 +109,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier']=='window'
+    window = cfg['verifier'] in ('window','twins')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -234,4 +239,32 @@ def handovers(root,cfg,ids,y,results,roster,arms):
                     earlier_gain=count(gain&~prev[:,5]&prev[:,j]),increment=count(gain&~live),
                     raw_hit=count(gain&(results['raw',n][0]==y)),
                     dura_hit=count(gain&(results['dura',n][0]==y))))
+    return rows
+
+
+def common_errors(root,cfg,ids,y,results,roster,arms):
+    """Score only. Track the exact all-stage, four-way r26 acceptance intersection."""
+    common = np.ones(len(ids),bool)
+    rows = []
+    for i,n in enumerate(cfg['stages']):
+        with np.load(root.parent/cfg['window_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
+            require(str(f['split'])==cfg['splits'][i] and np.array_equal(ids,f['ids']) and
+                f['arms'].tolist()[1::2]==['peak_event','middle_event','last_event','first_event'],
+                'Wrong window intersection')
+            common &= (f['score'][:,1::2]>=0).all(1)
+        current = results['dura',n][1]
+        require((~common|(current[:,1]>=0)).all(),'Unpaired comparison')
+        with np.load(root/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
+            winner = f['evidence'].reshape(len(y),4,n).argmax(2)
+        for c,tx in enumerate(roster):
+            role = 'known' if c<n else 'future' if c<cfg['stages'][-1] else 'permanent'
+            mask = y==c
+            for j in (1,3,5,7):
+                pick = winner[:,j//2]
+                accept = current[:,j]>=0
+                count = lambda v:int((mask&v).sum())
+                rows.append(dict(n=n,tx=tx,role=role,arm=arms[j],count=int(mask.sum()),common=count(common),
+                    kept=count(common&accept),accepted=count(accept),new_error=count((current[:,1]<0)&accept),
+                    winner_correct=count(pick==y),same_winner=count(pick==winner[:,0]),
+                    common_winner_changed=count(common&(pick!=winner[:,0]))))
     return rows

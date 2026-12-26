@@ -24,7 +24,10 @@ def paired_bank(src,role,cfg,rt):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    if cfg['verifier']=='window':
+    twins = cfg['verifier']=='twins'
+    if twins:
+        from .twins import Twins as Model,ARMS,source_fit,Extract,train as train_twins
+    elif cfg['verifier']=='window':
         from .window import Windows as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='spectral':
         from .spectral import Spectral as Model,ARMS,source_fit,extract
@@ -34,7 +37,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window') and path==('osr' if cfg['verifier'] in ('spectral','window') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','twins') and path==('osr' if cfg['verifier'] in ('spectral','window','twins') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -56,11 +59,18 @@ def run(path,config):
         return extract(bank[0][idx],bank[1][idx],encoder)
 
     train = rx!=8
+    run_info = {}
+    if twins:
+        known_train = [v[ix[train]] for v in inputs]
+        anonymous_train = [v[jx[train]] for v in aux]
+        run_info = train_twins(known_train,anonymous_train,rx[train],day[train],
+                               cfg['twin_seed'],cfg['twin_epochs'],out)
+        extract = Extract(out)
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window'):
-        source = 'spectral' if cfg['verifier']=='window' else 'fusion'
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','twins'):
+        source = 'spectral' if cfg['verifier'] in ('window','twins') else 'fusion'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']==source and base['path']=='paired' and base['parent']==cfg['parent']
@@ -76,8 +86,8 @@ def run(path,config):
     with (out/'basis.npz').open('xb') as file:
         np.savez(file,**params)
     write(out/'frozen.json',dict(path='paired',model=cfg['verifier'],seed=cfg['pair_seed'],source=cfg['source_bank'],
-          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if 'auxiliary' in frozen else 0,OE_TX_read=False,holdout_rx_index=8,
-          parent=cfg['parent'],target_reads=0,query_reads=0,fit_probes=6912,fits=diag,
+          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if twins or 'auxiliary' in frozen else 0,OE_TX_read=False,holdout_rx_index=8,
+          parent=cfg['parent'],target_reads=0,query_reads=0,fit_probes=6912,fits=diag,encoder_training=run_info,
           solve_seconds=perf_counter()-t,train_seconds=perf_counter()-start,
           source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
     print('FROZEN_SHARED',int(train.sum()),flush=True)

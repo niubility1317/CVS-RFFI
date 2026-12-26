@@ -92,12 +92,15 @@ def heads(q,x,params):
 
 
 class Windows(spectral.Spectral):
+    depth,width,version = DEPTH,211,VERSION
+    predict = staticmethod(heads)
+
     @classmethod
     def register(cls,batch,previous=None,params=None):
-        if batch.ndim!=4 or batch.shape[1:]!=(5,DEPTH,320) or len(batch)<2:
+        if batch.ndim!=4 or batch.shape[1:]!=(5,cls.depth,320) or len(batch)<2:
             raise ValueError('Need five complete packets per registered identity')
         if previous is None:
-            if params is None or params['table'].shape!=(4,211):
+            if params is None or params['table'].shape!=(4,cls.width):
                 raise ValueError('Wrong comparison table')
             x,counts,cuts,audit = batch.copy(),[],np.empty((0,4,3,11)),[]
         else:
@@ -105,7 +108,7 @@ class Windows(spectral.Spectral):
                 raise ValueError('Mismatched enrollment or source')
             x = np.concatenate((previous.x,batch))
             counts,cuts,audit,params = previous.counts,previous.cuts,list(previous.audit),previous.params
-        held = np.concatenate([heads(x[:,i],np.delete(x,i,axis=1),params) for i in range(5)],axis=1)
+        held = np.concatenate([cls.predict(x[:,i],np.delete(x,i,axis=1),params) for i in range(5)],axis=1)
         rows,diag = [],[]
         for j,h in enumerate(held):
             prev = cuts[:,j]
@@ -118,7 +121,7 @@ class Windows(spectral.Spectral):
         return cls(x,counts+[len(x)],np.concatenate((cuts,np.array(rows)[None])),np.stack(audit+[diag]),params)
 
     def scores(self,q):
-        h = heads(q,self.x,self.params)
+        h = self.predict(q,self.x,self.params)
         result = []
         for i,z in enumerate(h):
             result.extend((transition.pool(z)-self.cuts[-1,i,1,0],
@@ -128,7 +131,7 @@ class Windows(spectral.Spectral):
     @classmethod
     def load(cls,path):
         with np.load(path,allow_pickle=False) as f:
-            if str(f['version'])!=VERSION or f['support'].shape!=(f['counts'][-1],5,DEPTH,320):
+            if str(f['version'])!=cls.version or f['support'].shape!=(f['counts'][-1],5,cls.depth,320):
                 raise ValueError('Wrong window state')
             return cls(f['support'],f['counts'].tolist(),f['cuts'],f['audit'],dict(table=f['table']))
 
