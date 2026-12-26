@@ -328,3 +328,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.support_transfer.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.13%，恢复正确损失 10.42 个百分点，P0 未通过。
+
+## r40 成组负例竞争
+
+[第 40 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r40/report.md) 采用 r35 的 55×320 特征输入。主版 probe_list_event 以一条探针对五个非本机模板作为一次竞争。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.competition import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r40")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.competition.extract(raw, restored, encoder)[0]`。末轮未知拒识 55.42%，恢复正确损失 9.13 个百分点，P0 未通过。

@@ -1,0 +1,44 @@
+{
+  "paired": {
+    "path": "paired",
+    "model": "competition",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fit_probes": 6912,
+    "fits": {
+      "template_list": {
+        "features": 95,
+        "iterations": 38,
+        "groups": 6912,
+        "start": 0.6931471805599453,
+        "end": 0.25213769655916357,
+        "template_win": 0.9068287037037037,
+        "template_concentration": 0.6165520345112412,
+        "probe_win": 0.8870081018518519,
+        "probe_concentration": 0.5887377946085791
+      },
+      "probe_list": {
+        "features": 95,
+        "iterations": 37,
+        "groups": 6912,
+        "start": 0.6931471805599453,
+        "end": 0.25025856954237646,
+        "template_win": 0.9053819444444444,
+        "template_concentration": 0.6224181844959084,
+        "probe_win": 0.8864293981481481,
+        "probe_concentration": 0.5885028052724556
+      }
+    },
+    "encoder_training": {},
+    "solve_seconds": 5.423681096173823,
+    "train_seconds": 16.105148256756365,
+    "source_gpu_mib": 52.0
+  }
+}

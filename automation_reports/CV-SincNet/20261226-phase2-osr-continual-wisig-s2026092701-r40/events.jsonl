@@ -1,0 +1,10 @@
+{"at": "2026-12-26T13:09:32+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T13:09:57+00:00", "status": "LOCAL_VERIFIED", "note": "本地提交、13 项测试、独立标量和真实支持核查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:10:04+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:10:36+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0，训练与预测进程、CWD、日志增长正确。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:10:48+00:00", "status": "TRAINING_COMPLETE", "note": "两组 95 维，多模板负例分组训练完成，38 和 37 次迭代，留出 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:10:48+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源 L_s 1728 条，模型冻结，真实检查点无查询通过，零目标和查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:11:18+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:13:52+00:00", "status": "ANALYZED", "note": "固定探针的 26 模板胜率比 r35 增加 0.27 个百分点，动态 AUROC 降低 1.41 个百分点。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:13:52+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:13:52+00:00", "status": "ANALYZED", "note": "末轮误收 214/480。独立抽取与共同观测的胜率相差 6.40 个百分点，主假设与 P0 未过。", "evidence": ["results/dependence.csv"], "row_id": null}
