@@ -183,3 +183,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 重载示例只用注册特征测试接口，部署时传入当前包的独立特征。主版 combined_event 组合线性响应、投影失真和四频点证据，仍处于开发阶段。
+
+## r31 已注册设备的顺序轮换
+
+[第 31 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r31/report.md) 复用 r22 的独立输入 55×320，每次扩库在当前合法支持内重建虚拟顺序，更新门限。主版 protected 限制原来已拒绝的信号，只有本批出现胜出证据且轮换后通过时才可开放。分类器的注册顺序和分类提名均独立。
+
+```python
+from pathlib import Path
+from experiments.osr.order import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r31")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], model.gate.params["orders_26"].shape)
+```
+
+示例只验证状态。单条输入由 `experiments.osr.order.extract(raw, restored, encoder)` 的首项提供。末轮的 47 行虚拟顺序包含 1 个反转新增、20 个轮换新增、26 个轮换全库。实际支持始终按原顺序载入。主版会增加未知误收，仅作研究。

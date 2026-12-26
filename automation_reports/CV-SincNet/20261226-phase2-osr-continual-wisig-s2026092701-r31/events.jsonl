@@ -1,0 +1,8 @@
+{"at": "2026-12-26T11:58:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:59:10+00:00", "status": "LOCAL_VERIFIED", "note": "11 项检查通过，直接重注册复核逆序。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:59:16+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:59:29+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，控制器 1631881、进程 1631958，日志与显存增长，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:59:43+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四次真实注册和虚拟轮换均完成，1728 条独立预测已固定，评分 576 行，预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:00:51+00:00", "status": "ANALYZED", "note": "实际顺序对照一致，完成 676 个位置配对，轮换保护版未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:00:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。核实四状态、独立预测、576 项评分和位置复算。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:00:51+00:00", "status": "ANALYZED", "note": "26 台中 22 台初始组比末组更易区分，全部设备位置均值相差 9.18 个百分点，保护版多误收 68 条。", "evidence": ["results/position.csv"], "row_id": null}
