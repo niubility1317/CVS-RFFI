@@ -3,9 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,6)]
+RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,7)]
 BASE = Path('automation_reports/CV-SincNet')
-METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习']
+METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征']
 
 
 def build():
@@ -22,7 +22,7 @@ def build():
                         ['B','C','A','W','loss','R','H','auc','oscr','fixed_delta','near_reject','joint','upper_R']}))
     assert len({(r['ver'],r['arm'],r['path'],r['subset'],r['n']) for r in rows})==len(rows)
     all_rows = [r for r in rows if r['subset']=='all']
-    assert len(all_rows)==256
+    assert len(all_rows)==400
     for path in ('raw','dura'):
         for n in (6,11,16,26):
             group = [r for r in all_rows if r['path']==path and r['n']==n]
@@ -35,7 +35,7 @@ def build():
 
 HTML = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WiSig 开放注册 · 四轮配对实验</title>
+<title>WiSig 开放注册 · 五轮配对实验</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152d3b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px}
 h1{font-size:32px;margin:5px 0}h2{font-size:20px;margin:24px 0 8px}p{color:#455e6e;margin:6px 0 12px}
@@ -51,10 +51,10 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 .mark{height:10px;background:#137b75}.line{position:absolute;height:16px;width:2px;top:-3px;background:#d55a35}
 </style><main><small>OSR　/　WiSig　/　RX 1-20　/　5-shot　/　2026-12-26</small>
 <h1>注册库从 6 台扩到 26 台后，拒识有多难？</h1>
-<p>4 轮实验共用 1,728 条查询、10 台全程未知设备和原 R42 提名。32 个方法行包括重复对照，256 个工作点共享同一开发面板。</p>
+<p>5 轮实验共用 1,728 条查询、10 台全程未知设备和原 R42 提名。40 个方法行包括重复对照，320 个工作点共享同一开发面板。</p>
 <nav><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
 <label>注册数量<select id="n"><option>26</option><option>16</option><option>11</option><option>6</option></select></label>
-<label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部 32 行</option><option value="primary">仅预登记主版</option></select></label></nav>
+<label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部 40 行</option><option value="primary">仅预登记主版</option></select></label></nav>
 <div id="result"></div>
 <h2>每轮预登记主版</h2><p>数值以 % 计。正确损失为闭集正确率减正确接收率，固定误收变化与正确损失均为百分点。联合成功指同一记录从拒绝变为正确接收。</p>
 <section id="top"></section>

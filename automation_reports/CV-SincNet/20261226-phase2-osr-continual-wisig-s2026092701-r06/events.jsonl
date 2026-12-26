@@ -1,0 +1,13 @@
+{"at": "2026-12-26T08:05:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:06:11+00:00", "status": "LOCAL_VERIFIED", "note": "源采样、同批匹配初始化和编码器导出检查完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:06:20+00:00", "status": "LANDED", "note": "VERIFIED。独立目录、SHA 与远端编译结果已核验。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:06:40+00:00", "status": "RUNNING", "note": "控制器 1293376，GPU 0 PID 1293410、1 PID 1293407，真实模型检查及 2160 条源视图已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:07:04+00:00", "status": "TRAINING_COMPLETE", "note": "两编码器各 1200 步。源接收机诊断 35.42% 和 40.28%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:07:04+00:00", "status": "TRAINING_COMPLETE", "note": "两编码器各 1200 步。源接收机诊断 49.65% 和 48.96%。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:07:04+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。四个编码器已冻结，execv 切换后的两条预测路径已通过真实模型无查询检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:08:06+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728，八方法全部冻结。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:08:06+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728，八方法全部冻结。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:08:06+00:00", "status": "ANALYZED", "note": "固定未知误收三次增幅均不高于 2pp，末期 R 26.88%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:08:06+00:00", "status": "ANALYZED", "note": "三次固定未知误收均下降，末期绝对 R 28.54%，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:08:07+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。全量训练记录和输出读回，四份新编码器、八份开集状态及全部独立评分完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:08:07+00:00", "status": "ANALYZED", "note": "两路径六次固定未知误收增幅均≤2pp，绝对拒识和识别损失仍未过 P0。", "evidence": ["results/status.json"], "row_id": null}

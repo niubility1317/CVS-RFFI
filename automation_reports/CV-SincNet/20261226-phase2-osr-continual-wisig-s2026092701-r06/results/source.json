@@ -1,0 +1,44 @@
+{
+  "raw": {
+    "path": "raw",
+    "seed": 2026122615,
+    "steps": 1200,
+    "training_rows": 1728,
+    "held_rows": 432,
+    "held_support": 30,
+    "held_queries": 288,
+    "held_accuracy": [
+      0.3541666666666667,
+      0.4027777777777778
+    ],
+    "parameters_each": 78544,
+    "holdout_rx_index": 8,
+    "train_seconds": 30.39307337999344,
+    "source_gpu_mib": 112.0,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "source_binding": "exact physical ID lookup"
+  },
+  "dura": {
+    "path": "dura",
+    "seed": 2026122615,
+    "steps": 1200,
+    "training_rows": 1728,
+    "held_rows": 432,
+    "held_support": 30,
+    "held_queries": 288,
+    "held_accuracy": [
+      0.4965277777777778,
+      0.4895833333333333
+    ],
+    "parameters_each": 78544,
+    "holdout_rx_index": 8,
+    "train_seconds": 30.94144036527723,
+    "source_gpu_mib": 876.0,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "source_binding": "exact physical ID lookup"
+  }
+}
