@@ -22,7 +22,7 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response'),'Wrong path or method')
     params = None
     if cfg['verifier']=='tails':
         from .tails import Tail as Model,features,ARMS
@@ -52,8 +52,10 @@ def run(path,config):
                         and trained['OE_rows']==1728,'Wrong auxiliary source')
             with np.load(folder/'pair.npz',allow_pickle=False) as f:
                 params.update({key+'_'+k:f[k] for k in f.files})
-    elif cfg['verifier'] in ('contrast','preamble','drift'):
-        if cfg['verifier']=='drift':
+    elif cfg['verifier'] in ('contrast','preamble','drift','response'):
+        if cfg['verifier']=='response':
+            from .response import Response as Model,extract as response_features,ARMS
+        elif cfg['verifier']=='drift':
             from .drift import Drift as Model,features,ARMS
         elif cfg['verifier']=='preamble':
             from .preamble import Preamble as Model,features,ARMS
@@ -68,6 +70,9 @@ def run(path,config):
         if cfg['verifier']=='preamble':
             require(trained['model']=='preamble' and trained['fit_probes']==6912
                     and trained['holdout_rx_index']==8,'Wrong preamble model')
+        if cfg['verifier']=='response':
+            require(trained['model']=='response' and trained['fit_probes']==6912
+                    and trained['holdout_rx_index']==8 and trained['OE_rows']==0,'Wrong response model')
         if cfg['verifier']=='drift':
             require(trained['model']=='drift' and trained['inherited']==cfg['drift_parent']
                     and trained['holdout_rx_index']==8 and trained['L_s_rows']==1728,'Wrong drift model')
@@ -107,11 +112,15 @@ def run(path,config):
     reader,bridge,_ = _freeze(cfg,rt)
     engine = load_G(rt,'cuda:0') if path=='dura' else None
     columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    def encoder(iq):
+        f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
+        return bridge.transform(f,restored=engine is not None,old_columns=columns),f
     def extract(iq):
         if engine is not None:
             iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
-        f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
-        return features(bridge.transform(f,restored=engine is not None,old_columns=columns),f,iq)
+        if cfg['verifier']=='response':
+            return response_features(iq,encoder)
+        return features(*encoder(iq),iq)
 
     probe = np.random.default_rng(90).normal(size=(2,2,256)).astype('f')
     require(np.isfinite(extract(probe)).all(), 'Path smoke failed')

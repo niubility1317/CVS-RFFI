@@ -32,7 +32,7 @@ def novel_public(src,rt,cfg,path):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    require(cfg['verifier'] in ('contrast','preamble','drift') and path in cfg['paths'],'Wrong fit configuration')
+    require(cfg['verifier'] in ('contrast','preamble','drift','response') and path in cfg['paths'],'Wrong fit configuration')
     out = root/('source-'+path)
     out.mkdir()
     start = perf_counter()
@@ -46,7 +46,11 @@ def run(path,config):
     require(np.array_equal(rx,o['rx_i'][jx]) and np.array_equal(day,o['day_i'][jx]),'Domain mismatch')
     physical = cfg['verifier']=='preamble'
     drift = cfg['verifier']=='drift'
-    if drift:
+    response = cfg['verifier']=='response'
+    if response:
+        from .response import Response,source_fit,extract as response_features,ARMS as current_arms
+        Model,prefix = Response,'r14_'
+    elif drift:
         from .drift import Drift,source_fit,features as decode,ARMS as current_arms
         Model,prefix = Drift,'r12_'
     elif physical:
@@ -55,9 +59,13 @@ def run(path,config):
     else:
         decode,current_arms = features,ARMS
         Model,prefix = ContrastSpace,'r09_'
-    def extract(iq):
+    def encoder(iq):
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
-        return decode(bridge.transform(f,restored=path=='dura',old_columns=columns),f,iq).astype(np.float32)
+        return bridge.transform(f,restored=path=='dura',old_columns=columns),f
+    def extract(iq):
+        if response:
+            return response_features(iq,encoder)
+        return decode(*encoder(iq),iq).astype(np.float32)
     train = rx!=8
     prior = root.parent/cfg['diagnostic_parent']/('source-'+path)
     frozen = read(prior/'frozen.json')
@@ -67,7 +75,13 @@ def run(path,config):
     with np.load(prior/'pair.npz',allow_pickle=False) as f:
         old = dict(f)
     t0 = perf_counter()
-    if drift:
+    if response:
+        features_train = extract(x[ix[train]])
+        t0 = perf_counter()
+        params,diag = source_fit(features_train,rx[train],day[train],y[train])
+        require(np.isfinite(params['table']).all(),'Nonfinite response fit')
+        extra = dict(fits=diag,model='response',fit_probes=6912,training_OE_rows=0)
+    elif drift:
         prior = root.parent/cfg['drift_parent']/('source-'+path)
         base = read(prior/'frozen.json')
         require(base['model']=='preamble' and base['path']==path and base['source']==cfg['source_bank']
@@ -95,7 +109,7 @@ def run(path,config):
     with (out/'basis.npz').open('xb') as f:
         np.savez(f,**params)
     write(out/'frozen.json',dict(path=path,seed=cfg['pair_seed'],source=cfg['source_bank'],
-          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if not (physical or drift) else 0,OE_TX_read=False,held_rows_each=432,
+          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if not (physical or drift or response) else 0,OE_TX_read=False,held_rows_each=432,
           holdout_rx_index=8,parent=cfg['parent'],target_reads=0,query_reads=0,**extra,
           solve_seconds=perf_counter()-t0,train_seconds=perf_counter()-start,
           source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))

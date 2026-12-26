@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='tails':
+    if cfg.get('verifier')=='response':
+        from .response import ARMS,PRIMARY
+    elif cfg.get('verifier')=='tails':
         from .tails import ARMS,PRIMARY
     elif cfg.get('verifier')=='drift':
         from .drift import ARMS,PRIMARY
@@ -114,6 +116,32 @@ def triage(y,n,p,score):
     return out
 
 
+def response_pairs(file,ids,path,n,y,p,arms):
+    with np.load(file,allow_pickle=False) as f:
+        ev = f['evidence']
+        require(np.array_equal(f['ids'],ids) and ev.shape==(len(y),6*n)
+                and np.isfinite(ev).all(),'Invalid frequency diagnostics')
+    e = ev.reshape(len(y),6,n)
+    gap = e[:,0].copy()
+    known = y<n
+    idx = np.flatnonzero(known)
+    # Selection uses only CFO distance. Include a tie at half weight in the paired AUC.
+    gap[idx,y[idx]] = np.inf
+    wrong = gap.argmin(1)
+    out = []
+    for j,name in enumerate(arms[:5]):
+        h = e[:,j+1]
+        diff = h[idx,y[idx]]-h[idx,wrong[idx]]
+        wins = np.zeros(len(y))
+        wins[idx] = (diff>0)+.5*(diff==0)
+        for label,mask in [('known',known),('correct',p==y),('mistaken',known&(p!=y)),
+                           ('old',y<6),('enrolled',known&(y>=6))]:
+            out.append(dict(path=path,n=n,arm=name,role=label,count=int(mask.sum()),
+                            frequency_rival_win=macro(y,mask,wins),
+                            top_identity=macro(y,mask,h.argmax(1)==y)))
+    return out
+
+
 def collisions(file,ids,path,n,y,p,s,near,end,arms):
     with np.load(file,allow_pickle=False) as f:
         require(np.array_equal(f['ids'],ids) and f['evidence'].shape==(len(ids),3*n)
@@ -179,7 +207,7 @@ def score(root,cfg):
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
     rows,devices,pairs,changes = [],[],[],[]
-    joint,conditional,collision = [],[],[]
+    joint,conditional,collision,rivals = [],[],[],[]
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -189,7 +217,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -210,6 +238,8 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if cfg.get('verifier')=='response':
+                rivals.extend(response_pairs(root/path/f'pred-{n}.npz',ids,path,n,y,p,ARMS))
             if cfg.get('verifier')=='tails':
                 for ref_id,controls in [(cfg['drift_parent'],['base_offset','offset_update']),
                                         (cfg['bias_reference'],['agreement_update','omit_update'])]:
@@ -307,6 +337,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if rivals:
+        write(out/'rivals.json',rivals)
     if collision:
         write(out/'collision.json',collision)
     if conditional:
@@ -315,7 +347,7 @@ def score(root,cfg):
         write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
-    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift'):
+    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
