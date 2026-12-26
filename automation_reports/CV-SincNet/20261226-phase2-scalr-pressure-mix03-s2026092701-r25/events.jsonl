@@ -1,0 +1,5 @@
+{"at": "2026-12-26T08:29:38+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:29:54+00:00", "status": "RUNNING", "note": "已核实 GPU 2/3 两个预测进程，冻结模型检查通过，留出重建正常。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:33:00+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实双侧所有处理路径的预测文件和全部查询索引闭合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:33:03+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:35:50+00:00", "status": "ANALYZED", "note": "DURA 通过开发 P0，H 71.948%，旧类损失 4.519 个百分点，进入预定 R26 独立复验。原观测未通过。", "evidence": ["report.md"], "row_id": null}

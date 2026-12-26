@@ -14,16 +14,18 @@
 |[R22](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/report.md)|[分批双向代价](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/comparison.html)|原观测|68.12|54.54|60.560|+0.852|+0.658|3.399|93.471|89.731|-2.956|未通过|
 |[R23](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/report.md)|[逐条删样本可靠性](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/comparison.html)|原观测|67.14|56.19|61.170|+1.462|+1.268|4.379|91.306|90.224|+0.295|未通过|
 |[R24](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/report.md)|[统一初始判别与准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/comparison.html)|原观测|68.01|55.18|60.920|+1.212|+1.019|5.986|93.464|91.826|-1.800|未通过|
+|[R25](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/report.md)|[双向误判修正](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/comparison.html)|原观测|66.62|56.54|61.162|+1.454|+1.260|4.897|91.234|89.573|+0.510|未通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
 |[R22](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/report.md)|[分批双向代价](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/comparison.html)|DURA|80.74|64.02|71.387|+4.852|+0.470|3.876|95.943|90.149|-1.665|未通过|
 |[R23](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/report.md)|[逐条删样本可靠性](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/comparison.html)|DURA|80.29|65.19|71.933|+5.398|+1.016|4.320|95.524|91.317|-0.654|未通过|
 |[R24](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/report.md)|[统一初始判别与准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/comparison.html)|DURA|80.80|64.18|71.521|+4.986|+0.604|4.834|96.640|93.573|-3.739|未通过|
+|[R25](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/report.md)|[双向误判修正](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/comparison.html)|DURA|80.09|65.36|71.948|+5.413|+1.030|4.519|95.613|90.548|-0.310|通过|
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R24 引用 R20 的度量对照。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 引用 R20 的度量对照。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
@@ -36,6 +38,12 @@
 [独立报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-cold-mix03-s2026092701-r21/report.md) · [交互比较](../automation_reports/CV-SincNet/20261226-phase2-scalr-cold-mix03-s2026092701-r21/comparison.html)
 
 旧类目标支持始终为零，原 30 条保留记录也从查询排除。新类支持依次累计 25、50、100 条。原观测与 DURA 的主版末轮 H 分别为 42.011% 和 40.906%。该冷启动方案独立计分。
+
+## 支持集机制诊断
+
+[逐接收机五折统计](SCALR_SUPPORT_TRAJECTORIES_20261226.csv)只读取 R20 合法支持状态。每类留一条，剩余四条重建当轮和此前的判别器。末轮进一步在四条内重算删样一致性。数据中 missed_history 和 missed_arrivals 只统计本组首选正确却被另一组拦下的记录。
+
+复算命令为 `python -m tools.scalr_trajectory_diagnostics <R20本地支持目录> <新输出CSV>`。本地目录以 S0Q0 或 S1Q1、接收机、local-20.npz 组织。
 
 ## 评测范围
 
