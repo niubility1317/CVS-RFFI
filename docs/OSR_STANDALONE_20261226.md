@@ -296,3 +296,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.ranking.extract(raw, restored, encoder)[0]`。末轮 56.88% 的未知拒识和 8.89 个百分点的正确损失仍未达到 P0。
+
+## r38 双边滤波
+
+[第 38 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/report.md) 用前六台设备作为固定参考，在 r35 的基础上增加原始与恢复波形短字段和留出段。单条特征为 57×320，主版 cross_event 同时对探针和模板滤波，估计和复核分开。新版本需要从合法注册支持重建状态。
+
+```python
+from pathlib import Path
+from experiments.osr.crossfield import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r38")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.crossfield.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.13%，恢复正确损失 9.46 个百分点，P0 未通过。

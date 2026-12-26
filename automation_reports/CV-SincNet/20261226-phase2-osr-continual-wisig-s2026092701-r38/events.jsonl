@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:51:27+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:51:46+00:00", "status": "LOCAL_VERIFIED", "note": "11 项检查与独立 QR、卷积和注册核查通过，执行提交远端已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:51:53+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:52:08+00:00", "status": "RUNNING", "note": "VERIFIED。N607 物理 0，命令行和释放目录匹配，日志已增长至 543 字节。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:52:41+00:00", "status": "TRAINING_COMPLETE", "note": "两个 107 维比较器迭代 34 和 33 次，源端盲预测 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:52:41+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源端仅使用 1728 条 L_s，目标与查询均零读取，模型冻结和盲预测已核验。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:53:36+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:54:45+00:00", "status": "ANALYZED", "note": "五抽头恢复路留出段同探针排序比单抽头低 5.43 个百分点，末轮共误收 201 条。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:54:45+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已读回四状态、独立留出及联测评分、冲突证据和支持对检验。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:54:45+00:00", "status": "ANALYZED", "note": "末轮 AUROC 75.36%，三次注册联合成功 192/960，预登记假设及 P0 未通过。", "evidence": ["results/support_pairs.csv"], "row_id": null}

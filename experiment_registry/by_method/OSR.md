@@ -43,4 +43,5 @@
 |独立 OSR 参考设备响应与身份相对表征|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/report.md)|
 |独立 OSR 分离参考响应的平均偏移与中心化差异|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/report.md)|
 |独立 OSR 同探针与同模板的成对排序|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/report.md)|
+|独立 OSR 双通道交叉关系与跨训练字段验证|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|
