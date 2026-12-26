@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:09:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:10:10+00:00", "status": "RUNNING", "note": "VERIFIED。归档校验和远端编译通过，调度器 1399724。实测物理 2、3、4、5，对应进程 1399742、1399818、1400003、1400086，显存初读各 604 MiB。已核对命令配置、发布目录、无查询真实权重检查和逐阶段注册日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:12:28+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实双侧所有处理路径的预测文件和全部查询索引闭合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:12:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:14:11+00:00", "status": "ANALYZED", "note": "四个新单元 H 均提高，平均 70.619%，首次旧类保持 93.429%，独立 P0 未通过，按预登记停止本版扩展。", "evidence": ["report.md"], "row_id": null}

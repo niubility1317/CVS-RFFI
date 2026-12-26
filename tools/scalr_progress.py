@@ -62,6 +62,17 @@ def render(root):
                   f'旧类损失 {v["loss"]:.3f} 个百分点。旧类、历史新类最低保持率 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最差本批较 R13 {min(v["batch"]):+.3f} 个百分点。'
                   f'本次独立复验{"通过" if v["P0"] else "未通过"} P0。'
                   f'独立六分支留出度量中，加入新类残差后，留出旧类和本批分别变化 {v["heldout"]:+.3f} 和 {v["heldout_batch"]:+.3f} 个百分点。']
+    wave = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29'
+    if (wave/'results/verdict.json').exists():
+        v = json.loads((wave/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']
+        target = '../automation_reports/CV-SincNet/'+wave.name
+        parts += ['', '### R28 波形核独立复验',
+                  f'[R29 报告]({target}/report.md) · [逐单元对比]({target}/comparison.html)',
+                  '双侧 DURA，P02 与 P03 的 MIX05，接收机 7-7、8-8，种子 2026092703。末轮 104,311 条。'
+                  f'四单元等权 H {v["H"]:.3f}%，较原 R42、R13 和 R25 分别变化 {v["gain42"]:+.3f}、{v["gain13"]:+.3f}、{v["gain25"]:+.3f} 个百分点。'
+                  f'旧类损失 {v["loss"]:.3f} 个百分点。旧类与历史新增最低保持为 {min(v["old"]):.3f}% 和 {min(v["historical"]):.3f}%，最差本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
+                  f'按预登记{"通过" if v["P0"] else "未通过"}独立 P0。',
+                  f'只看波形度量的两折留出消融，联合估计较仅旧类估计的旧类与本批变化为 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
               '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
