@@ -9,7 +9,10 @@ def track(folder, main):
     def load(name):
         with (folder/'results'/f'{name}.csv').open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))
-    summary, costs, units, groups, held = map(load,('summary','costs','units','retention','heldout'))
+    summary, costs, units, groups = map(load,('summary','costs','units','retention'))
+    cold = main=='contrast' and not (folder/'results/heldout.csv').exists()
+    held = [] if cold else load('heldout')
+    anchor = 'identity' if cold else 'parallel'
     template = Path(__file__).resolve().parents[1]/'docs/PHASE2_METRIC_TRACKER_20261226.csv'
     with template.open(encoding='utf-8-sig') as f:
         header, *body = csv.reader(f)
@@ -20,23 +23,30 @@ def track(folder, main):
         for path in ('S0Q0','S1Q1'):
             data = {(r['arm'],int(r['n'])):r for r in summary if r['path']==path}
             cells = [r for r in units if r['path']==path and r['arm']==main and int(r['n'])==20]
-            scope = ', '.join(sorted(set(r['pool']+'/'+r['episode'] for r in cells)))+' 开发面板'
+            scope = ('C0 零旧类支持 ' if cold else '')+', '.join(sorted(set(r['pool']+'/'+r['episode'] for r in cells)))+' 开发面板'
             rx = '、'.join(sorted(set(r['rx'] for r in cells)))
             seeds = '、'.join(sorted(set(r['seed'] for r in cells)))
             def emit(code,n,value,ref='',refval='',note='summary.csv',count=len(cells)):
-                out.writerow(desc[code]+[main,scope,rx,path,seeds+' K5',n+6,round(value,6),ref,refval,
+                labels = desc[code][:]
+                if cold:
+                    labels[2] = 'C0'
+                    labels[4] = labels[4].replace('B 阶段', 'A0 阶段').replace('B ', 'A0 ')
+                    labels[3] = labels[3].replace('B 至 C', 'A0 至 C0')
+                    labels[6:10] = ['C0 独立对照','','记录','']
+                out.writerow(labels+[main,scope,rx,path,seeds+' K5',n+6,round(value,6),ref,refval,
                                         count,'results/'+note])
             a0 = float(data['A0',0]['old'])
-            emit('P01',0,float(data[main,0]['old'])-a0,'A0',a0)
+            if not cold:
+                emit('P01',0,float(data[main,0]['old'])-a0,'A0',a0)
             for n in (5,10,20):
                 def value(key,arm=main):
                     return float(data[arm,n][key])
                 for code, key in [('P02','added'),('P04','new'),('P05','H'),('S01','loss'),
                                   ('S02','internal'),('S03','displacement'),('S04','old_retention'),
                                   ('S08','f1'),('S09','floor')]:
-                    emit(code,n,value(key),'parallel',value(key,'parallel'))
+                    emit(code,n,value(key),anchor,value(key,anchor))
                 if n>5:
-                    emit('S05',n,value('historical_retention'),'parallel',value('historical_retention','parallel'))
+                    emit('S05',n,value('historical_retention'),anchor,value('historical_retention',anchor))
                     subset = [r for r in groups if r['path']==path and r['arm']==main and
                               int(r['n'])==n and r['group']=='historical']
                     lost = sum(int(r['to_batch'])+int(r['other_loss']) for r in subset)
@@ -44,8 +54,12 @@ def track(folder, main):
                         emit('S06',n,100*sum(int(r['to_batch']) for r in subset)/lost,
                              note='retention.csv',count=lost)
                 for code, col, ref in [('P03','added','parallel'),('P06','H','R42'),('P07','H','parallel')]:
+                    if cold:
+                        continue
                     emit(code,n,value(col)-value(col,ref),ref,value(col,ref))
                 for code,col in [('P08','delta'),('P09','added_delta')]:
+                    if cold:
+                        continue
                     h = [float(r[col]) for r in held if int(r['n'])==n and r['path']==path]
                     emit(code,n,mean(h),'仅旧类估计',0,'heldout.csv',len(h))
                 match = [r for r in units if r['path']==path and r['arm']==main and int(r['n'])==n]
@@ -54,8 +68,8 @@ def track(folder, main):
                 modes = [r for r in costs if r['path']==path and r['mode']==('joint' if main=='stable' else main)]
                 emit('R03',n,mean(float(r['fit_s']) for r in modes if int(r['n'])==n),
                      note='costs.csv（拟合，不含特征提取）')
-                emit('R04',n,sum(int(r['bytes']) for r in modes if int(r['n'])<=n)/len(match),
-                     note='costs.csv（累计注册链，不含共享前端）')
+                emit('R04',n,sum(int(r['bytes']) for r in modes if (int(r['n'])==n if cold else int(r['n'])<=n))/len(match),
+                     note='costs.csv（独立状态）' if cold else 'costs.csv（累计注册链，不含共享前端）')
 
 
 if __name__=='__main__':

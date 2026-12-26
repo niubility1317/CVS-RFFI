@@ -40,14 +40,16 @@ const add=(id,values)=>values.forEach(([k,v])=>get(id).add(new Option(v,k)));
 add('path',[['S0Q0','受扰原观测'],['S1Q1','DURA 双路恢复']]);
 const arms=[...new Set(db.summary.filter(r=>+r.n===20).map(r=>r.arm))];
 add('arm',arms.map(a=>[a,a])); get('arm').value=db.main;
-get('meta').textContent=db.run+' · 开发面板 · 每类 5 条 · 拒识关闭';
+get('meta').textContent=db.run+(db.cold?' · C0，无旧类目标支持，B 列为零支持 A0':'')+' · 开发面板 · 每类 5 条 · 拒识关闭';
 function table(id,header,data,active=''){
 get(id).innerHTML='<table><thead><tr>'+header.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
 data.map(row=>'<tr class="'+(row[0]===active?'on':'')+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function redraw(){
 const path=get('path').value,a=get('arm').value,n=get('stage').value,ok=r=>r.path===path,sel=r=>ok(r)&&r.n===n;
 const v=db.verdict[path],s=db.summary.filter(ok),rows=s.filter(r=>r.arm===a);
-get('verdict').innerHTML='<strong>预登记主版 '+db.main+' </strong><span class="badge '+(v.P0?'good':'')+'">'+(v.P0?'达到本面板 P0':'未达到本面板 P0')+'</span><p>末轮 H '+fmt(v.H)+'%　相对 R42 '+fmt(v.gain42)+'　相对 R13 '+fmt(v.gain13)+'　旧类损失 '+fmt(v.loss)+'</p><small>判定按整条路径和全部轮次计算。下方可切换方法和轮次。</small>';
+if(db.cold){
+get('verdict').innerHTML='<strong>C0 主版 '+db.main+' </strong><span class="badge '+(v.cold_pass?'good':'')+'">'+(v.cold_pass?'达到 C0 判据':'未达到 C0 判据')+'</span><p>末轮 H '+fmt(v.H)+'%　相对恒等映射变化 '+fmt(v.delta)+'　旧类变化 '+fmt(v.old_delta)+'　本批变化 '+fmt(v.batch_delta)+'</p><small>旧类目标支持为 0，仅比较冷启动方案。差值为百分点。</small>';
+}else get('verdict').innerHTML='<strong>预登记主版 '+db.main+' </strong><span class="badge '+(v.P0?'good':'')+'">'+(v.P0?'达到本面板 P0':'未达到本面板 P0')+'</span><p>末轮 H '+fmt(v.H)+'%　相对 R42 '+fmt(v.gain42)+'　相对 R13 '+fmt(v.gain13)+'　旧类损失 '+fmt(v.loss)+'</p><small>判定按整条路径和全部轮次计算。下方可切换方法和轮次。</small>';
 const keys=['old','added','historical','H'],labels=['旧类','本批','历史新类','H'],colors=['#145a53','#b65a17','#7663b0','#437aa7'];
 let svg='<svg viewBox="0 0 820 265" role="img" aria-label="四轮宏召回和 H 变化">';
 for(let y=0;y<=100;y+=20)svg+='<path stroke="#dbe4e1" d="M50 '+(226-1.85*y)+'h735"/><text x="10" y="'+(230-1.85*y)+'">'+y+'</text>';
@@ -60,7 +62,7 @@ const metrics=r=>[r.old,r.new,r.added,r.historical,r.H,r.old_retention,r.histori
 const head='|旧类|累计新类|本批|历史新类|H|旧类保持|历史保持|宏 F1|最弱类';
 table('rounds','类别数'+head,rows.map(r=>[6+Number(r.n),...metrics(r)]),6+Number(n));
 table('across','方法'+head,s.filter(sel).map(r=>[r.arm,...metrics(r)]),a);
-table('transfer','接收机|折|仅旧类估计|联合估计|留出增益|本批变化',db.heldout.filter(sel).map(r=>[r.rx,r.fold,...[r.held_old,r.held_joint,r.delta,r.added_delta].map(fmt)]));
+if(!db.cold)table('transfer','接收机|折|仅旧类估计|联合估计|留出增益|本批变化',db.heldout.filter(sel).map(r=>[r.rx,r.fold,...[r.held_old,r.held_joint,r.delta,r.added_delta].map(fmt)]));
 table('rx','接收机|B|限制旧类 R|全类 C|内部损失|跨组挤出|总损失|前二|前五',db.units.filter(r=>sel(r)&&r.arm===a).map(r=>[r.rx,...[r.B,r.R,r.old,r.internal,r.displacement,r.loss,r.top2,r.top5].map(fmt)]));
 table('pairs','接收机|组别|上轮正确|仍正确|转至本批|其他错认|重新纠回|保持率',db.retention.filter(r=>sel(r)&&r.arm===a).map(r=>[r.rx,r.group==='old'?'旧类':'历史新类',r.previous_correct,r.kept,r.to_batch,r.other_loss,r.recovered,fmt(r.retention)]));
 }
@@ -70,12 +72,17 @@ document.querySelectorAll('select').forEach(s=>s.onchange=redraw);redraw();
 
 def render(folder, main):
     data = {'run':folder.name, 'main':main}
-    for name in ('summary','units','retention','heldout'):
+    data['cold'] = any(v['scope']=='C0' for v in json.loads((folder/'results/verdict.json').read_text()).values() if 'scope' in v)
+    for name in (('summary','units','retention') if data['cold'] else ('summary','units','retention','heldout')):
         with (folder/'results'/(name+'.csv')).open(encoding='utf-8-sig') as f:
             data[name] = list(csv.DictReader(f))
     data['verdict'] = json.loads((folder/'results/verdict.json').read_text(encoding='utf-8'))
     text = json.dumps(data, ensure_ascii=False, allow_nan=False).replace('</', '<\\/')
-    (folder/'comparison.html').write_text(HTML.replace('const db=DATA;', 'const db='+text+';'), encoding='utf-8')
+    page = HTML
+    if data['cold']:
+        page = page[:page.index('<h2>未参与')] + page[page.index('<h2>按接收机'):]
+        page = page.replace('少样本域适应与连续注册','无旧类支持的冷启动注册').replace('接收机|B|','接收机|A0|')
+    (folder/'comparison.html').write_text(page.replace('const db=DATA;', 'const db='+text+';'), encoding='utf-8')
 
 
 if __name__ == '__main__':
