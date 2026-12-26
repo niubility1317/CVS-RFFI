@@ -1,0 +1,147 @@
+{
+  "run_id": "20261226-phase2-scalr-periodic-mix08-s2026092703-r61",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092703,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "periodic",
+  "solver": "replay_periodic",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX08",
+      "splits": [
+        "b574349643346714d18ccf63",
+        "b530bbfb70f2fab543f6004b",
+        "b4138c5a5dfa32370af2f872",
+        "b2eb9cc4b891d6e58bd973a5"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0212"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX08",
+      "splits": [
+        "57dc577d37946ee79533fbed",
+        "16ea42d38ae0009a6135d811",
+        "fb2ea4e119cfaf09815222d4",
+        "2fc29dd53551cc88c8a54b88"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0213"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX08",
+      "splits": [
+        "b236f67621640c323b1a5b34",
+        "e3b9bd01d0d434ce43fe3daa",
+        "12a2cc40ad34efe21e9fb80b",
+        "a542c081c7aec69f6fe827ad"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0214"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX08",
+      "splits": [
+        "a4eec0f5d9ea638596a14448",
+        "f4f3ca83ebb3a2b75a7657b1",
+        "2aede73b00d32b824bd5db6f",
+        "5c2ddfd6b8e376ddaea851c2"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0215"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX08",
+      "splits": [
+        "69803d0b8190933f11987e72",
+        "4e7e98b8965436a016cfe75c",
+        "ab545f919d1d85b54a6f096d",
+        "53597dfec19e1fc228df5e50"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0216"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX08",
+      "splits": [
+        "35bb29bbc7701558773ff18e",
+        "a5b2911bec8bc3e2cb08f1fd",
+        "4729c3970a5ab788efe32492",
+        "a1e8f36b875ddb12deedcfb8"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0373"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX08",
+      "splits": [
+        "17699593794319d0561519a2",
+        "628426729c6a571353691b08",
+        "8f51b12ff6586b4f7136be07",
+        "6b63f7eaac38f737fd87fa80"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0374"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX08",
+      "splits": [
+        "9acd42fc1299d1dc4fa725d7",
+        "fc1d2d77802b7a013d0b1423",
+        "0cb3f80b1417d572a600a87c",
+        "ecf4e0eb13e04999d30e6bfa"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0375"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX08",
+      "splits": [
+        "4b57d8a4a5eff1222272be54",
+        "718bc9d9667fe073a75eb9c4",
+        "8a0267eeb75ac90257532797",
+        "4d258ff5174c7e0327e5ca97"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0376"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX08",
+      "splits": [
+        "f1bf20bf419fce9ce8763025",
+        "ab832a993c83f21e9d0200ac",
+        "214f235cb0101d2a2eb98856",
+        "6f18e67536644a546b54d0cb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092703-c0377"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "Primary periodic vs R57. Require P0, higher H and higher final old recall with new recall at least R57 minus 0.5 pp to expand from MIX03. Strict: higher H, old and new nondecreasing, loss <=5 pp, H gain positive after each TX is omitted from macro scoring. All comparisons paired. No ablation promotion.",
+  "restoration": false,
+  "reference_run": "20261226-phase2-scalr-endorse-mix08-s2026092703-r58"
+}

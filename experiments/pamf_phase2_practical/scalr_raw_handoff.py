@@ -7,10 +7,10 @@ from .scalr_shared_run import mapping
 
 
 def _block(state,mapped):
-    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse') or state.methods[-1].path!='S0Q0':
+    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic') or state.methods[-1].path!='S0Q0':
         raise ValueError('Expected an observed spectral registration')
     output = state.predict_one(mapped)
-    if state.readout in ('subband','witness','cycle','coherent','endorse'):
+    if state.readout in ('subband','witness','cycle','coherent','endorse','periodic'):
         return output,output['raw_scores']
     if len(state.methods)==1:
         return output,output['scores']
