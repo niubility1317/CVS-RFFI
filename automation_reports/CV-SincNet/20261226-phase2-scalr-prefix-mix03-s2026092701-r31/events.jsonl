@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:29:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:30:06+00:00", "status": "RUNNING", "note": "VERIFIED。归档传输与远端编译通过。调度器 1420330，物理 2、3 分别对应进程 1420348、1420544，实测各 386 MiB。实际 CWD、命令参数、无查询真实模型检查和四阶段支持绑定已核实，仅有 S0Q0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:31:53+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:31:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:32:21+00:00", "status": "ANALYZED", "note": "原观测主版 H 67.747%，最低保持 96.993% 和 96.522%，P0 通过，触发既定独立复验。", "evidence": ["report.md"], "row_id": null}
