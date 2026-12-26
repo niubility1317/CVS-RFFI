@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:16:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:17:08+00:00", "status": "LOCAL_VERIFIED", "note": "四折变换、真实支持与新增逐项距离检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:17:15+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:17:43+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1648033，进程 1648052，物理 GPU 0，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:17:52+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。四折源端变换、部署矩阵和三个 186 维匹配器已固定。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:17:52+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。1728 条训练记录，6912 个源探针，未用匿名训练、目标或查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:18:40+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段各 1728 条预测完成，独立评分 576 行完成，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:19:25+00:00", "status": "ANALYZED", "note": "四个状态重载通过。末批十台 AUROC 比四频点提高 0.66 个百分点，整体排序下降。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:19:25+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。投影、比较表、状态、独立源设备和 576 项开集评分已复核。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:19:25+00:00", "status": "ANALYZED", "note": "末批联合成功由 56 增至 65，末轮多接对 14、多误收未知 10 条。主假设未过。", "evidence": ["results/fixed_auc.csv"], "row_id": null}

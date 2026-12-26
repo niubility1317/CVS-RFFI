@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 三十二轮结论及可复用结果
+## 三十三轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -75,6 +75,7 @@ F\le 0.10 .
 |[r31 虚拟注册顺序轮换](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r31/report.md)|87.58|51.36|36.22|4.01|40.00|68.40|+14.17|12.92|
 |[r32 移除赢家的配对差](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/report.md)|82.45|48.96|33.49|6.41|48.75|72.41|+7.50|12.08|
 |[r33 模板端点复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md)|63.62|42.87|20.75|12.50|59.38|66.53|+8.12|17.92|
+|[r34 源端跨日精度矩阵](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md)|82.13|49.20|32.93|6.17|52.08|73.36|+3.75|13.54|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -222,3 +223,13 @@ DURA 下，动态主版相对去偏加显式频偏的动态对照，认对组 AU
 ## r33 模板端点复核
 
 [主版端点复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md) 在 26 类下已知接收 63.62%、未知拒识 59.38%、恢复正确损失 12.50 个百分点。相对 r32 纠回 51 条原有误收，额外的 26 条仍全部放行，已知正确接收减少 76 条。7 台支持正负完全分开的模板贡献了 53 条正确接收损失。详见 [分组追溯](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/results/endpoint_trace.csv)。
+
+## r34 日内和跨日精度矩阵
+
+[四个源接收机交叉拟合](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md) 给原始和恢复的 16 个原生分支估计波动方向。末批十类 AUROC 从 63.64% 到 64.31%，联合成功 56→65，但前 16 类的排序下降。末轮比原四频点竞争准入多接对 14 条，净多误收 10 条。C 82.13%、R 52.08%、恢复正确损失 6.17 个百分点。[分批排序](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/fixed_auc.csv) 和 [三台未见设备](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/held_tx.csv) 分列。
+
+## 现有 112 列分数的单调组合上限
+
+[第 34 轮后的冲突图分析](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md) 在所有已完成的 R17B 开集联测上比较同一条记录的 112 列拒识裕量，含重复对照。若一条未知在所有列上都高于或等于某条已知，任何逐列单调不减的共同接收规则都至少会错一条。26 类时发现 234 对互不相交的冲突，双 90% 最多容许 124 条已知误拒加 48 条未知误收。即使暂不考虑正确损失，错误数也已超限。
+
+加入正确损失约束并按提名正确性加权后，原始路径至少误收 123/480，DURA 路径至少误收 129/480。全部四阶段均排除了只对现有裕量作单调组合即可通过 P0 的可能。该结论只针对这组冻结输出和当前开发面板，新的匹配向量、额外特征和其他数据仍需验证。[整数证据与流量权重](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/dominance.csv) · [复算程序](../tools/osr_dominance.py)

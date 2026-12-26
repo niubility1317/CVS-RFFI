@@ -231,3 +231,20 @@ print(check["version"], check["arm"], model.gate.params["edges_26"].shape)
 ```
 
 测试重载后，用 `experiments.osr.endpoint.extract(raw, restored, encoder)[0]` 验证真实单包。每行分别保存同机最低分、异机最高分和中点方案的门限。有间隙的留一支持仍遇到跨天误拒，此版本未满足部署要求。
+
+## r34 源端波动校正
+
+[第 34 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md) 的独立前端从 r22 的原 55 行加上 16 个原生分支各两组投影，输出每包 87×320。投影矩阵只用源样本估计，注册后使用保存的匹配表和校准状态。
+
+```python
+from pathlib import Path
+from experiments.osr.precision import Extract, Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r34")
+extractor = Extract(folder / "source-paired")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], extractor.maps.shape)
+```
+
+示例只检查重载。实际单包输入为 `extractor(raw, restored, encoder)[0]`。映射只使用两条同步路径的冻结原生分支。主版 day_event 增加了末批联合成功，也增加了未知误收，仍限开发使用。
