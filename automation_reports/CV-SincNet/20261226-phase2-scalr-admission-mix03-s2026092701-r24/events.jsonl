@@ -1,0 +1,6 @@
+{"at": "2026-12-26T08:22:14+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:22:42+00:00", "status": "QUEUED", "note": "N607 进程 1317723 已读回，OSR r08 的 DURA 行就绪，仅排队，先为开集保留容量。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:23:06+00:00", "status": "RUNNING", "note": "开集 DURA 任务优先启动后，已核实本线 GPU 2、3 双进程与日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:27:00+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实双侧所有处理路径的预测文件和全部查询索引闭合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:27:02+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:27:33+00:00", "status": "ANALYZED", "note": "R24 两路 H 达标但各批次新类损失过大。原观测首轮旧类保持不足，未扩展。", "evidence": ["report.md"], "row_id": null}

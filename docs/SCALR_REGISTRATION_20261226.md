@@ -11,8 +11,9 @@
 |local_full|20261226-phase2-scalr-local-mix03-s2026092701-r20|local-0、5、10、20.npz|
 |cohort|20261226-phase2-scalr-cohort-mix03-s2026092701-r22|R20 状态与 cohort-5、10、20.npz|
 |resample|20261226-phase2-scalr-resample-mix03-s2026092701-r23|R20 状态与 resample-5、10、20.npz|
+|admission|20261226-phase2-scalr-admission-mix03-s2026092701-r24|R20 与 R23 的状态，另加 admission-0.npz|
 
-R20 的支持状态保存本机已注册身份的冻结映射及局部读出，加载时按原顺序重建 R13。R22、R23 的附加文件与 R20 的坐标版本匹配。R18 和 R19 的自有状态加载方法见各自报告。无旧类目标支持的 C0 走 [独立入口](../experiments/pamf_phase2_practical/milkr/scalr_cold.py)。
+R20 的支持状态保存本机已注册身份的冻结映射及局部读出，加载时按原顺序重建 R13。R22、R23 和 R24 的附加文件与 R20 的坐标版本匹配。R18 和 R19 的自有状态加载方法见各自报告。无旧类目标支持的 C0 走 [独立入口](../experiments/pamf_phase2_practical/milkr/scalr_cold.py)。
 
 ## 加载和预测
 
@@ -31,7 +32,7 @@ result = state.predict_one(probe)
 print(result["winner"], result["margin"], result["coordinate_version"])
 ```
 
-`n` 是累计新增数，取 0、5、10 或 20。使用原 R20 时传 `readout="local_full"`，省略策略目录。R22 传 `readout="cohort"` 和 R22 文件目录。
+`n` 是累计新增数，取 0、5、10 或 20。R24 设 readout 为 `admission`，policy_dir 指向 R23 目录，initial_dir 指向相同路径和接收机的 R24 目录。使用原 R20 时传 `readout="local_full"`，省略策略目录。R22 传 `readout="cohort"` 和 R22 文件目录。
 
 在 N607 可用 `state.predict_received(iq, reader=reader, bridge=bridge, engine=engine, source_classes=source_classes)` 接受单条形状为 `(2, 256)` 的 float32 星地 received。前端沿用 [启动器](../experiments/pamf_phase2_practical/scalr_shared_run.py) 的实际 runtime、`_freeze` 返回的 reader 与 bridge、源合同六类次序。恢复路径加载原 `load_G(rt, "cuda:0")`，原观测路径传 `None`。每条只推理一次，无查询更新。只加载与本次源合同一致的冻结模型，具体源路径位于各 run 的 experiment.json。
 
@@ -46,9 +47,9 @@ print(result["winner"], result["margin"], result["coordinate_version"])
 |raw_scores、scores|六分支局部证据的未分组得分、全类最终竞争得分|
 |local_distances|每个身份对当前样本的最近支持距离|
 |group_gap、margin|旧类最高分减所有新增类最高分，以及前两名差。B 时组间差为空|
-|cohort_stability|R23 专有的带符号删样本稳定性，正值偏向历史，负值偏向本批。该值未校准为概率|
+|cohort_stability|R23、R24 的带符号删样本稳定性，正值偏向历史，负值偏向本批。该值未校准为概率|
 |rejection_enabled|固定为 false，拒识决策由 OSR 另行评测|
 
 ## 验证口径
 
-用实测 1-1 原观测支持，从 16 类状态追加末批 10 类，与直接加载对应 26 类状态比较同一条支持的全类得分，三个读出最大绝对误差 1.13×10⁻¹⁴。单线程本机 CPU，预热两次后同一条支持重复十次，分类读出的中位数与 P95 分别为 R20 19.79/23.19 ms、R22 18.35/21.90 ms、R23 13.02/15.17 ms。数据用于接口开销检查，未计入恢复、PAMF、拒识或网络传输。正式结果见[跨轮对比](SCALR_PROGRESS_20261226.md)。
+用实测 1-1 原观测支持，从 16 类状态追加末批 10 类，与直接加载对应 26 类状态比较同一条支持的全类得分，三个读出最大绝对误差 1.13×10⁻¹⁴。单线程本机 CPU，预热两次后同一条支持重复十次，分类读出的中位数与 P95 分别为 R20 19.79/23.19 ms、R22 18.35/21.90 ms、R23 13.02/15.17 ms。R24 实测相同增量与加载最大绝对误差 2.67×10⁻¹⁵，分类读出为 21.68/24.22 ms。数据用于接口开销检查，未计入恢复、PAMF、拒识或网络传输。正式结果见[跨轮对比](SCALR_PROGRESS_20261226.md)。
