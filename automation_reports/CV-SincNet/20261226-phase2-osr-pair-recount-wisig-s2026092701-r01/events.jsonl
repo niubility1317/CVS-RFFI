@@ -1,0 +1,7 @@
+{"at": "2026-12-26T09:40:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:41:02+00:00", "status": "LOCAL_VERIFIED", "note": "原计数偏差已在 24 行全部复现，6 项测试及 512 种真值表组合验证通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:41:13+00:00", "status": "LANDED", "note": "VERIFIED。单包校验和编译完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:41:35+00:00", "status": "RUNNING", "note": "VERIFIED。CPU 1437399 命令、目录与日志已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:41:35+00:00", "status": "ANALYZED", "note": "136 行仅 24 项新增计数变化，逐行与原始两组总数复核。", "evidence": ["report.md"], "row_id": "OSR-paired"}
+{"at": "2026-12-26T09:41:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。完整配对表和逐项审计表已保存。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:41:36+00:00", "status": "ANALYZED", "note": "VERIFIED。24 项新增误收均满足净变化等于新增减纠回，其余字段与原值相同。", "evidence": ["results/audit.csv"], "row_id": null}

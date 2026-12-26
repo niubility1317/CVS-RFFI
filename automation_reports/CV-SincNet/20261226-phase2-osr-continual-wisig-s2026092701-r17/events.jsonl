@@ -1,0 +1,13 @@
+{"at": "2026-12-26T09:36:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:37:00+00:00", "status": "LOCAL_VERIFIED", "note": "10 项针对性检查及留接收机折复核完成，冻结质量加权与同包对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:37:09+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:37:20+00:00", "status": "RUNNING", "note": "VERIFIED。共享工作进程物理 GPU 0 启动，无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:37:37+00:00", "status": "TRAINING_COMPLETE", "note": "与 DURA 提名共享八次交叉拟合和三套质量权重，已冻结。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:37:37+00:00", "status": "TRAINING_COMPLETE", "note": "单次源评测输出 288/288/420，切换至同包拒识。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:37:37+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源权重拟合完成，源端盲预测已固定。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:38:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 只读配对；共用同组拒识分。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:38:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段与 r16 两个全局对照决定相同，评分完成。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:42:23+00:00", "status": "ANALYZED", "note": "原始提名正确接收 41.91%，复用核正后的跨轮新增误收。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:42:23+00:00", "status": "ANALYZED", "note": "恢复提名正确接收 54.65%，未知拒识 33.125%，正确损失 2.083 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:42:23+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。4 个状态与 8 个提名输出、108 个质量分组齐全。跨轮计数已独立更正。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:42:24+00:00", "status": "ANALYZED", "note": "开发质量权重集中于 DURA，主检验和 P0 未过。跨轮统计使用独立重计后的配对表。", "evidence": ["results/pairs.corrected.csv"], "row_id": null}

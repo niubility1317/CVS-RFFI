@@ -1,0 +1,91 @@
+{
+  "paired": {
+    "path": "paired",
+    "model": "quality",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fit_probes": 6912,
+    "fits": {
+      "crossfit": {
+        "held1_raw": {
+          "features": 51,
+          "iterations": 34,
+          "start": 0.6931471805599453,
+          "end": 0.3292214032216212
+        },
+        "held1_dura": {
+          "features": 51,
+          "iterations": 31,
+          "start": 0.6931471805599453,
+          "end": 0.22212231278133193
+        },
+        "held3_raw": {
+          "features": 51,
+          "iterations": 34,
+          "start": 0.6931471805599453,
+          "end": 0.27642569817678425
+        },
+        "held3_dura": {
+          "features": 51,
+          "iterations": 27,
+          "start": 0.6931471805599453,
+          "end": 0.16656476372128134
+        },
+        "held4_raw": {
+          "features": 51,
+          "iterations": 31,
+          "start": 0.6931471805599453,
+          "end": 0.3222027830040084
+        },
+        "held4_dura": {
+          "features": 51,
+          "iterations": 28,
+          "start": 0.6931471805599453,
+          "end": 0.21449141713114828
+        },
+        "held6_raw": {
+          "features": 51,
+          "iterations": 33,
+          "start": 0.6931471805599453,
+          "end": 0.3252065360488862
+        },
+        "held6_dura": {
+          "features": 51,
+          "iterations": 32,
+          "start": 0.6931471805599453,
+          "end": 0.21466216186630482
+        }
+      },
+      "gates": {
+        "fixed": {
+          "variables": 1,
+          "weighted_brier": 0.06243420251191213,
+          "mean_dura": 0.8803116002429451,
+          "clipped": 0.0
+        },
+        "packet": {
+          "variables": 7,
+          "weighted_brier": 0.06109363826930014,
+          "mean_dura": 0.9242251610289016,
+          "clipped": 0.4305555555555556
+        },
+        "pair": {
+          "variables": 19,
+          "weighted_brier": 0.060559597085796384,
+          "mean_dura": 0.922570755069528,
+          "clipped": 0.43651620370370364
+        }
+      }
+    },
+    "solve_seconds": 3.709551963955164,
+    "train_seconds": 12.390369455330074,
+    "source_gpu_mib": 52.0
+  }
+}
