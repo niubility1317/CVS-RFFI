@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='prefix':
+        from .milkr import scalr_prefix
+        return scalr_prefix
     if cfg.get('solver')=='frontier':
         from .milkr import scalr_frontier
         return scalr_frontier
@@ -44,7 +47,7 @@ def correction(cfg):
 
 
 def parent_solver(cfg):
-    return {'frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+    return {'prefix':'frontier','frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
 
 
 def arms(cfg):
@@ -70,9 +73,9 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver')=='frontier':
+    if cfg.get('solver') in ('frontier','prefix'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
-                'Frontier requires observed support and queries only')
+                'Raw support and queries required')
 
 
 def context(config):
@@ -139,7 +142,7 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
         if cfg.get('solver')=='admission' and not n:
             entry['files']['odds'] = entry['files']['parallel']
-        elif correction(cfg) and not n:
+        elif correction(cfg) and not n and cfg['solver']!='prefix':
             entry['files'].update({a:entry['files']['parallel'] for a in correction(cfg).NAMES})
         if cfg.get('solver') == 'local' and not n:
             from .milkr.scalr_local import ARMS as candidates
@@ -219,9 +222,9 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver']=='frontier':
+            if cfg['solver'] in ('frontier','prefix'):
                 root_dir = Path(rt['project'])/'runs'
-                wave_file = task_dir(root_dir/transfer,path,u)/f'wave-{n}.npz'
+                wave_file = task_dir(root_dir/cfg.get('wave_support',transfer),path,u)/f'wave-{n}.npz'
                 wave_bank = cohort.wave.Wave.load(wave_file,states)
                 delta = wave_file.stat().st_size
                 vote,rule,policy = None,None,None
@@ -233,7 +236,7 @@ def predict(config, index, path):
                     delta += vote_file.stat().st_size+correction_file.stat().st_size
                 reload_s += perf_counter()-tic
                 fit_s,diag = 0.,{}
-                if n:
+                if n and cfg['solver']=='frontier':
                     tic = perf_counter()
                     policy = cohort.Frontier.fit(heads+[states],wave_bank)
                     fit_s = perf_counter()-tic
@@ -243,7 +246,8 @@ def predict(config, index, path):
                     delta += file.stat().st_size
                     diag = dict(alpha=policy.alpha,beta=policy.beta,deficit=policy.deficit,
                                 retained=policy.counts.tolist(),requested=policy.targets.tolist())
-                policies.append(((wave_bank,vote,rule),policy))
+                entry = (wave_bank,vote,rule)
+                policies.append(entry if cfg['solver']=='prefix' else (entry,policy))
             elif cfg['solver']=='wave':
                 wave_iq = task['support_x'][cut:]
                 if engine is not None:
@@ -384,7 +388,7 @@ def predict(config, index, path):
     pos[union] = np.arange(len(union))
     tic = perf_counter()
     f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'],
-                include_wave=cfg.get('solver') in ('wave','frontier'))
+                include_wave=cfg.get('solver') in ('wave','frontier','prefix'))
     print('FEATURES', path, len(union), flush=True)
     feature_seconds = perf_counter()-tic
     tic = perf_counter()
@@ -393,7 +397,7 @@ def predict(config, index, path):
         require((pos[q] >= 0).all() and len(q)==spec['query_count'], 'Unexpected complement')
         names = spec['registered_classes']
         pending = set(arms(cfg))-set(row['files'])
-        if cohort and not t and cfg['solver']!='admission':
+        if cohort and not t and cfg['solver'] not in ('admission','prefix'):
             require(not pending, 'B must reuse the same prediction')
             continue
         buffers = {a: [] for a in pending}
