@@ -80,6 +80,17 @@ def render(root):
                   f'旧类损失 {v["loss"]:.3f} 个百分点，原旧与历史新增最低保持分别为 {min(v["old"]):.3f}% 和 {min(v["historical"]):.3f}%，最差本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
                   f'按预登记{"通过" if v["P0"] else "未通过"}独立 P0。',
                   f'固定波形度量读出的留出旧类增益为 {v["heldout"]:+.3f} 个百分点，本批变化 {v["heldout_batch"]:+.3f} 个百分点。']
+    cumulative = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37'
+    if (cumulative/'results/verdict.json').exists():
+        v = json.loads((cumulative/'results/verdict.json').read_text(encoding='utf-8'))['S0Q0']
+        target = '../automation_reports/CV-SincNet/'+cumulative.name
+        parts += ['', '### 累计预算独立复验',
+                  f'[R37 报告]({target}/report.md) · [逐单元对比]({target}/comparison.html)',
+                  'R36 原版。P02/P03 的 MIX08，7-7、8-8，模型种子 2026092702。末轮共 104,311 条受扰原观测。'
+                  f'H {v["H"]:.3f}%，相对 R42、R13、R34 分别变化 {v["gain42"]:+.3f}、{v["gain13"]:+.3f}、{v["gain34"]:+.3f} 个百分点。'
+                  f'旧类损失 {v["loss"]:.3f} 个百分点，原旧和历史新增最低保持 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最弱本批相对 R13 {min(v["batch"]):+.3f} 个百分点。'
+                  f'独立 P0 {"通过" if v["P0"] else "未通过"}。',
+                  f'波形消融中，加入新类的域信息使留出旧类和本批分别变化 {v["heldout"]:+.3f}、{v["heldout_batch"]:+.3f} 个百分点。']
     confirm = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26'
     if (confirm/'results/verdict.json').exists():
         v = json.loads((confirm/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']

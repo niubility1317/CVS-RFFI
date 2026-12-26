@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:07:49+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:08:22+00:00", "status": "RUNNING", "note": "VERIFIED。压缩包和编译完成。调度器 1475593，物理 2、3、4、5 对应 PID 1475640、1475758、1476013、1476146，初始各 350 MiB。核对四条 S0Q0 工作命令、目录、真实模型无查询检查和注册日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:11:16+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:11:18+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:11:49+00:00", "status": "ANALYZED", "note": "MIX08 原观测独立 H 66.067%，累计损失 7.723 个百分点，留出旧类 +4.290 个百分点，本批首轮 −3.265 个百分点，未通过独立 P0。", "evidence": ["report.md"], "row_id": null}

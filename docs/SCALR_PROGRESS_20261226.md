@@ -49,6 +49,14 @@ R34 原版。P02 与 P03 的 MIX07，20-1 和 7-14，模型 2026092703。末轮�
 
 固定波形度量读出的留出旧类增益为 +3.361 个百分点，本批变化 +1.209 个百分点。
 
+### 累计预算独立复验
+
+[R37 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/report.md) · [逐单元对比](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/comparison.html)
+
+R36 原版。P02/P03 的 MIX08，7-7、8-8，模型种子 2026092702。末轮共 104,311 条受扰原观测。H 66.067%，相对 R42、R13、R34 分别变化 +8.223、+7.355、+0.121 个百分点。旧类损失 7.723 个百分点，原旧和历史新增最低保持 95.322%、93.931%，最弱本批相对 R13 -3.265 个百分点。独立 P0 未通过。
+
+波形消融中，加入新类的域信息使留出旧类和本批分别变化 +4.290、+1.509 个百分点。
+
 ## 历史双侧恢复独立复验
 
 [R26 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/report.md) · [独立单元对比](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/comparison.html)

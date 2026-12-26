@@ -115,6 +115,16 @@ state = Registration.load(folder, readout="quantile", n=20, policy_dir=folder,
 result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
 ```
 
+## R37 原观测累计风险复验
+
+[R37 复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/report.md) 的目录为 `runs/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/S0Q0/<物理池>/MIX08/<接收机>`。P02 或 P03，7-7 或 8-8，模型与原观测桥均为 2026092702。取同一单元的完整目录作为 folder。使用 readout="survival" 和该目录的 survival 阈值；同一目录的 quantile 文件仅供 R34 对照。
+
+```python
+state = Registration.load(folder, readout="survival", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
