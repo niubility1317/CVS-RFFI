@@ -9,7 +9,10 @@ def render(folder, dest):
     if not data['status']['complete']:
         raise ValueError('Incomplete predictions')
     payload = json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
-    dest.write_text(PAGE.replace('DATA_JSON',payload),encoding='utf8')
+    page = PAGE
+    if data['status']['costs']['raw']['records'][0].get('candidate_reused'):
+        page = page.replace('单条延迟含输入路径、PAMF、分类和拒识','R42 提名直接复用，拟合耗时记零。单条延迟含输入路径、PAMF 和拒识，省去 R42 提名')
+    dest.write_text(page.replace('DATA_JSON',payload),encoding='utf8')
 
 
 PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">

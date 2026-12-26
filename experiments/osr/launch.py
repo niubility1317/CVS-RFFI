@@ -1,5 +1,7 @@
-"""N607: one OSR owner. Measure raw first, then run matched dual restoration."""
+"""N607: one OSR owner. OSR reservations are shared with SCALR and REC."""
 import fcntl
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -12,10 +14,13 @@ from experiments.pamf_phase2_practical.io import read, write, atomic, require
 PROJECT = Path.cwd().parents[1]
 SHARED = PROJECT/'runtime/phase2_gpu'
 QUEUE = SHARED/'OSR.json'
-CFG = read('configs/osr_r01.json')
+CONFIG = sys.argv[1] if len(sys.argv)>1 else 'configs/osr_r01.json'
+CFG = read(CONFIG)
 RUN = CFG['run_id']
 ROOT = PROJECT/'runs'/RUN
-PEAK = 6144  # R42 precedent; one pilot, conservative even for 64 IQ.
+PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
+JOBS = {}
+MUTEX = threading.Lock()
 MARGIN = 3072
 
 
@@ -29,8 +34,15 @@ def devices():
 
 
 def status(path,phase,**fields):
-    atomic(QUEUE,dict(owner='OSR',run_id=RUN,updated=time.time(),controller=os.getpid(),
-        jobs=[dict(row_id=path,status=phase,peak_mib=PEAK,**fields)] if path else [],status=phase))
+    with MUTEX:
+        if phase=='IDLE':
+            JOBS.pop(path,None)
+        else:
+            JOBS[path]=dict(task=path,status=phase,peak_mib=PEAK[path],**fields)
+        atomic(QUEUE,dict(owner='OSR',run_id=RUN,updated=time.time(),pid=os.getpid(),
+            ready=[r for r in JOBS.values() if r['status']=='READY'],
+            reservations=[r for r in JOBS.values() if r['status']!='READY'],
+            status='ACTIVE' if JOBS else 'IDLE'))
 
 
 def claim(path,preferred):
@@ -39,7 +51,7 @@ def claim(path,preferred):
         cards,_ = devices()
         order = [preferred,1-preferred]+sorted(range(2,8),key=lambda i:-cards[i][1])
         for gpu in order:
-            if cards[gpu][1] < PEAK+MARGIN:
+            if cards[gpu][1] < PEAK[path]+MARGIN:
                 continue
             with (SHARED/f'gpu-{gpu}.lock').open('a') as guard:
                 fcntl.flock(guard,fcntl.LOCK_EX)
@@ -47,15 +59,13 @@ def claim(path,preferred):
                 uid,free = cards[gpu]
                 pending = 0
                 for f in SHARED.glob('*.json'):
-                    if f==QUEUE:
-                        continue
                     record = read(f)
                     for job in record.get('jobs',record.get('reservations',[])):
                         if job.get('gpu')==gpu and job.get('status','RUNNING') in ('STARTING','RESERVED','RUNNING'):
                             pending += max(0,job['peak_mib']-apps.get((uid,job.get('pid')),0))
-                if free-pending >= PEAK+MARGIN:
+                if free-pending >= PEAK[path]+MARGIN:
                     status(path,'RESERVED',gpu=gpu,free_mib=free,pending_mib=pending,uuid=uid)
-                    print('RESERVED',path,gpu,free,pending,apps,flush=True)
+                    print('RESERVED',path,gpu,free,pending,flush=True)
                     return gpu,uid
         time.sleep(15)
 
@@ -65,7 +75,8 @@ def worker(path,preferred):
     p = None
     try:
         env = dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
-        p = subprocess.Popen([sys.executable,'-u','-m','experiments.osr.predict',path],env=env)
+        module = 'gallery_predict' if 'reference_run' in CFG else 'predict'
+        p = subprocess.Popen([sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG],env=env)
         status(path,'RUNNING',gpu=gpu,pid=p.pid,uuid=uid)
         print('START',p.pid,path,gpu,flush=True)
         seen = False
@@ -83,7 +94,7 @@ def worker(path,preferred):
     finally:
         if p is not None and p.poll() is None:
             p.wait()
-        status(None,'IDLE')
+        status(path,'IDLE')
 
 
 def main():
@@ -93,10 +104,13 @@ def main():
         require(read(QUEUE)['status']=='IDLE','Reconcile existing OSR queue first')
     write(ROOT/'started.json',dict(pid=os.getpid(),cwd=str(Path.cwd()),run_id=RUN))
     print('BEGIN',RUN,os.getpid(),flush=True)
-    subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
-    for i,path in enumerate(CFG['paths']):
-        worker(path,i)
-    subprocess.run([sys.executable,'-u','-m','experiments.osr.score'],check=True)
+    if 'reference_run' not in CFG:
+        subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
+    with ThreadPoolExecutor(max_workers=2 if 'reference_run' in CFG else 1) as pool:
+        jobs=[pool.submit(worker,path,i) for i,path in enumerate(CFG['paths'])]
+        for job in jobs:
+            job.result()
+    subprocess.run([sys.executable,'-u','-m','experiments.osr.score',CONFIG],check=True)
 
 
 if __name__=='__main__':

@@ -1,0 +1,101 @@
+"""Reuse the original R42 candidate exactly. Only verification evidence is new."""
+import os
+import sys
+from time import perf_counter
+
+import numpy as np
+
+from experiments.pamf_phase2_practical.io import read,require,write
+from experiments.pamf_phase2_practical.scalr_pilot import runtime, _freeze
+from experiments.pamf_phase2_practical.r42_suite_worker import orbit_features, _restore, array_bytes, head_columns
+from experiments.pamf_phase2_practical.features import load_G
+from .predict import take, check
+from .gallery import Gallery,views,ARMS
+
+
+def candidate(file,ids,sid,n):
+    with np.load(file,allow_pickle=False) as f:
+        require(str(f['split'])==sid and np.array_equal(f['ids'],ids)
+                and f['logits'].shape==(len(ids),n),'Prior prediction ID, class count or stage mismatch')
+        return f['y'],f['logits'],f['nearest']
+
+
+def run(path,config):
+    import torch
+    cfg,rt,root = runtime(config)
+    require(path in cfg['paths'] and cfg['verifier']=='gallery','Wrong path or method')
+    out = root/path
+    out.mkdir()
+    print('WORKER',os.getpid(),os.getcwd(),os.environ['CUDA_VISIBLE_DEVICES'],path,flush=True)
+    reader,bridge,_ = _freeze(cfg,rt)
+    engine = load_G(rt,'cuda:0') if path=='dura' else None
+    columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
+    def extract(iq):
+        if engine is not None:
+            iq = _restore(engine,iq,'cuda:0',cfg['batch'],True)
+        f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
+        return views(bridge.transform(f,restored=engine is not None,old_columns=columns),f)
+
+    probe = np.random.default_rng(90).normal(size=(2,2,256)).astype('f')
+    require(np.isfinite(extract(probe)).all(), 'Path smoke failed')
+    print('PATH_SMOKE_PASS',path,flush=True)
+    prior = root.parent/cfg['reference_run']
+    cap = prior/'capsule'
+    check(read(cap/'manifest.json'),cfg)
+    done = read(prior/path/'complete.json')
+    require(done['path']==path and done['model_seed']==cfg['seed'] and done['parent']==cfg['parent']
+            and not done['query_fit'] and not done['truth_read'],'Wrong candidate reference')
+    ids,names,records = [],[],[]
+    qids = verifier = None
+    for n,sid in zip(cfg['stages'],cfg['splits'],strict=True):
+        start = len(names)
+        with np.load(cap/(sid+'.npz'),allow_pickle=False) as batch:
+            new_ids,new_names,iq = take(batch,cfg,sid,start,n,ids)
+        ids.extend(new_ids)
+        names.extend(new_names)
+        require(names[:6]==rt['old_classes'] and len(set(names))==n, 'Class order mismatch')
+        t0 = perf_counter()
+        f = extract(iq)
+        t1 = perf_counter()
+        verifier = Gallery.register(f.reshape(n-start,cfg['shots'],*f.shape[1:]),verifier)
+        t2 = perf_counter()
+        verifier.save(out/f'verifier-{n}.npz')
+        verifier = Gallery.load(out/f'verifier-{n}.npz')
+        times = []
+        for _ in range(12):
+            t = perf_counter()
+            verifier.verify_one(extract(probe[:1])[0],0)
+            torch.cuda.synchronize()
+            times.append(1000*(perf_counter()-t))
+        print('FROZEN',path,n,round(t2-t0,3),flush=True)
+        if qids is None:
+            with np.load(cap/'query.npz',allow_pickle=False) as q:
+                require(set(q)=={'ids','iq'}, 'Unexpected query field')
+                qids = q['ids']
+                require(len(set(qids))==len(qids)==len(q['iq']), 'Repeated query ID')
+                tic = perf_counter()
+                qfeat = extract(q['iq'])
+                qsecs = perf_counter()-tic
+        require(not set(qids)&set(ids), 'Support and query overlap')
+        y,z,d = candidate(prior/path/f'pred-{n}.npz',qids,sid,n)
+        tic = perf_counter()
+        parts = [verifier.scores(qfeat[i:i+128]) for i in range(0,len(qids),128)]
+        s,ev = [np.concatenate(p) for p in zip(*parts)]
+        infer = perf_counter()-tic
+        require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(), 'Missing evidence')
+        with (out/f'pred-{n}.npz').open('xb') as file:
+            np.savez(file,ids=qids,y=y,score=s,evidence=ev,logits=z,nearest=d,arms=ARMS,split=sid)
+        records.append(dict(classes=n,split=sid,added=len(new_ids),support_feature_s=t1-t0,
+          r42_fit_s=0.,candidate_reused=True,osr_fit_s=t2-t1,calibration=verifier.proxies.tolist(),
+          osr_bytes=(out/f'verifier-{n}.npz').stat().st_size,osr_runtime_arrays=array_bytes(verifier),
+          b1_median_ms=float(np.median(times[2:])),b1_p95_ms=float(np.quantile(times[2:],.95)),
+          b1_scope='path+PAMF+verification; R42 decision reused',
+          query_features_s=qsecs if not start else 0.,decision_s=infer,query_count=len(qids),
+          peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+        print('PREDICTED',path,n,len(y),records[-1]['peak_cuda_mib'],flush=True)
+    write(out/'complete.json',dict(path=path,records=records,query_fit=False,truth_read=False,
+          model_seed=cfg['seed'],arms=list(ARMS),parent=cfg['parent'],gpu=os.environ['CUDA_VISIBLE_DEVICES']))
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])

@@ -4,7 +4,13 @@ from pathlib import Path
 import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
-from .verifier import ARMS,PRIMARY
+def methods(cfg):
+    if cfg.get('verifier')=='gallery':
+        from .gallery import ARMS,PRIMARY
+    else:
+        from .verifier import ARMS,PRIMARY
+    return ARMS,PRIMARY
+
 
 
 def weights(y,mask):
@@ -67,6 +73,7 @@ def metrics(y,n,pred,score,near,last,prev,end):
 
 
 def verify_predictions(root,cfg):
+    ARMS,_ = methods(cfg)
     ids = None
     result = {}
     for path in cfg['paths']:
@@ -90,7 +97,9 @@ def verify_predictions(root,cfg):
 
 def score(root,cfg):
     ids,results = verify_predictions(root,cfg)
-    truth = read(root/'private/truth.json')
+    ARMS,PRIMARY = methods(cfg)
+    data = root.parent/cfg['reference_run'] if 'reference_run' in cfg else root
+    truth = read(data/'private/truth.json')
     index = {r['id']:r for r in truth['queries']}
     require(len(index)==len(truth['queries'])==len(ids) and set(ids)==set(index),'Truth coverage differs')
     y,day,scene = [np.array([index[i][name] for i in ids]) for name in ('y','day','scene')]
@@ -120,13 +129,23 @@ def score(root,cfg):
                     devices.append(dict(path=path,n=n,arm=arm,tx=name,role=role,count=int(m.sum()),
                        B=float(hit[m].mean()) if c<n else None,A=float((hit&a)[m].mean()) if c<n else None,
                        C=float(a[m].mean()),R=float((~a)[m].mean()) if c>=n else None))
-                for control in (['cosine','mahal','ratio','mixture','schur','robust_fixed','robust_global']
+                for control in ([a for a in ARMS if a!=PRIMARY]
                                 if arm==PRIMARY else []):
                     b = s[:,ARMS.index(control)]>=0
                     pairs.append(dict(path=path,n=n,arm=arm,control=control,
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if data!=root:
+                with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                    require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
+                    for control in ('cosine','robust_local'):
+                        b = f['score'][:,list(f['arms']).index(control)]>=0
+                        a = s[:,ARMS.index(PRIMARY)]>=0
+                        pairs.append(dict(path=path,n=n,arm=PRIMARY,control='r02_'+control,
+                            corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
+                            prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
+                            prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
             last = n
     for n in cfg['stages']:
         r,rs = results['raw',n]
@@ -146,10 +165,11 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
-         costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(root/'built.json')))
+         costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 
 
 if __name__=='__main__':
-    cfg = read('configs/osr_r01.json')
+    import sys
+    cfg = read(sys.argv[1] if len(sys.argv)>1 else 'configs/osr_r01.json')
     score(Path.cwd().parents[1]/'runs'/cfg['run_id'],cfg)
