@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='pressure':
+        from .milkr import scalr_pressure
+        return scalr_pressure
     if cfg.get('solver')=='admission':
         from .milkr import scalr_admission
         return scalr_admission
@@ -33,7 +36,7 @@ def correction(cfg):
 
 def arms(cfg):
     if correction(cfg):
-        parent = 'resample' if cfg['solver']=='admission' else 'local'
+        parent = 'resample' if cfg['solver'] in ('admission','pressure') else 'local'
         return (*arms(dict(cfg,solver=parent)), *correction(cfg).NAMES)
     if cfg.get('solver')=='cold':
         from .milkr.scalr_cold import MODES as cold_modes
@@ -102,7 +105,7 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
-        method = 'resample' if cfg.get('solver')=='admission' else 'local'
+        method = 'resample' if cfg.get('solver') in ('admission','pressure') else 'local'
         parent = arms(dict(cfg,solver=method)) if correction(cfg) else ARMS
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
         if cfg.get('solver')=='admission' and not n:
@@ -153,7 +156,7 @@ def predict(config, index, path):
         from .milkr import scalr_local as t20
         anchor_id = cfg.get('anchor_support',transfer)
         parent_dir = task_dir(Path(rt['project'])/'runs'/anchor_id, path, u)
-        policies = []
+        policies, committees = [], []
     elif local:
         from .milkr import scalr_local as t20
     elif transfer:
@@ -186,7 +189,23 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver']=='admission':
+            if cfg['solver']=='pressure' and n:
+                source_committee = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'resample-{n}.npz'
+                committee = cohort.votes.Committee.load(source_committee,states)
+                reload_s += perf_counter()-tic
+                if not committees:
+                    committees.append(None)
+                committees.append(committee)
+                tic = perf_counter()
+                rule = cohort.Pressure.fit(heads+[states])
+                fit_s = perf_counter()-tic
+                file = out/f'pressure-{n}.npz'
+                rule.save(file)
+                policies.append(cohort.Pressure.load(file,states.version))
+                delta = file.stat().st_size+source_committee.stat().st_size
+                diag = dict(old_missed=rule.old_missed,new_missed=rule.new_missed,valid=rule.valid,
+                            hard=rule.hard,soft=rule.soft,extra_pressure_bytes=file.stat().st_size)
+            elif cfg['solver']=='admission':
                 if n:
                     file = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'resample-{n}.npz'
                     fit_s = 0.
@@ -291,9 +310,12 @@ def predict(config, index, path):
             batch = subset(f, take)
             bx, bp = coordinates(batch), batch['teacher_probs']
             if cohort:
-                scores = cohort.infer(heads[:t+1], policies[:t+1], batch)[0]
+                args = (heads[:t+1],policies[:t+1])
+                if cfg['solver']=='pressure':
+                    args = (heads[:t+1],committees[:t+1],policies[:t+1])
+                scores = cohort.infer(*args,batch)[0]
                 if start == 0:
-                    result = cohort.predict_one(heads[:t+1], policies[:t+1], subset(batch,np.array([0])))
+                    result = cohort.predict_one(*args,subset(batch,np.array([0])))
                     require(np.allclose(result['scores'],scores[cfg['primary']][0],atol=1e-8,rtol=0),
                             'Correction single/batch drift')
                 if not t and cfg['solver']=='admission':
