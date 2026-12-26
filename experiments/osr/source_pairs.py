@@ -80,7 +80,7 @@ def fit(train,y,cfg):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(cfg['verifier']=='transfer' and path in cfg['paths'],'Wrong source job')
+    require(cfg['verifier'] in ('transfer','representation') and path in cfg['paths'],'Wrong source job')
     out = root/('source-'+path)
     out.mkdir()
     start = perf_counter()
@@ -114,6 +114,19 @@ def run(path,config):
     sat = np.stack([observe(clean[i],mix['scenarios'],sid=c['role_ids']['L_s'][i],
             session=f'source:{rx[i]}/{day[i]}',pool=pool,mixture=mix)[0] for i in subset])
     print('SOURCE_VIEWS',path,len(subset),flush=True)
+    if cfg['verifier']=='representation':
+        from .channel_repr import fit as learn
+        direct = clean[subset]
+        if engine is not None:
+            direct,sat = [_restore(engine,v,'cuda:0',cfg['batch'],True) for v in (direct,sat)]
+        hist,diag = learn(direct,sat,y[subset],rx[subset],day[subset],cfg,out)
+        write(out/'loss.json',hist)
+        write(out/'frozen.json',dict(path=path,seed=cfg['repr_seed'],steps=len(hist),**diag,
+            holdout_rx_index=8,train_seconds=perf_counter()-start,
+            source_gpu_mib=torch.cuda.max_memory_reserved()/2**20,parent=cfg['parent'],
+            target_reads=0,query_reads=0,source_binding=binding['binding']))
+        print('FROZEN_ENCODER',path,diag,flush=True)
+        return
     bank = np.concatenate([extract(clean[subset]),extract(sat)]).astype(np.float32)
     def build(mask,diagnostic):
         select = subset[mask]
