@@ -122,6 +122,15 @@ def triage(y,n,p,score):
     return out
 
 
+def unknown_changes(known,current,reference):
+    unknown = ~known
+    prevented = int((unknown & reference & ~current).sum())
+    added = int((unknown & current & ~reference).sum())
+    require(added-prevented==int(current[unknown].sum())-int(reference[unknown].sum()),
+            'Paired changes must match the net change in false accepts')
+    return dict(prevented_unknown=prevented,added_unknown=added)
+
+
 def response_pairs(file,ids,path,n,y,p,arms):
     with np.load(file,allow_pickle=False) as f:
         ev = f['evidence']
@@ -246,7 +255,7 @@ def score(root,cfg):
                     pairs.append(dict(path=path,n=n,arm=arm,control=control,
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
-                        prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+                        **unknown_changes(known,a,b)))
             if cfg.get('verifier') in ('response','rival'):
                 rivals.extend(response_pairs(root/path/f'pred-{n}.npz',ids,path,n,y,p,ARMS))
             if cfg.get('verifier')=='rival':
@@ -260,7 +269,7 @@ def score(root,cfg):
                         pairs.append(dict(path=path,n=n,arm=tag,control='r14_'+which,
                             corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                             prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
-                            prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+                            **unknown_changes(known,a,b)))
             if cfg.get('verifier')=='tails':
                 for ref_id,controls in [(cfg['drift_parent'],['base_offset','offset_update']),
                                         (cfg['bias_reference'],['agreement_update','omit_update'])]:
@@ -276,7 +285,7 @@ def score(root,cfg):
                             pairs.append(dict(path=path,n=n,arm=PRIMARY,control=ref_id[-3:]+'_'+control,
                                corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                                prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
-                               prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+                               **unknown_changes(known,a,b)))
             if cfg.get('verifier')=='drift':
                 with np.load(root.parent/cfg['drift_parent']/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(f['ids'],ids) and np.array_equal(f['y'],p),'Different control rows')
@@ -314,7 +323,7 @@ def score(root,cfg):
                         pairs.append(dict(path=path,n=n,arm=PRIMARY,control='r02_'+control,
                             corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                             prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
-                            prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+                            **unknown_changes(known,a,b)))
             if cfg.get('comparison_run'):
                 with np.load(root.parent/cfg['comparison_run']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
                     require(np.array_equal(ids,ref['ids']) and np.array_equal(p,ref['y'])
@@ -324,7 +333,7 @@ def score(root,cfg):
                     pairs.append(dict(path=path,n=n,arm=PRIMARY,control='r03_open_update',
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
-                        prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+                        **unknown_changes(known,a,b)))
             if last and cfg.get('verifier')=='expansion':
                 with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as current:
                     win,gain = current['evidence'][:,-2:].T
@@ -364,7 +373,7 @@ def score(root,cfg):
                         pairs.append(dict(n=n,path=path,arm=PRIMARY,control='r16_'+control,
                             corrected_accept=int((k&hit&accept&~other).sum()),lost_accept=int((k&hit&~accept&other).sum()),
                             prevented_wrong=int((k&~hit&~accept&other).sum()),added_wrong=int((k&~hit&accept&~other).sum()),
-                            prevented_unknown=int((~k&~accept&other).sum()),added_unknown=int((~k&accept&other).sum())))
+                            **unknown_changes(k,accept,other)))
             with np.load(root/'dura'/f'pred-{n}.npz',allow_pickle=False) as f:
                 require(np.array_equal(ids,f['ids']) and f['evidence'].shape==(len(y),6*n),'Bad gate rows')
                 level = f['evidence'][:,:n].mean(1)

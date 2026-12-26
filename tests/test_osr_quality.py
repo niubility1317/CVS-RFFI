@@ -48,3 +48,13 @@ def test_mixture_is_bounded_matches_references_and_replays(tmp_path):
     assert model.verify_one(q[1],0)['pair_dura_weight']==pytest.approx(alpha[1,0])
     with pytest.raises(ValueError):
         fusion.Fusion.load(tmp_path/'q.npz')
+
+
+def test_unknown_changes_excludes_already_accepted_and_known():
+    from experiments.osr.score import unknown_changes
+    known = np.array([True,True,False,False,False,False,False])
+    current = np.array([1,0,1,0,1,1,0],bool)
+    previous = np.array([0,1,1,1,1,0,0],bool)
+    assert unknown_changes(known,current,previous)==dict(prevented_unknown=1,added_unknown=1)
+    assert unknown_changes(known,previous,previous)==dict(prevented_unknown=0,added_unknown=0)
+    assert unknown_changes(known,current,np.zeros_like(current))==dict(prevented_unknown=0,added_unknown=3)
