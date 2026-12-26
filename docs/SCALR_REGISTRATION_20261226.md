@@ -36,6 +36,10 @@ result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes
 
 加载 R31 的同一组 S0Q0 状态，readout 改为 `quantile`，另传 `budget_dir`，路径为 `runs/20261226-phase2-scalr-quantile-mix03-s2026092701-r34/S0Q0/P01/MIX03/<接收机>`。阶段文件为 quantile-5、10、20.npz。B 和历史组排序与 R31 同源。每次追加由本轮物理支持内留出重建旧类与历史新增的两个经验边界；查询不参与确定边界。1-1 的 16 至 26 类追加与直接加载最大得分差 1.76×10⁻¹²，单线程本地分类中位数和 P95 为 35.10、42.12 ms。
 
+## R36 累计损失预算
+
+使用原观测 R20、R23、R25、R28 的本机支持状态，readout 取 `survival`，budget_dir 取 `runs/20261226-phase2-scalr-survival-mix03-s2026092701-r36/S0Q0/P01/MIX03/<接收机>`。阶段文件为 survival-5、10、20.npz。约束按 6→11→16→26 类设计。1-1 原观测末批重建与完整加载的最大差 1.76×10⁻¹²。对应单线程 CPU 读出中位数 34.55 ms，P95 36.94 ms，未含 PAMF。
+
 ## 状态位置
 
 下表中的目录相对于 N607 项目目录下的 `runs`。每个目录再接 `<路径>/P01/MIX03/<接收机>`。路径 `S0Q0` 使用受扰原观测，`S1Q1` 使用同一观测经 DURA v1.0 恢复后的输入。

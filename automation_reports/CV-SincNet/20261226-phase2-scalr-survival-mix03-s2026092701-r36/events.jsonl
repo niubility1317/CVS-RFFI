@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:00:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:01:05+00:00", "status": "RUNNING", "note": "VERIFIED。传输与编译读回通过。调度器 1465786，原观测任务 1465863 和 1466001 分别在物理 2、3 运行，各实测起始 350 MiB。工作目录、命令参数、两行无查询权重检查与多阶段拟合已读回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:03:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:03:12+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:03:32+00:00", "status": "ANALYZED", "note": "R36 原观测开发 P0 通过。H 67.947%，旧类损失 6.456 个百分点，实际比 R34 少对 70 条，启动既定独立复验。", "evidence": ["report.md"], "row_id": null}
