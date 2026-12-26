@@ -26,6 +26,9 @@ elif STUDY=="JSP":
 elif STUDY=="FLV":
     import flow_edit as q
     ROOT = b.RUNS/"20261226-phase1-iq-flow-wisig-lora-m8-r01"
+elif STUDY=="DMX":
+    import mode_couple as q
+    ROOT = b.RUNS/"20261226-phase1-iq-modecouple-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown frame study")
 SEED = 2026122609
