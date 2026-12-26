@@ -1,0 +1,10 @@
+{"at": "2026-12-26T08:40:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:40:55+00:00", "status": "LOCAL_VERIFIED", "note": "9 项测试通过，同规模删类与对照、条件 AUROC 必要界和停止规则已冻结。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:42:10+00:00", "status": "LANDED", "note": "VERIFIED。N607 单包比对和编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:42:43+00:00", "status": "RUNNING", "note": "VERIFIED。双路 smoke 通过，物理 GPU 0、1 日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:42:47+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4 阶段均 1728 条，峰值分配缓存 52 MiB。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:42:47+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4 阶段均 1728 条，峰值分配缓存 1556 MiB。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:43:35+00:00", "status": "ANALYZED", "note": "26 类已知接收 65.71%，未知拒识 43.96%，损失 10.26 个百分点。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:43:35+00:00", "status": "ANALYZED", "note": "26 类已知接收 87.50%，未知拒识 39.38%，损失 5.29 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:43:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8 个状态重载并单条调用，独立评分和配对结果完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:43:35+00:00", "status": "ANALYZED", "note": "P0 未通过。64 个工作点都未同时满足两组条件 AUROC 必要界。", "evidence": ["results/status.json"], "row_id": null}
