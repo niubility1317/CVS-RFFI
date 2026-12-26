@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:45:01+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:45:16+00:00", "status": "LOCAL_VERIFIED", "note": "12 项聚焦测试及独立配对与注册检查通过，已核验执行提交。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:45:24+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:45:36+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，日志由 66 增至 509 字节，CWD、命令行及 UUID 匹配。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:45:52+00:00", "status": "TRAINING_COMPLETE", "note": "95 维同探针与同模板，26、27 次迭代均正常收敛，训练时无目标输入。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:45:52+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。真实模型无查询检查通过，L_s 共 1728 条，OE 和查询零读取，两组源端排序已冻结。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:46:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部四阶段各 1728 条已完成。独立评分得到 576 行，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:47:51+00:00", "status": "ANALYZED", "note": "主版末批增益 8.82 个百分点，DURA 末轮 207 条未知误收。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:47:51+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。独立状态、逐路径评分、源端留出和冲突证据齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:47:51+00:00", "status": "ANALYZED", "note": "末轮同模板版 AUROC 75.45%，原联合版 75.71%。P0 与预登记主假设未通过。", "evidence": ["results/registration_gain.csv"], "row_id": null}

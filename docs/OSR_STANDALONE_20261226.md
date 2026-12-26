@@ -280,3 +280,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.profile.extract(raw, restored, encoder)[0]`。末轮 59.17% 的未知拒识和 9.05 个百分点的正确损失仍未达到 P0。
+
+## r37 成对排序
+
+[第 37 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/report.md) 用前六台设备作为固定参考，与 r35 共享 55×320 特征。主版 template_event 同时训练绝对匹配与同模板的成对排序，校准仅使用合法的当前支持。本版和 r35 的匹配表与状态各自独立。
+
+```python
+from pathlib import Path
+from experiments.osr.ranking import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r37")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.ranking.extract(raw, restored, encoder)[0]`。末轮 56.88% 的未知拒识和 8.89 个百分点的正确损失仍未达到 P0。
