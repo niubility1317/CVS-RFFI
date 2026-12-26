@@ -20,6 +20,18 @@ def render(folder, dest):
     if 'r20_fit_s' in data['status']['costs']['raw']['records'][0]:
         page = page.replace('R42 先提名','SCALR R20 先提名').replace('R42 拟合 ms','R20 拟合 ms')
         page = page.replace('x.r42_fit_s*1000','x.r20_fit_s*1000').replace('单条延迟含输入路径、PAMF、分类和拒识','计时含输入路径、PAMF、R20 和局部门控，另需已缓存的 r06 分数')
+    if 'osr' in data['status']['costs']:
+        page = page.replace('R42 先提名，验证器只决定接收或拒绝','独立拒识器在没有提名时完成判定。SCALR R17B 单独识别，两种提名共用相同拒识结果')
+        page = page.replace('<label>输入<select','<label>R17B 提名路径<select')
+        page = page.replace('资源开销 · 同一输入路径','独立拒识模块的开销')
+        page = page.replace('单条延迟含输入路径、PAMF、分类和拒识，以合成观测实测。状态文件仅计拒识器。',
+                            '分别用合成单包实测，各自包含前端。独立拒识模块使用同一包的原始和恢复特征。')
+        page = page.replace('<section id="cost"></section>',
+                            '<section id="cost"></section><h2>R17B 提名模块的开销</h2><section id="nominator"></section>')
+        original = next(t for t in page.splitlines() if "table('cost'" in t)
+        page = page.replace(original,''' for(const [target,key] of [['cost','osr'],['nominator',path]]){
+  table(target,['类别数','新增支持','提取 ms','注册 ms','状态 KiB','中位 ms','P95 ms'],data.status.costs[key].records.map(x=>[x.classes,x.added,...[x.support_feature_s*1000,x.fit_s*1000,x.state_bytes/1024,x.b1_median_ms,x.b1_p95_ms].map(v=>v.toFixed(2))]),n)
+ }''')
     dest.write_text(page.replace('DATA_JSON',payload),encoding='utf8')
 
 

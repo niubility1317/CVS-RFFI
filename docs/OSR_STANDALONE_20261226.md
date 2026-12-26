@@ -1,0 +1,60 @@
+# 独立拒识模块与 R17B 开集联测
+
+**拒识器可在没有身份提名时独立注册和判断。** 当前域适应与增量分类模块按用户指定使用 [SCALR R17B 主版](PAMF_PHASE2_SCALR_CONTINUOUS_20261213.md)。更新分类模块时保留独立拒识器和原始拒识输出，按同批设备、同一单包重新联合评分。所有结果均为开发证据。
+
+[接口实现](../experiments/osr/portable.py) · [R17B 适配器](../experiments/osr/r17_adapter.py) · [独立执行入口](../experiments/osr/separate_predict.py) · [后置对齐](../experiments/osr/join_outputs.py) · [r21 实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md) · [交互表](OSR_DEVELOPMENT_20261226.html)
+
+## 两个模块如何协作
+
+|模块|允许的输入|状态和输出|
+|---|---|---|
+|拒识 OSR|独立冻结的前端、当前合法注册支持、单条 IQ 的固定特征|每类支持、历次准入边界、匹配参数、身份名和支持 ID。输出分数、接收与否及独立匹配证据|
+|R17B 提名|本模块前端、相同合法注册支持、单条 IQ|每次用当前注册前缀重建分类器，追加阶段调用连续注册 full。输出提名、分类分数、拼接前证据|
+|联测与应用|单条记录标识、当期设备名、拒识决定和可选提名|接收时显示提名，拒绝时输出空。离线完整锁定后才连接评分真值|
+
+令 h_j 为独立匹配器给出的第 j 个已注册设备分数。全局成员分为 logmeanexp(h) 减去当前支持交叉拟合的阈值。重放每个历史前缀时，当前成员分须非负。若原来已接收，保留当前判断；若原来被拒绝，仅在本批峰值胜出、且新组与旧组的相对证据通过准入门槛时放行。主版相对证据取 B−log(1+exp A)，A、B 分别为旧组和本批的 logmeanexp。通过删真类重放支持，按旧支持总数的 2% 向下取整分配准入名额。[推导与配对对照](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r19/report.md) 给出每次实际的超限与误伤。这个经验预算只约束支持侧模拟事件。
+
+## 独立重载和验证
+
+在 OSR 工作树根目录运行。权重和带物理 ID 的本地状态放在项目的 local_artifacts 中。生产包输入由 [fusion.extract](../experiments/osr/fusion.py) 生成。以下示例从真实状态取一条已有支持检查接口，性能结果来自独立查询评分。
+
+```python
+from pathlib import Path
+from experiments.osr.portable import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r21")
+model = Membership.load(root / "osr/state-26.npz")
+feature = model.gate.x[0, 0]
+decision = model.verify_one(feature, space=SPACE)
+print(decision["accepted"], decision["margin"])
+```
+
+实际单包由同一份 2×256 的原始受扰 IQ 和固定 DURA R69 的恢复结果组成。两路通过冻结三视图 PAMF 与固定源端映射，生成 43×320 特征。前端标识为 `pamf-f0-2701-orbit-cca-r69-paired-v1`。源映射的存储目录沿用原发布名称，未读旧的目标分类器。拒识使用的是适应前的固定特征。更换提名网络、域适应方法、分类头或分类列顺序时，拒识参数、门限和前缀状态保持原值。若更换拒识前端本身，需另记版本并从合法支持重建匹配和校准状态。
+
+```python
+from experiments.osr.fusion import extract
+
+feature = extract(raw_iq, restored_iq, frozen_encoder)[0]
+decision = model.verify_one(feature, space=SPACE)
+result = model.attach(decision, proposed_device_name)
+```
+
+两份 IQ 输入的首维为批大小。frozen_encoder(iq, restored) 返回固定源映射和原生特征，见执行入口中的 encoder。attach 是可选的结果展示步骤，接收设备名，支持不同分类列顺序。输出的 correct、wrong、unknown 基于全局类分构成概率代理，未作跨日概率保证。最终拒识按独立重放的 margin≥0 判断。
+
+## 注册调用
+
+新设备按各自五条支持组织为 `[新增设备数,5,43,320]`，支持 ID 按设备顺序展开。仅在注册获准时读取该批支持。设备名、物理记录和特征版本要与当前注册库一致。已拒查询不进入注册。
+
+```python
+updated = Membership.register(new_names, new_ids, support_features,
+                              previous=model, space=SPACE)
+updated.save(new_state_path)
+```
+
+第一次登记用 `previous=None`，从源端冻结的 r16 匹配参数传入 `params`，后续由前一状态继承。当前准入规则要求每批至少两台设备，用于删真类后仍保留可比较的组。完整单次加载不依赖其他阶段的文件。R17B 可单独通过 `R17B.load(root / "dura/state-26.npz")` 从该路径合法支持重放自身注册链。拒识校准与判定均不调用它。
+
+## 证据和限制
+
+[逐阶段核验](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/results/independence.csv) 使用每轮 1728 条实际记录重放。无提名、原始与恢复 R17B 提名、身份列倒序，四阶段八个方案共 55296 个拒识分完全一致。26 类时，两条路径有 939 个不同提名，切换到恢复分支净多接对 101 条已知。拒识率均为 48.125%。主版仍未达到 P0。
+
+末轮独立拒识状态 7181208 字节，支持特征提取与注册分别为 1.002 和 0.174 秒。合成单包中位 323.95 ms，含恢复、两次 PAMF 和验证。独立分类路径另测，各自含前端。只涵盖单 RX、单顺序、单种子、5-shot 开发条件，未完成独立确认。

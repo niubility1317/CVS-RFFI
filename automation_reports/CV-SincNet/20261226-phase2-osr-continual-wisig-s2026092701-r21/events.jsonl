@@ -1,0 +1,12 @@
+{"at": "2026-12-26T10:21:30+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:21:53+00:00", "status": "LOCAL_VERIFIED", "note": "12 项测试和独立合成三路评分通过。完整 R17B 发布算法核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:21:59+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:22:11+00:00", "status": "RUNNING", "note": "VERIFIED。独立 OSR、R17B 原始与恢复进程的实际显存和命令已核验。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:22:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四份无提名拒识输出，8 个臂，独立完成。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:22:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "原始路径 R17B 四阶段提名完成。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:22:51+00:00", "status": "PREDICTIONS_COMPLETE", "note": "恢复路径 R17B 四阶段提名完成，三个目录齐备。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:27:12+00:00", "status": "ANALYZED", "note": "55296 个分数逐值一致，末轮接收 81.57%，拒识 48.125%。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:27:12+00:00", "status": "ANALYZED", "note": "R17B 原始末轮正确接收 39.42%，损失 6.17 个百分点。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T10:27:12+00:00", "status": "ANALYZED", "note": "R17B 恢复末轮正确接收 47.52%，损失 7.85 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T10:27:12+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四份独立拒识状态和两个完整注册链重载通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:27:13+00:00", "status": "ANALYZED", "note": "模块独立性通过。R17B 配对的 55296 个门控分数逐值相同，P0 未通过。", "evidence": ["results/independence.csv"], "row_id": null}
