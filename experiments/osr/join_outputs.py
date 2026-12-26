@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='revocation':
+    if cfg['verifier']=='handover':
+        from .handover import SPACE as space,ARMS as arms
+        groups = 2
+    elif cfg['verifier']=='revocation':
         from .revocation import SPACE as space,ARMS as arms
         groups = 2
     elif cfg['verifier']=='admission':
@@ -65,7 +68,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='revocation':
+    if cfg['verifier']=='handover':
+        from .handover import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='revocation':
         from .revocation import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='admission':
         from .admission import ARMS as arms,PRIMARY as primary
@@ -186,4 +191,31 @@ def revocations(root,cfg,ids,y,results,roster,arms):
                      direct=count(direct),inherited=count(inherited),reopened=count(restored),
                      correct_raw_lost=count(lost&(results['raw',n][0]==y)),
                      correct_dura_lost=count(lost&(results['dura',n][0]==y))))
+    return rows
+
+
+def handovers(root,cfg,ids,y,results,roster,arms):
+    rows = []
+    for i,n in enumerate(cfg['stages']):
+        start = cfg['stages'][i-1] if i else 0
+        s = results['dura',n][1]
+        with np.load(root.parent/cfg['revocation_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
+            require(np.array_equal(f['ids'],ids) and str(f['split'])==cfg['splits'][i] and
+                    np.array_equal(f['score'][:,:6]>=0,s[:,:6]>=0),'Mismatched old-claim reference')
+        base,strict,live,full = (s[:,k]>=0 for k in (4,5,6,7))
+        require(not ((strict&~live)|(live&~full)|(full&~base)).any(),'Handover inclusion failed')
+        if not i:
+            continue
+        prev = results['dura',start][1]>=0
+        for j in (6,7):
+            gain = (s[:,j]>=0)&~strict
+            for c,tx in enumerate(roster):
+                role = 'old' if c<6 else 'history' if c<start else 'batch' if c<n else 'future' if c<cfg['stages'][-1] else 'permanent'
+                mask = y==c
+                count = lambda z:int((z&mask).sum())
+                rows.append(dict(path='shared',n=n,tx=tx,role=role,arm=arms[j],extra=count(gain),
+                    already_live=count(gain&prev[:,j]),reactivated=count(gain&~prev[:,j]),
+                    earlier_gain=count(gain&~prev[:,5]&prev[:,j]),increment=count(gain&~live),
+                    raw_hit=count(gain&(results['raw',n][0]==y)),
+                    dura_hit=count(gain&(results['dura',n][0]==y))))
     return rows

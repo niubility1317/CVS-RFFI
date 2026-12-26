@@ -16,12 +16,14 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
-    reuse = cfg['verifier'] in ('admission','revocation')
+    reuse = cfg['verifier'] in ('admission','revocation','handover')
     spectral = reuse or cfg['verifier']=='spectral'
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
-            if cfg['verifier']=='revocation':
+            if cfg['verifier']=='handover':
+                from .handover import Membership,SPACE,ARMS,extract
+            elif cfg['verifier']=='revocation':
                 from .revocation import Membership,SPACE,ARMS,extract
             else:
                 from .admission import Membership,SPACE,ARMS,extract
