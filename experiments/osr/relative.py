@@ -64,8 +64,8 @@ def training_pairs(h, probes, means, y):
     return np.concatenate(groups)
 
 
-def source_fit(x, rx, day, y, table):
-    if (table.shape != (4, 139) or len(rx) != 1728 or set(rx) != {1, 3, 4, 6}
+def source_design(x, rx, day, y, base):
+    if (base.shape != (139,) or len(rx) != 1728 or set(rx) != {1, 3, 4, 6}
             or set(day) != {1, 2, 3} or set(y) != set(range(PANEL))):
         raise ValueError('Wrong source bank or table')
     cases = []
@@ -77,10 +77,17 @@ def source_fit(x, rx, day, y, table):
                 raise ValueError('Unbalanced source anchor episodes')
             for offset in (0, 5):
                 bank = x[np.stack(ref)[:, offset:offset+5]]
-                cases.append(training_pairs(*observe(x[q], bank, table[3]), y[q]))
+                cases.append(training_pairs(*observe(x[q], bank, base), y[q]))
     z = np.concatenate(cases)
     if z.shape != (6912*5, 2, WIDTH) or not np.isfinite(z).all():
         raise ValueError('Incomplete source trials')
+    return z
+
+
+def source_fit(x, rx, day, y, table):
+    if table.shape != (4, 139):
+        raise ValueError('Wrong quartet table')
+    z = source_design(x, rx, day, y, table[3])
     true = np.broadcast_to(np.array([True, False]), z.shape[:2])
     weight = np.full(true.shape, .5/len(z))
     result = np.zeros((4, 139))
