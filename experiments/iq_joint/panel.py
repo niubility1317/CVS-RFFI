@@ -242,6 +242,8 @@ NOISE_EXTRAPOLATION_ARMS = tuple("NSE"+str(i) for i in range(4))
 SCREEN_ARMS += NOISE_EXTRAPOLATION_ARMS
 FISHER_EDIT_ARMS = tuple("FNG"+str(i) for i in range(4))
 SCREEN_ARMS += FISHER_EDIT_ARMS
+FOLDED_EDIT_ARMS = tuple("FSV"+str(i) for i in range(4))
+SCREEN_ARMS += FOLDED_EDIT_ARMS
 
 
 def positions(side, ordinal, count):

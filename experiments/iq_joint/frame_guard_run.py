@@ -17,6 +17,9 @@ if STUDY=="SFQ":
 elif STUDY=="SFP":
     import frame_phase as q
     ROOT = b.RUNS/"20261226-phase1-iq-framephase-wisig-lora-m6-r01"
+elif STUDY=="FSV":
+    import folded_edit as q
+    ROOT = b.RUNS/"20261226-phase1-iq-folded-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown frame study")
 SEED = 2026122609
