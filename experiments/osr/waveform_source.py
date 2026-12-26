@@ -9,7 +9,7 @@ from time import perf_counter
 import numpy as np
 from scipy.stats import rankdata
 
-from .frames import ARMS, PRIMARY, State, feature, register
+from .frames import feature
 
 
 def save(path, **data):
@@ -80,6 +80,10 @@ def build(root, cfg):
 
 
 def predict(root, cfg):
+    if 'control' in cfg:
+        from .frame_margin import ARMS, PRIMARY, State, register
+    else:
+        from .frames import ARMS, PRIMARY, State, register
     for name, entry in cfg['devices'].items():
         base = root/name
         # Test the feature and standalone reload path before opening any probes.
@@ -135,6 +139,10 @@ def predict(root, cfg):
 
 
 def score(root, cfg):
+    if 'control' in cfg:
+        from .frame_margin import ARMS, State
+    else:
+        from .frames import ARMS, State
     rows, device = [], []
     assert json.loads((root/'complete.json').read_text())['truth_read'] is False
     for name, entry in cfg['devices'].items():
@@ -159,6 +167,17 @@ def score(root, cfg):
                         assert f['arms'].tolist()==list(ARMS)
                         s = f['scores']
                         costs = {k:float(f[k]) for k in ('fit','b1','p95','size','extract','decision')}
+                    if 'control' in cfg:
+                        old_folder = root.parent/cfg['control']/name/str(q)
+                        with np.load(old_folder/'private.npz', allow_pickle=False) as a:
+                            assert np.array_equal(physical,a['physical']) and np.array_equal(y,a['y'])
+                        with np.load(old_folder/f'pred-{r}-{n}.npz', allow_pickle=False) as old_pred:
+                            assert np.array_equal(old_pred['ids'],ids)
+                            assert np.array_equal(old_pred['names'],order[:n])
+                            keep = [j for j, arm in enumerate(ARMS) if arm in old_pred['arms']]
+                            assert len(keep)==6
+                            indices = [old_pred['arms'].tolist().index(ARMS[j]) for j in keep]
+                            np.testing.assert_array_equal(old_pred['scores'][:,indices], s[:,keep])
                     fixed = np.isin(y,order[entry['stages'][-1]:])
                     known, batch = np.isin(y,order[:n]), np.isin(y,order[old:n])
                     accept = s>=0
