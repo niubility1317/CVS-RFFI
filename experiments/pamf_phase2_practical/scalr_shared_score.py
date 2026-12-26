@@ -34,7 +34,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver') in ('witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
+    confirm = cfg.get('solver') in ('cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
@@ -111,7 +111,7 @@ def score(config):
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
                     for ref in (('identity','joint') if cold else ('R42','parallel','band_free','subband')
-                                if cfg.get('solver') in ('witness','confirm_witness') else ('R42','parallel','spectral')
+                                if cfg.get('solver') in ('cycle','confirm_cycle','witness','confirm_witness') else ('R42','parallel','spectral')
                                 if cfg.get('solver') in ('subband','confirm_subband') else ('R42','parallel','prefix','spectral')
                                 if cfg.get('solver') in ('guard','confirm_guard') else ('R42','parallel','prefix','modulate')
                                 if cfg.get('solver') in ('spectral','confirm_spectral') else ('R42','parallel','prefix','relative')
@@ -137,7 +137,8 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('w_' if cfg.get('solver') in ('witness','confirm_witness') else
+                    prefix = ('lag_' if cfg.get('solver') in ('cycle','confirm_cycle') else
+                              'w_' if cfg.get('solver') in ('witness','confirm_witness') else
                               'band_' if cfg.get('solver') in ('subband','confirm_subband') else
                               'spec_' if cfg.get('solver') in ('spectral','confirm_spectral','guard','confirm_guard') else
                               'wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix','quantile','confirm_quantile','survival','confirm_survival','relative','confirm_relative','modulate','confirm_modulate') else
@@ -187,11 +188,12 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
-        if cfg.get('solver') in ('witness','confirm_witness'):
+        if cfg.get('solver') in ('cycle','confirm_cycle','witness','confirm_witness'):
             baseline = matrix[20,'band_free']
             gains = {key:last[key]-baseline[key] for key in ('H','old','new','f1','floor','added','historical','loss')}
             verdict[path].update(delta_free=gains,
-                extend=bool(verdict[path]['P0'] and gains['loss']<0 and gains['new']>=-.5))
+                extend=bool(verdict[path]['P0'] and gains['loss']<0 and gains['new']>=-.5
+                            and (cfg['primary']!='cycle' or gains['H']>0)))
         if cfg.get('solver') in ('subband','confirm_subband'):
             baseline = matrix[20,'spectral']
             gains = {key:last[key]-baseline[key] for key in ('H','old','new','f1','floor','added','historical','loss')}

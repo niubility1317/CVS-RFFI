@@ -4,10 +4,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival, scalr_spectral, scalr_guard, scalr_subband, scalr_witness
+from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival, scalr_spectral, scalr_guard, scalr_subband, scalr_witness, scalr_cycle
 from .milkr.prior_fusion import head_columns
 
-BUDGETS = {'witness':scalr_witness.Bank,'subband':scalr_subband.Bank,'guard':scalr_spectral.Spectral,'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
+BUDGETS = {'cycle':scalr_cycle.Bank,'witness':scalr_witness.Bank,'subband':scalr_subband.Bank,'guard':scalr_spectral.Spectral,'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
            'survival':scalr_survival.Budget}
 RAW = ('prefix','relative','modulate',*BUDGETS)
 WAVE = ('wave',*RAW)
@@ -38,7 +38,7 @@ class Registration:
         first = scalr_resample.Committee.fit(head) if readout=='admission' else None
         waves = (scalr_wave.Wave.append(head,iq,None),) if readout in WAVE else ()
         frontiers = (None,) if readout in BUDGETS else ()
-        if readout in ('subband','witness'):
+        if readout in ('subband','witness','cycle'):
             frontiers = (BUDGETS[readout].fit(head,waves[0]),)
         return cls((head,),(first,),readout,(None,) if readout in PRESSURE else (),waves,frontiers)
 
@@ -52,7 +52,7 @@ class Registration:
             raise ValueError('A matching policy directory is required')
         heads, policies, corrections, waves, frontiers = [], [], [], [], []
         decisions = frontier_dir if readout=='frontier' else budget_dir
-        if readout in BUDGETS and (n or readout in ('subband','witness')) and decisions is None:
+        if readout in BUDGETS and (n or readout in ('subband','witness','cycle')) and decisions is None:
             raise ValueError('Matching budget policy directory required')
         if readout in WAVE and wave_dir is None:
             raise ValueError('Waveform state directory required')
@@ -64,7 +64,7 @@ class Registration:
                 raise ValueError('The readout requires raw received records')
             if readout in BUDGETS:
                 frontiers.append(BUDGETS[readout].load(
-                    Path(decisions)/f"{'spectral' if readout=='guard' else readout}-{number}.npz",h) if number or readout in ('subband','witness') else None)
+                    Path(decisions)/f"{'spectral' if readout=='guard' else readout}-{number}.npz",h) if number or readout in ('subband','witness','cycle') else None)
             if len(h.names)!=6+number:
                 raise ValueError('State belongs to another stage')
             if not number and readout=='admission':
@@ -115,7 +115,7 @@ class Registration:
             waves += (scalr_wave.Wave.append(data,iq,waves[-1]),)
         frontiers = self.frontiers
         if self.readout in BUDGETS:
-            frontiers += (BUDGETS[self.readout].fit(data if self.readout in ('spectral','guard','subband','witness') else chain,waves[-1]),)
+            frontiers += (BUDGETS[self.readout].fit(data if self.readout in ('spectral','guard','subband','witness','cycle') else chain,waves[-1]),)
         return Registration(chain,self.policies+(policy,),self.readout,corrections,waves,frontiers)
 
     def predict_one(self,mapped):
@@ -129,7 +129,9 @@ class Registration:
             result = scalr_quality.predict_one(self.methods,states,mapped)
         elif self.readout in WAVE:
             states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
-            if self.readout=='witness':
+            if self.readout=='cycle':
+                result = scalr_cycle.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
+            elif self.readout=='witness':
                 result = scalr_witness.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
             elif self.readout=='subband':
                 result = scalr_subband.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
