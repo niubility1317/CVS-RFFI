@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def arms(cfg):
+    if cfg.get('solver')=='cohort':
+        from .milkr.scalr_cohort import NAMES
+        return (*arms(dict(cfg,solver='local')), *NAMES)
     if cfg.get('solver')=='cold':
         from .milkr.scalr_cold import MODES as cold_modes
         return cold_modes
@@ -86,7 +89,11 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
-        require(set(entry['files']) == set(ARMS).union([] if n else ['A0']), 'Incomplete R18')
+        parent = arms(dict(cfg,solver='local')) if cfg.get('solver')=='cohort' else ARMS
+        require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
+        if cfg.get('solver')=='cohort' and not n:
+            from .milkr.scalr_cohort import NAMES
+            entry['files'].update({a:entry['files']['parallel'] for a in NAMES})
         if cfg.get('solver') == 'local' and not n:
             from .milkr.scalr_local import ARMS as candidates
             entry['files'].update({a:entry['files']['parallel'] for a in candidates})
@@ -126,7 +133,12 @@ def predict(config, index, path):
     heads, parallels, specs, rows, fits = [], [], [], [], []
     transfer = cfg.get("previous_predictions")
     local = cfg.get('solver') == 'local'
-    if local:
+    cohort = cfg.get('solver')=='cohort'
+    if cohort:
+        from .milkr import scalr_local as t20, scalr_cohort as t22
+        parent_dir = task_dir(Path(rt['project'])/'runs'/transfer, path, u)
+        policies = []
+    elif local:
         from .milkr import scalr_local as t20
     elif transfer:
         from .milkr import scalr_transfer as t19
@@ -142,12 +154,38 @@ def predict(config, index, path):
             columns = head_columns(read(rt['source_contract'])['classes'], classes)
         specs.append(spec)
         tic = perf_counter()
-        f = mapping(reader, bridge, engine, columns, task['support_x'][cut:], cfg['shots'])
-        x, p = coordinates(f), f['teacher_probs']
+        if not cohort:
+            f = mapping(reader, bridge, engine, columns, task['support_x'][cut:], cfg['shots'])
+            x, p = coordinates(f), f['teacher_probs']
         y, ids = task['support_y'][cut:], task['support_ids'][cut:]
         feature_s = perf_counter()-tic
         states = {}
-        if local:
+        if cohort:
+            source = parent_dir/f'local-{n}.npz'
+            tic = perf_counter()
+            states = t20.Step.load(source,heads)
+            require(states.version == transfer+'/'+path+'/'+sid and tuple(classes)==states.names
+                    and states.ids==tuple(map(str,task['support_ids']))
+                    and np.array_equal(states.y,task['support_y']) and states.fixed==fixed,
+                    'Mismatched historical support, source or path')
+            reload_s = perf_counter()-tic
+            tic = perf_counter()
+            if n:
+                policy = t22.Policy.fit(heads+[states])
+                fit_s = perf_counter()-tic
+                file = out/f'cohort-{n}.npz'
+                t22.save(file,policy,states.version)
+                policies.append(t22.load(file,states.version))
+                delta = file.stat().st_size
+                diag = dict(valid=policy.valid, displaced=policy.displaced, blocked=policy.blocked,
+                            eligible=policy.eligible, cap=policy.cap)
+            else:
+                policies.append(None)
+                delta, fit_s, diag = 0, 0., {}
+            fits.append(dict(n=n,mode='cohort',reload_s=reload_s,fit_s=fit_s,new_rows=len(y),
+                             feature_source='R20 same support state',bytes=source.stat().st_size+delta,
+                             policy_bytes=delta,**diag))
+        elif local:
             tic = perf_counter()
             current = t20.Step.register(classes, f, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
                                         fixed, heads)
@@ -207,12 +245,21 @@ def predict(config, index, path):
         require((pos[q] >= 0).all() and len(q)==spec['query_count'], 'Unexpected complement')
         names = spec['registered_classes']
         pending = set(arms(cfg))-set(row['files'])
+        if cohort and not t:
+            require(not pending, 'B must reuse the same prediction')
+            continue
         buffers = {a: [] for a in pending}
         for start in range(0, len(q), rt['decision_batch']):
             take = pos[q[start:start+rt['decision_batch']]]
             batch = subset(f, take)
             bx, bp = coordinates(batch), batch['teacher_probs']
-            if local:
+            if cohort:
+                scores, _, _ = t22.infer(heads[:t+1], policies[:t+1], batch)
+                if start == 0:
+                    result = t22.predict_one(heads[:t+1], policies[:t+1], subset(batch,np.array([0])))
+                    require(np.allclose(result['scores'],scores['cohort'][0],atol=1e-8,rtol=0),
+                            'R22 single/batch drift')
+            elif local:
                 scores, _, _ = t20.infer(heads[:t+1], batch)
                 if start == 0:
                     result = t20.predict_one(heads[:t+1], subset(batch, np.array([0])))
