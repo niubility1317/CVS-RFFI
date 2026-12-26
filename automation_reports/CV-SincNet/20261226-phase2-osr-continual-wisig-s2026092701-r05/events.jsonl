@@ -1,0 +1,15 @@
+{"at": "2026-12-26T07:58:38+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T07:59:20+00:00", "status": "LOCAL_VERIFIED", "note": "源端物理契约、跨日配对、冻结接口与隔离检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:59:26+00:00", "status": "LANDED", "note": "VERIFIED。N607 归档、独立根目录、实际编译结果已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:59:43+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1281165。源端 raw 1281193、DURA 1281196，两路真实模型检查通过，各 2160 条源视图已构建。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:59:44+00:00", "status": "RUNNING", "note": "物理 0，PID 1281193，源端已开始。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:59:44+00:00", "status": "RUNNING", "note": "物理 1，PID 1281196，源端已开始。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:00:02+00:00", "status": "TRAINING_COMPLETE", "note": "冻结 800 步，留出配对准确率线性 80.79%、神经 80.03%，已 execv 切换预测进程。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:00:02+00:00", "status": "TRAINING_COMPLETE", "note": "冻结 800 步，留出配对准确率线性 89.76%、神经 90.91%，已 execv 切换预测进程。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:00:02+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED 两路各 800 步已冻结，当前预测进程未携带源数据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:01:24+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 查询完成，8 个规则。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:01:24+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 查询完成，8 个规则。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:01:24+00:00", "status": "ANALYZED", "note": "末阶段 C 89.10%、R 17.92%，未通过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:01:24+00:00", "status": "ANALYZED", "note": "末阶段 C 89.90%、R 29.38%，未通过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:01:24+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已回读训练完整曲线、两份源模型、八个开集状态和全量分层结果。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:01:24+00:00", "status": "ANALYZED", "note": "双路六类主方法 AUROC 84.63%，增至 26 类为 62.83%，P0 未通过。", "evidence": ["results/status.json"], "row_id": null}

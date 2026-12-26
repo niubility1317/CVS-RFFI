@@ -1,0 +1,89 @@
+"""Compare OSR research versions without choosing an operating point from query scores."""
+import csv
+import json
+from pathlib import Path
+
+RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,6)]
+BASE = Path('automation_reports/CV-SincNet')
+METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习']
+
+
+def build():
+    rows, links = [], []
+    for rid,name in zip(RUNS,METHODS,strict=True):
+        folder = BASE/rid
+        status = json.loads((folder/'results/status.json').read_text('utf8'))
+        assert status['complete'] and status['queries']==1728 and status['builder']['receiver']=='1-20'
+        links.append(dict(ver=rid[-3:],title=name,folder='../'+str(folder),primary=status['primary']))
+        with (folder/'results/metrics.csv').open(encoding='utf-8-sig') as f:
+            for a in csv.DictReader(f):
+                rows.append(dict(ver=rid[-3:],path=a['path'],n=int(a['n']),arm=a['arm'],primary=a['arm']==status['primary'],
+                    subset=a['subset'],**{k:float(a[k]) if a[k] else None for k in
+                        ['B','C','A','W','loss','R','H','auc','oscr','fixed_delta','near_reject','joint','upper_R']}))
+    assert len({(r['ver'],r['arm'],r['path'],r['subset'],r['n']) for r in rows})==len(rows)
+    all_rows = [r for r in rows if r['subset']=='all']
+    assert len(all_rows)==256
+    for path in ('raw','dura'):
+        for n in (6,11,16,26):
+            group = [r for r in all_rows if r['path']==path and r['n']==n]
+            assert len(group)==32 and len({r['B'] for r in group})==1
+            assert all(r['auc']+1e-9>=r['C']*r['R'] for r in group)
+    dest = Path('docs/OSR_DEVELOPMENT_20261226.html')
+    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links),ensure_ascii=False,
+                    separators=(',',':'),allow_nan=False).replace('<',r'\u003c')),encoding='utf8')
+
+
+HTML = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiSig 开放注册 · 四轮配对实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152d3b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px}
+h1{font-size:32px;margin:5px 0}h2{font-size:20px;margin:24px 0 8px}p{color:#455e6e;margin:6px 0 12px}
+small{color:#587384;letter-spacing:.5px}select{padding:7px 10px;background:white;border:1px solid #b7c9d0;border-radius:5px}
+nav{display:flex;flex-wrap:wrap;gap:16px;margin:17px 0}label{display:flex;gap:6px;align-items:center}
+section{border-radius:9px;overflow:auto;border:1px solid #dde6eb;background:white}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+td,th{padding:8px 11px;text-align:right;border-bottom:1px solid #e3eaef}td:first-child,th:first-child{text-align:left}
+th{background:#e5ecf1;color:#325667}tr.focus{background:#e6f5f3}tr:hover{background:#edf3fb}
+#result{background:#113449;color:white;padding:16px;border-radius:8px}#result b{color:#97eed2}
+a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;gap:20px;flex-wrap:wrap}
+.graph{display:flex;min-width:245px;align-items:center;gap:12px}.bar{width:170px;position:relative;height:10px;background:#e2e9ed}
+.mark{height:10px;background:#137b75}.line{position:absolute;height:16px;width:2px;top:-3px;background:#d55a35}
+</style><main><small>OSR　/　WiSig　/　RX 1-20　/　5-shot　/　2026-12-26</small>
+<h1>注册库从 6 台扩到 26 台后，拒识有多难？</h1>
+<p>4 轮实验共用 1,728 条查询、10 台全程未知设备和原 R42 提名。32 个方法行包括重复对照，256 个工作点共享同一开发面板。</p>
+<nav><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
+<label>注册数量<select id="n"><option>26</option><option>16</option><option>11</option><option>6</option></select></label>
+<label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部 32 行</option><option value="primary">仅预登记主版</option></select></label></nav>
+<div id="result"></div>
+<h2>每轮预登记主版</h2><p>数值以 % 计。正确损失为闭集正确率减正确接收率，固定误收变化与正确损失均为百分点。联合成功指同一记录从拒绝变为正确接收。</p>
+<section id="top"></section>
+<h2>在同一输入与切片下，分数的排序上限</h2>
+<p>橙色竖线对应 81% 和 90%。左栏检查 AUROC 必要条件，右栏只在满足已知接收至少 90%、正确损失至多 2 个百分点的门限上求未知拒识率上限。两列分别取最大值，仅用于诊断。</p>
+<section id="limits"></section>
+<h2>各方法的同一工作点</h2><p>蓝绿色底行为事先登记的主版。所有控制项均使用支持集或独立源端确定的工作点。分场景仅统计实际出现的设备。</p>
+<section id="detail"></section><h2>原始报告与状态</h2><div id="links" class="links"></div>
+<p>本页只汇总已曝光开发结果。多接收机、多种子及独立注册顺序的正式确认尚未完成。相同物理记录上的重复方法和注册阶段不增加独立样本数。</p>
+</main><script id="data" type="application/json">DATA_JSON</script><script>
+const $=k=>document.getElementById(k),{rows,links}=JSON.parse($('data').textContent)
+$('subset').innerHTML=[...new Set(rows.map(r=>r.subset))].map(x=>'<option value="'+x+'">'+(x==='all'?'全部日期与场景':x)+'</option>').join('')
+$('links').innerHTML=links.map(x=>'<div>'+x.ver+' '+x.title+'　<a href="'+x.folder+'/compare.html">交互表</a> · <a href="'+x.folder+'/report.md">报告</a></div>').join('')
+const pct=x=>x==null?'—':(x*100).toFixed(2),max=(r,k)=>Math.max(...r.map(x=>x[k]??0))
+function table(id,head,entries){
+ $(id).innerHTML='<table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+entries.map(([hi,...row])=>'<tr class="'+(hi?'focus':'')+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function bar(x,t){return '<div class="graph"><div class="bar"><div class="mark" style="width:'+100*x+'%"></div><div class="line" style="left:'+t+'%"></div></div>'+pct(x)+'</div>'}
+function update(){
+ const q=rows.filter(x=>x.path===$('path').value&&x.subset===$('subset').value),n=+$('n').value,now=q.filter(x=>x.n===n)
+ const pass=now.filter(x=>x.C>=.9&&x.R>=.9&&x.loss!=null&&x.loss<=.02)
+ $('result').innerHTML='<b>'+n+' 类　'+pass.length+' / '+now.length+' 行同时达标</b>　关闭拒识的正确率 '+pct(now[0].B)+'%，在已知侧两项约束下最高可达的经验未知拒识率 '+pct(max(now,'upper_R'))+'%。'
+ table('top',['路线','已知接收','正确接收','接收错认','正确损失','未知拒识','近邻拒识','固定误收变化','联合成功','开集 H'],now.filter(x=>x.primary).map(x=>[false,x.ver+' '+links.find(a=>a.ver===x.ver).title,...[x.C,x.A,x.W,x.loss,x.R,x.near_reject,x.fixed_delta,x.joint,x.H].map(pct)]))
+ table('limits',['类别数','最高 AUROC','约束下最高拒识率','闭集正确率'],[6,11,16,26].map(i=>{const g=q.filter(x=>x.n===i);return [i===n,i,bar(max(g,'auc'),81),bar(max(g,'upper_R'),90),pct(g[0].B)]}))
+ table('detail',['轮次与方法','已知接收','正确接收','接收错认','正确损失','未知拒识','AUROC','OSCR','开集 H','拒识上限'],now.filter(x=>x.primary||$('scope').value==='all').map(x=>[x.primary,x.ver+'　'+x.arm,...[x.C,x.A,x.W,x.loss,x.R,x.auc,x.oscr,x.H,x.upper_R].map(pct)]))
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=update);update()
+</script></html>"""
+
+
+if __name__=='__main__':
+    build()

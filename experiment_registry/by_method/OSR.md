@@ -10,3 +10,4 @@
 |持续注册开集拒识 · 留接收机首次配对|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r02/report.md)|
 |OSR 整类留出与多视图身份验证|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r03/report.md)|
 |OSR 新增身份驱动的条件扩张|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r04/report.md)|
+|OSR 源接收机留出与跨日验证器迁移|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r05/report.md)|
