@@ -115,7 +115,12 @@ class Recovery(nn.Module):
     def synthesize(self,encoded):
         z,rot,h,ix = encoded
         weight = torch.view_as_complex(self.weight)[ix]
-        removed = (h[:,None,:] @ weight).squeeze(1)
+        # The local CPU complex batched GEMV can corrupt the second packet when
+        # running on two threads. Contract over the input coordinate explicitly.
+        if h.device.type=="cpu":
+            removed = (h[:,:,None]*weight).sum(1)
+        else:
+            removed = (h[:,None,:] @ weight).squeeze(1)
         change = -(removed @ self.basis.mH)*rot.conj()
         unit = z/rms(z)
         change = change-unit*(unit.conj()*change).mean(1,True)

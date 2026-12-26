@@ -6,6 +6,21 @@ import covariance_iq_run as r
 
 
 class Tests(unittest.TestCase):
+    def test_every_complex_product_matches_single_packet(self):
+        torch.set_num_threads(2)
+        torch.manual_seed(173)
+        net=q.Recovery("WNR1",nn.Identity(),256)
+        net.weight.normal_()
+        net.basis[:64]=torch.eye(64,dtype=torch.complex64)
+        z=torch.randn(12,256,dtype=torch.complex64)
+        h=torch.randn(12,64,dtype=torch.complex64)
+        parts=(z,torch.ones_like(z),h,torch.arange(12)%4)
+        ref=torch.cat([net.synthesize(tuple(p[i:i+1] for p in parts)) for i in range(12)])
+        for n in (2,12):
+            batch=tuple(p[:n].contiguous() for p in parts)
+            for _ in range(32):
+                torch.testing.assert_close(net.synthesize(batch),ref[:n],rtol=1.e-5,atol=1.e-6)
+
     def test_repeat_covariance(self):
         torch.set_num_threads(2)
         torch.manual_seed(19)
