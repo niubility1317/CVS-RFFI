@@ -30,6 +30,9 @@ def run(path,config):
         from .calendar import Calendar as Model,ARMS,source_fit,Extract,train as train_calendar
     elif twins:
         from .twins import Twins as Model,ARMS,source_fit,Extract,train as train_twins
+    elif cfg['verifier']=='precision':
+        from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
+        from .spectral import extract
     elif cfg['verifier']=='tangent':
         from .tangent import Tangent as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='window':
@@ -42,7 +45,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -76,10 +79,13 @@ def run(path,config):
                                cfg['twin_seed'],cfg['twin_epochs'],out)
         extract = Extract(out)
     feature = descriptors(inputs,ix[train])
+    if cfg['verifier']=='precision':
+        feature,run_info = fit_space(feature,rx[train],day[train],y[train],out)
+        extract = Extract(out)
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','twins','calendar') else 'fusion'
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','precision','twins','calendar') else 'fusion'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']==source and base['path']=='paired' and base['parent']==cfg['parent']
