@@ -33,6 +33,8 @@ def run(path,config):
     elif cfg['verifier']=='precision':
         from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
         from .spectral import extract
+    elif cfg['verifier']=='relative':
+        from .relative import Relative as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='tangent':
         from .tangent import Tangent as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='window':
@@ -45,7 +47,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -84,8 +86,8 @@ def run(path,config):
         extract = Extract(out)
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','precision','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','precision','twins','calendar') else 'fusion'
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','precision','twins','calendar') else 'fusion'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']==source and base['path']=='paired' and base['parent']==cfg['parent']

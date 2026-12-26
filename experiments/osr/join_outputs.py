@@ -39,6 +39,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='precision':
         from .precision import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='relative':
+        from .relative import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='tangent':
         from .tangent import SPACE as space,ARMS as arms
         groups = 4
@@ -103,6 +106,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .twins import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='precision':
         from .precision import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='relative':
+        from .relative import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='tangent':
         from .tangent import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='window':
@@ -144,7 +149,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
