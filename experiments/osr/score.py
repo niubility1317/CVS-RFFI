@@ -1,0 +1,155 @@
+"""Separate truth-side process. No functions here are imported by the predictor."""
+from pathlib import Path
+
+import numpy as np
+
+from experiments.pamf_phase2_practical.io import read, require, write
+from .verifier import ARMS,PRIMARY
+
+
+def weights(y,mask):
+    labels,inv,count = np.unique(y[mask],return_inverse=True,return_counts=True)
+    w = np.zeros(len(y))
+    if len(labels):
+        w[mask] = 1/(len(labels)*count[inv])
+    return w
+
+
+def macro(y,mask,event):
+    return float(weights(y,mask)@event) if mask.any() else None
+
+
+def ranking(score,k,u,correct):
+    # Descending, group ties BEFORE integrating. Equal class weight on each side.
+    if not k.any() or not u.any():
+        return dict(auc=None,oscr=None,upper_R=None)
+    order = np.argsort(-score,kind='stable')
+    ends = np.r_[np.diff(score[order])!=0,True]
+    def curve(a):
+        return np.r_[0.,np.cumsum(a[order])[ends]]
+    x,c,a = curve(u),curve(k),curve(k*correct)
+    def area(t):
+        return float(np.clip(np.diff(x)@((t[1:]+t[:-1])/2),0,1))
+    # Descriptive envelope only. Do not export or select a threshold.
+    ok = (c>=.90-1e-12)&(a>=k@correct-.02-1e-12)
+    return dict(auc=area(c),oscr=area(a),upper_R=float(np.clip(1-x[ok].min(),0,1)))
+
+
+def metrics(y,n,pred,score,near,last,prev,end):
+    known = y<n
+    unk = ~known
+    k,u = weights(y,known),weights(y,unk)
+    hit,accept = pred==y,score>=0
+    role = {'old':y<6,'history':(y>=6)&(y<last),'batch':(y>=last)&known if last else y<0,
+            'future':unk&(y<end),'permanent':y>=end,'near':np.isin(y,near)&unk}
+    B,C,A = [float(k@e) if known.any() else None for e in (hit,accept,hit&accept)]
+    R = macro(y,unk,~accept)
+    W = macro(y,known,accept&~hit)
+    out = dict(B=B,C=C,A=A,W=W,R=R,loss=None if B is None else B-A,
+               FR=macro(y,known,~accept),FAR=macro(y,unk,accept),known=int(known.sum()),unknown=int(unk.sum()),
+               H=None if A is None or R is None else (2*A*R/(A+R) if A+R else 0.),
+               **ranking(score,k,u,hit))
+    for name,mask in role.items():
+        out[name] = dict(count=int(mask.sum()),devices=len(np.unique(y[mask])),
+            accept=macro(y,mask,accept),correct=macro(y,mask,accept&hit) if name in ('old','history','batch') else None,
+            reject=macro(y,mask,~accept))
+    if prev is not None:
+        prior,prior_hit = prev
+        moved = role['batch']
+        fixed = role['permanent']
+        out.update(before=macro(y,moved,~prior),joint=macro(y,moved,~prior&accept&hit),
+            near_to_batch=macro(y,role['near'],accept&(pred>=last)),
+            fixed_delta=macro(y,fixed,accept.astype(float)-prior),
+            fixed_added=int((fixed&accept&~prior).sum()),fixed_removed=int((fixed&~accept&prior).sum()),
+            retained=int(((y<last)&prior&prior_hit&accept&hit).sum()),
+            lost=int(((y<last)&prior&prior_hit&~(accept&hit)).sum()))
+    return out
+
+
+def verify_predictions(root,cfg):
+    ids = None
+    result = {}
+    for path in cfg['paths']:
+        done = read(root/path/'complete.json')
+        require(done['path']==path and done['model_seed']==cfg['seed'] and not done['truth_read']
+                and not done['query_fit'] and [r['split'] for r in done['records']]==cfg['splits'],
+                'Incomplete prediction row')
+        for n,sid in zip(cfg['stages'],cfg['splits'],strict=True):
+            with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                p,s,q = f['y'],f['score'],f['ids']
+                if ids is None:
+                    ids = q
+                require(str(f['split'])==sid and tuple(f['arms'])==ARMS and len(q)==len(set(q))
+                        and np.array_equal(ids,q) and p.shape==(len(q),) and ((0<=p)&(p<n)).all()
+                        and f['logits'].shape==(len(q),n) and np.isfinite(f['logits']).all()
+                        and np.all(f['logits'][np.arange(len(q)),p]==f['logits'].max(1))
+                        and s.shape==(len(q),len(ARMS)) and np.isfinite(s).all(),'Prediction mismatch')
+                result[path,n] = (p,s)
+    return ids,result
+
+
+def score(root,cfg):
+    ids,results = verify_predictions(root,cfg)
+    truth = read(root/'private/truth.json')
+    index = {r['id']:r for r in truth['queries']}
+    require(len(index)==len(truth['queries'])==len(ids) and set(ids)==set(index),'Truth coverage differs')
+    y,day,scene = [np.array([index[i][name] for i in ids]) for name in ('y','day','scene')]
+    require(set(y)==set(range(len(truth['roster']))),'Missing development device')
+    subsets = {'all':np.ones(len(y),bool)}
+    for field in (day,scene):
+        subsets.update({str(v):field==v for v in np.unique(field)})
+    rows,devices,pairs = [],[],[]
+    for path in cfg['paths']:
+        previous = {}
+        last = 0
+        for n in cfg['stages']:
+            p,s = results[path,n]
+            known = y<n
+            hit = p==y
+            for j,arm in enumerate(ARMS):
+                a = s[:,j]>=0
+                for label,m in subsets.items():
+                    prior = previous.get((label,arm))
+                    out = metrics(y[m],n,p[m],s[m,j],truth['near'][str(n)],last,prior,cfg['stages'][-1])
+                    rows.append(dict(path=path,n=n,arm=arm,subset=label,**out))
+                    previous[label,arm] = a[m],hit[m]
+                for c,name in enumerate(truth['roster']):
+                    m = y==c
+                    role = ('old' if c<6 else 'history' if c<last else 'batch' if c<n
+                            else 'future' if c<cfg['stages'][-1] else 'permanent')
+                    devices.append(dict(path=path,n=n,arm=arm,tx=name,role=role,count=int(m.sum()),
+                       B=float(hit[m].mean()) if c<n else None,A=float((hit&a)[m].mean()) if c<n else None,
+                       C=float(a[m].mean()),R=float((~a)[m].mean()) if c>=n else None))
+                for control in (['cosine','mahal','ratio','mixture','schur','robust_fixed','robust_global']
+                                if arm==PRIMARY else []):
+                    b = s[:,ARMS.index(control)]>=0
+                    pairs.append(dict(path=path,n=n,arm=arm,control=control,
+                        corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
+                        prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
+                        prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            last = n
+    for n in cfg['stages']:
+        r,rs = results['raw',n]
+        d,ds = results['dura',n]
+        for j,arm in enumerate(ARMS):
+            good = lambda pred,s: np.where(y<n,(y==pred)&(s[:,j]>=0),s[:,j]<0)
+            u,v = good(r,rs),good(d,ds)
+            pairs.append(dict(path='dura',n=n,arm=arm,control='raw_same_arm',
+                        known_gain=int(((y<n)&v&~u).sum()),known_loss=int(((y<n)&u&~v).sum()),
+                        unknown_gain=int(((y>=n)&v&~u).sum()),unknown_loss=int(((y>=n)&u&~v).sum())))
+    target = [r for r in rows if r['arm']==PRIMARY and r['subset']=='all']
+    passed = all(r['C']>=.90 and r['R'] is not None and r['R']>=.90 and r['loss']<=.02 for r in target)
+    out = root/'summary'
+    out.mkdir()
+    write(out/'metrics.json',rows)
+    write(out/'devices.json',devices)
+    write(out/'pairs.json',pairs)
+    write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
+         P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
+         costs={p:read(root/p/'complete.json') for p in cfg['paths']},builder=read(root/'built.json')))
+    print('SCORED',len(ids),len(rows),passed,flush=True)
+
+
+if __name__=='__main__':
+    cfg = read('configs/osr_r01.json')
+    score(Path.cwd().parents[1]/'runs'/cfg['run_id'],cfg)
