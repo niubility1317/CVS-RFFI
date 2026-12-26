@@ -1,0 +1,10 @@
+{"at": "2026-12-26T09:04:59+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:05:25+00:00", "status": "LOCAL_VERIFIED", "note": "10 项测试通过。固定局部极值、两种秩与最终逆序检验。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:05:34+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:05:54+00:00", "status": "RUNNING", "note": "VERIFIED。N607 物理 0/1，源模型和路径检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:06:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "原始受扰 4×1728 和最终逆序重放完成。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:06:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "恢复 4×1728 和最终逆序重放完成。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:07:16+00:00", "status": "ANALYZED", "note": "末轮逆序重建改判数为零，未知拒识 11.88%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:07:16+00:00", "status": "ANALYZED", "note": "末轮逆序零改判。局部尾部降低总体排序，极值对照已知接收过低。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:07:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。双路 8 份状态加载完成，逆序预测、原始对照、评分和交互表齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:07:17+00:00", "status": "ANALYZED", "note": "拒识器最终边界对注册逆序稳定。提升新增设备接收伴随未知误收增加，未达 P0。", "evidence": ["results/status.json"], "row_id": null}
