@@ -8,3 +8,4 @@
 |---|---|---|
 |持续注册开集拒识 · 留接收机首次配对|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r01/report.md)|
 |持续注册开集拒识 · 留接收机首次配对|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r02/report.md)|
+|OSR 整类留出与多视图身份验证|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r03/report.md)|

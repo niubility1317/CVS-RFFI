@@ -1,0 +1,265 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "open_update",
+  "P0_development": false,
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 8,
+  "costs": {
+    "raw": {
+      "path": "raw",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.2953954730182886,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.11010305862873793,
+          "calibration": [
+            0.9,
+            0.43333333333333335,
+            0.7533333333333333,
+            1.2094511216508794,
+            -1.5372480084079665
+          ],
+          "osr_bytes": 1230792,
+          "osr_runtime_arrays": 2009272,
+          "b1_median_ms": 197.81841430813074,
+          "b1_p95_ms": 239.51897765509784,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 5.333264406770468,
+          "decision_s": 0.1917423065751791,
+          "query_count": 1728,
+          "peak_cuda_mib": 52.0
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.26182191632688046,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.319425911642611,
+          "calibration": [
+            0.8909090909090909,
+            0.4,
+            0.7937190082644628,
+            0.6191721327197979,
+            -1.793811157390606
+          ],
+          "osr_bytes": 2254792,
+          "osr_runtime_arrays": 3648392,
+          "b1_median_ms": 206.55472157523036,
+          "b1_p95_ms": 247.3966925404966,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.2694598976522684,
+          "query_count": 1728,
+          "peak_cuda_mib": 52.0
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.26494925282895565,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.6603756649419665,
+          "calibration": [
+            0.9,
+            0.3125,
+            0.79109375,
+            0.18024818780522067,
+            -1.9547441122848177
+          ],
+          "osr_bytes": 3278792,
+          "osr_runtime_arrays": 5287512,
+          "b1_median_ms": 207.74096716195345,
+          "b1_p95_ms": 248.40489998459813,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.36547956243157387,
+          "query_count": 1728,
+          "peak_cuda_mib": 52.0
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.2446987396106124,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 2.09866975992918,
+          "calibration": [
+            0.9,
+            0.2153846153846154,
+            0.7416568047337279,
+            -0.05712784876238619,
+            -1.7268000024215981
+          ],
+          "osr_bytes": 5326792,
+          "osr_runtime_arrays": 8565752,
+          "b1_median_ms": 202.5078684091568,
+          "b1_p95_ms": 223.60220323316753,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.5380795709788799,
+          "query_count": 1728,
+          "peak_cuda_mib": 52.0
+        }
+      ],
+      "query_fit": false,
+      "truth_read": false,
+      "model_seed": 2026092701,
+      "arms": [
+        "bayes_id",
+        "bayes_pool",
+        "pair_max",
+        "pair_mix",
+        "local_tail",
+        "frozen",
+        "global",
+        "open_update"
+      ],
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461"
+    },
+    "dura": {
+      "path": "dura",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.7737443977966905,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.11191746033728123,
+          "calibration": [
+            0.9,
+            0.6333333333333333,
+            0.85,
+            1.2688709581622837,
+            -1.4111590651737218
+          ],
+          "osr_bytes": 1230792,
+          "osr_runtime_arrays": 2009272,
+          "b1_median_ms": 166.2705149501562,
+          "b1_p95_ms": 178.5417601466179,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 5.447145939804614,
+          "decision_s": 0.1908158054575324,
+          "query_count": 1728,
+          "peak_cuda_mib": 738.0
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.7071605455130339,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.3134262654930353,
+          "calibration": [
+            0.8909090909090909,
+            0.45454545454545453,
+            0.8033057851239669,
+            1.2135830348774963,
+            -2.5609688073355894
+          ],
+          "osr_bytes": 2254792,
+          "osr_runtime_arrays": 3648392,
+          "b1_median_ms": 197.09596130996943,
+          "b1_p95_ms": 214.23117695376277,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.281985935755074,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.17347330693155527,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 0.6584157655015588,
+          "calibration": [
+            0.9,
+            0.4875,
+            0.82125,
+            1.155419323631896,
+            -2.5995883504269655
+          ],
+          "osr_bytes": 3278792,
+          "osr_runtime_arrays": 5287512,
+          "b1_median_ms": 179.57305302843451,
+          "b1_p95_ms": 196.8477908056229,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.36065260227769613,
+          "query_count": 1728,
+          "peak_cuda_mib": 1124.0
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.8677263492718339,
+          "r42_fit_s": 0.0,
+          "candidate_reused": true,
+          "osr_fit_s": 2.0430803960189223,
+          "calibration": [
+            0.9,
+            0.3923076923076923,
+            0.7957988165680473,
+            0.49921306617108335,
+            -2.3506762144832662
+          ],
+          "osr_bytes": 5326792,
+          "osr_runtime_arrays": 8565752,
+          "b1_median_ms": 177.96438885852695,
+          "b1_p95_ms": 201.95096004754302,
+          "b1_scope": "path+PAMF+verification; R42 decision reused",
+          "query_features_s": 0.0,
+          "decision_s": 0.5256263930350542,
+          "query_count": 1728,
+          "peak_cuda_mib": 1556.0
+        }
+      ],
+      "query_fit": false,
+      "truth_read": false,
+      "model_seed": 2026092701,
+      "arms": [
+        "bayes_id",
+        "bayes_pool",
+        "pair_max",
+        "pair_mix",
+        "local_tail",
+        "frozen",
+        "global",
+        "open_update"
+      ],
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-a2d039ff-1792-4222-2b47-140429e10f94"
+    }
+  },
+  "builder": {
+    "unique_physical": 2038,
+    "support": 130,
+    "query": 1728,
+    "reference": 180,
+    "compact_excluded": true,
+    "overlap": 0,
+    "receiver": "1-20",
+    "dates": [
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "neighborhood": "Independent RX24-12 clean 5-record FFT96 centroid, nearest quartile"
+  }
+}

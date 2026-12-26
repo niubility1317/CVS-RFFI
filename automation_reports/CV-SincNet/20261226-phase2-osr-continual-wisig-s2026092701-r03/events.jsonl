@@ -1,0 +1,10 @@
+{"at": "2026-12-26T07:44:48+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T07:45:15+00:00", "status": "LOCAL_VERIFIED", "note": "多视图留类。八项测试及独立合成边界验证通过，Git 远端已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:45:20+00:00", "status": "LANDED", "note": "N607 独立目录、单包 SHA、编译产物和配置已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:45:35+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1259760，GPU0 raw 1259798、GPU1 DURA 1259795，CWD、GPU UUID、命令行、显存、运行记录与日志增长通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:46:32+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 同条预测已固定，原 R42 提名不变。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:46:32+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 同条预测已固定，DURA 全程双路。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:46:32+00:00", "status": "ANALYZED", "note": "主版末阶段 R 23.75%，正确损失 1.44pp，开发未过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:46:32+00:00", "status": "ANALYZED", "note": "主版末阶段 R 30.21%，正确损失 3.37pp，开发未过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:46:32+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。64 行完整、576 个切片独立评分和 8 份真实拒识状态已重载检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:46:33+00:00", "status": "ANALYZED", "note": "未达 P0。末段 DURA 比上轮多正确接收 27 条、多拒绝未知 17 条。首次注册固定未知 FAR 上升 23.54pp。", "evidence": ["results/status.json"], "row_id": null}
