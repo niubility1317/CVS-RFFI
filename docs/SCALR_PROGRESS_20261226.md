@@ -1,0 +1,42 @@
+# SCALR 共享域信息与连续注册实验
+
+本页汇总已完成独立评分的开发实验。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。原观测与 DURA 双路恢复使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。
+
+## 各版主方法
+
+表中 H、召回、保持率用百分数表示，损失及差值单位为百分点。保持率列取各相邻阶段均值中的最小值。按预先声明的主版汇总，具体处理路径、阶段、消融、逐设备与逐场景结果可从报告进入。
+
+|版本|方法|输入|旧类|新类|H|对 R42|对 R13|旧类损失|旧类最低保持|历史新增最低保持|最差本批差|P0|
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+|[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|原观测|59.15|53.03|55.911|-3.797|-3.991|13.481|90.293|89.051|-2.985|未通过|
+|[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|原观测|61.66|54.58|57.901|-1.807|-2.000|13.437|85.805|87.726|-0.289|未通过|
+|[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|原观测|67.76|54.94|60.671|+0.963|+0.769|3.758|91.889|89.747|-0.255|未通过|
+|[R22](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/report.md)|[分批双向代价](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/comparison.html)|原观测|68.12|54.54|60.560|+0.852|+0.658|3.399|93.471|89.731|-2.956|未通过|
+|[R23](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/report.md)|[逐条删样本可靠性](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/comparison.html)|原观测|67.14|56.19|61.170|+1.462|+1.268|4.379|91.306|90.224|+0.295|未通过|
+|[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
+|[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
+|[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
+|[R22](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/report.md)|[分批双向代价](../automation_reports/CV-SincNet/20261226-phase2-scalr-cohort-mix03-s2026092701-r22/comparison.html)|DURA|80.74|64.02|71.387|+4.852|+0.470|3.876|95.943|90.149|-1.665|未通过|
+|[R23](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/report.md)|[逐条删样本可靠性](../automation_reports/CV-SincNet/20261226-phase2-scalr-resample-mix03-s2026092701-r23/comparison.html)|DURA|80.29|65.19|71.933|+5.398|+1.016|4.320|95.524|91.317|-0.654|未通过|
+
+## 跨身份域信息验证
+
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 和 R23 直接引用 R20 度量对照。
+
+|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
+|---|---:|---:|---:|---:|
+|[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/results/heldout.csv)|+0.473|-1.040|+0.754|-1.023|
+|[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/results/heldout.csv)|+0.272|-0.632|+0.781|-0.652|
+|[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/results/heldout.csv)|+4.258|-1.066|+1.914|+0.139|
+
+## C0 冷启动
+
+[独立报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-cold-mix03-s2026092701-r21/report.md) · [交互比较](../automation_reports/CV-SincNet/20261226-phase2-scalr-cold-mix03-s2026092701-r21/comparison.html)
+
+旧类目标支持始终为零，原 30 条保留记录也从查询排除。新类支持依次累计 25、50、100 条。原观测与 DURA 的主版末轮 H 分别为 42.011% 和 40.906%。该冷启动方案独立计分。
+
+## 评测范围
+
+P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。当前表仅覆盖单种子开发面板。各行在独立评分前冻结，评测数据与支持拟合分离。
+
+[统一注册和推理入口](SCALR_REGISTRATION_20261226.md)

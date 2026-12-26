@@ -1,0 +1,83 @@
+"""Build a cross-run reading guide from committed, independently scored development summaries."""
+import csv
+import json
+from pathlib import Path
+
+RUNS = (
+    ('R18','shared','stable','类内残差与历史分差'),
+    ('R19','transfer','continual','身份方向保护与校准'),
+    ('R20','local','local_full','多分支局部判别'),
+    ('R21','cold','contrast','零旧类支持'),
+    ('R22','cohort','cohort','分批双向代价'),
+    ('R23','resample','resample','逐条删样本可靠性'),
+)
+
+
+def records(root, key, number):
+    rid = f'20261226-phase2-scalr-{key}-mix03-s2026092701-{number.lower()}'
+    folder = root/'automation_reports/CV-SincNet'/rid
+    summary = folder/'results/summary.csv'
+    if not summary.exists():
+        return None
+    with summary.open(encoding='utf-8-sig') as f:
+        rows = {(r['path'],r['arm'],int(r['n'])):r for r in csv.DictReader(f)}
+    scores = json.loads((folder/'results/verdict.json').read_text(encoding='utf-8'))
+    return rid,rows,scores
+
+
+def render(root):
+    data = [(tag,arm,label,records(root,key,tag)) for tag,key,arm,label in RUNS]
+    data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
+    parts = ['# SCALR 共享域信息与连续注册实验',
+             '本页汇总已完成独立评分的开发实验。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。原观测与 DURA 双路恢复使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。',
+             '## 各版主方法',
+             '表中 H、召回、保持率用百分数表示，损失及差值单位为百分点。保持率列取各相邻阶段均值中的最小值。按预先声明的主版汇总，具体处理路径、阶段、消融、逐设备与逐场景结果可从报告进入。',
+             '|版本|方法|输入|旧类|新类|H|对 R42|对 R13|旧类损失|旧类最低保持|历史新增最低保持|最差本批差|P0|',
+             '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
+    for path, route in [('S0Q0','原观测'),('S1Q1','DURA')]:
+        for tag,arm,label,item in data:
+            if tag=='R21':
+                continue
+            rid,rows,scores = item
+            last = rows[path,arm,20]
+            v = scores[path]
+            ref = '../automation_reports/CV-SincNet/'+rid
+            parts.append(f'|[{tag}]({ref}/report.md)|[{label}]({ref}/comparison.html)|{route}|'
+                         f'{float(last["old"]):.2f}|{float(last["new"]):.2f}|{v["H"]:.3f}|'
+                         f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|'
+                         f'{min(v["old"]):.3f}|{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|'
+                         f'{"通过" if v["P0"] else "未通过"}|')
+    parts += ['', '## 跨身份域信息验证',
+              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 和 R23 直接引用 R20 度量对照。', '',
+              '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
+              '|---|---:|---:|---:|---:|']
+    for tag,arm,label,item in data:
+        if tag not in ('R18','R19','R20'):
+            continue
+        rid,_,v = item
+        values = [v[path][k] for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
+        parts.append(f'|[{tag}](../automation_reports/CV-SincNet/{rid}/results/heldout.csv)|'
+                     +'|'.join(f'{x:+.3f}' for x in values)+'|')
+    for tag,arm,label,item in data:
+        if tag!='R21':
+            continue
+        rid,_,v = item
+        parts += ['', '## C0 冷启动',
+                  f'[独立报告](../automation_reports/CV-SincNet/{rid}/report.md) · '
+                  f'[交互比较](../automation_reports/CV-SincNet/{rid}/comparison.html)',
+                  f'旧类目标支持始终为零，原 30 条保留记录也从查询排除。新类支持依次累计 25、50、100 条。'
+                  f'原观测与 DURA 的主版末轮 H 分别为 {v["S0Q0"]["H"]:.3f}% 和 {v["S1Q1"]["H"]:.3f}%。'
+                  '该冷启动方案独立计分。']
+    parts += ['', '## 评测范围',
+              'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。当前表仅覆盖单种子开发面板。各行在独立评分前冻结，评测数据与支持拟合分离。']
+    parts += ['', '[统一注册和推理入口](SCALR_REGISTRATION_20261226.md)']
+    text = []
+    for line in parts:
+        if text and line and text[-1] and not (line.startswith('|') and text[-1].startswith('|')):
+            text.append('')
+        text.append(line)
+    (root/'docs/SCALR_PROGRESS_20261226.md').write_text('\n'.join(text)+'\n',encoding='utf-8')
+
+
+if __name__=='__main__':
+    render(Path(__file__).resolve().parents[1])
