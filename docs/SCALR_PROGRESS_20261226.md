@@ -16,6 +16,7 @@
 |[R24](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/report.md)|[统一初始判别与准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/comparison.html)|原观测|68.01|55.18|60.920|+1.212|+1.019|5.986|93.464|91.826|-1.800|未通过|
 |[R25](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/report.md)|[双向误判修正](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/comparison.html)|原观测|66.62|56.54|61.162|+1.454|+1.260|4.897|91.234|89.573|+0.510|未通过|
 |[R27](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/report.md)|[类内可靠性与加权协方差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/comparison.html)|原观测|66.59|56.50|61.122|+1.414|+1.220|4.934|91.248|89.541|+0.505|未通过|
+|[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|原观测|68.81|61.59|64.996|+5.288|+5.095|2.710|91.514|89.643|+3.358|未通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -24,6 +25,7 @@
 |[R24](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/report.md)|[统一初始判别与准入](../automation_reports/CV-SincNet/20261226-phase2-scalr-admission-mix03-s2026092701-r24/comparison.html)|DURA|80.80|64.18|71.521|+4.986|+0.604|4.834|96.640|93.573|-3.739|未通过|
 |[R25](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/report.md)|[双向误判修正](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/comparison.html)|DURA|80.09|65.36|71.948|+5.413|+1.030|4.519|95.613|90.548|-0.310|通过|
 |[R27](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/report.md)|[类内可靠性与加权协方差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/comparison.html)|DURA|80.07|65.31|71.913|+5.378|+0.996|4.541|95.637|90.471|-0.310|通过|
+|[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|DURA|80.50|67.22|73.231|+6.696|+2.314|4.109|95.419|90.823|+0.909|通过|
 
 ## 独立复验
 
@@ -35,13 +37,14 @@
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/results/heldout.csv)|+0.473|-1.040|+0.754|-1.023|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/results/heldout.csv)|+0.272|-0.632|+0.781|-0.652|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/results/heldout.csv)|+4.258|-1.066|+1.914|+0.139|
+|[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/results/heldout.csv)|+3.867|+0.054|+0.166|+0.371|
 
 ## C0 冷启动
 
@@ -54,6 +57,8 @@
 [逐接收机五折统计](SCALR_SUPPORT_TRAJECTORIES_20261226.csv)只读取 R20 合法支持状态。每类留一条，剩余四条重建当轮和此前的判别器。末轮进一步在四条内重算删样一致性。数据中 missed_history 和 missed_arrivals 只统计本组首选正确却被另一组拦下的记录。
 
 复算命令为 `python -m tools.scalr_trajectory_diagnostics <R20本地支持目录> <新输出CSV>`。本地目录以 S0Q0 或 S1Q1、接收机、local-20.npz 组织。
+
+[波形支持诊断](SCALR_WAVE_SUPPORT_20261226.csv)使用同一物理记录的 R20 特征和 R28 波形投影状态。按每类留一比较六分支、复数投影、频谱及组合。复算命令为 `python -m tools.scalr_wave_support <local_artifacts目录> <新输出CSV>`。
 
 ## 评测范围
 

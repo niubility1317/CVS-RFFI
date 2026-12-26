@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_local, scalr_pressure, scalr_quality, scalr_resample
+from .milkr import scalr_admission, scalr_cohort, scalr_local, scalr_pressure, scalr_quality, scalr_resample, scalr_wave
 from .milkr.prior_fusion import head_columns
 
 
@@ -14,25 +14,32 @@ class Registration:
     policies: tuple
     readout: str
     corrections: tuple = ()
+    waves: tuple = ()
 
     @classmethod
     def start(cls, old_classes, mapped, labels, ids, *, path, version, fixed, readout):
         """Initialize B using this receiver's 30 old-class supports and its frozen source rule."""
-        if path not in ('S0Q0','S1Q1') or readout not in ('local_full','cohort','resample','admission','pressure','quality'):
+        if path not in ('S0Q0','S1Q1') or readout not in ('local_full','cohort','resample','admission','pressure','quality','wave'):
             raise ValueError('Unknown registration readout or input path')
+        if readout=='wave':
+            mapped = dict(mapped)
+            iq = mapped.pop('observed_iq')
         head = scalr_local.Step.register(old_classes,mapped,labels,ids,path,version,fixed,())
         first = scalr_resample.Committee.fit(head) if readout=='admission' else None
-        return cls((head,),(first,),readout,(None,) if readout in ('pressure','quality') else ())
+        waves = (scalr_wave.Wave.append(head,iq,None),) if readout=='wave' else ()
+        return cls((head,),(first,),readout,(None,) if readout in ('pressure','quality','wave') else (),waves)
 
     @classmethod
-    def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None, correction_dir=None):
+    def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None, correction_dir=None, wave_dir=None):
         """Inputs are individual receiver directories. n counts registered new classes."""
-        if readout not in ('local_full','cohort','resample','admission','pressure','quality') or n not in (0,5,10,20):
+        if readout not in ('local_full','cohort','resample','admission','pressure','quality','wave') or n not in (0,5,10,20):
             raise ValueError('Unrecognized readout or session')
         if readout!='local_full' and n and policy_dir is None:
             raise ValueError('A matching policy directory is required')
-        heads, policies, corrections = [], [], []
-        if readout in ('pressure','quality') and n and correction_dir is None:
+        heads, policies, corrections, waves = [], [], [], []
+        if readout=='wave' and wave_dir is None:
+            raise ValueError('Waveform state directory required')
+        if readout in ('pressure','quality','wave') and n and correction_dir is None:
             raise ValueError('Matching pressure correction files required')
         for number in (0,5,10,20):
             h = scalr_local.Step.load(Path(support_dir)/f'local-{number}.npz',heads)
@@ -50,18 +57,23 @@ class Registration:
                 policy = scalr_quality.Weights.load(Path(policy_dir)/f'quality-{number}.npz',h)
             else:
                 policy = scalr_resample.Committee.load(Path(policy_dir)/f'resample-{number}.npz',h)
-            if readout in ('pressure','quality'):
+            if readout in ('pressure','quality','wave'):
                 corrections.append(scalr_pressure.Pressure.load(
                     Path(correction_dir)/f'pressure-{number}.npz', h.version) if number else None)
+            if readout=='wave':
+                waves.append(scalr_wave.Wave.load(Path(wave_dir)/f'wave-{number}.npz',h))
             heads.append(h)
             policies.append(policy)
             if number==n:
                 break
-        return cls(tuple(heads),tuple(policies),readout,tuple(corrections))
+        return cls(tuple(heads),tuple(policies),readout,tuple(corrections),tuple(waves))
 
     def append(self,new_classes,mapped,labels,ids,*,version):
         """Return a new state. Provide only new support, labels in the expanded table."""
         h = self.methods[-1]
+        if self.readout=='wave':
+            mapped = dict(mapped)
+            iq = mapped.pop('observed_iq')
         data = scalr_local.Step.register(h.names+tuple(new_classes),mapped,labels,ids,h.path,
                                          version,h.fixed,self.methods)
         chain = self.methods+(data,)
@@ -74,9 +86,12 @@ class Registration:
         else:
             policy = scalr_resample.Committee.fit(data)
         corrections = self.corrections
-        if self.readout in ('pressure','quality'):
+        if self.readout in ('pressure','quality','wave'):
             corrections += (scalr_pressure.Pressure.fit(chain),)
-        return Registration(chain,self.policies+(policy,),self.readout,corrections)
+        waves = self.waves
+        if self.readout=='wave':
+            waves += (scalr_wave.Wave.append(data,iq,waves[-1]),)
+        return Registration(chain,self.policies+(policy,),self.readout,corrections,waves)
 
     def predict_one(self,mapped):
         """A mapped observation is a dict with one batch row per frozen C4/C8 feature."""
@@ -87,6 +102,9 @@ class Registration:
         elif self.readout=='quality':
             states = tuple(zip(self.policies,self.corrections,strict=True))
             result = scalr_quality.predict_one(self.methods,states,mapped)
+        elif self.readout=='wave':
+            states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
+            result = scalr_wave.predict_one(self.methods,states,mapped)
         elif self.readout=='pressure':
             result = scalr_pressure.predict_one(self.methods,self.policies,self.corrections,mapped)
         elif self.readout=='admission':
@@ -111,4 +129,5 @@ class Registration:
         if (engine is not None)!=(self.methods[-1].path=='S1Q1'):
             raise ValueError('Restoration must match the support path')
         columns = head_columns(list(source_classes),list(self.methods[0].names))
-        return self.predict_one(mapping(reader,bridge,engine,columns,signal[None],1))
+        return self.predict_one(mapping(reader,bridge,engine,columns,signal[None],1,
+                                        include_wave=self.readout=='wave'))

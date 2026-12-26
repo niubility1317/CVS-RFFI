@@ -13,6 +13,7 @@ RUNS = (
     ('R24','admission','admission','统一初始判别与准入'),
     ('R25','pressure','pressure','双向误判修正'),
     ('R27','quality','quality','类内可靠性与加权协方差'),
+    ('R28','wave','wave','波形投影与共享白化'),
 )
 
 
@@ -62,11 +63,11 @@ def render(root):
                   f'本次独立复验{"通过" if v["P0"] else "未通过"} P0。'
                   f'独立六分支留出度量中，加入新类残差后，留出旧类和本批分别变化 {v["heldout"]:+.3f} 和 {v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
-              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。', '',
+              '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20'):
+        if tag not in ('R18','R19','R20','R28'):
             continue
         rid,_,v = item
         values = [v[path][k] for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
@@ -85,6 +86,7 @@ def render(root):
     parts += ['', '## 支持集机制诊断',
               '[逐接收机五折统计](SCALR_SUPPORT_TRAJECTORIES_20261226.csv)只读取 R20 合法支持状态。每类留一条，剩余四条重建当轮和此前的判别器。末轮进一步在四条内重算删样一致性。数据中 missed_history 和 missed_arrivals 只统计本组首选正确却被另一组拦下的记录。',
               '复算命令为 `python -m tools.scalr_trajectory_diagnostics <R20本地支持目录> <新输出CSV>`。本地目录以 S0Q0 或 S1Q1、接收机、local-20.npz 组织。',
+              '[波形支持诊断](SCALR_WAVE_SUPPORT_20261226.csv)使用同一物理记录的 R20 特征和 R28 波形投影状态。按每类留一比较六分支、复数投影、频谱及组合。复算命令为 `python -m tools.scalr_wave_support <local_artifacts目录> <新输出CSV>`。',
               '', '## 评测范围',
               'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。']
     parts += ['', '[统一注册和推理入口](SCALR_REGISTRATION_20261226.md)']
