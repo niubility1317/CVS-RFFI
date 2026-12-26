@@ -2,11 +2,19 @@
 import sys
 import time
 import torch
-import group_margin as q
+import os
 import frame_guard_run as bank
 from frame_guard_run import b,dev,direct,large,export,load,policy,size,decide
 
-ROOT = b.RUNS/"20261226-phase1-iq-groupmargin-wisig-lora-m6-r01"
+STUDY = os.environ.get("REC_MARGIN_STUDY","GMR")
+if STUDY=="GMR":
+    import group_margin as q
+    ROOT = b.RUNS/"20261226-phase1-iq-groupmargin-wisig-lora-m6-r01"
+elif STUDY=="SJR":
+    import repeat_margin as q
+    ROOT = b.RUNS/"20261226-phase1-iq-repeatmargin-wisig-lora-m6-r01"
+else:
+    raise ValueError("Unknown margin study")
 
 
 def signature(side,k):
@@ -49,11 +57,16 @@ def calibrate(side,models,ids,groups,smoke,ref,transform):
                                            item["clean"][:8].cuda(),atol=.003,rtol=.003)
         rows = []
         clean = item["clean"].cuda()
+        if STUDY=="SJR":
+            peer = q.competitor(d["teacher_scores"].cuda(),clean)
         for start,end in ((0,3600),(3600,3900)):
             for ix in torch.arange(start,end).split(24 if side=="lora" else 128):
                 index = ix-3600 if start else (ix%1800)//6
                 data = q.describe(d["y"][ix].cuda(),d["final"][ix].cuda())
-                rows.append(q.slope(data,clean[index],reader,plain=bool(start)))
+                if STUDY=="SJR":
+                    rows.append(q.slopes(data,clean[index],reader,peer[ix],bool(start)))
+                else:
+                    rows.append(q.slope(data,clean[index],reader,plain=bool(start)))
         g,n = q.moments(torch.cat(rows),assignment[item["ids"]].cuda(),clean)
         if total is None:
             total,counts = g,n
