@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='drift':
+    if cfg.get('verifier')=='tails':
+        from .tails import ARMS,PRIMARY
+    elif cfg.get('verifier')=='drift':
         from .drift import ARMS,PRIMARY
     elif cfg.get('verifier')=='preamble':
         from .preamble import ARMS,PRIMARY
@@ -187,7 +189,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -208,6 +210,22 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if cfg.get('verifier')=='tails':
+                for ref_id,controls in [(cfg['drift_parent'],['base_offset','offset_update']),
+                                        (cfg['bias_reference'],['agreement_update','omit_update'])]:
+                    with np.load(root.parent/ref_id/path/f'pred-{n}.npz',allow_pickle=False) as ref:
+                        require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],p)
+                                and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],
+                                'Unmatched registration comparison')
+                        for control in controls:
+                            b = ref['score'][:,list(ref['arms']).index(control)]>=0
+                            if control=='base_offset':
+                                require(np.array_equal(b,s[:,0]>=0),'Original global control changed')
+                            a = s[:,ARMS.index(PRIMARY)]>=0
+                            pairs.append(dict(path=path,n=n,arm=PRIMARY,control=ref_id[-3:]+'_'+control,
+                               corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
+                               prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
+                               prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
             if cfg.get('verifier')=='drift':
                 with np.load(root.parent/cfg['drift_parent']/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(f['ids'],ids) and np.array_equal(f['y'],p),'Different control rows')

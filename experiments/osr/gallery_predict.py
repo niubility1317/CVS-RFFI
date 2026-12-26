@@ -22,9 +22,20 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails'),'Wrong path or method')
     params = None
-    if cfg['verifier']=='paired':
+    if cfg['verifier']=='tails':
+        from .tails import Tail as Model,features,ARMS
+        folder = root.parent/cfg['drift_parent']/('source-'+path)
+        trained = read(folder/'frozen.json')
+        require(trained['model']=='preamble' and trained['source']==cfg['source_bank']
+                and trained['parent']==cfg['parent'] and trained['path']==path
+                and trained['seed']==cfg['pair_seed'] and trained['fit_probes']==6912
+                and trained['query_reads']==trained['target_reads']==0 and not trained['OE_TX_read']
+                and trained['holdout_rx_index']==8,'Incompatible frozen preamble source')
+        with np.load(folder/'basis.npz',allow_pickle=False) as f:
+            params = dict(f)
+    elif cfg['verifier']=='paired':
         from .paired import Paired as Model, ARMS
         from .expansion import features
         params = {}
@@ -159,6 +170,23 @@ def run(path,config):
           b1_scope='path+PAMF+verification; R42 decision reused',
           query_features_s=qsecs if not start else 0.,decision_s=infer,query_count=len(qids),
           peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+        if cfg['verifier']=='tails' and n==cfg['stages'][-1]:
+            # Retrospective relabeling test on the fully authorized current bank.
+            # Keep the initial six identities. No earlier prediction is recomputed.
+            ix = np.r_[np.arange(6),np.arange(n-1,5,-1)]
+            perm = None
+            start_alt = 0
+            t = perf_counter()
+            for stop in cfg['stages']:
+                perm = Model.register(verifier.x[ix[start_alt:stop]],perm,params if perm is None else None)
+                start_alt = stop
+            alternate = np.concatenate([perm.scores(qfeat[i:i+128])[0] for i in range(0,len(qids),128)])
+            require(np.isfinite(alternate).all(),'Invalid order replay')
+            with (out/'order-replay.npz').open('xb') as file:
+                np.savez(file,ids=qids,score=alternate,arms=ARMS,permutation=ix)
+            records[-1]['order_check'] = dict(seconds=perf_counter()-t,
+                max_abs=np.max(abs(alternate-s),axis=0).tolist(),
+                changed=np.sum((s>=0)!=(alternate>=0),axis=0).tolist(),count=len(qids))
         print('PREDICTED',path,n,len(y),records[-1]['peak_cuda_mib'],flush=True)
     write(out/'complete.json',dict(path=path,records=records,query_fit=False,truth_read=False,
           model_seed=cfg['seed'],arms=list(ARMS),parent=cfg['parent'],gpu=os.environ['CUDA_VISIBLE_DEVICES']))
