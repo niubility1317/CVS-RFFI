@@ -75,11 +75,11 @@ def evidence(q, bank):
     return np.concatenate(parts, axis=2), np.empty((len(q), 0))
 
 
-def source_fit(x, rx, day, y, table):
+def source_fit(x, rx, day, y, table, *, measure=evidence, arms=ARMS):
     if table.shape != (4, 139) or x.shape[1:] != (DEPTH, 320):
         raise ValueError('Expected frozen relative model and paired preambles')
     ref = relative.source_design(x[:, :55], rx, day, y, table[0])
-    scores, labels, _ = episodes(x, rx, day, y, measure=evidence)
+    scores, labels, _ = episodes(x, rx, day, y, measure=measure)
     # Follow relative.training_pairs order, episode first, then (true, alternate).
     groups = []
     for block, target in zip(scores.reshape(24, 288, 6, 24), labels.reshape(24, 288)):
@@ -95,16 +95,16 @@ def source_fit(x, rx, day, y, table):
     info = {}
     for i in range(2):
         ix = np.r_[:relative.WIDTH, relative.WIDTH+12*i:WIDTH+12*i]
-        w, info[ARMS[4+2*i]] = optimize_pair(design, ix, true, weight)
+        w, info[arms[4+2*i]] = optimize_pair(design, ix, true, weight)
         result[i+2, :WIDTH], result[i+2, -1] = w[ix], w[-1]
     return dict(table=result), info
 
 
-def heads(q, bank, params):
+def heads(q, bank, params, *, measure=evidence):
     table = params['table']
     h, probes, means = relative.observe(q[:, :55], bank[:, :, :55], table[0])
     ref = relative.match_features(h, probes, means)
-    extra = evidence(q, bank)[0]
+    extra = measure(q, bank)[0]
     out = [h, ref @ table[1, :relative.WIDTH]+table[1, -1]]
     for i in range(2):
         z = np.concatenate((ref, extra[:, :, i*12:i*12+12]), axis=2)
