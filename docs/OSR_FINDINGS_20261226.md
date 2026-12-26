@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 二十六轮结论及可复用结果
+## 二十七轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -69,6 +69,7 @@ F\le 0.10 .
 |[r25 新设备身份交接](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r25/report.md)|74.76|46.23|28.53|9.13|55.42|72.25|+2.29|12.29|
 |[r26 短训练字段分段残差](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r26/report.md)|78.69|47.84|30.85|7.53|53.54|72.85|+3.12|13.13|
 |[r27 交错周期自监督](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/report.md)|82.21|49.36|32.85|6.01|51.67|73.54|+3.33|12.50|
+|[r28 跨日身份对比](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r28/report.md)|62.98|40.38|22.60|14.98|58.75|65.14|+3.75|3.96|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -192,3 +193,7 @@ DURA 下，动态主版相对去偏加显式频偏的动态对照，认对组 AU
 ## r27 交错周期自监督
 
 [同包与跨日对照](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/report.md) 将匿名源信号与六类训练信号按等预算混合。同包区分 AUROC 87.69%，跨包同日身份 61.48%，跨日身份 59.54%。26 类下 R17B 双路共用拒识，主版已知接收 82.21%、未知拒识 51.67%、恢复正确损失 6.01 个百分点，排序 73.54%。相对原准入多接对 16 条，未知多放行 12 条。r26 四版全程共同误收的 164 条仍全被放行。详见 [跨日配对](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/results/similarity.csv) 和 [同批误收](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/results/common.csv)。
+
+## r28 同日与跨日身份配对
+
+[等预算多包训练](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r28/report.md) 纠回 164 条全程共同误收中的 30 条，净少误收 22 条，同时丢掉 96 条已知正确接收。26 类 C 62.98%、R 58.75%、恢复正确损失 14.98 个百分点，AUROC 65.14%。[三台未见设备的跨日验证](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r28/results/similarity.csv) 从同日训练 78.85% 降至跨日训练 74.16%。末轮注册时就可见准入规则拒掉 12 条合格新增支持正例中的 8 条，原基准为 13 条中的 1 条。

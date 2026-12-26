@@ -1,0 +1,10 @@
+{"at": "2026-12-26T11:34:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:35:15+00:00", "status": "LOCAL_VERIFIED", "note": "14 项测试、实际支持复算和逐条日期覆盖通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:35:24+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:35:37+00:00", "status": "RUNNING", "note": "VERIFIED。N607 物理 GPU 7 进程 1593649，已通过真实权重无查询检查，训练已开始。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:36:05+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。384 步等预算训练完成，6912 探针拟合完成，已回读冻结表。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:36:05+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源训练 1728 条，匿名、目标、查询训练使用均为 0，RX8 留出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:37:04+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。独立拒识 4×1728，预测冻结后连接 R17B 提名，隔离评分 576 行，预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:38:04+00:00", "status": "ANALYZED", "note": "相同跨日证据中，动态准入相对全局少误收 146 条，丢掉 153 条正确接收。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:38:04+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段状态已重载，配对源评分及 576 行开集评分完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:38:04+00:00", "status": "ANALYZED", "note": "纠回共同误收 30/164，恢复正确损失 14.98 个百分点，未见三台跨日排序低于同日训练。", "evidence": ["results/common.csv"], "row_id": null}

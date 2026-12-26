@@ -131,3 +131,20 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 重载示例使用已登记特征做接口检查。实际使用时传入当前包的特征。拒识主版为 open_event，末轮拒识 51.67%。自监督网络倾向识别同次发射，跨日验证仍弱，当前仅用于研究。
+
+## r28 多包身份对比
+
+[第 28 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r28/report.md) 仍用 65×320 的单包描述符，编码器改为同日和跨日匹配训练。模型与支持空间有独立版本标识，加载时会检查。独立训练和注册入口不需要域适应或增量分类器。给定冻结前端函数 `encoder` 和同一条信号的两份 1×2×256 输入，可对 `extractor(raw, restored, encoder)[0]` 直接验证。
+
+```python
+from pathlib import Path
+from experiments.osr.calendar import Extract, Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r28")
+extractor = Extract(folder / "source-paired", "cpu")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+上例只重载和检查单条接口。默认 cross_event 以跨日证据更新准入边界。可用 `model.gate.audit[-1, 3]` 检查当前轮旧类重放数、合格负例、预算、实际开放、追加支持数、合格正例、正例容忍和实际误伤。末轮误伤 8/12，性能未达标。
