@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_cohort, scalr_local, scalr_resample
+from .milkr import scalr_admission, scalr_cohort, scalr_local, scalr_resample
 from .milkr.prior_fusion import head_columns
 
 
@@ -15,9 +15,9 @@ class Registration:
     readout: str
 
     @classmethod
-    def load(cls, support_dir, *, readout, n, policy_dir=None):
+    def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None):
         """Inputs are individual receiver directories. n counts registered new classes."""
-        if readout not in ('local_full','cohort','resample') or n not in (0,5,10,20):
+        if readout not in ('local_full','cohort','resample','admission') or n not in (0,5,10,20):
             raise ValueError('Unrecognized readout or session')
         if readout!='local_full' and n and policy_dir is None:
             raise ValueError('A matching policy directory is required')
@@ -26,7 +26,11 @@ class Registration:
             h = scalr_local.Step.load(Path(support_dir)/f'local-{number}.npz',heads)
             if len(h.names)!=6+number:
                 raise ValueError('State belongs to another stage')
-            if not number or readout=='local_full':
+            if not number and readout=='admission':
+                if initial_dir is None:
+                    raise ValueError('R24 requires an initial committee')
+                policy = scalr_resample.Committee.load(Path(initial_dir)/'admission-0.npz',h)
+            elif not number or readout=='local_full':
                 policy = None
             elif readout=='cohort':
                 policy = scalr_cohort.load(Path(policy_dir)/f'cohort-{number}.npz',h.version)
@@ -58,6 +62,8 @@ class Registration:
             result = scalr_local.predict_one(self.methods,mapped)
         elif self.readout=='cohort':
             result = scalr_cohort.predict_one(self.methods,self.policies,mapped)
+        elif self.readout=='admission':
+            result = scalr_admission.predict_one(self.methods,self.policies,mapped)
         else:
             result = scalr_resample.predict_one(self.methods,self.policies,mapped)
         names = result['classes']

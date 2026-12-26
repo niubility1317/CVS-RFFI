@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='admission':
+        from .milkr import scalr_admission
+        return scalr_admission
     if cfg.get('solver')=='resample':
         from .milkr import scalr_resample
         return scalr_resample
@@ -30,7 +33,8 @@ def correction(cfg):
 
 def arms(cfg):
     if correction(cfg):
-        return (*arms(dict(cfg,solver='local')), *correction(cfg).NAMES)
+        parent = 'resample' if cfg['solver']=='admission' else 'local'
+        return (*arms(dict(cfg,solver=parent)), *correction(cfg).NAMES)
     if cfg.get('solver')=='cold':
         from .milkr.scalr_cold import MODES as cold_modes
         return cold_modes
@@ -98,9 +102,12 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
-        parent = arms(dict(cfg,solver='local')) if correction(cfg) else ARMS
+        method = 'resample' if cfg.get('solver')=='admission' else 'local'
+        parent = arms(dict(cfg,solver=method)) if correction(cfg) else ARMS
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
-        if correction(cfg) and not n:
+        if cfg.get('solver')=='admission' and not n:
+            entry['files']['odds'] = entry['files']['parallel']
+        elif correction(cfg) and not n:
             entry['files'].update({a:entry['files']['parallel'] for a in correction(cfg).NAMES})
         if cfg.get('solver') == 'local' and not n:
             from .milkr.scalr_local import ARMS as candidates
@@ -144,7 +151,8 @@ def predict(config, index, path):
     cohort = correction(cfg)
     if cohort:
         from .milkr import scalr_local as t20
-        parent_dir = task_dir(Path(rt['project'])/'runs'/transfer, path, u)
+        anchor_id = cfg.get('anchor_support',transfer)
+        parent_dir = task_dir(Path(rt['project'])/'runs'/anchor_id, path, u)
         policies = []
     elif local:
         from .milkr import scalr_local as t20
@@ -172,13 +180,27 @@ def predict(config, index, path):
             source = parent_dir/f'local-{n}.npz'
             tic = perf_counter()
             states = t20.Step.load(source,heads)
-            require(states.version == transfer+'/'+path+'/'+sid and tuple(classes)==states.names
+            require(states.version == anchor_id+'/'+path+'/'+sid and tuple(classes)==states.names
                     and states.ids==tuple(map(str,task['support_ids']))
                     and np.array_equal(states.y,task['support_y']) and states.fixed==fixed,
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if n:
+            if cfg['solver']=='admission':
+                if n:
+                    file = task_dir(Path(rt['project'])/'runs'/transfer,path,u)/f'resample-{n}.npz'
+                    fit_s = 0.
+                else:
+                    file = out/'admission-0.npz'
+                    policy = cohort.Committee.fit(states)
+                    fit_s = perf_counter()-tic
+                    policy.save(file)
+                tic = perf_counter()
+                policies.append(cohort.Committee.load(file,states))
+                reload_s += perf_counter()-tic
+                delta = file.stat().st_size
+                diag = dict(folds=len(policies[-1].models),committee_reused=bool(n))
+            elif n:
                 file = out/f"{cfg['primary']}-{n}.npz"
                 if cfg['solver']=='resample':
                     policy = cohort.Committee.fit(states)
@@ -260,7 +282,7 @@ def predict(config, index, path):
         require((pos[q] >= 0).all() and len(q)==spec['query_count'], 'Unexpected complement')
         names = spec['registered_classes']
         pending = set(arms(cfg))-set(row['files'])
-        if cohort and not t:
+        if cohort and not t and cfg['solver']!='admission':
             require(not pending, 'B must reuse the same prediction')
             continue
         buffers = {a: [] for a in pending}
@@ -274,6 +296,8 @@ def predict(config, index, path):
                     result = cohort.predict_one(heads[:t+1], policies[:t+1], subset(batch,np.array([0])))
                     require(np.allclose(result['scores'],scores[cfg['primary']][0],atol=1e-8,rtol=0),
                             'Correction single/batch drift')
+                if not t and cfg['solver']=='admission':
+                    scores.pop('odds')
             elif local:
                 scores, _, _ = t20.infer(heads[:t+1], batch)
                 if start == 0:
