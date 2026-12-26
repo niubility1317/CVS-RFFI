@@ -240,6 +240,10 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge, source_classe
 
 此处 raw_scores 是完整的当前证据，含谱核项。历史 Registration.predict_one 同名字段保留原分支含义。切换预算、物理接收机、阶段或坐标时，开集方向应对新注册状态另建匹配的参考统计。单条读取不写入分类器。
 
+## R46 原旧类一致性保护
+
+[R46 开发试验](../automation_reports/CV-SincNet/20261226-phase2-scalr-guard-mix03-s2026092701-r46/report.md)复用 R43 对应接收机的原观测支持文件。将 R43 加载代码中的 readout 改为 guard 即可。预测仍按各阶段分别递推历史，三路都认为同一本批身份最强时免除额外保护，前一轮赢家已是新增身份时同样免除。此方法只改变决策，未新增训练、支持或模型参数。调用 observed_candidates 仍会提供相同定义的保护前后得分。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。

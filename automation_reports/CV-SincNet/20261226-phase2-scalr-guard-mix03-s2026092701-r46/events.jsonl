@@ -1,0 +1,5 @@
+{"at": "2026-12-26T11:19:31+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:20:06+00:00", "status": "RUNNING", "note": "VERIFIED。单次归档比对与编译通过，发布提交 5851723780fc2af661b87a526c6a3f5e1a969307 已从 GitHub 读回。N607 调度器 1560545，工作进程 1560961、1561247，实际物理 GPU 2、3，各 350 至 386 MiB，已核实命令、工作目录、无查询检查和注册日志增长。OSR r26 就绪与预约为空。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:21:52+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:21:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:22:30+00:00", "status": "ANALYZED", "note": "开发 P0 达标，旧类累计损失 4.397 个百分点，H 69.525%。相对 R43 原旧多对 274、全部物理正确数少 162 条，按预登记复验。", "evidence": ["report.md"], "row_id": null}
