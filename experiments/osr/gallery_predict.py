@@ -22,11 +22,13 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative'),'Wrong path or method')
     params = None
-    fused = cfg['verifier'] in ('fusion','quality')
+    fused = cfg['verifier'] in ('fusion','quality','shared_negative')
     if fused:
-        if cfg['verifier']=='quality':
+        if cfg['verifier']=='shared_negative':
+            from .shared_negative import SharedNegative as Model,extract as dual_features,ARMS
+        elif cfg['verifier']=='quality':
             from .quality import Quality as Model,extract as dual_features,ARMS
         else:
             from .fusion import Fusion as Model,extract as dual_features,ARMS
@@ -36,7 +38,8 @@ def run(path,config):
                 and trained['seed']==cfg['pair_seed'] and trained['source']==cfg['source_bank']
                 and trained['parent']==cfg['parent'] and trained['holdout_rx_index']==8
                 and trained['fit_probes']==6912 and not trained['OE_TX_read']
-                and trained['target_reads']==trained['query_reads']==trained['OE_rows']==0,
+                and trained['target_reads']==trained['query_reads']==0
+                and trained['OE_rows']==(1728 if cfg['verifier']=='shared_negative' else 0),
                 'Incompatible joint verifier')
         with np.load(folder/'basis.npz',allow_pickle=False) as f:
             params = dict(f)

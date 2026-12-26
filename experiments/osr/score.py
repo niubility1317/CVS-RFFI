@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='quality':
+    if cfg.get('verifier')=='shared_negative':
+        from .shared_negative import ARMS,PRIMARY
+    elif cfg.get('verifier')=='quality':
         from .quality import ARMS,PRIMARY
     elif cfg.get('verifier')=='fusion':
         from .fusion import ARMS,PRIMARY
@@ -206,7 +208,7 @@ def verify_predictions(root,cfg):
                         and np.all(f['logits'][np.arange(len(q)),p]==f['logits'].max(1))
                         and s.shape==(len(q),len(ARMS)) and np.isfinite(s).all(),'Prediction mismatch')
                 result[path,n] = (p,s)
-    if cfg.get('verifier') in ('fusion','quality'):
+    if cfg.get('verifier') in ('fusion','quality','shared_negative'):
         for n in cfg['stages']:
             require(np.array_equal(result['raw',n][1],result['dura',n][1]),'Shared gate changed with candidate')
     return ids,result
@@ -235,7 +237,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -351,17 +353,17 @@ def score(root,cfg):
                        opened_as_new=int((m&opening&gate&(p>=last)).sum()),
                        lost_correct=int((m&opening&~gate&hit).sum()),gained_correct=int((m&opening&gate&hit).sum())))
             last = n
-    overlap,quality_rows = [],[]
+    overlap,quality_rows,shared_rows = [],[],[]
     for n in cfg['stages']:
         r,rs = results['raw',n]
         d,ds = results['dura',n]
-        if cfg.get('verifier')=='quality':
+        if cfg.get('verifier') in ('quality','shared_negative'):
             with np.load(root.parent/cfg['fusion_ref']/'dura'/f'pred-{n}.npz',allow_pickle=False) as ref:
                 require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],d)
                         and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Changed fusion inputs')
                 def old(name):
                     return ref['score'][:,list(ref['arms']).index(name)]>=0
-                for name in ('mean','joint'):
+                for name in (('mean','joint') if cfg['verifier']=='quality' else ('joint',)):
                     require(np.array_equal(old(name),ds[:,ARMS.index(name)]>=0),'Frozen comparison changed')
                 a,b = old('raw_only'),old('restored_only')
                 for path,pred in [('raw',r),('dura',d)]:
@@ -374,6 +376,15 @@ def score(root,cfg):
                             corrected_accept=int((k&hit&accept&~other).sum()),lost_accept=int((k&hit&~accept&other).sum()),
                             prevented_wrong=int((k&~hit&~accept&other).sum()),added_wrong=int((k&~hit&accept&~other).sum()),
                             **unknown_changes(k,accept,other)))
+        if cfg.get('verifier')=='shared_negative':
+            eligible = y>=cfg['stages'][-1]
+            for c in np.unique(y[eligible]):
+                mask = y==c
+                both = mask&a&b
+                shared_rows.append(dict(n=n,tx=truth['roster'][c],count=int(mask.sum()),
+                    both=int(both.sum()),raw=int((mask&a).sum()),dura=int((mask&b).sum()),
+                    **{name:int((both&(rs[:,j]>=0)).sum()) for j,name in enumerate(ARMS)}))
+        if cfg.get('verifier')=='quality':
             with np.load(root/'dura'/f'pred-{n}.npz',allow_pickle=False) as f:
                 require(np.array_equal(ids,f['ids']) and f['evidence'].shape==(len(y),6*n),'Bad gate rows')
                 level = f['evidence'][:,:n].mean(1)
@@ -396,7 +407,7 @@ def score(root,cfg):
                     baseline = ref['score'][:,list(ref['arms']).index('ordinary_freq')]
                     require(np.array_equal(baseline>=0,rs[:,ARMS.index(name)]>=0),'Single-path anchor changed')
             a,b = [rs[:,ARMS.index(name)]>=0 for name in ['raw_only','restored_only']]
-        if cfg.get('verifier') in ('fusion','quality'):
+        if cfg.get('verifier') in ('fusion','quality','shared_negative'):
             for role,m in [('known',y<n),('unknown',y>=n),('permanent',y>=cfg['stages'][-1]),
                            ('restored_hit',d==y),('restored_miss',(y<n)&(d!=y))]:
                 for event,u in [('both',a&b),('neither',~a&~b),('raw_only',a&~b),('restored_only',~a&b)]:
@@ -418,6 +429,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if shared_rows:
+        write(out/'shared.json',shared_rows)
     if quality_rows:
         write(out/'quality.json',quality_rows)
     if overlap:

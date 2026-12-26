@@ -24,11 +24,13 @@ def paired_bank(src,role,cfg,rt):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    if cfg['verifier']=='quality':
+    if cfg['verifier']=='shared_negative':
+        from .shared_negative import SharedNegative as Model,ARMS,source_fit,extract
+    elif cfg['verifier']=='quality':
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality') and path=='dura' and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative') and path=='dura' and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -53,7 +55,7 @@ def run(path,config):
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier']=='quality':
+    if cfg['verifier'] in ('quality','shared_negative'):
         prior = root.parent/cfg['fusion_ref']/'source-paired'
         base = read(prior/'frozen.json')
         require(base['model']=='fusion' and base['path']=='paired' and base['parent']==cfg['parent']
@@ -62,12 +64,14 @@ def run(path,config):
                 and base['holdout_rx_index']==8 and base['fit_probes']==6912,'Wrong paired source')
         with np.load(prior/'basis.npz',allow_pickle=False) as a:
             frozen = dict(table=a['table'])
+    if cfg['verifier']=='shared_negative':
+        frozen['auxiliary'] = descriptors(aux,jx[train])
     params,diag = source_fit(feature,rx[train],day[train],y[train],**frozen)
     require(np.isfinite(params['table']).all(),'Invalid fused coefficients')
     with (out/'basis.npz').open('xb') as file:
         np.savez(file,**params)
     write(out/'frozen.json',dict(path='paired',model=cfg['verifier'],seed=cfg['pair_seed'],source=cfg['source_bank'],
-          L_s_rows=int(train.sum()),OE_rows=0,OE_TX_read=False,holdout_rx_index=8,
+          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if 'auxiliary' in frozen else 0,OE_TX_read=False,holdout_rx_index=8,
           parent=cfg['parent'],target_reads=0,query_reads=0,fit_probes=6912,fits=diag,
           solve_seconds=perf_counter()-t,train_seconds=perf_counter()-start,
           source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
