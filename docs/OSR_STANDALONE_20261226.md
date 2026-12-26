@@ -376,3 +376,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.signature.extract(raw, restored, encoder)[0]`。末轮未知拒识 60.625%，恢复正确损失 15.87 个百分点，P0 未通过。
+
+## r43 短训练字段相位变化
+
+[第 43 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r43/report.md) 将原始和恢复波形的相位轨迹加入 r35，输入形状 57×320。主版 signed_event 保留频点方向，偶对称对照为 even_event。前端空间已更新，需要用合法支持重建状态。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.slope import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r43")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.slope.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.75%，恢复正确损失 10.90 个百分点，P0 未通过。
