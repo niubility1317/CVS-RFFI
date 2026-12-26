@@ -20,14 +20,17 @@ def track(folder, main):
     with (folder/'metrics.csv').open('x',encoding='utf-8-sig',newline='') as f:
         out = csv.writer(f)
         out.writerow(header)
-        for path in ('S0Q0','S1Q1'):
+        for path in sorted(set(row['path'] for row in summary)):
             data = {(r['arm'],int(r['n'])):r for r in summary if r['path']==path}
             cells = [r for r in units if r['path']==path and r['arm']==main and int(r['n'])==20]
-            scope = ('C0 零旧类支持 ' if cold else '')+', '.join(sorted(set(r['pool']+'/'+r['episode'] for r in cells)))+' 开发面板'
+            scope = ('C0 零旧类支持 ' if cold else '')+', '.join(sorted(set(r['pool']+'/'+r['episode'] for r in cells)))
+            scope += ' 独立复验' if '-confirm-' in folder.name else ' 开发面板'
             rx = '、'.join(sorted(set(r['rx'] for r in cells)))
             seeds = '、'.join(sorted(set(r['seed'] for r in cells)))
             def emit(code,n,value,ref='',refval='',note='summary.csv',count=len(cells)):
                 labels = desc[code][:]
+                if code=='R05':
+                    labels[4] = '批量 1，含恢复、表征、域适应与分类，拒识关闭'
                 if cold:
                     labels[2] = 'C0'
                     labels[4] = labels[4].replace('B 阶段', 'A0 阶段').replace('B ', 'A0 ')
@@ -68,6 +71,10 @@ def track(folder, main):
                 modes = [r for r in costs if r['path']==path and r['mode']==('joint' if main=='stable' else main)]
                 emit('R03',n,mean(float(r['fit_s']) for r in modes if int(r['n'])==n),
                      note='costs.csv（拟合，不含特征提取）')
+                if n==20 and all(v.get('b1_support_median_ms') for v in modes if int(v['n'])==20):
+                    timed = [v for v in modes if int(v['n'])==20]
+                    for key,desc_name in (('b1_support_median_ms','单元中位数的均值'),('b1_support_p95_ms','单元 P95 的均值')):
+                        emit('R05',n,mean(float(v[key]) for v in timed),note='costs.csv（'+desc_name+'，支持探针、拒识关闭）')
                 emit('R04',n,sum(int(r['bytes']) for r in modes if (int(r['n'])==n if cold else int(r['n'])<=n))/len(match),
                      note='costs.csv（独立状态）' if cold else 'costs.csv（累计注册链，不含共享前端）')
 

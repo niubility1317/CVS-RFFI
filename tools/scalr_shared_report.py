@@ -37,10 +37,10 @@ a{color:#13655e}
 const db=DATA;
 const get=id=>document.getElementById(id),fmt=x=>x==null||x===''?'—':isNaN(+x)?x:(+x).toFixed(2);
 const add=(id,values)=>values.forEach(([k,v])=>get(id).add(new Option(v,k)));
-add('path',[['S0Q0','受扰原观测'],['S1Q1','DURA 双路恢复']]);
+add('path',[['S0Q0','受扰原观测'],['S1Q1','DURA 双路恢复']].filter(row=>row[0] in db.verdict));
 const arms=[...new Set(db.summary.filter(r=>+r.n===20).map(r=>r.arm))];
 add('arm',arms.map(a=>[a,a])); get('arm').value=db.main;
-get('meta').textContent=db.run+(db.cold?' · C0，无旧类目标支持，B 列为零支持 A0':'')+' · 开发面板 · 每类 5 条 · 拒识关闭';
+get('meta').textContent=db.run+(db.cold?' · C0，无旧类目标支持，B 列为零支持 A0':'')+(db.confirm?' · 独立复验':' · 开发面板')+' · 每类 5 条 · 拒识关闭';
 function table(id,header,data,active=''){
 get(id).innerHTML='<table><thead><tr>'+header.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
 data.map(row=>'<tr class="'+(row[0]===active?'on':'')+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
@@ -62,16 +62,16 @@ const metrics=r=>[r.old,r.new,r.added,r.historical,r.H,r.old_retention,r.histori
 const head='|旧类|累计新类|本批|历史新类|H|旧类保持|历史保持|宏 F1|最弱类';
 table('rounds','类别数'+head,rows.map(r=>[6+Number(r.n),...metrics(r)]),6+Number(n));
 table('across','方法'+head,s.filter(sel).map(r=>[r.arm,...metrics(r)]),a);
-if(!db.cold)table('transfer','接收机|折|仅旧类估计|联合估计|留出增益|本批变化',db.heldout.filter(sel).map(r=>[r.rx,r.fold,...[r.held_old,r.held_joint,r.delta,r.added_delta].map(fmt)]));
-table('rx','接收机|B|限制旧类 R|全类 C|内部损失|跨组挤出|总损失|前二|前五',db.units.filter(r=>sel(r)&&r.arm===a).map(r=>[r.rx,...[r.B,r.R,r.old,r.internal,r.displacement,r.loss,r.top2,r.top5].map(fmt)]));
-table('pairs','接收机|组别|上轮正确|仍正确|转至本批|其他错认|重新纠回|保持率',db.retention.filter(r=>sel(r)&&r.arm===a).map(r=>[r.rx,r.group==='old'?'旧类':'历史新类',r.previous_correct,r.kept,r.to_batch,r.other_loss,r.recovered,fmt(r.retention)]));
+if(!db.cold)table('transfer','接收机|折|仅旧类估计|联合估计|留出增益|本批变化',db.heldout.filter(sel).map(r=>[r.pool+' / '+r.rx,r.fold,...[r.held_old,r.held_joint,r.delta,r.added_delta].map(fmt)]));
+table('rx','接收机|B|限制旧类 R|全类 C|内部损失|跨组挤出|总损失|前二|前五',db.units.filter(r=>sel(r)&&r.arm===a).map(r=>[r.pool+' / '+r.rx,...[r.B,r.R,r.old,r.internal,r.displacement,r.loss,r.top2,r.top5].map(fmt)]));
+table('pairs','接收机|组别|上轮正确|仍正确|转至本批|其他错认|重新纠回|保持率',db.retention.filter(r=>sel(r)&&r.arm===a).map(r=>[r.pool+' / '+r.rx,r.group==='old'?'旧类':'历史新类',r.previous_correct,r.kept,r.to_batch,r.other_loss,r.recovered,fmt(r.retention)]));
 }
 document.querySelectorAll('select').forEach(s=>s.onchange=redraw);redraw();
 </script></html>"""
 
 
 def render(folder, main):
-    data = {'run':folder.name, 'main':main}
+    data = {'run':folder.name, 'main':main, 'confirm':'-confirm-' in folder.name}
     data['cold'] = any(v['scope']=='C0' for v in json.loads((folder/'results/verdict.json').read_text()).values() if 'scope' in v)
     for name in (('summary','units','retention') if data['cold'] else ('summary','units','retention','heldout')):
         with (folder/'results'/(name+'.csv')).open(encoding='utf-8-sig') as f:

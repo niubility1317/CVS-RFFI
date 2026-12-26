@@ -49,6 +49,17 @@ def render(root):
                          f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|'
                          f'{min(v["old"]):.3f}|{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|'
                          f'{"通过" if v["P0"] else "未通过"}|')
+    confirm = root/'automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26'
+    if (confirm/'results/verdict.json').exists():
+        v = json.loads((confirm/'results/verdict.json').read_text(encoding='utf-8'))['S1Q1']
+        target = '../automation_reports/CV-SincNet/'+confirm.name
+        parts += ['', '## 独立复验',
+                  f'[R26 报告]({target}/report.md) · [独立单元对比]({target}/comparison.html)',
+                  '双侧 DURA 路径按 R25 原假设冻结。P02、P03 各使用 MIX04 的 20-1 与 7-14，模型种子 2026092702，各自从 30 条旧类支持开始。四个单元的 26 类查询共 105,744 条。',
+                  f'末轮 H {v["H"]:.3f}%，相对 R42 {v["gain42"]:+.3f} 个百分点，相对 R13 {v["gain13"]:+.3f} 个百分点。'
+                  f'旧类损失 {v["loss"]:.3f} 个百分点。旧类、历史新类最低保持率 {min(v["old"]):.3f}%、{min(v["historical"]):.3f}%，最差本批较 R13 {min(v["batch"]):+.3f} 个百分点。'
+                  f'本次独立复验{"通过" if v["P0"] else "未通过"} P0。'
+                  f'独立六分支留出度量中，加入新类残差后，留出旧类和本批分别变化 {v["heldout"]:+.3f} 和 {v["heldout_batch"]:+.3f} 个百分点。']
     parts += ['', '## 跨身份域信息验证',
               '以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 引用 R20 的度量对照。', '',
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
@@ -74,7 +85,7 @@ def render(root):
               '[逐接收机五折统计](SCALR_SUPPORT_TRAJECTORIES_20261226.csv)只读取 R20 合法支持状态。每类留一条，剩余四条重建当轮和此前的判别器。末轮进一步在四条内重算删样一致性。数据中 missed_history 和 missed_arrivals 只统计本组首选正确却被另一组拦下的记录。',
               '复算命令为 `python -m tools.scalr_trajectory_diagnostics <R20本地支持目录> <新输出CSV>`。本地目录以 S0Q0 或 S1Q1、接收机、local-20.npz 组织。',
               '', '## 评测范围',
-              'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。当前表仅覆盖单种子开发面板。各行在独立评分前冻结，评测数据与支持拟合分离。']
+              'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。']
     parts += ['', '[统一注册和推理入口](SCALR_REGISTRATION_20261226.md)']
     text = []
     for line in parts:
