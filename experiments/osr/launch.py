@@ -76,6 +76,8 @@ def worker(path,preferred):
     try:
         env = dict(os.environ,CUDA_VISIBLE_DEVICES=uid,CUDA_DEVICE_ORDER='PCI_BUS_ID')
         module = 'gallery_predict' if 'reference_run' in CFG else 'predict'
+        if CFG.get('verifier')=='contrast':
+            module = 'train_contrast'
         if CFG.get('verifier')=='exposure':
             module = 'train_exposure'
         if CFG.get('verifier')=='r20':

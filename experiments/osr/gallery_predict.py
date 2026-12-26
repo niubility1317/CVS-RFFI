@@ -22,9 +22,19 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast'),'Wrong path or method')
     params = None
-    if cfg['verifier']=='representation':
+    if cfg['verifier']=='contrast':
+        from .contrast_space import ContrastSpace as Model, ARMS
+        from .expansion import features
+        folder = root/('source-'+path)
+        trained = read(folder/'frozen.json')
+        require(trained['source']==cfg['source_bank'] and trained['seed']==cfg['pair_seed']
+                and trained['path']==path and trained['parent']==cfg['parent'] and not trained['OE_TX_read']
+                and trained['query_reads']==trained['target_reads']==0,'Wrong contrast source or phase')
+        with np.load(folder/'basis.npz',allow_pickle=False) as a:
+            params = dict(a)
+    elif cfg['verifier']=='representation':
         from .channel_repr import Representation as Model, Extract, ARMS
         folder = root/('source-'+path)
         trained = read(folder/'frozen.json')
