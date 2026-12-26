@@ -110,7 +110,8 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel','prefix','relative')
+                    for ref in (('identity','joint') if cold else ('R42','parallel','prefix','modulate')
+                                if cfg.get('solver') in ('spectral','confirm_spectral') else ('R42','parallel','prefix','relative')
                                 if cfg.get('solver') in ('modulate','confirm_modulate') else ('R42','parallel','prefix','wave')
                                 if cfg.get('solver')=='confirm_relative' else ('R42','parallel','prefix','survival')
                                 if cfg.get('solver')=='relative' else ('R42','parallel','prefix','quantile')
@@ -133,7 +134,8 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix','quantile','confirm_quantile','survival','confirm_survival','relative','confirm_relative','modulate','confirm_modulate') else
+                    prefix = ('spec_' if cfg.get('solver') in ('spectral','confirm_spectral') else
+                              'wave_' if cfg.get('solver') in ('wave','confirm_wave','frontier','prefix','confirm_prefix','quantile','confirm_quantile','survival','confirm_survival','relative','confirm_relative','modulate','confirm_modulate') else
                               'layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','quality','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
@@ -180,7 +182,7 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
-        if cfg.get('solver') in ('modulate','confirm_modulate'):
+        if cfg.get('solver') in ('spectral','confirm_spectral','modulate','confirm_modulate'):
             verdict[path].update(gain31=last['H']-matrix[20,'prefix']['H'],extend=verdict[path]['P0'])
         if cfg.get('solver') in ('relative','confirm_relative'):
             verdict[path].update(gain31=last['H']-matrix[20,'prefix']['H'],extend=verdict[path]['P0'])

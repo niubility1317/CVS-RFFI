@@ -4,10 +4,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival
+from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival, scalr_spectral
 from .milkr.prior_fusion import head_columns
 
-BUDGETS = {'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
+BUDGETS = {'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
            'survival':scalr_survival.Budget}
 RAW = ('prefix','relative','modulate',*BUDGETS)
 WAVE = ('wave',*RAW)
@@ -113,7 +113,7 @@ class Registration:
             waves += (scalr_wave.Wave.append(data,iq,waves[-1]),)
         frontiers = self.frontiers
         if self.readout in BUDGETS:
-            frontiers += (BUDGETS[self.readout].fit(chain,waves[-1]),)
+            frontiers += (BUDGETS[self.readout].fit(data if self.readout=='spectral' else chain,waves[-1]),)
         return Registration(chain,self.policies+(policy,),self.readout,corrections,waves,frontiers)
 
     def predict_one(self,mapped):
@@ -127,7 +127,9 @@ class Registration:
             result = scalr_quality.predict_one(self.methods,states,mapped)
         elif self.readout in WAVE:
             states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
-            if self.readout=='modulate':
+            if self.readout=='spectral':
+                result = scalr_spectral.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
+            elif self.readout=='modulate':
                 result = scalr_modulate.predict_one(self.methods,states,mapped)
             elif self.readout=='relative':
                 result = scalr_relative.predict_one(self.methods,states,mapped)
