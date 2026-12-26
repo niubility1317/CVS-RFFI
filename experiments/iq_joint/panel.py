@@ -234,6 +234,8 @@ FRAME_GUARD_ARMS = tuple("SFQ"+str(i) for i in range(4))
 SCREEN_ARMS += FRAME_GUARD_ARMS
 FRAME_PHASE_ARMS = ("SFP1","SFP2","SFP3")
 SCREEN_ARMS += FRAME_PHASE_ARMS
+COVARIANCE_ARMS = tuple("WNR"+str(i) for i in range(4))
+SCREEN_ARMS += COVARIANCE_ARMS
 
 
 def positions(side, ordinal, count):
