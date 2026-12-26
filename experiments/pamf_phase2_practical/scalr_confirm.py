@@ -19,14 +19,16 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
+SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HELD)
 
 
 def check_plan(cfg):
-    if cfg['solver'] in ('confirm_prefix','confirm_quantile'):
-        quantile = cfg['solver']=='confirm_quantile'
-        seed,episode,receivers = ((2026092703,'MIX07',('20-1','7-14')) if quantile else
-                                  (2026092704,'MIX06',('2-1',)))
-        require(cfg['primary']==('quantile' if quantile else 'prefix') and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
+    plans = {'confirm_survival':(2026092702,'MIX08',('7-7','8-8')),
+             'confirm_quantile':(2026092703,'MIX07',('20-1','7-14')),
+             'confirm_prefix':(2026092704,'MIX06',('2-1',))}
+    if cfg['solver'] in plans:
+        seed,episode,receivers = plans[cfg['solver']]
+        require(cfg['solver']=='confirm_'+cfg['primary'] and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
                 and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==seed
                 and not {'previous_predictions','committee_support','wave_support',
                          'anchor_support','pressure_support'}.intersection(cfg),'Invalid raw confirmation')
@@ -43,6 +45,30 @@ def check_plan(cfg):
     require(len(cfg['units'])==4 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
             {(pool,episode,rx) for pool in ('P02','P03') for rx in rxs},
             'Development receiver, duplicated unit or wrong episode')
+
+
+def survival_scores(state,reference,f):
+    """Use a common stage evidence tensor for all three competing admission rules."""
+    if len(state.methods)!=len(reference):
+        raise ValueError('Missing reference')
+    banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
+    for j,h in enumerate(state.methods):
+        outputs,_,local,_ = wave.infer(state.methods[:j+1],banks[:j+1],f)
+        fused = state.waves[j].evaluate(f['observed_iq'])[2]+.5*local
+        if not j:
+            current = fixed = adaptive = 2.5*outputs['wave']+fused
+            continue
+        now = .25*outputs['wave']+.75*fused
+        if h.version!=reference[j].stage or h.version!=state.frontiers[j].stage:
+            raise ValueError('Wrong budget history')
+        current = budget.advance(current,now,state.frontiers[j].bias[-1])
+        adaptive = budget.advance(adaptive,now,reference[j].bias[-1])
+        fixed = prefix.advance(fixed,now,1.,1.)
+    features = {k:v for k,v in f.items() if k!='observed_iq'}
+    anchor = h.anchor.evaluate(features,f['z_id'],f['teacher_probs'])
+    scores = {k:outputs[k] for k in ('wave',*wave.HELD)}
+    scores.update(parallel=anchor['parallel' if j else 'B_R'],prefix=fixed,quantile=adaptive,survival=current)
+    return scores
 
 
 def evaluate(state,f):
@@ -80,7 +106,9 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('wave','prefix','quantile')
+    physical = cfg['primary'] in ('wave','prefix','quantile','survival')
+    compare_budgets = cfg['primary']=='survival'
+    reference = []
     require(path in cfg['paths'],'Wrong processing path')
     u = cfg['units'][index]
     out = task_dir(root,path,u)
@@ -131,15 +159,27 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
-        if state.readout=='quantile' and n:
-            files.append(out/f'quantile-{n}.npz')
+        if state.readout in ('quantile','survival') and n:
+            files.append(out/f'{state.readout}-{n}.npz')
             state.frontiers[-1].save(files[-1])
+        control_fit_s = 0.
+        if compare_budgets:
+            if n:
+                tic = perf_counter()
+                baseline = budget.Budget.fit(state.methods,state.waves[-1])
+                control_fit_s = perf_counter()-tic
+                filename = out/f'quantile-{n}.npz'
+                baseline.save(filename)
+                reference.append(budget.Budget.load(filename,state.methods[-1]))
+            else:
+                reference.append(None)
         controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
         if not n:
             controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
         rows.append(dict(n=n,split_id=sid,files=controls))
         fits.append(dict(n=n,mode=cfg['primary'],new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
-                         bytes=sum(file.stat().st_size for file in files),new_receiver=True))
+                         bytes=sum(file.stat().st_size for file in files),new_receiver=True,
+                         control_fit_s=control_fit_s))
         specs.append(spec)
         states.append(state)
         cut += len(y)
@@ -173,12 +213,13 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
-            answers = evaluate(state,batch)
+            answers = (survival_scores(state,reference[:len(state.methods)],batch)
+                       if compare_budgets else evaluate(state,batch))
             require(set(answers)==set(collect),'Missing arm')
             if not start:
                 one = state.predict_one(subset(batch,np.array([0])))
