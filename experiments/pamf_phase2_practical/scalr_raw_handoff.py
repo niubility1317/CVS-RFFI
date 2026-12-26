@@ -7,7 +7,7 @@ from .scalr_shared_run import mapping
 
 
 def _block(state,mapped):
-    if state.readout!='spectral' or state.methods[-1].path!='S0Q0':
+    if state.readout not in ('spectral','guard') or state.methods[-1].path!='S0Q0':
         raise ValueError('Expected an observed spectral registration')
     output = state.predict_one(mapped)
     if len(state.methods)==1:
@@ -50,7 +50,7 @@ def candidates(state,mapped):
     order = tuple(sorted(range(len(score)),key=lambda i:(-score[i],names[i])))
     def gap(cut):
         return float(score[:cut].max()-score[cut:].max()) if cut else None
-    return dict(path='S0Q0',readout='spectral' if not isinstance(state,Budget) else f'budget-K{state.k}',
+    return dict(path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
                 classes=names,coordinate_version=version,candidate_order=order,winner=names[order[0]],
                 scores=score,raw_scores=raw.mean(0),block_scores=values,block_raw_scores=raw,
                 local_distances=distances.min(0),block_distances=distances,

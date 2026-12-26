@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def correction(cfg):
+    if cfg.get('solver')=='guard':
+        from .milkr import scalr_guard
+        return scalr_guard
     if cfg.get('solver')=='spectral':
         from .milkr import scalr_spectral
         return scalr_spectral
@@ -62,7 +65,7 @@ def correction(cfg):
 
 
 def parent_solver(cfg):
-    return {'spectral':'modulate','modulate':'relative','relative':'survival','survival':'quantile','quantile':'prefix','prefix':'frontier','frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
+    return {'guard':'spectral','spectral':'modulate','modulate':'relative','relative':'survival','survival':'quantile','quantile':'prefix','prefix':'frontier','frontier':'wave','wave':'pressure','quality':'pressure','admission':'resample','pressure':'resample'}.get(cfg.get('solver'),'local')
 
 
 def arms(cfg):
@@ -106,7 +109,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('budget','frontier','prefix','quantile','survival','relative','modulate','spectral','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
+    if cfg.get('solver') in ('budget','frontier','prefix','quantile','survival','relative','modulate','spectral','guard','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -175,7 +178,7 @@ def historical(cfg, rt, u, path, capsule, spec):
         require(set(entry['files']) == set(parent).union([] if n else ['A0']), 'Incomplete parent')
         if cfg.get('solver')=='admission' and not n:
             entry['files']['odds'] = entry['files']['parallel']
-        elif cfg.get('solver') in ('quantile','survival','relative','modulate','spectral') and not n:
+        elif cfg.get('solver') in ('quantile','survival','relative','modulate','spectral','guard') and not n:
             entry['files'].update({a:entry['files']['prefix'] for a in correction(cfg).NAMES})
         elif correction(cfg) and not n and cfg['solver']!='prefix':
             entry['files'].update({a:entry['files']['parallel'] for a in correction(cfg).NAMES})
@@ -257,7 +260,7 @@ def predict(config, index, path):
                     'Mismatched historical support, source or path')
             reload_s = perf_counter()-tic
             tic = perf_counter()
-            if cfg['solver'] in ('frontier','prefix','quantile','survival','relative','modulate','spectral'):
+            if cfg['solver'] in ('frontier','prefix','quantile','survival','relative','modulate','spectral','guard'):
                 root_dir = Path(rt['project'])/'runs'
                 wave_file = task_dir(root_dir/cfg.get('wave_support',transfer),path,u)/f'wave-{n}.npz'
                 wave_bank = cohort.wave.Wave.load(wave_file,states)
@@ -299,6 +302,12 @@ def predict(config, index, path):
                     policy = cohort.Spectral.load(file,states)
                     delta += file.stat().st_size
                     diag = dict(spectral_bytes=file.stat().st_size)
+                if n and cfg['solver']=='guard':
+                    tic = perf_counter()
+                    file = task_dir(root_dir/transfer,path,u)/f'spectral-{n}.npz'
+                    policy = cohort.Spectral.load(file,states)
+                    reload_s += perf_counter()-tic
+                    delta += file.stat().st_size
                 entry = (wave_bank,vote,rule)
                 policies.append(entry if cfg['solver'] in ('prefix','relative','modulate') else (entry,policy))
             elif cfg['solver']=='wave':
@@ -441,7 +450,7 @@ def predict(config, index, path):
     pos[union] = np.arange(len(union))
     tic = perf_counter()
     f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'],
-                include_wave=cfg.get('solver') in ('wave','frontier','prefix','quantile','survival','relative','modulate','spectral'))
+                include_wave=cfg.get('solver') in ('wave','frontier','prefix','quantile','survival','relative','modulate','spectral','guard'))
     print('FEATURES', path, len(union), flush=True)
     feature_seconds = perf_counter()-tic
     tic = perf_counter()

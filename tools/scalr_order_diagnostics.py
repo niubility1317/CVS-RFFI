@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from experiments.pamf_phase2_practical.milkr import scalr_cohort as held
-from experiments.pamf_phase2_practical.milkr import scalr_modulate as method, scalr_spectral as spectral
+from experiments.pamf_phase2_practical.milkr import scalr_modulate as method, scalr_spectral as spectral, scalr_guard as guard
 from experiments.pamf_phase2_practical.milkr.scalr_transfer import physical_folds
 
 
@@ -30,7 +30,7 @@ def diagnostic(root,rx):
         for index,group in enumerate(groups):
             use = np.concatenate([np.flatnonzero(y==i) for i in np.r_[np.arange(6),group]])
             label = np.repeat(np.arange(11),5)
-            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate',*spectral.CANDIDATES)}
+            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate',*spectral.CANDIDATES,*guard.NAMES)}
             for tr,te in physical_folds(label,ids[use]):
                 support,reader = [],[]
                 test = held.subset(features,use[te])
@@ -54,6 +54,7 @@ def diagnostic(root,rx):
                 bank = spectral.Spectral.fit(replace(item,path='S0Q0'),aux)
                 extra = bank.evaluate(x[use[te]])[0]
                 scores.update({key:spectral.update(previous,now,extra,key) for key in spectral.CANDIDATES})
+                scores.update({key:guard.update(previous,now,extra,key) for key in guard.NAMES})
                 truth = label[te]
                 correct = previous.argmax(1)==truth
                 ref = item.anchor.evaluate(test,test['z_id'],test['teacher_probs'])['parallel'].argmax(1)
