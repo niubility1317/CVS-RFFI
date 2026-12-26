@@ -33,6 +33,8 @@ def run(path,config):
     elif cfg['verifier']=='precision':
         from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
         from .spectral import extract
+    elif cfg['verifier']=='mirror':
+        from .mirror import Mirror as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='replicates':
         from .replicates import Replicates as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='slope':
@@ -65,7 +67,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -102,11 +104,15 @@ def run(path,config):
     if cfg['verifier']=='precision':
         feature,run_info = fit_space(feature,rx[train],day[train],y[train],out)
         extract = Extract(out)
+    save_front = cfg['verifier']=='mirror'
+    if save_front:
+        from .mirror import save_frontend
+        save_frontend(root, 'fit', feature, ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','precision','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','precision','twins','calendar') else 'fusion'
-        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates'):
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') else 'fusion'
+        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror'):
             source = 'relative'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
@@ -131,11 +137,19 @@ def run(path,config):
     supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
-    state = Model.register(descriptors(inputs,ix[supp]).reshape(6,5,feature.shape[1],320),params=params)
+    support_features = descriptors(inputs,ix[supp])
+    if save_front:
+        save_frontend(root, 'support', support_features, ix[supp])
+    state = Model.register(support_features.reshape(6,5,feature.shape[1],320),params=params)
 
     def predict(tag,f,ids):
+        if save_front:
+            save_frontend(root, tag, f, ids)
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
         require(s.shape==(len(set(ids)),len(ARMS)) and np.isfinite(s).all(),'Invalid held predictions')
+        if cfg['verifier']=='mirror' and tag in ('known','novel'):
+            with (out/(tag+'-mirror.npz')).open('xb') as stream:
+                np.savez(stream, ids=ids, z=f[:, -2:, :18])
         if calendar and tag in ('known','novel'):
             with (out/(tag+'-embeddings.npz')).open('xb') as file:
                 np.savez(file,ids=ids,z=f[:,55:,:48])
