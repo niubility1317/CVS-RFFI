@@ -1,0 +1,8 @@
+{"at": "2026-12-26T14:26:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T14:26:14+00:00", "status": "LOCAL_VERIFIED", "note": "五项测试和真实支持独立复算通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:26:22+00:00", "status": "LANDED", "note": "VERIFIED。单包比对和远端编译完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:26:31+00:00", "status": "RUNNING", "note": "VERIFIED。N607 CPU 进程 1799538、目录、命令与输入构建已读回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:27:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "24 份预测完整，独立评分 288 项。重叠六种原规则 49920 个分值逐项核实。", "evidence": ["report.md"], "row_id": "OSR-shared"}
+{"at": "2026-12-26T14:28:10+00:00", "status": "ANALYZED", "note": "六种重叠配置的 49920 项相同，转移、支持和计时均已核实。", "evidence": ["report.md"], "row_id": "OSR-shared"}
+{"at": "2026-12-26T14:28:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "本地重载，四个接收端的配对测速和 36 个交互选择通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:28:11+00:00", "status": "ANALYZED", "note": "双侧准入让 LoRa 先拒后收增至 11/960，最差固定未知误收增 17.5 个百分点，原假设失败。", "evidence": ["results/conversion.csv"], "row_id": null}

@@ -494,3 +494,21 @@ for p in ("lora/0/state-8.npz", "wisig/1/state-4.npz"):
 ```
 
 实际注册时传入真实且互斥的物理 ID，首次至少两台，每台五条。新状态用 `current.save(path)` 写入未占用路径。每次 `verify_one` 只接收单包和可选拒识规则，判定后再接入外部提名。该源端试验的严格准入拦住了本来希望接收的新设备，尚无部署性能结论。
+
+## 第二轮双波形独立接口
+
+采用 [NumPy 独立包快速上手](OSR_FRAME_QUICKSTART.md) 中的 `osr-frame-2`，比较相对优势与双侧准入。输入仍为单包一维复数，按当前库注册。更换方法版本时须用各自的合法支持重建状态。下列代码从项目 OSR 工作树读取两个真实的末轮模型。
+
+```python
+from pathlib import Path
+from experiments.osr.frame_margin import State
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-shared-waveform-s2026092701-r02")
+for relative in ("lora/0/state-8.npz", "wisig/1/state-4.npz"):
+    verifier = State.load(root / relative)
+    print(verifier.length, verifier.sizes)
+```
+
+[双波形 r02 全部结果](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md) · [交互表](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/compare.html) · [先拒后收明细](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/results/conversion.csv) · [缓存实测](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/results/cache.csv)
+
+LoRa 先拒后收从 0/960 变为 11/960，最差固定未知误收增加 17.5 个百分点。WiSig 对应为 15/320 和 12.5 个百分点。两者均缺正式双 90% 证据。此接口用于独立开发，闭集联测保留 R17B。
