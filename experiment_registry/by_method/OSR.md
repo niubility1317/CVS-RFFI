@@ -19,3 +19,4 @@
 |OSR 前导码相对滤波与跨日拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r11/report.md)|
 |OSR 跨日频偏漂移与注册库碰撞|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r12/report.md)|
 |OSR 局部误匹配尾部与注册次序重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r13/report.md)|
+|OSR 频偏补偿与冻结网络频移响应|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r14/report.md)|

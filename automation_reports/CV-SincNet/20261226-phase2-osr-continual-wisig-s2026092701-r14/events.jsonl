@@ -1,0 +1,13 @@
+{"at": "2026-12-26T09:13:55+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:14:00+00:00", "status": "LOCAL_VERIFIED", "note": "11 项测试通过，已固定跨日干预与频偏最近错误设备的配对规则。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:14:10+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:14:21+00:00", "status": "RUNNING", "note": "VERIFIED。两路在 GPU 0、1 通过真实模型初检。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:14:52+00:00", "status": "TRAINING_COMPLETE", "note": "五组头已冻结，源端 288/288/420 条盲预测完成。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:14:52+00:00", "status": "TRAINING_COMPLETE", "note": "五组头和三组源端盲预测已落盘。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:14:52+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源拟合各约 22 秒，未接查询，独立源设备预测齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:15:44+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728，源设备盲预测与全部校准快照已固定。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:15:44+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728，独立评分完成。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:16:30+00:00", "status": "ANALYZED", "note": "主版 26 类拒识 38.33%，补偿后频偏最近错类胜率下降。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:16:30+00:00", "status": "ANALYZED", "note": "主版 26 类拒识 35.83%，补偿后最近错类胜率提高但总体成员 AUROC 下降。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:16:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。状态和独立真值评分完整，已取回 200 行最近错误设备诊断与源端对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:16:30+00:00", "status": "ANALYZED", "note": "主检验和 P0 未过。原始、补偿和频移响应已在相同 R42 候选上评估。", "evidence": ["results/rivals.csv"], "row_id": null}

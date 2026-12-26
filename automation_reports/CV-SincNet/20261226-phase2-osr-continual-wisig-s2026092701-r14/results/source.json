@@ -1,0 +1,104 @@
+{
+  "raw": {
+    "path": "raw",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "held_rows_each": 432,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fits": {
+      "ordinary": {
+        "features": 48,
+        "iterations": 31,
+        "start": 0.6931471805599453,
+        "end": 0.31959294191673465
+      },
+      "aligned": {
+        "features": 48,
+        "iterations": 39,
+        "start": 0.6931471805599453,
+        "end": 0.4382933810259898
+      },
+      "ordinary_freq": {
+        "features": 51,
+        "iterations": 33,
+        "start": 0.6931471805599453,
+        "end": 0.315225829820396
+      },
+      "aligned_freq": {
+        "features": 51,
+        "iterations": 41,
+        "start": 0.6931471805599453,
+        "end": 0.4087673109484581
+      },
+      "response_freq": {
+        "features": 99,
+        "iterations": 44,
+        "start": 0.6931471805599453,
+        "end": 0.3866043381945402
+      }
+    },
+    "model": "response",
+    "fit_probes": 6912,
+    "training_OE_rows": 0,
+    "solve_seconds": 3.9302643351256847,
+    "train_seconds": 21.85438784584403,
+    "source_gpu_mib": 52.0
+  },
+  "dura": {
+    "path": "dura",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "held_rows_each": 432,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fits": {
+      "ordinary": {
+        "features": 48,
+        "iterations": 30,
+        "start": 0.6931471805599453,
+        "end": 0.21020681600512525
+      },
+      "aligned": {
+        "features": 48,
+        "iterations": 40,
+        "start": 0.6931471805599453,
+        "end": 0.38858517645391427
+      },
+      "ordinary_freq": {
+        "features": 51,
+        "iterations": 28,
+        "start": 0.6931471805599453,
+        "end": 0.20629763852729924
+      },
+      "aligned_freq": {
+        "features": 51,
+        "iterations": 37,
+        "start": 0.6931471805599453,
+        "end": 0.3188341368144982
+      },
+      "response_freq": {
+        "features": 99,
+        "iterations": 42,
+        "start": 0.6931471805599453,
+        "end": 0.27915197072412995
+      }
+    },
+    "model": "response",
+    "fit_probes": 6912,
+    "training_OE_rows": 0,
+    "solve_seconds": 3.81046327855438,
+    "train_seconds": 21.687349119223654,
+    "source_gpu_mib": 52.0
+  }
+}
