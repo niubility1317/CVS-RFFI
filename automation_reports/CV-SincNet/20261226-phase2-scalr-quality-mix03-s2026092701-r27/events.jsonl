@@ -1,0 +1,5 @@
+{"at": "2026-12-26T08:48:45+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:51:00+00:00", "status": "RUNNING", "note": "VERIFIED，发布包校验与编译通过。调度器 1362780。扣除其他方向预约后，最早满足要求的卡为 7，随后为 2。原观测进程 1367075、1367185 各 386 MiB，命令及工作目录已核实。两行真权重无查询检查通过并各拟合至 130 条支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:54:07+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实双侧所有处理路径的预测文件和全部查询索引闭合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:54:09+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:54:30+00:00", "status": "ANALYZED", "note": "R27 两路 H 较 R25 降低 0.040、0.035 个百分点，DURA 通过开发 P0，未达升级条件。", "evidence": ["report.md"], "row_id": null}

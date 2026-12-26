@@ -7,20 +7,22 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-def test_registration_round_trip_with_physical_support(tmp_path):
+@pytest.mark.parametrize('readout',['pressure','quality'])
+def test_registration_round_trip_with_physical_support(tmp_path,readout):
     f = example(431,55)
     names = tuple(map(str,range(11)))
     y = np.repeat(np.arange(11),5)
     ids = np.array([f'r{i}' for i in range(len(y))])
     rule = json.loads(json.dumps(dict(fixed(),ridge=.001)))
     b = Registration.start(names[:6],take(f,slice(0,30)),y[:30],ids[:30],path='S0Q0',
-                           version='example-b',fixed=rule,readout='pressure')
+                           version='example-b',fixed=rule,readout=readout)
     c = b.append(names[6:],take(f,slice(30,None)),y[30:],ids[30:],version='example-c')
     b.methods[0].save(tmp_path/'local-0.npz')
     c.methods[-1].save(tmp_path/'local-5.npz')
-    c.policies[-1].save(tmp_path/'resample-5.npz')
+    filename = 'quality-5.npz' if readout=='quality' else 'resample-5.npz'
+    c.policies[-1].save(tmp_path/filename)
     c.corrections[-1].save(tmp_path/'pressure-5.npz')
-    stored = Registration.load(tmp_path,readout='pressure',n=5,policy_dir=tmp_path,correction_dir=tmp_path)
+    stored = Registration.load(tmp_path,readout=readout,n=5,policy_dir=tmp_path,correction_dir=tmp_path)
     one = example(722,1)
     actual = stored.predict_one(one)
     assert not actual['rejection_enabled'] and actual['winner']==actual['classes'][actual['candidate_order'][0]]
