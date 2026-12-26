@@ -32,7 +32,7 @@ def novel_public(src,rt,cfg,path):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    require(cfg['verifier'] in ('contrast','preamble') and path in cfg['paths'],'Wrong fit configuration')
+    require(cfg['verifier'] in ('contrast','preamble','drift') and path in cfg['paths'],'Wrong fit configuration')
     out = root/('source-'+path)
     out.mkdir()
     start = perf_counter()
@@ -45,10 +45,16 @@ def run(path,config):
     rx,day,y = (l[k][ix] for k in ('rx_i','day_i','y'))
     require(np.array_equal(rx,o['rx_i'][jx]) and np.array_equal(day,o['day_i'][jx]),'Domain mismatch')
     physical = cfg['verifier']=='preamble'
-    if physical:
+    drift = cfg['verifier']=='drift'
+    if drift:
+        from .drift import Drift,source_fit,features as decode,ARMS as current_arms
+        Model,prefix = Drift,'r12_'
+    elif physical:
         from .preamble import Preamble,source_fit,features as decode,ARMS as current_arms
+        Model,prefix = Preamble,'r11_'
     else:
         decode,current_arms = features,ARMS
+        Model,prefix = ContrastSpace,'r09_'
     def extract(iq):
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
         return decode(bridge.transform(f,restored=path=='dura',old_columns=columns),f,iq).astype(np.float32)
@@ -61,7 +67,20 @@ def run(path,config):
     with np.load(prior/'pair.npz',allow_pickle=False) as f:
         old = dict(f)
     t0 = perf_counter()
-    if physical:
+    if drift:
+        prior = root.parent/cfg['drift_parent']/('source-'+path)
+        base = read(prior/'frozen.json')
+        require(base['model']=='preamble' and base['path']==path and base['source']==cfg['source_bank']
+                and base['parent']==cfg['parent'] and base['seed']==cfg['pair_seed']
+                and base['fit_probes']==6912 and base['target_reads']==base['query_reads']==0
+                and base['holdout_rx_index']==8 and not base['OE_TX_read'],'Unmatched preamble reference')
+        with np.load(prior/'basis.npz',allow_pickle=False) as f:
+            coeff = f['coeff']
+        variance,diag = source_fit(x[ix[train]],rx[train],day[train],y[train])
+        require(np.isfinite(variance).all() and (variance>0).all(),'Bad drift scales')
+        params = dict(old,coeff=coeff,variance=variance)
+        extra = dict(measurement=diag,model='drift',inherited=cfg['drift_parent'])
+    elif physical:
         coeff = source_fit(extract(x[ix[train]]),rx[train],day[train],y[train],old)
         params = dict(old,coeff=coeff)
         require(np.isfinite(coeff).all(),'Nonfinite preamble model')
@@ -76,7 +95,7 @@ def run(path,config):
     with (out/'basis.npz').open('xb') as f:
         np.savez(f,**params)
     write(out/'frozen.json',dict(path=path,seed=cfg['pair_seed'],source=cfg['source_bank'],
-          L_s_rows=int(train.sum()),OE_rows=0 if physical else int(train.sum()),OE_TX_read=False,held_rows_each=432,
+          L_s_rows=int(train.sum()),OE_rows=int(train.sum()) if not (physical or drift) else 0,OE_TX_read=False,held_rows_each=432,
           holdout_rx_index=8,parent=cfg['parent'],target_reads=0,query_reads=0,**extra,
           solve_seconds=perf_counter()-t0,train_seconds=perf_counter()-start,
           source_gpu_mib=torch.cuda.max_memory_reserved()/2**20))
@@ -85,9 +104,8 @@ def run(path,config):
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
     f = extract(x[ix[supp]]).reshape(6,5,-1,320)
-    current = (Preamble if physical else ContrastSpace).register(f,params=params)
+    current = Model.register(f,params=params)
     reference = Exposure.register(f[:,:,:21],params=old)
-    prefix = 'r11_' if physical else 'r09_'
     names = [prefix+k for k in current_arms]+['r08_'+k for k in OLD_ARMS]
     def predict(tag,iq,ids):
         feat = extract(iq)

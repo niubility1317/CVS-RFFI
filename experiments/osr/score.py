@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='preamble':
+    if cfg.get('verifier')=='drift':
+        from .drift import ARMS,PRIMARY
+    elif cfg.get('verifier')=='preamble':
         from .preamble import ARMS,PRIMARY
     elif cfg.get('verifier')=='paired':
         from .paired import ARMS,PRIMARY
@@ -110,6 +112,35 @@ def triage(y,n,p,score):
     return out
 
 
+def collisions(file,ids,path,n,y,p,s,near,end,arms):
+    with np.load(file,allow_pickle=False) as f:
+        require(np.array_equal(f['ids'],ids) and f['evidence'].shape==(len(ids),3*n)
+                and np.isfinite(f['evidence']).all(),'Invalid drift diagnostics')
+        z,prob,_ = np.split(f['evidence'],3,axis=1)
+    count = (abs(z)<=2).sum(1)
+    weight = 1/(prob**2).sum(1)
+    known = y<n
+    groups = dict(known=known,correct=p==y,wrong=known&(p!=y),unknown=~known,
+                  permanent=y>=end,future=(~known)&(y<end),near=(~known)&np.isin(y,near))
+    result = []
+    for label,g in groups.items():
+        if not g.any():
+            continue
+        denominator = weights(y,g)
+        for name,m in [('all',g),('zero',count==0),('one',count==1),('multiple',count>=2)]:
+            mass = denominator@m
+            if not mass:
+                continue
+            w = denominator*m/mass
+            row = dict(path=path,n=n,role=label,neighbors=name,count=int((m&g).sum()),
+                       mass=float(mass),effective=float(w@weight),mean_neighbors=float(w@count),
+                       true_near=float(w[known]@(abs(z[known,y[known]])<=2)) if np.all(known[g]) else None)
+            for j,arm in enumerate(arms):
+                row[arm+'_accept'] = float(w@(s[:,j]>=0))
+            result.append(row)
+    return result
+
+
 def verify_predictions(root,cfg):
     ARMS,_ = methods(cfg)
     ids = None
@@ -146,7 +177,7 @@ def score(root,cfg):
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
     rows,devices,pairs,changes = [],[],[],[]
-    joint,conditional = [],[]
+    joint,conditional,collision = [],[],[]
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -156,7 +187,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble'):
+                if cfg.get('verifier') in ('paired','preamble','drift'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -177,6 +208,13 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         prevented_unknown=int((~known&~a&b).sum()),added_unknown=int((~known&a&~b).sum())))
+            if cfg.get('verifier')=='drift':
+                with np.load(root.parent/cfg['drift_parent']/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                    require(np.array_equal(f['ids'],ids) and np.array_equal(f['y'],p),'Different control rows')
+                    original = f['score'][:,list(f['arms']).index('offset_update')]
+                    require(np.array_equal(original>=0,s[:,0]>=0),'Preceding decisions changed')
+                collision.extend(collisions(root/path/f'pred-{n}.npz',ids,path,n,y,p,s,
+                                            truth['near'][str(n)],cfg['stages'][-1],ARMS))
             if cfg.get('verifier')=='r20':
                 with np.load(root.parent/cfg['gate_run']/path/f'pred-{n}.npz',allow_pickle=False) as ref:
                     require(np.array_equal(ids,ref['ids']) and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],
@@ -251,13 +289,15 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if collision:
+        write(out/'collision.json',collision)
     if conditional:
         write(out/'triage.json',conditional)
     if joint:
         write(out/'joint.json',joint)
     if changes:
         write(out/'changes.json',changes)
-    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble'):
+    if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,
          P0_development=passed,independent_confirmation=False,queries=len(ids),predictions=len(results),
