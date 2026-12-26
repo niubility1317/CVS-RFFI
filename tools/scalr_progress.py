@@ -20,6 +20,7 @@ RUNS = (
     ('R36','survival','survival','按新增数量分配旧类风险'),
     ('R38','relative','relative','候选相对置信度'),
     ('R40','modulate','modulate','有界历史置信度调制'),
+    ('R43','spectral','spectral','邻频相位与局部幅度'),
 )
 
 

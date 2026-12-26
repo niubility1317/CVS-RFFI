@@ -28,6 +28,23 @@ result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes
 
 新接收机使用 `readout="frontier"` 和 `path="S0Q0"` 执行 start，每次 append 只传新增类的支持。映射时设置 `include_wave=True`，在特征字典中保留同一原观测的 observed_iq。每次重新估计局部几何、波形投影、组间修正与本阶段保护参数。frontier-5、10、20.npz 与对应支持版本绑定。历史版本只读保留。
 
+## R43 原观测邻频相位和局部谱幅度
+
+[R43 两接收机实验](../automation_reports/CV-SincNet/20261226-phase2-scalr-spectral-mix03-s2026092701-r43/report.md) 使用下列状态。目录函数沿用上例。切换到另一台接收机时，所有目录需同时匹配其物理池、任务和同一接收机。
+
+```python
+state = Registration.load(
+    directory("20261226-phase2-scalr-local-mix03-s2026092701-r20"), readout="spectral", n=20,
+    policy_dir=directory("20261226-phase2-scalr-resample-mix03-s2026092701-r23"),
+    correction_dir=directory("20261226-phase2-scalr-pressure-mix03-s2026092701-r25"),
+    wave_dir=directory("20261226-phase2-scalr-wave-mix03-s2026092701-r28"),
+    budget_dir=directory("20261226-phase2-scalr-spectral-mix03-s2026092701-r43"),
+)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
+新接收机调用 start 时选择 S0Q0 和 spectral，每轮 append 只给新增合法支持。保存 frontiers 中与当轮绑定的 spectral-N.npz。复用旧状态或增量更新均不读取查询统计。每条输出提供类别表、更新版本、全类得分、融合前的波形与局部证据、最近局部距离、组间分差和前二名差。1-1 上从十个新增身份状态追加五十条支持，与重载后 26 类得分最大差约 1.29×10⁻¹²。支持集回放见[次序对照](SCALR_ORDER_SPECTRAL_20261226.csv)。
+
 ## R31 排名保持读出
 
 沿用上例的四个原观测支持目录，去掉 frontier_dir 并将 readout 设为 `prefix`。新读出按相同波形与局部判别状态重建 B 和此前各阶段，每轮只有历史组与新增组之间的竞争可以改变首选组。以相同观测计算相邻阶段时，历史类的任意两列分差不变。raw_scores 返回波形分加 0.5 倍六分支局部得分，scores 为全类最终竞争得分。保留完整链各阶段的历史状态。实测 1-1 原观测从 16 追加到 26 类的历史分数平移极差为 8.89×10⁻¹⁶ 以内，增量与重载最大绝对误差 1.76×10⁻¹²。本地单线程读出中位数及 P95 分别为 35.69、38.04 ms。

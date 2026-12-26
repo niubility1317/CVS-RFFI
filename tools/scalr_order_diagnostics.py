@@ -1,12 +1,13 @@
 """P01 support-only diagnostic of twenty registered arrivals split into groups of five."""
 import argparse
 import csv
+from dataclasses import replace
 import json
 from pathlib import Path
 
 import numpy as np
 from experiments.pamf_phase2_practical.milkr import scalr_cohort as held
-from experiments.pamf_phase2_practical.milkr import scalr_modulate as method
+from experiments.pamf_phase2_practical.milkr import scalr_modulate as method, scalr_spectral as spectral
 from experiments.pamf_phase2_practical.milkr.scalr_transfer import physical_folds
 
 
@@ -29,7 +30,7 @@ def diagnostic(root,rx):
         for index,group in enumerate(groups):
             use = np.concatenate([np.flatnonzero(y==i) for i in np.r_[np.arange(6),group]])
             label = np.repeat(np.arange(11),5)
-            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate')}
+            counts = {a:np.zeros(4,int) for a in ('unprotected','prefix','relative','modulate',*spectral.CANDIDATES)}
             for tr,te in physical_folds(label,ids[use]):
                 support,reader = [],[]
                 test = held.subset(features,use[te])
@@ -49,6 +50,10 @@ def diagnostic(root,rx):
                 scores = dict(unprotected=now,prefix=method.advance(previous,now,1.,1.),
                               relative=method.joint.compare(previous,now,'relative'),
                               modulate=method.compare(previous,now,'modulate'))
+                # inner_step is generic. Here the observations are explicitly from S0Q0.
+                bank = spectral.Spectral.fit(replace(item,path='S0Q0'),aux)
+                extra = bank.evaluate(x[use[te]])[0]
+                scores.update({key:spectral.update(previous,now,extra,key) for key in spectral.CANDIDATES})
                 truth = label[te]
                 correct = previous.argmax(1)==truth
                 ref = item.anchor.evaluate(test,test['z_id'],test['teacher_probs'])['parallel'].argmax(1)
@@ -70,7 +75,7 @@ def main():
     args = parser.parse_args()
     rows = [r for rx in ('1-1','14-7') for r in diagnostic(args.root,rx)]
     with args.output.open('x',encoding='utf-8',newline='') as stream:
-        writer = csv.DictWriter(stream,fieldnames=rows[0])
+        writer = csv.DictWriter(stream,fieldnames=rows[0],lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
