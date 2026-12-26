@@ -1,0 +1,116 @@
+{
+  "raw": {
+    "path": "raw",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "held_rows_each": 432,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fits": {
+      "ordinary_freq": {
+        "features": 51,
+        "iterations": 33,
+        "start": 0.6931471805599453,
+        "end": 0.315225829820396,
+        "mean_gap": 0.062474763687182945,
+        "effective_pairs": 34559.99999999909
+      },
+      "closest": {
+        "features": 99,
+        "iterations": 46,
+        "start": 0.6931471805599453,
+        "end": 0.32090020926848284,
+        "mean_gap": 0.035522137986761126,
+        "effective_pairs": 6911.999999999968
+      },
+      "joint": {
+        "features": 99,
+        "iterations": 49,
+        "start": 0.6931471805599453,
+        "end": 0.30373367026180415,
+        "mean_gap": 0.062474763687182945,
+        "effective_pairs": 34559.99999999909
+      },
+      "mined": {
+        "features": 99,
+        "iterations": 43,
+        "start": 0.6931471805599453,
+        "end": 0.31501756965267225,
+        "mean_gap": 0.03996547392287586,
+        "effective_pairs": 24825.730244364215
+      },
+      "law": {
+        "median_genuine_rad": 0.01474740356206894,
+        "negative_normalizer": 0.15549825423655603
+      }
+    },
+    "model": "rival",
+    "fit_probes": 6912,
+    "training_OE_rows": 0,
+    "solve_seconds": 3.9997804537415504,
+    "train_seconds": 14.616788785904646,
+    "source_gpu_mib": 52.0
+  },
+  "dura": {
+    "path": "dura",
+    "seed": 2026122618,
+    "source": "20261029-phase3-star-representation-s2026092701-r01",
+    "L_s_rows": 1728,
+    "OE_rows": 0,
+    "OE_TX_read": false,
+    "held_rows_each": 432,
+    "holdout_rx_index": 8,
+    "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "target_reads": 0,
+    "query_reads": 0,
+    "fits": {
+      "ordinary_freq": {
+        "features": 51,
+        "iterations": 28,
+        "start": 0.6931471805599453,
+        "end": 0.20629763852729924,
+        "mean_gap": 0.04451627124234744,
+        "effective_pairs": 34559.99999999909
+      },
+      "closest": {
+        "features": 99,
+        "iterations": 44,
+        "start": 0.6931471805599453,
+        "end": 0.2160542000481748,
+        "mean_gap": 0.026077960637855106,
+        "effective_pairs": 6911.999999999968
+      },
+      "joint": {
+        "features": 99,
+        "iterations": 44,
+        "start": 0.6931471805599453,
+        "end": 0.19646402026234902,
+        "mean_gap": 0.04451627124234744,
+        "effective_pairs": 34559.99999999909
+      },
+      "mined": {
+        "features": 99,
+        "iterations": 47,
+        "start": 0.6931471805599453,
+        "end": 0.2157666053545652,
+        "mean_gap": 0.025858337937958914,
+        "effective_pairs": 21616.15536847992
+      },
+      "law": {
+        "median_genuine_rad": 0.006827596575021744,
+        "negative_normalizer": 0.13073942976287328
+      }
+    },
+    "model": "rival",
+    "fit_probes": 6912,
+    "training_OE_rows": 0,
+    "solve_seconds": 3.6872033597901464,
+    "train_seconds": 13.750985988415778,
+    "source_gpu_mib": 52.0
+  }
+}

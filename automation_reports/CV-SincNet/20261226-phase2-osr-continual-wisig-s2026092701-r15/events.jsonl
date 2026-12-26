@@ -1,0 +1,13 @@
+{"at": "2026-12-26T09:19:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:19:53+00:00", "status": "LOCAL_VERIFIED", "note": "10 项检查通过，已冻结频偏负例选择与同一头的校正判别。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:20:02+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:20:15+00:00", "status": "RUNNING", "note": "VERIFIED。N607 物理 GPU 0/1 已启动，实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:20:33+00:00", "status": "TRAINING_COMPLETE", "note": "四次逻辑拟合和 288/288/420 源盲预测完成。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:20:33+00:00", "status": "TRAINING_COMPLETE", "note": "四次拟合与配对源预测均落盘。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:20:33+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源拟合和盲预测均已保存，普通频偏拟合目标与 r14 一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:21:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4 个阶段各 1728 条全部固定。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:21:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4 个阶段各 1728 条固定，独立评分完成。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:21:55+00:00", "status": "ANALYZED", "note": "主版末轮未知拒识 41.04%，三次固定误收增量均在 2 个百分点内。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T09:21:55+00:00", "status": "ANALYZED", "note": "主版末轮未知拒识 33.54%，原始频偏全局对照与 r14 无改判。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T09:21:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。双路源评估与所有 8 份状态重载完成，配对和交互结果已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:21:56+00:00", "status": "ANALYZED", "note": "单独提高最近对手胜率未带动整体排序。主版的留出源设备面积下降，P0 未过。", "evidence": ["results/rivals.csv"], "row_id": null}
