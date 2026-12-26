@@ -44,3 +44,5 @@ N607 VERIFIED。两侧真实主干无查询冒烟已通过，控制器 PID 12678
 ## 完成记录
 
 N607 VERIFIED。WNR3 的开发面板受扰六景为 WiSig 79.1701%、LoRa 78.0278%，相对 BTL1 净正确数分别变化 -327、-352。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_WNR3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
