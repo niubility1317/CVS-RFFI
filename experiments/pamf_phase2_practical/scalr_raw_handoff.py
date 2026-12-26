@@ -7,9 +7,11 @@ from .scalr_shared_run import mapping
 
 
 def _block(state,mapped):
-    if state.readout not in ('spectral','guard') or state.methods[-1].path!='S0Q0':
+    if state.readout not in ('spectral','guard','subband') or state.methods[-1].path!='S0Q0':
         raise ValueError('Expected an observed spectral registration')
     output = state.predict_one(mapped)
+    if state.readout=='subband':
+        return output,output['raw_scores']
     if len(state.methods)==1:
         return output,output['scores']
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
