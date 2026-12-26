@@ -22,11 +22,13 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort'),'Wrong path or method')
     params = None
-    fused = cfg['verifier'] in ('fusion','quality','shared_negative','transition')
+    fused = cfg['verifier'] in ('fusion','quality','shared_negative','transition','cohort')
     if fused:
-        if cfg['verifier']=='transition':
+        if cfg['verifier']=='cohort':
+            from .cohort import Cohort as Model,extract as dual_features,ARMS
+        elif cfg['verifier']=='transition':
             from .transition import Transition as Model,extract as dual_features,ARMS
         elif cfg['verifier']=='shared_negative':
             from .shared_negative import SharedNegative as Model,extract as dual_features,ARMS
@@ -34,8 +36,8 @@ def run(path,config):
             from .quality import Quality as Model,extract as dual_features,ARMS
         else:
             from .fusion import Fusion as Model,extract as dual_features,ARMS
-        source_root = root.parent/cfg['fusion_ref'] if cfg['verifier']=='transition' else root
-        expected_model = 'fusion' if cfg['verifier']=='transition' else cfg['verifier']
+        source_root = root.parent/cfg['fusion_ref'] if cfg['verifier'] in ('transition','cohort') else root
+        expected_model = 'fusion' if cfg['verifier'] in ('transition','cohort') else cfg['verifier']
         folder = source_root/'source-paired'
         trained = read(folder/'frozen.json')
         require(path=='dura' and trained['path']=='paired' and trained['model']==expected_model
