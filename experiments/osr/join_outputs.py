@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='calendar':
+    if cfg['verifier']=='calibration':
+        from .calibration import SPACE as space,ARMS as arms
+        groups = 4
+    elif cfg['verifier']=='calendar':
         from .calendar import SPACE as space,ARMS as arms
         groups = 4
     elif cfg['verifier']=='twins':
@@ -77,7 +80,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='calendar':
+    if cfg['verifier']=='calibration':
+        from .calibration import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='calendar':
         from .calendar import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='twins':
         from .twins import ARMS as arms,PRIMARY as primary
@@ -114,7 +119,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','twins','calendar')
+    window = cfg['verifier'] in ('window','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -258,6 +263,11 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
+        if cfg['verifier']=='calibration':
+            with np.load(root.parent/cfg['calendar_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ref:
+                require(np.array_equal(ids,ref['ids']) and
+                        np.array_equal(current[:,:4]>=0,ref['score'][:,[0,1,6,7]]>=0),
+                        'Calibration changed raw controls')
         require((~common|(current[:,1]>=0)).all(),'Unpaired comparison')
         with np.load(root/'osr'/f'pred-{n}.npz',allow_pickle=False) as f:
             winner = f['evidence'].reshape(len(y),4,n).argmax(2)

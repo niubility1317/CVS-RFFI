@@ -16,20 +16,23 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
-    reuse = cfg['verifier'] in ('admission','revocation','handover')
+    calibrated = cfg['verifier']=='calibration'
+    reuse = calibrated or cfg['verifier'] in ('admission','revocation','handover')
     twins = cfg['verifier']=='twins'
-    calendar = cfg['verifier']=='calendar'
+    calendar = calibrated or cfg['verifier']=='calendar'
     spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window')
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
-            if cfg['verifier']=='handover':
+            if calibrated:
+                from .calibration import Membership,SPACE,ARMS,Extract
+            elif cfg['verifier']=='handover':
                 from .handover import Membership,SPACE,ARMS,extract
             elif cfg['verifier']=='revocation':
                 from .revocation import Membership,SPACE,ARMS,extract
             else:
                 from .admission import Membership,SPACE,ARMS,extract
-            cache = root.parent/cfg['spectral_ref']
+            cache = root.parent/cfg['calendar_ref' if calibrated else 'spectral_ref']
             frozen = read(cache/'osr/complete.json')
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']
@@ -47,7 +50,7 @@ def run(path,config):
             from .fusion import extract
         folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']==(cfg['verifier'] if cfg['verifier'] in ('window','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==('calendar' if calibrated else cfg['verifier'] if cfg['verifier'] in ('window','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==0 and t['OE_rows']==(1728 if twins else 0)
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
@@ -146,8 +149,14 @@ def run(path,config):
                     require(str(ref['space'])==SPACE and np.array_equal(ref['ids'],qids)
                             and str(ref['split'])==sid and ref['names'].tolist()==names,
                             'Mismatched frozen per-record evidence')
-                    before,after = ref['evidence'][:,:n],ref['evidence'][:,3*n:4*n]
-                s,h = state.gate.margins(before,after),np.column_stack((before,after))
+                    if calibrated:
+                        require(ref['arms'].tolist()[::2]==['quartet','calendar_only','same_day','cross_day'],
+                                'Unexpected calendar evidence order')
+                        raw = ref['evidence'].reshape(len(qids),4,n).transpose(1,0,2)
+                        s,h = state.gate.margins(raw)
+                    else:
+                        before,after = ref['evidence'][:,:n],ref['evidence'][:,3*n:4*n]
+                        s,h = state.gate.margins(before,after),np.column_stack((before,after))
             else:
                 parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
                 s,h = [np.concatenate(v) for v in zip(*parts)]

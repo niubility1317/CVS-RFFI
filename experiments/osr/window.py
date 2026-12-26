@@ -96,6 +96,10 @@ class Windows(spectral.Spectral):
     predict = staticmethod(heads)
 
     @classmethod
+    def prepare(cls,held,params,counts):
+        return held,params
+
+    @classmethod
     def register(cls,batch,previous=None,params=None):
         if batch.ndim!=4 or batch.shape[1:]!=(5,cls.depth,320) or len(batch)<2:
             raise ValueError('Need five complete packets per registered identity')
@@ -109,6 +113,7 @@ class Windows(spectral.Spectral):
             x = np.concatenate((previous.x,batch))
             counts,cuts,audit,params = previous.counts,previous.cuts,list(previous.audit),previous.params
         held = np.concatenate([cls.predict(x[:,i],np.delete(x,i,axis=1),params) for i in range(5)],axis=1)
+        held,params = cls.prepare(held,params,counts)
         rows,diag = [],[]
         for j,h in enumerate(held):
             prev = cuts[:,j]
@@ -121,7 +126,9 @@ class Windows(spectral.Spectral):
         return cls(x,counts+[len(x)],np.concatenate((cuts,np.array(rows)[None])),np.stack(audit+[diag]),params)
 
     def scores(self,q):
-        h = self.predict(q,self.x,self.params)
+        return self.apply_scores(self.predict(q,self.x,self.params))
+
+    def apply_scores(self,h):
         result = []
         for i,z in enumerate(h):
             result.extend((transition.pool(z)-self.cuts[-1,i,1,0],
