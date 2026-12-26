@@ -1,0 +1,10 @@
+{"at": "2026-12-26T10:34:40+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:34:44+00:00", "status": "LOCAL_VERIFIED", "note": "15 项针对性检查通过。独立重算原始对照，历史分数偏差小于 8e-15。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:34:58+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:35:15+00:00", "status": "RUNNING", "note": "VERIFIED。物理 0 的独立成员验证进程，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:35:28+00:00", "status": "TRAINING_COMPLETE", "note": "源端四训练 RX 的 6912 个探针，三种组合 41/45/46 次收敛，未用辅助成员监督。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:35:28+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。固定三个匹配器完成，训练使用 1728 条合法 L_s。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:36:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段无候选输出及源端留出三组已固定，R17B 两种路径独立联测完成。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:38:00+00:00", "status": "ANALYZED", "note": "动态版相对 r21 纠回 41 条固定未知，新增 5 条，恢复提名少接对 36 条。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:38:00+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四份状态重载，源端留出独立评分和逐记录转移核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:38:00+00:00", "status": "ANALYZED", "note": "末轮 AUROC 71.05%，拒识 55.625%，正确接收损失 10.74 个百分点，P0 未通过。", "evidence": ["results/retention.csv"], "row_id": null}
