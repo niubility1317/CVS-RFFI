@@ -66,6 +66,9 @@ def parent_solver(cfg):
 
 
 def arms(cfg):
+    if cfg.get('solver')=='confirm_spectral':
+        from .scalr_confirm import SPECTRAL_ARMS
+        return SPECTRAL_ARMS
     if cfg.get('solver')=='confirm_modulate':
         from .scalr_confirm import MODULATE_ARMS
         return MODULATE_ARMS
@@ -103,7 +106,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('frontier','prefix','quantile','survival','relative','modulate','spectral','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate'):
+    if cfg.get('solver') in ('frontier','prefix','quantile','survival','relative','modulate','spectral','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -545,7 +548,7 @@ if __name__ == '__main__':
         from .scalr_shared_dispatch import launch
         launch(args.config)
     elif args.action == 'predict':
-        if read(args.config).get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate'):
+        if read(args.config).get('solver') in ('confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral'):
             from .scalr_confirm import predict as confirm_predict
             confirm_predict(args.config,args.index,args.path)
         elif read(args.config).get('solver')=='cold':

@@ -1,0 +1,146 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092704,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "primary": "spectral",
+  "solver": "confirm_spectral",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "1dcdd9c24e07f9625f7510f8",
+        "81a2dc14428ad84e495866f2",
+        "be9ced520d7a3c64a2252c2a",
+        "afa3b2166f3611e51dfe2e60"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0184"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "7e8222f9dbfd6a3c38047180",
+        "c0cf6db4e00340174720122f",
+        "3ed67250d53aabfa25fe43d0",
+        "98f26e3973807f46cafa218e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0185"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "c7ca48af82bf2ade1700a544",
+        "cde3c86c2eb0644ea87ee720",
+        "f5148b56b820608a648347be",
+        "b6fed72f402a8c031103d610"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0186"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "d05895d5b37e52fe9207afba",
+        "ea789af7869fcbc65c08c332",
+        "8e1c11b59eb62eeb6eb11cd8",
+        "c54e8412b73afc7355a2e1ec"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0187"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "df928f7876970ef0c0ffcf04",
+        "3604ba0c9b8acba441b0e0a7",
+        "56e3578b8aeb626f99a7154b",
+        "a54c515353847e24548ca2ad"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0188"
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "58856377335862890f5d7d67",
+        "92e647257bb20877210a9c0f",
+        "ff002544f963e3dd682cf8c7",
+        "4dbc0ea570a8c3100e044cf0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0345"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "65474575d8ed7eae5f08fcf2",
+        "30f548c81d2858b2d25caa5e",
+        "b8520cb5658311c2f298898a",
+        "78834e509f5f2d452b975be5"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0346"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "1c23993a228c3d716b2ced6d",
+        "e9c4b9d5e37a911d5e469d76",
+        "5c4c6896a4a37a930dd24ea7",
+        "b9f3dc032df6c85762a033bf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0347"
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "19d345fd5390d3208860d2df",
+        "51ef772dd163c3d82f6caf04",
+        "3a1281d22aa0f45c6627af74",
+        "fbb208dd8b4b49800e7b91ef"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0348"
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "aee013ce2d167e2bc946f351",
+        "ae659c312551d00e33397f6e",
+        "fd5f78b016942e2a1eacf901",
+        "a5145273c79b1ed3f781c8cf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092704-c0349"
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "S0Q0 only. Mean of ten preregistered units. Require H >= matched R42 +1pp, H >R13, each arrival recall vs R13 >=-0.5pp. Old loss <=8pp, min old and historical retention >=95% and >=90%. No promotion of ablations or test-driven reruns. Report transfer separately.",
+  "restoration": false
+}
