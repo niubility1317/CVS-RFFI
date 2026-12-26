@@ -1,0 +1,43 @@
+{
+  "archive": "PGT2-WiSig-LoRa.zip",
+  "run_id": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+  "measurements": [
+    {
+      "side": "wisig",
+      "n": 256,
+      "max_abs": 1.9669532775878906e-06,
+      "parameters": 559019
+    },
+    {
+      "side": "lora",
+      "n": 8192,
+      "max_abs": 2.7567148208618164e-07,
+      "parameters": 559019
+    }
+  ],
+  "metadata": {
+    "key": "PGT2",
+    "parameters": 559019,
+    "parent_key": "LCF1",
+    "real_scalars": {
+      "wisig": 711179,
+      "lora": 727595
+    },
+    "recipe": [
+      "PGD0",
+      1.04,
+      1.0,
+      2.25,
+      0.25
+    ],
+    "output_run": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+    "training_commit": "9603d5eef4464cb94eef190a02051eb1d2df535d",
+    "loader_commit": "9650747547f7bd74a809633c1d4aac629eab0371",
+    "signal_lengths": {
+      "wisig": 256,
+      "lora": 8192
+    },
+    "style": "matched",
+    "cumulative_steps": 4800
+  }
+}

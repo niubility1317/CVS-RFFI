@@ -1,0 +1,42 @@
+{
+  "archive": "BTL1-WiSig-LoRa.zip",
+  "run_id": "20261222-phase1-btf23-factor-wisig-lora-m48-r01",
+  "measurements": [
+    {
+      "side": "wisig",
+      "n": 256,
+      "max_abs": 2.3245811462402344e-06,
+      "parameters": 8876052
+    },
+    {
+      "side": "lora",
+      "n": 8192,
+      "max_abs": 4.172325134277344e-07,
+      "parameters": 8876052
+    }
+  ],
+  "metadata": {
+    "key": "BTL1",
+    "parameters": 8876052,
+    "parent_key": "BTF23",
+    "real_scalars": {
+      "wisig": 9074612,
+      "lora": 11619924
+    },
+    "recipe": [
+      192,
+      112,
+      96,
+      0,
+      48,
+      64
+    ],
+    "output_run": "20261222-phase1-btf23-factor-wisig-lora-m48-r01",
+    "training_commit": "ee0d864524eec9d034f2805f2e5ca009d7cc2236",
+    "loader_commit": "ee0d864524eec9d034f2805f2e5ca009d7cc2236",
+    "signal_lengths": {
+      "wisig": 256,
+      "lora": 8192
+    }
+  }
+}
