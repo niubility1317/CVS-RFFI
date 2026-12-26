@@ -31,6 +31,14 @@ def capacity(shared, gpu, own):
         if state.name == 'SCALR.json':
             continue
         data = read(state)
+        jobs = data.get('jobs', [])
+        for job in jobs:
+            if job.get('gpu') not in (gpu, None):
+                continue
+            if job.get('status') in ('READY','QUEUED','WAITING') and data.get('owner')=='OSR':
+                reserve += int(job['peak_mib'])
+            if job.get('status') in ('STARTING','RUNNING','RESERVED'):
+                free -= max(0, int(job['peak_mib'])-apps.get((key, job.get('pid')), 0))
         if state.stem.lower().startswith('osr') and (data.get('ready') or data.get('ready_tasks')):
             reserve = max(reserve, int(data.get('peak_mib', data.get('expected_peak_mib', 8192))))
         for entry in data.get('reservations', []):
@@ -61,7 +69,7 @@ def launch(config):
         waiting = [dict(path=path, index=i, peak_mib=peak) for i in range(len(cfg['units']))]
         publish()
         # DURA is a new path. Measure one live worker before admitting another.
-        measured = route == 0
+        measured = route == 0 or bool(cfg.get("previous_predictions"))
         while live or waiting:
             for i, (process, entry) in list(live.items()):
                 status = process.poll()

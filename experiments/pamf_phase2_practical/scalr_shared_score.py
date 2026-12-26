@@ -5,7 +5,7 @@ import numpy as np
 
 from .episodic_score import metrics
 from .io import read, require, write
-from .scalr_shared_run import context, bindings, task_dir, ARMS
+from .scalr_shared_run import context, bindings, task_dir, arms
 
 
 def macro(y, pred, labels):
@@ -119,7 +119,8 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(2):
                     which = list(range(fold, 6, 2))
-                    a, b = table[f'old{fold}'], table[f'joint{fold}']
+                    prefix = 'protect_' if 'previous_predictions' in cfg else ''
+                    a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
                     shared.append(dict(stage, fold=fold, identities=[names[i] for i in which],
                         held_old=macro(y,a,which), held_joint=macro(y,b,which),
                         delta=macro(y,b,which)-macro(y,a,which),
@@ -132,7 +133,7 @@ def score(config):
     for path in cfg['paths']:
         matrix = {}
         for n in cfg['sessions']:
-            for arm in (*ARMS, *(['A0'] if not n else [])):
+            for arm in (*arms(cfg), *(['A0'] if not n else [])):
                 rows = [r for r in details if r['path']==path and r['n']==n and r['arm']==arm]
                 require(len(rows)==len(cfg['units']), 'Missing score')
                 avg = {k:float(np.mean([r[k] for r in rows if r[k] is not None]))

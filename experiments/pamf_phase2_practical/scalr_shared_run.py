@@ -18,6 +18,13 @@ CONFIG = 'configs/pamf_phase2_scalr_shared_20261226.json'
 ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
+def arms(cfg):
+    if 'previous_predictions' in cfg:
+        from .milkr.scalr_transfer import VARIANTS
+        return (*ARMS, *VARIANTS)
+    return ARMS
+
+
 def context(config):
     cfg = read(config)
     project = Path.cwd().parents[1]
@@ -67,6 +74,14 @@ def matched(directory, capsule, spec, arm, path, stage, seed):
 def historical(cfg, rt, u, path, capsule, spec):
     n = spec['new_count']
     runs = Path(rt['project'])/'runs'
+    if 'previous_predictions' in cfg:
+        prior = task_dir(runs/cfg['previous_predictions'], path, u)
+        done = read(prior/'complete.json')
+        require(done['capsule_id']==capsule and done['path']==path and done['seed']==cfg['seed']
+                and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
+        entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
+        require(set(entry['files']) == set(ARMS).union([] if n else ['A0']), 'Incomplete R18')
+        return entry['files']
     ref = runs/u['r42']/'predictions'/u['rx']
     stage = 'C' if n else 'B'
     def locate(directory, arm, route, phase):
@@ -100,6 +115,9 @@ def predict(config, index, path):
     models = [reader] + ([engine.pipeline.model] if engine is not None else [])
     before = [[v.clone() for v in model.state_dict().values()] for model in models]
     heads, parallels, specs, rows, fits = [], [], [], [], []
+    transfer = cfg.get("previous_predictions")
+    if transfer:
+        from .milkr import scalr_transfer as t19
     cut = 0
     for n, sid in zip(cfg['sessions'], u['splits'], strict=True):
         task = load_task(cap, sid, stage='C' if n else 'B')
@@ -117,20 +135,31 @@ def predict(config, index, path):
         y, ids = task['support_y'][cut:], task['support_ids'][cut:]
         feature_s = perf_counter()-tic
         states = {}
-        for mode in MODES:
+        if transfer:
             tic = perf_counter()
-            head = Head.register(mode, classes, x, p, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
-                                 heads[-1][mode] if n else None)
+            current = t19.Transfer.register(classes, x, p, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
+                                            heads[-1] if n else None)
             fit_s = perf_counter()-tic
-            filename = out/f'{mode}-{n}.npz'
-            head.save(filename)
-            states[mode] = Head.load(filename)
-            err, seconds = head.verify_block() if n and (mode.startswith('old') or mode=='identity') else (None, None)
-            fits.append(dict(n=n, mode=mode, df=head.df, shrinkage=head.rho.tolist(),
-                             fit_s=fit_s, new_rows=len(y), feature_s_shared=feature_s,
-                             bytes=filename.stat().st_size, batch_factor_s=seconds, block_error=err))
+            filename = out/f'transfer-{n}.npz'
+            current.save(filename)
+            states = t19.Transfer.load(filename)
+            fits.append(dict(n=n, mode='continual', fit_s=fit_s, new_rows=len(y), feature_s_shared=feature_s,
+                             bytes=filename.stat().st_size, coefficients=states.coefficients['continual'].tolist()))
+        else:
+            for mode in MODES:
+                tic = perf_counter()
+                head = Head.register(mode, classes, x, p, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
+                                     heads[-1][mode] if n else None)
+                fit_s = perf_counter()-tic
+                filename = out/f'{mode}-{n}.npz'
+                head.save(filename)
+                states[mode] = Head.load(filename)
+                err, seconds = head.verify_block() if n and (mode.startswith('old') or mode=='identity') else (None, None)
+                fits.append(dict(n=n, mode=mode, df=head.df, shrinkage=head.rho.tolist(),
+                                 fit_s=fit_s, new_rows=len(y), feature_s_shared=feature_s,
+                                 bytes=filename.stat().st_size, batch_factor_s=seconds, block_error=err))
         heads.append(states)
-        if engine is not None:
+        if engine is not None and not transfer:
             tic = perf_counter()
             parallels.append(scalr_persistence.fit(f, f['z_id'], p, y, ids, fixed,
                               parallels[-1] if n else None, parallels[0] if n else None))
@@ -153,24 +182,31 @@ def predict(config, index, path):
         q = split_rows(cap, spec)
         require((pos[q] >= 0).all() and len(q)==spec['query_count'], 'Unexpected complement')
         names = spec['registered_classes']
-        pending = set(ARMS)-set(row['files'])
+        pending = set(arms(cfg))-set(row['files'])
         buffers = {a: [] for a in pending}
         for start in range(0, len(q), rt['decision_batch']):
             take = pos[q[start:start+rt['decision_batch']]]
             batch = subset(f, take)
             bx, bp = coordinates(batch), batch['teacher_probs']
-            scores = {a:h.predict(bx, bp)[0] for a,h in heads[t].items()}
-            stable = None
-            for j in range(t+1):
-                now = scores['joint'] if j == t else heads[j]['joint'].predict(bx, bp)[0]
-                stable = now if stable is None else protect(now, stable)
-            scores['stable'] = stable
-            if start == 0:
-                one = subset(batch, np.array([0]))
-                result = predict_one([a['joint'] for a in heads[:t+1]], one)
-                require(np.allclose(result['scores'], stable[0], atol=1e-8, rtol=0), 'Single/batch drift')
-            if 'parallel' in pending:
-                scores['parallel'] = parallels[t].evaluate(batch, batch['z_id'], bp)['parallel' if t else 'B_R']
+            if transfer:
+                scores, _, _ = t19.infer(heads[:t+1], bx, bp)
+                if start == 0:
+                    result = t19.predict_one(heads[:t+1], subset(batch, np.array([0])))
+                    require(np.allclose(result['scores'], scores['continual'][0], atol=1e-8, rtol=0),
+                            'Transfer single/batch drift')
+            else:
+                scores = {a:h.predict(bx, bp)[0] for a,h in heads[t].items()}
+                stable = None
+                for j in range(t+1):
+                    now = scores['joint'] if j == t else heads[j]['joint'].predict(bx, bp)[0]
+                    stable = now if stable is None else protect(now, stable)
+                scores['stable'] = stable
+                if start == 0:
+                    one = subset(batch, np.array([0]))
+                    result = predict_one([a['joint'] for a in heads[:t+1]], one)
+                    require(np.allclose(result['scores'], stable[0], atol=1e-8, rtol=0), 'Single/batch drift')
+                if 'parallel' in pending:
+                    scores['parallel'] = parallels[t].evaluate(batch, batch['z_id'], bp)['parallel' if t else 'B_R']
             require(set(scores) == pending, 'Unregistered model')
             for a, values in scores.items():
                 win, old = _decisions(values, names)
@@ -202,7 +238,7 @@ def verify(cfg, rt, root):
                     and done['truth_read'] is False and done['query_fit'] is False, 'Invalid worker')
             for row, sid, n in zip(done['rows'], u['splits'], cfg['sessions'], strict=True):
                 require(row['split_id']==sid and row['n']==n and
-                        set(row['files'])==set(ARMS).union([] if n else ['A0']), 'Missing prediction')
+                        set(row['files'])==set(arms(cfg)).union([] if n else ['A0']), 'Missing prediction')
                 spec = read(cap/'splits'/(sid+'.json'))
                 q = split_rows(cap, spec)
                 for file in row['files'].values():
