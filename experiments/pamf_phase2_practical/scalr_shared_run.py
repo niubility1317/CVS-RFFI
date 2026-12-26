@@ -1,0 +1,229 @@
+"""R18. Support, then fixed queries, then an independent scoring process."""
+import argparse
+import os
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+
+from .io import read, write, require
+from .episodic_experiment import split_rows
+from .episodic_io import load_task
+from .milkr.prior_fusion import head_columns
+from .milkr.scalr_shared import Head, MODES, coordinates, protect, predict_one
+from .r42_suite_worker import _decisions, _restore, orbit_features, subset
+from .scalr_pilot import _freeze
+
+CONFIG = 'configs/pamf_phase2_scalr_shared_20261226.json'
+ARMS = (*MODES, 'stable', 'parallel', 'R42')
+
+
+def context(config):
+    cfg = read(config)
+    project = Path.cwd().parents[1]
+    rt = read(project/'releases'/(cfg['parent']+'-release')/'runtime.json')
+    require(rt['code_commit'] == cfg['parent_commit'] and rt['arm'] == 'R42'
+            and cfg['seed'] in rt['model_seeds'] and Path(rt['project']) == project,
+            'Wrong source parent')
+    root = project/'runs'/cfg['run_id']
+    rt.update(run_id=cfg['run_id'], model_seeds=[cfg['seed']], release_root=str(Path.cwd()),
+              run_root=str(root))
+    return cfg, rt, root
+
+
+def task_dir(root, path, u):
+    return root/path/u['pool']/u['episode']/u['rx']
+
+
+def bindings(cfg, rt, u):
+    cap = Path(rt['data_root'])/'capsules'/u['pool']/u['episode']/u['rx']
+    m = read(cap/'manifest.json')
+    require(m['capsule_id'] == ':'.join((Path(rt['data_root']).name, u['pool'], u['episode'], u['rx']))
+            and m['receiver'] == u['rx'] and m['protocol_schema'] == 'p2_min_v1'
+            and m['phase2_data_status'] == 'VALIDATED_ONCE', 'Unexpected task')
+    return cap, m['capsule_id']
+
+
+def mapping(reader, bridge, engine, columns, iq, batch):
+    if engine is not None:
+        iq = _restore(engine, iq, 'cuda:0', batch, True)
+    features, _ = orbit_features(reader, iq, 'cuda:0', batch, True)
+    return bridge.transform(features, restored=engine is not None, old_columns=columns)
+
+
+def matched(directory, capsule, spec, arm, path, stage, seed):
+    done, payload = read(directory/'complete.json'), read(directory/'predictions.json')
+    require(done['status'] == 'PREDICTIONS_COMPLETE' and done['truth_read'] is False
+            and done['capsule_id'] == capsule == payload['capsule_id'] and payload['model_seed'] == seed,
+            'Mismatched control')
+    entry, = [v for v in payload['rows'] if v['arm'] == arm and v['stage'] == stage
+              and v['input_path'] == path and v['split_id'] == spec['split_id']]
+    require(entry['registered_classes'] == spec['registered_classes'], 'Control class order')
+    file = (directory/entry['prediction']).resolve()
+    require(file.is_file(), 'Missing control file')
+    return str(file)
+
+
+def historical(cfg, rt, u, path, capsule, spec):
+    n = spec['new_count']
+    runs = Path(rt['project'])/'runs'
+    ref = runs/u['r42']/'predictions'/u['rx']
+    stage = 'C' if n else 'B'
+    def locate(directory, arm, route, phase):
+        return matched(directory, capsule, spec, arm, route, phase, cfg['seed'])
+    files = {'R42': locate(ref, 'R42', path, stage)}
+    if not n:
+        files['A0'] = locate(ref, 'LocalRidge', path[2:], 'A0')
+    if path == 'S0Q0':
+        r13 = runs/cfg['raw_parallel']/u['pool']/u['rx']/'predictions'
+        files['parallel'] = locate(r13, 'parallel' if n else 'B_R', path, stage)
+    return files
+
+
+def predict(config, index, path):
+    import torch
+    from .features import load_G
+    from .milkr import scalr_persistence
+    cfg, rt, root = context(config)
+    u = cfg['units'][index]
+    require(path in cfg['paths'], 'Unexpected input path')
+    out = task_dir(root, path, u)
+    out.mkdir(parents=True, exist_ok=False)
+    reader, bridge, fixed = _freeze(cfg, rt)
+    engine = load_G(rt, 'cuda:0') if path == 'S1Q1' else None
+    if engine is not None:
+        probe = np.random.default_rng(0).normal(size=(2, 2, 256)).astype(np.float32)
+        test = mapping(reader, bridge, engine, list(range(6)), probe, 2)
+        require(np.isfinite(coordinates(test)).all(), 'DURA smoke')
+        print('DURA_SMOKE_PASS', flush=True)
+    cap, capsule = bindings(cfg, rt, u)
+    models = [reader] + ([engine.pipeline.model] if engine is not None else [])
+    before = [[v.clone() for v in model.state_dict().values()] for model in models]
+    heads, parallels, specs, rows, fits = [], [], [], [], []
+    cut = 0
+    for n, sid in zip(cfg['sessions'], u['splits'], strict=True):
+        task = load_task(cap, sid, stage='C' if n else 'B')
+        spec = task['split']
+        classes = spec['registered_classes']
+        require(spec['k'] == cfg['shots'] and spec['new_count'] == n and spec['receiver'] == u['rx']
+                and (not n or spec['support_indices'][:cut] == specs[-1]['support_indices']),
+                'Mismatched registration')
+        if not n:
+            columns = head_columns(read(rt['source_contract'])['classes'], classes)
+        specs.append(spec)
+        tic = perf_counter()
+        f = mapping(reader, bridge, engine, columns, task['support_x'][cut:], cfg['shots'])
+        x, p = coordinates(f), f['teacher_probs']
+        y, ids = task['support_y'][cut:], task['support_ids'][cut:]
+        feature_s = perf_counter()-tic
+        states = {}
+        for mode in MODES:
+            tic = perf_counter()
+            head = Head.register(mode, classes, x, p, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
+                                 heads[-1][mode] if n else None)
+            fit_s = perf_counter()-tic
+            filename = out/f'{mode}-{n}.npz'
+            head.save(filename)
+            states[mode] = Head.load(filename)
+            err, seconds = head.verify_block() if n and (mode.startswith('old') or mode=='identity') else (None, None)
+            fits.append(dict(n=n, mode=mode, df=head.df, shrinkage=head.rho.tolist(),
+                             fit_s=fit_s, new_rows=len(y), feature_s_shared=feature_s,
+                             bytes=filename.stat().st_size, batch_factor_s=seconds, block_error=err))
+        heads.append(states)
+        if engine is not None:
+            tic = perf_counter()
+            parallels.append(scalr_persistence.fit(f, f['z_id'], p, y, ids, fixed,
+                              parallels[-1] if n else None, parallels[0] if n else None))
+            fits.append(dict(n=n, mode='parallel', fit_s=perf_counter()-tic))
+        cut += len(y)
+        rows.append(dict(n=n, split_id=sid, files=historical(cfg, rt, u, path, capsule, spec)))
+        print('FITTED', index, path, n, cut, flush=True)
+    write(out/'fits.json', fits)
+    # The final complement is the union of all stages. Only the matching subset is scored.
+    union = split_rows(cap, specs[-1])
+    bank = np.load(cap/'received.npy', mmap_mode='r')
+    pos = np.full(len(bank), -1, np.int64)
+    pos[union] = np.arange(len(union))
+    tic = perf_counter()
+    f = mapping(reader, bridge, engine, columns, bank[union], rt['batch_size'])
+    print('FEATURES', path, len(union), flush=True)
+    feature_seconds = perf_counter()-tic
+    tic = perf_counter()
+    for t, (spec, row) in enumerate(zip(specs, rows, strict=True)):
+        q = split_rows(cap, spec)
+        require((pos[q] >= 0).all() and len(q)==spec['query_count'], 'Unexpected complement')
+        names = spec['registered_classes']
+        pending = set(ARMS)-set(row['files'])
+        buffers = {a: [] for a in pending}
+        for start in range(0, len(q), rt['decision_batch']):
+            take = pos[q[start:start+rt['decision_batch']]]
+            batch = subset(f, take)
+            bx, bp = coordinates(batch), batch['teacher_probs']
+            scores = {a:h.predict(bx, bp)[0] for a,h in heads[t].items()}
+            stable = None
+            for j in range(t+1):
+                now = scores['joint'] if j == t else heads[j]['joint'].predict(bx, bp)[0]
+                stable = now if stable is None else protect(now, stable)
+            scores['stable'] = stable
+            if start == 0:
+                one = subset(batch, np.array([0]))
+                result = predict_one([a['joint'] for a in heads[:t+1]], one)
+                require(np.allclose(result['scores'], stable[0], atol=1e-8, rtol=0), 'Single/batch drift')
+            if 'parallel' in pending:
+                scores['parallel'] = parallels[t].evaluate(batch, batch['z_id'], bp)['parallel' if t else 'B_R']
+            require(set(scores) == pending, 'Unregistered model')
+            for a, values in scores.items():
+                win, old = _decisions(values, names)
+                order = np.argsort(-values, axis=1, kind='stable')[:, :5]
+                buffers[a].append(np.column_stack((win, old, order)).astype(np.int16))
+        for a, blocks in buffers.items():
+            result = np.concatenate(blocks)
+            file = out/f"pred-{a}-{row['n']}.npz"
+            with file.open('xb') as stream:
+                np.savez_compressed(stream, query_indices=q, predicted_indices=result[:,0],
+                                    old_restricted_indices=result[:,1], top5=result[:,2:])
+            row['files'][a] = str(file)
+        print('PREDICTED', path, index, row['n'], len(q), flush=True)
+    for model, frozen in zip(models, before):
+        require(all(torch.equal(a,b) for a,b in zip(model.state_dict().values(), frozen, strict=True)),
+                'Frozen checkpoint mutated')
+    write(out/'complete.json', dict(rows=rows, capsule_id=capsule, seed=cfg['seed'], path=path,
+          feature_s=feature_seconds, decision_s=perf_counter()-tic,
+          peak_bytes=torch.cuda.max_memory_reserved(), truth_read=False, query_fit=False,
+          gpu=os.environ['CUDA_VISIBLE_DEVICES']))
+
+
+def verify(cfg, rt, root):
+    for path in cfg['paths']:
+        for u in cfg['units']:
+            cap, capsule = bindings(cfg, rt, u)
+            done = read(task_dir(root, path, u)/'complete.json')
+            require(done['capsule_id']==capsule and done['seed']==cfg['seed'] and done['path']==path
+                    and done['truth_read'] is False and done['query_fit'] is False, 'Invalid worker')
+            for row, sid, n in zip(done['rows'], u['splits'], cfg['sessions'], strict=True):
+                require(row['split_id']==sid and row['n']==n and
+                        set(row['files'])==set(ARMS).union([] if n else ['A0']), 'Missing prediction')
+                spec = read(cap/'splits'/(sid+'.json'))
+                q = split_rows(cap, spec)
+                for file in row['files'].values():
+                    with np.load(file, allow_pickle=False) as pred:
+                        require(np.array_equal(q, pred['query_indices']) and len(q)==spec['query_count']
+                                and pred['predicted_indices'].shape == q.shape
+                                and (not n or pred['old_restricted_indices'].shape == q.shape), 'Query mismatch')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=['launch', 'predict', 'score'])
+    parser.add_argument('--config', default=CONFIG)
+    parser.add_argument('--index', type=int)
+    parser.add_argument('--path', choices=['S0Q0', 'S1Q1'])
+    args = parser.parse_args()
+    if args.action == 'launch':
+        from .scalr_shared_dispatch import launch
+        launch(args.config)
+    elif args.action == 'predict':
+        predict(args.config, args.index, args.path)
+    else:
+        from .scalr_shared_score import score
+        score(args.config)

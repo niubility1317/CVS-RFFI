@@ -1,0 +1,157 @@
+"""Truth-side only. Unit macro averages and physical paired transitions."""
+import csv
+
+import numpy as np
+
+from .episodic_score import metrics
+from .io import read, require, write
+from .scalr_shared_run import context, bindings, task_dir, ARMS
+
+
+def macro(y, pred, labels):
+    return float(np.mean([(pred[y==j]==j).mean() for j in labels])*100)
+
+
+def transitions(y, pred, past, group, cut):
+    previous = group & (past == y)
+    lost = previous & (pred != y)
+    den = int(previous.sum())
+    kept = int((previous & (pred == y)).sum())
+    return dict(previous_correct=den, kept=kept, to_batch=int((lost & (pred >= cut)).sum()),
+                other_loss=int((lost & (pred < cut)).sum()),
+                recovered=int((group & (past != y) & (pred == y)).sum()),
+                retention=100*kept/den if den else None)
+
+
+def csv_file(root, name, records):
+    with (root/name).open('x', encoding='utf-8', newline='') as file:
+        out = csv.DictWriter(file, fieldnames=list(dict.fromkeys(k for r in records for k in r)))
+        out.writeheader()
+        out.writerows(records)
+
+
+def score(config):
+    cfg, rt, root = context(config)
+    require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
+    out = root/'results'
+    out.mkdir(exist_ok=False)
+    details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
+    for path in cfg['paths']:
+        for u in cfg['units']:
+            cap, _ = bindings(cfg, rt, u)
+            d = task_dir(root, path, u)
+            done = read(d/'complete.json')
+            ident = dict(path=path, pool=u['pool'], episode=u['episode'], rx=u['rx'], seed=cfg['seed'])
+            for fit in read(d/'fits.json'):
+                costs.append(dict(**ident, **fit, query_feature_s=done['feature_s'],
+                                  decision_s=done['decision_s'], peak_bytes=done['peak_bytes']))
+            truth = cap.parents[3]/'score_only'/u['pool']/u['episode']/(u['rx']+'.npz')
+            with np.load(truth, allow_pickle=False) as z:
+                labels, scenes, days = (z[k] for k in ('labels','scene_indices','days'))
+            prev, baseline, peaks = {}, {}, {}
+            cut = 6
+            for row in done['rows']:
+                n = row['n']
+                spec = read(cap/'splits'/(row['split_id']+'.json'))
+                names = spec['registered_classes']
+                table, restricted, hit = {}, {}, {}
+                for arm, file in row['files'].items():
+                    with np.load(file, allow_pickle=False) as z:
+                        q = z['query_indices']
+                        table[arm] = z['predicted_indices']
+                        if n:
+                            restricted[arm] = z['old_restricted_indices']
+                        if 'top5' in z:
+                            hit[arm] = (z['top5'] == labels[q,None])
+                y = labels[q]
+                require(set(np.unique(y))==set(range(6+n)), 'Incorrect query membership')
+                if n:
+                    loc = np.full(len(labels), -1, int)
+                    loc[q] = np.arange(len(q))
+                    take = loc[previous_q]
+                    require((take>=0).all() and (y[take]<cut).all() and int((y<cut).sum())==len(take),
+                            'Inconsistent common query')
+                stage = dict(ident, n=n)
+                for arm, pred in table.items():
+                    record = dict(stage, arm=arm)
+                    m = metrics(y, pred, len(names))
+                    old = 100*m['old_macro_accuracy']
+                    if not n:
+                        baseline[arm] = old
+                    r = macro(y, restricted[arm], range(6)) if n else old
+                    stats = dict(count=len(q), correct=m['correct'], old=old, B=baseline[arm], R=r,
+                                 internal=baseline[arm]-r, displacement=r-old, loss=baseline[arm]-old,
+                                 f1=100*m['macro_f1'], floor=100*m['class_floor'])
+                    if n:
+                        stats.update(new=100*m['new_macro_accuracy'], H=100*m['H_macro'],
+                                     added=macro(y,pred,range(cut,6+n)))
+                        if cut>6:
+                            stats['historical'] = macro(y,pred,range(6,cut))
+                        for key, group in [('old',y[take]<6),('historical',y[take]>=6)]:
+                            if group.any():
+                                nums = transitions(y[take], pred[take], prev[arm], group, cut)
+                                groups.append(dict(record, group=key, **nums))
+                                stats[key+'_retention'] = nums['retention']
+                    if arm in hit:
+                        for k in (2, 5):
+                            stats['top'+str(k)] = float(hit[arm][:, :k].any(1).mean()*100)
+                    details.append(dict(record, **stats))
+                    for j, (recall, count) in enumerate(zip(m['class_recall'],m['class_counts'])):
+                        peak = max(peaks.get((arm,j), 0.), recall)
+                        peaks[arm,j] = peak
+                        device.append(dict(record, tx=names[j], count=count, recall=recall*100,
+                                           forgetting=(peak-recall)*100))
+                    for key, axis in [('scene',scenes),('day',days)]:
+                        for val in np.unique(axis[q]):
+                            mask = axis[q]==val
+                            sm = metrics(y[mask], pred[mask], len(names))
+                            slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
+                                **{j:sm[j]*100 if sm[j] is not None else None for j in
+                                   ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
+                    for ref in ('R42','parallel','identity','old','joint'):
+                        right = table[ref] == y
+                        for key, group in [('old',y<6), ('historical',(y>=6)&(y<cut)), ('added',y>=cut)]:
+                            if group.any():
+                                wins = int((group & ~right & (pred==y)).sum())
+                                losses = int((group & right & (pred!=y)).sum())
+                                pairs.append(dict(record, ref=ref, group=key, count=int(group.sum()),
+                                             wins=wins, losses=losses, net=wins-losses,
+                                             changed=int((group & (pred!=table[ref])).sum())))
+                for fold in range(2):
+                    which = list(range(fold, 6, 2))
+                    a, b = table[f'old{fold}'], table[f'joint{fold}']
+                    shared.append(dict(stage, fold=fold, identities=[names[i] for i in which],
+                        held_old=macro(y,a,which), held_joint=macro(y,b,which),
+                        delta=macro(y,b,which)-macro(y,a,which),
+                        added_delta=macro(y,b,range(cut,6+n))-macro(y,a,range(cut,6+n)) if n else None))
+                previous_q, prev, cut = q, table, 6+n
+    for name, data in [('units',details), ('retention',groups), ('paired',pairs), ('costs',costs),
+                       ('devices',device), ('slices',slices), ('heldout',shared)]:
+        csv_file(out, name+'.csv', data)
+    summary, verdict = [], {}
+    for path in cfg['paths']:
+        matrix = {}
+        for n in cfg['sessions']:
+            for arm in (*ARMS, *(['A0'] if not n else [])):
+                rows = [r for r in details if r['path']==path and r['n']==n and r['arm']==arm]
+                require(len(rows)==len(cfg['units']), 'Missing score')
+                avg = {k:float(np.mean([r[k] for r in rows if r[k] is not None]))
+                       for k in rows[0] if k not in ('path','episode','pool','rx','seed','n','arm')
+                       and any(r[k] is not None for r in rows)}
+                matrix[n,arm] = avg
+                summary.append(dict(path=path,n=n,arm=arm,units=len(rows),**avg))
+        a = cfg['primary']
+        last = matrix[20,a]
+        gain = last['H'] - matrix[20,'R42']['H']
+        diff = last['H'] - matrix[20,'parallel']['H']
+        batch = [matrix[n,a]['added']-matrix[n,'parallel']['added'] for n in cfg['sessions'][1:]]
+        old = [matrix[n,a]['old_retention'] for n in cfg['sessions'][1:]]
+        hist = [matrix[n,a]['historical_retention'] for n in cfg['sessions'][2:]]
+        folds = [v for v in shared if v['path']==path and v['n']==20]
+        verdict[path] = dict(H=last['H'], gain42=gain, gain13=diff, batch=batch, loss=last['loss'],
+                             old=old, historical=hist, heldout=float(np.mean([v['delta'] for v in folds])),
+                             heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
+                             P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
+                                     and min(old)>=95 and min(hist)>=90))
+    csv_file(out, 'summary.csv', summary)
+    write(out/'verdict.json', verdict)
