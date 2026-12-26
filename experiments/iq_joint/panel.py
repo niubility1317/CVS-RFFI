@@ -230,6 +230,8 @@ PAIRED_CURVATURE_ARMS = tuple("APS"+str(i) for i in range(4))
 SCREEN_ARMS += PAIRED_CURVATURE_ARMS
 REPAIR_GUARD_ARMS = tuple("RPG"+str(i) for i in range(4))
 SCREEN_ARMS += REPAIR_GUARD_ARMS
+FRAME_GUARD_ARMS = tuple("SFQ"+str(i) for i in range(4))
+SCREEN_ARMS += FRAME_GUARD_ARMS
 
 
 def positions(side, ordinal, count):
