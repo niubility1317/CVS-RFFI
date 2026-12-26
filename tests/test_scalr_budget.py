@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from experiments.pamf_phase2_practical import scalr_budget_run as run
+from experiments.pamf_phase2_practical.scalr_raw_handoff import candidates
 from experiments.pamf_phase2_practical.milkr.scalr_budget import Budget, groups, subset
 from tests.test_milkr_adaptive_residual import example, fixed
 
@@ -55,6 +56,11 @@ def test_physical_prefix_and_reload(k,tmp_path):
         state.save_delta(tmp_path,x,y[rows],ids[rows])
         scores = state.evaluate(query)
         np.testing.assert_allclose(scores[0],state.predict_one(subset(query,slice(0,1)))['scores'],atol=1e-8)
+        details = candidates(state,subset(query,slice(0,1)))
+        np.testing.assert_allclose(scores[0],details['scores'],atol=1e-8)
+        assert details['arrival_start']==(lo or None) and not details['rejection_enabled']
+        assert details['block_raw_scores'].shape==(max(1,k//5),hi)
+        assert details['local_distances'].shape==(hi,)
         if lo:
             np.testing.assert_allclose(np.ptp(scores[:,:lo]-before,axis=1),0.,atol=1e-8)
         before = scores

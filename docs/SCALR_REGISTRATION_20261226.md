@@ -180,6 +180,37 @@ state = Registration.load(folder, readout="spectral", n=20, policy_dir=folder,
 result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
 ```
 
+## R45 多预算与逆序回放
+
+N607 的 `runs/20261226-phase2-scalr-budget-order-mix03-s2026092701-r45/S0Q0/P01/MIX03/<接收机>/K<预算>` 保存每个阶段新加入的支持映射和原观测。取接收机 1-1 或 14-7，预算 1、5、10 或 20。读取时按原次序重算分类器，保持真实预算独立。单样本为条件岭和投影核组合，类内残差自由度为零。K5 沿用 R43，K10 和 K20 各用两个、四个互斥五样本组，取全类判别平均。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.milkr.scalr_budget import Budget
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+root = Path("runs/20261226-phase2-scalr-budget-order-mix03-s2026092701-r45/S0Q0/P01/MIX03/1-1/K10")
+state = Budget.load(root / "forward", n=20)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
+正序可加载 N=0、2、5、10、20。新建或继续注册调用 `Budget.extend(previous, k, new_names, mapped, labels, ids, rule, version)`，第一次 previous 为 None。新增样本按身份连续排列，各自占 K 条。保存增量调用 `state.save_delta(folder, mapped, labels, ids)`。同一条原观测映射提供 observed_iq。任一 K 的支持、状态和查询均不与其他预算混用。逆序终点用 `Budget.load(root / "reverse", n=20)`，复用同预算正序的六类初始状态。输出类表按实际注册次序排列，跨次序比较时按身份名对齐。发布器已在末轮还原原始列序。
+
+### 原观测候选接口
+
+[单条交接代码](../experiments/pamf_phase2_practical/scalr_raw_handoff.py)的 observed_candidates 同时接受 R43、R44 的 spectral 注册状态和上述多预算状态。输入只含与当前注册匹配的冻结 PAMF、原观测投影和一条 float32 原始受扰 IQ，形状为 (2,256)。直接调用 candidates(state, mapped) 则使用同一条记录的既有映射。该接口只返回判别信号，不决定是否拒识。
+
+|字段|含义|
+|---|---|
+|classes、coordinate_version、candidate_order、winner|当前实际类表、当前坐标标识、候选列次序和首选身份|
+|raw_scores、block_raw_scores|当前全类证据，尚未进行历史保护和组内排名拼接。分组版同时提供各组读数|
+|scores、block_scores|最终闭集得分及每个分组的得分，与原判别结果一致|
+|local_distances、block_distances、distance_kind|多样本采用各块局部距离的逐类最小值，K1 为 1 减四个投影核的平均相似度。不同距离定义单列校准|
+|group_gap、arrival_gap、arrival_start|原旧对累计新增的最高分差、历史对本批的最高分差、本批起始列。B 阶段这些字段为空|
+|margin、cohort_stability、block_winner_fraction|首二名差、可用时的支持删样一致性、赞同整体首选的分组比例。单组时后一项恒为 1|
+
+此处 raw_scores 是完整的当前证据，含谱核项。历史 Registration.predict_one 同名字段保留原分支含义。切换预算、物理接收机、阶段或坐标时，开集方向应对新注册状态另建匹配的参考统计。单条读取不写入分类器。
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
