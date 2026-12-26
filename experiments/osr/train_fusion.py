@@ -24,7 +24,9 @@ def paired_bank(src,role,cfg,rt):
 
 def run(path,config):
     cfg,rt,root = runtime(config)
-    if cfg['verifier']=='spectral':
+    if cfg['verifier']=='window':
+        from .window import Windows as Model,ARMS,source_fit,extract
+    elif cfg['verifier']=='spectral':
         from .spectral import Spectral as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='shared_negative':
         from .shared_negative import SharedNegative as Model,ARMS,source_fit,extract
@@ -32,7 +34,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral') and path==('osr' if cfg['verifier']=='spectral' else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window') and path==('osr' if cfg['verifier'] in ('spectral','window') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -57,10 +59,11 @@ def run(path,config):
     feature = descriptors(inputs,ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral'):
-        prior = root.parent/cfg['fusion_ref']/'source-paired'
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window'):
+        source = 'spectral' if cfg['verifier']=='window' else 'fusion'
+        prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
-        require(base['model']=='fusion' and base['path']=='paired' and base['parent']==cfg['parent']
+        require(base['model']==source and base['path']=='paired' and base['parent']==cfg['parent']
                 and base['seed']==cfg['pair_seed'] and base['source']==cfg['source_bank']
                 and base['query_reads']==base['target_reads']==base['OE_rows']==0 and not base['OE_TX_read']
                 and base['holdout_rx_index']==8 and base['fit_probes']==6912,'Wrong paired source')

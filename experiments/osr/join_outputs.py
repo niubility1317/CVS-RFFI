@@ -27,7 +27,10 @@ def classifier_root(root,cfg):
 
 def verify_outputs(root,cfg):
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='handover':
+    if cfg['verifier']=='window':
+        from .window import SPACE as space,ARMS as arms
+        groups = 4
+    elif cfg['verifier']=='handover':
         from .handover import SPACE as space,ARMS as arms
         groups = 2
     elif cfg['verifier']=='revocation':
@@ -68,7 +71,9 @@ def verify_outputs(root,cfg):
 def diagnostics(root,cfg,ids,y,results):
     """Evidence before concatenation is diagnostic only. The gate never sees it."""
     heads = classifier_root(root,cfg)
-    if cfg['verifier']=='handover':
+    if cfg['verifier']=='window':
+        from .window import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='handover':
         from .handover import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='revocation':
         from .revocation import ARMS as arms,PRIMARY as primary
@@ -99,22 +104,33 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
+    window = cfg['verifier']=='window'
+    reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
+    intersection = np.ones(len(ids),bool)
     for n in cfg['stages']:
         now = results['dura',n][1]
-        with np.load(classifier_root(root,cfg)/'osr'/f'pred-{n}.npz',allow_pickle=False) as old:
+        with np.load(reference/'osr'/f'pred-{n}.npz',allow_pickle=False) as old:
             require(np.array_equal(ids,old['ids']) and str(old['split'])==cfg['splits'][cfg['stages'].index(n)],
                     'Unpaired OSR reference')
-            for k in ['joint','event_odds']:
+            for k in (['quartet','peak_event'] if window else ['joint','event_odds']):
                 prior = old['score'][:,old['arms'].tolist().index(k)]
                 require(np.array_equal(now[:,arms.index(k)]>=0,prior>=0),'Reference gate decision changed')
             ref = prior>=0
+        if window:
+            intersection &= now[:,0]>=0
+            require(np.all(~intersection|ref),'Baseline containment changed')
         for j in range(len(roster)):
             m = y==j
             role = 'known' if j<n else 'future' if j<cfg['stages'][-1] else 'permanent'
             for flag in (True,False):
                 match = m&(ref==flag)
-                rows.append(dict(n=n,tx=roster[j],role=role,prior=flag,count=int(match.sum()),
+                extra = {}
+                if window:
+                    extra = {'always':int((match&intersection).sum())}
+                    extra.update({'always_'+key:int((match&intersection&(now[:,i]>=0)).sum())
+                                  for i,key in enumerate(arms)})
+                rows.append(dict(n=n,tx=roster[j],role=role,prior=flag,count=int(match.sum()),**extra,
                             **{arm:int((match&(now[:,i]>=0)).sum()) for i,arm in enumerate(arms)}))
     return rows
 

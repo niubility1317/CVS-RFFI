@@ -17,7 +17,7 @@ def run(path,config):
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
     reuse = cfg['verifier'] in ('admission','revocation','handover')
-    spectral = reuse or cfg['verifier']=='spectral'
+    spectral = reuse or cfg['verifier'] in ('spectral','window')
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
@@ -32,6 +32,8 @@ def run(path,config):
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']
                     and frozen['model_seed']==cfg['seed'],'Mismatch in prior independent evidence')
+        elif cfg['verifier']=='window':
+            from .window import Membership,SPACE,ARMS,extract
         elif spectral:
             from .spectral import Membership,SPACE,ARMS,extract
         else:
@@ -39,7 +41,7 @@ def run(path,config):
             from .fusion import extract
         folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']==('spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==('window' if cfg['verifier']=='window' else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==t['OE_rows']==0
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')

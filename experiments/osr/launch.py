@@ -78,7 +78,7 @@ def worker(path,preferred):
         module = 'gallery_predict' if 'reference_run' in CFG else 'predict'
         if CFG.get('verifier') in ('contrast','preamble','drift','response','rival'):
             module = 'train_contrast'
-        if CFG.get('verifier') in ('fusion','quality','shared_negative','spectral'):
+        if CFG.get('verifier') in ('fusion','quality','shared_negative','spectral','window'):
             module = 'train_fusion'
         if CFG.get('verifier')=='exposure':
             module = 'train_exposure'
@@ -122,7 +122,7 @@ def main():
     with ThreadPoolExecutor(max_workers=3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
         ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative','transition','cohort') else CFG['paths']
-        if CFG.get('verifier') in ('spectral','admission','revocation','handover'):
+        if CFG.get('verifier') in ('spectral','admission','revocation','handover','window'):
             ready = ['osr']
         if standalone:
             ready = ['osr','raw','dura']
