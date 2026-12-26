@@ -7,10 +7,10 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-@pytest.mark.parametrize('readout',['pressure','quality','wave','frontier','prefix','quantile','survival'])
+@pytest.mark.parametrize('readout',['pressure','quality','wave','frontier','prefix','quantile','survival','relative'])
 def test_registration_round_trip_with_physical_support(tmp_path,readout):
     f = example(431,55)
-    if readout in ('wave','frontier','prefix','quantile','survival'):
+    if readout in ('wave','frontier','prefix','quantile','survival','relative'):
         f['observed_iq'] = np.random.default_rng(41).normal(size=(55,2,256))
     names = tuple(map(str,range(11)))
     y = np.repeat(np.arange(11),5)
@@ -24,14 +24,14 @@ def test_registration_round_trip_with_physical_support(tmp_path,readout):
     filename = 'quality-5.npz' if readout=='quality' else 'resample-5.npz'
     c.policies[-1].save(tmp_path/filename)
     c.corrections[-1].save(tmp_path/'pressure-5.npz')
-    if readout in ('wave','frontier','prefix','quantile','survival'):
+    if readout in ('wave','frontier','prefix','quantile','survival','relative'):
         c.waves[0].save(tmp_path/'wave-0.npz')
         c.waves[1].save(tmp_path/'wave-5.npz')
     if readout in ('frontier','quantile','survival'):
         c.frontiers[-1].save(tmp_path/f'{readout}-5.npz')
     stored = Registration.load(tmp_path,readout=readout,n=5,policy_dir=tmp_path,correction_dir=tmp_path,wave_dir=tmp_path,frontier_dir=tmp_path,budget_dir=tmp_path)
     one = example(722,1)
-    if readout in ('wave','frontier','prefix','quantile','survival'):
+    if readout in ('wave','frontier','prefix','quantile','survival','relative'):
         one['observed_iq'] = f['observed_iq'][:1]
     actual = stored.predict_one(one)
     assert not actual['rejection_enabled'] and actual['winner']==actual['classes'][actual['candidate_order'][0]]
