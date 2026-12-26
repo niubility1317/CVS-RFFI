@@ -1,0 +1,10 @@
+{"at": "2026-12-26T08:14:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:15:11+00:00", "status": "LOCAL_VERIFIED", "note": "R20 本线交叉联测已登记，三项发布依赖原样核对通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:15:17+00:00", "status": "LANDED", "note": "VERIFIED。独立归档比对通过，R20 接口和预测编译产物已落地。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:15:37+00:00", "status": "RUNNING", "note": "VERIFIED。1307043 控制器、0 卡 1307071、1 卡 1307074。两路真实模型冒烟和 R20 六类拟合已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:15:45+00:00", "status": "PREDICTIONS_COMPLETE", "note": "R20 raw 四阶段 1728 条，绑定 r06 门控。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:15:45+00:00", "status": "PREDICTIONS_COMPLETE", "note": "R20 DURA 四阶段 1728 条，绑定 r06 门控。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:16:28+00:00", "status": "ANALYZED", "note": "同 r06 门控换 R20 后末阶段净增 14 次已知正确接收。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:16:28+00:00", "status": "ANALYZED", "note": "同 r06 门控换 R20 后末阶段净少 9 次已知正确接收。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:16:28+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。64 行、576 个切片和 32 个交叉对照齐全，八份 R20 与 Gate 状态逐阶段重载验证通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:16:28+00:00", "status": "ANALYZED", "note": "R20 原始净增 14、DURA 净少 9 次正确接收。主版六次固定未知增幅合规，绝对未知拒识未达 P0。", "evidence": ["results/joint.csv"], "row_id": null}
