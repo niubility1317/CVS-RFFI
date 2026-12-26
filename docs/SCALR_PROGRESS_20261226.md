@@ -37,6 +37,7 @@
 |[R34](../automation_reports/CV-SincNet/20261226-phase2-scalr-quantile-mix03-s2026092701-r34/report.md)|[按身份组估计保持与接纳分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quantile-mix03-s2026092701-r34/comparison.html)|原观测|71.89|64.39|67.925|+8.217|+8.024|7.245|96.363|93.441|+3.984|通过|
 |[R36](../automation_reports/CV-SincNet/20261226-phase2-scalr-survival-mix03-s2026092701-r36/report.md)|[按新增数量分配旧类风险](../automation_reports/CV-SincNet/20261226-phase2-scalr-survival-mix03-s2026092701-r36/comparison.html)|原观测|72.68|63.83|67.947|+8.239|+8.045|6.456|96.275|94.004|+1.385|通过|
 |[R38](../automation_reports/CV-SincNet/20261226-phase2-scalr-relative-mix03-s2026092701-r38/report.md)|[候选相对置信度](../automation_reports/CV-SincNet/20261226-phase2-scalr-relative-mix03-s2026092701-r38/comparison.html)|原观测|72.84|62.99|67.553|+7.845|+7.652|6.291|96.231|95.815|+0.673|通过|
+|[R40](../automation_reports/CV-SincNet/20261226-phase2-scalr-modulate-mix03-s2026092701-r40/report.md)|[有界历史置信度调制](../automation_reports/CV-SincNet/20261226-phase2-scalr-modulate-mix03-s2026092701-r40/comparison.html)|原观测|71.63|64.57|67.913|+8.205|+8.011|7.506|95.828|94.367|+4.097|通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -97,7 +98,7 @@ R38 固定原版。P02 和 P03 的 MIX01，2-1、20-1、7-14、7-7、8-8，模�
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38 使用其原观测对照。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30、R31、R34、R36、R38、R40 使用其原观测对照。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
@@ -119,6 +120,8 @@ R38 固定原版。P02 和 P03 的 MIX01，2-1、20-1、7-14、7-7、8-8，模�
 复算命令为 `python -m tools.scalr_trajectory_diagnostics <R20本地支持目录> <新输出CSV>`。本地目录以 S0Q0 或 S1Q1、接收机、local-20.npz 组织。
 
 [波形支持诊断](SCALR_WAVE_SUPPORT_20261226.csv)使用同一物理记录的 R20 特征和 R28 波形投影状态。按每类留一比较六分支、复数投影、频谱及组合。复算命令为 `python -m tools.scalr_wave_support <local_artifacts目录> <新输出CSV>`。
+
+[首次到达的 24 个支持任务](SCALR_ORDER_SUPPORT_20261226.csv)在 P01、S0Q0 已注册 20 个新增类的支持内，按自然分组、交错与固定置换分别取 4 个互斥的五类子集。同一原观测在多个任务重用，结果只作开发诊断。复算命令为 `python -m tools.scalr_order_diagnostics <local_artifacts目录> <新输出CSV>`。
 
 ## 评测范围
 

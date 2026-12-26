@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:32:38+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:33:16+00:00", "status": "RUNNING", "note": "VERIFIED。已固定实际代码提交和归档，编译读回通过。调度器 1503175，原观测两行 PID 1503230、1503307 位于物理 GPU 2、3，实测各 386 MiB。核对发布目录、两条 S0Q0 命令、无查询检查和四阶段支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:34:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:34:56+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:35:33+00:00", "status": "ANALYZED", "note": "主版通过原观测开发 P0。相对 R31 末批净增 514 条，原旧类净少 396 条，进入十单元 MIX02 复验。", "evidence": ["report.md"], "row_id": null}
