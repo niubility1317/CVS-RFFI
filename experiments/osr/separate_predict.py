@@ -17,7 +17,7 @@ def run(path,config):
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
-    reuse = calibrated or cfg['verifier'] in ('admission','order','revocation','handover')
+    reuse = calibrated or cfg['verifier'] in ('admission','order','removal','revocation','handover')
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent')
@@ -26,6 +26,8 @@ def run(path,config):
         if reuse:
             if calibrated:
                 from .calibration import Membership,SPACE,ARMS,Extract
+            elif cfg['verifier']=='removal':
+                from .removal import Membership,SPACE,ARMS,extract
             elif cfg['verifier']=='order':
                 from .order import Membership,SPACE,ARMS,extract
             elif cfg['verifier']=='handover':
