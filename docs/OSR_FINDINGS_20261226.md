@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 三十一轮结论及可复用结果
+## 三十二轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -74,6 +74,7 @@ F\le 0.10 .
 |[r30 双训练字段响应](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r30/report.md)|78.53|47.28|31.25|8.09|53.96|72.15|+4.17|10.42|
 |[r31 虚拟注册顺序轮换](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r31/report.md)|87.58|51.36|36.22|4.01|40.00|68.40|+14.17|12.92|
 |[r32 移除赢家的配对差](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/report.md)|82.45|48.96|33.49|6.41|48.75|72.41|+7.50|12.08|
+|[r33 模板端点复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md)|63.62|42.87|20.75|12.50|59.38|66.53|+8.12|17.92|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -217,3 +218,7 @@ DURA 下，动态主版相对去偏加显式频偏的动态对照，认对组 AU
 ## r32 虚拟提前与移除赢家
 
 [配对移除实验](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/report.md) 在 26 类下已知接收 82.45%、未知拒识 48.75%、恢复正确损失 6.41 个百分点。相对实际顺序多接对 11 条、多错认 15 条、多误收 26 条未知。末轮额外误收有 21 条经同一个注册模板进入，均始于 16 类阶段。详见 [来源表](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/results/origin.csv)。
+
+## r33 模板端点复核
+
+[主版端点复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md) 在 26 类下已知接收 63.62%、未知拒识 59.38%、恢复正确损失 12.50 个百分点。相对 r32 纠回 51 条原有误收，额外的 26 条仍全部放行，已知正确接收减少 76 条。7 台支持正负完全分开的模板贡献了 53 条正确接收损失。详见 [分组追溯](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/results/endpoint_trace.csv)。

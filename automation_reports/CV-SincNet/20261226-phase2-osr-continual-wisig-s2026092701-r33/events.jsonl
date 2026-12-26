@@ -1,0 +1,8 @@
+{"at": "2026-12-26T12:10:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:11:06+00:00", "status": "LOCAL_VERIFIED", "note": "9 项测试及真实支持独立复算通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:11:13+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:11:24+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1642894、进程 1642913，N607 物理 0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:11:40+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。真实模型无查询检查、全量四阶段预测和独立 576 项评分完成，预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:12:39+00:00", "status": "ANALYZED", "note": "按模板分解 708 行。主版减少 51 条既有误收，新增 26 条误收均保留。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T12:12:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段状态、模板边界、判定追溯和独立评分已回读。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:12:39+00:00", "status": "ANALYZED", "note": "同日模板间隙未能预测跨天安全性。额外损失 76 条恢复路正确接收，主假设失败。", "evidence": ["results/endpoint_trace.csv"], "row_id": null}

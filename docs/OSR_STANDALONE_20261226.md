@@ -215,3 +215,19 @@ print(check["version"], check["arm"], model.gate.params["rule_26"][-1])
 ```
 
 实际使用 `experiments.osr.removal.extract(raw, restored, encoder)[0]` 作为当前包特征。rule_26 末行依次表示门限、是否免限、探针数、合格模拟未知数、预算、实际开放数。末轮额外未知误收 26 条，当前版本用于分析补充放行的风险。
+
+## r33 模板端点复核
+
+[第 33 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/report.md) 用所有当期合法支持更新逐设备的同机最低、异机最高以及保护同机留一探针的中点。在 r32 的接收上独立复核，当前模板是否更换由匹配器决定，分类提名不影响判定。
+
+```python
+from pathlib import Path
+from experiments.osr.endpoint import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r33")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], model.gate.params["edges_26"].shape)
+```
+
+测试重载后，用 `experiments.osr.endpoint.extract(raw, restored, encoder)[0]` 验证真实单包。每行分别保存同机最低分、异机最高分和中点方案的门限。有间隙的留一支持仍遇到跨天误拒，此版本未满足部署要求。
