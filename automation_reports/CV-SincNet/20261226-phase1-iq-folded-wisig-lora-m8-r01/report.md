@@ -44,3 +44,9 @@ N607 VERIFIED。两侧真实权重无查询冒烟已通过。已核对控制器�
 | wisig-fit-FSV1 | 1335594 | 5 | 478 | 744 |
 | lora-fit-FSV0 | 1335672 | 6 | 462 | 1699 |
 | wisig-fit-FSV0 | 1335752 | 2 | 414 | 1438 |
+
+## 完成记录
+
+N607 VERIFIED。FSV3 的开发面板受扰六景为 WiSig 79.3646%、LoRa 78.7833%，相对 BTL1 净正确数分别变化 +65、-80。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_FSV3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
