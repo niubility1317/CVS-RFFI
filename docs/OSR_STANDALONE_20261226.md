@@ -98,3 +98,19 @@ for suffix, api in [("24", revocation), ("25", handover)]:
 ```
 
 示例中的注册特征仅检查接口。完整单包输入、可选身份展示与新增支持排列同前。r25 在 r24 当前竞争分撤销版上挽回了 36 条恢复提名正确记录，同时多放行了 20 条未知。两个版本均仅为开发方案，尚未满足 P0。
+
+## r26 观测窗残差
+
+[第 26 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r26/report.md) 改变了独立前端。原有分类器保持 R17B，独立拒识端以原始与恢复波形中相同的六个短周期作为参考，对三个互不重叠的 20 点窗口分别提取残差。前端入口为 `experiments.osr.window.extract(raw,restored,encoder)`，输出每包 79×320。此状态与 r22 至 r25 的 55×320 版本分开保存。
+
+```python
+from pathlib import Path
+from experiments.osr.window import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r26")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+这是只用已注册特征测试重载的示例，部署时改用当前包的独立前端特征。窗口组默认 first_event，只是事前登记的实验主版。其末阶段 AUROC 72.85%，未超过固定基准。各方案共用相同 R17B 提名，不依据本面板替换验证模型。

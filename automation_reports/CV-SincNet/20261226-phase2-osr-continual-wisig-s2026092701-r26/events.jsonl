@@ -1,0 +1,10 @@
+{"at": "2026-12-26T11:10:33+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:11:01+00:00", "status": "LOCAL_VERIFIED", "note": "16 项测试与独立合成复核，两个原始对照分差小于 8e-14。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:11:08+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:11:24+00:00", "status": "RUNNING", "note": "VERIFIED。物理 0，独立源端拟合真实权重检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:11:40+00:00", "status": "TRAINING_COMPLETE", "note": "三组使用 162 维和 6912 个同任务探针，分别 51、50、51 次收敛。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:11:40+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。三组匹配器完成冻结，只用 1728 条合法源支持。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:12:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "三组源留出和四阶段全部完成。两个冻结对照与 R17B 两种提名均通过配对检查。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:14:46+00:00", "status": "ANALYZED", "note": "首段动态版 26 类持续误收纠回 12 条、全部固定未知净增 3 条。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:14:46+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。三组源留出与四阶段状态核实，四版共同误收及首选归因完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:14:46+00:00", "status": "ANALYZED", "note": "首段末轮 AUROC 72.85%，四版全程共同误收 164 条，P0 未通过。", "evidence": ["results/overlap.csv"], "row_id": null}
