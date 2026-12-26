@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='contrast':
+    if cfg.get('verifier')=='paired':
+        from .paired import ARMS,PRIMARY
+    elif cfg.get('verifier')=='contrast':
         from .contrast_space import ARMS,PRIMARY
     elif cfg.get('verifier')=='exposure':
         from .exposure import ARMS,PRIMARY
@@ -84,6 +86,28 @@ def metrics(y,n,pred,score,near,last,prev,end):
     return out
 
 
+def triage(y,n,p,score):
+    """Condition the original TX-macro distribution without rebalancing after selection."""
+    known = y<n
+    k,u = weights(y,known),weights(y,~known)
+    hit = p==y
+    b = float(k@hit)
+    out = dict(B=b)
+    for name,m,allowance in [('hit',hit,.02),('miss',~hit,.10)]:
+        w = k*m
+        mass = w.sum()
+        if mass>0 and u.any():
+            conditional = w/mass
+            needed = max(0.,1-allowance/mass)
+            out[name+'_auc'] = ranking(score,conditional,u,hit)['auc']
+            out[name+'_necessary_auc'] = .90*needed
+            out[name+'_accept'] = float(conditional@(score>=0))
+        else:
+            for key in ('auc','necessary_auc','accept'):
+                out[name+'_'+key] = None
+    return out
+
+
 def verify_predictions(root,cfg):
     ARMS,_ = methods(cfg)
     ids = None
@@ -120,7 +144,7 @@ def score(root,cfg):
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
     rows,devices,pairs,changes = [],[],[],[]
-    joint = []
+    joint,conditional = [],[]
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -130,6 +154,8 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
+                if cfg.get('verifier')=='paired':
+                    conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
                     out = metrics(y[m],n,p[m],s[m,j],truth['near'][str(n)],last,prior,cfg['stages'][-1])
@@ -223,6 +249,8 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if conditional:
+        write(out/'triage.json',conditional)
     if joint:
         write(out/'joint.json',joint)
     if changes:

@@ -22,9 +22,26 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired'),'Wrong path or method')
     params = None
-    if cfg['verifier']=='contrast':
+    if cfg['verifier']=='paired':
+        from .paired import Paired as Model, ARMS
+        from .expansion import features
+        params = {}
+        for key in ('r05','r08'):
+            ref = cfg['sources'][key]
+            folder = root.parent/ref['run_id']/('source-'+path)
+            trained = read(folder/'frozen.json')
+            require(trained['path']==path and trained['seed']==ref['seed']
+                    and trained['steps']==ref['steps'] and trained['parent']==cfg['parent']
+                    and trained['target_reads']==trained['query_reads']==0 and trained['L_s_rows']==1728,
+                    'Incompatible frozen verifier')
+            if key=='r08':
+                require(not trained['OE_TX_read'] and trained['source']==ref['source_bank']
+                        and trained['OE_rows']==1728,'Wrong auxiliary source')
+            with np.load(folder/'pair.npz',allow_pickle=False) as f:
+                params.update({key+'_'+k:f[k] for k in f.files})
+    elif cfg['verifier']=='contrast':
         from .contrast_space import ContrastSpace as Model, ARMS
         from .expansion import features
         folder = root/('source-'+path)
