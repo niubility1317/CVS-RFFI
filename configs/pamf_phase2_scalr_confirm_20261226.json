@@ -1,0 +1,73 @@
+{
+  "run_id": "20261226-phase2-scalr-confirm-mix04-s2026092702-r26",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092702,
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S1Q1"
+  ],
+  "primary": "pressure",
+  "solver": "confirm_pressure",
+  "units": [
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "7e8222f9dbfd6a3c38047180",
+        "c0cf6db4e00340174720122f",
+        "3ed67250d53aabfa25fe43d0",
+        "98f26e3973807f46cafa218e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0185"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX04",
+      "splits": [
+        "c7ca48af82bf2ade1700a544",
+        "cde3c86c2eb0644ea87ee720",
+        "f5148b56b820608a648347be",
+        "b6fed72f402a8c031103d610"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0186"
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "65474575d8ed7eae5f08fcf2",
+        "30f548c81d2858b2d25caa5e",
+        "b8520cb5658311c2f298898a",
+        "78834e509f5f2d452b975be5"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0346"
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX04",
+      "splits": [
+        "1c23993a228c3d716b2ced6d",
+        "e9c4b9d5e37a911d5e469d76",
+        "5c4c6896a4a37a930dd24ea7",
+        "b9f3dc032df6c85762a033bf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0347"
+    }
+  ],
+  "expected_peak_mib": [
+    3800
+  ],
+  "reserve_mib": 3072,
+  "gate": "Independent DURA P0 requires all criteria on four equal units: final H >= R42 +1pp and > R13, each added vs R13 >= -0.5pp, B-C loss <=8pp, original and historical retention min >=95/90%. No tuning or selective repeats. P1 assessed separately."
+}

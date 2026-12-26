@@ -35,6 +35,9 @@ def correction(cfg):
 
 
 def arms(cfg):
+    if cfg.get('solver')=='confirm_pressure':
+        from .scalr_confirm import ARMS as confirm_arms
+        return confirm_arms
     if correction(cfg):
         parent = 'resample' if cfg['solver'] in ('admission','pressure') else 'local'
         return (*arms(dict(cfg,solver=parent)), *correction(cfg).NAMES)
@@ -399,7 +402,10 @@ if __name__ == '__main__':
         from .scalr_shared_dispatch import launch
         launch(args.config)
     elif args.action == 'predict':
-        if read(args.config).get('solver')=='cold':
+        if read(args.config).get('solver')=='confirm_pressure':
+            from .scalr_confirm import predict as confirm_predict
+            confirm_predict(args.config,args.index,args.path)
+        elif read(args.config).get('solver')=='cold':
             from .scalr_cold_run import predict as cold_predict
             cold_predict(args.config,args.index,args.path)
         else:

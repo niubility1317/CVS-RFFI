@@ -34,6 +34,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
+    confirm = cfg.get('solver')=='confirm_pressure'
     out = root/'results'
     out.mkdir(exist_ok=False)
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
@@ -109,7 +110,8 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel','identity','old','joint')):
+                    for ref in (('identity','joint') if cold else ('R42','parallel') if confirm
+                                else ('R42','parallel','identity','old','joint')):
                         right = table[ref] == y
                         for key, group in [('old',y<6), ('historical',(y>=6)&(y<cut)), ('added',y>=cut)]:
                             if group.any():
@@ -120,7 +122,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure') else
+                    prefix = ('layer_' if cfg.get('solver') in ('local','cohort','resample','admission','pressure','confirm_pressure') else
                               'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
                     shared.append(dict(stage, fold=fold, identities=[names[i] for i in which],

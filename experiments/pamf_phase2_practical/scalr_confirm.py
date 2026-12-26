@@ -1,0 +1,153 @@
+"""Fresh-receiver confirmation. No target state or decision is imported from development."""
+from time import perf_counter
+
+import numpy as np
+
+from .episodic_experiment import split_rows
+from .episodic_io import load_task
+from .io import read, write, require
+from .milkr import scalr_local as loc, scalr_pressure as method
+from .milkr.prior_fusion import head_columns
+from .r42_suite_worker import _decisions, subset
+from .scalr_pilot import _freeze
+from .scalr_registration import Registration
+from .scalr_shared_run import bindings, context, mapping, task_dir, matched
+
+ARMS = ('R42','parallel','pressure',*loc.HELD)
+
+
+def check_plan(cfg):
+    require(cfg['solver']=='confirm_pressure' and cfg['primary']=='pressure'
+            and cfg['paths']==['S1Q1'] and cfg['shots']==5 and cfg['sessions']==[0,5,10,20]
+            and cfg['seed']==2026092702 and 'previous_predictions' not in cfg
+            and 'anchor_support' not in cfg,'Wrong confirmation plan')
+    require(len(cfg['units'])==4 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
+            {(pool,'MIX04',rx) for pool in ('P02','P03') for rx in ('20-1','7-14')},
+            'Development receiver, duplicated unit or wrong episode')
+
+
+def evaluate(state,f):
+    h = state.methods[-1]
+    values,distance,raw,z = method.infer(state.methods,state.policies,state.corrections,f)
+    anchor = h.anchor.evaluate(f,f['z_id'],f['teacher_probs'])
+    scores = dict(pressure=values['pressure'],parallel=anchor['parallel' if len(h.names)>6 else 'B_R'])
+    v = loc.blocks(f)
+    for key in loc.HELD:
+        scores[key] = h.banks[key].predict(v)[0]@h.held_coef
+    return scores
+
+
+def predict(config,index,path):
+    import torch
+    from .features import load_G
+    cfg,rt,root = context(config)
+    check_plan(cfg)
+    require(path=='S1Q1','Only the passing DURA path may be confirmed')
+    u = cfg['units'][index]
+    out = task_dir(root,path,u)
+    out.mkdir(parents=True,exist_ok=False)
+    reader,bridge,fixed = _freeze(cfg,rt)
+    engine = load_G(rt,'cuda:0')
+    probe = np.random.default_rng(0).normal(size=(2,2,256)).astype(np.float32)
+    test = mapping(reader,bridge,engine,list(range(6)),probe,2)
+    require(np.isfinite(loc.coordinates(test)).all(),'DURA probe')
+    print('DURA_SMOKE_PASS',flush=True)
+    models = [reader,engine.pipeline.model]
+    before = [[v.clone() for v in m.state_dict().values()] for m in models]
+    cap,capsule = bindings(cfg,rt,u)
+    ref = root.parent/u['r42']/'predictions'/u['rx']
+    source_classes = read(rt['source_contract'])['classes']
+    states,specs,rows,fits = [],[],[],[]
+    cut = 0
+    for n,sid in zip(cfg['sessions'],u['splits'],strict=True):
+        stage = 'C' if n else 'B'
+        task = load_task(cap,sid,stage=stage)
+        spec = task['split']
+        names = spec['registered_classes']
+        require(spec['k']==5 and spec['new_count']==n and spec['receiver']==u['rx']
+                and spec['support_indices'][:cut]==(specs[-1]['support_indices'] if n else [])
+                and (not n or names[:cut//5]==specs[-1]['registered_classes']),'Changed support or classes')
+        if not n:
+            columns = head_columns(source_classes,names)
+        tic = perf_counter()
+        f = mapping(reader,bridge,engine,columns,task['support_x'][cut:],5)
+        feature_s = perf_counter()-tic
+        y,ids = task['support_y'][cut:],task['support_ids'][cut:]
+        version = cfg['run_id']+'/'+path+'/'+sid
+        tic = perf_counter()
+        if not n:
+            state = Registration.start(names,f,y,ids,path=path,version=version,fixed=fixed,readout='pressure')
+        else:
+            state = states[-1].append(names[cut//5:],f,y,ids,version=version)
+        fit_s = perf_counter()-tic
+        files = [out/f'local-{n}.npz']
+        state.methods[-1].save(files[0])
+        if n:
+            files.extend([out/f'resample-{n}.npz',out/f'pressure-{n}.npz'])
+            state.policies[-1].save(files[1])
+            state.corrections[-1].save(files[2])
+        controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
+        if not n:
+            controls['A0'] = matched(ref,capsule,spec,'LocalRidge','Q1','A0',cfg['seed'])
+        rows.append(dict(n=n,split_id=sid,files=controls))
+        fits.append(dict(n=n,mode='pressure',new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
+                         bytes=sum(file.stat().st_size for file in files),new_receiver=True))
+        specs.append(spec)
+        states.append(state)
+        cut += len(y)
+        print('FRESH_REGISTERED',index,n,cut,flush=True)
+    # End-to-end B1 cost on one legal support, with no rejection and no query input.
+    loaded = Registration.load(out,n=20,readout='pressure',policy_dir=out,correction_dir=out)
+    single = subset(f,np.array([0]))
+    require(np.allclose(loaded.predict_one(single)['scores'],state.predict_one(single)['scores'],
+                        atol=1e-8,rtol=0),'Reloaded scores differ')
+    elapsed = []
+    for _ in range(12):
+        torch.cuda.synchronize()
+        tic = perf_counter()
+        loaded.predict_received(task['support_x'][0],reader=reader,bridge=bridge,engine=engine,
+                                source_classes=source_classes)
+        torch.cuda.synchronize()
+        elapsed.append(1000*(perf_counter()-tic))
+    fits[-1].update(b1_support_median_ms=float(np.median(elapsed[2:])),
+                    b1_support_p95_ms=float(np.percentile(elapsed[2:],95)))
+    write(out/'fits.json',fits)
+    union = split_rows(cap,specs[-1])
+    bank = np.load(cap/'received.npy',mmap_mode='r')
+    pos = np.full(len(bank),-1,np.int64)
+    pos[union] = np.arange(len(union))
+    tic = perf_counter()
+    mapped = mapping(reader,bridge,engine,columns,bank[union],rt['batch_size'])
+    seconds = perf_counter()-tic
+    print('FEATURES',len(union),flush=True)
+    tic = perf_counter()
+    for state,spec,row in zip(states,specs,rows,strict=True):
+        names = spec['registered_classes']
+        q = split_rows(cap,spec)
+        require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
+        collect = {a:[] for a in ARMS if a!='R42'}
+        for start in range(0,len(q),rt['decision_batch']):
+            batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
+            answers = evaluate(state,batch)
+            require(set(answers)==set(collect),'Missing arm')
+            if not start:
+                one = state.predict_one(subset(batch,np.array([0])))
+                require(np.allclose(one['scores'],answers['pressure'][0],rtol=0,atol=1e-8),'Batch drift')
+            for arm,scores in answers.items():
+                win,old = _decisions(scores,names)
+                top = np.argsort(-scores,axis=1,kind='stable')[:,:5]
+                collect[arm].append(np.column_stack((win,old,top)).astype(np.int16))
+        for arm,blocks in collect.items():
+            file = out/f"pred-{arm}-{row['n']}.npz"
+            result = np.concatenate(blocks)
+            with file.open('xb') as stream:
+                np.savez_compressed(stream,query_indices=q,predicted_indices=result[:,0],
+                                    old_restricted_indices=result[:,1],top5=result[:,2:])
+            row['files'][arm] = str(file)
+        print('PREDICTED_CONFIRM',index,row['n'],len(q),flush=True)
+    for model,frozen in zip(models,before):
+        require(all(torch.equal(v,t) for v,t in zip(model.state_dict().values(),frozen,strict=True)),
+                'Frozen backbone changed')
+    write(out/'complete.json',dict(rows=rows,capsule_id=capsule,seed=cfg['seed'],path=path,
+          feature_s=seconds,decision_s=perf_counter()-tic,peak_bytes=torch.cuda.max_memory_reserved(),
+          truth_read=False,query_fit=False))

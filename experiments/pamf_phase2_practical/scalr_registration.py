@@ -1,10 +1,10 @@
-"""Closed-set registration and one-record handoff for the R20/R22/R23 families."""
+"""Closed-set registration and one-record handoff for the R20 family."""
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_local, scalr_resample
+from .milkr import scalr_admission, scalr_cohort, scalr_local, scalr_pressure, scalr_resample
 from .milkr.prior_fusion import head_columns
 
 
@@ -13,15 +13,27 @@ class Registration:
     methods: tuple
     policies: tuple
     readout: str
+    corrections: tuple = ()
 
     @classmethod
-    def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None):
+    def start(cls, old_classes, mapped, labels, ids, *, path, version, fixed, readout):
+        """Initialize B using this receiver's 30 old-class supports and its frozen source rule."""
+        if path not in ('S0Q0','S1Q1') or readout not in ('local_full','cohort','resample','admission','pressure'):
+            raise ValueError('Unknown registration readout or input path')
+        head = scalr_local.Step.register(old_classes,mapped,labels,ids,path,version,fixed,())
+        first = scalr_resample.Committee.fit(head) if readout=='admission' else None
+        return cls((head,),(first,),readout,(None,) if readout=='pressure' else ())
+
+    @classmethod
+    def load(cls, support_dir, *, readout, n, policy_dir=None, initial_dir=None, correction_dir=None):
         """Inputs are individual receiver directories. n counts registered new classes."""
-        if readout not in ('local_full','cohort','resample','admission') or n not in (0,5,10,20):
+        if readout not in ('local_full','cohort','resample','admission','pressure') or n not in (0,5,10,20):
             raise ValueError('Unrecognized readout or session')
         if readout!='local_full' and n and policy_dir is None:
             raise ValueError('A matching policy directory is required')
-        heads, policies = [], []
+        heads, policies, corrections = [], [], []
+        if readout=='pressure' and n and correction_dir is None:
+            raise ValueError('R25 requires matching correction files')
         for number in (0,5,10,20):
             h = scalr_local.Step.load(Path(support_dir)/f'local-{number}.npz',heads)
             if len(h.names)!=6+number:
@@ -36,11 +48,14 @@ class Registration:
                 policy = scalr_cohort.load(Path(policy_dir)/f'cohort-{number}.npz',h.version)
             else:
                 policy = scalr_resample.Committee.load(Path(policy_dir)/f'resample-{number}.npz',h)
+            if readout=='pressure':
+                corrections.append(scalr_pressure.Pressure.load(
+                    Path(correction_dir)/f'pressure-{number}.npz', h.version) if number else None)
             heads.append(h)
             policies.append(policy)
             if number==n:
                 break
-        return cls(tuple(heads),tuple(policies),readout)
+        return cls(tuple(heads),tuple(policies),readout,tuple(corrections))
 
     def append(self,new_classes,mapped,labels,ids,*,version):
         """Return a new state. Provide only new support, labels in the expanded table."""
@@ -54,7 +69,10 @@ class Registration:
             policy = scalr_cohort.Policy.fit(chain)
         else:
             policy = scalr_resample.Committee.fit(data)
-        return Registration(chain,self.policies+(policy,),self.readout)
+        corrections = self.corrections
+        if self.readout=='pressure':
+            corrections += (scalr_pressure.Pressure.fit(chain),)
+        return Registration(chain,self.policies+(policy,),self.readout,corrections)
 
     def predict_one(self,mapped):
         """A mapped observation is a dict with one batch row per frozen C4/C8 feature."""
@@ -62,6 +80,8 @@ class Registration:
             result = scalr_local.predict_one(self.methods,mapped)
         elif self.readout=='cohort':
             result = scalr_cohort.predict_one(self.methods,self.policies,mapped)
+        elif self.readout=='pressure':
+            result = scalr_pressure.predict_one(self.methods,self.policies,self.corrections,mapped)
         elif self.readout=='admission':
             result = scalr_admission.predict_one(self.methods,self.policies,mapped)
         else:
