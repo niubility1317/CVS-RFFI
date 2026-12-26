@@ -3,9 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,39)]
+RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,40)]
 BASE = Path('automation_reports/CV-SincNet')
-METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证','频偏漂移与碰撞','局部极值与秩','去频偏与响应','频偏困难负例','同包双路融合','双路质量加权','共同误收负例','准入事件重放','双向邻域校正','独立拒识与 R17B','短训练字段带边四频点','首次准入与正例保护','旧身份复核与撤销','新设备身份交接','短训练字段分段残差','交错周期自监督','跨日身份对比','注册分数校准','双训练字段响应','虚拟注册顺序轮换','移除赢家的配对差','模板端点复核','源端跨日精度矩阵','参考设备响应','响应水平与形状','成对排序','双边滤波']
+METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证','频偏漂移与碰撞','局部极值与秩','去频偏与响应','频偏困难负例','同包双路融合','双路质量加权','共同误收负例','准入事件重放','双向邻域校正','独立拒识与 R17B','短训练字段带边四频点','首次准入与正例保护','旧身份复核与撤销','新设备身份交接','短训练字段分段残差','交错周期自监督','跨日身份对比','注册分数校准','双训练字段响应','虚拟注册顺序轮换','移除赢家的配对差','模板端点复核','源端跨日精度矩阵','参考设备响应','响应水平与形状','成对排序','双边滤波','支持集系数迁移']
 
 
 def build():
@@ -106,34 +106,28 @@ def build():
     with (BASE/RUNS[33]/'results/registration_gain.csv').open(encoding='utf-8-sig') as f:
         gains = list(csv.DictReader(f))
     assert len(changed_edges)==104 and len(gains)==24
-    with (BASE/RUNS[33]/'results/dual.csv').open(encoding='utf-8-sig') as f:
-        tighter = list(csv.DictReader(f))
-    assert len(tighter)==16
-    with (BASE/RUNS[34]/'results/dual.csv').open(encoding='utf-8-sig') as f:
-        tighter.extend(r for r in csv.DictReader(f) if r['columns']=='128')
-    assert len(tighter)==24
-    with (BASE/RUNS[34]/'results/registration_gain.csv').open(encoding='utf-8-sig') as f:
-        profile_gain = list(csv.DictReader(f))
-    assert len(profile_gain)==24
-    with (BASE/RUNS[35]/'results/dual.csv').open(encoding='utf-8-sig') as f:
-        tighter.extend(r for r in csv.DictReader(f) if r['columns']=='136')
-    with (BASE/RUNS[35]/'results/registration_gain.csv').open(encoding='utf-8-sig') as f:
-        rank_gain = list(csv.DictReader(f))
-    assert len(tighter)==32 and len(rank_gain)==24
-    with (BASE/RUNS[36]/'results/dual.csv').open(encoding='utf-8-sig') as f:
-        tighter.extend(r for r in csv.DictReader(f) if r['columns']=='144')
-    with (BASE/RUNS[36]/'results/registration_gain.csv').open(encoding='utf-8-sig') as f:
-        cross_gain = list(csv.DictReader(f))
-    with (BASE/RUNS[36]/'results/support_pairs.csv').open(encoding='utf-8-sig') as f:
-        field_pairs = list(csv.DictReader(f))
-    assert len(tighter)==40 and len(cross_gain)==24 and len(field_pairs)==8
-    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links,collisions=collisions,rivals=rivals,mined=mined,overlap=overlap,quality=quality,shared=shared,openings=openings,persistence=persistence,independent=independent,spectral=spectral,entry=entry,passed=passed,renew=renew,transfers=transfers,positions=positions,common=common,calendar=calendar,byday=byday,correction=correction,fixed_auc=fixed_auc,order_rows=order_rows,origin=origin,limits=limits,recheck=recheck,precision_auc=precision_auc,metric_held=metric_held,conflict=conflict,changed_edges=changed_edges,gains=gains,tighter=tighter,profile_gain=profile_gain,rank_gain=rank_gain,cross_gain=cross_gain,field_pairs=field_pairs),ensure_ascii=False,
+    def results(i, name):
+        with (BASE/RUNS[i-2]/'results'/name).open(encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+
+    tighter = results(35, 'dual.csv')
+    for run in range(36, len(RUNS)+2):
+        tighter.extend(r for r in results(run, 'dual.csv') if int(r['columns'])==8*(run-20))
+    assert len(tighter)==8*(len(RUNS)-32)
+    profile_gain, rank_gain, cross_gain, support_gain = [results(i, 'registration_gain.csv') for i in range(36, 40)]
+    assert all(len(a)==24 for a in [profile_gain, rank_gain, cross_gain, support_gain])
+    field_pairs = results(38, 'support_pairs.csv')
+    gallery = results(39, 'gallery_auc.csv')
+    assert len(gallery)==96
+    field_check = results(39, 'support_permutation.csv')
+    assert len(field_pairs)==8 and len(field_check)==16
+    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links,collisions=collisions,rivals=rivals,mined=mined,overlap=overlap,quality=quality,shared=shared,openings=openings,persistence=persistence,independent=independent,spectral=spectral,entry=entry,passed=passed,renew=renew,transfers=transfers,positions=positions,common=common,calendar=calendar,byday=byday,correction=correction,fixed_auc=fixed_auc,order_rows=order_rows,origin=origin,limits=limits,recheck=recheck,precision_auc=precision_auc,metric_held=metric_held,conflict=conflict,changed_edges=changed_edges,gains=gains,tighter=tighter,profile_gain=profile_gain,rank_gain=rank_gain,cross_gain=cross_gain,field_pairs=field_pairs,support_gain=support_gain,field_check=field_check,gallery=gallery),ensure_ascii=False,
                     separators=(',',':'),allow_nan=False).replace('<',r'\u003c')),encoding='utf8')
 
 
 HTML = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WiSig 开放注册 · 三十七轮配对实验</title>
+<title>WiSig 开放注册 · 三十八轮配对实验</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152d3b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px}
 h1{font-size:32px;margin:5px 0}h2{font-size:20px;margin:24px 0 8px}p{color:#455e6e;margin:6px 0 12px}
@@ -149,7 +143,7 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 .mark{height:10px;background:#137b75}.line{position:absolute;height:16px;width:2px;top:-3px;background:#d55a35}
 </style><main><small>OSR　/　WiSig　/　RX 1-20　/　5-shot　/　2026-12-26</small>
 <h1>注册库从 6 台扩到 26 台后，拒识有多难？</h1>
-<p>37 轮共用 1,728 条查询和 10 台全程未知设备。R17B 为当前提名模块，1152 个工作点。历史 R42 和 R20 各 1152 和 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。r16 至 r20 每轮的两行共用同一套拒识分，输入选项仅切换 R42 的分类提名，未知接收判定和计算成本只计一次。</p>
+<p>38 轮共用 1,728 条查询和 10 台全程未知设备。R17B 为当前提名模块，1216 个工作点。历史 R42 和 R20 各 1152 和 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。r16 至 r20 每轮的两行共用同一套拒识分，输入选项仅切换 R42 的分类提名，未知接收判定和计算成本只计一次。</p>
 <nav><label>分类器<select id="head"><option value="R17B">R17B · 当前联测</option><option value="R42">R42 · 历史</option><option value="R20">R20 · 历史</option></select></label><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
 <label>注册数量<select id="n"><option>26</option><option>16</option><option>11</option><option>6</option></select></label>
 <label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部方法</option><option value="primary">仅预登记主版</option></select></label></nav>
@@ -176,7 +170,7 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 <section id="persistent"></section></div>
 <div id="qualityBox"><h2>信号质量是否改变恢复信号的权重？</h2><p>r17 · 按所选日期或场景统计当前阶段的类别宏平均。权重先在一条记录的全体候选间平均。后两列是未知误收或已知接收，均用动态更新。固定权重和质量加权共用冻结的两路匹配器。</p><section id="quality"></section></div>
 <h2>各方法的同一工作点</h2><p>蓝绿色底行为事先登记的主版。所有控制项均使用支持集或独立源端确定的工作点。分场景仅统计实际出现的设备。</p>
-<section id="detail"></section><div id="headCheck"><h2>只组合第 21 至 34 轮的拒识分，能否达标</h2><p>在同一阶段，如果一条未知的每一列分数都不低于一条已知，逐列单调的接收规则至少会错一条。下表复现第 34 轮时有限权重下界。用 14 轮冻结分数计算，在已知接收和正确损失约束下至少会误收多少条未知。列数含重复对照。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md">推导与适用范围</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/dominance.csv">下载整数证据</a></p><section id="conflictRows"></section><h2>参考设备响应能打破哪些旧冲突</h2><p>逐项加入第 35 轮的单个分数。翻转表示原先冲突的已知和未知记录按这列分数排对顺序。同时判对还要求通过当前门限时接收已知、拒绝未知。这里计的是记录对，同一记录可出现多次。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/conflicts.csv">下载完整比较</a></p><section id="changeRows"></section><h2>加入新证据后，哪些阶段仍可排除单调组合达标</h2><p>使用同一组更强的整数流检验，比较第 34 至 38 轮结束时的分数。下界是满足两项已知约束时必然误收的最少条数。低于限额只表示目前的证明尚未排除达标。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/dual.csv">112 和 120 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/results/dual.csv">120 和 128 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/results/dual.csv">128 和 136 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/results/dual.csv">136 和 144 列</a></p><section id="jointLimit"></section><div id="registrationGain"><h2>本次注册带来的排序变化</h2><p>始终以全程未知为参照，比较本批同一组信号在注册前后的 AUROC。注册前两组均为未知，此时只观察两组本身的排序差异。</p><section id="gainRows"></section><h2>响应的整体偏移与形状，哪项与注册变化有关</h2><p>两项分别与同一直接证据联合，每版 48 维。依旧比较本批设备注册前后对固定未知的 AUROC。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/results/registration_gain.csv">下载各阶段数据</a></p><section id="profileRows"></section><h2>配对时固定探针或模板对注册收益有何影响</h2><p>两种排序使用相同的 95 维输入，负例仅改变配对顺序。下表用本批入库前后完全相同的信号计算。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/results/registration_gain.csv">下载配对数据</a></p><section id="rankRows"></section><h2>双边滤波能否保留同一设备的波形差异</h2><p>两种方法分别用单个系数或五个滤波系数拟合短字段，再用另一段复核。第一张表比较各次注册前后，第二张表只用 26 类注册完成后的 130 条支持，按上方选择显示原始或恢复波形。在同一探针下，从其余同设备与异设备支持各取一条，计算同设备误差更小的概率，平局计一半。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/results/support_pairs.csv">下载支持对数据</a></p><section id="transferRows38"></section><section id="signalRows38"></section></div><h2>独立拒识与 R17B 提名</h2><p>r21 · 四个阶段各 1,728 条，八个拒识方案共 55,296 个分数。未提供候选、切换原始和恢复提名、反转身份列顺序，所有拒识分完全一致。下表按全体记录统计，提名改变包含未注册设备。</p><section id="headRows"></section>
+<section id="detail"></section><div id="headCheck"><h2>只组合第 21 至 34 轮的拒识分，能否达标</h2><p>在同一阶段，如果一条未知的每一列分数都不低于一条已知，逐列单调的接收规则至少会错一条。下表复现第 34 轮时有限权重下界。用 14 轮冻结分数计算，在已知接收和正确损失约束下至少会误收多少条未知。列数含重复对照。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/report.md">推导与适用范围</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/dominance.csv">下载整数证据</a></p><section id="conflictRows"></section><h2>参考设备响应能打破哪些旧冲突</h2><p>逐项加入第 35 轮的单个分数。翻转表示原先冲突的已知和未知记录按这列分数排对顺序。同时判对还要求通过当前门限时接收已知、拒绝未知。这里计的是记录对，同一记录可出现多次。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/conflicts.csv">下载完整比较</a></p><section id="changeRows"></section><h2>加入新证据后，哪些阶段仍可排除单调组合达标</h2><p>使用同一组更强的整数流检验，比较第 34 至 39 轮结束时的分数。下界是满足两项已知约束时必然误收的最少条数。低于限额只表示目前的证明尚未排除达标。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r35/results/dual.csv">112 和 120 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/results/dual.csv">120 和 128 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/results/dual.csv">128 和 136 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/results/dual.csv">136 和 144 列</a> · <a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r39/results/dual.csv">144 和 152 列</a></p><section id="jointLimit"></section><h2>模板增多时，未知设备有多少机会匹配到高分</h2><p>用 r39 末轮跨段预测的逐模板证据做离线分析。固定 10 台全程未知，对每条已知强制保留真实模板，其余模板均匀抽取。按所有可能的抽取方式精确平均。选择阶段对应的行会高亮，模板证据始终来自最终库，表中未用分类器或动态边界。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r39/results/gallery_auc.csv">下载四种匹配器与各批分解</a></p><label>已知设备组 <select id="galleryChoice"><option value="all">全部 26 台</option><option value="base">原始六台</option><option value="previous">历史新增十台</option><option value="new">最后十台</option></select></label><section id="galleryRows"></section><div id="registrationGain"><h2>本次注册带来的排序变化</h2><p>始终以全程未知为参照，比较本批同一组信号在注册前后的 AUROC。注册前两组均为未知，此时只观察两组本身的排序差异。</p><section id="gainRows"></section><h2>响应的整体偏移与形状，哪项与注册变化有关</h2><p>两项分别与同一直接证据联合，每版 48 维。依旧比较本批设备注册前后对固定未知的 AUROC。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r36/results/registration_gain.csv">下载各阶段数据</a></p><section id="profileRows"></section><h2>配对时固定探针或模板对注册收益有何影响</h2><p>两种排序使用相同的 95 维输入，负例仅改变配对顺序。下表用本批入库前后完全相同的信号计算。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r37/results/registration_gain.csv">下载配对数据</a></p><section id="rankRows"></section><h2>双边滤波能否保留同一设备的波形差异</h2><p>两种方法分别用单个系数或五个滤波系数拟合短字段，再用另一段复核。第一张表比较各次注册前后，第二张表只用 26 类注册完成后的 130 条支持，按上方选择显示原始或恢复波形。在同一探针下，从其余同设备与异设备支持各取一条，计算同设备误差更小的概率，平局计一半。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r38/results/support_pairs.csv">下载支持对数据</a></p><section id="transferRows38"></section><section id="signalRows38"></section><h2>同一组支持能否跨段预测</h2><p>使用完整的五条注册支持。下表比较两段分开重建与跨段预测对注册前后排序的影响。</p><section id="transferRows39"></section><p>只用末轮 130 条注册支持，按设备每次留一条。四条支持有九种全部错配的排列。先对齐每条记录的常相位再打乱，可单独检查任意相位引入的错配误差。按上方输入路径展示。</p><section id="signalRows39"></section></div><h2>独立拒识与 R17B 提名</h2><p>r21 · 四个阶段各 1,728 条，八个拒识方案共 55,296 个分数。未提供候选、切换原始和恢复提名、反转身份列顺序，所有拒识分完全一致。下表按全体记录统计，提名改变包含未注册设备。</p><section id="headRows"></section>
 <h2>带边相位能否纠回已误收信号？</h2><p>r22 · 同一组 480 条全程未知，四种特征使用相同的重放规则。纠回和新增以当前注册规模的 r21 结果为基准，正的净纠回表示未知误收减少。按注册数切换查看。</p>
 <section id="edgeRows"></section>
 <h2>哪些正确提名在注册后被额外拒绝？</h2><p>r23 · 只看所选 R17B 路径认对、独立验证器全局接受、动态拒绝的记录。前三项归因于该设备第一次注册；若曾通过后又丢失，单独列出。可切换提名路径和注册阶段。</p><section id="birth"></section>
@@ -188,7 +182,7 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 <h2>交错周期自监督能纠回共同误收吗</h2><p>以 r26 四种动态方法从首阶段一直共同放行的固定未知为参照。新增误收相对四频点基准。独立匹配首选改变时，R17B 的分类提名仍保持原值。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r27/results/similarity.csv">下载留出相似度</a></p><section id="commonRows"></section><h2>学习跨日身份之后，哪些收益能迁移</h2><p>两套编码器拟合同一批源信号，配对时换用同日或另一日的不同发送包。第一张表只看源端留出接收机的身份匹配 AUROC，与当前注册阶段无关。第二张表追踪当前阶段的固定未知。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r28/results/similarity.csv">查看各台源设备</a></p><section id="calendarAUC"></section><section id="calendarRows"></section><h2>注册时如何校准新设备的匹配分</h2><p>每行显示所选阶段新加入设备使用的系数。旧设备仍沿用各自注册时的系数。正例误伤只统计支持留一时已符合准入条件的新增设备信号。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r29/results/calibration.csv">下载完整系数和预算</a></p><section id="correctRows"></section><h2>旧设备和新增设备，哪组更难区分</h2><p>以相同的 10 台全程未知为参照，分批显示 AUROC。空格表示该批尚未注册。总体按已注册设备数加权，和上方使用当期所有未知的口径不同。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r30/results/fixed_auc.csv">下载四阶段分解</a></p><section id="fixedGroup"></section><div id="orderPanel"><h2>同一台设备提前注册，排序会怎样变化</h2><p>在 26 类支持全部到齐后，按 26 种循环位移重建拒识边界。每行按设备和虚拟位置平均，与相同 10 台全程未知比较。这里逐次计算 AUROC 后平均，R17B 始终使用原始顺序。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r31/results/position.csv">下载 676 条配对</a></p><label>查看设备 <select id="devicePick"></select></label><section id="orderRows"></section></div><div id="rescuePanel"><h2>额外放行的信号来自哪里</h2><p>与实际顺序 peak_event 逐条比较。左侧的放行数只统计注册支持中模拟的初次额外放行，右侧为当前累计仍在额外放行的记录。分类正确性固定按 DURA 提名。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r32/results/origin.csv">下载各模板归因</a></p><section id="rescueRows"></section><h2>复核拦下的是哪一批信号</h2><p>分母是复核前已接受数量，分子是复核后拒绝数量。按与原竞争准入的关系区分原有和额外放行。独立判定与上表共用同批记录。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r33/results/endpoint_trace.csv">逐模板追溯</a></p><section id="edgeLoss"></section></div><h2>跨日波动校正能否迁移</h2><p>前两列率来自源端留出接收机和三台未见设备，后两列面积均用当前实际阶段的同一批固定未知。各版与原基准共用四频点证据。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r34/results/held_tx.csv">逐台源设备</a></p><section id="precisionRows"></section></div><div id="legacy"><h2>历史 R20 配对</h2><p>固定在 26 类和全部查询，保持 r06 的接收判定。原始受扰输入从 514 条正确接收增至 528 条，双路 DURA 从 669 条降至 660 条。两条输入路径的未知拒识分别保持 26.88% 和 28.54%。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/results/joint.csv">下载交叉对照</a></p></div><h2>原始报告与状态</h2><div id="links" class="links"></div>
 <p>本页只汇总已曝光开发结果。多接收机、多种子及独立注册顺序的正式确认尚未完成。相同物理记录上的重复方法和注册阶段不增加独立样本数。</p>
 </main><script id="data" type="application/json">DATA_JSON</script><script>
-const $=k=>document.getElementById(k),{rows,links,collisions,rivals,mined,overlap,quality,shared,openings,persistence,independent,spectral,entry,passed,renew,transfers,positions,common,calendar,byday,correction,fixed_auc,order_rows,origin,limits,recheck,precision_auc,metric_held,conflict,changed_edges,gains,tighter,profile_gain,rank_gain,cross_gain,field_pairs}=JSON.parse($('data').textContent)
+const $=k=>document.getElementById(k),{rows,links,collisions,rivals,mined,overlap,quality,shared,openings,persistence,independent,spectral,entry,passed,renew,transfers,positions,common,calendar,byday,correction,fixed_auc,order_rows,origin,limits,recheck,precision_auc,metric_held,conflict,changed_edges,gains,tighter,profile_gain,rank_gain,cross_gain,field_pairs,support_gain,field_check,gallery}=JSON.parse($('data').textContent)
 $('subset').innerHTML=[...new Set(rows.map(r=>r.subset))].map(x=>'<option value="'+x+'">'+(x==='all'?'全部日期与场景':x)+'</option>').join('')
 $('links').innerHTML=[...links].reverse().map(x=>'<div>'+x.ver+' '+x.title+'　<a href="'+x.folder+(x.ver==='r17'?'/compare.corrected.html':'/compare.html')+'">交互表</a> · <a href="'+x.folder+'/report.md">报告</a></div>').join('')
 const pct=x=>x==null?'—':(x*100).toFixed(2),max=(r,k)=>Math.max(...r.map(x=>x[k]??0))
@@ -354,10 +348,12 @@ function update(){
   const r=gains.find(v=>+v.to===n&&v.arm===key)
   return [key==='combined_event',label,...['before','after','gain'].map(k=>r?pct(+r[k]):'—')]
  }))
- table('jointLimit',['类数','误收限额','112 列下界','120 列下界','128 列下界','136 列下界','144 列下界','144 列拒识上界','排除达标'],[6,11,16,26].map(size=>{
-  const v=tighter.filter(r=>+r.n===size&&r.path===$('path').value)
-  const left=v.find(r=>+r.columns===112),right=v.find(r=>+r.columns===120),recent=v.find(r=>+r.columns===128),ranked=v.find(r=>+r.columns===136),crossed=v.find(r=>+r.columns===144)
-  return [n===size,size,right.unknown_limit,left.forced_unknown,right.forced_unknown,recent.forced_unknown,ranked.forced_unknown,crossed.forced_unknown,pct(+crossed.ceiling_R),+crossed.excluded?'是':'证据不足']
+ table('galleryRows',['模板数','真实分胜未知最高分','双方最高分 AUROC','真实模板贡献','其他模板贡献'],gallery.filter(r=>r.matcher==='shared_weights'&&r.cohort===$('galleryChoice').value).map(r=>[+r.gallery===n,r.gallery,...['true_vs_max','max_auc','win_true','win_other'].map(k=>pct(+r[k]))]))
+ const widths=[...new Set(tighter.map(r=>+r.columns))].sort((a,b)=>a-b)
+ table('jointLimit',['类数','误收限额',...widths.map(x=>x+' 列下界'),widths.at(-1)+' 列拒识上界','排除达标'],[6,11,16,26].map(size=>{
+  const v=tighter.filter(r=>+r.n===size&&r.path===$('path').value).sort((a,b)=>+a.columns- +b.columns)
+  const current=v.at(-1)
+  return [n===size,size,current.unknown_limit,...v.map(x=>x.forced_unknown),pct(+current.ceiling_R),+current.excluded?'是':'证据不足']
  }))
  const r36names={peak_event:'四频点',combined_event:'联合',level_event:'平均偏移',shape_event:'中心化形状'}
  table('profileRows',['方法','注册前','注册后','变化（百分点）','注册前接收','注册后接收'],Object.entries(r36names).map(([key,label])=>{
@@ -375,6 +371,13 @@ function update(){
   return [key==='cross_event',label,...['before','after','gain','accept_before','accept_after'].map(k=>r?pct(+r[k]):'—')]
  }))
  table('signalRows38',['滤波器','比较段','同设备中位误差','异设备中位误差','配对 AUROC','同探针正确排序'],field_pairs.filter(r=>r.path===$('path').value).map(r=>[r.field==='held',r.taps+' 抽头',r.field==='held'?'留出字段':'拟合字段',(+r.same_median).toFixed(5),(+r.different_median).toFixed(5),pct(+r.auc),pct(+r.within_probe_auc)]))
+ const r39names={peak_event:'四频点',combined_event:'联合',separate_event:'分别重建',shared_event:'跨段预测'}
+ table('transferRows39',['方法','注册前','注册后','变化（百分点）','注册前接收','注册后接收'],Object.entries(r39names).map(([key,label])=>{
+  const r=support_gain.find(v=>+v.to===n&&v.arm===key)
+  return [key==='shared_event',label,...['before','after','gain','accept_before','accept_after'].map(k=>r?pct(+r[k]):'—')]
+ }))
+ const modes={own:'分别重建',paired:'原配对',shuffled:'直接错配',aligned_shuffled:'相位对齐后错配'}
+ table('signalRows39',['预测段','配对','同设备中位误差','异设备中位误差','同探针正确排序','最近模板正确率'],field_check.filter(r=>r.path===$('path').value).map(r=>[r.method==='paired',r.predicted==='short'?'短字段':'长字段',modes[r.method],(+r.same_median).toFixed(5),(+r.other_median).toFixed(5),pct(+r.within_probe_auc),pct(+r.rank1)]))
  table('detail',['轮次与方法','已知接收','正确接收','接收错认','正确损失','未知拒识','AUROC','OSCR','开集 H','拒识上限'],now.filter(x=>x.primary||$('scope').value==='all').map(x=>[x.primary,x.ver+'　'+x.arm,...[x.C,x.A,x.W,x.loss,x.R,x.auc,x.oscr,x.H,x.upper_R].map(pct)]))
 }
 document.querySelectorAll('select').forEach(e=>e.onchange=update);update()

@@ -1,0 +1,10 @@
+{"at": "2026-12-26T12:59:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T12:59:34+00:00", "status": "LOCAL_VERIFIED", "note": "已核实执行版本、配对反例、四阶段支持及活动状态隔离。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:59:42+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T12:59:57+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0 的实际进程、CWD 和命令已核实，日志 66→549 字节。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:00:22+00:00", "status": "TRAINING_COMPLETE", "note": "独立重建 35 次、跨段迁移 37 次，已冻结留出预测 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:00:22+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。1728 条源 L_s，零目标和查询拟合，双路无查询前向通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:01:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条、留出预测及独立 576 行指标已核实，OSR 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:03:39+00:00", "status": "ANALYZED", "note": "模板数从 1 扩到 26，跨段真实模板胜未知最高分 93.64%→55.51%。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T13:03:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核实源留出、状态加载、独立评分、转移与冲突证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T13:03:39+00:00", "status": "ANALYZED", "note": "主版末轮 AUROC 75.08%，三次联合成功 196/960，P0 与主假设未通过。", "evidence": ["results/gallery_auc.csv"], "row_id": null}

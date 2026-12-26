@@ -312,3 +312,19 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 示例只检查重载。验证真实输入使用 `experiments.osr.crossfield.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.13%，恢复正确损失 9.46 个百分点，P0 未通过。
+
+## r39 支持集系数迁移
+
+[第 39 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r39/report.md) 用前六台设备作为固定参考，在 r35 的基础上增加原始与恢复波形短字段和留出段。单条特征为 57×320，主版 shared_event 根据同一组注册支持预测另一段波形。r38 与 r39 共用前端特征空间，各自使用独立的版本、判定表和动态边界。仅更改外部分类器时可以沿用本状态。
+
+```python
+from pathlib import Path
+from experiments.osr.support_transfer import Membership, SPACE
+
+folder = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r39")
+model = Membership.load(folder / "osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(check["version"], check["arm"], check["margin"])
+```
+
+示例只检查重载。验证真实输入使用 `experiments.osr.support_transfer.extract(raw, restored, encoder)[0]`。末轮未知拒识 58.13%，恢复正确损失 10.42 个百分点，P0 未通过。
