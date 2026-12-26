@@ -119,7 +119,8 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(2):
                     which = list(range(fold, 6, 2))
-                    prefix = 'protect_' if 'previous_predictions' in cfg else ''
+                    prefix = ('layer_' if cfg.get('solver')=='local' else
+                              'protect_' if 'previous_predictions' in cfg else '')
                     a, b = table[f'{prefix}old{fold}'], table[f'{prefix}joint{fold}']
                     shared.append(dict(stage, fold=fold, identities=[names[i] for i in which],
                         held_old=macro(y,a,which), held_joint=macro(y,b,which),

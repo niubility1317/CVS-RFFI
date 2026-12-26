@@ -19,6 +19,9 @@ ARMS = (*MODES, 'stable', 'parallel', 'R42')
 
 
 def arms(cfg):
+    if cfg.get('solver') == 'local':
+        from .milkr.scalr_local import ARMS as candidates, HELD
+        return (*ARMS, *candidates, *HELD)
     if 'previous_predictions' in cfg:
         from .milkr.scalr_transfer import VARIANTS
         return (*ARMS, *VARIANTS)
@@ -81,6 +84,9 @@ def historical(cfg, rt, u, path, capsule, spec):
                 and done['truth_read'] is False and done['query_fit'] is False, 'Different parent row')
         entry, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==n]
         require(set(entry['files']) == set(ARMS).union([] if n else ['A0']), 'Incomplete R18')
+        if cfg.get('solver') == 'local' and not n:
+            from .milkr.scalr_local import ARMS as candidates
+            entry['files'].update({a:entry['files']['parallel'] for a in candidates})
         return entry['files']
     ref = runs/u['r42']/'predictions'/u['rx']
     stage = 'C' if n else 'B'
@@ -116,7 +122,10 @@ def predict(config, index, path):
     before = [[v.clone() for v in model.state_dict().values()] for model in models]
     heads, parallels, specs, rows, fits = [], [], [], [], []
     transfer = cfg.get("previous_predictions")
-    if transfer:
+    local = cfg.get('solver') == 'local'
+    if local:
+        from .milkr import scalr_local as t20
+    elif transfer:
         from .milkr import scalr_transfer as t19
     cut = 0
     for n, sid in zip(cfg['sessions'], u['splits'], strict=True):
@@ -135,7 +144,19 @@ def predict(config, index, path):
         y, ids = task['support_y'][cut:], task['support_ids'][cut:]
         feature_s = perf_counter()-tic
         states = {}
-        if transfer:
+        if local:
+            tic = perf_counter()
+            current = t20.Step.register(classes, f, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
+                                        fixed, heads)
+            fit_s = perf_counter()-tic
+            filename = out/f'local-{n}.npz'
+            current.save(filename)
+            tic = perf_counter()
+            states = t20.Step.load(filename, heads)
+            fits.append(dict(n=n, mode='local_full', fit_s=fit_s, reload_s=perf_counter()-tic,
+                             new_rows=len(y), feature_s_shared=feature_s, bytes=filename.stat().st_size,
+                             coefficients=states.coef.tolist(), scales=states.scales.tolist()))
+        elif transfer:
             tic = perf_counter()
             current = t19.Transfer.register(classes, x, p, y, ids, path, cfg['run_id']+'/'+path+'/'+sid,
                                             heads[-1] if n else None)
@@ -188,7 +209,15 @@ def predict(config, index, path):
             take = pos[q[start:start+rt['decision_batch']]]
             batch = subset(f, take)
             bx, bp = coordinates(batch), batch['teacher_probs']
-            if transfer:
+            if local:
+                scores, _, _ = t20.infer(heads[:t+1], batch)
+                if start == 0:
+                    result = t20.predict_one(heads[:t+1], subset(batch, np.array([0])))
+                    require(np.allclose(result['scores'], scores['local_full'][0], atol=1e-8, rtol=0),
+                            'R20 single/batch drift')
+                if t == 0:
+                    scores = {a:scores[a] for a in t20.HELD}
+            elif transfer:
                 scores, _, _ = t19.infer(heads[:t+1], bx, bp)
                 if start == 0:
                     result = t19.predict_one(heads[:t+1], subset(batch, np.array([0])))
