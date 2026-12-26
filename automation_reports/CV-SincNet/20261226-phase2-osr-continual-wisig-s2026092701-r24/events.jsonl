@@ -1,0 +1,8 @@
+{"at": "2026-12-26T10:56:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:56:59+00:00", "status": "LOCAL_VERIFIED", "note": "16 项测试及独立合成评分通过，复现 r21 至 r23 五个对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:07+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:17+00:00", "status": "RUNNING", "note": "VERIFIED。物理 0，独立 OSR 复核真实权重和缓存。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:35+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段独立预测固定，五个原版对照和撤销子集断言通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:59:18+00:00", "status": "ANALYZED", "note": "主版从 181 条全程通过记录纠回 1 条，额外损失 13 条正确提名。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T10:59:18+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段独立状态重载、五个对照和撤销归因核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:59:18+00:00", "status": "ANALYZED", "note": "双异常复核的 AUROC 75.03%。末轮恢复正确损失 8.33 个百分点，P0 未通过。", "evidence": ["results/revocations.csv"], "row_id": null}

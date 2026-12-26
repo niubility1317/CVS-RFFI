@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 二十二轮结论及可复用结果
+## 二十三轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -65,6 +65,7 @@ F\le 0.10 .
 |[r21 独立拒识与 R17B](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md)|81.57|47.52|34.05|7.85|48.12|70.59|+3.54|10.00|
 |[r22 短训练字段带边四频点](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r22/report.md)|75.56|44.63|30.93|10.74|55.62|71.05|+2.08|10.63|
 |[r23 首次准入与正例保护](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/report.md)|83.17|49.60|33.57|5.77|48.33|72.72|+3.13|9.58|
+|[r24 旧身份复核与撤销](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r24/report.md)|78.45|47.04|31.41|8.33|54.37|75.03|+2.50|11.67|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -166,3 +167,9 @@ DURA 下，动态主版相对去偏加显式频偏的动态对照，认对组 AU
 单设备竞争赔率对照 peak_event 仍优先限制模拟未知。它在 26 类恢复提名下比 r22 主版净多接对 43 条，净多误收 7 条。三次联合成功 199/960，AUROC 73.49%。第二次注册的真实固定未知净增 13/480，尚未守住 2 个百分点。该结果来自预设对照，保留主版失败结论。[首次误拒分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/results/entry.csv) · [支持预算](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/results/support_budget.csv)。
 
 在四频点全局边界和原有保留规则固定时，全部新增放行关闭也有 181/480 条未知从最初六类开始全程通过。末轮拒识的理论上限在该面板为 62.29%，达到 90% 至少还需纠回其中 133 条。[逐设备上限与证明](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/report.md#历史保留规则的经验上限)。
+
+## r24 扩库后复核原有身份
+
+[同一旧赢家复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r24/report.md) 固定 r23 的单设备准入。主版在旧赢家当前赔率和赔率变化均异常时才撤销，181 条全程未知误收仅纠回 1 条，恢复路径少接对 13 条。末轮 AUROC 由 73.49% 升至 75.03%，受约束的经验拒识上限从 28.96% 降至 27.71%。单独按当前竞争分复核纠回 26 条持续误收，同时误拒 59 条正确提名。
+
+这 59 条中有 48 条来自刚加入的十台设备，40 条的真设备已经是独立验证器首选。原身份的匹配证据在扩库后变弱，可能意味着新注册身份提供了更好的解释，需要单独检验身份交接。[撤销分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r24/results/revocations.csv) · [新旧赢家](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r24/results/new_winners.csv)。
