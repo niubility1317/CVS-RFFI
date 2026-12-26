@@ -40,6 +40,10 @@ result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes
 
 使用原观测 R20、R23、R25、R28 的本机支持状态，readout 取 `survival`，budget_dir 取 `runs/20261226-phase2-scalr-survival-mix03-s2026092701-r36/S0Q0/P01/MIX03/<接收机>`。阶段文件为 survival-5、10、20.npz。约束按 6→11→16→26 类设计。1-1 原观测末批重建与完整加载的最大差 1.76×10⁻¹²。对应单线程 CPU 读出中位数 34.55 ms，P95 36.94 ms，未含 PAMF。
 
+## R38 相对置信度
+
+原观测 R20、R23、R25、R28 目录和 R31 一致，readout 使用 `relative`。无额外注册文件。先前排名保持，新增组内第一、第二候选的分差参与组间判别。初始六类读出同 R31，运行时不需要 R30、R34 或 R36 的阈值文件。1-1 末批重建最大误差 1.76×10⁻¹²，历史平移极差 1.78×10⁻¹⁵；本机单线程 CPU 读出中位数与 P95 为 37.22、39.13 ms。
+
 ## 状态位置
 
 下表中的目录相对于 N607 项目目录下的 `runs`。每个目录再接 `<路径>/P01/MIX03/<接收机>`。路径 `S0Q0` 使用受扰原观测，`S1Q1` 使用同一观测经 DURA v1.0 恢复后的输入。

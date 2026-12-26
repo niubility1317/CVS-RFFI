@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:16:33+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:16:57+00:00", "status": "RUNNING", "note": "VERIFIED。已读回发布包与编译状态，调度器 1485588。PID 1485655、1485748 分别在物理 2、3，起始显存各 386 MiB。两行均指定 S0Q0，CWD、真实权重无查询检查及四阶段绑定通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:18:48+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:18:50+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:19:09+00:00", "status": "ANALYZED", "note": "原观测开发 H 67.553%，通过 P0，较 R31 低 0.193 个百分点，按预登记复验全部五台开发外接收机。", "evidence": ["report.md"], "row_id": null}
