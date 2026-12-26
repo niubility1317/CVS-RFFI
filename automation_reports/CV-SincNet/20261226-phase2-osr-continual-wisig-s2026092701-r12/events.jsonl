@@ -1,0 +1,13 @@
+{"at": "2026-12-26T08:56:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:56:41+00:00", "status": "LOCAL_VERIFIED", "note": "11 项测试通过，已登记跨日误差模型、频率一致性和碰撞分组。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:56:50+00:00", "status": "LANDED", "note": "VERIFIED。预检、单包比对和远端编译完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:57:20+00:00", "status": "RUNNING", "note": "VERIFIED。DURA 在物理卡 4 启动并完成源拟合，无查询 smoke 已通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:57:43+00:00", "status": "TRAINING_COMPLETE", "note": "原始端 19872 对同日差、72 对跨日差与 288/288/420 盲预测已保存。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:57:43+00:00", "status": "TRAINING_COMPLETE", "note": "恢复端 19872 对同日差、72 对跨日差及三组盲预测已保存。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:57:44+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。两路拟合冻结，源端 held 预测齐全。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:58:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "原始 4×1728 预测齐全，经独立核验 r11 决定一致。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:58:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "恢复 4×1728 预测齐全，经独立核验 r11 决定一致。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:59:27+00:00", "status": "ANALYZED", "note": "26 类 472/480 未知频偏邻居至少两台，主版拒识 29.58%。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:59:27+00:00", "status": "ANALYZED", "note": "末阶段未知 455/480 至少两个频偏邻居，主版拒识 27.92%。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:59:27+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8 个状态、215 个碰撞分组、32 个源端对照和完整评分已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:59:27+00:00", "status": "ANALYZED", "note": "频偏邻居随注册大幅增加。主版未通过 P0，删真类准入明显误伤历史新增。", "evidence": ["results/collision.csv"], "row_id": null}

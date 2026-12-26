@@ -3,9 +3,9 @@ import csv
 import json
 from pathlib import Path
 
-RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,12)]
+RUNS = ['20261226-phase2-osr-continual-wisig-s2026092701-r%02d'%i for i in range(2,13)]
 BASE = Path('automation_reports/CV-SincNet')
-METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证']
+METHODS = ['核条件解释量','整设备留出','条件扩张','跨日配对学习','独立表征','R20 开集联测','独立负例','匿名方差方向','等规模留设备','前导码跨段验证','频偏漂移与碰撞']
 
 
 def build():
@@ -29,14 +29,16 @@ def build():
             assert len(group)==len(RUNS)*8
             assert all(len({r['B'] for r in group if (r['ver']=='r07')==flag})==1 for flag in (True,False))
             assert all(r['auc']+1e-9>=r['C']*r['R'] for r in group)
+    with (BASE/RUNS[10]/'results/collision.csv').open(encoding='utf-8-sig') as f:
+        collisions = [r for r in csv.DictReader(f) if r['role'] in ('known','permanent')]
     dest = Path('docs/OSR_DEVELOPMENT_20261226.html')
-    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links),ensure_ascii=False,
+    dest.write_text(HTML.replace('DATA_JSON',json.dumps(dict(rows=rows,links=links,collisions=collisions),ensure_ascii=False,
                     separators=(',',':'),allow_nan=False).replace('<',r'\u003c')),encoding='utf8')
 
 
 HTML = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WiSig 开放注册 · 十轮配对实验</title>
+<title>WiSig 开放注册 · 十一轮配对实验</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152d3b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px}
 h1{font-size:32px;margin:5px 0}h2{font-size:20px;margin:24px 0 8px}p{color:#455e6e;margin:6px 0 12px}
@@ -52,8 +54,8 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 .mark{height:10px;background:#137b75}.line{position:absolute;height:16px;width:2px;top:-3px;background:#d55a35}
 </style><main><small>OSR　/　WiSig　/　RX 1-20　/　5-shot　/　2026-12-26</small>
 <h1>注册库从 6 台扩到 26 台后，拒识有多难？</h1>
-<p>10 轮共用 1,728 条查询和 10 台全程未知设备。R42 对应 576 个工作点，R20 对应 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。</p>
-<nav><label>分类器<select id="head"><option value="R42">R42 · 九轮</option><option value="R20">R20 · 联测</option></select></label><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
+<p>11 轮共用 1,728 条查询和 10 台全程未知设备。R42 对应 640 个工作点，R20 对应 64 个工作点，包含复用对照。按分类器分列闭集基准与拒识上限。</p>
+<nav><label>分类器<select id="head"><option value="R42">R42 · 十轮</option><option value="R20">R20 · 联测</option></select></label><label>输入<select id="path"><option value="dura">双路 DURA</option><option value="raw">原始受扰</option></select></label>
 <label>注册数量<select id="n"><option>26</option><option>16</option><option>11</option><option>6</option></select></label>
 <label>范围<select id="subset"></select></label><label>明细<select id="scope"><option value="all">全部方法</option><option value="primary">仅预登记主版</option></select></label></nav>
 <div id="result"></div>
@@ -62,11 +64,12 @@ a{color:#075d85;text-decoration:none}a:hover{text-decoration:underline}.links{di
 <h2>在同一输入与切片下，分数的排序上限</h2>
 <p>橙色竖线对应 81% 和 90%。左栏检查 AUROC 必要条件，右栏只在满足已知接收至少 90%、正确损失至多 2 个百分点的门限上求未知拒识率上限。两列分别取最大值，仅用于诊断。</p>
 <section id="limits"></section>
+<div id="cfo"><h2>同一批 480 条未知信号的频偏碰撞</h2><p>r12 · 仅 R42 全部日期与场景。若一个信号与至少两台设备的频偏之差都在各自的 2 个预测尺度内，记为多邻居。有效邻居数为归一化频偏权重平方和的倒数。选中的注册阶段以底色突出。</p><section id="frequency"></section></div>
 <h2>各方法的同一工作点</h2><p>蓝绿色底行为事先登记的主版。所有控制项均使用支持集或独立源端确定的工作点。分场景仅统计实际出现的设备。</p>
 <section id="detail"></section><h2>同一拒识边界下，更换分类器的效果</h2><p>固定在 26 类和全部查询，保持 r06 的接收判定。原始受扰输入从 514 条正确接收增至 528 条，双路 DURA 从 669 条降至 660 条。两条输入路径的未知拒识分别保持 26.88% 和 28.54%。<a href="../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/results/joint.csv">下载交叉对照</a></p><h2>原始报告与状态</h2><div id="links" class="links"></div>
 <p>本页只汇总已曝光开发结果。多接收机、多种子及独立注册顺序的正式确认尚未完成。相同物理记录上的重复方法和注册阶段不增加独立样本数。</p>
 </main><script id="data" type="application/json">DATA_JSON</script><script>
-const $=k=>document.getElementById(k),{rows,links}=JSON.parse($('data').textContent)
+const $=k=>document.getElementById(k),{rows,links,collisions}=JSON.parse($('data').textContent)
 $('subset').innerHTML=[...new Set(rows.map(r=>r.subset))].map(x=>'<option value="'+x+'">'+(x==='all'?'全部日期与场景':x)+'</option>').join('')
 $('links').innerHTML=links.map(x=>'<div>'+x.ver+' '+x.title+'　<a href="'+x.folder+'/compare.html">交互表</a> · <a href="'+x.folder+'/report.md">报告</a></div>').join('')
 const pct=x=>x==null?'—':(x*100).toFixed(2),max=(r,k)=>Math.max(...r.map(x=>x[k]??0))
@@ -80,6 +83,13 @@ function update(){
  $('result').innerHTML='<b>'+n+' 类　'+pass.length+' / '+now.length+' 行同时达标</b>　关闭拒识的正确率 '+pct(now[0].B)+'%，在已知侧两项约束下最高可达的经验未知拒识率 '+pct(max(now,'upper_R'))+'%。'
  table('top',['路线','已知接收','正确接收','接收错认','正确损失','未知拒识','近邻拒识','固定误收变化','联合成功','开集 H'],now.filter(x=>x.primary).map(x=>[false,x.ver+' '+links.find(a=>a.ver===x.ver).title,...[x.C,x.A,x.W,x.loss,x.R,x.near_reject,x.fixed_delta,x.joint,x.H].map(pct)]))
  table('limits',['类别数','最高 AUROC','约束下最高拒识率','闭集正确率'],[6,11,16,26].map(i=>{const g=q.filter(x=>x.n===i);return [i===n,i,bar(max(g,'auc'),81),bar(max(g,'upper_R'),90),pct(g[0].B)]}))
+ $('cfo').hidden=$('head').value!=='R42'||$('subset').value!=='all'
+ const f=collisions.filter(t=>t.path===$('path').value)
+ table('frequency',['注册数','已知多邻居 %','未知多邻居数','未知多邻居 %','未知有效邻居均数','真设备覆盖 %','多邻居未知误收 %'],[6,11,16,26].map(i=>{
+  const get=(r,g)=>f.find(t=>+t.n===i&&t.role===r&&t.neighbors===g)
+  const u=get('permanent','multiple')
+  return [n===i,i,pct(get('known','multiple').mass),u.count+' / 480',pct(u.mass),(+get('permanent','all').effective).toFixed(2),pct(get('known','all').true_near),pct(u.agreement_update_accept)]
+ }))
  table('detail',['轮次与方法','已知接收','正确接收','接收错认','正确损失','未知拒识','AUROC','OSCR','开集 H','拒识上限'],now.filter(x=>x.primary||$('scope').value==='all').map(x=>[x.primary,x.ver+'　'+x.arm,...[x.C,x.A,x.W,x.loss,x.R,x.auc,x.oscr,x.H,x.upper_R].map(pct)]))
 }
 document.querySelectorAll('select').forEach(e=>e.onchange=update);update()
