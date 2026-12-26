@@ -48,6 +48,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='revocation':
         from .revocation import SPACE as space,ARMS as arms
         groups = 2
+    elif cfg['verifier']=='order':
+        from .order import SPACE as space,ARMS as arms
+        groups = 2
     elif cfg['verifier']=='admission':
         from .admission import SPACE as space,ARMS as arms
         groups = 2
@@ -97,6 +100,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .handover import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='revocation':
         from .revocation import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='order':
+        from .order import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='admission':
         from .admission import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='spectral':
@@ -130,6 +135,11 @@ def retention(root,cfg,ids,y,results,roster,arms):
     intersection = np.ones(len(ids),bool)
     for n in cfg['stages']:
         now = results['dura',n][1]
+        if cfg['verifier']=='order':
+            with np.load(root.parent/cfg['admission_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
+                require(np.array_equal(ids,ctl['ids']) and
+                        np.array_equal(now[:,:4]>=0,ctl['score'][:,[0,1,2,5]]>=0),
+                        'Actual-order baselines changed')
         with np.load(reference/'osr'/f'pred-{n}.npz',allow_pickle=False) as old:
             require(np.array_equal(ids,old['ids']) and str(old['split'])==cfg['splits'][cfg['stages'].index(n)],
                     'Unpaired OSR reference')
