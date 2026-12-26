@@ -1,0 +1,8 @@
+{"at": "2026-12-26T11:41:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T11:41:31+00:00", "status": "LOCAL_VERIFIED", "note": "独立四阶段支持复算、10 项测试和优化梯度检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:41:40+00:00", "status": "LANDED", "note": "VERIFIED。发布包比对及远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:41:55+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1604636，子进程 1604714，物理 GPU 0。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:42:07+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段全量独立预测，隔离评分 576 项，源表固定。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:42:52+00:00", "status": "ANALYZED", "note": "四阶段对照逐条一致，校准缓解跨日误伤，单分数校准的 AUROC 更高。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-26T11:42:53+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。完整评分、校准状态和转移表已回读。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T11:42:53+00:00", "status": "ANALYZED", "note": "全程未知少误收 18 条，正确接收相对原基准少 25/1248，超出 2 个百分点容忍。", "evidence": ["results/calibration.csv"], "row_id": null}

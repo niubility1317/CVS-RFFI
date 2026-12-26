@@ -148,3 +148,22 @@ print(check["version"], check["arm"], check["margin"])
 ```
 
 上例只重载和检查单条接口。默认 cross_event 以跨日证据更新准入边界。可用 `model.gate.audit[-1, 3]` 检查当前轮旧类重放数、合格负例、预算、实际开放、追加支持数、合格正例、正例容忍和实际误伤。末轮误伤 8/12，性能未达标。
+
+## r29 注册分数校准
+
+[第 29 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r29/report.md) 复用 r28 前端，额外保存每台设备注册时的校准系数。每批仅用当期合法支持拟合新映射，再更新接收门限，保留旧设备系数。下例用已登记特征确认独立重载和可选提名。实际判定时改用 `extractor(raw, restored, encoder)[0]`。
+
+```python
+from pathlib import Path
+from experiments.osr.calibration import Extract, Membership, SPACE
+
+base = Path("E:/type10-7/local_artifacts")
+extractor = Extract(base / "20261226-phase2-osr-continual-wisig-s2026092701-r28/source-paired", "cpu")
+model = Membership.load(base / "20261226-phase2-osr-continual-wisig-s2026092701-r29/osr/state-26.npz")
+check = model.verify_one(model.gate.x[0, 0], space=SPACE)
+shown = model.attach(check, model.names[0])
+assert check["accepted"] == shown["accepted"]
+print(check["version"], check["arm"], model.gate.params["coeff"][-1, 1])
+```
+
+`coeff` 每行对应一个注册设备，分别保存单分数和双分数校准的原分权重、跨日权重、截距。该版本与 r28 共享特征空间，状态文件必须用各自的类加载。本版末轮已知接收 75.88%、未知拒识 57.92%，尚为研究状态。
