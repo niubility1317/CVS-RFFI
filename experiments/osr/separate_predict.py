@@ -20,7 +20,7 @@ def run(path,config):
     reuse = calibrated or cfg['verifier'] in ('admission','revocation','handover')
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
-    spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window')
+    spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent')
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
@@ -41,6 +41,8 @@ def run(path,config):
             from .calendar import Membership,SPACE,ARMS,Extract
         elif twins:
             from .twins import Membership,SPACE,ARMS,Extract
+        elif cfg['verifier']=='tangent':
+            from .tangent import Membership,SPACE,ARMS,extract
         elif cfg['verifier']=='window':
             from .window import Membership,SPACE,ARMS,extract
         elif spectral:
@@ -50,7 +52,7 @@ def run(path,config):
             from .fusion import extract
         folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']==('calendar' if calibrated else cfg['verifier'] if cfg['verifier'] in ('window','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==('calendar' if calibrated else cfg['verifier'] if cfg['verifier'] in ('window','tangent','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==0 and t['OE_rows']==(1728 if twins else 0)
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
