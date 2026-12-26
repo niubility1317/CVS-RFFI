@@ -32,3 +32,11 @@ N607 VERIFIED。两侧已完成真实主干、源端 PAMF 无查询冒烟。控�
 
 - wisig PID 1284375，GPU 5，已用 1104 MiB，日志 677 字节。
 - lora PID 1284920，GPU 4，已用 1048 MiB，日志 438 字节。
+
+## 完成记录
+
+N607 VERIFIED。GMR3 的开发面板受扰六景为 WiSig 79.3428%、LoRa 79.0139%，相对 BTL1 净正确数分别变化 +21、+3。达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_GMR3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
+
+已按原定条件启动 [GMR3 全量三识别器复测](../20261226-phase1-gmr3-full-wisig-lora-m4-r01/report.md)。
