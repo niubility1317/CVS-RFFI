@@ -6,7 +6,7 @@ import numpy as np
 from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
-from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative
+from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative, scalr_modulate as modulate
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -20,11 +20,13 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
+MODULATE_ARMS = (*RELATIVE_ARMS,'modulate')
 SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HELD)
 
 
 def check_plan(cfg):
-    plans = {'confirm_relative':(2026092702,'MIX01',('2-1','20-1','7-14','7-7','8-8')),
+    plans = {'confirm_modulate':(2026092703,'MIX02',('2-1','20-1','7-14','7-7','8-8')),
+             'confirm_relative':(2026092702,'MIX01',('2-1','20-1','7-14','7-7','8-8')),
              'confirm_survival':(2026092702,'MIX08',('7-7','8-8')),
              'confirm_quantile':(2026092703,'MIX07',('20-1','7-14')),
              'confirm_prefix':(2026092704,'MIX06',('2-1',))}
@@ -51,7 +53,7 @@ def check_plan(cfg):
 
 def survival_scores(state,reference,f):
     """Use a common stage evidence tensor for all three competing admission rules."""
-    compare_relative = state.readout=='relative'
+    compare_relative = state.readout in ('relative','modulate')
     if not compare_relative and len(state.methods)!=len(reference):
         raise ValueError('Missing reference')
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
@@ -59,11 +61,13 @@ def survival_scores(state,reference,f):
         outputs,_,local,_ = wave.infer(state.methods[:j+1],banks[:j+1],f)
         fused = state.waves[j].evaluate(f['observed_iq'])[2]+.5*local
         if not j:
-            current = fixed = adaptive = 2.5*outputs['wave']+fused
+            current = fixed = adaptive = gated = 2.5*outputs['wave']+fused
             continue
         now = .25*outputs['wave']+.75*fused
         if compare_relative:
             current = relative.compare(current,now,'relative')
+            if state.readout=='modulate':
+                gated = modulate.compare(gated,now,'modulate')
         else:
             if h.version!=reference[j].stage or h.version!=state.frontiers[j].stage:
                 raise ValueError('Wrong budget history')
@@ -76,6 +80,8 @@ def survival_scores(state,reference,f):
     scores.update(parallel=anchor['parallel' if j else 'B_R'],prefix=fixed)
     if compare_relative:
         scores['relative'] = current
+        if state.readout=='modulate':
+            scores['modulate'] = gated
     else:
         scores.update(quantile=adaptive,survival=current)
     return scores
@@ -116,8 +122,8 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('wave','prefix','quantile','survival','relative')
-    compare_relative = cfg['primary']=='relative'
+    physical = cfg['primary'] in ('wave','prefix','quantile','survival','relative','modulate')
+    compare_relative = cfg['primary'] in ('relative','modulate')
     compare_budgets = cfg['primary']=='survival'
     reference = []
     require(path in cfg['paths'],'Wrong processing path')
@@ -224,7 +230,7 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
