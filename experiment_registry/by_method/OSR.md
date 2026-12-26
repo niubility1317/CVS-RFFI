@@ -16,3 +16,4 @@
 |OSR 同预算全库判别与辅助未知负例|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r08/report.md)|
 |OSR 匿名方差对比子空间与未见源设备检验|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r09/report.md)|
 |OSR 等规模留设备验证与条件排序上限|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r10/report.md)|
+|OSR 前导码相对滤波与跨日拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r11/report.md)|

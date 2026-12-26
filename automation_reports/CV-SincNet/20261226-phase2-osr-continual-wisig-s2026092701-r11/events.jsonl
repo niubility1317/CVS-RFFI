@@ -1,0 +1,13 @@
+{"at": "2026-12-26T08:47:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T08:47:44+00:00", "status": "LOCAL_VERIFIED", "note": "11 项测试通过，已固定留段残差和频偏对照、独立源验证及开发矩阵。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:47:53+00:00", "status": "LANDED", "note": "VERIFIED。发布包一次比对通过，已回读编译结果。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:48:11+00:00", "status": "RUNNING", "note": "VERIFIED。raw 物理 0 已启动。更正显存登记，按发布配置 raw 2304、DURA 4096 MiB。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:48:35+00:00", "status": "TRAINING_COMPLETE", "note": "原始路径已冻结 6 个逻辑拟合和 288/288/420 源预测。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:48:35+00:00", "status": "TRAINING_COMPLETE", "note": "恢复路径冻结 6 个逻辑拟合和 288/288/420 源预测。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:48:35+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源模型与未接真值预测已保存，双路径均通过初始检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:49:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 预测、状态及源盲预测均完整。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:49:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4×1728 预测、状态及源盲预测均完整。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:50:10+00:00", "status": "ANALYZED", "note": "26 类主版 R 26.88%，相对频偏对照净多拒对 8 条。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T08:50:10+00:00", "status": "ANALYZED", "note": "26 类主版 R 30.42%，相对频偏对照净多拒对 2 条，正确损失 3.93 个百分点。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T08:50:10+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8 份状态重载、双路独立评分、32 个源端对照及逐台分解均完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T08:50:11+00:00", "status": "ANALYZED", "note": "P0 未过。DURA 末阶段留段残差的方向性增益很小，训练未见源设备的提升集中在 7-1。", "evidence": ["results/held_tx.csv"], "row_id": null}
