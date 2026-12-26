@@ -26,3 +26,9 @@ N607 VERIFIED。双侧主权重、BTL1 与三份冻结 PAMF 的无查询冒烟�
 | lora-predict-part5 | 1312353 | 1 | 672 | 472 |
 | wisig-predict-part0 | 1312560 | 5 | 464 | 463 |
 | wisig-predict-part1 | 1312651 | 6 | 464 | 472 |
+
+## 完成记录
+
+N607 VERIFIED。GMR3 的 WiSig、LoRa 全量跨接收机受扰六景分别为 80.06111% 和 78.25074%。尚未达到双侧 85% 的 P0 性能目标。[全量报告](overview.md)
+
+[三种子交互比较](compare_full.html) · [同一物理包重叠核验](overlap.csv) · [成本和交接](overview.md)
