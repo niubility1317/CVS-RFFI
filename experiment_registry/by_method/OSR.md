@@ -28,4 +28,5 @@
 |OSR 设备双向邻域校正与持续误收|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r20/report.md)|
 |独立 OSR 与 SCALR R17B 开集联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md)|
 |独立 OSR 短训练字段带边和四频点相位|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r22/report.md)|
+|独立 OSR 首次准入竞争赔率和正例保护|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|

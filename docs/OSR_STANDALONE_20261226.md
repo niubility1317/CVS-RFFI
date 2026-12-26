@@ -58,3 +58,20 @@ updated.save(new_state_path)
 [逐阶段核验](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/results/independence.csv) 使用每轮 1728 条实际记录重放。无提名、原始与恢复 R17B 提名、身份列倒序，四阶段八个方案共 55296 个拒识分完全一致。26 类时，两条路径有 939 个不同提名，切换到恢复分支净多接对 101 条已知。拒识率均为 48.125%。主版仍未达到 P0。
 
 末轮独立拒识状态 7181208 字节，支持特征提取与注册分别为 1.002 和 0.174 秒。合成单包中位 323.95 ms，含恢复、两次 PAMF 和验证。独立分类路径另测，各自含前端。只涵盖单 RX、单顺序、单种子、5-shot 开发条件，未完成独立确认。
+
+## r22 和 r23 的独立接口
+
+两轮均使用同一批注册身份与 r21 的两份 R17B 提名，只更新拒识侧。r22 使用 `experiments.osr.spectral.Membership`，r23 使用 `experiments.osr.admission.Membership`。各自从同模块导入 SPACE。二者共享 55×320 的短训练字段增强前端，门限和状态版本分别保存。r21 的 43×320 输入仍由原 portable 接口处理。
+
+```python
+from pathlib import Path
+from experiments.osr.admission import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r23")
+module = Membership.load(root / "osr/state-26.npz")
+record = module.gate.x[0, 0]
+decision = module.verify_one(record, space=SPACE)
+print(decision["arm"], decision["accepted"], decision["margin"])
+```
+
+该示例只重载注册状态并测试单条接口。部署时用 `experiments.osr.spectral.extract(raw,restored,encoder)` 生成待验证记录。r23 重用 r22 的单包证据和合法支持，不接受域适应后的分类分数作为独立验证输入。r23 主版为 consensus，单设备赔率 peak_event 是同轮对照。两者都未达到 P0。见 [四频点实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r22/report.md)、[新增准入与历史保留上限](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r23/report.md)。
