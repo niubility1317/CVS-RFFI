@@ -118,7 +118,7 @@ def main():
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
     with ThreadPoolExecutor(max_workers=2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
-        ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative') else CFG['paths']
+        ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative','transition') else CFG['paths']
         jobs=[pool.submit(worker,path,i) for i,path in enumerate(ready)]
         for job in jobs:
             job.result()

@@ -5,7 +5,9 @@ import numpy as np
 
 from experiments.pamf_phase2_practical.io import read, require, write
 def methods(cfg):
-    if cfg.get('verifier')=='shared_negative':
+    if cfg.get('verifier')=='transition':
+        from .transition import ARMS,PRIMARY
+    elif cfg.get('verifier')=='shared_negative':
         from .shared_negative import ARMS,PRIMARY
     elif cfg.get('verifier')=='quality':
         from .quality import ARMS,PRIMARY
@@ -188,6 +190,41 @@ def collisions(file,ids,path,n,y,p,s,near,end,arms):
     return result
 
 
+def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end):
+    prev_pred,prev = results[path,last]
+    with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as file:
+        require(np.array_equal(file['ids'],ids) and file['evidence'].shape==(len(y),n),'Broken opening IDs')
+        h = file['evidence']
+    with np.load(root/path/f'pred-{last}.npz',allow_pickle=False) as file:
+        require(np.array_equal(file['ids'],ids) and np.allclose(h[:,:last],file['evidence'],rtol=1e-6,atol=1e-6),
+                'Earlier candidate evidence changed')
+    winner = h.argmax(1)
+    rows,entries = [],[]
+    for j,name in enumerate(arms):
+        accepted,prior = s[:,j]>=0,prev[:,j]>=0
+        opened = accepted&~prior
+        if j:
+            require(not (opened&((h[:,last:].max(1)<h[:,:last].max(1))|(s[:,0]<0))).any(),
+                    'Opening without winning evidence')
+        for c,tx in enumerate(roster):
+            role = 'existing' if c<last else 'batch' if c<n else 'future' if c<end else 'permanent'
+            m = y==c
+            count = lambda a:int((m&a).sum())
+            rows.append(dict(path=path,n=n,arm=name,tx=tx,role=role,count=int(m.sum()),
+                             before=count(prior),after=count(accepted),kept=count(accepted&prior),
+                             opened=count(opened),closed=count(~accepted&prior),
+                             opened_to_batch=count(opened&(p>=last)),opened_correct=count(opened&(p==y)),
+                             lost_correct=count(prior&(prev_pred==y)&~(accepted&(p==y)))))
+        fixed = y>=end
+        for c in range(last,n):
+            claimed = (p==c)&opened
+            entries.append(dict(path=path,n=n,arm=name,new_device=roster[c],
+                 correct=int((claimed&(y==c)).sum()),fixed_claimed=int((claimed&fixed).sum()),
+                 future_claimed=int((claimed&(y>=n)&~fixed).sum()),
+                 fixed_winner=int((opened&fixed&(winner==c)).sum())))
+    return rows,entries
+
+
 def verify_predictions(root,cfg):
     ARMS,_ = methods(cfg)
     ids = None
@@ -208,7 +245,7 @@ def verify_predictions(root,cfg):
                         and np.all(f['logits'][np.arange(len(q)),p]==f['logits'].max(1))
                         and s.shape==(len(q),len(ARMS)) and np.isfinite(s).all(),'Prediction mismatch')
                 result[path,n] = (p,s)
-    if cfg.get('verifier') in ('fusion','quality','shared_negative'):
+    if cfg.get('verifier') in ('fusion','quality','shared_negative','transition'):
         for n in cfg['stages']:
             require(np.array_equal(result['raw',n][1],result['dura',n][1]),'Shared gate changed with candidate')
     return ids,result
@@ -227,7 +264,7 @@ def score(root,cfg):
     for field in (day,scene):
         subsets.update({str(v):field==v for v in np.unique(field)})
     rows,devices,pairs,changes = [],[],[],[]
-    joint,conditional,collision,rivals = [],[],[],[]
+    joint,conditional,collision,rivals,openings,claims = [],[],[],[],[],[]
     for path in cfg['paths']:
         previous = {}
         last = 0
@@ -237,7 +274,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -336,6 +373,10 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         **unknown_changes(known,a,b)))
+            if last and cfg.get('verifier')=='transition':
+                row,events = opening_rows(root,path,n,last,ids,y,p,s,results,ARMS,truth['roster'],cfg['stages'][-1])
+                openings.extend(row)
+                claims.extend(events)
             if last and cfg.get('verifier')=='expansion':
                 with np.load(root/path/f'pred-{n}.npz',allow_pickle=False) as current:
                     win,gain = current['evidence'][:,-2:].T
@@ -357,7 +398,7 @@ def score(root,cfg):
     for n in cfg['stages']:
         r,rs = results['raw',n]
         d,ds = results['dura',n]
-        if cfg.get('verifier') in ('quality','shared_negative'):
+        if cfg.get('verifier') in ('quality','shared_negative','transition'):
             with np.load(root.parent/cfg['fusion_ref']/'dura'/f'pred-{n}.npz',allow_pickle=False) as ref:
                 require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['y'],d)
                         and str(ref['split'])==cfg['splits'][cfg['stages'].index(n)],'Changed fusion inputs')
@@ -365,6 +406,9 @@ def score(root,cfg):
                     return ref['score'][:,list(ref['arms']).index(name)]>=0
                 for name in (('mean','joint') if cfg['verifier']=='quality' else ('joint',)):
                     require(np.array_equal(old(name),ds[:,ARMS.index(name)]>=0),'Frozen comparison changed')
+                if cfg.get('verifier')=='transition':
+                    require(np.array_equal(old('joint_update'),ds[:,ARMS.index('joint_update')]>=0),
+                            'Original dynamic benchmark changed')
                 a,b = old('raw_only'),old('restored_only')
                 for path,pred in [('raw',r),('dura',d)]:
                     k = y<n
@@ -407,7 +451,7 @@ def score(root,cfg):
                     baseline = ref['score'][:,list(ref['arms']).index('ordinary_freq')]
                     require(np.array_equal(baseline>=0,rs[:,ARMS.index(name)]>=0),'Single-path anchor changed')
             a,b = [rs[:,ARMS.index(name)]>=0 for name in ['raw_only','restored_only']]
-        if cfg.get('verifier') in ('fusion','quality','shared_negative'):
+        if cfg.get('verifier') in ('fusion','quality','shared_negative','transition'):
             for role,m in [('known',y<n),('unknown',y>=n),('permanent',y>=cfg['stages'][-1]),
                            ('restored_hit',d==y),('restored_miss',(y<n)&(d!=y))]:
                 for event,u in [('both',a&b),('neither',~a&~b),('raw_only',a&~b),('restored_only',~a&b)]:
@@ -429,13 +473,17 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if openings:
+        write(out/'openings.json',openings)
+        write(out/'claims.json',claims)
     if shared_rows:
         write(out/'shared.json',shared_rows)
     if quality_rows:
         write(out/'quality.json',quality_rows)
     if overlap:
         write(out/'overlap.json',overlap)
-        write(out/'source.json',dict(paired=read(root/'source-paired/frozen.json')))
+        source_root = root.parent/cfg['fusion_ref'] if cfg.get('verifier')=='transition' else root
+        write(out/'source.json',dict(paired=read(source_root/'source-paired/frozen.json')))
     if rivals:
         write(out/'rivals.json',rivals)
     if collision:

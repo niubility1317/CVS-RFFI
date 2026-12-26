@@ -1,0 +1,37 @@
+{
+  "run_id": "20261226-phase2-osr-continual-wisig-s2026092701-r19",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "input_path": "S0Q0",
+  "paths": [
+    "raw",
+    "dura"
+  ],
+  "stages": [
+    6,
+    11,
+    16,
+    26
+  ],
+  "shots": 5,
+  "capsule": "osr-dev-rx1-20-mix-20261226-v1",
+  "splits": [
+    "osr-dev-20261226-k5-c6",
+    "osr-dev-20261226-k5-c11",
+    "osr-dev-20261226-k5-c16",
+    "osr-dev-20261226-k5-c26"
+  ],
+  "receiver": "1-20",
+  "batch": 64,
+  "reference_run": "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+  "verifier": "transition",
+  "peak_mib": {
+    "dura": 4096
+  },
+  "comparison_run": "20261226-phase2-osr-continual-wisig-s2026092701-r03",
+  "pair_seed": 2026122618,
+  "source_bank": "20261029-phase3-star-representation-s2026092701-r01",
+  "source_commit": "d319e3196f90113045a4f4f0958eeffe497f8785",
+  "fusion_ref": "20261226-phase2-osr-continual-wisig-s2026092701-r16"
+}

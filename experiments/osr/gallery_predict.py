@@ -22,19 +22,23 @@ def candidate(file,ids,sid,n):
 def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
-    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative'),'Wrong path or method')
+    require(path in cfg['paths'] and cfg['verifier'] in ('gallery','expansion','transfer','representation','exposure','contrast','paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition'),'Wrong path or method')
     params = None
-    fused = cfg['verifier'] in ('fusion','quality','shared_negative')
+    fused = cfg['verifier'] in ('fusion','quality','shared_negative','transition')
     if fused:
-        if cfg['verifier']=='shared_negative':
+        if cfg['verifier']=='transition':
+            from .transition import Transition as Model,extract as dual_features,ARMS
+        elif cfg['verifier']=='shared_negative':
             from .shared_negative import SharedNegative as Model,extract as dual_features,ARMS
         elif cfg['verifier']=='quality':
             from .quality import Quality as Model,extract as dual_features,ARMS
         else:
             from .fusion import Fusion as Model,extract as dual_features,ARMS
-        folder = root/'source-paired'
+        source_root = root.parent/cfg['fusion_ref'] if cfg['verifier']=='transition' else root
+        expected_model = 'fusion' if cfg['verifier']=='transition' else cfg['verifier']
+        folder = source_root/'source-paired'
         trained = read(folder/'frozen.json')
-        require(path=='dura' and trained['path']=='paired' and trained['model']==cfg['verifier']
+        require(path=='dura' and trained['path']=='paired' and trained['model']==expected_model
                 and trained['seed']==cfg['pair_seed'] and trained['source']==cfg['source_bank']
                 and trained['parent']==cfg['parent'] and trained['holdout_rx_index']==8
                 and trained['fit_probes']==6912 and not trained['OE_TX_read']
@@ -214,6 +218,8 @@ def run(path,config):
           b1_scope=('shared raw+DURA+2xPAMF+verification; both R42 decisions reused' if fused else 'path+PAMF+verification; R42 decision reused'),
           query_features_s=qsecs if not start else 0.,decision_s=infer,query_count=len(qids),
           peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
+        if cfg['verifier']=='transition':
+            records[-1]['opening_budget'] = verifier.audit[-1].tolist()
         if cfg['verifier']=='tails' and n==cfg['stages'][-1]:
             # Retrospective relabeling test on the fully authorized current bank.
             # Keep the initial six identities. No earlier prediction is recomputed.
