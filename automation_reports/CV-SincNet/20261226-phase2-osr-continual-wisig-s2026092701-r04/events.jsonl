@@ -1,0 +1,12 @@
+{"at": "2026-12-26T07:50:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T07:50:48+00:00", "status": "LOCAL_VERIFIED", "note": "条件扩张预登记、激活分支和绑定验证通过，原始输入与 DURA 双路配对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:50:53+00:00", "status": "LANDED", "note": "VERIFIED。N607 已核实单包一致、配置路径和编译产物。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:51:06+00:00", "status": "RUNNING", "note": "VERIFIED，控制器 1266902，GPU0、1 进程 1266945、1266948。路径、父子进程、卡号和真实模型验证通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:51:06+00:00", "status": "RUNNING", "note": "GPU0 PID 1266945，主干检查通过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:51:06+00:00", "status": "RUNNING", "note": "GPU1 PID 1266948，主干及 DURA 检查通过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:53:29+00:00", "status": "PREDICTIONS_COMPLETE", "note": "原始受扰四阶段完整。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:53:29+00:00", "status": "PREDICTIONS_COMPLETE", "note": "双路 DURA 四阶段完整。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:53:29+00:00", "status": "ANALYZED", "note": "末阶段 C 75.08%、R 34.38%，未通过。", "evidence": ["report.md"], "row_id": "OSR-raw"}
+{"at": "2026-12-26T07:53:29+00:00", "status": "ANALYZED", "note": "末阶段 C 86.06%、R 28.12%，未通过。", "evidence": ["report.md"], "row_id": "OSR-dura"}
+{"at": "2026-12-26T07:53:29+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED，8 份状态已重载，576 个评分切片与 24 组扩张归因完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T07:53:29+00:00", "status": "ANALYZED", "note": "未达标。末阶段 DURA 相对全库重估拦截 27 条未知误收，同时拒掉 31 条原本正确的身份。", "evidence": ["results/changes.csv"], "row_id": null}
