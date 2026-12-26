@@ -6,7 +6,7 @@ import numpy as np
 from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
-from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix
+from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -18,16 +18,20 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 
 
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
+QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 
 
 def check_plan(cfg):
-    if cfg['solver']=='confirm_prefix':
-        require(cfg['primary']=='prefix' and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
-                and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==2026092704
+    if cfg['solver'] in ('confirm_prefix','confirm_quantile'):
+        quantile = cfg['solver']=='confirm_quantile'
+        seed,episode,receivers = ((2026092703,'MIX07',('20-1','7-14')) if quantile else
+                                  (2026092704,'MIX06',('2-1',)))
+        require(cfg['primary']==('quantile' if quantile else 'prefix') and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
+                and cfg['shots']==5 and cfg['sessions']==[0,5,10,20] and cfg['seed']==seed
                 and not {'previous_predictions','committee_support','wave_support',
                          'anchor_support','pressure_support'}.intersection(cfg),'Invalid raw confirmation')
-        require(len(cfg['units'])==2 and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
-                {(pool,'MIX06','2-1') for pool in ('P02','P03')},'Unmatched receiver or episode')
+        require(len(cfg['units'])==2*len(receivers) and {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}==
+                {(pool,episode,rx) for pool in ('P02','P03') for rx in receivers},'Unmatched receiver or episode')
         return
     physical = cfg['solver']=='confirm_wave'
     seed,episode,rxs = ((2026092703,'MIX05',('7-7','8-8')) if physical
@@ -43,17 +47,22 @@ def check_plan(cfg):
 
 def evaluate(state,f):
     h = state.methods[-1]
-    if state.readout=='prefix':
+    if state.readout in ('prefix','quantile'):
         states = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
         combined = prefix.infer(state.methods,states,f)[0]['prefix']
+        if state.readout=='quantile':
+            pairs = tuple(zip(states,state.frontiers,strict=True))
+            adjusted = budget.infer(state.methods,pairs,f)[0]['quantile']
     iq = f.get('observed_iq')
     f = {k:v for k,v in f.items() if k!='observed_iq'}
     values,distance,raw,z = method.infer(state.methods,state.policies,state.corrections,f)
     anchor = h.anchor.evaluate(f,f['z_id'],f['teacher_probs'])
     scores = dict(pressure=values['pressure'],parallel=anchor['parallel' if len(h.names)>6 else 'B_R'])
-    if state.readout in ('wave','prefix'):
-        if state.readout=='prefix':
+    if state.readout in ('wave','prefix','quantile'):
+        if state.readout in ('prefix','quantile'):
             scores['prefix'] = combined
+        if state.readout=='quantile':
+            scores['quantile'] = adjusted
         base = scores['pressure']
         if len(h.names)==6:
             scores.update({key:base for key in ('wave_old','wave',*wave.HELD)})
@@ -71,7 +80,7 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('wave','prefix')
+    physical = cfg['primary'] in ('wave','prefix','quantile')
     require(path in cfg['paths'],'Wrong processing path')
     u = cfg['units'][index]
     out = task_dir(root,path,u)
@@ -122,6 +131,9 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
+        if state.readout=='quantile' and n:
+            files.append(out/f'quantile-{n}.npz')
+            state.frontiers[-1].save(files[-1])
         controls = {'R42':matched(ref,capsule,spec,'R42',path,stage,cfg['seed'])}
         if not n:
             controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
@@ -133,7 +145,7 @@ def predict(config,index,path):
         cut += len(y)
         print('FRESH_REGISTERED',index,n,cut,flush=True)
     # End-to-end B1 cost on one legal support, with no rejection and no query input.
-    loaded = Registration.load(out,n=20,readout=cfg['primary'],policy_dir=out,correction_dir=out,wave_dir=out)
+    loaded = Registration.load(out,n=20,readout=cfg['primary'],policy_dir=out,correction_dir=out,wave_dir=out,budget_dir=out)
     single = subset(f,np.array([0]))
     require(np.allclose(loaded.predict_one(single)['scores'],state.predict_one(single)['scores'],
                         atol=1e-8,rtol=0),'Reloaded scores differ')
@@ -161,7 +173,8 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = PREFIX_ARMS if state.readout=='prefix' else WAVE_ARMS if physical else ARMS
+        table = (QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+                 if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a!='R42'}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
