@@ -1,0 +1,5 @@
+{"at": "2026-12-26T10:53:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T10:53:55+00:00", "status": "RUNNING", "note": "VERIFIED。归档和远端编译通过，GitHub 与本地发布提交 c0b4ae6c4a3707a68965e8267df7f1080ef2572e 一致。调度器 1531387，工作进程 1531511、1531741、1531912、1532042、1532233、1532325、1532458、1532712、1533211、1533407 分别位于物理 GPU 2、3、4、5、6、7、0、1、2、3，启动后各 350 至 386 MiB。已核实工作目录、命令、无查询检查和十份注册日志增长。开集无就绪任务。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:03+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:05+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T10:57:48+00:00", "status": "ANALYZED", "note": "R43 原观测独立 P0 通过。H 67.081%，对 R42 +11.166、R13 +9.013 个百分点。共享域留出 +3.204、本批 −0.226 个百分点。旧类损失 7.904 个百分点，进入 P2。", "evidence": ["report.md"], "row_id": null}

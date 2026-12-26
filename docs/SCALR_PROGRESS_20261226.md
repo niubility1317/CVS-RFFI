@@ -13,8 +13,9 @@
 |[R37](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/report.md)|[R36](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-survival-mix08-s2026092702-r37/comparison.html)|4|66.067|+8.223|+7.355|7.723|95.322|93.931|-3.265|+4.290|+1.509|未过本批|
 |[R39](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/report.md)|[R38](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-relative-mix01-s2026092702-r39/comparison.html)|10|65.462|+6.977|+6.972|6.294|96.863|95.842|-4.265|+3.664|+1.497|未过本批|
 |[R41](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/report.md)|[R40](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-modulate-mix02-s2026092703-r41/comparison.html)|10|65.613|+8.257|+7.794|8.091|95.842|94.890|-1.314|+3.575|+1.519|未过本批、损失|
+|[R44](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md)|[R43](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/comparison.html)|10|67.081|+11.166|+9.013|7.904|95.120|96.694|+2.872|+3.204|-0.226|通过|
 
-最后两列分差取自固定分类预算的波形核留出消融。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。
+最后两列为等分类预算的身份留出消融。R44 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。
 
 ## 原观测与历史开发结果
 
@@ -132,6 +133,16 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 [波形支持诊断](SCALR_WAVE_SUPPORT_20261226.csv)使用同一物理记录的 R20 特征和 R28 波形投影状态。按每类留一比较六分支、复数投影、频谱及组合。复算命令为 `python -m tools.scalr_wave_support <local_artifacts目录> <新输出CSV>`。
 
 [首次到达的 24 个支持任务](SCALR_ORDER_SUPPORT_20261226.csv)在 P01、S0Q0 已注册 20 个新增类的支持内，按自然分组、交错与固定置换分别取 4 个互斥的五类子集。同一原观测在多个任务重用，结果只作开发诊断。复算命令为 `python -m tools.scalr_order_diagnostics <local_artifacts目录> <新输出CSV>`。
+
+[双谱核次序回放](SCALR_ORDER_SPECTRAL_20261226.csv)由上述命令的新版生成，新增五种读出。24 个任务中，R40 和 R43 的本批正确数为 383/600、400/600，原正确的 576 个决策分别转错 16、22 次。每个任务只用原观测支持，四条拟合与一条留出。
+
+## 数学依据与方法边界
+
+[WiSig](https://arxiv.org/abs/2112.15363)指出接收机和采集日期会影响识别。这里按物理池、接收机和场景单列各单元。多个信道抽样可能使用相同原始记录，统计保持配对。
+
+[R2-D2](https://arxiv.org/abs/1805.08136)在少样本任务中用解析岭分类器并通过求解器反传。[RanPAC](https://arxiv.org/abs/2307.02251)研究冻结模型、随机投影和去相关原型。本线保留冻结 PAMF，用真实注册支持构造相位与幅度投影核，未采用随机扩维或端到端元训练。
+
+设每类物理支持数为 K，群体身份数为 C。在每个身份均值未知时，类内残差的合计自由度为 C(K−1)。K=1 时该量为零。固定坐标下的联合核求解与分块更新可做数值比较。若重估残差白化，则所有已注册身份必须进入新坐标重算。递推保留历史判别会引入次序效应，需与等支持的次序对照分开评估。
 
 ## 评测范围
 

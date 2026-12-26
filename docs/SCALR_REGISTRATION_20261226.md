@@ -170,6 +170,16 @@ state = Registration.load(folder, readout="modulate", n=20, policy_dir=folder,
 result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
 ```
 
+## R44 十单元原观测独立复验
+
+[R44](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/report.md) 使用 2026092704 的冻结模型。在 N607 项目根下取 `folder = Path("runs/20261226-phase2-scalr-confirm-spectral-mix04-s2026092704-r44/S0Q0/<物理池>/MIX04/<接收机>")`。物理池为 P02 或 P03，接收机为 2-1、20-1、7-14、7-7 或 8-8。每个单元自己的文件均在对应目录中。
+
+```python
+state = Registration.load(folder, readout="spectral", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
 ## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
