@@ -1,0 +1,5 @@
+{"at": "2026-12-26T09:21:07+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T09:21:37+00:00", "status": "RUNNING", "note": "VERIFIED。归档校验和编译通过。调度器 1412725，物理卡 2、3 上 PID 1413053、1413182 各读回 350 MiB。发出的两个预测命令均显式指定 --path S0Q0，发布目录和日志只有该路径。真权重无查询检查通过后注册从 30 条开始。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:24:32+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实两行 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:24:34+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T09:25:16+00:00", "status": "ANALYZED", "note": "R30 只用 S0Q0，H 66.739%，较 R42 +7.031 个百分点，首次旧类及历史新增保持未通过，未扩展。", "evidence": ["report.md"], "row_id": null}

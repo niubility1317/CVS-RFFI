@@ -2,6 +2,32 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。适用于本轮 P01/MIX03、模型种子 2026092701、每类 5 条支持。接收机 1-1 与 14-7 各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
+## 当前原观测入口
+
+自 R30 起，本线只接入受扰原观测 S0Q0。查询与注册均以当前接收机唯一固定观测为输入。推理使用冻结 PAMF 与原 R42 桥的原观测投影，默认 engine 为空。桥的历史源端训练用过配对的原观测和恢复观测。本次运行无恢复网络或恢复后输入。
+
+以下目录位于 N607 项目根下，五份状态来自同一接收机、阶段和物理划分。原始 registered support 仍按每类 5 条累计。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+
+def directory(run):
+    return Path("runs") / run / "S0Q0/P01/MIX03/1-1"
+
+state = Registration.load(
+    directory("20261226-phase2-scalr-local-mix03-s2026092701-r20"), readout="frontier", n=20,
+    policy_dir=directory("20261226-phase2-scalr-resample-mix03-s2026092701-r23"),
+    correction_dir=directory("20261226-phase2-scalr-pressure-mix03-s2026092701-r25"),
+    wave_dir=directory("20261226-phase2-scalr-wave-mix03-s2026092701-r28"),
+    frontier_dir=directory("20261226-phase2-scalr-frontier-mix03-s2026092701-r30"),
+)
+# iq 为 (2,256) 的单条 float32 原观测。reader、bridge 和源类表来自匹配的源合同。
+result = state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)
+```
+
+新接收机使用 `readout="frontier"` 和 `path="S0Q0"` 执行 start，每次 append 只传新增类的支持。映射时设置 `include_wave=True`，在特征字典中保留同一原观测的 observed_iq。每次重新估计局部几何、波形投影、组间修正与本阶段保护参数。frontier-5、10、20.npz 与对应支持版本绑定。历史版本只读保留。
+
 ## 状态位置
 
 下表中的目录相对于 N607 项目目录下的 `runs`。每个目录再接 `<路径>/P01/MIX03/<接收机>`。路径 `S0Q0` 使用受扰原观测，`S1Q1` 使用同一观测经 DURA v1.0 恢复后的输入。
@@ -37,7 +63,7 @@ print(result["winner"], result["margin"], result["coordinate_version"])
 
 `n` 是累计新增数，取 0、5、10 或 20。R24 设 readout 为 `admission`，policy_dir 指向 R23 目录，initial_dir 指向相同路径和接收机的 R24 目录。R25 设 readout 为 `pressure`，policy_dir 指向 R23，correction_dir 指向 R25 同一接收机的目录。R27 设 readout 为 `quality`，policy_dir 指向 R27，correction_dir 指向 R25 同一接收机的目录。R28 设 readout 为 `wave`，policy_dir、correction_dir、wave_dir 分别指向 R23、R25、R28 的匹配目录。使用原 R20 时传 `readout="local_full"`，省略策略目录。R22 传 `readout="cohort"` 和 R22 文件目录。
 
-在 N607 可用 `state.predict_received(iq, reader=reader, bridge=bridge, engine=engine, source_classes=source_classes)` 接受单条形状为 `(2, 256)` 的 float32 星地 received。前端沿用 [启动器](../experiments/pamf_phase2_practical/scalr_shared_run.py) 的实际 runtime、`_freeze` 返回的 reader 与 bridge、源合同六类次序。恢复路径加载原 `load_G(rt, "cuda:0")`，原观测路径传 `None`。每条只推理一次，无查询更新。只加载与本次源合同一致的冻结模型，具体源路径位于各 run 的 experiment.json。
+在 N607 可用 `state.predict_received(iq, reader=reader, bridge=bridge, source_classes=source_classes)` 接受单条形状为 `(2, 256)` 的 float32 星地 received。前端沿用 [启动器](../experiments/pamf_phase2_practical/scalr_shared_run.py) 的实际 runtime、`_freeze` 返回的 reader 与 bridge、源合同六类次序。当前使用原观测，省略 engine 或显式传 `None`。每条只推理一次，无查询更新。只加载与本次源合同一致的冻结模型，具体源路径位于各 run 的 experiment.json。
 
 ## 增量更新与拒识交接
 
@@ -55,7 +81,7 @@ print(result["winner"], result["margin"], result["coordinate_version"])
 |cohort_stability|R23 至 R25、R27 和 R28 的带符号删样本稳定性，正值偏向历史，负值偏向本批。该值未校准为概率|
 |rejection_enabled|固定为 false，拒识决策由 OSR 另行评测|
 
-## R29 独立接收机
+## 历史 R29 独立接收机
 
 [独立复验](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/report.md)使用同一接口。设 `folder` 为 N607 目录 `runs/20261226-phase2-scalr-confirm-wave-mix05-s2026092703-r29/S1Q1/<物理池>/MIX05/<接收机>`。物理池为 P02 或 P03，接收机为 7-7 或 8-8。复验为每个单元重新生成本单元全部文件，可以直接执行下列调用。
 

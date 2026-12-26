@@ -1,6 +1,8 @@
 # SCALR 共享域信息与连续注册实验
 
-本页汇总已完成独立评分的开发实验。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。原观测与 DURA 双路恢复使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。
+**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。
+
+本页汇总已完成独立评分的开发实验。WiSig Full P01/MIX03，接收机 1-1、14-7，模型种子 2026092701，每台每类 5 条注册支持。两台接收机在 26 类阶段共 52,697 条查询。历史双路径实验的两条路径使用同一批记录。每个单元先算身份宏召回及其调和均值 H，两台等权汇总。各轮查询有重叠。
 
 ## 各版主方法
 
@@ -17,6 +19,7 @@
 |[R25](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/report.md)|[双向误判修正](../automation_reports/CV-SincNet/20261226-phase2-scalr-pressure-mix03-s2026092701-r25/comparison.html)|原观测|66.62|56.54|61.162|+1.454|+1.260|4.897|91.234|89.573|+0.510|未通过|
 |[R27](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/report.md)|[类内可靠性与加权协方差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/comparison.html)|原观测|66.59|56.50|61.122|+1.414|+1.220|4.934|91.248|89.541|+0.505|未通过|
 |[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|原观测|68.81|61.59|64.996|+5.288|+5.095|2.710|91.514|89.643|+3.358|未通过|
+|[R30](../automation_reports/CV-SincNet/20261226-phase2-scalr-frontier-mix03-s2026092701-r30/report.md)|[原观测保持与接纳联合约束](../automation_reports/CV-SincNet/20261226-phase2-scalr-frontier-mix03-s2026092701-r30/comparison.html)|原观测|70.15|63.64|66.739|+7.031|+6.837|1.366|93.017|89.052|+6.191|未通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -27,7 +30,7 @@
 |[R27](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/report.md)|[类内可靠性与加权协方差](../automation_reports/CV-SincNet/20261226-phase2-scalr-quality-mix03-s2026092701-r27/comparison.html)|DURA|80.07|65.31|71.913|+5.378|+0.996|4.541|95.637|90.471|-0.310|通过|
 |[R28](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/report.md)|[波形投影与共享白化](../automation_reports/CV-SincNet/20261226-phase2-scalr-wave-mix03-s2026092701-r28/comparison.html)|DURA|80.50|67.22|73.231|+6.696|+2.314|4.109|95.419|90.823|+0.909|通过|
 
-## 独立复验
+## 历史双侧恢复独立复验
 
 [R26 报告](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/report.md) · [独立单元对比](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-mix04-s2026092702-r26/comparison.html)
 
@@ -45,7 +48,7 @@
 
 ## 跨身份域信息验证
 
-以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量。
+以下为分类预算相同的专用消融。两折互补留出旧类，仅在评分时分别检查未参与度量估计的身份。增益均为联合估计减去仅旧类估计的百分点差。R22 至 R25 及 R27 引用 R20 的度量对照。R28 只在两个波形投影核上估计共享度量，R30 使用其原观测对照。
 
 |估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|
 |---|---:|---:|---:|---:|
@@ -70,6 +73,6 @@
 
 ## 评测范围
 
-P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。完整 K5/N20 双侧恢复的 72% 目标另行评测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。
+P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。当前暂停双侧恢复目标，只评测原观测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。
 
 [统一注册和推理入口](SCALR_REGISTRATION_20261226.md)
