@@ -39,6 +39,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='precision':
         from .precision import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='compact_bank':
+        from .compact_predict import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='axis_transfer':
         from .axis_transfer import SPACE as space,ARMS as arms
         groups = 4
@@ -142,6 +145,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .twins import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='precision':
         from .precision import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='compact_bank':
+        from .compact_predict import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='axis_transfer':
         from .axis_transfer import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='cycle_pair':
@@ -209,7 +214,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -367,7 +372,7 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
-        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer'):
+        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank'):
             with np.load(root.parent/cfg['relative_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and
                         np.array_equal(current[:,:4]>=0,ctl['score'][:,[0,1,6,7]]>=0),
