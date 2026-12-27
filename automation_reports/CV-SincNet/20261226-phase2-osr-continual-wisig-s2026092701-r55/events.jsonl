@@ -1,0 +1,7 @@
+{"at": "2026-12-27T04:58:43+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T04:59:18+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:59:26+00:00", "status": "RUNNING", "note": "VERIFIED。实际 PID、CWD、命令、GPU 与日志增长已核实，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:59:48+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。每阶段各 1728 条完整预测，独立评分 576 行，控制列与 r47 一致。GPU 3 已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T05:01:35+00:00", "status": "ANALYZED", "note": "VERIFIED。加权风险与异机误收相关 0.319。同台未知跨日重复选中同一模板 40.09%，异台 6.24%。净少误收 16 条，少接对 25 条。P0 未达标。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T05:01:36+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段预测、独立状态、四列历史对照与单包重放通过，逐台风险与跨日误收已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T05:01:36+00:00", "status": "ANALYZED", "note": "VERIFIED。加权风险与异机误收相关 0.319。同台未知跨日重复选中同一模板 40.09%，异台 6.24%。净少误收 16 条，少接对 25 条。P0 未达标。", "evidence": ["results/metrics.csv"], "row_id": null}

@@ -742,3 +742,19 @@ def verify_packet(reader, bridge, columns, raw, restored):
 ```
 
 首个打印用已注册向量检查加载。实际单包函数的 reader、bridge、columns 来自本轮相同的冻结前端，按 [N607 推理路径](../experiments/osr/separate_predict.py) 初始化。相同前端只执行一次相位循环。末轮状态约 13.34 MB。[独立评估](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r54/report.md)中排序与未知拒识下降，不替换此前使用的对照。
+
+## r55 逐模板竞争份额
+
+[匹配风险更新入口](../experiments/osr/template_exposure.py)与 r47 共用 55×320 前端特征和 4×139 系数，不使用相位核或额外的日期包。每次注册时保留当前模板的两组风险校正值、节点数量与准入门槛。任何单独查询均可按当时的模板集合重放，不需要其他查询。状态中每轮 shift_N 的两行分别为等量和加权方式，列按登记顺序。正向修正代表减少扣分，负向代表模板吸引的伪未知高于平均。
+
+```python
+from pathlib import Path
+from experiments.osr.template_exposure import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r55")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.counts, model.gate.params["shift_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+样例用已登记记录检验加载，实际判定使用当前物理包。首批 6 台传入 `params={"table":table}`，后续只传新设备、对应记录 ID、新支持特征与上一版模型。拒识完成后保留外部原提名。末轮状态 9183250 字节，比 r47 多 1962 字节。[独立联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r55/report.md)保留使用冻结盲证据的研发耗时和原始单包的实测时延。
