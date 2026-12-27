@@ -57,3 +57,30 @@ def test_no_validation_or_query_in_metric_and_replay(tmp_path):
     assert single['accepted']==(a[0,-1]>=0)
     with pytest.raises(ValueError):
         loaded.verify_one(q[0],space='different')
+
+def test_reopened_old_winner_requires_current_coordinate_replay(tmp_path):
+    from experiments.osr import admission
+    from experiments.osr.score import opening_rows
+    dst = tmp_path/'osr'
+    dst.mkdir()
+    ids = np.array(['a','b'])
+    counts = [1,2]
+    cuts = np.zeros((2,4,3,11))
+    cuts[1,:,2,4:8] = 1.
+    h = np.array([[2.,-1.],[-2.,3.]])
+    s = np.full((2,8),-1.)
+    s[:,6] = 1.
+    s[:,7] = admission.history(h,h,counts,cuts[:,3])[:,1]
+    prev = {('raw',1):(np.zeros(2,int),np.full((2,8),-1.))}
+    np.savez(dst/'pred-1.npz',ids=ids,evidence=h[:,:1])
+    np.savez(dst/'pred-2.npz',ids=ids,evidence=np.tile(h,(1,4)))
+    np.savez(dst/'state-2.npz',counts=counts,cuts=cuts)
+    def run():
+        return opening_rows(tmp_path,'raw',2,1,ids,np.arange(2),np.arange(2),s,
+                            prev,w.ARMS,ids,2,cohort=True,separate=True)
+    rows,_ = run()
+    assert rows[-2]['opened_via_refit']==1 and rows[-2]['opened_old_winner']==1
+    assert rows[-1]['opened_via_admission']==1
+    s[0,7] = -1.
+    with pytest.raises(ValueError,match='replay mismatch'):
+        run()

@@ -267,7 +267,21 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
         base = 2*int(j>=2) if entry else j-1 if cohort else 0
-        if reordered and j in (4,5,6):
+        if name=='rolling_event':
+            # A refit can reopen an old template even before the new winners are admitted.
+            from .admission import history
+            with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
+                counts = state['counts'].tolist()
+                cuts = state['cuts'][:,j//2]
+            require(counts[-2:]==[last,n],'Wrong rolling registration prefix')
+            replay = history(h,h,counts,cuts)[:,1]
+            rebased = history(h,h,counts[:-1],cuts[:-1])[:,1]>=0
+            require(np.allclose(replay,s[:,j],rtol=1e-9,atol=1e-9) and
+                    np.array_equal(replay>=0,accepted),'Rolling boundary replay mismatch')
+            require(not (accepted&(s[:,base]<0)).any() and
+                    not (accepted&~rebased&(h[:,last:].max(1)<h[:,:last].max(1))).any(),
+                    'Rolling admission without winning evidence')
+        elif reordered and j in (4,5,6):
             # Rebuild-from-scratch controls can reopen an old winner after changing the order.
             require(not (accepted&(s[:,2]<0)).any(),'Reordered acceptance outside current global gate')
         elif (j not in (0,2) if entry else j%2 if cohort else j):
@@ -282,6 +296,12 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
                              opened=count(opened),closed=count(~accepted&prior),
                              opened_to_batch=count(opened&(p>=last)),opened_correct=count(opened&(p==y)),
                              lost_correct=count(prior&(prev_pred==y)&~(accepted&(p==y)))))
+            if name=='rolling_event':
+                rows[-1].update(opened_via_refit=count(opened&rebased),
+                                opened_via_admission=count(opened&~rebased),
+                                opened_old_winner=count(opened&(winner<last)),
+                                closed_after_refit=count(prior&~rebased&~accepted),
+                                closed_at_final_cut=count(prior&rebased&~accepted))
         fixed = y>=end
         for c in range(last,n):
             claimed = (p==c)&opened
