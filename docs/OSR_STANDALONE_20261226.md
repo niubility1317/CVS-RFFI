@@ -702,3 +702,19 @@ print(model.gate.counts, model.verify_one(model.gate.x[0,0], space=SPACE)["arm"]
 ```
 
 首批注册通过本版 `Membership.register` 传入 params，后续只传新增设备支持与 previous，单包始终使用当前前端。r52 的附加计算仅包括登记中心差的奇异值分解和日期算子的正交投影。线性保护不延伸到逐包单位化与其他日期。[结果和开销](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r52/report.md)。
+
+## r53 两类提名交叉确认
+
+[交叉确认入口](../experiments/osr/family_agreement.py)使用 r47 相同的单包特征、地面比较器和前端，无需 r51 的日期包。首次注册传入原 4×139 表，追加传上版状态与当批支持。每个历史前缀独立计算两个候选分布，避免新设备改变先前已作的决定。
+
+```python
+from pathlib import Path
+from experiments.osr.family_agreement import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r53")
+model = Membership.load(root / "osr/state-26.npz")
+result = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(result["arm"], result["version"], model.gate.counts)
+```
+
+示例仅验证模型重载。实际在线验证依旧输入一条新观测。两类匹配证据均由同一记录产生，重合项只作排序校正。外部接收结果使用 R17B 原提名。[联测与同台错配](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r53/report.md)显示当前仍未达到目标。
