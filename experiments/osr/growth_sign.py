@@ -29,12 +29,16 @@ class Sign(old.Gain):
 
 
 def cached_replay(root,cfg,state,ids):
-    """Reuse only the pre-decision response arrays, never R73 margins or acceptance bits."""
+    return replay_inputs(root,cfg,state,ids,old.ARMS)
+
+
+def replay_inputs(root,cfg,state,ids,expected):
+    """Reuse only the pre-decision response arrays, never stored margins or acceptance bits."""
     source=root.parent/cfg['branch_ref']/'osr'
     stages=[]
     for i,n in enumerate(state.gate.counts):
         with np.load(source/f'pred-{n}.npz',allow_pickle=False) as f:
-            if (str(f['space'])!=SPACE or tuple(f['arms'])!=old.ARMS or
+            if (str(f['space'])!=SPACE or tuple(f['arms'])!=expected or
                     str(f['split'])!=cfg['splits'][i] or tuple(f['names'])!=state.names[:n]
                     or not np.array_equal(f['ids'],ids)):
                 raise ValueError('Unmatched coverage inputs')

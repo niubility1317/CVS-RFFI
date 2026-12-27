@@ -321,8 +321,12 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
             if 'partial_linked' in arms:
-                from .partial_identity import adjust as partial
-                expected=partial(ref,z,state[f'partial_{n}'])
+                if 'template_pairs' in arms:
+                    from .template_density import adjust as density
+                    expected=density(ref,z,state[f'partial_{n}'],state[f'density_{n}'])
+                else:
+                    from .partial_identity import adjust as partial
+                    expected=partial(ref,z,state[f'partial_{n}'])
             elif 'role_mixture' in arms:
                 from .role_mixture import adjust as roles
                 expected=roles(ref,evidence[:,1],z,state[f'gain_{n}'],last,state[f'roles_{n}'])
