@@ -20,6 +20,10 @@ elif STUDY=="OPR":
     import odd_probe as q
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-oddprobe-wisig-lora-m8-r01"
+elif STUDY=="HPA":
+    import hardware_probe as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-hardware-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -141,7 +145,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY=="OPR":
+    if STUDY in ("OPR","HPA"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -182,7 +186,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY=="OPR":
+            elif STUDY in ("OPR","HPA"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
