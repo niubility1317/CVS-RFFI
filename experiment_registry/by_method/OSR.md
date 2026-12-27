@@ -29,6 +29,7 @@
 |OSR 前导码相对滤波与跨日拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r11/report.md)|
 |R88 同包近邻的独立身份验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r110/report.md)|
 |七路登记中心的整库投影 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r111/report.md)|
+|等量打散身份的整库拟合对照 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r112/report.md)|
 |OSR 跨日频偏漂移与注册库碰撞|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r12/report.md)|
 |OSR 局部误匹配尾部与注册次序重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r13/report.md)|
 |OSR 频偏补偿与冻结网络频移响应|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r14/report.md)|

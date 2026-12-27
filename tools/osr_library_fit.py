@@ -38,6 +38,13 @@ def evaluate(cfg):
         nearest=centers.max(1)
         hull=fit[:,0]
         hit=pred==y
+        shuffled=cfg['predictive_model']=='named_shuffle'
+        if shuffled:
+            original,prior=load(runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r111')/'osr')
+            require(z.shape[1]==13 and np.allclose(z[:,:10],original,atol=1.e-9,rtol=1.e-9)
+                    and np.allclose(sc[:,6],prior[:,7],atol=1.e-9,rtol=1.e-9)
+                    and np.array_equal(sc[:,6]>=0,prior[:,7]>=0),'Changed R111 comparison')
+            mixed,sd,duals=z[:,10:,0].T
         require(np.isfinite(z).all() and (a>=0.).all() and np.allclose(a.sum(1),1.,atol=1.e-9,rtol=0.)
                 and np.all(hull>=nearest-1.e-9) and np.all(fit==hull[:,None]),'Invalid convex fit')
         for group,mask in groups.items():
@@ -50,6 +57,13 @@ def evaluate(cfg):
                     return float(w@v) if flag.any() else None
                 def auc(v):
                     return ranking(v,w,u,hit)['auc'] if role!='unknown' and flag.any() else None
+                if shuffled:
+                    delta=hull-mixed
+                    out.append(dict(n=n,subset=group,role=role,count=int(flag.sum()),
+                        true_auc=auc(hull),mixed_auc=auc(mixed),delta_auc=auc(delta),
+                        true_fit=mean(hull),mixed_fit=mean(mixed),delta=mean(delta),mixed_sd=mean(sd),
+                        positive=mean(delta>0),max_gap=float(duals[flag].max()) if flag.any() else None))
+                    continue
                 out.append(dict(n=n,subset=group,role=role,count=int(flag.sum()),
                     nearest_auc=auc(nearest),hull_auc=auc(hull),gain_auc=auc(hull-nearest),
                     nearest=mean(nearest),hull=mean(hull),gain=mean(hull-nearest),

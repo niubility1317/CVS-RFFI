@@ -45,7 +45,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R108',108,'history_min','历次边界交集'),
          ('R109',109,'both_veto','历史双负否决'),
          ('R110',110,'same_packet','同包近邻'),
-         ('R111',111,'library_fit','整库凸包')]
+         ('R111',111,'library_fit','整库凸包'),
+         ('R112',112,'group_gain','打散身份拟合差')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
