@@ -36,7 +36,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R99',99,'linear_link','六路线性修正'),
          ('R100',100,'direct_change','移除 R67 的动态验证'),
          ('R101',101,'prior_pool','按候选命中率混合'),
-         ('R102',102,'nested_split','嵌套留出与错认分量')]
+         ('R102',102,'nested_split','嵌套留出与错认分量'),
+         ('R103',103,'cross_moment','备选模板六路协方差')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
@@ -89,7 +90,13 @@ def build(root):
                                  if v[k] else None for k in ('B','A','R')]])
         if len(devices)!=144:
             raise ValueError('Incomplete device records')
+        conditions={}
+        for v in rows(folder/'triage.csv'):
+            if v['path']=='practical' and v['arm'] in aurocs['all']:
+                keys=('B','hit_auc','hit_necessary_auc','hit_accept','miss_auc','miss_necessary_auc','miss_accept')
+                conditions.setdefault(v['n'],{})[v['arm']]=[float(v[k]) if v[k] else None for k in keys]
         output.append(dict(label=label,method=name,primary=arm,aurocs=aurocs,data=data,devices=devices,
+                           conditions=conditions,
                            incoming=transitions.get(label,[]),link='../automation_reports/CV-SincNet/'+
                            (REFERENCE if label=='R67' else SERIES+str(number))+'/compare.html'))
     limits=rows(directory/(SERIES+'98')/'results/offset_bound.csv')
@@ -137,6 +144,9 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 <section><h2>同阶段对照</h2><div id="scores"></div><p>数值为设备宏平均百分比。正确损失为关闭拒识时的正确率减去正确接收率，单位为百分点。H 取正确接收与未知拒识的调和平均。点击编号查看完整记录。</p></section>
 <section><h2>四次注册的变化</h2><div id="trend"></div><p>联合成功要求同一条记录在注册前被拒、注册后通过且身份正确。固定未知为全程未注册的 10 台。</p></section>
 <section><h2>重点方法与消融的四阶段 AUROC</h2><div id="aucs"></div><p>此表随重点方法和分组切换。主方法高亮显示。AUROC 采用已知与未知各自按设备等权的分数排序，同分计半，单位为百分比。已知包含提名错误的查询。R67 为固定对照，仅列原版。缺少任一组时显示“—”。</p></section>
+<section id="conditional"><h2>提名正确与错认的条件 AUROC · <span id="conditionLabel"></span></h2>
+<p id="identityLaw"></p><div id="conditionTable"></div><p id="conditionGap"></p>
+<p>本节仅用全部查询，跟随重点方法和注册数切换。行内两组已知分别与全体未知比较，保持原设备权重再按组归一化。必要值来自同一阈值下的 P0 要求，低于它即可排除达标。满足必要值后仍需核对三项实际指标。接收指各条件组中通过拒识的比例。单位为百分比。</p></section>
 <section id="limit"><h2>R67 限幅下的错误与实际纠回</h2>
 <p id="limitText"></p><div id="limits"></div>
 <p>四阶段按当前分组统计。对 R67 基础分数只能增减 1 时，零阈值下部分错误一定会发生。拒识上界把已知放在允许区间的最高端、未知放在最低端，同时满足已知接收和正确损失要求，只用于说明结构限制。R99 用线性修正，R100 直接使用含注册变化的六路分数。表中纠回数只计算这些原本无法修正的记录。</p></section>
@@ -167,6 +177,14 @@ function update(){
   table('flowTable',['注册数','注册前 AUROC','仅更新拒识库','更新提名后 AUROC','本批条数','提名错','提名对但被拒','接对但此前已放行','先拒后接对'],
    transitions.map(v=>[+v.n,v.prior+' → '+v.n,...[+v.before_auc,+v.fixed_name_auc,+v.after_auc].map(fmt),v.size,v.size-v.nominated,v.blocked,v.direct,v.regained]),n);
  }
+ const cond=selected.conditions[n],primary=cond[selected.primary],rate=primary[0];
+ $('conditionLabel').textContent=m+' · '+n+' 台';
+ $('identityLaw').textContent='主方法总体 AUROC '+fmt(selected.aurocs.all[selected.primary][n])+'%。R88 正确提名占 '+fmt(rate)+'%，错认占 '+fmt(1-rate)+'%。按这两个比例加权两组条件 AUROC 即得总体 AUROC。';
+ table('conditionTable',['验证规则','总体 AUROC','提名对 AUROC','必要值','提名对接收','错认 AUROC','必要值','错认接收'],
+ Object.entries(cond).map(([a,v])=>[a,a,fmt(selected.aurocs.all[a][n]),...v.slice(1).map(fmt)]),selected.primary);
+ const coverage=series.flatMap(s=>Object.values(s.conditions[n])),eligible=coverage.filter(v=>v[1]!=null&&v[4]!=null);
+ const hits=eligible.filter(v=>v[1]>=v[2]-1e-12).length,misses=eligible.filter(v=>v[4]>=v[5]-1e-12).length,both=eligible.filter(v=>v[1]>=v[2]-1e-12&&v[4]>=v[5]-1e-12).length;
+ $('conditionGap').textContent='当前 '+n+' 台，跨轮共有 '+eligible.length+' 条可比评分记录（含重复对照）。其中 '+hits+' 条满足提名正确组的必要值，'+misses+' 条满足错认组的必要值，'+both+' 条两项都满足。';
  const scoped=limits.filter(t=>t.subset===g),now=scoped.find(t=>+t.n===n);
  $('limitText').textContent=(g==='all'?'全部':g)+' · '+n+' 台。限幅情况下，即使允许改变阈值，未知拒识率上界为 '+fmt(+now.upper_reject)+'%。'+(+now.upper_reject<.9-1e-12?'低于 90% 的要求。':'仍需实际模型验证。');
  table('limits',['注册数','未知数','必误收','必拒正确身份','拒识上界 %','R99 纠回误收','R100 纠回误收','R100 恢复正确身份'],

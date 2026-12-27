@@ -30,6 +30,9 @@ def evaluate(cfg):
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r91'
     with np.load(root/'osr'/f"pred-{cfg['stages'][0]}.npz") as first:
         joint=first['arms'][5]=='joint_pair'
+        linear=first['arms'][5]=='linear_link'
+    if linear:
+        reference='20261226-phase2-osr-continual-wisig-s2026092701-r99'
     if joint:
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r96'
     for n in cfg['stages']:
@@ -50,6 +53,9 @@ def evaluate(cfg):
             if cfg['predictive_model'] in ('named_overlap','named_scatter','named_views'):
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
                         'Changed proxy pair scores')
+            if linear:
+                require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
+                        'Changed R99 linear control')
             if joint:
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
                         'Changed joint control')
