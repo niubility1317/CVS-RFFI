@@ -26,7 +26,7 @@ def run(path,config):
     family = cfg['verifier']=='family_agreement'
     screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
     bilinear = screening or cfg['verifier'] in ('branch_correlation','paired_clean')
-    fresh_band = cfg.get('predictive_model') in ('band_span','band_growth','partial_identity','field_projector','temporal_gram','angular_depth','local_activation','phase_anchor','six_response','named_scatter','named_dc','named_dc_split','named_hull','named_neighbor','named_library','named_shuffle','named_repeat','named_quality','named_nuisance','named_boundary','named_taper','named_radius','named_plane','named_projected','named_vote','named_sensitivity','named_ground')
+    fresh_band = cfg.get('predictive_model') in ('band_span','band_growth','partial_identity','field_projector','temporal_gram','angular_depth','local_activation','phase_anchor','six_response','named_scatter','named_dc','named_dc_split','named_hull','named_neighbor','named_library','named_shuffle','named_repeat','named_quality','named_nuisance','named_boundary','named_taper','named_radius','named_plane','named_projected','named_vote','named_sensitivity','named_ground','named_spread')
     if fresh_band:
         screening=False
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
@@ -67,7 +67,7 @@ def run(path,config):
             model=resolve(cfg)
             Membership,SPACE,ARMS=model.Membership,model.SPACE,model.ARMS
             encode=model.encode
-            extract=model.Extract(root/'deploy','cuda:0') if cfg['predictive_model']=='named_ground' else model.extract
+            extract=model.Extract(root/'deploy','cuda:0') if cfg['predictive_model'] in ('named_ground','named_spread') else model.extract
         elif screening:
             if cfg['verifier']=='device_predictive':
                 from .device_predictive import resolve

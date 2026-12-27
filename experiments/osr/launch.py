@@ -19,8 +19,9 @@ CONFIG = sys.argv[1] if len(sys.argv)>1 else 'configs/osr_r01.json'
 CFG = read(CONFIG)
 RUN = CFG['run_id']
 ROOT = PROJECT/'runs'/RUN
-GROUND = CFG.get('predictive_model')=='named_ground'
-if GROUND:
+GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
+                'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
+if GROUND_TASKS:
     QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
 JOBS = {}
@@ -61,7 +62,7 @@ def claim(path,preferred):
                 fcntl.flock(guard,fcntl.LOCK_EX)
                 cards,apps = devices()
                 uid,free = cards[gpu]
-                if GROUND and any(j.get('gpu')==gpu for j in list(JOBS.values())):
+                if GROUND_TASKS and any(j.get('gpu')==gpu for j in list(JOBS.values())):
                     continue
                 pending = 0
                 for f in SHARED.glob('*.json'):
@@ -99,7 +100,7 @@ def worker(path,preferred):
         if CFG.get('paired_clean'):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
         cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
-        if GROUND and path in ('pamf_metric','pamf_open'):
+        if path in GROUND_TASKS:
             cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
         p = subprocess.Popen(cmd,env=env)
         status(path,'RUNNING',gpu=gpu,pid=p.pid,uuid=uid)
@@ -136,9 +137,9 @@ def main():
     paired = CFG.get('paired_clean')
     if paired:
         subprocess.run([sys.executable,'-u','-m','experiments.osr.clean_pair','build',CONFIG],check=True)
-    if GROUND:
+    if GROUND_TASKS:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            source=[pool.submit(worker,task,i) for i,task in enumerate(('pamf_metric','pamf_open'))]
+            source=[pool.submit(worker,task,i) for i,task in enumerate(GROUND_TASKS)]
             for job in source:
                 job.result()
         print('BOTH_GROUND_MODELS_FROZEN',flush=True)

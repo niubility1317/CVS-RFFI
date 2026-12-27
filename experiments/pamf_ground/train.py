@@ -19,6 +19,7 @@ RXS=(1,3,4,6,8)
 DAYS=(1,2,3)
 OLD=('14-10','14-7','20-15','20-19','6-15','8-20')
 STEPS=840
+VARIANTS=('pamf_spread','pamf_paired')
 BATCH=64
 
 
@@ -132,7 +133,18 @@ def objective(support,probe,arm):
     pairs=~torch.eye(6,device=probe.device,dtype=torch.bool)
     comparison=held[:,None,:,None]-genuine[None,:,None,:]
     ranking=F.softplus(12.*(comparison[pairs]+.10)).mean()
-    return metric+(.5*ranking if arm=='pamf_open' else 0.),metric,ranking
+    return metric+(.5*ranking if arm!='pamf_metric' else 0.),metric,ranking
+
+
+def regularization(values):
+    """RMS-normalized second moment of centered embeddings, plus same-physical-view loss."""
+    z=values.transpose(0,1).reshape(2,-1,values.shape[-1])
+    centered=z-z.mean(1,keepdim=True)
+    gram=centered@centered.transpose(1,2)
+    trace=gram.diagonal(dim1=1,dim2=2).sum(1)
+    concentration=z.shape[-1]*(gram**2).sum((1,2))/trace.square().clamp_min(1.e-12)
+    paired=.5*(z[0]-z[1]).square().sum(1).mean()
+    return concentration.mean(),paired
 
 
 def audit(net,reader,files,c,device):
@@ -161,7 +173,7 @@ def audit(net,reader,files,c,device):
 
 
 def run(arm):
-    require(arm in ARMS,'Unexpected ground branch')
+    require(arm in ARMS+VARIANTS,'Unexpected ground branch')
     root=Path.cwd()
     require(root.name.endswith('-release'),'Expected dedicated release')
     project=root.parents[1]
@@ -198,6 +210,11 @@ def run(arm):
         values=net(torch.cat((a.flatten(0,2),b.flatten(0,2)))).reshape(2,2,6,5,-1)
         losses=[objective(values[0,view],values[1,view],arm) for view in range(2)]
         loss=sum(r[0] for r in losses)/2.
+        if arm in VARIANTS:
+            concentration,paired=regularization(values)
+            loss=loss+.10*concentration
+            if arm=='pamf_paired':
+                loss=loss+paired
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(),5.,error_if_nonfinite=True)
@@ -205,8 +222,11 @@ def run(arm):
         schedule.step()
         if step==1 or step%105==0:
             stats=[float(sum(v[i].detach() for v in losses)/2.) for i in (0,1,2)]
-            print('GROUND_STEP',arm,step,*stats,flush=True)
-            history.append(dict(step=step,loss=stats[0],metric=stats[1],ranking=stats[2]))
+            print('GROUND_STEP',arm,step,float(loss.detach()),*stats[1:],flush=True)
+            row=dict(step=step,loss=float(loss.detach()),metric=stats[1],ranking=stats[2])
+            if arm in VARIANTS:
+                row.update(concentration=float(concentration.detach()),pair_distance=float(paired.detach()))
+            history.append(row)
     net.eval().requires_grad_(False)
     deploy=runroot/'deploy'
     deploy.mkdir(exist_ok=True)

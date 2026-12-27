@@ -13,10 +13,12 @@ DEPTH=six.DEPTH+1
 
 
 class Extract:
+    branches=ARMS[-2:]
+
     def __init__(self,folder,device):
         from experiments.pamf_ground.features import load
         self.device=device
-        self.nets=[load(folder/(arm+'.npz'),device) for arm in ARMS[-2:]]
+        self.nets=[load(folder/(arm+'.npz'),device) for arm in self.branches]
 
     def __call__(self,raw,restored,encoder):
         import torch
