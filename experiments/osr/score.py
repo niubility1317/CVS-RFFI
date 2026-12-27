@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'library_fit' in arms:
+            if 'group_gain' in arms:
+                from .named_shuffle import recompute as grouping_claim,rules
+                expected=grouping_claim(ref,z,rules(state,n),p)
+            elif 'library_fit' in arms:
                 from .named_library import recompute as library_claim,rules
                 expected=library_claim(ref,z,rules(state,n),p)
             elif 'same_packet' in arms:

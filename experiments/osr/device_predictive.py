@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_shuffle':
+        from . import named_shuffle as module
     elif version=='named_library':
         from . import named_library as module
     elif version=='named_neighbor':

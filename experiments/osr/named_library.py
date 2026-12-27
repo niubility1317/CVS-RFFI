@@ -81,7 +81,7 @@ def observations(z):
     return views.pairs(z[:,:6])[1],z[:,6:8].max(2)
 
 
-def calibration(K,native):
+def calibration(K,native,estimator=Library,describe=observations):
     n=K.shape[1]//5
     ix=np.arange(n*5).reshape(n,5)
     positive,negative=[],[]
@@ -92,8 +92,8 @@ def calibration(K,native):
             keep=np.arange(n)!=i
             s=train[keep].ravel()
             z=partial.responses(band.fit(K[:,s][:,:,s],4),K[:,probes][:,:,s],K[:,probes,probes])
-            lib=Library(native[:,s][:,:,s],4)
-            x,y=observations(np.concatenate((z,lib.fields(native[:,probes][:,:,s])),axis=1))
+            lib=estimator(native[:,s][:,:,s],4)
+            x,y=describe(np.concatenate((z,lib.fields(native[:,probes][:,:,s])),axis=1))
             obs=np.column_stack((x[np.arange(n),z[:,1].argmax(1)],y))
             positive.append(obs[keep])
             negative.append(obs[i])
@@ -105,8 +105,8 @@ def rules(params,n):
     return params[f'joint_{n}'],params[f'nearest_fit_{n}'],params[f'library_fit_{n}']
 
 
-def all_claims(base,z,rule):
-    x,fit=observations(z)
+def all_claims(base,z,rule,describe=observations):
+    x,fit=describe(z)
     linear=rule[0]
     values=[x@linear[:12]+linear[12]]
     for j,model in enumerate(rule[1:]):
@@ -121,6 +121,9 @@ def recompute(base,z,rule,pred):
 class Joint(views.Views):
     version,depth=VERSION,DEPTH
     kernel=staticmethod(near.original)
+    estimator=Library
+    describe=staticmethod(observations)
+    extra_names=ARMS[-2:]
 
     @cached_property
     def native(self):
@@ -128,12 +131,14 @@ class Joint(views.Views):
 
     @cached_property
     def library(self):
-        return Library(self.native,5)
+        return self.estimator(self.native,5)
 
     def fit_nomination(self):
         super().fit_nomination()
         n=len(self.x)
-        self.params[f'nearest_fit_{n}'],self.params[f'library_fit_{n}']=calibration(self.gram,self.native)
+        models=calibration(self.gram,self.native,self.estimator,self.describe)
+        for name,model in zip(self.extra_names,models,strict=True):
+            self.params[f'{name}_{n}']=model
 
     def full(self,q):
         history,h,w=Offset.trace(self,q)
@@ -146,7 +151,7 @@ class Joint(views.Views):
         state=super().load(path)
         with np.load(path,allow_pickle=False) as f:
             for n in state.counts:
-                for name in ARMS[-2:]:
+                for name in cls.extra_names:
                     key=f'{name}_{n}'
                     if f[key].shape!=(15,) or not np.isfinite(f[key]).all():
                         raise ValueError('Invalid library calibration')
