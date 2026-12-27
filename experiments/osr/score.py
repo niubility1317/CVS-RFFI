@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'local_radius' in arms:
+            if 'plane_margin' in arms:
+                from .named_plane import recompute as plane_claim,rules
+                expected=plane_claim(ref,z,rules(state,n),p)
+            elif 'local_radius' in arms:
                 from .named_radius import recompute as radius_claim,rules
                 expected=radius_claim(ref,z,rules(state,n),p)
             elif 'taper_signed' in arms:
