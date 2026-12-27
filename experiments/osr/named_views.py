@@ -24,9 +24,8 @@ def pairs(z):
     return np.stack((v,r),axis=2),np.concatenate((xs,weights@xs),axis=2)
 
 
-def fit_views(a,b,n):
+def covariance(a,b,n):
     """OAS shrinkage with distinct enrolled devices as the effective count."""
-    diff=a.mean(0)-b.mean(0)
     p,q=a-a.mean(0),b-b.mean(0)
     S=.5*(p.T@p/len(p)+q.T@q/len(q))
     d=len(S)
@@ -35,6 +34,12 @@ def fit_views(a,b,n):
     denom=(n+1.-2./d)*(sq-tr**2/d)
     alpha=min(1.,((1.-2./d)*sq+tr**2)/denom) if denom>0 else 1.
     cov=(1.-alpha)*S+alpha*max(tr/d,1.e-12)*np.eye(d)
+    return cov,alpha
+
+
+def fit_views(a,b,n):
+    cov,alpha=covariance(a,b,n)
+    diff=a.mean(0)-b.mean(0)
     w=np.linalg.solve(cov,diff)
     return np.r_[w,-.5*w@(a.mean(0)+b.mean(0)),alpha]
 

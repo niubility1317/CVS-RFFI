@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'hull_joint' in arms:
+            if 'class_smooth' in arms:
+                from .named_smooth import recompute as smooth_claim,rules
+                expected=smooth_claim(ref,z,rules(state,n),p)
+            elif 'hull_joint' in arms:
                 from .named_hull import recompute as hull_claim,rules
                 expected=hull_claim(ref,z,rules(state,n),p)
             elif 'dc_split' in arms:
