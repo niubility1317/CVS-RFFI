@@ -790,3 +790,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例用已登记记录验证加载。实际使用新到达的物理包。26 类状态 9195092 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r57/report.md)未通过 P0。跨环境使用冻结状态，重估临界次序统计量会受浮点末位差异影响。
+
+## r58 按恢复条件校准
+
+[独立实现](../experiments/osr/conditional_recovery.py)保留原版联合决策作为对照，从星上五条登记支持重放伪未知历史，只用真正等待恢复的伪未知更新上界。wait_N 保存条件门限、样本数、误收预算和观察到的越界数。无符合条件的支持时保留旧上界。门限版本冻结后，两路判定各自重放，不共享查询历史或外部身份。
+
+```python
+from pathlib import Path
+from experiments.osr.conditional_recovery import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r58")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.counts, model.gate.params["wait_26"])
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用登记记录验证加载。实际评测用独立跨日查询，26 类状态 9196214 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r58/report.md)显示旧设备恢复同时引入大量误收，尚未通过 P0。
