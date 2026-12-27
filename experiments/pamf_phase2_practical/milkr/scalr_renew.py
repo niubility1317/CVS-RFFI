@@ -8,7 +8,16 @@ ex,core,band,loc=cc.ex,cc.core,cc.band,cc.loc
 NAMES=('renew_old','renew_rank','renew_gate','renew_off','renew_anchor','renew')
 ACCORD=('accord_guard','accord_new','accord_pair','accord_off','accord_anchor','accord')
 RECONCILE=('reconcile_rank','reconcile_credit','reconcile_delta','reconcile_off','reconcile_anchor','reconcile')
+CONTRAST=('contrast_rank','contrast_gate','contrast_mean','contrast_off','contrast_anchor','contrast')
 DISTANCES=(*ex.DISTANCES,'native')
+CONTRAST_DISTANCES=(*DISTANCES,'simplex')
+
+
+def simplex(op,cross,white):
+    """Keep the physical residual and use equal-norm orthogonal label targets."""
+    z=cross@op.projection@op.ridge
+    squared=white**2+(z*z).sum(1,keepdims=True)+2.-2.*np.sqrt(2.)*z
+    return np.sqrt(np.maximum(squared,0.))
 
 
 def center_off(K):
@@ -58,12 +67,56 @@ class Bank(cc.Bank):
             return cls(**{**vars(base),'spaces':(*base.spaces,native)},native_weights=data['native_weights'])
 
 
-def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,dist,native,name):
-    reconcile=name in RECONCILE
+def residual_blocks(f):
+    """Compare two frozen raw projections of the same seven PAMF blocks."""
+    base=prism.pamf({k[5:]:v for k,v in f.items() if k.startswith('BASE_')})
+    diff=prism.pamf(f)-base
+    return diff/np.linalg.norm(diff,axis=-1,keepdims=True).clip(min=1e-10)
+
+
+def residual_scores(x,h):
+    y=h.y
+    labels=np.eye(len(h.names))[y]
+    response=loc.affinity(x,residual_blocks(h.features))@(labels/labels.sum(0))
+    return response.mean(0),response[-1]
+
+
+def refine(out,k,initial,mixed,current,native,winner,aux,response,name):
+    """One bounded history shift, then break unresolved ties within novel groups."""
+    avg,pa=response
+    if name!='contrast_rank':
+        i=np.arange(len(out))
+        p=out[:,:k].argmax(1)
+        q=k+out[:,k:].argmax(1)
+        full,detail=band.normalize(avg),band.normalize(pa)
+        chosen=detail.argmax(1)
+        active=((chosen==p)|(chosen==q))&((chosen==winner)|(chosen==aux)|(chosen==native.argmin(1)))
+        def pair(score):
+            return np.tanh(score[i,p]-score[i,q])
+        shift=pair(full) if name=='contrast_mean' else np.where(active,pair(detail),pair(full))
+        out[:,:k]+=.5*shift[:,None]
+    if name!='contrast_gate':
+        for lo,hi in ((initial,k),(k,out.shape[1])):
+            if lo==hi:
+                continue
+            group=out[:,lo:hi]
+            extra=band.normalize(avg[:,lo:hi])
+            a=native[:,lo:hi].argmin(1)
+            b=mixed[:,lo:hi].argmax(1)
+            c=current[:,lo:hi].argmax(1)
+            t=extra.argmax(1)
+            active=(a!=b)&(a!=c)&((t==a)|(t==b)|(t==c))
+            group[:]=loc.center(group+extra*active[:,None])+group.max(1,keepdims=True)
+    return out
+
+
+def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,dist,native,name,*,response=None):
+    contrast=name in CONTRAST
+    reconcile=contrast or name in RECONCILE
     confirm=reconcile or name in ACCORD
     if name not in NAMES and not confirm:
         raise ValueError('Unknown cohort renewal rule')
-    if name in ('renew_anchor','accord_anchor','reconcile_anchor'):
+    if name in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor'):
         pooled=anchor
     args=(previous,base,prior,updated,local,phase,joint,teacher)
     mixed=.5*(pooled+anchor)
@@ -91,7 +144,7 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             proposal=combined.argmax(1)
             veto=(teacher[idx,original]>teacher[idx,proposal]) & (current[:,:initial].argmax(1)!=proposal)
             combined=np.where(veto[:,None],base,combined)
-            if name=='reconcile_off':
+            if name in ('reconcile_off','contrast_off'):
                 combined=base
         old[:]=loc.center(combined)+old.max(1,keepdims=True)
     if name not in ('renew_old','renew_gate'):
@@ -132,6 +185,8 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             signal=pooled-anchor if name=='reconcile_delta' else pooled
             bias+=np.tanh(signal[i,p]-signal[i,q])*keep
     out[:,:k]+=bias[:,None]
+    if contrast:
+        return refine(out,k,initial,mixed,current,native,winner,aux,response,name)
     return out
 
 
@@ -139,9 +194,10 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
     if controls:
         raise ValueError('Use matched reference predictions')
     x=core.wave.project(f['observed_iq'])
-    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE}[primary]
+    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE,'contrast':CONTRAST}[primary]
     keys=family if only is None else (only,)
     features=prism.pamf(f)
+    residual=residual_blocks(f) if primary=='contrast' else None
     for j,(updated,_,local,distance,z,_,cross) in enumerate(band.stages(chain,states,f)):
         banks,op=states[j]
         ph,joint=op.mappings[0].scores(x,cross[0])
@@ -154,20 +210,25 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
         a,_,pooled=ex.auxiliary(op.changes[0],x,cross[0])
         b,_,anchor=ex.auxiliary(op.changes[1],x,cross[0])
         common=cc.context_kernel(f,chain[j].features,x,banks[0].support,cross)
-        dist=op.spaces[0].distances(.25*(common+.5*(a+b)))
+        space_cross=.25*(common+.5*(a+b))
+        dist=op.spaces[0].distances(space_cross)
         latent=loc.affinity(features,prism.pamf(chain[j].features))
         native=op.spaces[2].distances(np.tensordot(op.native_weights,latent,axes=1))[-1]
         if j:
+            response=residual_scores(residual,chain[j]) if residual is not None else None
             for key in keys:
-                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor','reconcile_anchor') else dist
+                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor') else dist
                 result[key]=advance(result[key],base,prior,updated,local,ph,joint,f['teacher_probs'],
-                                    pooled,anchor,use,native,key)
+                                    pooled,anchor,use,native,key,response=response)
     if only is None:
         result[primary+'_start']=result[primary] if j else base+pooled
     h=chain[-1]
     nearest=np.stack([distance[:,h.y==i].min(1) for i in range(len(h.names))],1)
     if diagnostics is not None:
-        diagnostics.append(np.concatenate([nearest[None],dist,native[None]]).astype(np.float32))
+        parts=[nearest[None],dist,native[None]]
+        if primary=='contrast':
+            parts.append(simplex(op.spaces[0],space_cross,dist[1])[None])
+        diagnostics.append(np.concatenate(parts).astype(np.float32))
     return result,nearest,current,z,dist,native
 
 
@@ -175,8 +236,18 @@ def predict_one(chain,states,mapped,*,correct_old=True,primary='renew'):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('Only a single observation is allowed')
     key=primary if correct_old else primary+'_off'
-    result,near,raw,z,dist,native=infer(chain,states,mapped,only=key,primary=primary)
+    diagnostics=[] if primary=='contrast' else None
+    result,near,raw,z,dist,native=infer(chain,states,mapped,only=key,primary=primary,diagnostics=diagnostics)
     data=ex.single_result(chain,states,result[key],near,raw,z,dist,correct_old,
                           'four_view_whitened_ridge_v1')
     data.update(native_distances=native[0],native_weights=states[-1][1].native_weights.copy())
+    if diagnostics is not None:
+        d=diagnostics[0][-1,0]
+        win=result[key][0].argmax()
+        rival=int(np.argmin(np.where(np.arange(len(d))==win,np.inf,d)))
+        space=states[-1][1].spaces[0]
+        delta=space.prototypes[win]-space.prototypes[rival]
+        white_sq=space.separation[win,rival]**2-delta@delta
+        data.update(simplex_distances=d,simplex_rival=chain[-1].names[rival],
+                    simplex_gap=float(d[rival]-d[win]),simplex_separation=float(np.sqrt(4.+max(0.,white_sq))))
     return data

@@ -12,16 +12,16 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS),('reconcile',c.RECONCILE_ARMS)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS),('reconcile',c.RECONCILE_ARMS),('contrast',c.CONTRAST_ARMS)])
 def test_matched_raw_only(primary,arms):
     root=Path(__file__).resolve().parents[1]/'configs'
     load=lambda key:json.loads((root/f'pamf_phase2_scalr_{key}_20261227.json').read_text())
     for suffix in ('','fresh_'):
         cfg=json.loads((root/f'pamf_phase2_scalr_{suffix}{primary}_20261227.json').read_text())
-        ref=load(suffix+('accord' if primary=='reconcile' else 'concord'))
+        ref=load(suffix+{'contrast':'reconcile','reconcile':'accord'}.get(primary,'concord'))
         assert cfg['reference_run']==ref['run_id'] and cfg['units']==ref['units']
         c.check_plan(cfg)
-        assert run.arms(cfg)==arms and len(arms)==(46 if primary=='reconcile' else 39)
+        assert run.arms(cfg)==arms and len(arms)=={'contrast':53,'reconcile':46}.get(primary,39)
         for change in [dict(paths=['S1Q1']),dict(restoration=True),dict(shots=10),dict(seed=0),
                        dict(reference_run='other'),dict(committee_support='other'),dict(primary='periodic')]:
             with pytest.raises(ValueError):
@@ -31,13 +31,13 @@ def test_matched_raw_only(primary,arms):
 def test_conserved_transfer_and_unchanged_earlier_controls():
     from experiments.pamf_phase2_practical.scalr_shared_score import transfer_rows,cohort_rows
     y=np.tile(np.arange(26),2)
-    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS,c.RECONCILE_ARMS):
+    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS,c.RECONCILE_ARMS,c.CONTRAST_ARMS):
         t={k:y.copy() for k in arms}
         s={k:y%6 for k in arms}
-        key='reconcile' if arms==c.RECONCILE_ARMS else 'accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
+        key='contrast' if arms==c.CONTRAST_ARMS else 'reconcile' if arms==c.RECONCILE_ARMS else 'accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
         t[key][0]=20
         t[key][1]=s[key][1]=2
-        contrast={'reconcile':'risk','renew':'renewal','accord':'verified','prism':'branches'}[key]
+        contrast={'contrast':'residual_pair','reconcile':'risk','renew':'renewal','accord':'verified','prism':'branches'}[key]
         a={r['contrast']:r for r in transfer_rows({},t,s,y)}
         assert a[contrast]['net']==pytest.approx(-100/6)
         assert a[contrast]['rank']==pytest.approx(-100/12)
@@ -67,6 +67,38 @@ def test_disjoint_margin_and_winner_agreement():
         plain=c.renew.advance(*args,'renew_old')
         disagree=pamf[:,sel].argmin(1)!=(a+b)[:,sel].argmax(1)
         np.testing.assert_allclose(c.renew.loc.center(out[disagree,sel]),c.renew.loc.center(plain[disagree,sel]))
+
+
+def test_two_raw_projections_and_bounded_history_shift():
+    data=example(84,52,identical=True)
+    np.testing.assert_allclose(c.renew.residual_blocks(data),0.)
+    rng=np.random.default_rng(84)
+    n=360
+    scores,mixed,current,a,b=rng.normal(size=(5,n,16))
+    d=rng.uniform(size=(n,16))
+    args=(11,6,mixed,current,d,current.argmax(1),mixed.argmax(1))
+    neutral=np.zeros_like(a)
+    np.testing.assert_allclose(c.renew.refine(scores.copy(),*args,(neutral,neutral),'contrast'),scores,atol=1e-12)
+    full=c.renew.refine(scores.copy(),*args,(a,b),'contrast')
+    gate=c.renew.refine(scores.copy(),*args,(a,b),'contrast_gate')
+    delta=(gate-scores)[:,:11]
+    assert np.ptp(delta,axis=1).max()<1e-10 and np.max(abs(delta))<=.5+1e-12
+    assert delta.min()<0<delta.max()
+    np.testing.assert_allclose(full[:,:6],gate[:,:6])
+    for part in (slice(6,11),slice(11,16)):
+        np.testing.assert_allclose(full[:,part].max(1),gate[:,part].max(1),atol=1e-12)
+        assert not np.allclose(full[:,part],gate[:,part])
+
+
+def test_orthogonal_target_distance_preserves_whitened_uncertainty():
+    x=np.random.default_rng(84).normal(size=(20,32))
+    x=x/np.linalg.norm(x,axis=1,keepdims=True)
+    g=x@x.T
+    op=c.renew.ex.Geometry.fit(g,np.arange(len(x))//4,embedding_weight=2.)
+    white=op.distances(g)[1]
+    z=g@op.projection@op.ridge
+    expected=((z[:,None]-np.sqrt(2.)*np.eye(5)[None])**2).sum(2)
+    np.testing.assert_allclose(c.renew.simplex(op,g,white)**2,white**2+expected)
 
 
 def test_physical_stress_folds():
@@ -134,7 +166,7 @@ def test_additive_nomination_and_exclusive_alternative():
         np.testing.assert_allclose(c.renew.loc.center(values[:,sel]),c.renew.loc.center(expected),atol=1e-10)
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD),('reconcile',c.renew.RECONCILE)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD),('reconcile',c.renew.RECONCILE),('contrast',c.renew.CONTRAST)])
 def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
     rng=np.random.default_rng(52)
     f=dict(example(451,130),observed_iq=rng.normal(size=(130,2,256)))
@@ -187,9 +219,17 @@ def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
     assert values['prototype_gap']==pytest.approx(values['prototype_distances'][rival]-values['prototype_distances'][winner])
     assert values['prototype_separation']>0
     assert len(loaded.frontiers[-1].spaces)==3
-    assert len(diag[0])==len(c.renew.DISTANCES)
+    fields=c.renew.CONTRAST_DISTANCES if primary=='contrast' else c.renew.DISTANCES
+    assert len(diag[0])==len(fields)
     assert not np.allclose(diag[0][-1],diag[0][-2])
-    np.testing.assert_allclose(values['native_distances'],diag[0][-1,3],atol=1e-6)
+    np.testing.assert_allclose(values['native_distances'],diag[0][fields.index('native'),3],atol=1e-6)
+    if primary=='contrast':
+        d=values['simplex_distances']
+        np.testing.assert_allclose(d,diag[0][-1,3],atol=1e-6)
+        challenger=classes.index(values['simplex_rival'])
+        assert challenger!=winner and values['simplex_separation']>=2.
+        assert values['simplex_gap']==pytest.approx(d[challenger]-d[winner])
+        assert np.isfinite(d).all()
     w=values['native_weights']
     assert len(w)==7 and np.isclose(np.sum(w),1) and np.min(w)>=.5/7
     direct=c.prism.pamf(state.methods[-1].features)
