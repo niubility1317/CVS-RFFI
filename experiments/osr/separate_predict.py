@@ -25,7 +25,7 @@ def run(path,config):
     family = cfg['verifier']=='family_agreement'
     screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
     bilinear = screening or cfg['verifier'] in ('branch_correlation','paired_clean')
-    fresh_band = cfg.get('predictive_model')=='band_span'
+    fresh_band = cfg.get('predictive_model') in ('band_span','band_growth')
     if fresh_band:
         screening=False
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
@@ -62,7 +62,10 @@ def run(path,config):
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
         elif fresh_band:
-            from .band_span import Membership,SPACE,ARMS,extract,encode
+            from .device_predictive import resolve
+            model=resolve(cfg)
+            Membership,SPACE,ARMS=model.Membership,model.SPACE,model.ARMS
+            extract,encode=model.extract,model.encode
         elif screening:
             if cfg['verifier']=='device_predictive':
                 from .device_predictive import resolve

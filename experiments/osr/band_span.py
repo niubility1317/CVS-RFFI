@@ -56,13 +56,14 @@ def grams(q,bank):
 
 class Span:
     """Support-only ridge metric; center the probe with the current support mean."""
-    def __init__(self,K,k):
+    def __init__(self,K,k,*,anchor=None):
         size=len(K)
         n=size//k
         if n*k!=size or n<2 or k<2 or K.shape!=(size,size):
             raise ValueError('Incomplete class blocks')
-        self.mean=K.mean(0)
-        self.level=self.mean.mean()
+        self.anchor=size if anchor is None else anchor*k
+        self.mean=K[:self.anchor].mean(0)
+        self.level=self.mean[:self.anchor].mean()
         G=K-self.mean-self.mean[:,None]+self.level
         M=np.repeat(np.eye(n),k,axis=0)/k
         I=np.eye(size)
@@ -74,13 +75,17 @@ class Span:
         B=G-G@self.L@G
         self.templates=(I-self.L@G)@M
         ridge=max(np.trace(R@B@R)/(df*k),1.e-10)
-        self.solve=solve(M.T@B@M+ridge*np.eye(n),np.eye(n),assume_a='pos')
+        self.normal=M.T@B@M+ridge*np.eye(n)
+        self.solve=solve(self.normal,np.eye(n),assume_a='pos')
 
-    def __call__(self,cross,diag):
-        mu=cross.mean(1)
+    def coordinates(self,cross,diag):
+        mu=cross[:,:self.anchor].mean(1)
         h=cross-self.mean-mu[:,None]+self.level
         total=diag-2*mu+self.level-((h@self.L)*h).sum(1)
-        s=h@self.templates
+        return h@self.templates,total
+
+    def __call__(self,cross,diag):
+        s,total=self.coordinates(cross,diag)
         energy=((s@self.solve)*s).sum(1)
         return np.clip(energy/np.maximum(total,1.e-10),0.,1.)
 
