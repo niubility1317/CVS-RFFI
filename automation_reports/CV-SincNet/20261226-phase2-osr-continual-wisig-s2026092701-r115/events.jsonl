@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:42:53+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:42:54+00:00", "status": "PLANNED", "note": "固定全局余量，以单包重复误差估计候选分量的可靠度。保持同一 R99 对照和 R88 身份。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:43:08+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:43:18+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:44:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:45:48+00:00", "status": "ANALYZED", "note": "VERIFIED。R115 的 AUROC 83.03%、75.37%、76.44%、77.11%。末轮新增接对 7 条，新增未知误收 20 条。固定 R67 全局项与 R99 证据方向后，即使逐包任取非负修正强度，末轮正确损失仍至少为 8.33 个百分点。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:45:49+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R115 的 AUROC 83.03%、75.37%、76.44%、77.11%。末轮新增接对 7 条，新增未知误收 20 条。固定 R67 全局项与 R99 证据方向后，即使逐包任取非负修正强度，末轮正确损失仍至少为 8.33 个百分点。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:45:49+00:00", "status": "ANALYZED", "note": "VERIFIED。R115 的 AUROC 83.03%、75.37%、76.44%、77.11%。末轮新增接对 7 条，新增未知误收 20 条。固定 R67 全局项与 R99 证据方向后，即使逐包任取非负修正强度，末轮正确损失仍至少为 8.33 个百分点。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
