@@ -528,3 +528,30 @@ print(decision["version"], decision["arm"], decision["margin"])
 ```
 
 首次注册读取本轮 `source-paired/basis.npz` 的 table，追加时按前面独立注册的示例传入当批设备与五条支持。空间标识 `pamf-f0-2701-r69-wisig-coherence-v1`。P0 未通过。用户已将当前范围限定为 WiSig，双波形历史结果保留，第三轮双波形登记已在发布前停止。
+
+## r47 注册库与上游训练数据的关系
+
+[第 47 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r47/report.md) 的拒识库只存本开集划分的当前注册支持，不添加地面源记录或历史查询。训练阶段使用源端 PAMF、DURA 和冻结特征映射，以及 G10 中 1728 条带标签源记录的原始受扰与恢复表征，学习同机和异机匹配。部署时设备支持、拒识门槛和源端比较器参数共同构成状态。
+
+|字段|来源与作用|
+|---|---|
+|support、names、ids|目标 RX1-20 的当期注册前缀，初始 30 条，后续 55、80、130 条|
+|table|冻结的源端比较器参数，四阶段皆与本轮 basis.npz 内 4×139 表相同|
+|cuts、counts、audit|用获准支持做五折留一和设备移除模拟得到的门槛、前缀和计数|
+|评估记录|03/15、03/23 每天每台 24 条，共 1728 条，仅逐包读取，未进入注册状态|
+
+```python
+from pathlib import Path
+from experiments.osr.axis_transfer import Membership, SPACE
+import numpy as np
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r47")
+with np.load(root / "source-paired/basis.npz", allow_pickle=False) as basis:
+    for n in (6, 11, 16, 26):
+        model = Membership.load(root / f"osr/state-{n}.npz")
+        np.testing.assert_array_equal(model.gate.params["table"], basis["table"])
+        assert model.gate.x.shape == (n, 5, 55, 320)
+        print(n, len(model.ids), model.verify_one(model.gate.x[0, 0], space=SPACE)["version"])
+```
+
+示例仅作重载检查。实际单包使用 `experiments.osr.axis_transfer.extract(raw, restored, encoder)[0]`。R17B 与拒识器仅按同一物理记录及登记集合后置对齐，分类器的候选身份不参与该拒识器的判定。原 Phase2 闭集数据保持原用途。

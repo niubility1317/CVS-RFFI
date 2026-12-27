@@ -1,0 +1,10 @@
+{"at": "2026-12-27T03:21:07+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T03:21:07+00:00", "status": "LOCAL_VERIFIED", "note": "11 项聚焦测试及跨折数值检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:21:16+00:00", "status": "LANDED", "note": "VERIFIED。N607 单包比较与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:21:38+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0 已通过真实模型无查询检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:22:03+00:00", "status": "TRAINING_COMPLETE", "note": "等权、可靠度两组分别 33 和 32 次迭代，源阶段 12.37 秒，留出 288、288、420 已预测。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:22:03+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。源端拟合已结束，只用 G10 L_s 与冻结基础表。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:22:33+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728，独立评分 576 行，GPU 0 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:28:03+00:00", "status": "ANALYZED", "note": "末轮等权与加权 AUROC 77.13% 和 76.83%，早期困难场景下降。整数约束仍排除这组单调分数在 11 类达标。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:28:03+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。独立状态和留出、四阶段两路预测、逐台统计和配对转移完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:28:03+00:00", "status": "ANALYZED", "note": "末轮等权与加权 AUROC 77.13% 和 76.83%，早期困难场景下降。整数约束仍排除这组单调分数在 11 类达标。", "evidence": ["results/metrics.csv"], "row_id": null}

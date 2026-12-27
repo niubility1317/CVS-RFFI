@@ -30,23 +30,47 @@ def budgets(y, n, scene, hits):
             yield name+'/loss_'+key, 50, dk*correct
 
 
-def certificate(mask, terms):
+def integer_terms(terms, max_budget=52):
+    """Valid only for binary errors at the original budgets, not for scaled risks.
+
+    For sum(a/d*x)<=1, multiply by b+1 and round each positive cost strictly
+    down to an integer. The integer sum is < b+1, so it is at most b.
+    """
+    names, num, den = [], [], []
+    for name, a, d in terms:
+        names.append(name)
+        num.append(np.where(d>0, a, 0))
+        den.append(d)
+        for b in range(1,max_budget+1):
+            value = np.floor_divide((b+1)*a-1,d,where=d>0,out=np.zeros_like(d))
+            if np.any(value*d > b*a):
+                names.append(f'{name}@{b}')
+                num.append(value)
+                den.append(np.full_like(d,b))
+    return names, np.stack(num), np.stack(den)
+
+
+def certificate(mask, terms, *, integer=False):
     k, u = mask.shape
     i, j = np.nonzero(mask)
     if not len(i):
         return 0, 1, []
-    num = np.array([a for _, a, _ in terms], dtype=np.int64)[:, None]
-    den = np.stack([d for _, _, d in terms])
+    if integer:
+        names, num, den = integer_terms(terms)
+    else:
+        names = [t[0] for t in terms]
+        num = np.array([a for _, a, _ in terms], dtype=np.int64)[:, None]
+        den = np.stack([d for _, _, d in terms])
     rates = np.divide(num, den, where=den > 0, out=np.zeros_like(den, dtype=float))
     # Minimize the maximum fraction of any budget consumed by a fractional vertex cover.
     edge = coo_matrix((-np.ones(2*len(i)), (np.tile(np.arange(len(i)), 2),
                        np.r_[i, k+j])), shape=(len(i), k+u+1))
-    cap = hstack((csr_matrix(rates), -np.ones((len(terms), 1))))
+    cap = hstack((csr_matrix(rates), -np.ones((len(names), 1))))
     lp = linprog(np.r_[np.zeros(k+u), 1.], A_ub=vstack((edge, cap), format='csr'),
-                 b_ub=np.r_[-np.ones(len(i)), np.zeros(len(terms))], method='highs-ipm')
+                 b_ub=np.r_[-np.ones(len(i)), np.zeros(len(names))], method='highs-ipm')
     if not lp.success:
         raise RuntimeError(lp.message)
-    prices = np.maximum(0, np.rint(-lp.ineqlin.marginals[-len(terms):]*10**7)).astype(np.int64)
+    prices = np.maximum(0, np.rint(-lp.ineqlin.marginals[-len(names):]*10**7)).astype(np.int64)
     total = int(prices.sum())
     # Only exact integer inequalities decide the certificate. Round costs down per term.
     cost = np.floor_divide(prices[:, None]*num, den, where=den > 0,
@@ -63,10 +87,10 @@ def certificate(mask, terms):
     assert (transfer.data >= 0).all() and mask[transfer.nonzero()].all()
     assert (np.asarray(transfer.sum(axis=1)).ravel() <= cost[:k]).all()
     assert (np.asarray(transfer.sum(axis=0)).ravel() <= cost[k:]).all()
-    return int(transfer.sum()), total, [(t[0], int(p)) for t, p in zip(terms, prices) if p]
+    return int(transfer.sum()), total, [(key, int(p)) for key, p in zip(names, prices) if p]
 
 
-def main(config):
+def main(config, *, integer=False, stages=None):
     from experiments.pamf_phase2_practical.io import read
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from experiments.osr.score import verify_predictions
@@ -83,6 +107,8 @@ def main(config):
     out = csv.writer(sys.stdout, lineterminator='\n')
     out.writerow(('n', 'columns', 'path', 'edges', 'flow', 'budget', 'lower_ratio', 'excluded', 'prices'))
     for n, sid in zip(cfg['stages'], cfg['splits'], strict=True):
+        if stages is not None and n not in stages:
+            continue
         bank = []
         for p in paths:
             with np.load(p/'osr'/f'pred-{n}.npz', allow_pickle=False) as f:
@@ -99,10 +125,10 @@ def main(config):
             hits = {key: outcomes[key, n][0][order] == y[order] for key in ('raw', 'dura')
                     if key == mode or mode == 'shared'}
             terms = list(budgets(y[order], n, scene[order], hits))
-            f, b, prices = certificate(edges, terms)
+            f, b, prices = certificate(edges, terms, integer=integer)
             out.writerow((n, z.shape[1], mode, int(edges.sum()), f, b, f/b, int(f > b),
                           '|'.join(key+'='+str(v) for key, v in prices)))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], integer='--integer' in sys.argv[2:])

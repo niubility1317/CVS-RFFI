@@ -19,3 +19,24 @@ def test_unequal_tx_counts_and_hit_loss_share_all_known_denominator():
                    for left in map(np.array, product((False, True), repeat=5)))
         assert f/b <= best+1e-10
         assert (f > b) == bool(mask.any())
+
+
+def test_packet_rounding_never_removes_a_feasible_binary_vector():
+    import itertools
+    from fractions import Fraction
+    from tools.osr_scene_bound import integer_terms
+    d = np.array([0, 9, 21, 24, 38, 38, 50, 50, 65])
+    _, weights, den = integer_terms([('cell', 10, d)])
+    for x in itertools.product((0, 1), repeat=len(d)):
+        if sum(Fraction(10*v, int(k)) for k, v in zip(d, x) if k)<=1:
+            assert np.max((weights/np.maximum(den,1))@x)<=1+1e-12
+
+
+def test_three_disjoint_conflicts_need_three_whole_errors():
+    from tools.osr_scene_bound import certificate
+    mask = np.eye(3,dtype=bool)
+    terms = [('known',2,np.array([3,3,3,0,0,0])), ('unknown',2,np.array([0,0,0,3,3,3]))]
+    old, total, _ = certificate(mask, terms)
+    assert old<=total
+    flow, total, _ = certificate(mask, terms, integer=True)
+    assert flow>total
