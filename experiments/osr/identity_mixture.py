@@ -63,6 +63,7 @@ def increments(h,similarity,rule):
 
 class Mixture(branch.Correlation):
     version=VERSION
+    compute=staticmethod(increments)
 
     @classmethod
     def register(cls,batch,previous=None,params=None):
@@ -88,7 +89,7 @@ class Mixture(branch.Correlation):
         n=len(self.x)
         columns=scores[:,[0,1,2,6]]
         h=evidence[:,n:2*n]
-        delta=increments(h,witness[:,1],self.params[f'mix_{n}'])
+        delta=self.compute(h,witness[:,1],self.params[f'mix_{n}'])
         return np.column_stack((columns,columns[:,3:4]+delta)),evidence,witness
 
 
