@@ -2,7 +2,59 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-最新方法见 [R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
+## R72 双映射判别与原型距离
+
+[开发 R72](../automation_reports/CV-SincNet/20261227-phase2-scalr-exchange-mix03-s2026092701-r72/report.md) 与 [复验 R73](../automation_reports/CV-SincNet/20261227-phase2-scalr-exchange-mix02-s2026092702-r73/report.md) 使用同一个 [exchange 实现](../experiments/pamf_phase2_practical/milkr/scalr_exchange.py) 和执行提交 `e8aa7356053899aaedf0b97b52785dedf1e054f9`。参考 [距离、竞争与迁移交互页](SCALR_EXCHANGE_20261227.html)。基线为 R70，原观测、原冻结头与 K5 标签预算不变。本轮只接收当前接收机截至本次注册的支持，关闭 DURA，闭集拒识关闭。
+
+### 让类间几何进入判别
+
+同一输入分别使用仅原六类和全部已注册支持估计 R70 的相位模板、弦长尺度和对应白化项。两条路径的分类预算相同。两套相位核与频带核分别取均值，再等权得到共享核 $G$。令 $Y$ 为支持的类别指示矩阵，$M=Y(Y^T Y)^{-1}$，$E=I-MY^T$。由同类残差估计尺度 $\lambda=\operatorname{tr}(EGE)/(n-c)$，在核空间压缩随同一身份多次观测变化的方向。
+
+$
+A=E(EGE+\lambda I)^{-1}E,\qquad K=G-GAG,\qquad P=(K+0.1 I)^{-1}Y.
+$
+
+对当前一条观测，$q$ 表示其与全部支持的交叉核行，$w=q(I-AG)$。去掉已观测类内变化后，余下的自身能量为 $1-qAq^T$。联合距离采用
+
+$
+d_j^2=1-qAq^T+(M^TKM)_{jj}-2(wM)_j+
+\left\|wP-(M^TKP)_j\right\|_2^2.
+$
+
+第一项空间保留未被类别映射解释的信号，第二项对已注册身份做正则化判别。除绝对距离外，接口还返回赢家与最近竞争原型间的距离。支持增加后更新整个坐标系与全部中心，跨版本不得直接拼接原型或复用距离阈值。
+
+R72 取两套辅助分数的均值，继承 R70 组内保峰重排，向旧类分数加入一半按类别列标准化的负距离平方，再恢复组峰值。若两套映射首选不同，按当前历史组赢家与本批赢家的融合分差执行半幅双曲正切调整。若历史赢家是此前注册的新身份，额外用同一对候选的距离分差做有界调整。分差正负均保留，规则与发射机名称无关。关闭旧类纠错会保留旧类排序和本批重排，组间竞争仍在。
+
+### 向拒识模块交接
+
+在 N607 对应的 `releases/<run>-release` 内使用下节的 R70 例子，按下表替换 `run`、配置与目录，并使用 `Registration.load(..., readout="exchange", n=20, policy_dir=folder, correction_dir=folder, wave_dir=folder, budget_dir=folder)`。各前缀的距离状态在 `exchange-<n>.npz`。单条调用仍为 `observed_candidates(state, iq, reader=reader, bridge=bridge, source_classes=read(rt["source_contract"])["classes"])`。保留原来的 `scores`、`raw_scores`、`local_distances`、`group_gap`、`arrival_gap` 和 `margin`。
+
+|运行|配置|相对运行根目录的状态位置|
+|---|---|---|
+|`20261227-phase2-scalr-exchange-mix03-s2026092701-r72`|`configs/pamf_phase2_scalr_exchange_20261227.json`|`S0Q0/P01/MIX03/<rx>`|
+|`20261227-phase2-scalr-exchange-mix02-s2026092702-r73`|`configs/pamf_phase2_scalr_fresh_exchange_20261227.json`|`S0Q0/<pool>/MIX02/<rx>`|
+
+|新增字段|含义|
+|---|---|
+|`prototype_distances`|按 `classes` 顺序存放到所有类别原型的绝对距离，数值越小越接近|
+|`prototype_rival`|排除分类赢家后距离最近的竞争类别|
+|`prototype_gap`|竞争类别距离减去分类赢家距离。负值说明距离与闭集首选发生分歧|
+|`prototype_separation`|赢家与该竞争类别两个中心之间的联合空间距离|
+|`prototype_kind`|固定为 `whitened_kernel_plus_ridge_v1`，与原局部距离分开使用|
+|`correct_old`|新旧纠错运行开关。关闭时用 `replace(state, correct_old=False)`|
+
+`prototype_gap` 可以在单条推理时直接取得。评测表的相对间隔使用真实类别与最近异类的距离，只有冻结预测后的独立评分器可计算。拒识侧应独立校准未知样本阈值。本报告没有未知类召回率、误接收率或风险覆盖率结论。
+
+在两个开发接收机的真实状态上，从 80 条支持追加最后 50 条，比较已保存状态的单条调用与重排批量调用，原型距离长度均为 26，首选与竞争类别不同，绝对分数差不超过 1.17×10⁻¹²，开关两种状态通过复核。已注册支持中的标签、原始头列和批次内部类别同时重排后，590 次判别首选零变化，含多次使用同一记录。
+
+### 证据与复算
+
+- [支持回放](SCALR_EXCHANGE_REPLAY_20261227.csv) 使用 `python -m tools.scalr_witness_replay root output.csv --exchange`，其中 root 是 R20 和 R28 原始侧支持导出的父目录。24 个短序列和六个完整顺序均有重复，四条拟合、一条留出，省略五条压力项。相对 R70 完整回放旧类增益集中于一个身份，须结合外部接收机复验解释。
+- [标签重排](SCALR_EXCHANGE_PERMUTATION_20261227.csv) 使用 `python -m tools.scalr_label_permutation root output.csv --exchange`。
+- `python -m tools.scalr_exchange_report <R73报告目录> <R72报告目录> --html output.html` 直接读取独立评分导出。每个报告的 `results/geometry.csv` 按单元、阶段与类索引给出几何统计，`results/attribution.csv` 给出两种替换顺序的平均贡献。相位映射仅估计范围改变时的对照为 exchange_anchor，分类和距离拟合仍使用全部注册类别。
+- 对同一个原旧类查询，令 $Y$ 表示限旧类时是否排对首选，$G$ 表示全类判别是否落在原旧组。完整正确事件为 $YG$。比较前后两个版本，采用 $\Delta Y\,(G_1+G_0)/2$ 和 $\Delta G\,(Y_1+Y_0)/2$ 分别归因，两项按身份和单元等权平均后精确相加为全类旧类召回差。该分解描述决策路径，不提供反事实训练因果保证。
 
 ## R70 共享相位估计与可选旧类纠错
 

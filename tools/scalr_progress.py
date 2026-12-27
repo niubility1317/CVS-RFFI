@@ -31,11 +31,12 @@ RUNS = (
     ('R64','revision','revision','初始判断变化保护'),
     ('R68','quorum','quorum','近邻重排与三路核对'),
     ('R70','rephase','rephase','共享相位残差与旧类纠错'),
+    ('R72','exchange','exchange','双映射融合与原型距离'),
 )
 
 
 def records(root, key, number):
-    day = '20261227' if key in ('quorum','rephase') else '20261226'
+    day = '20261227' if key in ('quorum','rephase','exchange') else '20261226'
     rid = f'{day}-phase2-scalr-{key}-mix03-s2026092701-{number.lower()}'
     folder = root/'automation_reports/CV-SincNet'/rid
     summary = folder/'results/summary.csv'
@@ -71,6 +72,7 @@ def independent_rows(root):
         ('R67','R64','20261226-phase2-scalr-revision-mix02-s2026092702-r67'),
         ('R69','R68','20261227-phase2-scalr-quorum-mix02-s2026092702-r69'),
         ('R71','R70','20261227-phase2-scalr-rephase-mix02-s2026092702-r71'),
+        ('R73','R72','20261227-phase2-scalr-exchange-mix02-s2026092702-r73'),
     ]
     lines = ['## 各轮预登记主版的原观测复验',
              '复验按面板分别判定。各面板接收机、任务或模型种子不同，部分物理记录重合。表内增益只相对同一行的匹配对照计算，跨行比较仅供描述。分数与保持率用百分数，差值和损失用百分点。',
@@ -96,6 +98,60 @@ def independent_rows(root):
                      f'{v["heldout_batch"]:+.3f}|{status}|')
     lines.append('最后两列为等分类预算的身份留出消融。R70 重做相位残差模板与尺度的身份排除。R60 起使用身份排除后的共享周期估计，R64 沿用相同映射消融。R55 和 R56 用多延迟相位与乘积核，R58 和 R59 复用各自对应的同核留出对照，R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
     return lines
+
+
+def exchange_rows(root):
+    try:
+        from .scalr_exchange_report import analyze
+    except ImportError:
+        from scalr_exchange_report import analyze
+    tasks=[('R72','开发','20261227-phase2-scalr-exchange-mix03-s2026092701-r72'),('R73','复验','20261227-phase2-scalr-exchange-mix02-s2026092702-r73')]
+    parts=['## R70 后续的共享信息与类间距离',
+           '[交互分析](SCALR_EXCHANGE_20261227.html) · [原型距离与拒识接口](SCALR_REGISTRATION_20261226.md#r72-双映射判别与原型距离) · [支持留一](SCALR_EXCHANGE_REPLAY_20261227.csv) · [标签置换](SCALR_EXCHANGE_PERMUTATION_20261227.csv)',
+           'R72 同时计算旧类估计和联合估计两路分数。用白化核空间与正则化类别嵌入的联合距离修正旧类排序，在两路意见不同或历史新增与本批竞争时有界调整组间分差。R73 为同一算法在 MIX02 两池五接收机上的复验。原观测、每类五条支持、末轮 26 类，拒识关闭。',
+           '|运行|方案|末轮旧类|累计新增|H|宏 F1|旧类损失|低于 5 或等于 5 的单元|',
+           '|---|---|---:|---:|---:|---:|---:|---:|']
+    effects=[]
+    geometry=[]
+    changes=[]
+    for tag,title,rid in tasks:
+        path=root/'automation_reports/CV-SincNet'/rid
+        data=analyze(path)[20]
+        units=data['units']
+        a,b=[data['table'][key] for key in ('rephase','exchange')]
+        link='../automation_reports/CV-SincNet/'+rid
+        for key,label in [('rephase','R70'),('exchange','R72')]:
+            t=data['table'][key]
+            vals='|'.join(f'{t[k]:.3f}' for k in ('old','new','H','f1','loss'))
+            parts.append(f'|[{tag} {title}]({link}/report.md)|{label}|{vals}|'
+                         f'{sum(row[key]["loss"]<=5 for row in units.values())}/{len(units)}|')
+        h=data['held']
+        g=data['attr']
+        effects.append(f'|[{tag}]({link}/results/attribution.csv)|{h["delta"]:+.3f}|{h["median"]:+.3f}|'
+                       f'{g["plain"]["net"]:+.3f}|{g["white"]["net"]:+.3f}|{g["R70"]["net"]:+.3f}|{g["R72"]["net"]:+.3f}|')
+        for key,label in [('local','原局部距离'),('raw','未白化原型'),('white','白化空间'),('embedding','判别嵌入'),('combined','联合原型')]:
+            v=data['geom']['all'][key]
+            geometry.append(f'|[{tag}]({link}/results/geometry.csv)|{label}|{v["relative_gap"]:.4f}|{v["q10"]:.4f}|'
+                            f'{v["nearest"]:.3f}|{v["agreement"]:.3f}|')
+        hits=[sum(r['exchange'][k]>r['rephase'][k] for r in units.values()) for k in ('old','new','H')]
+        changes.append(f'{tag} 相对 R70 的旧类、新类、H 变化分别为 {b["old"]-a["old"]:+.3f}、'
+                       f'{b["new"]-a["new"]:+.3f}、{b["H"]-a["H"]:+.3f} 个百分点，'
+                       f'{len(units)} 个单元中分别有 {hits[0]}、{hits[1]}、{hits[2]} 个改善。'
+                       f'提前启用增强起点时，R72 的旧类损失为 {data["table"]["exchange_start"]["loss"]:.3f} 个百分点。')
+    parts.extend(changes)
+    parts.append('R73 在全部 10 个单元提高了新类召回。首批旧类保持率 94.475%，距 95% 下限差 0.525 个百分点，因此没有通过 P0，继续保留 R70 为主基线。R72 的新增原型距离作为独立接口保留，未据本次评分改选消融或重新调整阈值。')
+    parts.extend(['### 估计范围与决策路径',
+        '相同分类支持下，先改变估计域信息的身份集合，再改变辅助读出和融合。各列为联合相对仅旧类估计的旧类宏召回差，单位为百分点。第一列及中位数来自排除被测旧身份后 3 对 23 个估计身份的对照。其余列为 6 对 26 个身份。两种估计范围的增量没有直接换算关系。',
+        '|面板|留出纯核岭|折差中位数|全部身份纯核岭|加入白化混合|完整 R70|完整 R72|',
+        '|---|---:|---:|---:|---:|---:|---:|',*effects,
+        '复验中，纯核岭按全部原六类估计时的增益为 3.536 个百分点，加入白化后为 3.851。完整 R70 使用更强的起点，且组内重排直接保留当前组峰值。辅助核的组别贡献由 2.457 缩至 0.002，排序贡献由 1.394 缩至 0.160。R72 允许分歧时改变组间决策，联合估计的净增益为 0.217 个百分点，其中排序贡献 0.214，组别贡献仍只有 0.003。这个差值描述联合估计相对各自对照的作用，完整 R72 旧类平均召回仍低于 R70。',
+        '### 类间距离与已知类识别',
+        '本类距离为 p，最近错误类别的距离为 q，相对间隔为 (q−p)/(q+p)。第十百分位先在各身份内计算，再对身份和单元等权平均。最近距离识别采用独立的最近类别规则，与实际闭集首选的表现分开报告。',
+        '|面板|度量|平均相对间隔|间隔 P10|最近距离识别率 %|与主判别一致率 %|',
+        '|---|---|---:|---:|---:|---:|',*geometry,
+        '相对原局部距离，复验组联合原型距离的平均相对间隔从 0.0769 提高到 0.1358，但第十百分位从 −0.0963 降到 −0.1137。弱样本仍有错类靠近问题。几何改善不直接代表未知类拒识改善。',
+        '开发支持留一的旧类增益集中在一个身份上。每一版均使用统一规则，正式评分后再统计单个发射机对结论的影响。未读未知类样本，未用查询选择阈值或从消融中重选主版。'])
+    return parts
 
 
 def rephase_rows(root):
@@ -489,6 +545,7 @@ def render(root):
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
+             *exchange_rows(root),
              *rephase_rows(root),
              *periodic_rows(root),
              *coherent_rows(root),
@@ -602,7 +659,7 @@ def render(root):
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20','R28','R43','R48','R50','R52','R54','R57','R60','R64','R68','R70'):
+        if tag not in ('R18','R19','R20','R28','R43','R48','R50','R52','R54','R57','R60','R64','R68','R70','R72'):
             continue
         rid,_,v = item
         values = [v.get(path,{}).get(k) for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
@@ -632,7 +689,7 @@ def render(root):
               '若目标特征写成身份均值加共享偏移和类内扰动，只有新增身份时，可将任意向量加到每个身份均值并从共享偏移扣除，观测不变。类内中心化能消去身份均值与平移，因此本线优先估计类内扰动，而不从无锚定的新设备单独推断绝对平移。',
               '设每类物理支持数为 K，群体身份数为 C。在每个身份均值未知时，类内残差的合计自由度为 C(K−1)。K=1 时该量为零。固定坐标下的联合核求解与分块更新可做数值比较。若重估残差白化，则所有已注册身份必须进入新坐标重算。递推保留历史判别会引入次序效应，需与等支持的次序对照分开评估。',
               '', '## 交付记录',
-              'R18 至 R71 共登记 53 次运行，R42 为既有正式基线编号。52 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
+              'R18 至 R73 共登记 55 次运行，R42 为既有正式基线编号。54 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
               'R41、R43、R44、R46 的报告正文曾把场景 0 至 3 与相同编号的日期合并，已从原始 slices.csv 按 axis=scene 重新汇总。原预测、逐单元汇总、P0 判据和身份留出表均保持。',
               '', '## 评测范围',
               'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。当前暂停双侧恢复目标，只评测原观测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。']

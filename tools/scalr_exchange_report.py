@@ -1,0 +1,177 @@
+"""R72 known-class geometry and paired transfer attribution, from truth-last exports only."""
+from pathlib import Path
+from statistics import mean,median
+import json
+import csv
+import argparse
+
+LABELS={'revision':'R64','rephase':'R70','phase_old':'R70 仅原旧估计','blend':'双映射等权',
+        'exchange_rank':'加入距离排序','exchange':'R72','exchange_off':'R72 关闭纠错',
+        'exchange_anchor':'R72 仅原旧估计','exchange_start':'R72 增强起点'}
+GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白化核','embedding':'判别嵌入','combined':'联合原型距离'}
+
+
+def analyze(report):
+    folder=report/'results'
+    def load(name):
+        with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+    def avg(data,cols):
+        return {k:mean(float(r[k]) for r in data) for k in cols.split()}
+    tables={key:load(key) for key in ('units','summary','devices','geometry','heldout','attribution','old_repair')}
+    def at(name,n):
+        return [r for r in tables[name] if int(r['n'])==n]
+    old={r['tx'] for r in at('devices',0)}
+    out={}
+    for n in (5,10,20):
+        cols='B R old new H f1 loss internal displacement added floor'
+        s={r['arm']:avg([r],cols) for r in at('summary',n)}
+        geom=at('geometry',n)
+        attr=at('attribution',n)
+        held=at('heldout',n)
+        units={}
+        for r in at('units',n):
+            if r['arm'] in LABELS:
+                units.setdefault(r['pool']+'/'+r['rx'],{})[r['arm']]=avg([r],cols)
+        areas={}
+        for group in ['all','old','new']:
+            areas[group]={}
+            for name in GEOM:
+                rows=[r for r in geom if r['geometry']==name and
+                      (group=='all' or (int(r['class_index'])<6)==(group=='old'))]
+                if len(rows)!=len(units)*{'all':n+6,'old':6,'new':n}[group]:
+                    raise ValueError('Missing geometry cells')
+                areas[group][name]=avg(rows,'true_distance impostor gap relative_gap q10 nearest agreement rival_old')
+        groups={}
+        for method in ('plain','white','R70','R72','policy','competition'):
+            sub=[r for r in attr if r['contrast']==method]
+            if len(sub)!=len(units):
+                raise ValueError('Missing paired decomposition')
+            v=avg(sub,'rank gate net restricted lost_repair saved_repair old_to_new new_to_old')
+            for k in ('before','after'):
+                v[k]=s[sub[0][k]]['old']
+            if abs(v['after']-v['before']-v['net'])>1e-7 or abs(v['rank']+v['gate']-v['net'])>1e-7:
+                raise ValueError('Wrong attribution')
+            groups[method]=v
+        h=avg(held,'held_old held_joint delta added_delta')
+        h['median']=median(float(r['delta']) for r in held)
+        h['positive']=sum(float(r['delta'])>0 for r in held)
+        counts={}
+        for key in ('revision','phase_start'):
+            for target in ('R','C'):
+                sub=[r for r in at('old_repair',n) if r['arm']=='exchange' and
+                     r['origin']==key and r['target']==target]
+                total={k:sum(int(r[k]) for r in sub) for k in ('fixed','broken','net','count','wrong_old','to_new')}
+                if len(sub)!=len(units) or total['fixed']-total['broken']!=total['net']:
+                    raise ValueError('Incorrect old repair counts')
+                counts[key+'_'+target]=total
+        by={}
+        for r in at('devices',n):
+            if r['arm'] in ('exchange','rephase'):
+                by.setdefault(r['pool']+'/'+r['rx'],{})[r['arm'],r['tx']]=float(r['recall'])
+        new={tx for u in by.values() for _,tx in u}-old
+        def rec(method,remove):
+            values=[]
+            for u in by.values():
+                a,b=[mean(u[method,t] for t in sorted(g-{remove})) for g in (old,new)]
+                values.append((a,b,2*a*b/max(1e-12,a+b)))
+            return tuple(map(mean,zip(*values)))
+        leave=[]
+        for t in sorted(old|new):
+            leave.append([a-b for a,b in zip(rec('exchange',t),rec('rephase',t))])
+        for key in ('exchange','rephase'):
+            if max(abs(a-s[key][k]) for a,k in zip(rec(key,None),('old','new','H')))>1e-7:
+                raise ValueError('Device average mismatch')
+        out[n]=dict(table=s,units=units,geom=areas,attr=groups,held=h,repairs=counts,
+                    omission=[dict(positive=sum(d>0 for d in col),minimum=min(col)) for col in zip(*leave)])
+    return out
+
+
+PAGE="""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>WiSig · 类间距离与迁移归因</title>
+<style>
+:root{color-scheme:light;--ink:#142e3d;--soft:#526b78;--good:#006958;--bad:#a24118;--line:#dae4e5}
+body{margin:0;background:#eff4f5;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 4vw}header,section,nav{background:white;padding:20px 26px;border-radius:15px;margin:14px 0}
+header{background:#123247;color:white}small{font-weight:600;letter-spacing:2px;color:#90ddd1}
+h1{font-size:clamp(22px,3vw,32px);margin:6px 0}h2{font-size:19px;margin:0 0 8px}p{margin:6px 0;color:var(--soft)}header p{color:#cee5e9}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}select{margin-left:8px;font:inherit;border:1px solid #b4c8ce;background:white;color:var(--ink);padding:6px;border-radius:8px}
+a{color:var(--good);font-weight:bold}nav a{margin-left:auto}.wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:9px 11px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{background:#f1f6f6;font-size:13px}tr.main{background:#e5f5ef;font-weight:700}
+.pos{color:var(--good)}.neg{color:var(--bad)}#summary{font-size:16px;color:var(--ink)}
+#bars{display:grid;grid-template-columns:minmax(120px,13em) 1fr 6em;gap:10px;align-items:center;margin:16px 0}
+.rail{height:14px;background:#edf3f4;border-radius:6px}.fill{display:block;border-radius:6px;height:100%;background:#41879b}
+#bars strong{text-align:right;font-variant-numeric:tabular-nums}#decision{font-weight:700}footer{color:var(--soft);font-size:13px}
+@media(max-width:560px){main{padding:8px}section,header,nav{padding:15px}nav a{margin:0}body{font-size:14px}}
+
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}#cards div{padding:12px;background:#f4f8f8;border-radius:10px}#cards strong{display:block;font-size:26px;color:var(--ink)}
+.rail{position:relative}.rail:after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:20px;background:#869ba2}.fill{position:absolute}
+</style></head><body><main>
+<header><small>SCALR / WiSig / K = 5 / S0Q0</small>
+<h1>共享信息怎样影响类间分离和最终判别？</h1>
+<p>每次注册按当前接收机的支持重建映射。已知类单条输入，拒识关闭。</p></header>
+<nav><label>面板<select id="panel" onchange="draw()">@OPTIONS@</select></label>
+<label>累计新增<select id="n" onchange="draw()"><option value="5">5 类</option><option value="10">10 类</option><option selected value="20">20 类</option></select></label>
+<a id="link">本轮实验记录 ↗</a></nav>
+<section><h2>同条件比较</h2><div id="cards"></div>
+<p>卡片为 R72 的绝对表现，下一行是相对 R70 的百分点差。损失越小越好。</p>
+<div class="wrap"><table><thead><tr><th>方案</th><th>起点</th><th>限旧类</th><th>末轮旧类</th><th>累计新增</th><th>本批</th><th>H</th><th>宏 F1</th><th>旧类损失</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p id="counts"></p></section>
+<section><h2>共享估计的旧类增益</h2><p>按同一个面板逐步改变估计范围、分类器和融合路径。各行是联合估计相对对照的旧类宏召回差，单位为百分点。</p>
+<div id="bars"></div><p id="held"></p>
+<div class="wrap"><table><thead><tr><th>对照</th><th>参照</th><th>对比</th><th>内部差</th><th>排序贡献</th><th>组别贡献</th><th>全类净差</th></tr></thead><tbody id="bridge"></tbody></table></div>
+<p>前两行只用辅助分类器，原六类均可参与映射估计。排序与组别贡献按先后两种替换顺序平均，两列之和为全类净差。内部差仅比较原六类的相对排名。</p></section>
+<section><div class="row"><h2>最近异类分离程度</h2><label>评估身份<select id="cohort" onchange="draw()"><option value="all">全部</option><option value="old">旧类</option><option value="new">累计新增</option></select></label></div>
+<p id="geometryNote"></p><div class="wrap"><table><thead><tr><th>距离</th><th>本类</th><th>最近异类</th><th>相对间隔</th><th>间隔 P10</th><th>最近距离识别率</th><th>与分类首选一致率</th></tr></thead><tbody id="geometry"></tbody></table></div>
+<p>相对间隔 =（最近异类距离 − 真实类别距离）/ 两距离之和。负数意味着某个错误类别更近。P10 是逐身份第十百分位的平均值。不同距离量纲有别，优先比较相对间隔、下尾和识别率。</p>
+<p>已保留原局部距离和新的全类别原型距离。此处的真实类别与异类只在评分时使用，实际拒识输入只包含当前观测与已注册状态。</p></section>
+<section><h2>各接收机相对 R70 的变化</h2><div class="wrap"><table><thead><tr><th>支持池 / 接收机</th><th>旧类差</th><th>新类差</th><th>H 差</th><th>原始损失</th><th>增强起点损失</th><th>内部损失</th><th>跨组挤出</th></tr></thead><tbody id="units"></tbody></table></div>
+<p id="sensitivity"></p><a id="dist">逐类别几何统计</a> · <a id="contrib">排序和组别贡献</a> · <a id="pair">对错统计</a></section>
+<footer>分数按每个单元内类别等权平均，再对单元等权。两个池存在重复采集。各面板独立观察，未据查询结果调参。未知类别拒识性能需要独立的开集实验。</footer>
+</main><script>
+const data=@DATA@,labels=@LABELS@,geoms=@GEOM@,el=id=>document.getElementById(id),fmt=(x,d=3)=>x.toFixed(d),sg=x=>(x>0?'+':'')+fmt(x);
+const desc={plain:'全六类 · 核岭',white:'全六类 · 加白化',R70:'完整 R70',R72:'完整 R72',policy:'R72 对 R70',competition:'放开新旧竞争'};
+function diff(x){return '<td class="'+(x>0?'pos':x<0?'neg':'')+'">'+sg(x)+'</td>'}
+function draw(){
+ const p=data[el('panel').value],s=p.stages[el('n').value],a=s.table.rephase,b=s.table.exchange;
+ for(let [id,path] of Object.entries({link:'report.md',dist:'results/geometry.csv',contrib:'results/attribution.csv',pair:'results/old_repair.csv'}))el(id).href=p.ref+'/'+path;
+ el('cards').innerHTML=Object.entries({old:'旧类召回',new:'新类召回',H:'调和均值 H',loss:'损失（百分点）'}).map(([k,t])=>'<div>'+t+'<strong>'+fmt(b[k])+(k=='loss'?'':'%')+'</strong><span class="'+((b[k]-a[k])*(k=='loss'?-1:1)>0?'pos':'neg')+'">'+sg(b[k]-a[k])+'</span></div>').join('');
+ el('methods').innerHTML=Object.entries(labels).map(([k,t])=>'<tr class="'+(k==='exchange'?'main':'')+'"><td>'+t+'</td>'+['B','R','old','new','added','H','f1','loss'].map(m=>'<td>'+fmt(s.table[k][m])+'</td>').join('')+'</tr>').join('');
+ let i=s.repairs.revision_R,e=s.repairs.revision_C;
+ el('counts').textContent='相对起点，原六类内部净纠正 '+i.net+' 条。全类竞争后纠正 '+e.fixed+' 条，误改 '+e.broken+' 条，其中 '+e.to_new+' 条转到新增组。';
+ const names=['plain','white','R70','R72'],values=[['身份排除 · 核岭',s.held.delta],...names.map(k=>[desc[k],s.attr[k].net])],scale=Math.max(...values.map(q=>Math.abs(q[1])),.01);
+ el('bars').innerHTML=values.map(([k,x])=>'<span>'+k+'</span><div class="rail"><i class="fill" style="left:'+(50+Math.min(0,x/scale*49))+'%;width:'+Math.abs(x/scale*49)+'%;background:'+(x>0?'#147e70':'#b9532b')+'"></i></div><strong>'+sg(x)+'</strong>').join('');
+ el('held').textContent='身份排除对照从 '+fmt(s.held.held_old)+'% 到 '+fmt(s.held.held_joint)+'%。'+s.held.positive+'/'+(Object.keys(s.units).length*2)+' 折旧类提高，折差中位数为 '+sg(s.held.median)+' 个百分点。';
+ el('bridge').innerHTML=Object.entries(desc).map(([k,title])=>'<tr><td>'+title+'</td><td>'+fmt(s.attr[k].before)+'</td><td>'+fmt(s.attr[k].after)+'</td>'+['restricted','rank','gate','net'].map(m=>diff(s.attr[k][m])).join('')+'</tr>').join('');
+ const g=s.geom[el('cohort').value];
+ el('geometryNote').textContent='联合原型对原局部距离，最近距离识别率变化 '+sg(g.combined.nearest-g.local.nearest)+' 个百分点，相对间隔变化 '+sg(g.combined.relative_gap-g.local.relative_gap)+'。';
+ el('geometry').innerHTML=Object.entries(geoms).map(([k,t])=>'<tr class="'+(k==='combined'?'main':'')+'"><td>'+t+'</td>'+['true_distance','impostor','relative_gap','q10','nearest','agreement'].map(m=>'<td>'+fmt(g[k][m],4)+(m==='nearest'||m==='agreement'?'%':'')+'</td>').join('')+'</tr>').join('');
+ el('units').innerHTML=Object.entries(s.units).map(([k,u])=>'<tr><td>'+k+'</td>'+['old','new','H'].map(m=>diff(u.exchange[m]-u.rephase[m])).join('')+'<td>'+fmt(u.exchange.loss)+'</td><td>'+fmt(u.exchange_start.loss)+'</td><td>'+fmt(u.exchange.internal)+'</td><td>'+fmt(u.exchange.displacement)+'</td></tr>').join('');
+ el('sensitivity').textContent='每次移去一个身份的评分权重，'+s.omission[2].positive+' / '+(6+Number(el('n').value))+' 次 H 提高，最小变化为 '+sg(s.omission[2].minimum)+' 个百分点。';
+}draw()
+</script></body></html>"""
+
+
+def render(reports,output):
+    data={}
+    options=[]
+    for report in reports:
+        tag=report.name.split('-')[-1].upper()
+        ep=report.name.split('-')[-3].upper()
+        data[tag]=dict(stages=analyze(report),ref='../automation_reports/CV-SincNet/'+report.name)
+        options.append(f'<option value="{tag}">{tag} · {ep} · {"支持开发" if tag=="R72" else "开发外复验"}</option>')
+    page=PAGE.replace('@OPTIONS@',''.join(options)).replace('@DATA@',json.dumps(data,ensure_ascii=False))
+    page=page.replace('@LABELS@',json.dumps(LABELS,ensure_ascii=False)).replace('@GEOM@',json.dumps(GEOM,ensure_ascii=False))
+    output.write_text(page,encoding='utf8')
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('reports',type=Path,nargs='+')
+    p.add_argument('--html',type=Path)
+    args=p.parse_args()
+    if args.html:
+        render(args.reports,args.html)
+        raise SystemExit(0)
+    for report in args.reports:
+        print(json.dumps(analyze(report),ensure_ascii=False))

@@ -1,0 +1,5 @@
+{"at": "2026-12-27T04:31:55+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T04:32:42+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 2422453，按单元顺序的工作进程为 2422471、2422546、2422621、2422761、2422836、2422923、2423032、2423331、2423441、2423533。实际物理 GPU 为 2、3、4、5、6、7、0、1、2、3。已逐行核对配置、命令、发布目录、GPU UUID、无查询探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:36:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:36:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:36:13+00:00", "status": "ANALYZED", "note": "R73 两池五台接收机均已在预测固定后独立评分。", "evidence": ["report.md"], "row_id": null}
