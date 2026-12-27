@@ -1,0 +1,10 @@
+{"at": "2026-12-27T03:10:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T03:10:02+00:00", "status": "LOCAL_VERIFIED", "note": "9 项聚焦测试及四阶段对照独立检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:10:20+00:00", "status": "LANDED", "note": "VERIFIED。WiSig 发布包和远端编译已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:10:35+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0 的 PID、目录、命令、显存及无查询检查匹配。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:10:52+00:00", "status": "TRAINING_COMPLETE", "note": "107 维两组源比较器分别迭代 35 和 37 次，11.73 秒完成。留出预测 288、288、420。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:10:52+00:00", "status": "TRAINING_COMPLETE", "note": "VERIFIED。真实模型无查询检查通过，源拟合仅使用 L_s，保留 RX8 留出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:11:38+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条和独立评分 576 行已核实，GPU 0 预约释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:14:19+00:00", "status": "ANALYZED", "note": "六类低仰角城市复相关比模长 AUROC 高 0.231 个百分点，末轮低 0.223 个百分点。P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:14:19+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。独立状态和留出、四阶段两路预测、逐台统计和配对转移完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:14:20+00:00", "status": "ANALYZED", "note": "六类低仰角城市复相关比模长 AUROC 高 0.231 个百分点，末轮低 0.223 个百分点。P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

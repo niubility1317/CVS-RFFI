@@ -512,3 +512,19 @@ for relative in ("lora/0/state-8.npz", "wisig/1/state-4.npz"):
 [双波形 r02 全部结果](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md) · [交互表](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/compare.html) · [先拒后收明细](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/results/conversion.csv) · [缓存实测](../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/results/cache.csv)
 
 LoRa 先拒后收从 0/960 变为 11/960，最差固定未知误收增加 17.5 个百分点。WiSig 对应为 15/320 和 12.5 个百分点。两者均缺正式双 90% 证据。此接口用于独立开发，闭集联测保留 R17B。
+
+## r46 仅 WiSig 的独立周期验证
+
+[第 46 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r46/report.md) 使用原始 25 MHz、2×256 的受扰 IQ 和同包 DURA R69 输出，经 `experiments.osr.cycle_pair.extract(raw, restored, encoder)[0]` 得到 57×320 输入。编码器仍为适应前的冻结映射。提名身份及其分数均不参与注册和判定。支持不变且拒识前端不变时，可独立更换域适应或分类器，另做匹配联测。下列代码用已登记支持检查重载和单包接口。
+
+```python
+from pathlib import Path
+from experiments.osr.cycle_pair import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r46")
+model = Membership.load(root / "osr/state-26.npz")
+decision = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(decision["version"], decision["arm"], decision["margin"])
+```
+
+首次注册读取本轮 `source-paired/basis.npz` 的 table，追加时按前面独立注册的示例传入当批设备与五条支持。空间标识 `pamf-f0-2701-r69-wisig-coherence-v1`。P0 未通过。用户已将当前范围限定为 WiSig，双波形历史结果保留，第三轮双波形登记已在发布前停止。
