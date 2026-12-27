@@ -29,6 +29,10 @@ elif STUDY=="FLV":
 elif STUDY=="DMX":
     import mode_couple as q
     ROOT = b.RUNS/"20261226-phase1-iq-modecouple-wisig-lora-m8-r01"
+elif STUDY=="ZNT":
+    import channel_target as q
+    import channel_teacher
+    ROOT = b.RUNS/"20261227-phase1-iq-channelteacher-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown frame study")
 SEED = 2026122609
@@ -172,6 +176,8 @@ def fit(side,k,smoke=False):
                 cache = torch.load(ROOT/side/f"midpoint{j}.pt",map_location="cpu",weights_only=True)
                 if not torch.equal(cache[0],q.indices(train)):
                     raise ValueError("Wrong midpoint training rows")
+            if STUDY=="ZNT" and not smoke:
+                cache = channel_teacher.cache(ROOT,side,j,train,k in q.KEYS[1::2])
             total = torch.zeros(7 if STUDY=="FLV" else 6,device="cuda")
             for ix,pack in batches(train,rng):
                 y,base,x,c,t = batch(item,ix,pack)
@@ -184,6 +190,10 @@ def fit(side,k,smoke=False):
                     if STUDY=="JSP":
                         mid = q.midpoint(parent,item["data"]["y"],ix[:12]) if smoke else q.take(cache,ix).cuda()
                         target = q.teacher(k,mid,base)
+                    if STUDY=="ZNT":
+                        center = (channel_teacher.smoke(side,j,ids,item,train,parent,ix)
+                                  if smoke else channel_teacher.take(cache,ix).cuda())
+                        target = q.target(center,base)
                     loss, log = q.objective(k,z,target,base,c,t,reader,y,12)
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(net.frames.parameters(),1.,error_if_nonfinite=True)
@@ -201,14 +211,17 @@ def fit(side,k,smoke=False):
                         sample = net(y[:4])
                         torch.testing.assert_close(sample[:1],net(y[:1]),atol=.001,rtol=.001)
                         decide(ref,exact(sample),side)
-                    guard.end_reader(ref)
                     extra = {}
+                    if STUDY=="ZNT":
+                        print("REAL_CHECKPOINT_NO_QUERY_PASS",side,k,flush=True)
+                        extra = channel_teacher.build(ROOT,side,parent,reader,ids,groups,info["held_rx"],split)
+                    guard.end_reader(ref)
                     if STUDY=="JSP":
                         print("REAL_CHECKPOINT_NO_QUERY_PASS",side,k,flush=True)
                         extra = build_midpoints(side,parent,ids,groups,info["held_rx"])
                     b.save(ROOT/side/"source.json",dict(side=side, target_reads=0,U_label_reads=0,
                            reserved_MiB=torch.cuda.max_memory_reserved()//2**20,**size(net),**extra))
-                    if STUDY!="JSP":
+                    if STUDY not in ("JSP","ZNT"):
                         print("REAL_CHECKPOINT_NO_QUERY_PASS",side,size(net),flush=True)
                     return
             if not total.isfinite().all():

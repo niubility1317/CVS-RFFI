@@ -254,6 +254,8 @@ COUPLED_MODE_ARMS = tuple("DMX"+str(i) for i in range(4))
 SCREEN_ARMS += COUPLED_MODE_ARMS
 ODD_PROBE_ARMS = tuple("OPR"+str(i) for i in range(4))
 SCREEN_ARMS += ODD_PROBE_ARMS
+CHANNEL_TEACHER_ARMS = tuple("ZNT"+str(i) for i in range(4))
+SCREEN_ARMS += CHANNEL_TEACHER_ARMS
 
 
 def positions(side, ordinal, count):
