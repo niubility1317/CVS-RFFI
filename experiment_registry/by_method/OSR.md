@@ -53,6 +53,7 @@
 |独立 OSR 波形专用对照 · 镜像与三阶差分|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r45/report.md)|
 |WiSig 周期相干度与复相位的独立拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r46/report.md)|
 |WiSig 参考设备方差与少样本匹配|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r47/report.md)|
+|WiSig 只传聚合均值的星上拒识与持续注册|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r48/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|
 |通用单包拒识 · LoRa Full 与 WiSig G10 源端持续注册|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/report.md)|
 |通用动态拒识 · 正负支持与新旧库优势|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md)|

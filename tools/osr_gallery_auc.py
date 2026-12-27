@@ -63,7 +63,7 @@ def main(config):
     writer = csv.writer(sys.stdout, lineterminator='\n')
     writer.writerow(['matcher', 'cohort', 'devices', 'gallery', 'max_auc', 'win_true',
                      'win_other', 'true_vs_max'])
-    for j, name in enumerate(arms[::2]):
+    for j, name in enumerate(arms[:4:2]+arms[5::2] if cfg['verifier']=='compact_bank' else arms[::2]):
         scores = evidence[:, j]
         fixed = scores[y >= n]
         parts = np.array([list(decompose(scores[y == i], fixed, i, sizes)) for i in range(n)])

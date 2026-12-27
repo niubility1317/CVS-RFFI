@@ -1,0 +1,8 @@
+{"at": "2026-12-27T03:38:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T03:38:34+00:00", "status": "LOCAL_VERIFIED", "note": "中心更新、无训练样本和后置对照的六项测试与四阶段模拟通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:38:42+00:00", "status": "LANDED", "note": "VERIFIED。单包和远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:38:59+00:00", "status": "RUNNING", "note": "VERIFIED。聚合均值导出完成，单包探测通过，GPU 0 实际进程、路径与日志增长已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:39:38+00:00", "status": "PREDICTIONS_COMPLETE", "note": "四阶段各 1728 条独立判定已固定，历史对照后置合并，576 行评分完整，GPU 0 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:46:07+00:00", "status": "ANALYZED", "note": "VERIFIED。只传 18028 字节均值，星上 26 类存储 465798 字节。已知接收 41.99%，未知拒识 66.04%，恢复正确损失 28.21 个百分点。P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T03:46:08+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。8 个独立状态和均值包、四阶段两路预测、逐台统计和配对转移完整。无源样本和源留出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:46:08+00:00", "status": "ANALYZED", "note": "VERIFIED。只传 18028 字节均值，星上 26 类存储 465798 字节。已知接收 41.99%，未知拒识 66.04%，恢复正确损失 28.21 个百分点。P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

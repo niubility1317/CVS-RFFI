@@ -555,3 +555,24 @@ with np.load(root / "source-paired/basis.npz", allow_pickle=False) as basis:
 ```
 
 示例仅作重载检查。实际单包使用 `experiments.osr.axis_transfer.extract(raw, restored, encoder)[0]`。R17B 与拒识器仅按同一物理记录及登记集合后置对齐，分类器的候选身份不参与该拒识器的判定。原 Phase2 闭集数据保持原用途。
+
+## r48 只依赖聚合均值的星上中心库
+
+[独立小包说明](OSR_WISIG_COMPACT.md)和[完整实验报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r48/report.md)说明两条可独立使用的路径。地面只传冻结的分支均值，或完全省去该文件，初始均值在首批注册时确定。两者共用 [NumPy 入口](../experiments/osr/compact_bank.py)，均不读取逐包源记录，也不保留逐包目标支持。已部署前端权重另外计量。
+
+```python
+from pathlib import Path
+from experiments.osr.compact_bank import Bank, SPACE
+import numpy as np
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r48")
+with np.load(root / "aggregate.npz", allow_pickle=False) as f:
+    assert str(f["space"]) == SPACE
+    for n in (6, 11, 16, 26):
+        model = Bank.load(root / f"osr/aggregate-{n}.npz")
+        np.testing.assert_array_equal(model.origin, f["origin"])
+        assert model.centers.shape == (n, 4288)
+        print(len(model.names), model.centers.shape, model.mode)
+```
+
+独立压缩包在同目录 wisig-osr-compact.zip，内含代码、说明和均值。真实设备库独立存放。每阶段只需本批新增支持，以前的中心和初始半径保持原值，加入新设备后重新计算与当前邻居的距离上界。接入 R17B 时只使用拒识结果和置信余量，保留上游给出的身份。若域适应改变了特征坐标，需在新空间重新建库。

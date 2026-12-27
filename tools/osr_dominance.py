@@ -139,7 +139,7 @@ def delta(config):
         assert np.isfinite(groups).all()
         cases = [(arm, new[:, j:j+1]) for j, arm in enumerate(arms)]
         cases += [('all_new', new)]
-        cases += [('vector_'+arm, groups[:, j]) for j, arm in enumerate(arms[::2])]
+        cases += [('vector_'+arm, groups[:, j]) for j, arm in enumerate(arms[:4:2]+arms[5::2] if cfg['verifier']=='compact_bank' else arms[::2])]
         for label, z in cases:
             left = graph & conflicts(z[known], z[~known])
             joint = ''

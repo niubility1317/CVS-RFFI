@@ -42,7 +42,7 @@ def main(config):
         with np.load(root/'osr'/f'pred-{n}.npz', allow_pickle=False) as f:
             assert np.array_equal(ids, f['ids']) and list(f['arms']) == list(arms)
             h = f['evidence'].reshape(len(ids), 4, n)
-        for j, name in enumerate(arms[::2]):
+        for j, name in enumerate(arms[:4:2]+arms[5::2] if cfg['verifier']=='compact_bank' else arms[::2]):
             s = h[:, j]
             for tag, mask in (('base', y < 6), ('all', y < n)):
                 pos = s[mask, y[mask]]
