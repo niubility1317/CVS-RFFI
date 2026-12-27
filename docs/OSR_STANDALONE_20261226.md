@@ -90,6 +90,10 @@ decision = model.verify_claim(feature, name, space=SPACE)
 
 [交互报告中的条件 AUROC](OSR_R88_DEVELOPMENT.html#conditional)分别计算提名正确、提名错误两组与全体未知之间的排序。两项必要值随该阶段关闭拒识时的正确率变化。各版本仍在单接收机开发阶段，尚未达到 P0。
 
+### R110 的同包近邻
+
+[R110](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r110/report.md) 使用 [named_neighbor](../experiments/osr/named_neighbor.py) 的 `Membership`、`SPACE`、`encode` 和 `extract`。在 R87 已有六路的基础上追加 3 行原始接收路径的七路 PAMF 坐标，输入为 `164 × 320`。按注册库分别重估七路权重，无需向 R88 请求旧查询，也不依赖 R88 的进程。读取 `r110/osr/state-{n}.npz` 后，`verify_all` 返回按候选排列的 `linear_link`、`free_packet`、`same_packet` 三列，`verify_claim` 只选择给定名字的判定。
+
 ### R109 的同阶段否决
 
 [R109](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r109/report.md) 使用 [named_veto](../experiments/osr/named_veto.py) 的 `Membership`、`SPACE` 和 `r109/osr/state-{n}.npz`。输入 `161 × 320`，三列为 `linear_link`、`history_min`、`both_veto`。每个历史前缀内全局和逐名分量都为负，才会给该旧名增加一次否决。当前分数仍须非负。三列均先独立生成所有候选的分数。
@@ -129,11 +133,11 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R109 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R110 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R109 的验证入口
+### R75 至 R110 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -174,6 +178,7 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 |[R107](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r107/report.md)|`named_smooth`|`class_smooth`|分组残差平滑|
 |[R108](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r108/report.md)|`named_history`|`history_min`|历次边界交集|
 |[R109](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r109/report.md)|`named_veto`|`both_veto`|历史双负否决|
+|[R110](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r110/report.md)|`named_neighbor`|`same_packet`|同包近邻|
 
 ```python
 from pathlib import Path

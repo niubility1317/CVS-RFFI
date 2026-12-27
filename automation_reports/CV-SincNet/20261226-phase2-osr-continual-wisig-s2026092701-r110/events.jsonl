@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:08:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:08:10+00:00", "status": "PLANNED", "note": "重建 R88 归一化前的同包近邻匹配量，对照分别取峰与当前线性模型。四阶段固定原始提名。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:08:24+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:08:36+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:10:00+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:12:05+00:00", "status": "ANALYZED", "note": "VERIFIED。R110 四阶段 AUROC 82.20%、74.39%、75.73%、76.84%。同包近邻与各自取峰末轮都接对 617 条，前者多误收 3 条未知。对原始 R88 注册状态的联合相似度最大误差 1.31×10⁻⁷ 以内，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:12:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R110 四阶段 AUROC 82.20%、74.39%、75.73%、76.84%。同包近邻与各自取峰末轮都接对 617 条，前者多误收 3 条未知。对原始 R88 注册状态的联合相似度最大误差 1.31×10⁻⁷ 以内，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:12:06+00:00", "status": "ANALYZED", "note": "VERIFIED。R110 四阶段 AUROC 82.20%、74.39%、75.73%、76.84%。同包近邻与各自取峰末轮都接对 617 条，前者多误收 3 条未知。对原始 R88 注册状态的联合相似度最大误差 1.31×10⁻⁷ 以内，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

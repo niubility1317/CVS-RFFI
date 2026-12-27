@@ -7,7 +7,7 @@ from experiments.osr.score import ranking,weights
 from experiments.pamf_phase2_practical.io import read,require
 
 
-def evaluate(cfg):
+def evaluate(cfg,*,gap=False):
     runs=Path.cwd().parents[1]/'runs'
     run=runs/cfg['run_id']
     status=read(run/'summary/status.json')
@@ -39,7 +39,7 @@ def evaluate(cfg):
                             and np.array_equal(f['score'][:,:7]>=0,original['score'][:,[0,1,2,3,4,5,7]]>=0),
                             'Unpaired R104 fields or decision controls')
                 fields.extend(('split_power','split_closure'))
-            if cfg['predictive_model']=='named_hull':
+            if cfg['predictive_model'] in ('named_hull','named_neighbor'):
                 old=runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r99')
                 with np.load(old/'osr'/f'pred-{n}.npz') as original:
                     require(str(original['split'])==sid and np.array_equal(original['ids'],ids)
@@ -47,11 +47,29 @@ def evaluate(cfg):
                             and np.allclose(f['score'][:,:6],original['score'][:,[0,1,2,3,4,7]],rtol=1.e-9,atol=1.e-9)
                             and np.array_equal(f['score'][:,:6]>=0,original['score'][:,[0,1,2,3,4,7]]>=0),
                             'Unpaired R99 decision controls')
-                require(z.shape==(len(y),8,n) and np.all(z[:,7]>=z[:,6]-1.e-10),'Infeasible hull scores')
-                z=np.concatenate((z,(z[:,7]-z[:,6])[:,None]),axis=1)
-                fields=['spectrum','pamf','hull_mean','hull_joint','hull_gain']
+                if cfg['predictive_model']=='named_hull':
+                    require(z.shape==(len(y),8,n) and np.all(z[:,7]>=z[:,6]-1.e-10),'Infeasible hull scores')
+                    z=np.concatenate((z,(z[:,7]-z[:,6])[:,None]),axis=1)
+                    fields=['spectrum','pamf','hull_mean','hull_joint','hull_gain']
+                else:
+                    fields=['spectrum','pamf','free_packet','same_packet']
             require(z.shape==(len(y),4+len(fields),n) and np.isfinite(z).all(),'Unexpected physical fields')
         hit=pred==y
+        if gap:
+            require(fields[-2:]==['free_packet','same_packet'],'Need matched and independent packet fields')
+            pick=z[np.arange(len(y)),6:,pred]
+            for group,mask in groups.items():
+                for role,sel in [('hit',hit),('miss',(y<n)&~hit),('unknown',y>=n)]:
+                    a,b=pick[mask&sel].T
+                    if not len(a):
+                        out.append(dict(n=n,subset=group,role=role,count=0,equal=0,joint_larger=0,
+                                        correlation=None,abs_mean=None,abs_p90=None))
+                        continue
+                    corr=float(np.corrcoef(a,b)[0,1]) if len(a)>1 and np.std(a)>0 and np.std(b)>0 else None
+                    out.append(dict(n=n,subset=group,role=role,count=len(a),
+                        equal=int((a==b).sum()),joint_larger=int((b>a).sum()),correlation=corr,
+                        abs_mean=float(abs(a-b).mean()),abs_p90=float(np.percentile(abs(a-b),90))))
+            continue
         for group,mask in groups.items():
             k,u=weights(y,mask&(y<n)),weights(y,mask&(y>=n))
             for name,field in zip(fields,z[:,[0,1,*range(6,z.shape[1])]].transpose(1,0,2),strict=True):
@@ -67,4 +85,5 @@ def evaluate(cfg):
 
 
 if __name__=='__main__':
-    print(json.dumps(evaluate(read(sys.argv[1])),allow_nan=False))
+    require(sys.argv[2:] in ([],['--gap']),'Unexpected arguments')
+    print(json.dumps(evaluate(read(sys.argv[1]),gap=len(sys.argv)>2),allow_nan=False))
