@@ -132,6 +132,13 @@ def decisions(d,name):
         geometry=(None,get('white'),None,get('four'))
         if name=='rephase':
             out=core.advance(*args,correct_old=True)
+        elif name in ('neighbor','neighbor_gate','neighbor_rank','neighbor_free','neighbor_static'):
+            k=out.shape[1]
+            z=get('emb')
+            out=renew.advance(*args,get('old'),geometry,get('pamf'),'align',response=(z,get('simplex')))
+            local=get('conditional_old' if name=='neighbor_static' else 'conditional_joint')
+            renew.near.update(out,k,base.shape[1],.5*(get('joint')+get('old')),get('z')+get('drift')+get('map'),
+                              get('pamf'),z,(get('physical'),get('matched'),local),name)
         elif name=='concord':
             out=cc.advance(*args,get('old'),geometry,name)
         else:
