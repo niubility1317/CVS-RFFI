@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:11:20+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:11:21+00:00", "status": "PLANNED", "note": "冻结 R76 对照、总体与分模板似然比及前后误收风险。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:11:27+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:11:43+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0 子进程 2888208、CWD、实参和日志增长已核实，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:12:12+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:16:11+00:00", "status": "ANALYZED", "note": "VERIFIED。分模板主版末轮 A 43.75%、R 77.50%、H 55.93%。72 列全局单调组合在已知约束下至少误收 240 条，目标至多 48 条。P0 未达。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:16:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。状态重放、177 行模板迁移、180 行等误收比较、72 行整数流证据和 3564 个跨轮选择已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:16:11+00:00", "status": "ANALYZED", "note": "VERIFIED。分模板主版末轮 A 43.75%、R 77.50%、H 55.93%。72 列全局单调组合在已知约束下至少误收 240 条，目标至多 48 条。P0 未达。", "evidence": ["results/metrics.csv"], "row_id": null}
