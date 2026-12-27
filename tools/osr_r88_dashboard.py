@@ -1,0 +1,108 @@
+"""Rebuild the offline comparison of frozen R88 WiSig practical development runs."""
+import csv
+import json
+from pathlib import Path
+
+SERIES='20261226-phase2-osr-continual-wisig-s2026092701-r'
+REFERENCE='20261227-phase2-osr-clean-r88-wisig-s2026092701-r01'
+METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','留设备预测比'),
+         ('R71',71,'local_joint','设备方差与共同身份'),('R72',72,'dual_span','子带覆盖'),
+         ('R73',73,'conditional_gain','条件覆盖增量')]
+FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
+
+
+def rows(path):
+    with path.open(encoding='utf-8-sig') as f:
+        return list(csv.DictReader(f))
+
+
+def build(root):
+    directory=root/'automation_reports/CV-SincNet'
+    output=[]
+    reference={}
+    for label,number,arm,name in METHODS:
+        folder=directory/(SERIES+str(number))/'results'
+        status=json.loads((folder/'status.json').read_text(encoding='utf8'))
+        if not status['complete'] or status['classifier_ref']!=REFERENCE or status['costs']['practical']['module']!='R88/neighbor':
+            raise ValueError('Missing matched R88 practical nominations')
+        data=[]
+        devices=[]
+        for r in rows(folder/'metrics.csv'):
+            if r['arm']!=arm or r['path']!='practical':
+                continue
+            key=(r['subset'],int(r['n']))
+            signature=(int(r['known']),int(r['unknown']),float(r['B']))
+            if reference.setdefault(key,signature)!=signature:
+                raise ValueError('Unmatched development population')
+            data.append(dict(n=key[1],group=key[0],known=signature[0],unknown=signature[1],
+                             **{k:float(r[k]) if r[k] else None for k in FIELDS}))
+        if len(data)!=36 or len({(r['n'],r['group']) for r in data})!=36 or len(reference)!=36:
+            raise ValueError('Missing stage or group')
+        for v in rows(folder/'devices.csv'):
+            if v['arm']==arm:
+                devices.append([int(v['n']),v['tx'],v['role'],*[round(float(v[k])*int(v['count']))
+                                 if v[k] else None for k in ('B','A','R')]])
+        if len(devices)!=144:
+            raise ValueError('Incomplete device records')
+        output.append(dict(label=label,method=name,data=data,devices=devices,link='../automation_reports/CV-SincNet/'+
+                           (REFERENCE if label=='R67' else SERIES+str(number))+'/compare.html'))
+    text=PAGE.replace('__DATA__',json.dumps(output,ensure_ascii=False,separators=(',',':'),allow_nan=False))
+    (root/'docs/OSR_R88_DEVELOPMENT.html').write_text(text,encoding='utf8',newline='\n')
+
+
+PAGE="""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R88 开集联测 · WiSig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#173649;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:1190px;margin:auto;padding:32px 20px}h1{margin:6px 0 8px;line-height:1.35;font-size:clamp(23px,4vw,35px)}
+h2{margin:0 0 10px;font-size:19px}p{margin:8px 0;color:#4a6474}
+section{background:white;border-radius:12px;border:1px solid #dbe5e6;padding:20px;overflow:auto;margin:16px 0}
+header{border-left:5px solid #217d73;padding-left:18px}small{color:#376a75;font-weight:600;letter-spacing:2px}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:22px}
+select{border:1px solid #b9ccd0;background:white;font:inherit;color:inherit;padding:7px 10px;border-radius:6px;margin-left:5px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:9px;border-bottom:1px solid #e5ecee}th{font-size:13px;color:#465f70;background:#edf3f5}
+td:first-child,th:first-child{text-align:left}tr.selected{background:#dff4ed}tr:hover{background:#f4f8fa}a{color:#126869}
+i{display:inline-block;height:8px;background:#3174a2;border-radius:3px;max-width:110px}tr.selected i{background:#168275}
+small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.neg{color:#aa480f}
+#headline{background:#143747;color:#e6f5f2;padding:16px;border-radius:9px;margin:16px 0}
+</style><main><header><small>WISIG　/　RX 1-20　/　PRACTICAL</small>
+<h1>持续注册后，哪些设备更容易被误拒？</h1>
+<p>域适应及增量注册固定使用 R88。五种拒识方法按同一批支持和查询配对，每次注册只增加合法的 5-shot 支持。</p></header>
+<nav><label>已注册<select id="stage"><option>6</option><option>11</option><option>16</option><option selected>26</option></select></label>
+<label>分组<select id="scope"></select></label><label>重点方法<select id="method"></select></label>
+<label>趋势指标<select id="metric"></select></label></nav>
+<div id="headline"></div>
+<section><h2>同阶段对照</h2><div id="scores"></div><p>数值为设备宏平均百分比。正确损失为关闭拒识时的正确率减去正确接收率，单位为百分点。H 取正确接收与未知拒识的调和平均。点击编号查看完整记录。</p></section>
+<section><h2>四次注册的变化</h2><div id="trend"></div><p>联合成功要求同一条记录在注册前被拒、注册后通过且身份正确。固定未知为全程未注册的 10 台。</p></section>
+<section><h2>逐设备变化 · 全部查询</h2><p>下表仅随重点方法和注册数切换。每台 48 条。已知设备比较正确接收数，未知设备比较正确拒识数。按相对 R67 的变化从低到高排列。</p><div id="devices"></div></section>
+<small class="note">03/08 登记，03/15 与 03/23 查询。仅一台接收机、一个模型种子和一次登记顺序。开发结果用于诊断，未通过 P0 时保留全部负结果。</small></main>
+<script>
+const series=__DATA__, $=id=>document.getElementById(id);
+const fmt=v=>v==null?'—':(100*v).toFixed(2), metrics={H:'开集 H',A:'正确接收',C:'已知接收',R:'未知拒识',loss:'正确损失',W:'接收错认',auc:'AUROC',oscr:'OSCR',joint:'联合成功',permanent_reject:'固定未知拒识',near_reject:'近邻拒识'};
+const options=(id,a)=>a.forEach(([v,l])=>$(id).add(new Option(l,v)));
+options('method',series.map(s=>[s.label,s.label+' '+s.method]));$('method').value=series.at(-1).label;
+options('metric',Object.entries(metrics));options('scope',[...new Set(series[0].data.map(r=>r.group))].map(v=>[v,v==='all'?'全部':v]));$('scope').value='all';
+function table(id,title,rows,key){
+ $(id).innerHTML='<table><thead><tr>'+title.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,...r])=>'<tr class="'+(k===key?'selected':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function update(){
+ const n=+$('stage').value,g=$('scope').value,m=$('method').value,k=$('metric').value;
+ const row=(s,t=n)=>s.data.find(r=>r.n===t&&r.group===g),selected=series.find(s=>s.label===m),r=row(selected);
+ const link=s=>'<a href="'+s.link+'">'+s.label+'</a> '+s.method;
+ const delta=x=>'<b class="'+(x>=0?'pos':'neg')+'">'+(x>0?'+':'')+x+'</b>';
+ $('headline').textContent=m+'　·　已知 '+r.known+' 条，未知 '+r.unknown+' 条。R88 闭集正确率 '+fmt(r.B)+'%。'+(r.C>=.90&&r.R>=.90&&r.loss<=.02?'该分组满足三项要求。':'该分组未同时达到已知接收 90%、未知拒识 90% 和正确损失至多 2 个百分点。');
+ table('scores',['拒识版本','已知接收','正确接收','未知拒识','接收错认','正确损失','开集 H','AUROC','OSCR','H 差值'],series.map(s=>{let q=row(s);return [s.label,link(s),...[q.C,q.A,q.R,q.W,q.loss,q.H,q.auc,q.oscr].map(fmt),delta(fmt(q.H-row(series[0]).H))]}),m);
+ table('trend',[metrics[k],'6 台','11 台','16 台','26 台'],series.map(s=>[s.label,link(s),...[6,11,16,26].map(t=>{let v=row(s,t)[k];return v==null?'—':'<i style="width:'+Math.round(110*v)+'px"></i>　'+fmt(v)})]),m);
+ const roles={old:'初始已知',batch:'本批新增',history:'历史新增',future:'未来注册',permanent:'全程未知'};
+ const base=series[0].devices.filter(a=>a[0]===n);
+ let records=selected.devices.filter(a=>a[0]===n).map(a=>{let b=base.find(v=>v[1]===a[1]),old=b[4]??b[5],now=a[4]??a[5];return [now-old,a[1],roles[a[2]],a[3]??'—',old,now,delta(now-old),a[3]==null?'—':a[3]-now]});
+ table('devices',['设备','角色','闭集正确','R67','当前方法','净变化','判对但被拒'],records.sort((a,b)=>a[0]-b[0]),null);
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=update);update();
+</script></html>"""
+
+
+if __name__=='__main__':
+    build(Path(__file__).resolve().parents[1])

@@ -2,7 +2,9 @@
 
 本阶段定位 **26 类下“已知但提名错误”与“未注册”的混淆**，并检验在同条查询上限制注册后新增误收的办法。当前 [独立拒识器](OSR_STANDALONE_20261226.md) 在没有身份提名时完成判定。域适应与注册现用 SCALR R88。[R88 配对联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)单列。此前的 R17B、R42 与 R20 均保留原始版本。结论来自已曝光的单接收机开发面板。P0 仍未通过。
 
-[交互总表](OSR_DEVELOPMENT_20261226.html) 按原始受扰、双路 DURA、日期、信道和注册阶段查看。各行的 B、C、A、R、H、AUROC 和 OSCR 使用同一模型和同一工作点。表中正确接收是全体已知里既接受又认对的比例。
+[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R73。下方为旧版研究记录。
+
+[历史交互总表](OSR_DEVELOPMENT_20261226.html) 按原始受扰、双路 DURA、日期、信道和注册阶段查看。各行的 B、C、A、R、H、AUROC 和 OSCR 使用同一模型和同一工作点。表中正确接收是全体已知里既接受又认对的比例。
 
 ## 截至 r69 的经验教训与研发取舍
 
@@ -588,4 +590,10 @@ R21 至 R54 共 34 轮，在相同 26 类、恢复路提名、相同跨日查询
 
 [本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/report.md)用原始、DURA 及双路局部频域投影检验已知设备均值子空间对单包的解释力。R67 重新前向的四轮分数与原值完全相同。双路修正末轮 H 56.63%，少接对 16 条、多误收 11 条。校准期模拟未知上的子带 AUROC 为 65.70%，实际未知上为 53.64%。
 
-[同包前后差分](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/results/span_gains.csv)显示，末批新增和全程未知的双路子带 AUROC 从注册后绝对量的 47.09% 提升到增量的 66.91%。但 11→16 台时从 62.62% 降至 54.72%。下一步检验在同一中心和度量下仅计算新设备的条件覆盖增长，区别观测本身容易被解释与新增设备确实提供新证据。
+[同包前后差分](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/results/span_gains.csv)显示，末批新增和全程未知的双路子带 AUROC 从注册后绝对量的 47.08% 提升到增量的 66.91%。但 11→16 台时从 62.62% 降至 54.72%。下一步检验在同一中心和度量下仅计算新设备的条件覆盖增长，区别观测本身容易被解释与新增设备确实提供新证据。
+
+## r73 条件覆盖增量与负修正加权
+
+[本轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r73/report.md)将设备子带增量分为直接前后差和固定同一度量的新中心条件增益。在 16 台时相对 R67 少误收 32 条，多接对 1 条，H 提升 1.71 个百分点。到末轮，固定未知误收从 169 条降为 158 条，正确接收同时减少 17 条。H 增量只有 +0.052 个百分点，[配对重采样](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r73/results/paired_bootstrap.csv)的 95% 区间跨零，保留 R67 基准。
+
+[逐对符号分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r73/results/growth_order.csv)发现，末批对全程未知的条件增量 AUROC 在乘以本批身份权重前为 64.03%，之后为 52.61%。双方均为负修正的配对贡献 −11.50 个百分点。更高的本批权重会放大本批已知样本的负修正。下一轮需检验去除乘法以及分别对两项证据保持单调的组合，并保留首次注册的独立检查。

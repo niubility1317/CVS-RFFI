@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:37:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:38:42+00:00", "status": "PLANNED", "note": "固定绝对覆盖、直接增量和共同几何条件增量三组修正，首次注册统一保留 R67。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:38:49+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:39:08+00:00", "status": "RUNNING", "note": "VERIFIED。已核对控制器与子进程、物理 GPU 0、目录、实际命令、日志增长和无查询检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:40:42+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:43:25+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 R 提高 2.29 个百分点，A 降低 1.36 个百分点，H 增量 +0.052 个百分点，设备重采样区间跨零。负修正加权引起排序损失，保留 R67，P0 未达。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:43:26+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四轮状态重载、288 交互组合、120 个固定组、两份 27 行证据分解及 12 条配对区间均已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:43:26+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 R 提高 2.29 个百分点，A 降低 1.36 个百分点，H 增量 +0.052 个百分点，设备重采样区间跨零。负修正加权引起排序损失，保留 R67，P0 未达。", "evidence": ["results/metrics.csv"], "row_id": null}
