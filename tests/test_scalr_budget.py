@@ -35,7 +35,8 @@ def test_blocks_and_reverse():
 
 
 @pytest.mark.parametrize('k',[1,5,10])
-def test_physical_prefix_and_reload(k,tmp_path):
+@pytest.mark.parametrize('readout',['spectral','neighbor'])
+def test_physical_prefix_and_reload(k,tmp_path,readout):
     rng = np.random.default_rng(173)
     names = tuple(map(str,range(8)))
     rule = json.loads(json.dumps(dict(fixed(),ridge=.001)))
@@ -51,8 +52,8 @@ def test_physical_prefix_and_reload(k,tmp_path):
             reused = ids[rows].copy()
             reused[0] = ids[0]
             with pytest.raises(ValueError):
-                Budget.extend(state,k,names[lo:hi],x,y[rows],reused,rule,str(hi))
-        state = Budget.extend(state,k,names[lo:hi],x,y[rows],ids[rows],rule,str(hi))
+                Budget.extend(state,k,names[lo:hi],x,y[rows],reused,rule,str(hi),readout=readout)
+        state = Budget.extend(state,k,names[lo:hi],x,y[rows],ids[rows],rule,str(hi),readout=readout)
         state.save_delta(tmp_path,x,y[rows],ids[rows])
         scores = state.evaluate(query)
         np.testing.assert_allclose(scores[0],state.predict_one(subset(query,slice(0,1)))['scores'],atol=1e-8)
@@ -61,8 +62,22 @@ def test_physical_prefix_and_reload(k,tmp_path):
         assert details['arrival_start']==(lo or None) and not details['rejection_enabled']
         assert details['block_raw_scores'].shape==(max(1,k//5),hi)
         assert details['local_distances'].shape==(hi,)
-        if lo:
+        if readout=='neighbor' and k==5:
+            np.testing.assert_allclose(scores[0],state.blocks[0].predict_one(subset(query,slice(0,1)))['scores'],atol=1e-8)
+        if lo and readout=='spectral':
             np.testing.assert_allclose(np.ptp(scores[:,:lo]-before,axis=1),0.,atol=1e-8)
         before = scores
     loaded = Budget.load(tmp_path,n=2)
     np.testing.assert_allclose(loaded.evaluate(query),scores,atol=1e-8)
+
+
+@pytest.mark.parametrize('prefix',['','fresh_'])
+def test_r88_panel(prefix):
+    file = Path(__file__).resolve().parents[1]/'configs'/f'pamf_phase2_scalr_{prefix}neighbor_grid_20261227.json'
+    cfg = json.loads(file.read_text())
+    run.check(cfg)
+    bad = dict(cfg['units'][0],splits=cfg['units'][0]['splits'][:1]*5)
+    for patch in (dict(readout='spectral'),dict(restoration=True),dict(paths=['S1Q1']),dict(published='wrong'),
+                  dict(units=cfg['units'][:-1]),dict(units=[bad,*cfg['units'][1:]]),dict(seed=0)):
+        with pytest.raises(ValueError):
+            run.check(dict(cfg,**patch))

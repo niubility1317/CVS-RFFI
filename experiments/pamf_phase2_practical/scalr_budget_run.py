@@ -16,11 +16,21 @@ from .scalr_shared_run import bindings, context, mapping, matched, task_dir
 
 def check(cfg):
     units = cfg['units']
+    method = cfg.get('readout','spectral')
+    if cfg['seed']==2026092701:
+        pools,episode,receivers = ('P01',),'MIX03',('1-1','14-7')
+        control = '20261227-phase2-scalr-neighbor-mix03-s2026092701-r88' if method=='neighbor' else '20261226-phase2-scalr-spectral-mix03-s2026092701-r43'
+    else:
+        require(cfg['seed']==2026092702 and method=='neighbor','Wrong budget seed')
+        pools,episode,receivers = ('P02','P03'),'MIX02',('2-1','20-1','7-14','7-7','8-8')
+        control = '20261227-phase2-scalr-neighbor-mix02-s2026092702-r89'
+    expected = {(p,episode,rx,k) for p in pools for rx in receivers for k in (1,5,10,20)}
     require(cfg['solver']=='budget' and cfg['paths']==['S0Q0'] and cfg.get('restoration') is False
-            and cfg['seed']==2026092701 and tuple(cfg['sessions'])==SESSIONS
-            and len(units)==8 and {(u['pool'],u['episode'],u['rx'],u['k']) for u in units}==
-            {('P01','MIX03',rx,k) for rx in ('1-1','14-7') for k in (1,5,10,20)}
-            and all(len(u['splits'])==len(SESSIONS) for u in units),'Wrong raw budget matrix')
+            and method in ('spectral','neighbor') and cfg['published']==control
+            and tuple(cfg['sessions'])==SESSIONS and len(units)==len(expected)
+            and {(u['pool'],u['episode'],u['rx'],u['k']) for u in units}==expected
+            and all(len(u['splits'])==len(set(u['splits']))==len(SESSIONS) for u in units),
+            'Wrong raw budget matrix')
 
 
 def folder(root,u):
@@ -48,7 +58,7 @@ def control(cfg,rt,u,spec,capsule):
     require(done['seed']==cfg['seed'] and done['path']=='S0Q0' and done['capsule_id']==capsule
             and done['truth_read'] is False and done['query_fit'] is False,'Unmatched K5 control')
     row, = [r for r in done['rows'] if r['split_id']==spec['split_id'] and r['n']==spec['new_count']]
-    return row['files']['spectral']
+    return row['files'][cfg.get('readout','spectral')]
 
 
 def predict(config,index,path):
@@ -72,7 +82,8 @@ def predict(config,index,path):
 
     def register(prev,new_names,f,y,ids,sid,n,order,seconds):
         start = perf_counter()
-        state = Budget.extend(prev,k,new_names,f,y,ids,fixed,cfg['run_id']+'/'+order+'/'+sid+'/'+str(n))
+        state = Budget.extend(prev,k,new_names,f,y,ids,fixed,cfg['run_id']+'/'+order+'/'+sid+'/'+str(n),
+                              readout=cfg.get('readout','spectral'))
         fit_s = perf_counter()-start
         size = state.save_delta(out/order,f,y,ids)
         cumulative[order] += size

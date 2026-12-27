@@ -105,14 +105,17 @@ def score(config):
     for r in units:
         blocks[r['k'],r['n'],r['arm']].append(r)
     summary = []
+    expected = {(u['pool'],u['episode'],u['rx']) for u in cfg['units']}
     for (k,n,arm),values in sorted(blocks.items()):
-        require(len(values)==2 and {r['rx'] for r in values}=={'1-1','14-7'},'Missing receiver')
-        common = set(values[0]).intersection(values[1])-set(ident)-{'n','arm'}
-        summary.append(dict(k=k,n=n,arm=arm,units=2,**{a:float(np.mean([r[a] for r in values]))
+        require(len(values)==len(expected) and {(r['pool'],r['episode'],r['rx']) for r in values}==expected,
+                'Missing pool or receiver')
+        common = set.intersection(*(set(v) for v in values))-set(ident)-{'n','arm'}
+        summary.append(dict(k=k,n=n,arm=arm,units=len(values),**{a:float(np.mean([r[a] for r in values]))
                 for a in sorted(common) if all(r[a] is not None for r in values)}))
     for name,rows in [('units',units),('devices',devices),('retention',groups),('paired',pairs),('slices',slices),
                       ('costs',costs),('summary',summary)]:
         csv_file(out,name+'.csv',rows)
-    write(out/'verdict.json',dict(status='SCORED',receiver_budget_rows=len(cfg['units']),scope='P2 raw, P01 MIX03',
+    write(out/'verdict.json',dict(status='SCORED',receiver_budget_rows=len(cfg['units']),
+        scope='P2 raw, '+','.join(sorted({p+' '+e for p,e,_ in expected})),readout=cfg.get('readout','spectral'),
         paired_stages=sum(r['arm']=='forward' for r in units),reverse_endpoints=sum(r['arm']=='reverse' for r in units),
         total_final_queries=sum(r['count'] for r in units if r['arm']=='forward' and r['n']==20)))

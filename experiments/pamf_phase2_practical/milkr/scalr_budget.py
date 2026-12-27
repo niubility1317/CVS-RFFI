@@ -68,9 +68,12 @@ class Budget:
     rule: dict
     blocks: tuple
     version: str
+    readout: str = "spectral"
 
     @classmethod
-    def extend(cls,previous,k,names,mapped,labels,ids,rule,version):
+    def extend(cls,previous,k,names,mapped,labels,ids,rule,version,*,readout="spectral"):
+        if readout not in ("spectral","neighbor") or (previous and previous.readout!=readout):
+            raise ValueError("Inconsistent budget readout")
         nold = len(previous.names) if previous else 0
         if (previous and (previous.k!=k or previous.rule!=rule or previous.version==version)
                 or not previous and len(names)!=6 or set(names).intersection(previous.names if previous else ())
@@ -87,7 +90,11 @@ class Budget:
                 raise ValueError('Support already registered')
         if k==1:
             prior = previous.blocks if previous else ()
-            value = One.add(mapped,labels,ids,rule,prior[-1] if prior else None)
+            model = One
+            if readout=='neighbor':
+                from .scalr_neighbor_one import OneNeighbor
+                model = OneNeighbor
+            value = model.add(mapped,labels,ids,rule,prior[-1] if prior else None)
             blocks = prior+(value,)
         else:
             result = []
@@ -97,12 +104,18 @@ class Budget:
                 if previous:
                     state = previous.blocks[j].append(*data,version=stage)
                 else:
-                    state = Registration.start(*data,path='S0Q0',version=stage,fixed=rule,readout='spectral')
+                    state = Registration.start(*data,path='S0Q0',version=stage,fixed=rule,readout=readout)
                 result.append(state)
             blocks = tuple(result)
-        return cls(k,(previous.names if previous else ())+tuple(names),rule,blocks,version)
+        return cls(k,(previous.names if previous else ())+tuple(names),rule,blocks,version,readout)
 
     def evaluate(self,mapped):
+        if self.k==1 and self.readout=='neighbor':
+            x = spectral.wave.project(mapped['observed_iq'])
+            out = base = prior = None
+            for state in self.blocks:
+                out,base,prior = state.step(mapped,x,out,base,prior)
+            return out
         if self.k==1:
             out = None
             for state in self.blocks:
@@ -112,7 +125,12 @@ class Budget:
         for state in self.blocks:
             banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
             args = tuple(zip(banks,state.frontiers,strict=True))
-            predictions.append(spectral.infer(state.methods,args,mapped)[0]['spectral'])
+            if self.readout=='neighbor':
+                from . import scalr_renew
+                values = scalr_renew.infer(state.methods,args,mapped,only='neighbor',primary='neighbor')
+                predictions.append(values[0]['neighbor'])
+            else:
+                predictions.append(spectral.infer(state.methods,args,mapped)[0]['spectral'])
         return np.mean(predictions,axis=0)
 
     def predict_one(self,mapped):
@@ -136,7 +154,7 @@ class Budget:
         n = len(self.names)-6
         path = folder/f'support-{n}.npz'
         with path.open('xb') as stream:
-            np.savez_compressed(stream,k=self.k,names=self.names,rule=json.dumps(self.rule),version=self.version,
+            np.savez_compressed(stream,k=self.k,readout=self.readout,names=self.names,rule=json.dumps(self.rule),version=self.version,
                                 y=labels,ids=np.asarray(ids).astype(str),**{'f_'+k:v for k,v in features.items()})
         return path.stat().st_size
 
@@ -158,6 +176,7 @@ class Budget:
                     raise ValueError('Replay class table mismatch')
                 f = {key[2:]:z[key] for key in z.files if key.startswith('f_')}
                 state = cls.extend(state,int(z['k']),names[len(old):],f,z['y'],z['ids'],
-                                   json.loads(z['rule'].item()),z['version'].item())
+                                   json.loads(z['rule'].item()),z['version'].item(),
+                                   readout=z['readout'].item() if 'readout' in z else 'spectral')
             if count==n:
                 return state

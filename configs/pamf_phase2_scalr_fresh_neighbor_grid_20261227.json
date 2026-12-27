@@ -1,0 +1,588 @@
+{
+  "run_id": "20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092702,
+  "sessions": [
+    0,
+    2,
+    5,
+    10,
+    20
+  ],
+  "paths": [
+    "S0Q0"
+  ],
+  "restoration": false,
+  "solver": "budget",
+  "primary": "forward",
+  "published": "20261227-phase2-scalr-neighbor-mix02-s2026092702-r89",
+  "units": [
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "0961a2888ddad2909d156268",
+        "49c6097eaa510992570a7237",
+        "5f6b207b3a189124ecd97f00",
+        "e7ec2e3796cec21463d1b386",
+        "49fc7beec8bfbc4bc6d798b4"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+      "k": 20
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "198761d703b48c600ddee4f8",
+        "7d2764468c907a41ed1f52c9",
+        "d1117695f1477ce2f14c2965",
+        "10737f6cc9ba923aec7a8da9",
+        "8acbe10403cb60b2ee348099"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+      "k": 20
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "728aa1be9fea0446ab2a31d4",
+        "5708f8dc6a4c8d1442231930",
+        "b0761c70ba2d715bf515f5ab",
+        "4a5d27ddeaa3e78f5e044e89",
+        "fba401a6e8988417210abfbd"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+      "k": 20
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "ff6f49d58547fe7f224bb553",
+        "5557f83cfdd4d211eaafe6c2",
+        "181fc28be8feaaa26502e27c",
+        "4183044aac48a570e94fe956",
+        "f659afa177a89f473aa7425b"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+      "k": 20
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "2b6e87edd0af1f26d86de927",
+        "7c01dca6158e14a08dbcd1a4",
+        "fe8e25347f1090590abc634a",
+        "4c81548f13ae8d4fc423bfa4",
+        "1faaee50d4d5782bb9e3a2b0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+      "k": 20
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "e5f6add6db83d6cff335b0de",
+        "c332085515568f13866c7027",
+        "7fef35b241b68ead7ceaf413",
+        "8db6d41bc1fa7c4a3fb8babf",
+        "7ff56781477c92120b9834c0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+      "k": 20
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "13b3430e2bfa7b0eb6b7b49a",
+        "0cc860fee8d1662038cc19cf",
+        "6a6f0a4536cbb3680bec0dcb",
+        "8d10841892f9fe74f9764891",
+        "08ccb1a7feeffa419dbd1bf0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+      "k": 20
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "28e5720c3be80e1bd3d6fa5e",
+        "5bae1f90447e09569115842b",
+        "1e6df0c75011047c7990b5e8",
+        "3ca58bf80e477a3db4fc18cd",
+        "e001e980620b51a0907a5957"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+      "k": 20
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "69243bd235d2800a7668e2f2",
+        "2133c4df2bfb39ffb6e69dd7",
+        "9d53f77969d6334a288fb867",
+        "affa07e2b820f5d56755283d",
+        "ed02e5beab4049d2131fe15a"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+      "k": 20
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "b82962505477fae2e4dae28d",
+        "d787899706a639a2da6689aa",
+        "7d663bde359c26e632eaedd4",
+        "88469e2e2c71df41c5a77944",
+        "cedb3fa709669c2e78397a47"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+      "k": 20
+    },
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "771fc49eb0fcbf3d7b1637f5",
+        "2fb41005202ef4edf8c000d4",
+        "9eae2ae4c82ca7cb9ea2008a",
+        "bb6b7389e6bfc6ed1678b5a0",
+        "0fdd1654f3409bd25f06597b"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+      "k": 10
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "9e2fc6e57dcc392f717179f2",
+        "fd11e1f7b7c94a308d4cfa7c",
+        "ca6fddb9d04e5c29bf20bb5d",
+        "a704413abe5011d29386f1ab",
+        "77911a5858501b2de0877ae0"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+      "k": 10
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "f49967b969ce8662ce7617f5",
+        "5c322c8bb410d37466318b83",
+        "cfd663445c98bfdb934eaadc",
+        "24886245880e4c1b519c9e02",
+        "abbc48c85b9fefae54c1c3e7"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+      "k": 10
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "622cd7aea0b278fea0f5b1d4",
+        "bb390277c8ef1cc29212ee5e",
+        "6942ce4a75241fcdec344256",
+        "dbad1477a95e847a26593a71",
+        "3ffcc409f8bee73592401805"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+      "k": 10
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "f27df5f2152a613c5c3b58d4",
+        "d7d1bf2877e446929a20296c",
+        "6412df14cf51b684289284cc",
+        "5e4ec33821112c513b2a905b",
+        "f6c01bfff515de38746ada84"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+      "k": 10
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "107cc138049c0b46a20fedb7",
+        "ba66bdf4ea7fecf53a4766f1",
+        "73e14b07a548530bba2ee33a",
+        "cc3dc29eaaeb0f0adfaca301",
+        "1d78b08e81f82b422384d872"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+      "k": 10
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "dd98a39ad33392cf23a3af64",
+        "3f602fcec167d1e5fed69776",
+        "b5e971d61ceacb8bfb641227",
+        "74a40a9f53422273cb3be151",
+        "1552bc9d3490deef6e41bfe6"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+      "k": 10
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "033919417b8b2ad76bc2165c",
+        "78773122a5352a3c3228fb9f",
+        "4371c76c5114f079db85bf72",
+        "1d60b543cf394e98f11eaf8d",
+        "a7f941a0b03bfd92e6bf9b3d"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+      "k": 10
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "3e4026bb161985e79d502dd8",
+        "ab69fdcf1461c07e2bae4d12",
+        "e041232cf8539cec9dbb8daa",
+        "259832d34e350692c4cfbe98",
+        "02fe6c53dfc2d47d384cfd96"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+      "k": 10
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "1073d2498c98cf8568952fd7",
+        "bd88589efc77d7ab60b613f2",
+        "8f028ab673e777ee08419445",
+        "34b96abf415762dd2ef13e3e",
+        "cea7b17720554a4decbf6e50"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+      "k": 10
+    },
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "8029a0dda8a13dd80a5d48fb",
+        "283ea869840cdd1b92dc90b7",
+        "43a23b6bcb404296d7100ce8",
+        "2b8c222cd63a421c31b801bf",
+        "69e6a03c756383ddb0e5bb3e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+      "k": 5
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "0fd68a8a376754785fd321e8",
+        "042bc78a4a7323bb144e0f98",
+        "344c874cffee9d4537112ddd",
+        "ddfd76d1f585995f63f3e72b",
+        "b129f309e832d06526748b20"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+      "k": 5
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "6baed94a3815fe166fb7ec04",
+        "330570afa77d7fa5f22f9ac4",
+        "ce0b59e13e920850fd5fff5b",
+        "12af892899d55894d7894a79",
+        "8a9435c03558f692a82a56ac"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+      "k": 5
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "dbd02c4d1bcd49dfa4494a60",
+        "a01510c94739f37ae198cfe6",
+        "974641b12ee29418620c40a9",
+        "7bce129ae7d4540b3a96dac9",
+        "2be710c1b7000aa4cd4190cb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+      "k": 5
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "5712b78d4ea51b0505c4fa9a",
+        "dc8176db5800281d449d442a",
+        "3419764ff255cfd45a8e2a9d",
+        "d6237a150d02acbf42f8c497",
+        "693617e5d70271f83ac1fb3e"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+      "k": 5
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "ef9f9b390f13bc4fde875d50",
+        "c9d8963743d0903061891dec",
+        "8009e230d9f1a02f3521a965",
+        "c4de785fefe8128cf7b5955e",
+        "b25abdae928af0816734f181"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+      "k": 5
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "ad4188a9d7b566555018c37e",
+        "6dde3cb1e1c0ec91b0d9955b",
+        "a6c88757e1d99df40caf9aa4",
+        "539ae4941c86c4cfd069a202",
+        "91de2b6c7c6c4c041d7e1f04"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+      "k": 5
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "e93363296bcdcf95a375a17f",
+        "c9d7db3574f1dcb9f2025832",
+        "a0191322bff77b8ddc966e2b",
+        "9027c26c85fd655e2365a3ec",
+        "588e3266194be99702767ecf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+      "k": 5
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "358aa4ef3e380ff79bd11a6e",
+        "21d7b3afa29e40b49e3e5f69",
+        "de4b65f4dae68f08fd370dec",
+        "762fe30e7b1b7a95172b1a17",
+        "76ea9fa4f2190929fb02ec33"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+      "k": 5
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "6b57f7021cd086dddd16e03b",
+        "a218f8d89420c0e8e7615476",
+        "1423449cfd0883cba88d4aa8",
+        "50efa36d91fb1887dd81b90e",
+        "81aae33c1d593c092b3eadf6"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+      "k": 5
+    },
+    {
+      "rx": "2-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "1c00eafc04b8894dd225b442",
+        "1ac1f001fa11daa9b9c36d1c",
+        "9b77a3b53d195a30a2a62f3c",
+        "d40954b05af35723831ac0d5",
+        "87c2515f19c423c989de2dda"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+      "k": 1
+    },
+    {
+      "rx": "20-1",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "d5c0124b10fc51ee21e4aab9",
+        "881fb5f9682d082cc3e7b28e",
+        "c3513caf9c252a406d4a18d9",
+        "f0833b8c860bb85645bf8ac2",
+        "a3636fde06d487eb6a7464a8"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+      "k": 1
+    },
+    {
+      "rx": "7-14",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "8e3f012243046f7faf758751",
+        "f2ad2c548dcb3519f3193ef6",
+        "15911dc9a283787d8afd09f9",
+        "7b742dc46686d3530479e548",
+        "4ee35a99726c0e08c8b59bf5"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+      "k": 1
+    },
+    {
+      "rx": "7-7",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "43a622cf58954fcb67351319",
+        "6e8ca1c9339ad54418768f01",
+        "5e7ce07cdff5abc7758f9ac0",
+        "3782d393304f297ac6052529",
+        "32e30b5f05a4650df935c2e9"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+      "k": 1
+    },
+    {
+      "rx": "8-8",
+      "pool": "P02",
+      "episode": "MIX02",
+      "splits": [
+        "b5682e5102727fe0cb1cbbea",
+        "620455d11ed95e2b27e277ca",
+        "5e2a19c4895bfa9bcda73bd6",
+        "c1ec7247ea1b9f44941fb650",
+        "88ac9af746210d06cc8e5421"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+      "k": 1
+    },
+    {
+      "rx": "2-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "f40304bc34196c03f9d19028",
+        "dccac60d273ba63e3de7de01",
+        "1a19bfa0e8b6624e2bb646fe",
+        "8000d994cc86dd4eaa919c38",
+        "6d1a294d2517373733d1d5bb"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+      "k": 1
+    },
+    {
+      "rx": "20-1",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "e8a336a76ee4845bf6319bc6",
+        "2f6e6932f08fd07b391e400d",
+        "236bbecaeb084e15fe33cf39",
+        "b82fdc6cb754239fd07c4d82",
+        "21441abd8d4d28c57b3559bf"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+      "k": 1
+    },
+    {
+      "rx": "7-14",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "ff695b71bd671455262e883c",
+        "52b642695a7b20b237481458",
+        "d513d69c3db8839cb2745ff6",
+        "a5877f6f1d4b7776777df3bd",
+        "9f25da9c9921a6caa43e4158"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+      "k": 1
+    },
+    {
+      "rx": "7-7",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "3a2a9170f19ff2853cc8239c",
+        "2f8e506a3cf63576687dd103",
+        "72928177a9bd1ce059013d56",
+        "6921867c3a4ed2a66eb29daa",
+        "6ad5731995caf4f3f55bd469"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+      "k": 1
+    },
+    {
+      "rx": "8-8",
+      "pool": "P03",
+      "episode": "MIX02",
+      "splits": [
+        "c182eafa9e3570d4118f70c9",
+        "2cec6c8ad4b319dade41304a",
+        "9fa51f6f93b39eab340371fa",
+        "41c88001221f5fa82061737b",
+        "77b2be00d22f597fb5f5c2d1"
+      ],
+      "r42": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+      "k": 1
+    }
+  ],
+  "expected_peak_mib": [
+    2500
+  ],
+  "reserve_mib": 3072,
+  "gate": "R88-P2 full paired descriptive matrix, raw S0Q0. All 4 K x 4 N, B, R42, reverse N20, and archived K5 N20. K1 conditional no whitening, phase width .08, uniform native views. K10/20 use disjoint K5 blocks averaged before decision. No selection.",
+  "readout": "neighbor"
+}
