@@ -42,3 +42,12 @@ N607 VERIFIED。控制器 PID 1355094。归档对照及编译通过。已列出�
 | wisig-fit-FLV3 | 1355547 | 7 | 462 | 857 |
 | wisig-fit-FLV1 | 1356076 | 3 | 382 | 1100 |
 | wisig-fit-FLV0 | 1356156 | 0 | 382 | 930 |
+| wisig-fit-FLV2 | 1355579 | 7 | 462 | 1938 |
+| lora-fit-FLV3 | 1359561 | 4 | 1148 | 1279 |
+| lora-fit-FLV2 | 1363158 | 0 | 1148 | 2564 |
+| lora-fit-FLV1 | 1365528 | 1 | 900 | 3323 |
+| lora-fit-FLV0 | 1366272 | 4 | 900 | 2468 |
+
+## 完成记录
+
+N607 VERIFIED。FLV3 的开发面板受扰六景为 WiSig 78.2297%、LoRa 78.4167%，相对 BTL1 净正确数分别变化 -2223、-212。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_FLV3.json)
