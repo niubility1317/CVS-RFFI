@@ -39,7 +39,7 @@ def evaluate(cfg,*,gap=False):
                             and np.array_equal(f['score'][:,:7]>=0,original['score'][:,[0,1,2,3,4,5,7]]>=0),
                             'Unpaired R104 fields or decision controls')
                 fields.extend(('split_power','split_closure'))
-            if cfg['predictive_model'] in ('named_hull','named_neighbor','named_repeat'):
+            if cfg['predictive_model'] in ('named_hull','named_neighbor','named_repeat','named_boundary'):
                 old=runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r99')
                 with np.load(old/'osr'/f'pred-{n}.npz') as original:
                     require(str(original['split'])==sid and np.array_equal(original['ids'],ids)
@@ -61,7 +61,7 @@ def evaluate(cfg,*,gap=False):
                     z=np.concatenate((z,(z[:,7]-z[:,6])[:,None]),axis=1)
                     fields=['spectrum','pamf','hull_mean','hull_joint','hull_gain']
                 else:
-                    fields=['spectrum','pamf','free_packet','same_packet']
+                    fields=['spectrum','pamf',*f['arms'][-2:].tolist()]
             require(z.shape==(len(y),4+len(fields),n) and np.isfinite(z).all(),'Unexpected physical fields')
         hit=pred==y
         if gap:
