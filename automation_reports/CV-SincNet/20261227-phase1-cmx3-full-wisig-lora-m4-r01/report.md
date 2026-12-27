@@ -32,3 +32,5 @@ N607 VERIFIED。双侧主权重、BTL1 与三份冻结 PAMF 的无查询冒烟�
 | wisig-predict-part4 | 2566262 | 5 | 760 | 478 |
 | wisig-predict-part5 | 2566436 | 0 | 760 | 477 |
 | wisig-predict-part6 | 2566455 | 7 | 760 | 477 |
+
+[CMX3 双侧独立推理包、接入代码与 Phase2 适用范围](handoff.md)
