@@ -55,7 +55,11 @@ def advance(h, past, split, cut):
     return global_margin,np.minimum(global_margin,np.maximum(past,update))
 
 
-def calibration(held, counts, cuts):
+def offsets(held, probes, omit=None, remove=False):
+    return shifts(held,omit,remove)
+
+
+def calibration(held, counts, cuts, correct=offsets):
     """Fit a new boundary after removing each probe from bias estimation.
 
     For the opening budget, delete the focal TX on both axes, recompute the
@@ -69,13 +73,13 @@ def calibration(held, counts, cuts):
     for fold in range(k):
         panel = held[fold]
         for i in range(n):
-            positive.append(panel[i]+shifts(panel[None],i))
+            positive.append(panel[i]+correct(panel[None],panel[i],i))
             if i>=start:
                 continue
             prev = None
             split = 0
             for j,m in enumerate(counts+[n]):
-                z = panel[i,:m]+shifts(panel[None,:m,:m],i if i<m else None,True)
+                z = panel[i,:m]+correct(panel[None,:m,:m],panel[i,:m],i if i<m else None,True)
                 if i<m:
                     z[:,i] = -np.inf
                 if m==n:
@@ -108,7 +112,7 @@ def calibration(held, counts, cuts):
         new = labels>=start
         prev = None
         for j,m in enumerate(counts):
-            shift = shifts(held[:,:m,:m])[b]
+            shift = correct(held[:,:m,:m],held.reshape(-1,n)[new,:m])[b]
             _,prev = advance(held.reshape(-1,n)[new,:m]+shift,prev,counts[j-1] if j else 0,cuts[j,b+2])
         tests,win,who = admission.values(p[new],p[new],start)
         possible = (prev<0)&(margin[new]>=rule[1,0])&(win>=0)&(who==labels[new])
@@ -119,6 +123,15 @@ def calibration(held, counts, cuts):
 
 class Exposure(window.Windows):
     depth,width,version = DEPTH,139,VERSION
+
+    correct = staticmethod(offsets)
+
+    @staticmethod
+    def store(held,params):
+        params[f'shift_{held.shape[1]}']=shifts(held)
+
+    def offset(self,probes,m,b):
+        return self.params[f'shift_{m}'][b]
 
     @classmethod
     def register(cls,batch,previous=None,params=None):
@@ -143,8 +156,8 @@ class Exposure(window.Windows):
             this[j,:2,0]=np.quantile(transition.pool(h),.05)
             this[j,2],check=admission.fit_entry(h,h,counts,cuts[:,j],this[j,1,0])
             diag[j]=check[1]
-        this[2:],diag[2:]=calibration(held[1],counts,cuts)
-        params[f'shift_{len(x)}']=shifts(held[1])
+        this[2:],diag[2:]=calibration(held[1],counts,cuts,cls.correct)
+        cls.store(held[1],params)
         return cls(x,counts+[len(x)],np.concatenate((cuts,this[None])),np.stack(audit+[diag]),params)
 
     @classmethod
@@ -171,7 +184,7 @@ class Exposure(window.Windows):
         for b in (0,1):
             prev=None
             for j,m in enumerate(self.counts):
-                h=center[:,:m]+self.params[f'shift_{m}'][b]
+                h=center[:,:m]+self.offset(center[:,:m],m,b)
                 global_margin,prev=advance(h,prev,self.counts[j-1] if j else 0,self.cuts[j,b+2])
             cols.extend((global_margin,prev))
             proof.append(h)

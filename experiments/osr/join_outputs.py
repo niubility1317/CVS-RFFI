@@ -45,6 +45,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='local_exposure':
+        from .local_exposure import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='template_exposure':
         from .template_exposure import SPACE as space,ARMS as arms
         groups = 4
@@ -170,6 +173,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .compact_predict import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='local_exposure':
+        from .local_exposure import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='template_exposure':
         from .template_exposure import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='orbit_kernel':
@@ -249,7 +254,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -407,6 +412,11 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
+        if cfg['verifier']=='local_exposure':
+            with np.load(root.parent/cfg['exposure_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
+                require(np.array_equal(ids,ctl['ids']) and ctl['arms'].tolist()[-2:]==['weighted','weighted_event']
+                        and np.array_equal(current[:,:6]>=0,ctl['score'][:,[0,1,2,3,6,7]]>=0),
+                        'Frozen r55 controls changed')
         if cfg['verifier']=='identity_guard':
             with np.load(root.parent/cfg['day_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and
@@ -418,7 +428,7 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                         np.array_equal(current[:,:6]>=0,ctl['score'][:,[0,1,2,3,6,7]]>=0)
                         and np.all(current[:,7]<=current[:,6]) and np.all(current[:,6]<=current[:,5]),
                         'Historical control or nested admission changed')
-        if cfg['verifier'] in ('registration_wccn','day_subspace','family_agreement','orbit_kernel','template_exposure'):
+        if cfg['verifier'] in ('registration_wccn','day_subspace','family_agreement','orbit_kernel','template_exposure','local_exposure'):
             with np.load(root.parent/cfg['axis_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and ctl['arms'].tolist()[4:6]==['center','center_event']
                         and np.array_equal(current[:,:4]>=0,ctl['score'][:,[0,1,4,5]]>=0),

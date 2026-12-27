@@ -82,7 +82,7 @@ def worker(path,preferred):
             module = 'train_fusion'
         if CFG.get('verifier')=='exposure':
             module = 'train_exposure'
-        if CFG.get('verifier') in ('standalone','admission','order','removal','endpoint','revocation','handover','calibration','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure'):
+        if CFG.get('verifier') in ('standalone','admission','order','removal','endpoint','revocation','handover','calibration','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure'):
             module = 'separate_predict'
         if CFG.get('verifier')=='compact_bank':
             module = 'compact_predict'
@@ -126,7 +126,7 @@ def main():
     with ThreadPoolExecutor(max_workers=3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
         ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative','transition','cohort') else CFG['paths']
-        if CFG.get('verifier') in ('spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','precision','twins','calendar','calibration'):
+        if CFG.get('verifier') in ('spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','precision','twins','calendar','calibration'):
             ready = ['osr']
         if standalone:
             ready = ['osr','raw','dura']

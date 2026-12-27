@@ -18,7 +18,7 @@ def run(path,config):
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
-    propensity = cfg['verifier']=='template_exposure'
+    propensity = cfg['verifier'] in ('template_exposure','local_exposure')
     versioned = propensity or cfg['verifier']=='versioned_admission'
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
@@ -65,7 +65,10 @@ def run(path,config):
         elif day:
             from .day_subspace import Membership,SPACE,ARMS,extract,summarize
         elif propensity:
-            from .template_exposure import Membership,SPACE,ARMS,extract,cached_evidence
+            if cfg['verifier']=='local_exposure':
+                from .local_exposure import Membership,SPACE,ARMS,extract,cached_evidence
+            else:
+                from .template_exposure import Membership,SPACE,ARMS,extract,cached_evidence
             frozen = read(root.parent/cfg['axis_ref']/'osr/complete.json')
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']
