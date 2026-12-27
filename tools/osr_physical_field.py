@@ -39,7 +39,7 @@ def evaluate(cfg,*,gap=False):
                             and np.array_equal(f['score'][:,:7]>=0,original['score'][:,[0,1,2,3,4,5,7]]>=0),
                             'Unpaired R104 fields or decision controls')
                 fields.extend(('split_power','split_closure'))
-            if cfg['predictive_model'] in ('named_hull','named_neighbor'):
+            if cfg['predictive_model'] in ('named_hull','named_neighbor','named_repeat'):
                 old=runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r99')
                 with np.load(old/'osr'/f'pred-{n}.npz') as original:
                     require(str(original['split'])==sid and np.array_equal(original['ids'],ids)
@@ -47,7 +47,16 @@ def evaluate(cfg,*,gap=False):
                             and np.allclose(f['score'][:,:6],original['score'][:,[0,1,2,3,4,7]],rtol=1.e-9,atol=1.e-9)
                             and np.array_equal(f['score'][:,:6]>=0,original['score'][:,[0,1,2,3,4,7]]>=0),
                             'Unpaired R99 decision controls')
-                if cfg['predictive_model']=='named_hull':
+                if cfg['predictive_model']=='named_repeat':
+                    require(z.shape==(len(y),11,n) and np.all(z[:,6:]==z[:,6:,:1]),
+                            'Unexpected nomination-dependent agreement')
+                    same,repeat,actual,mean,var=z[:,6:,0].T
+                    scale=np.sqrt(var*(n*5-1.))
+                    expected=np.divide(actual-mean,scale,out=np.zeros_like(actual),where=scale>1.e-12)
+                    require(np.allclose(repeat,expected) and np.allclose(mean,-4.*same/(n*5-1.)),
+                            'Unexpected partition moments')
+                    fields=['spectrum','pamf','within_pair','repeat_pair','observed','null_mean','null_var']
+                elif cfg['predictive_model']=='named_hull':
                     require(z.shape==(len(y),8,n) and np.all(z[:,7]>=z[:,6]-1.e-10),'Infeasible hull scores')
                     z=np.concatenate((z,(z[:,7]-z[:,6])[:,None]),axis=1)
                     fields=['spectrum','pamf','hull_mean','hull_joint','hull_gain']
