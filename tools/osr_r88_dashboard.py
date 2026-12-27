@@ -30,7 +30,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R93',93,'balanced_cost','正确身份代价归一化'),
          ('R94',94,'residual_pair','模板重叠扣除'),
          ('R95',95,'scatter_pair','逐包低秩协方差'),
-         ('R96',96,'joint_pair','六路联合判别')]
+         ('R96',96,'joint_pair','六路联合判别'),
+         ('R97',97,'conditional_change','注册前后条件增量')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

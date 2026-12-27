@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:29:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:29:53+00:00", "status": "PLANNED", "note": "固定 R88 和 R96，按旧名字或旧库首选配对，比较直加和条件增量。报告四阶段 AUROC 及注册转换。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:30:05+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:30:15+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:31:11+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:32:46+00:00", "status": "ANALYZED", "note": "VERIFIED。条件增量主版末轮 AUROC 76.93%，H 59.49%，先拒后接对 98/480。直接叠加对照为 77.34%、60.61%、107/480，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:32:47+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四轮双库重放、R96 复现、288 行独立评分、48 行 AUROC 区间、162 行注册分解和 54 行提名新旧分组均已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:32:47+00:00", "status": "ANALYZED", "note": "VERIFIED。条件增量主版末轮 AUROC 76.93%，H 59.49%，先拒后接对 98/480。直接叠加对照为 77.34%、60.61%、107/480，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
