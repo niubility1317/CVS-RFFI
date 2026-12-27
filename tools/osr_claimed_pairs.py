@@ -17,9 +17,11 @@ def evaluate(cfg):
     names=truth['roster']
     days=np.array([v['day'] for v in truth['queries']])
     rows=[]
+    compare=cfg['predictive_model']=='candidate_strength'
+    profiles=runs/'20261226-phase2-osr-continual-wisig-s2026092701-r83' if compare else root
     for n in cfg['stages']:
-        with np.load(root/'osr'/f'pred-{n}.npz') as f, \
-             np.load(root/'osr'/f'state-{n}.npz') as state, \
+        with np.load(profiles/'osr'/f'pred-{n}.npz') as f, \
+             np.load(profiles/'osr'/f'state-{n}.npz') as state, \
              np.load(runs/'20261226-phase2-osr-continual-wisig-s2026092701-r76'/'osr'/f'pred-{n}.npz') as earlier, \
              np.load(runs/cfg['classifier_ref']/'practical'/f'pred-{n}.npz') as head:
             require(all(np.array_equal(h['ids'],ids) and h['names'].tolist()==names[:n]
@@ -35,6 +37,12 @@ def evaluate(cfg):
                     'cross':f['witness'][:,2][select],
                     'band':earlier['predictive'][:,0][select],'pamf':earlier['predictive'][:,1][select],
                     'angle':angles[:,0][select],'signature':angles[:,2][select]}
+        if compare:
+            with np.load(root/'osr'/f'pred-{n}.npz') as now:
+                require(np.array_equal(now['ids'],ids) and now['names'].tolist()==names[:n]
+                        and np.allclose(values['r76'],now['score'][:,5]),'Unmatched candidate trial')
+                values.update(hard=now['score'][:,6],soft=now['score'][:,7])
+                s=now['score']
         for day in ['all',*np.unique(days)]:
             sel=days==day if day!='all' else np.ones(len(y),bool)
             for u in range(n,len(names)):

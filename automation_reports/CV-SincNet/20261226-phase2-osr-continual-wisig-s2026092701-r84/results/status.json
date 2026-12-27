@@ -1,0 +1,152 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "claim_mean",
+  "joint_verifier": false,
+  "P0_development": false,
+  "P0_subsets": [
+    "all",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 4,
+  "costs": {
+    "practical": {
+      "path": "practical",
+      "module": "R88/neighbor",
+      "input_path": "S0Q0",
+      "release": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-mix03-s2026092701-r88-release",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "registration_s": 0.904541059397161,
+          "query_count": 1728,
+          "decision_s": 0.5400730427354574
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "registration_s": 2.5794683741405606,
+          "query_count": 1728,
+          "decision_s": 1.3581931376829743
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "registration_s": 4.14525135140866,
+          "query_count": 1728,
+          "decision_s": 2.8721912801265717
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "registration_s": 7.175734456628561,
+          "query_count": 1728,
+          "decision_s": 5.0488355020061135
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461"
+    },
+    "osr": {
+      "path": "osr",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-dev-20261226-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.8844939563423395,
+          "evidence_reused": true,
+          "fit_s": 0.588066435419023,
+          "state_bytes": 4507632,
+          "b1_median_ms": 347.6887308061123,
+          "b1_p95_ms": 386.69599960558116,
+          "query_features_s": 1.4314427971839905e-06,
+          "decision_s": 0.014368902891874313,
+          "query_count": 1728,
+          "peak_cuda_mib": 428.0
+        },
+        {
+          "classes": 11,
+          "split": "osr-dev-20261226-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.8555269027128816,
+          "evidence_reused": true,
+          "fit_s": 1.7215432012453675,
+          "state_bytes": 8259668,
+          "b1_median_ms": 264.4152920693159,
+          "b1_p95_ms": 368.12325310893357,
+          "query_features_s": 0.0,
+          "decision_s": 0.03152619395405054,
+          "query_count": 1728,
+          "peak_cuda_mib": 804.0
+        },
+        {
+          "classes": 16,
+          "split": "osr-dev-20261226-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.43566565308719873,
+          "evidence_reused": true,
+          "fit_s": 2.7826694417744875,
+          "state_bytes": 12012904,
+          "b1_median_ms": 273.2728556729853,
+          "b1_p95_ms": 385.9459899365902,
+          "query_features_s": 0.0,
+          "decision_s": 0.052181909792125225,
+          "query_count": 1728,
+          "peak_cuda_mib": 804.0
+        },
+        {
+          "classes": 26,
+          "split": "osr-dev-20261226-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.9215406430885196,
+          "evidence_reused": true,
+          "fit_s": 5.51101443823427,
+          "state_bytes": 19517040,
+          "b1_median_ms": 396.4912206865847,
+          "b1_p95_ms": 420.54616124369204,
+          "query_features_s": 0.0,
+          "decision_s": 0.08016730938106775,
+          "query_count": 1728,
+          "peak_cuda_mib": 1270.0
+        }
+      ],
+      "query_fit": false,
+      "truth_read": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "module": "pamf-f0-2701-r69-stf-time-pa-correlation-v1-band192"
+    }
+  },
+  "classifier_ref": "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+  "builder": {
+    "unique_physical": 2038,
+    "support": 130,
+    "query": 1728,
+    "reference": 180,
+    "compact_excluded": true,
+    "overlap": 0,
+    "receiver": "1-20",
+    "dates": [
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "neighborhood": "Independent RX24-12 clean 5-record FFT96 centroid, nearest quartile"
+  }
+}
