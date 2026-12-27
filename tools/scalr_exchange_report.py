@@ -13,12 +13,15 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 def analyze(report,primary='exchange'):
     seven=primary=='prism'
-    extra=seven or primary=='concord'
+    renew=primary=='renew'
+    extra=renew or seven or primary=='concord'
     labels=set(LABELS)
     if extra:
         labels.update(('concord','concord_rank','concord_direct','concord_pool','concord_anchor','concord_off','concord_start'))
     if seven:
         labels.update(('prism','prism_native','prism_raw','prism_union','prism_anchor','prism_off','prism_start'))
+    if renew:
+        labels.update(('renew','renew_old','renew_rank','renew_gate','renew_anchor','renew_off','renew_start'))
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -43,7 +46,7 @@ def analyze(report,primary='exchange'):
         areas={}
         for group in ['all','old','new']:
             areas[group]={}
-            for name in (list(GEOM)+(['R72'] if extra else [])+(['R74','without_pamf'] if seven else [])):
+            for name in (list(GEOM)+(['R72'] if extra else [])+(['R74','native'] if renew else ['R74','without_pamf'] if seven else [])):
                 rows=[r for r in geom if r['geometry']==name and
                       (group=='all' or (int(r['class_index'])<6)==(group=='old'))]
                 if len(rows)!=len(units)*{'all':n+6,'old':6,'new':n}[group]:
@@ -55,6 +58,8 @@ def analyze(report,primary='exchange'):
             contrasts+=('R74','main','contest','arrivals')
         if seven:
             contrasts+=('R76','branches','direct','agreement')
+        if renew:
+            contrasts+=('R78','renewal','prior','pamf','strength','gate_only')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
             if len(sub)!=len(units):
@@ -206,7 +211,7 @@ def render(reports,output,primary='exchange'):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary in ('prism','concord'):
+    if primary in ('renew','prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
@@ -230,6 +235,23 @@ def render(reports,output,primary='exchange'):
                 'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
               'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
+    if primary=='renew':
+        page=page.replace('卡片为 R74','卡片为 R78').replace('s.table.concord','s.table.renew')
+        page=page.replace("k==='concord'","k==='renew'").replace('u.concord','u.renew')
+        page=page.replace("'R70','R72','R74']","'R70','R72','R74','R78']")
+        page=page.replace("main:'R74 对 R70',arrivals:'调整本批排序',contest:'再调整组间竞争'",
+                          "R78:'双相位与 PAMF',prior:'先调整旧类',pamf:'再调整新增排序',"
+                          "strength:'加组间置信度',renewal:'R78 对 R74',gate_only:'仅组间调整'")
+        page=page.replace("['rephase','exchange','concord_rank','concord']",
+                          "['rephase','concord','renew_rank','renew']")
+        page=page.replace('每次注册按当前接收机的支持重建映射。','四视图度量保持不变。独立七路表征用于重排，不改组峰值。')
+        page=page.replace('共享信息怎样影响类间分离和最终判别？','双相位与 PAMF 怎样改变新旧类竞争？')
+        page=page.replace('联合原型对 R72 距离','四视图联合原型对 R72 距离')
+        labels={'rephase':'R70','exchange':'R72','concord':'R74','renew_old':'先调整原始六类',
+                'renew_rank':'再重排新增','renew_gate':'只改组间竞争','renew':'R78',
+                'renew_anchor':'仅旧相位估计','renew_off':'关闭纠错','renew_start':'增强起点'}
+        geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','native':'PAMF 七路',
+              'raw':'四视图原始核','white':'白化空间','embedding':'判别嵌入','combined':'R78 联合原型'}
     for report in reports:
         tag=report.name.split('-')[-1].upper()
         ep=report.name.split('-')[-3].upper()
@@ -244,7 +266,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord','prism'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism','renew'),default='exchange')
     args=p.parse_args()
     if args.html:
         render(args.reports,args.html,args.primary)
