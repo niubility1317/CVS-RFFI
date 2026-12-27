@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:49:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:49:42+00:00", "status": "PLANNED", "note": "冻结 R88，分离剔除本机模板后的异机均值、单包均值及双侧校正。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:49:48+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:49:58+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:50:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:51:39+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮角度首选正确率上升到 51.68%，实际误收与 R67 一样为 169 条，H 56.29%，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:51:39+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段状态加载、288 行独立评分、48 行模板转移归因和 108 行误收预算已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:51:40+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮角度首选正确率上升到 51.68%，实际误收与 R67 一样为 169 条，H 56.29%，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}
