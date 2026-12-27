@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='band_span':
+        from . import band_span as module
     elif version=='moderated':
         from . import moderated as module
     else:

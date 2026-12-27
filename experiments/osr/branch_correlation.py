@@ -127,7 +127,7 @@ class Correlation(prior.Conditional):
 
     @classmethod
     def register(cls,batch,previous=None,params=None):
-        if batch.ndim!=4 or batch.shape[1:]!=(5,DEPTH,320) or not np.isfinite(batch).all():
+        if batch.ndim!=4 or batch.shape[1:]!=(5,cls.depth,320) or not np.isfinite(batch).all():
             raise ValueError('Need five paired observations per device')
         prev=None
         if previous is not None:

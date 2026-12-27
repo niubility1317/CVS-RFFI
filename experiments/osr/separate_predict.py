@@ -25,6 +25,9 @@ def run(path,config):
     family = cfg['verifier']=='family_agreement'
     screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
     bilinear = screening or cfg['verifier'] in ('branch_correlation','paired_clean')
+    fresh_band = cfg.get('predictive_model')=='band_span'
+    if fresh_band:
+        screening=False
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
@@ -58,6 +61,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif fresh_band:
+            from .band_span import Membership,SPACE,ARMS,extract,encode
         elif screening:
             if cfg['verifier']=='device_predictive':
                 from .device_predictive import resolve
@@ -288,7 +293,10 @@ def run(path,config):
         require(not set(qids)&set(ids),'Query and support overlap')
         t = perf_counter()
         if is_gate:
-            if cfg['verifier']=='device_predictive':
+            if fresh_band:
+                parts=[state.gate.full(qfeat[i:i+128]) for i in range(0,len(qids),128)]
+                s,h,witness,predictive=[np.concatenate(v) for v in zip(*parts)]
+            elif cfg['verifier']=='device_predictive':
                 s,h,witness,predictive=cached_replay(root,cfg,state,qids)
             elif cfg['verifier']=='support_influence':
                 s,h,witness,support_effects=cached_replay(root,cfg,state,qids)

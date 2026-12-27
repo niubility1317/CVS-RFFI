@@ -313,6 +313,16 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             expected=s[:,3:4]+increments(evidence[:,1],witness,state[f'coef_{n}'])
             require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
                     and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent joint increment')
+    elif 'dual_span' in arms:
+        from .cohort_offset import increments
+        from .band_span import adjust
+        with np.load(evidence_dir/f'pred-{n}.npz',allow_pickle=False) as file:
+            pa,z=file['witness'][:,1],file['predictive']
+        with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
+            ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
+            expected=adjust(ref,z,state[f'band_{n}'])
+            require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
+                    and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent band-span margin')
     elif 'predictive_held' in arms or 'local_joint' in arms:
         if 'local_joint' in arms:
             from .moderated import increments as adjust_predictive
@@ -424,7 +434,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
         base = 2*int(j>=2) if entry else j-1 if cohort else 0
-        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms or 'local_joint' in arms) and j>=3:
+        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms or 'local_joint' in arms or 'dual_span' in arms) and j>=3:
             # The set likelihood can change either sign without a new winning template.
             require(np.isfinite(s[:,j]).all(),'Invalid set adjustment')
         elif 'pa_chain' in arms and j>=3:
