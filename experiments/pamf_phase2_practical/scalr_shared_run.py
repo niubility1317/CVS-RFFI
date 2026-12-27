@@ -69,6 +69,9 @@ def parent_solver(cfg):
 
 
 def arms(cfg):
+    if cfg.get('solver') in ('revisit','fresh_revisit'):
+        from .scalr_confirm import REVISIT_ARMS
+        return REVISIT_ARMS
     if cfg.get('solver') in ('neighbor','fresh_neighbor'):
         from .scalr_confirm import NEIGHBOR_ARMS
         return NEIGHBOR_ARMS
@@ -166,7 +169,7 @@ def arms(cfg):
 
 
 def validate_observation(cfg):
-    if cfg.get('solver') in ('neighbor','fresh_neighbor','align','fresh_align','contrast','fresh_contrast','reconcile','fresh_reconcile','accord','fresh_accord','renew','fresh_renew','prism','fresh_prism','concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','budget','frontier','prefix','quantile','survival','relative','modulate','spectral','guard','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
+    if cfg.get('solver') in ('revisit','fresh_revisit','neighbor','fresh_neighbor','align','fresh_align','contrast','fresh_contrast','reconcile','fresh_reconcile','accord','fresh_accord','renew','fresh_renew','prism','fresh_prism','concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','budget','frontier','prefix','quantile','survival','relative','modulate','spectral','guard','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
         require(cfg['paths']==['S0Q0'] and cfg.get('restoration') is False,
                 'Raw support and queries required')
 
@@ -620,7 +623,7 @@ if __name__ == '__main__':
         if read(args.config).get('solver')=='budget':
             from .scalr_budget_run import predict as budget_predict
             budget_predict(args.config,args.index,args.path)
-        elif read(args.config).get('solver') in ('neighbor','fresh_neighbor','align','fresh_align','contrast','fresh_contrast','reconcile','fresh_reconcile','accord','fresh_accord','renew','fresh_renew','prism','fresh_prism','concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
+        elif read(args.config).get('solver') in ('revisit','fresh_revisit','neighbor','fresh_neighbor','align','fresh_align','contrast','fresh_contrast','reconcile','fresh_reconcile','accord','fresh_accord','renew','fresh_renew','prism','fresh_prism','concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard'):
             from .scalr_confirm import predict as confirm_predict
             confirm_predict(args.config,args.index,args.path)
         elif read(args.config).get('solver')=='cold':

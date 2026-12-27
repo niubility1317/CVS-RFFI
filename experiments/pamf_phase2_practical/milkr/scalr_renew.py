@@ -2,7 +2,7 @@
 from dataclasses import dataclass,fields
 import numpy as np
 
-from . import scalr_concord as cc, scalr_prism as prism, scalr_neighbor as near
+from . import scalr_concord as cc, scalr_prism as prism, scalr_neighbor as near, scalr_revisit as revisit
 
 ex,core,band,loc=cc.ex,cc.core,cc.band,cc.loc
 NAMES=('renew_old','renew_rank','renew_gate','renew_off','renew_anchor','renew')
@@ -229,7 +229,7 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
     if controls:
         raise ValueError('Use matched reference predictions')
     x=core.wave.project(f['observed_iq'])
-    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE,'contrast':CONTRAST,'align':ALIGN,'neighbor':near.NAMES}[primary]
+    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE,'contrast':CONTRAST,'align':ALIGN,'neighbor':near.NAMES,'revisit':revisit.NAMES}[primary]
     keys=family if only is None else (only,)
     features=prism.pamf(f)
     residual=residual_blocks(f) if primary=='contrast' else None
@@ -242,53 +242,58 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
             result={key:base for key in keys}
             if len(chain)>1:
                 continue
-        a,_,pooled=ex.auxiliary(op.changes[0],x,cross[0])
-        b,_,anchor=ex.auxiliary(op.changes[1],x,cross[0])
+        parts=[] if primary=='revisit' and j else None
+        a,_,pooled=ex.auxiliary(op.changes[0],x,cross[0],parts=parts)
+        b,_,anchor=ex.auxiliary(op.changes[1],x,cross[0],parts=parts)
         common=cc.context_kernel(f,chain[j].features,x,banks[0].support,cross)
         space_cross=.25*(common+.5*(a+b))
         dist=op.spaces[0].distances(space_cross)
         latent=loc.affinity(features,prism.pamf(chain[j].features))
         similarities=np.tensordot(op.native_weights,latent,axes=1)
         native=op.spaces[2].distances(similarities)[-1]
-        if primary=='neighbor':
+        if primary in ('neighbor','revisit'):
             y=chain[j].y
             physical,matched=near.match(cross[0],similarities,y)
             if j:
                 phase_all=near.conditioned(op.changes[0],x,similarities,y)
-                if any(key in ('neighbor_anchor','neighbor_static') for key in keys):
+                if any(key in ('neighbor_anchor','neighbor_static','revisit_anchor') for key in keys):
                     phase_old=near.conditioned(op.changes[1],x,similarities,y)
         if j:
             response=residual_scores(residual,chain[j]) if residual is not None else None
-            if primary in ('align','neighbor'):
+            if primary in ('align','neighbor','revisit'):
                 op0=op.spaces[0]
                 response=space_cross@op0.projection@op0.ridge,simplex(op0,space_cross,dist[1])
             for key in keys:
+                local_key=key.replace('revisit','neighbor') if primary=='revisit' else key
                 use,extra=dist,response
-                if key in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor','align_anchor','neighbor_anchor'):
+                if key in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor','align_anchor','neighbor_anchor','revisit_anchor'):
                     fixed=op.spaces[1]
                     cross_old=.25*(common+b)
                     use=fixed.distances(cross_old)
-                    if key in ('align_anchor','neighbor_anchor'):
+                    if key in ('align_anchor','neighbor_anchor','revisit_anchor'):
                         extra=cross_old@fixed.projection@fixed.ridge,simplex(fixed,cross_old,use[1])
                 parent=key
-                if primary=='neighbor':
-                    parent={'neighbor_anchor':'align_anchor','neighbor_off':'align_off'}.get(key,'align')
+                if primary in ('neighbor','revisit'):
+                    parent={'neighbor_anchor':'align_anchor','neighbor_off':'align_off'}.get(local_key,'align')
                 result[key]=advance(result[key],base,prior,updated,local,ph,joint,f['teacher_probs'],
                                     pooled,anchor,use,native,parent,response=extra)
-                if primary=='neighbor':
-                    phase=phase_old if key in ('neighbor_anchor','neighbor_static') else phase_all
-                    mixed=anchor if key=='neighbor_anchor' else .5*(pooled+anchor)
-                    near.update(result[key],len(chain[j-1].names),base.shape[1],mixed,current,native,
-                                extra[0],(physical,matched,phase),key)
+                if primary in ('neighbor','revisit'):
+                    phase=phase_old if key in ('neighbor_anchor','neighbor_static','revisit_anchor') else phase_all
+                    mixed=anchor if local_key=='neighbor_anchor' else .5*(pooled+anchor)
+                    mode=local_key if primary=='neighbor' or key in ('revisit_off','revisit_anchor') else 'neighbor'
+                    k=len(chain[j-1].names)
+                    near.update(result[key],k,base.shape[1],mixed,current,native,extra[0],(physical,matched,phase),mode)
+                    if primary=='revisit':
+                        revisit.update(result[key],k,base.shape[1],anchor,parts,key)
     if only is None:
         result[primary+'_start']=result[primary] if j else base+pooled
     h=chain[-1]
     nearest=np.stack([distance[:,h.y==i].min(1) for i in range(len(h.names))],1)
     if diagnostics is not None:
         parts=[nearest[None],dist,native[None]]
-        if primary in ('contrast','align','neighbor'):
+        if primary in ('contrast','align','neighbor','revisit'):
             parts.append(simplex(op.spaces[0],space_cross,dist[1])[None])
-        if primary=='neighbor':
+        if primary in ('neighbor','revisit'):
             parts.append(np.sqrt(np.maximum(2.-2.*matched,0.))[None])
         diagnostics.append(np.concatenate(parts).astype(np.float32))
     return result,nearest,current,z,dist,native
@@ -298,7 +303,7 @@ def predict_one(chain,states,mapped,*,correct_old=True,primary='renew'):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('Only a single observation is allowed')
     key=primary if correct_old else primary+'_off'
-    diagnostics=[] if primary in ('contrast','align','neighbor') else None
+    diagnostics=[] if primary in ('contrast','align','neighbor','revisit') else None
     result,near,raw,z,dist,native=infer(chain,states,mapped,only=key,primary=primary,diagnostics=diagnostics)
     data=ex.single_result(chain,states,result[key],near,raw,z,dist,correct_old,
                           'four_view_whitened_ridge_v1')
@@ -312,7 +317,7 @@ def predict_one(chain,states,mapped,*,correct_old=True,primary='renew'):
         white_sq=space.separation[win,rival]**2-delta@delta
         data.update(simplex_distances=d,simplex_rival=chain[-1].names[rival],
                     simplex_gap=float(d[rival]-d[win]),simplex_separation=float(np.sqrt(4.+max(0.,white_sq))))
-        if primary=='neighbor':
+        if primary in ('neighbor','revisit'):
             distance=diagnostics[0][-1,0]
             other=int(np.argmin(np.where(np.arange(len(distance))==win,np.inf,distance)))
             data.update(neighbor_distances=distance,neighbor_rival=chain[-1].names[other],

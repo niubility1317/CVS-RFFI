@@ -11,7 +11,7 @@ DIAGNOSTICS = ('plain_old','plain_joint','kernel_old','kernel_joint','exchange_s
 DISTANCES = ('local','raw','white','embedding','combined')
 
 
-def auxiliary(op,x,raw,*,training=False):
+def auxiliary(op,x,raw,*,training=False,parts=None):
     if training:
         phase,aligned = op.phase,op.aligned
     else:
@@ -20,6 +20,9 @@ def auxiliary(op,x,raw,*,training=False):
     if training:
         return g.mean(0)
     evidence = band.normalize(core.wave.evidence(g,op.coef,op.bias))
+    if parts is not None:
+        combined=2*(.75*evidence[:,0]+.25*evidence[:,1])
+        parts.append((combined[:4].mean(0),combined[4:].mean(0)))
     plain,whitened = 2*evidence.mean(0)
     return g.mean(0),plain,.75*plain+.25*whitened
 

@@ -12,16 +12,16 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS),('reconcile',c.RECONCILE_ARMS),('contrast',c.CONTRAST_ARMS),('align',c.ALIGN_ARMS),('neighbor',c.NEIGHBOR_ARMS)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS),('reconcile',c.RECONCILE_ARMS),('contrast',c.CONTRAST_ARMS),('align',c.ALIGN_ARMS),('neighbor',c.NEIGHBOR_ARMS),('revisit',c.REVISIT_ARMS)])
 def test_matched_raw_only(primary,arms):
     root=Path(__file__).resolve().parents[1]/'configs'
     load=lambda key:json.loads((root/f'pamf_phase2_scalr_{key}_20261227.json').read_text())
     for suffix in ('','fresh_'):
         cfg=json.loads((root/f'pamf_phase2_scalr_{suffix}{primary}_20261227.json').read_text())
-        ref=load(suffix+{'neighbor':'align','align':'reconcile','contrast':'reconcile','reconcile':'accord'}.get(primary,'concord'))
+        ref=load(suffix+{'revisit':'neighbor','neighbor':'align','align':'reconcile','contrast':'reconcile','reconcile':'accord'}.get(primary,'concord'))
         assert cfg['reference_run']==ref['run_id'] and cfg['units']==ref['units']
         c.check_plan(cfg)
-        assert run.arms(cfg)==arms and len(arms)=={'neighbor':65,'align':53,'contrast':53,'reconcile':46}.get(primary,39)
+        assert run.arms(cfg)==arms and len(arms)=={'revisit':77,'neighbor':65,'align':53,'contrast':53,'reconcile':46}.get(primary,39)
         for change in [dict(paths=['S1Q1']),dict(restoration=True),dict(shots=10),dict(seed=0),
                        dict(reference_run='other'),dict(committee_support='other'),dict(primary='periodic')]:
             with pytest.raises(ValueError):
@@ -31,13 +31,13 @@ def test_matched_raw_only(primary,arms):
 def test_conserved_transfer_and_unchanged_earlier_controls():
     from experiments.pamf_phase2_practical.scalr_shared_score import transfer_rows,cohort_rows
     y=np.tile(np.arange(26),2)
-    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS,c.RECONCILE_ARMS,c.CONTRAST_ARMS,c.ALIGN_ARMS,c.NEIGHBOR_ARMS):
+    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS,c.RECONCILE_ARMS,c.CONTRAST_ARMS,c.ALIGN_ARMS,c.NEIGHBOR_ARMS,c.REVISIT_ARMS):
         t={k:y.copy() for k in arms}
         s={k:y%6 for k in arms}
-        key='neighbor' if arms==c.NEIGHBOR_ARMS else 'align' if arms==c.ALIGN_ARMS else 'contrast' if arms==c.CONTRAST_ARMS else 'reconcile' if arms==c.RECONCILE_ARMS else 'accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
+        key='revisit' if arms==c.REVISIT_ARMS else 'neighbor' if arms==c.NEIGHBOR_ARMS else 'align' if arms==c.ALIGN_ARMS else 'contrast' if arms==c.CONTRAST_ARMS else 'reconcile' if arms==c.RECONCILE_ARMS else 'accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
         t[key][0]=20
         t[key][1]=s[key][1]=2
-        contrast={'neighbor':'retrieval','align':'alignment','contrast':'residual_pair','reconcile':'risk','renew':'renewal','accord':'verified','prism':'branches'}[key]
+        contrast={'revisit':'revision90','neighbor':'retrieval','align':'alignment','contrast':'residual_pair','reconcile':'risk','renew':'renewal','accord':'verified','prism':'branches'}[key]
         a={r['contrast']:r for r in transfer_rows({},t,s,y)}
         assert a[contrast]['net']==pytest.approx(-100/6)
         assert a[contrast]['rank']==pytest.approx(-100/12)
@@ -162,6 +162,31 @@ def test_excluded_identity_cannot_change_the_phase_estimate():
         assert ref[key].width==arrival[key].width
 
 
+def test_revisit_preserves_group_peaks_and_requires_new_evidence():
+    rng=np.random.default_rng(90)
+    raw,delta,anchor=rng.normal(size=(3,512,26))
+    out=raw.copy()
+    c.renew.revisit.correct(out,6,16,delta,anchor)
+    np.testing.assert_allclose(out[:,:16].max(1),raw[:,:16].max(1),atol=1e-12)
+    np.testing.assert_array_equal(out[:,16:],raw[:,16:])
+    old=raw[:,:6].argmax(1)
+    later=6+raw[:,6:16].argmax(1)
+    leader=delta[:,:16].argmax(1)
+    yes=((leader==old)|(leader==later))&(leader!=anchor[:,:16].argmax(1))
+    assert yes.any() and (~yes).any()
+    np.testing.assert_allclose(out[~yes],raw[~yes],atol=1e-12)
+    for sub in (slice(6),slice(6,16)):
+        assert np.ptp((out-raw)[:,sub],axis=1).max()<1e-12
+    margin=lambda v:v[:,:6].max(1)-v[:,6:16].max(1)
+    diff=margin(out)-margin(raw)
+    assert np.max(abs(diff))<=1.+1e-12 and diff.min()<0<diff.max()
+    scores=raw.copy()
+    c.renew.revisit.update(scores,16,6,anchor,[(delta,anchor),(delta,anchor)],'revisit')
+    np.testing.assert_allclose(scores,raw,atol=1e-12)
+    c.renew.revisit.correct(scores,6,6,delta,anchor)
+    np.testing.assert_allclose(scores,raw,atol=1e-12)
+
+
 def test_physical_stress_folds():
     from tools.scalr_rotate_support import folds
     y=np.arange(130)//5
@@ -227,7 +252,7 @@ def test_additive_nomination_and_exclusive_alternative():
         np.testing.assert_allclose(c.renew.loc.center(values[:,sel]),c.renew.loc.center(expected),atol=1e-10)
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD),('reconcile',c.renew.RECONCILE),('contrast',c.renew.CONTRAST),('align',c.renew.ALIGN),('neighbor',c.renew.near.NAMES)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD),('reconcile',c.renew.RECONCILE),('contrast',c.renew.CONTRAST),('align',c.renew.ALIGN),('neighbor',c.renew.near.NAMES),('revisit',c.renew.revisit.NAMES)])
 def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
     rng=np.random.default_rng(52)
     f=dict(example(451,130),observed_iq=rng.normal(size=(130,2,256)))
@@ -280,12 +305,12 @@ def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
     assert values['prototype_gap']==pytest.approx(values['prototype_distances'][rival]-values['prototype_distances'][winner])
     assert values['prototype_separation']>0
     assert len(loaded.frontiers[-1].spaces)==3
-    fields=(c.renew.NEIGHBOR_DISTANCES if primary=='neighbor' else
+    fields=(c.renew.NEIGHBOR_DISTANCES if primary in ('neighbor','revisit') else
             c.renew.CONTRAST_DISTANCES if primary in ('contrast','align') else c.renew.DISTANCES)
     assert len(diag[0])==len(fields)
     assert not np.allclose(diag[0][-1],diag[0][-2])
     np.testing.assert_allclose(values['native_distances'],diag[0][fields.index('native'),3],atol=1e-6)
-    if primary=='neighbor':
+    if primary in ('neighbor','revisit'):
         d=values['neighbor_distances']
         challenger=classes.index(values['neighbor_rival'])
         np.testing.assert_allclose(d,diag[0][fields.index('joint_neighbor'),3],atol=1e-6)
@@ -296,7 +321,14 @@ def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
         assert set(with_batch)==set(c.renew.near.HELD)
         for name in with_batch:
             np.testing.assert_allclose(direct[name][0],with_batch[name][3],atol=1e-8)
-    if primary in ('contrast','align','neighbor'):
+    if primary=='revisit':
+        narrow=c.renew.revisit.excluded_scores(held,loaded.waves[-1].support,query)
+        single=c.renew.revisit.excluded_scores(held,loaded.waves[-1].support,row)
+        assert set(narrow)==set(c.renew.revisit.HELD)
+        for key in narrow:
+            np.testing.assert_allclose(narrow[key][3],single[key][0],atol=1e-8)
+        np.testing.assert_allclose(batch['revisit_anchor'],c.band_scores(replace(loaded,readout='neighbor'),query)['neighbor_anchor'],atol=1e-9)
+    if primary in ('contrast','align','neighbor','revisit'):
         d=values['simplex_distances']
         np.testing.assert_allclose(d,diag[0][fields.index('simplex'),3],atol=1e-6)
         challenger=classes.index(values['simplex_rival'])

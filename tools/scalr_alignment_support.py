@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from tools.scalr_rotate_support import band, cc, core, decisions, ex, folds, held, load_support, renew
 
-def episodes(root,folder,rx,shots,first,last,*,neighbors=False):
+def episodes(root,folder,rx,shots,first,last,*,neighbors=False,revisit=False):
     features,ids,_=load_support(root,rx)
     iq=features.pop('observed_iq')
     for seed in range(first,last):
@@ -43,7 +43,11 @@ def episodes(root,folder,rx,shots,first,last,*,neighbors=False):
                 for mask,mode in ((y[tr]<n,'joint'),(y[tr]<6,'old')):
                     op=core.Adaptation.fit(u,y[tr],g[0],mask,mode)
                     a=ex.auxiliary(op,u,g[0],training=True)
-                    c=ex.auxiliary(op,v,b[0])[0]
+                    parts=[] if revisit else None
+                    c=ex.auxiliary(op,v,b[0],parts=parts)[0]
+                    if revisit:
+                        extra['tight_'+mode],extra['wide_'+mode]=parts[0]
+                        np.testing.assert_allclose(.5*(parts[0][0]+parts[0][1]),data[mode+str(n)][test],atol=1e-7)
                     if neighbors:
                         extra['conditional_'+mode]=renew.near.conditioned(op,v,latent,y[tr])
                     rows.append((a,c))
@@ -58,15 +62,19 @@ def episodes(root,folder,rx,shots,first,last,*,neighbors=False):
         yield seed,data
 
 
-def compare(root,folder,*,neighbors=False):
+def compare(root,folder,*,neighbors=False,revisit=False):
     arms=('reconcile','align_rank','align_gate','align_guard','align')
     last,study=37,24
     if neighbors:
         arms=('align','neighbor_rank','neighbor_gate','neighbor_free','neighbor_static','neighbor')
         last,study=43,30
+    if revisit:
+        neighbors=True
+        arms=('align','neighbor','revisit_current','revisit_history','revisit_direct','revisit_broad','revisit')
+        last,study=49,30
     for rx in ('1-1','14-7'):
         for shots in (3,4):
-            for seed,d in episodes(root,folder,rx,shots,1,last,neighbors=neighbors):
+            for seed,d in episodes(root,folder,rx,shots,1,last,neighbors=neighbors,revisit=revisit):
                 y=d['y']
                 cohort=d['classes'][y]
                 ref=list(decisions(d,arms[0]))
@@ -74,7 +82,7 @@ def compare(root,folder,*,neighbors=False):
                     series=list(decisions(d,key))
                     for prev,out,baseline in zip(series[:-1],series[1:],ref[1:],strict=True):
                         k,n=prev.shape[1],out.shape[1]
-                        row=dict(rx=rx,order=seed,split='study' if seed<=study else 'previous' if seed<=study+6 else 'reserved',
+                        row=dict(rx=rx,order=seed,split='study' if seed<=study else 'previous' if seed<=last-7 else 'reserved',
                                  shots=shots,n=n-6,arm=key)
                         hit=out.argmax(1)==y
                         prior=prev.argmax(1)==y
@@ -84,6 +92,11 @@ def compare(root,folder,*,neighbors=False):
                             row[tag+'_correct']=int((active&hit).sum())
                             row[tag+'_fixed']=int((active&hit&~previous).sum())
                             row[tag+'_broken']=int((active&~hit&previous).sum())
+                        if revisit:
+                            winners=out.argmax(1)
+                            row['historical_to_original']=int(((y>=6)&(y<k)&(winners<6)).sum())
+                            row['historical_hits']=int(((y>=6)&(y<k)&hit).sum())
+                            row['old_to_history']=int(((y<6)&(winners>=6)&(winners<k)).sum())
                         row['old_lost']=int(((y<6)&prior&~hit).sum())
                         delta=(hit.astype(int)-previous.astype(int))*(y<n)
                         diffs=np.bincount(cohort,weights=delta,minlength=len(d['classes'])).astype(int)
@@ -97,8 +110,9 @@ if __name__=='__main__':
     parser.add_argument('cache',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--neighbors',action='store_true')
+    parser.add_argument('--revisit',action='store_true')
     args=parser.parse_args()
-    rows=list(compare(args.root,args.cache,neighbors=args.neighbors))
+    rows=list(compare(args.root,args.cache,neighbors=args.neighbors,revisit=args.revisit))
     with args.output.open('x',encoding='utf8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()
