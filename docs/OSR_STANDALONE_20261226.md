@@ -823,3 +823,19 @@ for arm in ("bilinear_event", "pa_event"):
 ```
 
 示例仅检验已登记记录的状态重载。实际查询为独立物理包，内部分数只负责拒识，外部 R17B 在之后提供身份。主版为跨分支，功放版是消融对照。26 类状态 18847446 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r59/report.md)未通过 P0。
+
+## r60 单次与连续复核
+
+[复核实现](../experiments/osr/witness_persistence.py)使用与 r59 相同的独立前端空间和新的状态版本。各版状态字段 screen_N保存两种证据的门限、登记下尾实际条数和预算。当前复核只检查本版，连续复核在 r59 功放版基础判定连续通过的区间里保留每次检查。每个包独立重放，原始查询在处理后不作为下一包输入。
+
+```python
+from pathlib import Path
+from experiments.osr.witness_persistence import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r60")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["screen_26"])
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+样例仅用于重载检查。正式使用独立的当前观测。26 类状态 18848640 字节。[本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r60/report.md)显示历史复核带来额外误拒，未通过 P0。
