@@ -313,14 +313,17 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             expected=s[:,3:4]+increments(evidence[:,1],witness,state[f'coef_{n}'])
             require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
                     and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent joint increment')
-    elif any(a in arms for a in ('dual_span','conditional_gain','role_mixture','partial_linked','field_full','temporal_both','angular_joint','double_center','patch_linked','anchor_linked','align_joint','named_linear')):
+    elif any(a in arms for a in ('dual_span','conditional_gain','role_mixture','partial_linked','field_full','temporal_both','angular_joint','double_center','patch_linked','anchor_linked','align_joint','named_linear','proxy_pair')):
         from .cohort_offset import increments
         from .band_span import adjust
         with np.load(evidence_dir/f'pred-{n}.npz',allow_pickle=False) as file:
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'named_linear' in arms:
+            if 'proxy_pair' in arms:
+                from .named_proxy import recompute as proxy_claim,rules
+                expected=proxy_claim(ref,z,rules(state,n),p)
+            elif 'named_linear' in arms:
                 from .named_tail import recompute as tail_claim
                 expected=tail_claim(ref,z,state[f'partial_{n}'],p)
             elif 'align_joint' in arms:
@@ -484,7 +487,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
         base = 2*int(j>=2) if entry else j-1 if cohort else 0
-        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms or 'local_joint' in arms or 'dual_span' in arms or 'conditional_gain' in arms or 'role_mixture' in arms or 'partial_linked' in arms or 'field_full' in arms or 'temporal_both' in arms or 'angular_joint' in arms or 'double_center' in arms or 'patch_linked' in arms or 'anchor_linked' in arms or 'align_joint' in arms or 'named_linear' in arms) and j>=3:
+        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms or 'local_joint' in arms or 'dual_span' in arms or 'conditional_gain' in arms or 'role_mixture' in arms or 'partial_linked' in arms or 'field_full' in arms or 'temporal_both' in arms or 'angular_joint' in arms or 'double_center' in arms or 'patch_linked' in arms or 'anchor_linked' in arms or 'align_joint' in arms or 'named_linear' in arms or 'proxy_pair' in arms) and j>=3:
             # The set likelihood can change either sign without a new winning template.
             require(np.isfinite(s[:,j]).all(),'Invalid set adjustment')
         elif 'pa_chain' in arms and j>=3:

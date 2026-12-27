@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_proxy':
+        from . import named_proxy as module
     elif version=='named_tail':
         from . import named_tail as module
     elif version=='named_support':

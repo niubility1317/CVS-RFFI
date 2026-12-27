@@ -9,6 +9,10 @@ ARMS=(*partial.ARMS[:5],'partial_linked','named_only','named_plus')
 PRIMARY='named_plus'
 
 
+def parameters(params,n):
+    return params[f'partial_{n}']
+
+
 def all_claims(base,z,rule):
     if (z.ndim!=3 or z.shape[:2]!=(len(base),2) or rule.shape!=(2,3)
             or not np.isfinite(z).all() or not np.isfinite(rule).all() or not np.isfinite(base).all()):
@@ -47,11 +51,12 @@ class Membership(partial.Membership):
     version,backend=VERSION,Named
     claim_arms,claim_primary=ARMS[-2:],PRIMARY
     claim_rule=staticmethod(all_claims)
+    claim_parameters=staticmethod(parameters)
 
     def table(self,s,z):
         if z.shape[2]!=len(self.names):
             raise ValueError('Claim roster mismatch')
-        return self.claim_rule(s[:,4],z,self.gate.params[f'partial_{len(self.names)}'])
+        return self.claim_rule(s[:,4],z,self.claim_parameters(self.gate.params,len(self.names)))
 
     def verify_all(self,feature,*,space):
         if space!=self.space or feature.shape!=(self.depth,320):
@@ -90,14 +95,14 @@ def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7)):
         print('NAMED_BOUND',n,len(idx),flush=True)
 
 
-def verify_bound(folder,n,gate,pred,*,claim_rule=all_claims,assemble=recompute):
+def verify_bound(folder,n,gate,pred,*,claim_rule=all_claims,assemble=recompute,parameters=parameters):
     """Check all candidate scores and the chosen column before truth is opened."""
     from experiments.pamf_phase2_practical.io import require
     with np.load(folder/f'choices-{n}.npz',allow_pickle=False) as original, \
          np.load(folder/f'state-{n}.npz',allow_pickle=False) as state:
         require(all(np.array_equal(original[k],gate[k]) for k in ('ids','names','space','split','witness','evidence','predictive'))
                 and tuple(original['arms'])==partial.ARMS,'Changed independent predictions')
-        rule=state[f'partial_{n}']
+        rule=parameters(state,n)
         base=original['score'][:,4]
         z=original['predictive']
         require(np.allclose(original['claims'],claim_rule(base,z,rule)),'Invalid decision table')
