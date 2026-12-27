@@ -13,10 +13,10 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 def analyze(report,primary='exchange'):
     seven=primary=='prism'
-    contrast=primary=='contrast'
+    contrast=primary in ('contrast','align')
     secure=contrast or primary=='reconcile'
     confirm=secure or primary=='accord'
-    renew=primary in ('renew','accord','reconcile','contrast')
+    renew=primary in ('renew','accord','reconcile','contrast','align')
     extra=renew or seven or primary=='concord'
     labels=set(LABELS)
     if extra:
@@ -31,8 +31,8 @@ def analyze(report,primary='exchange'):
         labels.update(('reconcile','reconcile_rank','reconcile_credit','reconcile_delta','reconcile_anchor',
                        'reconcile_off','reconcile_start'))
     if contrast:
-        labels.update(('contrast','contrast_rank','contrast_gate','contrast_mean','contrast_anchor',
-                       'contrast_off','contrast_start'))
+        labels.update(primary+suffix for suffix in ('','_rank','_gate','_anchor','_off','_start'))
+        labels.add('align_guard' if primary=='align' else 'contrast_mean')
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -75,7 +75,9 @@ def analyze(report,primary='exchange'):
             contrasts+=('R78','renewal','prior','pamf','strength','gate_only')
         if secure:
             contrasts+=('R82','risk','protect','credit','reuse','residual')
-        if contrast:
+        if primary=='align':
+            contrasts+=('R86','alignment','rerank','arbitrate','symmetric','intragroup')
+        elif contrast:
             contrasts+=('R84','residual_pair','fallback','displace','pa','refine')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
@@ -123,7 +125,9 @@ def analyze(report,primary='exchange'):
         for n,stage in out.items():
             stage['stability']={}
             arms=('rephase','accord','reconcile_rank','reconcile_credit','reconcile')
-            if contrast:
+            if primary=='align':
+                arms+=('align_rank','align_gate','align_guard','align')
+            elif contrast:
                 arms+=('contrast_rank','contrast_gate','contrast_mean','contrast')
             for arm in arms:
                 cells=[r for r in retained if r['arm']==arm and r['group']=='old' and int(r['n'])==n]
@@ -297,7 +301,7 @@ def render(reports,output,primary='exchange',omission=None):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary in ('contrast','reconcile','accord','renew','prism','concord'):
+    if primary in ('align','contrast','reconcile','accord','renew','prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
@@ -321,7 +325,7 @@ def render(reports,output,primary='exchange',omission=None):
                 'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
               'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
-    if primary in ('renew','accord','reconcile','contrast'):
+    if primary in ('renew','accord','reconcile','contrast','align'):
         page=page.replace('卡片为 R74','卡片为 R78').replace('s.table.concord','s.table.renew')
         page=page.replace("k==='concord'","k==='renew'").replace('u.concord','u.renew')
         page=page.replace("'R70','R72','R74']","'R70','R72','R74','R78']")
@@ -351,7 +355,7 @@ def render(reports,output,primary='exchange',omission=None):
                 'accord_anchor':'仅旧相位估计','accord_off':'关闭纠错','accord_start':'增强起点'}
         geom['combined']='R80 联合原型'
         page=loss_page(page)
-    if primary in ('reconcile','contrast'):
+    if primary in ('reconcile','contrast','align'):
         page=page.replace('卡片为 R78','卡片为 R82').replace('s.table.renew','s.table.reconcile')
         page=page.replace("k==='renew'","k==='reconcile'").replace('u.renew','u.reconcile')
         page=page.replace("'R70','R72','R74','R78']","'R70','R72','R74','R80','R82']")
@@ -375,7 +379,7 @@ def render(reports,output,primary='exchange',omission=None):
  el('units').innerHTML=""")
         geom['combined']='R82 联合原型'
         page=loss_page(page)
-    if primary=='contrast':
+    if primary in ('contrast','align'):
         labels.update(contrast='R84',contrast_rank='只在批内重排',contrast_gate='只改跨批竞争',
                       contrast_mean='竞争只用均值',contrast_off='R84 保留起点次序',contrast_anchor='R84 仅旧相位',
                       contrast_start='R84 增强起点',reconcile_rank='R82 只保护原判',reconcile_credit='R82 加纠错奖励')
@@ -398,12 +402,33 @@ def render(reports,output,primary='exchange',omission=None):
                           '分开查看新增组内重排、跨批竞争和等距原型。距离仅评估已知类，拒识关闭。')
         page=page.replace('保持率相对 R80','保持率相对 R82').replace('sr.reconcile[0]-sr.accord[0]',
                                                                'sr.contrast[0]-sr.reconcile[0]')
+        if primary=='align':
+            labels={k.replace('contrast_mean','align_guard').replace('contrast','align'):v.replace('R84','R86')
+                    for k,v in labels.items()}
+            labels['align_guard']='原始组单向保护'
+            labels['align_rank']='只改组内排序'
+            page=page.replace('contrast','align').replace('R84','R86')
+            page=page.replace('PAMF 七路投影差值能改善新旧类竞争吗？','等距标签能否改善新旧类竞争？')
+            page=page.replace('分开查看新增组内重排、跨批竞争和等距原型。','分开查看三方核对重排与有符号跨批校正。')
+            page=page.replace("fallback:'仅重排',displace:'再改变跨批竞争',pa:'PA 确认对均值',refine:'重排的边际变化',residual_pair:'R86 对 R82'",
+                              "rerank:'仅重排',arbitrate:'再加跨批竞争',symmetric:'双向与单向保护',"
+                              "intragroup:'重排的边际变化',alignment:'R86 对 R82'")
+            page=page.replace('<section><h2>共享估计',"""<section><h2>共享相位在哪一步起作用？</h2>
+<p>每行比较同一判别器使用联合支持与只用旧类支持估计相位的结果。各项以原旧类全部观测为分母，身份和单元等权，单位为百分点。组内纠正分为最终判对与被新增挤出两部分。组内误改由纠正量减去组内净差得到。</p>
+<div class="wrap"><table><thead><tr><th>判别器</th><th>组内纠正</th><th>组内误改</th><th>纠正后判对</th><th>纠正后被挤出</th><th>新增转旧组</th><th>旧组转新增</th><th>全类净差</th></tr></thead><tbody id="shared"></tbody></table></div>
+<p>组别切换包含回到旧组后仍认错身份的情况。下表用两种替换顺序的平均贡献分开计算排名和组别选择。</p></section><section><h2>共享估计""")
+            page=page.replace(" el('bridge').innerHTML=", """ el('shared').innerHTML=names.map(k=>{
+  const t=s.attr[k],fixed=t.saved_repair+t.lost_repair;
+  return '<tr><td>'+desc[k]+'</td>'+[fixed,fixed-t.restricted,t.saved_repair,t.lost_repair,t.new_to_old,t.old_to_new,t.net].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>';
+ }).join('');
+ el('bridge').innerHTML=""")
     if omission:
         with omission.open(encoding='utf8') as f:
             checks=list(csv.DictReader(f))
         page=sensitivity_page(page)
-        if primary=='contrast':
-            page=page.replace('每行以 R80 减去','每行以 R84 减去').replace('R78 只有开发组记录。','逐次剔除只作用于评分。')
+        if primary in ('contrast','align'):
+            current='R86' if primary=='align' else 'R84'
+            page=page.replace('每行以 R80 减去',f'每行以 {current} 减去').replace('R78 只有开发组记录。','逐次剔除只作用于评分。')
         if primary=='reconcile':
             page=page.replace('每行以 R80 减去','每行以 R82 减去').replace('R78 只有开发组记录。','R80 与本轮的原型空间相同。')
     for report in reports:
@@ -422,7 +447,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord','reconcile','contrast'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord','reconcile','contrast','align'),default='exchange')
     p.add_argument('--omission',type=Path)
     args=p.parse_args()
     if args.html:
