@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'cross_moment' in arms:
+            if 'dc_closure' in arms:
+                from .named_dc import recompute as dc_claim,rules
+                expected=dc_claim(ref,z,rules(state,n),p)
+            elif 'cross_moment' in arms:
                 from .named_moments import recompute as moment_claim,rules
                 expected=moment_claim(ref,z,rules(state,n),p)
             elif 'nested_split' in arms:
