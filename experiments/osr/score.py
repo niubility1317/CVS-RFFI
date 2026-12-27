@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'class_smooth' in arms:
+            if 'history_min' in arms:
+                from .named_history import recompute as history_claim,rules
+                expected=history_claim(ref,z,rules(state,n),p)
+            elif 'class_smooth' in arms:
                 from .named_smooth import recompute as smooth_claim,rules
                 expected=smooth_claim(ref,z,rules(state,n),p)
             elif 'hull_joint' in arms:
