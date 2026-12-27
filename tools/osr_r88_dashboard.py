@@ -29,7 +29,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R92',92,'known_mixture','正确和错认的混合似然'),
          ('R93',93,'balanced_cost','正确身份代价归一化'),
          ('R94',94,'residual_pair','模板重叠扣除'),
-         ('R95',95,'scatter_pair','逐包低秩协方差')]
+         ('R95',95,'scatter_pair','逐包低秩协方差'),
+         ('R96',96,'joint_pair','六路联合判别')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
@@ -42,6 +43,14 @@ def build(root):
     directory=root/'automation_reports/CV-SincNet'
     output=[]
     reference={}
+    transitions={}
+    for _,number,_,_ in reversed(METHODS):
+        p=directory/(SERIES+str(number))/'results/nomination_transition.csv'
+        if p.exists():
+            for v in rows(p):
+                if v['role']=='incoming':
+                    transitions.setdefault('R'+v['version'],[]).append(v)
+            break
     for label,number,arm,name in METHODS:
         folder=directory/(SERIES+str(number))/'results'
         status=json.loads((folder/'status.json').read_text(encoding='utf8'))
@@ -74,7 +83,8 @@ def build(root):
                                  if v[k] else None for k in ('B','A','R')]])
         if len(devices)!=144:
             raise ValueError('Incomplete device records')
-        output.append(dict(label=label,method=name,primary=arm,aurocs=aurocs,data=data,devices=devices,link='../automation_reports/CV-SincNet/'+
+        output.append(dict(label=label,method=name,primary=arm,aurocs=aurocs,data=data,devices=devices,
+                           incoming=transitions.get(label,[]),link='../automation_reports/CV-SincNet/'+
                            (REFERENCE if label=='R67' else SERIES+str(number))+'/compare.html'))
     text=PAGE.replace('__DATA__',json.dumps(output,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     (root/'docs/OSR_R88_DEVELOPMENT.html').write_text(text,encoding='utf8',newline='\n')
@@ -104,6 +114,9 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 <label>分组<select id="scope"></select></label><label>重点方法<select id="method"></select></label>
 <label>趋势指标<select id="metric"></select></label></nav>
 <div id="headline"></div>
+<section id="flow" hidden><h2>新设备注册前后 · <span id="flowLabel"></span></h2>
+<div id="flowTable"></div>
+<p>三列 AUROC 追踪相同的本批设备和全程未知设备。注册前，两组当时都未登记。中间列用更新后的拒识库及上轮 R88 提名。末列用更新后的拒识库及新提名。此分解只用于评分后诊断。右侧四项按条计数，总和等于各批查询量。</p></section>
 <section><h2>同阶段对照</h2><div id="scores"></div><p>数值为设备宏平均百分比。正确损失为关闭拒识时的正确率减去正确接收率，单位为百分点。H 取正确接收与未知拒识的调和平均。点击编号查看完整记录。</p></section>
 <section><h2>四次注册的变化</h2><div id="trend"></div><p>联合成功要求同一条记录在注册前被拒、注册后通过且身份正确。固定未知为全程未注册的 10 台。</p></section>
 <section><h2>重点方法与消融的四阶段 AUROC</h2><div id="aucs"></div><p>此表随重点方法和分组切换。主方法高亮显示。AUROC 采用已知与未知各自按设备等权的分数排序，同分计半，单位为百分比。已知包含提名错误的查询。R67 为固定对照，仅列原版。缺少任一组时显示“—”。</p></section>
@@ -127,6 +140,13 @@ function update(){
  table('scores',['拒识版本','已知接收','正确接收','未知拒识','接收错认','正确损失','开集 H','AUROC','OSCR','H 差值'],series.map(s=>{let q=row(s);return [s.label,link(s),...[q.C,q.A,q.R,q.W,q.loss,q.H,q.auc,q.oscr].map(fmt),delta(fmt(q.H-row(series[0]).H))]}),m);
  table('trend',[metrics[k],'6 台','11 台','16 台','26 台'],series.map(s=>[s.label,link(s),...[6,11,16,26].map(t=>{let v=row(s,t)[k];return v==null?'—':'<i style="width:'+Math.round(110*v)+'px"></i>　'+fmt(v)})]),m);
  table('aucs',['验证规则','6 台','11 台','16 台','26 台'],Object.entries(selected.aurocs[g]).map(([a,values])=>[a,a+(a===selected.primary?'（主方法）':''),...[6,11,16,26].map(t=>fmt(values[t]))]),selected.primary);
+ const transitions=selected.incoming.filter(v=>v.day===g);
+ $('flow').hidden=!transitions.length;
+ if(transitions.length){
+  $('flowLabel').textContent=m+' · '+(g==='all'?'全部日期':g);
+  table('flowTable',['注册数','注册前 AUROC','仅更新拒识库','更新提名后 AUROC','本批条数','提名错','提名对但被拒','接对但此前已放行','先拒后接对'],
+   transitions.map(v=>[+v.n,v.prior+' → '+v.n,...[+v.before_auc,+v.fixed_name_auc,+v.after_auc].map(fmt),v.size,v.size-v.nominated,v.blocked,v.direct,v.regained]),n);
+ }
  const roles={old:'初始已知',batch:'本批新增',history:'历史新增',future:'未来注册',permanent:'全程未知'};
  const base=series[0].devices.filter(a=>a[0]===n);
  let records=selected.devices.filter(a=>a[0]===n).map(a=>{let b=base.find(v=>v[1]===a[1]),old=b[4]??b[5],now=a[4]??a[5];return [now-old,a[1],roles[a[2]],a[3]??'—',old,now,delta(now-old),a[3]==null?'—':a[3]-now]});

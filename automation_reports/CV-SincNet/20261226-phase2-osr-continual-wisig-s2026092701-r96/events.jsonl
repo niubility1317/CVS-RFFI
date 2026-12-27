@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:21:21+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:21:21+00:00", "status": "PLANNED", "note": "固定 R88 和 R91，六路等权及同候选和竞争者的 12 维联合判别，记录四阶段 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:21:36+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:21:45+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:22:38+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:24:49+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 76.83%，H 59.95%，已知正确接收 50.40%，未知拒识 73.96%。末批 480 条中 95 条完成先拒后接对。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:24:50+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R91 原分数、六路候选和绑定、288 组评分、48 行 AUROC 区间、144 行动态诊断、11088 组交互选择均已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:24:50+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 76.83%，H 59.95%，已知正确接收 50.40%，未知拒识 73.96%。末批 480 条中 95 条完成先拒后接对。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

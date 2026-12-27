@@ -26,7 +26,7 @@ def evaluate(cfg):
     reference=cfg['branch_ref'] if cfg['predictive_model']=='named_support' else '20261226-phase2-osr-continual-wisig-s2026092701-r89'
     if cfg['predictive_model']=='named_cost':
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r92'
-    if cfg['predictive_model'] in ('named_overlap','named_scatter'):
+    if cfg['predictive_model'] in ('named_overlap','named_scatter','named_views'):
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r91'
     for n in cfg['stages']:
         with np.load(root/'osr'/f'pred-{n}.npz') as f, \
@@ -43,7 +43,7 @@ def evaluate(cfg):
             if cfg['predictive_model']=='named_cost':
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10)
                         and (s[:,6]>=s[:,5]-1.e-10).all(),'Changed original mixture or cost direction')
-            if cfg['predictive_model'] in ('named_overlap','named_scatter'):
+            if cfg['predictive_model'] in ('named_overlap','named_scatter','named_views'):
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
                         'Changed proxy pair scores')
             if cfg['predictive_model']=='named_tail':
