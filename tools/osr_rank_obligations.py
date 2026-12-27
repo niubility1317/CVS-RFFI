@@ -33,7 +33,7 @@ def lower_bound(values,correct,negative,target=90):
 
 def main(config):
     cfg,_,root=runtime(config)
-    assert cfg['verifier'] in ('cohort_offset','support_influence') and read(root/'summary/status.json')['complete']
+    assert cfg['verifier'] in ('cohort_offset','support_influence','pair_interaction') and read(root/'summary/status.json')['complete']
     arms,_=methods(cfg)
     ids,outputs=verify_predictions(root,cfg)
     truth=read(root.parent/cfg['reference_run']/'private/truth.json')

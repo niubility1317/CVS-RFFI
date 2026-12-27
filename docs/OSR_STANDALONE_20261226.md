@@ -968,3 +968,19 @@ print(model.gate.deletions(q[None,:55]).shape)
 ```
 
 示例用登记样本核对接口。第二个输出为 1×26×5 的原匹配分减去删样分，未使用 R17B 提名。正式实验只复用只读盲特征，不需要在设备上保存目标查询库。单包推理与离线复算的成本见[第 68 轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r68/report.md)。
+
+## r69 设备共同响应的配对分解
+
+[独立入口](../experiments/osr/pair_interaction.py)把每个注册前缀的五折概率二阶矩保存在 `pair_n`，形状为 2×n×n。前一张表模拟已知设备，后一张表隐藏自身模板模拟未知。两表仅使用当期合法登记支持。单包输入与 r65 相同，矩阵乘法分离单模板效应和非对角交互，实际判定不读取其他查询。
+
+```python
+from pathlib import Path
+from experiments.osr.pair_interaction import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r69")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["pair_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例以登记特征核对加载。冻结后的同掩码、真实未知与分组比较只用于评分。[第 69 轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r69/report.md)。
