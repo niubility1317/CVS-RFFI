@@ -18,9 +18,10 @@ def run(path,config):
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
+    registration = cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
-    spectral = reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
+    spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
     require((spectral and is_gate) or (cfg['verifier']=='standalone' and path in ['osr',*cfg['paths']]),'Unexpected job')
     if is_gate:
         if reuse:
@@ -49,6 +50,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif registration:
+            from .registration_wccn import Membership,SPACE,ARMS,extract
         elif cfg['verifier']=='axis_transfer':
             from .axis_transfer import Membership,SPACE,ARMS,extract
         elif cfg['verifier']=='cycle_pair':
@@ -84,9 +87,9 @@ def run(path,config):
         else:
             from .portable import Membership,SPACE,ARMS
             from .fusion import extract
-        folder = (cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
+        folder = (root.parent/cfg['axis_ref'] if registration else cache if reuse else root if spectral else root.parent/cfg['fusion_ref'])/'source-paired'
         t = read(folder/'frozen.json')
-        require(t['model']==('calendar' if calibrated else cfg['verifier'] if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
+        require(t['model']==('axis_transfer' if registration else 'calendar' if calibrated else cfg['verifier'] if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar') else 'spectral' if spectral else 'fusion') and t['path']=='paired' and t['parent']==cfg['parent']
                 and t['source']==cfg['source_bank'] and t['seed']==cfg['pair_seed']
                 and not t['OE_TX_read'] and t['target_reads']==t['query_reads']==0 and t['OE_rows']==(1728 if twins else 0)
                 and t['holdout_rx_index']==8 and t['fit_probes']==6912,'Invalid frozen membership basis')
@@ -101,6 +104,8 @@ def run(path,config):
                     info['steps']==12*cfg['twin_epochs'],'Wrong twin training schedule')
             extract = Extract(folder)
         with np.load(folder/'basis.npz',allow_pickle=False) as f:
+            if registration:
+                require(set(f.files)=={'table'},'Expected a frozen parameter table only')
             params = dict(f)
     else:
         from .r17_adapter import R17B,VERSION
@@ -179,14 +184,14 @@ def run(path,config):
                 qids = q['ids']
                 require(len(set(qids))==len(qids)==len(q['iq']),'Repeated query ID')
                 tic = perf_counter()
-                if cfg['verifier'] in ('cycle_pair','axis_transfer'):
+                if cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn'):
                     from .cycle_pair import cached,cached_prefix
                     parent = root.parent/cfg['mirror_ref']
                     meta = read(parent/'osr/complete.json')
                     require(meta['module']=='pamf-f0-2701-r69-stf-mirror-v1'
                             and meta['model_seed']==cfg['seed'] and meta['parent']==cfg['parent']
                             and not meta['truth_read'] and not meta['query_fit'], 'Wrong frozen prediction inputs')
-                    if cfg['verifier']=='axis_transfer':
+                    if registration or cfg['verifier']=='axis_transfer':
                         qfeat = cached_prefix(parent/'prediction-input','query',qids)
                     else:
                         raw = q['iq']
