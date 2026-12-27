@@ -2,7 +2,23 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+最新四视图距离见 [R74 四视图原型](#r74-四视图原型)。前版距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
+## R74 四视图原型
+
+[开发 R74](../automation_reports/CV-SincNet/20261227-phase2-scalr-concord-mix03-s2026092701-r74/report.md) 和 [复验 R75](../automation_reports/CV-SincNet/20261227-phase2-scalr-concord-mix02-s2026092702-r75/report.md) 使用 [四视图实现](../experiments/pamf_phase2_practical/milkr/scalr_concord.py) 和同一代码提交 `40bf0706a79487602bd5c80fd4c6abdaab6ad1bc`。可在[交互页](SCALR_CONCORD_20261227.html)按累计新增数查看已知类间隔和各组误判。所有模型只走受扰原观测，DURA 和拒识关闭，冻结 PAMF，K5。历史 R42 只使用原观测侧冻结映射。
+
+### 接口与判断
+
+使用下节相同的 `Registration.start` 或 `Registration.load` 参数，将 `readout` 设为 `'concord'`，按对应 run 的支持目录载入 `concord-{n}.npz` 及其他状态。每个接收机独立，追加同一接收机的新类，`correct_old=False` 保留 B 的六类排序。预测入口 `observed_candidates` 只接收一条原观测，返回 `prototype_kind='four_view_whitened_ridge_v1'`。全类别距离与 `classes` 按同一顺序排列。分类首选与最近原型可不同，`prototype_gap` 小于零时有其他原型更近。阈值留给拒识模块在合法数据上独立标定。跨版本的空间尺度有差异。
+
+令相位联合估计和旧类估计均值为 $G_a$，冻结 PAMF 多层表示、原始频带及波形核分别为 $G_f,G_b,G_w$。用 $G=(G_a+G_f+G_b+G_w)/4$ 拟合下节的白化与岭映射，联合平方距离等于白化距离平方加两倍原岭嵌入距离平方。所有拟合仅使用当前前缀支持。原始六类内部采用 R70，当前批次采用两路相位平均。仅当白化和联合距离的首选一致且异于相位均值首选时，按历史首选和本批首选的标准化负平方距离差的双曲正切调整历史组。保持本组的相对次序。
+
+两台接收机的末轮状态均由保存的 16 类状态追加到 26 类，单样本与重复、重排预测最大分差小于 $1.2×10^{-12}$。在原位同时置换支持、教师概率列和输出编号，两个接收机四步均无首选变化。[编号检查](SCALR_CONCORD_PERMUTATION_20261227.csv)与[留一重放](SCALR_CONCORD_REPLAY_20261227.csv)使用不同目的的支持试验。前者检验实现，后者验证机制。运行 `python -m tools.scalr_witness_replay <local_artifacts> <new.csv> --concord` 或 `python -m tools.scalr_label_permutation <local_artifacts> <new.csv> --concord`。
+
+### 七路 PAMF 的开发实验
+
+`python -m tools.scalr_pamf_branches <local_artifacts> <new.csv>` 只读 P01 的 R20 和 R28 支持状态。[逐路结果](SCALR_PAMF_BRANCHES_20261227.csv)保留单路、移除单路及组合。每路先在现有 C4、C8 源映射中取有效坐标，再合成单位范数表示。三个 SIG-TIME 描述分列，另有融合表示、时域、频域和功放局部表示。参考响应已在融合路径内。对每个 Gram 核去除对角项并按非对角行和中心化，归一化向量组成行矩阵 $V$，标签一致核同法得到 $t$。自适应对照用 $(VV^T+I)^{-1}Vt$ 的非负部分，归一后与均匀权重各取一半。它借鉴[中心化核对齐](https://www.jmlr.org/papers/v13/cortes12a.html)和[特征依赖度估计](https://www.jmlr.org/papers/volume13/song12a/song12a.pdf)，截断和收缩为本次设计。旧类与新增类别均共用这一组权重。
 
 ## R72 双映射判别与原型距离
 

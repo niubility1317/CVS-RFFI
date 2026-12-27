@@ -5,10 +5,13 @@ import csv
 import json
 from dataclasses import replace
 import numpy as np
-from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum, scalr_rephase as rephase, scalr_exchange as exchange
+from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum, scalr_rephase as rephase, scalr_exchange as exchange, scalr_concord as concord
 
 
-def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_mode=False,width_only=False,exchange_mode=False):
+def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_mode=False,width_only=False,exchange_mode=False,concord_mode=False):
+    exchange_mode |= concord_mode
+    rephase_mode |= exchange_mode
+    adaptive |= rephase_mode
     path=Path("S0Q0")/rx
     with np.load(root/'20261226-phase2-scalr-local-mix03-s2026092701-r20'/path/'local-20.npz',allow_pickle=False) as a:
         y,ids,fixed=a['y'],a['ids'],json.loads(a['fixed'].item())
@@ -36,6 +39,8 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                     methods=('endorse','periodic','revision','phase_old','phase_off','rephase')
                     if exchange_mode:
                         methods+=exchange.NAMES
+                        if concord_mode:
+                            methods+=concord.NAMES
             correct={key:np.zeros(len(labels),bool) for key in methods}
             if rephase_mode:
                 initial=np.zeros(len(labels),bool)
@@ -77,6 +82,15 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                             combined=[(a+b)/2 for a,b in zip(kernels['joint'],kernels['old'],strict=True)]
                             geom=exchange.Geometry.fit(combined[0],item.y).distances(combined[1])[-1]
                             anchor=exchange.Geometry.fit(kernels['old'][0],item.y).distances(kernels['old'][1])[-1]
+                        if concord_mode:
+                            common=concord.context_kernel(item.features,item.features,bank.support,bank.support,
+                                                          m.gram(bank.support,bank.support))
+                            query=concord.context_kernel(test,item.features,s,bank.support,cross[:2])
+                            def multiview(pair):
+                                g,q=pair
+                                space=exchange.Geometry.fit(.25*(common+g),item.y,embedding_weight=2.)
+                                return space.distances(.25*(query+q))
+                            four,old_four=multiview(combined),multiview(kernels['old'])
                         if width_only:
                             from tools.scalr_rephase_donors import width_transfer
                             shared['joint']=width_transfer(bank.support,item.y,gram,item.y<6).scores(s,cross[0])
@@ -101,6 +115,11 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                                     metric=anchor if key=='exchange_anchor' else geom
                                     scores[key]=exchange.advance(scores[key],origin,prior,updated,point,ph,joint,
                                                                  test['teacher_probs'],shared['joint'],shared['old'],metric,key)
+                            if concord_mode:
+                                for key in concord.NAMES:
+                                    dist=old_four if key=='concord_anchor' else four
+                                    scores[key]=concord.advance(scores[key],origin,prior,updated,point,ph,joint,
+                                                                 test['teacher_probs'],shared['joint'],shared['old'],dist,key)
                             if corroborate:
                                 peak=quorum.nearest(op.basis,item.y,op.profile.transform(s),cross[0])
                                 for key in quorum.NAMES:
@@ -163,6 +182,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--width-only',action='store_true',help='Vary only the auxiliary phase bandwidth')
+    group.add_argument('--concord',action='store_true',help='R74 four-view competition')
     group.add_argument('--exchange',action='store_true',help='R72 paired maps and class geometry')
     group.add_argument('--rephase',action='store_true',help='R70 correction and shared-map controls')
     group.add_argument('--quorum',action='store_true',help='Compare R68 under the same physical folds')
@@ -171,7 +191,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay,adaptive=args.periodic or args.quorum or args.rephase or args.width_only or args.exchange,
              corroborate=args.quorum,rephase_mode=args.rephase or args.width_only or args.exchange,
-             width_only=args.width_only,exchange_mode=args.exchange)]
+             width_only=args.width_only,exchange_mode=args.exchange,concord_mode=args.concord)]
     with args.output.open('x',encoding='utf8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()

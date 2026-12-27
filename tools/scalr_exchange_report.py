@@ -11,7 +11,11 @@ LABELS={'revision':'R64','rephase':'R70','phase_old':'R70 仅原旧估计','blen
 GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白化核','embedding':'判别嵌入','combined':'联合原型距离'}
 
 
-def analyze(report):
+def analyze(report,primary='exchange'):
+    extra=primary=='concord'
+    labels=set(LABELS)
+    if extra:
+        labels.update(('concord','concord_rank','concord_direct','concord_pool','concord_anchor','concord_off','concord_start'))
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -31,19 +35,22 @@ def analyze(report):
         held=at('heldout',n)
         units={}
         for r in at('units',n):
-            if r['arm'] in LABELS:
+            if r['arm'] in labels:
                 units.setdefault(r['pool']+'/'+r['rx'],{})[r['arm']]=avg([r],cols)
         areas={}
         for group in ['all','old','new']:
             areas[group]={}
-            for name in GEOM:
+            for name in (list(GEOM)+(['R72'] if extra else [])):
                 rows=[r for r in geom if r['geometry']==name and
                       (group=='all' or (int(r['class_index'])<6)==(group=='old'))]
                 if len(rows)!=len(units)*{'all':n+6,'old':6,'new':n}[group]:
                     raise ValueError('Missing geometry cells')
                 areas[group][name]=avg(rows,'true_distance impostor gap relative_gap q10 nearest agreement rival_old')
         groups={}
-        for method in ('plain','white','R70','R72','policy','competition'):
+        contrasts=('plain','white','R70','R72','policy','competition')
+        if extra:
+            contrasts+=('R74','main','contest','arrivals')
+        for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
             if len(sub)!=len(units):
                 raise ValueError('Missing paired decomposition')
@@ -59,7 +66,7 @@ def analyze(report):
         counts={}
         for key in ('revision','phase_start'):
             for target in ('R','C'):
-                sub=[r for r in at('old_repair',n) if r['arm']=='exchange' and
+                sub=[r for r in at('old_repair',n) if r['arm']==primary and
                      r['origin']==key and r['target']==target]
                 total={k:sum(int(r[k]) for r in sub) for k in ('fixed','broken','net','count','wrong_old','to_new')}
                 if len(sub)!=len(units) or total['fixed']-total['broken']!=total['net']:
@@ -67,7 +74,7 @@ def analyze(report):
                 counts[key+'_'+target]=total
         by={}
         for r in at('devices',n):
-            if r['arm'] in ('exchange','rephase'):
+            if r['arm'] in (primary,'rephase'):
                 by.setdefault(r['pool']+'/'+r['rx'],{})[r['arm'],r['tx']]=float(r['recall'])
         new={tx for u in by.values() for _,tx in u}-old
         def rec(method,remove):
@@ -78,12 +85,32 @@ def analyze(report):
             return tuple(map(mean,zip(*values)))
         leave=[]
         for t in sorted(old|new):
-            leave.append([a-b for a,b in zip(rec('exchange',t),rec('rephase',t))])
-        for key in ('exchange','rephase'):
+            leave.append([a-b for a,b in zip(rec(primary,t),rec('rephase',t))])
+        for key in (primary,'rephase'):
             if max(abs(a-s[key][k]) for a,k in zip(rec(key,None),('old','new','H')))>1e-7:
                 raise ValueError('Device average mismatch')
         out[n]=dict(table=s,units=units,geom=areas,attr=groups,held=h,repairs=counts,
                     omission=[dict(positive=sum(d>0 for d in col),minimum=min(col)) for col in zip(*leave)])
+    if extra:
+        flow=load('cohorts')
+        for n,stage in out.items():
+            dest={}
+            for r in flow:
+                if int(r['n'])!=n:
+                    continue
+                count=int(r['count'])
+                keys=('correct','to_original','to_previous','to_arriving')
+                if sum(int(r[k]) for k in keys)!=count:
+                    raise ValueError('Unbalanced cohort error counts')
+                group=dest.setdefault(r['arm'],{}).setdefault(r['group'],[])
+                group.append([100*int(r[k])/count for k in keys])
+            stage['flows']={arm:{group:list(map(mean,zip(*values))) for group,values in groups.items()}
+                            for arm,groups in dest.items()}
+            for arm,group in stage['flows'].items():
+                if abs(group['original'][0]-stage['table'][arm]['old'])>1e-7:
+                    raise ValueError('Old-class flow mismatch')
+                if abs(group['arriving'][0]-stage['table'][arm]['added'])>1e-7:
+                    raise ValueError('Arriving-class flow mismatch')
     return out
 
 
@@ -152,16 +179,41 @@ function draw(){
 </script></body></html>"""
 
 
-def render(reports,output):
+def concord_page():
+    page=PAGE.replace('卡片为 R72','卡片为 R74').replace('s.table.exchange','s.table.concord')
+    page=page.replace("k==='exchange'","k==='concord'").replace('u.exchange','u.concord')
+    page=page.replace("'R70','R72']","'R70','R72','R74']")
+    page=page.replace("policy:'R72 对 R70',competition:'放开新旧竞争'",
+                      "R74:'完整 R74',main:'R74 对 R70',arrivals:'调整本批排序',contest:'再调整组间竞争'")
+    page=page.replace('对原局部距离','对 R72 距离').replace('g.local.','g.R72.')
+    page=page.replace('<section><h2>各接收机',"""<section><h2>误判去了哪一组？</h2>
+<p>按真实组分别统计。同一行的识别率和三类错误合计 100%。错入本组表示认成了同一组的另一个身份。</p>
+<div class="wrap"><table><thead><tr><th>方案和真实组</th><th>正确</th><th>错入原始</th><th>错入历史新增</th><th>错入本批</th></tr></thead><tbody id="flows"></tbody></table></div>
+<a id="flowLink">逐身份误判去向</a></section>
+<section><h2>各接收机""")
+    return page.replace(" el('units').innerHTML=", """ el('flowLink').href=p.ref+'/results/cohorts.csv';
+ const group={original:'原始六类',previous:'历史新增',arriving:'本批'};
+ el('flows').innerHTML=['rephase','exchange','concord_rank','concord'].map(k=>Object.entries(s.flows[k]).map(([key,v])=>'<tr class="'+(k==='concord'?'main':'')+'"><td>'+labels[k]+' · '+group[key]+'</td>'+v.map(z=>'<td>'+fmt(z)+'%</td>').join('')+'</tr>').join('')).join('');
+ el('units').innerHTML=""")
+
+
+def render(reports,output,primary='exchange'):
     data={}
     options=[]
+    page,labels,geom=PAGE,LABELS,GEOM
+    if primary=='concord':
+        page=concord_page()
+        labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
+                'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
+                'concord_direct':'直接组间调整','concord_pool':'原始组也混合','concord_start':'增强起点'}
+        geom=dict(GEOM,R72='R72 联合原型',raw='四视图原始核')
     for report in reports:
         tag=report.name.split('-')[-1].upper()
         ep=report.name.split('-')[-3].upper()
-        data[tag]=dict(stages=analyze(report),ref='../automation_reports/CV-SincNet/'+report.name)
-        options.append(f'<option value="{tag}">{tag} · {ep} · {"支持开发" if tag=="R72" else "开发外复验"}</option>')
-    page=PAGE.replace('@OPTIONS@',''.join(options)).replace('@DATA@',json.dumps(data,ensure_ascii=False))
-    page=page.replace('@LABELS@',json.dumps(LABELS,ensure_ascii=False)).replace('@GEOM@',json.dumps(GEOM,ensure_ascii=False))
+        data[tag]=dict(stages=analyze(report,primary),ref='../automation_reports/CV-SincNet/'+report.name)
+        options.append(f'<option value="{tag}">{tag} · {ep} · {"支持开发" if ep=="MIX03" else "开发外复验"}</option>')
+    page=page.replace('@OPTIONS@',''.join(options)).replace('@DATA@',json.dumps(data,ensure_ascii=False))
+    page=page.replace('@LABELS@',json.dumps(labels,ensure_ascii=False)).replace('@GEOM@',json.dumps(geom,ensure_ascii=False))
     output.write_text(page,encoding='utf8')
 
 
@@ -169,9 +221,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
+    p.add_argument('--primary',choices=('exchange','concord'),default='exchange')
     args=p.parse_args()
     if args.html:
-        render(args.reports,args.html)
+        render(args.reports,args.html,args.primary)
         raise SystemExit(0)
     for report in args.reports:
-        print(json.dumps(analyze(report),ensure_ascii=False))
+        print(json.dumps(analyze(report,args.primary),ensure_ascii=False))
