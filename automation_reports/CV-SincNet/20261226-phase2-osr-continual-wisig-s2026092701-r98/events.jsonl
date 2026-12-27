@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:35:12+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:35:12+00:00", "status": "PLANNED", "note": "固定 R88、R96，按候选所属批次拟合差异项，检验提名组先验。统一报告 AUROC 和联合成功。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:35:27+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:35:36+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:36:26+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:38:37+00:00", "status": "ANALYZED", "note": "VERIFIED。提名频率主版四阶段 AUROC 82.35%、76.47%、75.42%、75.06%。末轮 H 59.02%。已核实对 R67 限幅 ±1 时 28 个 P0 分组中至少 17 个无可行阈值。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:38:38+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。三项对照、288 组评分、180 行注册分解、54 行提名诊断及 36 行区间极限均已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:38:38+00:00", "status": "ANALYZED", "note": "VERIFIED。提名频率主版四阶段 AUROC 82.35%、76.47%、75.42%、75.06%。末轮 H 59.02%。已核实对 R67 限幅 ±1 时 28 个 P0 分组中至少 17 个无可行阈值。", "evidence": ["results/metrics.csv"], "row_id": null}
