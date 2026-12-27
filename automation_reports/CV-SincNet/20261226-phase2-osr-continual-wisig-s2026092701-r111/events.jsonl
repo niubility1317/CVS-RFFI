@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:16:17+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:16:17+00:00", "status": "PLANNED", "note": "用七路 PAMF 白化与标签映射比较最近中心及整库投影，不使用提名来计算新增成员证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:16:27+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:16:37+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:18:01+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:19:45+00:00", "status": "ANALYZED", "note": "VERIFIED。R111 四阶段 AUROC 82.67%、75.00%、75.89%、76.55%。26 台时整库投影单项对错认已知的 AUROC 由 40.15% 升至 48.68%。整机接对 629 条，误收 123 条，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:19:46+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R111 四阶段 AUROC 82.67%、75.00%、75.89%、76.55%。26 台时整库投影单项对错认已知的 AUROC 由 40.15% 升至 48.68%。整机接对 629 条，误收 123 条，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:19:46+00:00", "status": "ANALYZED", "note": "VERIFIED。R111 四阶段 AUROC 82.67%、75.00%、75.89%、76.55%。26 台时整库投影单项对错认已知的 AUROC 由 40.15% 升至 48.68%。整机接对 629 条，误收 123 条，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
