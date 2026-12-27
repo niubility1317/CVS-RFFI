@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_dc_split':
+        from . import named_dc_split as module
     elif version=='named_dc':
         from . import named_dc as module
     elif version=='named_moments':
