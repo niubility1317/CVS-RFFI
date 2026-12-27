@@ -40,7 +40,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R103',103,'cross_moment','备选模板六路协方差'),
          ('R104',104,'dc_closure','零频功率和闭合相位'),
          ('R105',105,'dc_split','固定偏移分离'),
-         ('R106',106,'hull_joint','六路共用凸组合')]
+         ('R106',106,'hull_joint','六路共用凸组合'),
+         ('R107',107,'class_smooth','分组残差平滑')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

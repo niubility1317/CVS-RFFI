@@ -1,0 +1,8 @@
+{"at": "2026-12-27T12:46:15+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T12:46:15+00:00", "status": "PLANNED", "note": "保持 R99 同一组 12 维输入和固定线性控制，检验共享残差与分组残差平滑后的实际开集收益。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:46:26+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:46:36+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:48:11+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:50:59+00:00", "status": "ANALYZED", "note": "VERIFIED。R107 四阶段 AUROC 82.23%、74.94%、75.10%、72.68%。末轮分组残差比 R99 多接对 16 条，净多误收 44 条未知。共享残差在末轮低误收区间的平均正确接收高 0.48 个百分点，其余阶段未改善。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:50:59+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R107 四阶段 AUROC 82.23%、74.94%、75.10%、72.68%。末轮分组残差比 R99 多接对 16 条，净多误收 44 条未知。共享残差在末轮低误收区间的平均正确接收高 0.48 个百分点，其余阶段未改善。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:51:00+00:00", "status": "ANALYZED", "note": "VERIFIED。R107 四阶段 AUROC 82.23%、74.94%、75.10%、72.68%。末轮分组残差比 R99 多接对 16 条，净多误收 44 条未知。共享残差在末轮低误收区间的平均正确接收高 0.48 个百分点，其余阶段未改善。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
