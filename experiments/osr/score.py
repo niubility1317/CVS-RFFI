@@ -17,6 +17,8 @@ def methods(cfg):
         from .compact_predict import ARMS,PRIMARY
     elif cfg.get('verifier')=='versioned_admission':
         from .versioned_admission import ARMS,PRIMARY
+    elif cfg.get('verifier')=='gallery_projection':
+        from .gallery_projection import ARMS,PRIMARY
     elif cfg.get('verifier')=='witness_persistence':
         from .witness_persistence import ARMS,PRIMARY
     elif cfg.get('verifier')=='branch_correlation':
@@ -283,7 +285,15 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         require(np.array_equal(file['ids'],ids) and np.allclose(evidence[:,0,:last],file['evidence'][:,:last],
                 rtol=1e-6,atol=1e-6),'Earlier unadjusted candidate evidence changed')
     rows,entries = [],[]
-    if 'pa_chain' in arms:
+    if 'cone_set' in arms:
+        from .gallery_projection import adjust
+        with np.load(evidence_dir/f'pred-{n}.npz',allow_pickle=False) as file:
+            witness=file['witness']
+        with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
+            expected=adjust(s[:,3],witness,state[f'gram_{n}'],state[f'rule_{n}'])
+            require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
+                    and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent set evidence')
+    elif 'pa_chain' in arms:
         from .witness_persistence import screen,branch
         with np.load(evidence_dir/f'pred-{n}.npz',allow_pickle=False) as file:
             gaps=branch.margins(evidence[:,1],file['witness'])[:,[2,1]]
@@ -321,7 +331,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
         base = 2*int(j>=2) if entry else j-1 if cohort else 0
-        if 'pa_chain' in arms and j>=3:
+        if 'cone_set' in arms and j>=3:
+            # The set likelihood can change either sign without a new winning template.
+            require(np.isfinite(s[:,j]).all(),'Invalid set adjustment')
+        elif 'pa_chain' in arms and j>=3:
             require(not (accepted&(s[:,3]<0)).any(),'Screen outside prior PA acceptance')
         elif 'bilinear_event' in arms and j>=3:
             require(not (accepted&(s[:,2]<0)).any(),'Witness outside global boundary')
@@ -381,7 +394,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
 
 
 def verify_predictions(root,cfg):
-    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
         from .join_outputs import verify_outputs
         return verify_outputs(root,cfg)
     ARMS,_ = methods(cfg)
@@ -452,7 +465,7 @@ def score(root,cfg):
             hit = p==y
             for j,arm in enumerate(ARMS):
                 a = s[:,j]>=0
-                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+                if cfg.get('verifier') in ('paired','preamble','drift','tails','response','rival','fusion','quality','shared_negative','transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
                     conditional.append(dict(path=path,n=n,arm=arm,**triage(y,n,p,s[:,j])))
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
@@ -531,7 +544,7 @@ def score(root,cfg):
                             gain_vs_R42=int((known&accepted&correct&(old!=y)).sum()),
                             loss_vs_R42=int((known&accepted&~correct&(old==y)).sum()),
                             total_disagreements=int((known&(candidate!=old)).sum())))
-            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+            elif data!=root and cfg.get('verifier') not in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
                 with np.load(data/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     require(np.array_equal(ids,f['ids']) and np.array_equal(p,f['y']),'R42 baseline mismatch')
                     for control in ('cosine','robust_local'):
@@ -551,10 +564,10 @@ def score(root,cfg):
                         corrected_accept=int((known&hit&a&~b).sum()),lost_accept=int((known&hit&b&~a).sum()),
                         prevented_wrong=int((known&~hit&~a&b).sum()),added_wrong=int((known&~hit&a&~b).sum()),
                         **unknown_changes(known,a,b)))
-            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+            if last and cfg.get('verifier') in ('transition','cohort','standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
                 row,events = opening_rows(root,path,n,last,ids,y,p,s,results,ARMS,truth['roster'],cfg['stages'][-1],
-                                          cohort=cfg['verifier'] in ('cohort','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'),
-                                          separate=cfg['verifier'] in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'),
+                                          cohort=cfg['verifier'] in ('cohort','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'),
+                                          separate=cfg['verifier'] in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'),
                                           entry=cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover'),
                                           reordered=cfg['verifier']=='order')
                 openings.extend(row)
@@ -674,15 +687,15 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
              for p in cfg['paths']}
-    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')
         if 'classifier_ref' in cfg:
             write(out/'retention.json',retention(root,cfg,ids,y,results,truth['roster'],ARMS))
-        if cfg['verifier'] in ('tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration'):
+        if cfg['verifier'] in ('tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration'):
             from .join_outputs import common_errors
             write(out/'common.json',common_errors(root,cfg,ids,y,results,truth['roster'],ARMS))
-        training = root if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','precision','twins','calendar','calibration') else root.parent/cfg['fusion_ref']
+        training = root if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration') else root.parent/cfg['fusion_ref']
         if cfg['verifier']=='calibration':
             training = root.parent/cfg['calendar_ref']
         if cfg['verifier']=='handover':
@@ -709,7 +722,7 @@ def score(root,cfg):
                   source_iq=False, source_packet_features=False, frozen_table=cfg['axis_ref'],
                   table_bytes=4448, bridge='frozen C8', moments=cfg['precision_ref'],
                   day_bytes=(root/'day_axes.npz').stat().st_size))
-        elif cfg['verifier'] in ('registration_wccn','versioned_admission','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence'):
+        elif cfg['verifier'] in ('registration_wccn','versioned_admission','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection'):
             write(out/'source.json',dict(model=cfg['verifier'],new_source_fit=False,
                   source_iq=False,source_packet_features=False,frozen_table=cfg['axis_ref'],
                   table_bytes=4448,bridge='frozen C8',support_only_metric=True))

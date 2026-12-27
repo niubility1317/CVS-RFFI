@@ -23,7 +23,7 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    screening = cfg['verifier']=='witness_persistence'
+    screening = cfg['verifier'] in ('witness_persistence','gallery_projection')
     bilinear = screening or cfg['verifier']=='branch_correlation'
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
@@ -59,7 +59,10 @@ def run(path,config):
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
         elif screening:
-            from .witness_persistence import Membership,SPACE,ARMS,extract,encode,cached_replay
+            if cfg['verifier']=='gallery_projection':
+                from .gallery_projection import Membership,SPACE,ARMS,extract,encode,cached_replay
+            else:
+                from .witness_persistence import Membership,SPACE,ARMS,extract,encode,cached_replay
             frozen=read(root.parent/cfg['branch_ref']/'osr/complete.json')
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']

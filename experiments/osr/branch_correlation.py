@@ -150,14 +150,17 @@ class Correlation(prior.Conditional):
     def trace(self,q):
         quartet,center=self.comparison(q[:,:spectral.DEPTH].copy())
         responses=unfold(q).astype(float)
+        stages=((center[:,:n]+self.params[f'shift_{n}'][1],
+                 similarities(responses,self.centers[:n])) for n in self.counts)
+        return self.replay(quartet,stages)
+
+    def replay(self,quartet,stages):
         a=transition.pool(quartet)-self.cuts[-1,0,1,0]
         b=admission.history(quartet,quartet,self.counts,self.cuts[:,0])[:,1]
         prev=None
         start=0
-        for i,n in enumerate(self.counts):
+        for i,(n,(h,witness)) in enumerate(zip(self.counts,stages,strict=True)):
             shift=self.params[f'shift_{n}'][1]
-            h=center[:,:n]+shift
-            witness=similarities(responses,self.centers[:n])
             cut=self.cuts[i,3]
             prev=step(h,prev,start,cut,self.params[f'ref_{n}'],shift,
                       self.params[f'limits_{n}'],self.params[f'wait_{n}'],witness)
