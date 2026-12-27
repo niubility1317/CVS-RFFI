@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:40:40+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:40:40+00:00", "status": "PLANNED", "note": "检验同一份 practical 接收记录的幅相扰动下冻结 PAMF 七块表征响应，按四阶段和二十列持续误收追踪，估计时延代价。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:40:52+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:41:29+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:42:57+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T15:41:36+00:00", "status": "ANALYZED", "note": "VERIFIED。冻结 PAMF 的相位差分响应 AUROC 81.98%、74.98%、75.87%、77.05%。末轮拦回二十列共同持续误收 1/56，救回共同误拒 0/121。当前 R88 正确提名损失 183/1248，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T15:41:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。冻结 PAMF 的相位差分响应 AUROC 81.98%、74.98%、75.87%、77.05%。末轮拦回二十列共同持续误收 1/56，救回共同误拒 0/121。当前 R88 正确提名损失 183/1248，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:41:37+00:00", "status": "ANALYZED", "note": "VERIFIED。冻结 PAMF 的相位差分响应 AUROC 81.98%、74.98%、75.87%、77.05%。末轮拦回二十列共同持续误收 1/56，救回共同误拒 0/121。当前 R88 正确提名损失 183/1248，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
