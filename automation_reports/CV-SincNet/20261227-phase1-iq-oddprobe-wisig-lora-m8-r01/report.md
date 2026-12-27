@@ -41,3 +41,22 @@ N607 VERIFIED。控制器 PID 2463913。归档对照及编译通过。已列出�
 |---|---:|---:|---:|---:|
 | wisig-fit-G0 | 2464593 | 4 | 468 | 475 |
 | lora-fit-G0 | 2464431 | 5 | 1420 | 443 |
+| wisig-predict-part0 | 2468667 | 4 | 924 | 464 |
+| wisig-predict-part1 | 2468680 | 6 | 870 | 473 |
+| wisig-predict-part2 | 2468757 | 7 | 870 | 472 |
+| wisig-predict-part3 | 2468836 | 3 | 870 | 481 |
+| wisig-predict-part4 | 2468973 | 1 | 870 | 479 |
+| wisig-predict-part5 | 2469050 | 3 | 870 | 478 |
+| lora-predict-part0 | 2474599 | 5 | 1612 | 457 |
+| lora-predict-part1 | 2474685 | 2 | 1442 | 467 |
+| lora-predict-part2 | 2476479 | 3 | 1442 | 694 |
+| lora-predict-part3 | 2476693 | 0 | 1442 | 695 |
+| lora-predict-part4 | 2477295 | 6 | 1442 | 632 |
+| lora-predict-part5 | 2478196 | 4 | 1442 | 627 |
+| lora-predict-part6 | 2480531 | 1 | 1442 | 628 |
+
+## 完成记录
+
+N607 VERIFIED。OPR3 的开发面板受扰六景为 WiSig 79.7937%、LoRa 78.8361%，相对 BTL1 净正确数分别变化 +930、-61。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_OPR3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
