@@ -45,6 +45,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='identity_mixture':
+        from .identity_mixture import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='gallery_projection':
         from .gallery_projection import SPACE as space,ARMS as arms
         groups = 4
@@ -188,6 +191,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .compact_predict import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='identity_mixture':
+        from .identity_mixture import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='gallery_projection':
         from .gallery_projection import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='witness_persistence':
@@ -279,7 +284,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -437,7 +442,7 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
-        if cfg['verifier'] in ('witness_persistence','gallery_projection'):
+        if cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture'):
             with np.load(root.parent/cfg['branch_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 idx=[0,1,2,6]
                 require(np.array_equal(ids,ctl['ids']) and ctl['arms'][idx].tolist()==list(arms[:4])
