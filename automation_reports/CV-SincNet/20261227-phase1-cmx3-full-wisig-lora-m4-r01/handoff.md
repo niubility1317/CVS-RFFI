@@ -38,3 +38,7 @@ def restore_wisig(x):
 - [SCALR R83](../20261227-phase2-scalr-reconcile-mix02-s2026092702-r83/experiment.json) 记录的 F0 源端合同与本侧 WiSig 一致，单位 RMS、固定 practical residual、post_sync、无额外均衡的 IQ 可按上面的布局转换。原 S0Q0 行仍用原始观测。独立组合需由闭集方向绑定该行的 P02 或 P03、划分、支持及查询，并确定使用恢复的分支。
 - [OSR R61](../20261226-phase2-osr-continual-wisig-s2026092701-r61/experiment.json) 的 WiSig 采样和布局兼容，沿用该方向自己的 K5 与开发划分。恢复器包含既有 Main 源接收机和源设备的学习历史，涉及严格未见设备的结论还需核对上游训练集合与对应留出设备。该项未在 REC 验证。
 - 两条 WiSig 任务均无 LoRa Full 的可复用 Phase2 配对。联测顺序依次为恢复、冻结 PAMF、特征适应、SCALR、拒识。各方向按原权限独立发布，保留原支持和查询顺序。查询、评分结果及开集诊断均隔离于恢复器拟合。
+
+## 全量证据
+
+三份 PAMF 的平均受扰六景准确率为 WiSig 跨接收机 80.88382%、LoRa Full 78.17704%，WiSig 跨接收机且跨日为 77.26270%。相对 BTL1，前两项净正确数为 +19,223 和 -420。距 85% 尚需 93,355 和 36,844 次净增。[同包与分组结果](overview.md) · [交互对照](compare_full.html)。
