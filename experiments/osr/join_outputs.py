@@ -45,6 +45,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='family_agreement':
+        from .family_agreement import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='identity_guard':
         from .identity_guard import SPACE as space,ARMS as arms
         groups = 4
@@ -161,6 +164,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .compact_predict import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='family_agreement':
+        from .family_agreement import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='identity_guard':
         from .identity_guard import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='day_subspace':
@@ -234,7 +239,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -403,7 +408,7 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                         np.array_equal(current[:,:6]>=0,ctl['score'][:,[0,1,2,3,6,7]]>=0)
                         and np.all(current[:,7]<=current[:,6]) and np.all(current[:,6]<=current[:,5]),
                         'Historical control or nested admission changed')
-        if cfg['verifier'] in ('registration_wccn','day_subspace'):
+        if cfg['verifier'] in ('registration_wccn','day_subspace','family_agreement'):
             with np.load(root.parent/cfg['axis_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and ctl['arms'].tolist()[4:6]==['center','center_event']
                         and np.array_equal(current[:,:4]>=0,ctl['score'][:,[0,1,4,5]]>=0),

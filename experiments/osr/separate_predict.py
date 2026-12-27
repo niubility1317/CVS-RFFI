@@ -21,7 +21,8 @@ def run(path,config):
     versioned = cfg['verifier']=='versioned_admission'
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
-    registration = day or guard or versioned or cfg['verifier']=='registration_wccn'
+    family = cfg['verifier']=='family_agreement'
+    registration = family or day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
@@ -53,6 +54,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif family:
+            from .family_agreement import Membership,SPACE,ARMS,extract
         elif guard:
             from .identity_guard import Membership,SPACE,ARMS,extract,summary as read_day
         elif day:
@@ -207,7 +210,7 @@ def run(path,config):
                 tic = perf_counter()
                 if versioned:
                     require(len(qids)==1728,'Wrong blinded panel')
-                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn','day_subspace','identity_guard'):
+                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn','day_subspace','identity_guard','family_agreement'):
                     from .cycle_pair import cached,cached_prefix
                     parent = root.parent/cfg['mirror_ref']
                     meta = read(parent/'osr/complete.json')
