@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:58:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:58:51+00:00", "status": "PLANNED", "note": "固定 R88，R96 对照，嵌套设备与包位置留出，比较合并已知和拆分命中/错认的证据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:59:04+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:59:15+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:00:54+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:02:54+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 77.40%，正确接收 48.88%，未知拒识 74.37%，H 58.99%。嵌套校准拟合 40.80 秒。末轮比 R96 少接对 19 条，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:02:54+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四个嵌套校准快照、288 行独立评分、252 行转换、24 行全枚举删除及 AUROC 配对区间均已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:02:55+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 77.40%，正确接收 48.88%，未知拒识 74.37%，H 58.99%。嵌套校准拟合 40.80 秒。末轮比 R96 少接对 19 条，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

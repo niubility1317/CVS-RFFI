@@ -1,0 +1,215 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261226-phase2-osr-continual-wisig-s2026092701-r102",
+  "group_id": "phase2-osr-continual-wisig",
+  "display_name": "嵌套留出校准与已知错认混合 · R88 联测",
+  "description": "先独立冻结所有候选验证分数，再按已冻结 R88 名称取值。R96 对照、嵌套留出估计的提名分数与其他模板的混合分数，比较合并已知及拆分提名状态。",
+  "kind": "cvs",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "R88",
+    "WiSig",
+    "DURA",
+    "named_nested"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r67",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r70",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r74",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r76",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r77",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r78",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r79",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r80",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r81",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r82",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r83",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r86",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r89",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r90",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r91",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r92",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r93",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r94",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r87",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r95",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r96",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r97",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r98",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r99",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r100",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r101"
+  ],
+  "replaces_run_id": null,
+  "authorization": "GOAL_OSR 延续，WiSig practical，用户指定 SCALR R88，无地面原始 IQ 或逐条源特征。",
+  "code": {
+    "commit": "68272b9dd6113bcb460a4b661db7152eb3b4758d",
+    "checkout": "codex/osr-20261226",
+    "environment": "N607 CVS-RFFI Python 3.10.19, NumPy 2.2.5, FP32 TF32 off, analytic float64",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261226-phase2-osr-continual-wisig-s2026092701-r102-release"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "eq1 20261029 VALIDATED_ONCE 158 members",
+    "representation": "2x256 FP32 single practical residual post_sync noEQ 25MHz",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md#OSR",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r02/private/mapping.json",
+    "label_map_ref": "configs/osr_r01_builder.json (offline only)",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0
+    },
+    "train_ratio": "No training or access to source records. Historical pretraining unchanged. Current support K=5.",
+    "capsule_id": "osr-dev-rx1-20-mix-20261226-v1",
+    "split_id": [
+      "osr-dev-20261226-k5-c6",
+      "osr-dev-20261226-k5-c11",
+      "osr-dev-20261226-k5-c16",
+      "osr-dev-20261226-k5-c26"
+    ],
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r02/capsule/manifest.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r02/built.json",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Registration supports only. Frozen C8, PAMF, DURA, r47 table. Recompute both registration paths. Replay R87 current prefix pre-decision six-view responses on matching target observations. No ground IQ, source packet features or query fit. Blind all-name scores before binding frozen R88 S0Q0 nominations. Truth only at scoring.",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Exposed development, no formal Phase2/Phase3 query"
+  },
+  "checkpoint": {
+    "initialization": "frozen",
+    "sources": [
+      "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+      "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+      "20261226-phase2-osr-continual-wisig-s2026092701-r47"
+    ],
+    "contract_check_ref": "report.md + scalr_pilot._freeze + trisig_source.validate_done",
+    "provenance_verdict": "Frozen parameter-only, same validated F0 and physical roles, no target-trained weights.",
+    "selection_rule": "Frozen PAMF, DURA, C8, R47 parameters, R88 neighbor. No new source or target query selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "OSR-01a2b13c",
+    "gpu_policy": "N607 0/1 first else 0–7, shared locks, OSR 4096 MiB + 3072 MiB margin. No preemption.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102/run.log",
+    "local_artifact_root": "local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r102",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_named_nested.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "osr/complete.json",
+    "osr/state-*.npz",
+    "osr/choices-*.npz",
+    "osr/pred-*.npz",
+    "summary/{metrics,devices,pairs,status,openings,claims,triage,source}.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102/osr/pred-*.npz",
+    "scorer_ref": "experiments.osr.score"
+  },
+  "rows": [
+    {
+      "row_id": "OSR-osr",
+      "method": "R88 neighbor + R67 exact_offset + OSR r96, cross-fitted nominee and pooled rival scores, known-role mixture",
+      "purpose": "primary",
+      "config_ref": "configs/osr_named_nested.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102/osr/complete.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen F0 PAMF 2026092701. Enrollment 2026122602, fixed practical 2026122604, deterministic calibration. No other sampling.",
+      "k": 5,
+      "scenario": "six-way practical MIX",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "K=5, four prefixes, 5 outer x 4 inner enrollment folds, 4096 MiB slot",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102/osr",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261226-phase2-osr-continual-wisig-s2026092701-r102/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_named_nested.json",
+      "expected_artifacts": [
+        "osr/complete.json",
+        "osr/state-*.npz",
+        "osr/choices-*.npz",
+        "osr/pred-*.npz",
+        "summary/{metrics,devices,pairs,status,openings,claims,triage,source}.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-27T11:58:50+00:00"
+}
