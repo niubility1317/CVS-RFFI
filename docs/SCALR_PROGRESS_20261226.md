@@ -2,6 +2,49 @@
 
 **当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。
 
+## 七路 PAMF 投影差值与等距原型
+
+[交互结果及损失分解](SCALR_CONTRAST_20261227.html) · [单条预测和距离接口](SCALR_REGISTRATION_20261226.md#r84-七路投影差值与等距原型) · [逐身份与接收机剔除](SCALR_CONTRAST_OMISSION_20261227.csv)
+
+R84 在 P01 两台接收机上通过 P0。相对 R82，原旧类召回高 0.045 个百分点，累计新增低 0.321，H 低 0.161。新增和 H 都超出 0.10 个百分点的复验容差，按预登记未启动 R85。分类基线继续用 R82。旧类多对 9 次，历史新增少对 109 次，本批少对 22 次。两台接收机的新增召回均下降。
+
+R84 在 R82 的原判保护和共享相位校正后，利用同一条原始信号的两套冻结投影差值，按七路判别和 PA 分支证据调整历史与本批的竞争，并补充未获一致意见的新类排序。冻结 PAMF 识别器和原分类头，每类五条支持，全部已注册类直接竞争，拒识关闭，未运行 DURA。
+
+|任务|方法|首批原旧保持 %|末轮旧类 %|新类 %|H %|宏 F1 %|旧类损失（百分点）|
+|---|---|---:|---:|---:|---:|---:|---:|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|R70|96.684|82.864|74.556|78.440|74.549|2.921|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|R80|96.118|83.476|75.096|79.001|75.155|2.309|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|R82|97.734|83.390|75.111|78.987|75.113|2.395|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|仅重排|97.734|83.390|75.011|78.930|75.019|2.395|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|仅竞争|97.778|83.435|74.871|78.871|74.941|2.350|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|仅均值竞争|97.779|83.425|74.766|78.806|74.851|2.360|
+|[R84 开发](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|R84|97.778|83.435|74.790|78.826|74.864|2.350|
+
+R84 对 R82 的旧类、新类和 H 差为 +0.045、-0.321、-0.161 个百分点，分别有 1、0、0 个单元提升。2/2 个单元的旧类损失不超过 5 个百分点。按记录计纠正 120 次、误改 242 次，净变化 -122 次。逐次移去一个旧身份、一个新身份、一台接收机时，三项对应的最小差为 +0.015、-0.368、-0.263 个百分点。
+
+R84 的原旧类起点为 85.785%，只在组内判别为 87.622%，跨组挤出 4.187 个百分点。排除被测身份的辅助共享估计增益为 +4.893 个百分点，完整算法共享相位的排名贡献 +0.015、组别贡献 +0.017，净贡献 +0.032 个百分点。两个对照中的分类器、支持排除条件与竞争方式不同。
+
+### 等距标签和原距离的比较
+
+保留四视图白化距离，用等长正交标签目标替代岭嵌入的经验类中心。距离小者优先，相对间隔为最近异类距离减本类距离再除以两者之和。P10 是逐类下十分位再按单元与身份等权平均。已知类分类与开集拒识分开评测，本表只涉及已知类。
+
+|任务与身份组|距离|最近原型召回 %|平均相对间隔|P10|与分类一致 %|
+|---|---|---:|---:|---:|---:|
+|R84 全部|四视图|74.774|0.16650|-0.04961|82.768|
+|R84 全部|等距标签|75.528|0.16106|-0.04228|84.044|
+|R84 原旧|四视图|79.130|0.17501|-0.03855|84.179|
+|R84 原旧|等距标签|81.206|0.17347|-0.02696|86.127|
+|R84 累计新增|四视图|73.467|0.16394|-0.05293|82.345|
+|R84 累计新增|等距标签|73.824|0.15734|-0.04687|83.419|
+
+末轮等距读出的最近邻召回提高 0.754 个百分点，原旧和累计新增分别提高 2.076 和 0.357 个百分点。相对间隔 P10 提高 0.00733，平均相对间隔下降 0.00544。等距读出独立提供给拒识模块，本轮无未知类验证。
+
+### 支持集回放和泛用性
+
+P01 两台接收机的 260 条支持用于开发，各轮换重复这些物理记录。每类留一条测试，三条拟合时再排除一条，轮换新增类顺序。1 至 24 组里，相对 R82，三条拟合时末轮旧类、新类净增 3、4 次，四条拟合时净增 3、14 次。冻结后 25 至 30 组分别净增 3、5 次和 2、1 次。后者去掉贡献最大的新身份后，新类净少 3 次。两个池共享接收机，正式面板曾用于历史评估。本轮按预先固定的算法和判据执行，无查询拟合或按身份调参。
+
+[回放记录](SCALR_CONTRAST_STRESS_20261227.csv) · [支持距离试验](SCALR_CONTRAST_DISTANCE_20261227.csv) · [标签重排](SCALR_CONTRAST_PERMUTATION_20261227.csv)。两台接收机四个前缀同步重排支持、类标签和冻结头列，590 次前缀内判别的首选均保持，最大绝对分差约 2.28×10⁻¹¹。该检查仅验证编号置换性质。
+
 ## 原始判断保护与跨组相位校正
 
 [交互分析与保持率分解](SCALR_RECONCILE_20261227.html) · [注册接口](SCALR_REGISTRATION_20261226.md#r82-原始判断保护与跨组相位校正) · [三条与四条压力回放](SCALR_RECONCILE_STRESS_20261227.csv) · [身份和接收机剔除](SCALR_RECONCILE_OMISSION_20261227.csv) · [编号置换](SCALR_RECONCILE_PERMUTATION_20261227.csv)
@@ -694,6 +737,7 @@ K1 为单样本条件岭和投影核组合。K5 使用 R43。K10、K20 分别按
 |[R78](../automation_reports/CV-SincNet/20261227-phase2-scalr-renew-mix03-s2026092701-r78/report.md)|[双相位与 PAMF 分支重排](../automation_reports/CV-SincNet/20261227-phase2-scalr-renew-mix03-s2026092701-r78/comparison.html)|原观测|83.10|75.04|78.806|+19.098|+18.904|2.689|94.900|93.939|+17.109|未通过|
 |[R80](../automation_reports/CV-SincNet/20261227-phase2-scalr-accord-mix03-s2026092701-r80/report.md)|[旧类候选确认与互补重排](../automation_reports/CV-SincNet/20261227-phase2-scalr-accord-mix03-s2026092701-r80/comparison.html)|原观测|83.48|75.10|79.001|+19.293|+19.099|2.309|96.118|93.930|+17.288|通过|
 |[R82](../automation_reports/CV-SincNet/20261227-phase2-scalr-reconcile-mix03-s2026092701-r82/report.md)|[原判保护与相位竞争](../automation_reports/CV-SincNet/20261227-phase2-scalr-reconcile-mix03-s2026092701-r82/comparison.html)|原观测|83.39|75.11|78.987|+19.279|+19.085|2.395|97.312|93.924|+17.273|通过|
+|[R84](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/report.md)|[PAMF 投影差值与等距原型](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/comparison.html)|原观测|83.44|74.79|78.826|+19.118|+18.924|2.350|97.268|93.411|+17.052|通过|
 |[R18](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/report.md)|[类内残差与历史分差](../automation_reports/CV-SincNet/20261226-phase2-scalr-shared-mix03-s2026092701-r18/comparison.html)|DURA|74.56|60.27|66.641|+0.106|-4.276|8.374|95.359|90.166|-5.012|未通过|
 |[R19](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/report.md)|[身份方向保护与校准](../automation_reports/CV-SincNet/20261226-phase2-scalr-transfer-mix03-s2026092701-r19/comparison.html)|DURA|75.12|61.42|67.574|+1.039|-3.343|9.393|94.280|88.802|-2.024|未通过|
 |[R20](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/report.md)|[多分支局部判别](../automation_reports/CV-SincNet/20261226-phase2-scalr-local-mix03-s2026092701-r20/comparison.html)|DURA|80.80|64.08|71.448|+4.913|+0.530|3.815|95.709|91.695|-1.339|未通过|
@@ -786,6 +830,7 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 |[R78](../automation_reports/CV-SincNet/20261227-phase2-scalr-renew-mix03-s2026092701-r78/results/heldout.csv)|+4.893|+4.316|—|—|
 |[R80](../automation_reports/CV-SincNet/20261227-phase2-scalr-accord-mix03-s2026092701-r80/results/heldout.csv)|+4.893|+4.316|—|—|
 |[R82](../automation_reports/CV-SincNet/20261227-phase2-scalr-reconcile-mix03-s2026092701-r82/results/heldout.csv)|+4.893|+4.316|—|—|
+|[R84](../automation_reports/CV-SincNet/20261227-phase2-scalr-contrast-mix03-s2026092701-r84/results/heldout.csv)|+4.893|+4.316|—|—|
 
 ## C0 冷启动
 
@@ -821,7 +866,7 @@ R40 固定原版。P02 和 P03 的 MIX02，2-1、20-1、7-14、7-7、8-8，模�
 
 ## 交付记录
 
-R18 至 R83 共登记 63 次运行，R77、R79 未启动，R42 为既有正式基线编号。62 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。
+R18 至 R84 共登记 64 次运行，R77、R79 未启动，R42 为既有正式基线编号。63 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。
 
 R41、R43、R44、R46 的报告正文曾把场景 0 至 3 与相同编号的日期合并，已从原始 slices.csv 按 axis=scene 重新汇总。原预测、逐单元汇总、P0 判据和身份留出表均保持。
 

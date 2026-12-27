@@ -67,7 +67,9 @@ def summary(report,reference,method,stage,primary='accord'):
 def collect(reports,renew=None,primary='accord'):
     for report in reports:
         refs=[(report,'rephase'),(report,'concord')]
-        if primary=='reconcile':
+        if primary=='contrast':
+            refs.extend(((report,'accord'),(report,'reconcile')))
+        elif primary=='reconcile':
             refs.append((report,'accord'))
         elif report.name.endswith('-r80'):
             if renew is None:
@@ -90,7 +92,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--renew',type=Path)
-    p.add_argument('--primary',choices=('accord','reconcile'),default='accord')
+    p.add_argument('--primary',choices=('accord','reconcile','contrast'),default='accord')
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()
     rows=list(collect(args.reports,args.renew,args.primary))
