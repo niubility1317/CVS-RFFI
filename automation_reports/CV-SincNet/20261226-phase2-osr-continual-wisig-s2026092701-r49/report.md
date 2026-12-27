@@ -102,3 +102,18 @@ VERIFIED。控制器 2391234，唯一工作进程 2391245，目录与登记一�
 P0 未通过。累计 232 列含重复控制，共 12992 项双路、阶段与场景检查，零项同时达标。四阶段整包证书分别为 1.198、0.833、0.433、0.578，仅六类由此排除当前分数的单调组合达标。P1 中间一轮固定误收增量超限。下一步保留注册带来的联合成功，分开验证跨版本旧边界重新放宽与本批准入，避免同日支持上的排序改善掩盖跨日错认。
 
 [交互比较](compare.html) · [全场景](results/metrics.csv) · [逐设备](results/devices.csv) · [逐台剔除](results/deletion.csv) · [新增批次](results/registration_gain.csv) · [共同误收](results/common.csv) · [开关转移](results/openings.csv) · [误收归属](results/claims.csv) · [配对](results/pairs.csv) · [闭集提名](results/components.csv) · [保留率](results/retention.csv) · [条件排序](results/triage.csv) · [库规模](results/gallery_auc.csv) · [模板依赖](results/dependence.csv) · [固定设备](results/fixed_auc.csv) · [冲突变化](results/conflicts.csv) · [误收下界](results/dual.csv) · [六景共同约束](results/scene_bound.csv) · [工作点复核](results/p0_scenes.csv) · [参数来源](results/source.json) · [成本](results/status.json) · [整包证书](results/integer_scenes.csv) · [同日支持诊断](results/support_wccn.csv)
+
+## 只靠重估通过的记录
+
+[三路互斥统计](results/admission_paths.csv)按已冻结的实际记录重新分组。记重估前缀通过为 L，新赢家和准入余量同时通过为 E。对每条记录先检查 (L 或 E) 与当前全局门限的交集严格重现已保存的接收决定，再把前一阶段拒绝、本阶段接收的记录分为仅 L、L 与 E、仅 E。下表为三次转移之和，单位是事件，同一包可能涉及多轮。
+
+|恢复路事件|只靠重估|两者均通过|只靠新增准入|
+|---|---:|---:|---:|
+|固定未知由拒转收|42|0|15|
+|未来设备由拒转收|62|0|0|
+|本批由拒转收且认对|15|30|158|
+|本批由拒转收但错认|38|4|10|
+|旧设备由拒转收且认对|20|0|0|
+|旧设备由拒转收但错认|31|0|1|
+
+42/57 次新增固定未知误收只靠重估通过。相应路径也有 15/203 次新设备联合成功和 20 次旧设备正确接收。原始路对应新设备为 8/192，旧设备为 17 次。上表固定每次变化发生前的真实历史，仅描述路径重合情况。修改较早阶段的决定可能连带改变后续事件，应另作完整连续注册验证。
