@@ -935,3 +935,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例以登记特征核对状态重载。估计只使用星上注册时每台 5 条合法支持，真值侧的偏好迁移分析仅作诊断。[本轮对照与成本](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r66/report.md)。
+
+## r67 登记位移与逐包解析对照
+
+[独立接口](../experiments/osr/cohort_offset.py)保留 r62 的合法登记统计。每个前缀 `offset_n` 保存 n 个按台估计的位移。主版用均值抵消该前缀的公共偏移，独立解析对照按单包其余候选直接计算。前端、5-shot 支持、R17B 提名与 r66 保持相同。
+
+```python
+from pathlib import Path
+from experiments.osr.cohort_offset import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r67")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["offset_26"].mean())
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用登记样本检查加载，正式推理不依赖其他记录。已知与未知的顺序下界只在冻结后的评分侧计算。[本轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r67/report.md)。
