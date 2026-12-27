@@ -23,7 +23,7 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference')
+    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset')
     bilinear = screening or cfg['verifier']=='branch_correlation'
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
@@ -59,7 +59,9 @@ def run(path,config):
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
         elif screening:
-            if cfg['verifier']=='cohort_preference':
+            if cfg['verifier']=='cohort_offset':
+                from .cohort_offset import Membership,SPACE,ARMS,extract,encode,cached_replay
+            elif cfg['verifier']=='cohort_preference':
                 from .cohort_preference import Membership,SPACE,ARMS,extract,encode,cached_replay
             elif cfg['verifier']=='cohort_agreement':
                 from .cohort_agreement import Membership,SPACE,ARMS,extract,encode,cached_replay
