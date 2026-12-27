@@ -32,14 +32,15 @@ def correlations(time,pa):
     return torch.cat((gram[:,i,j],gram[:,T+u,T+v],gram[:,:T,T:].flatten(1)),dim=1)
 
 
-def encode(reader,iq,device,batch,*,descriptor=correlations,width=WIDTH):
+def encode(reader,iq,device,batch,*,descriptor=correlations,width=WIDTH,reducer=None):
     """One set of hooks for this forward, leaving the PAMF output untouched."""
     import torch
     time,pa=[],[]
     def aggregate(phases):
         if len(time)!=8 or len(pa)!=8:
             raise ValueError('Incomplete set of phase views')
-        values=torch.stack([descriptor(x,y) for x,y in zip(time,pa)],0).mean(0)
+        views=torch.stack([descriptor(x,y) for x,y in zip(time,pa)],0)
+        values=views.mean(0) if reducer is None else reducer(views)
         time.clear()
         pa.clear()
         return dict(phase_orbit.ensemble_moments(phases),correlations=to_numpy(values,np.float32))
