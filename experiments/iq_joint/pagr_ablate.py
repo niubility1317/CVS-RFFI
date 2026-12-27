@@ -203,7 +203,7 @@ def predict(side,group):
 
 
 @torch.no_grad()
-def paired_predict(side, group, root, run, net, heads, names, render, sample, *, only_view=None):
+def paired_predict(side, group, root, run, net, heads, names, render, sample, *, only_view=None,batch=None):
     """One blind pass over the paper cohort. Only benchmark deployment models."""
     folder=root/side/group
     models=list(paper.readers(side))
@@ -214,7 +214,8 @@ def paired_predict(side, group, root, run, net, heads, names, render, sample, *,
         perf=benchmark({group:net},sample(side),exact,ref,side)[group]
         perf.update(gpu=torch.cuda.get_device_name(),reader=SEEDS[0],peak_MiB=torch.cuda.max_memory_allocated()//2**20)
         b.save(folder/"cost.json",perf)
-    batch=16 if side=="lora" else 128
+    if batch is None:
+        batch=16 if side=="lora" else 128
     values={}
     if only_view is not None and only_view not in b.VIEWS:
         raise ValueError("Unknown paper view")
