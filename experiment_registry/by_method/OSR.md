@@ -92,6 +92,7 @@
 |双核验证与内部身份的同模板聚合 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r84/report.md)|
 |保留通道与时间位置的双段激活 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r85/report.md)|
 |同位置 IQ 参考的一阶相位响应 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r86/report.md)|
+|六路验证的同一身份约束 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r87/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|
 |通用单包拒识 · LoRa Full 与 WiSig G10 源端持续注册|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/report.md)|
 |通用动态拒识 · 正负支持与新旧库优势|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md)|
