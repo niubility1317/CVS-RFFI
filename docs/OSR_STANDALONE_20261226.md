@@ -903,3 +903,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用登记特征核对重载。末轮状态为 18852204 字节。[本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r64/report.md)未通过 P0。评分后的真实候选移除分析独立于部署接口。
+
+## r65 模板响应的一致性
+
+[实现入口](../experiments/osr/cohort_agreement.py)调用 r62 相同的星上支持统计。每次扩库更新 `mix_n`，其中 n 为当前类别数。求和分数可以拆成模板整体水平与对应关系，主版进一步同时删除两列分数中的同一首选设备，重新归一其余项。遇到并列时取各次单独删除后的平均值。正式接口只需要单包和已注册状态，不读取其他查询。
+
+```python
+from pathlib import Path
+from experiments.osr.cohort_agreement import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r65")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["mix_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用合法登记特征核对状态重载。对齐分项、跨包替换和独立 R17B 提名详见[本轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r65/report.md)。借用同一设备其他记录的对照只用于预测冻结后的评分归因。
