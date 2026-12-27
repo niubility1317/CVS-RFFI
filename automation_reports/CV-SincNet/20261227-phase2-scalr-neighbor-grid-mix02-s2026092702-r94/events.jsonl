@@ -1,0 +1,5 @@
+{"at": "2026-12-27T08:14:20+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:20:45+00:00", "status": "RUNNING", "note": "VERIFIED。N607 调度 PID 2824451，首批已确认的物理 GPU 为 3、4、6、7、0、1、3、6。已核对工作进程、命令、发布目录、真实权重无查询探测和注册日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:56:05+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部正序与反序查询预测已固定，命中同划分 R42 和原 K=5 端点。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:56:07+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，七份结果表与评分汇总已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:56:59+00:00", "status": "ANALYZED", "note": "P02/P03 四十条链全部评分。K20 全部 10 个末轮单元旧损低于 5 个百分点，H 84.05%。末轮各单元旧损仍为正。", "evidence": ["report.md"], "row_id": null}

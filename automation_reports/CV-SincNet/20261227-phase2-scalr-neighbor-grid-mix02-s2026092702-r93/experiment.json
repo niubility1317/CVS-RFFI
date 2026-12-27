@@ -1,0 +1,2952 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+  "group_id": "phase2-scalr-budgets",
+  "display_name": "R88 支持预算与新类数量矩阵 · P02/P03 MIX02",
+  "description": "WiSig 原始接收信号闭集联测，四个支持预算、四个新类数量和终点反向注册。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "Phase2",
+    "SCALR",
+    "R88",
+    "raw_only",
+    "K_N"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261227-phase2-scalr-neighbor-mix02-s2026092702-r89",
+    "20261101-phase2-r42-mix16-mgpu-m4-r07"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested full R88 support x new-class panel. Raw S0Q0, no DURA. GPU 2/3 preferred, OSR first.",
+  "code": {
+    "commit": "9be1c8fa26c15ecd93a935358a6b0247a250b78a",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release"
+  },
+  "data": {
+    "dataset": "/home/szu2070436088/2510044040/CV-SincNet/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "eq1 first256 float64 raw -> original FP32 unit-RMS -> fixed practical residual/post_sync/no additional EQ",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "2-1",
+      "20-1",
+      "7-14",
+      "7-7",
+      "8-8"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:20-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:7-14",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:7-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P02:MIX02:8-8",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:2-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:20-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:7-14",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:7-7",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P03:MIX02:8-8"
+    ],
+    "split_id": {
+      "P02": {
+        "2-1": {
+          "20": [
+            "0961a2888ddad2909d156268",
+            "49c6097eaa510992570a7237",
+            "5f6b207b3a189124ecd97f00",
+            "e7ec2e3796cec21463d1b386",
+            "49fc7beec8bfbc4bc6d798b4"
+          ],
+          "10": [
+            "771fc49eb0fcbf3d7b1637f5",
+            "2fb41005202ef4edf8c000d4",
+            "9eae2ae4c82ca7cb9ea2008a",
+            "bb6b7389e6bfc6ed1678b5a0",
+            "0fdd1654f3409bd25f06597b"
+          ],
+          "5": [
+            "8029a0dda8a13dd80a5d48fb",
+            "283ea869840cdd1b92dc90b7",
+            "43a23b6bcb404296d7100ce8",
+            "2b8c222cd63a421c31b801bf",
+            "69e6a03c756383ddb0e5bb3e"
+          ],
+          "1": [
+            "1c00eafc04b8894dd225b442",
+            "1ac1f001fa11daa9b9c36d1c",
+            "9b77a3b53d195a30a2a62f3c",
+            "d40954b05af35723831ac0d5",
+            "87c2515f19c423c989de2dda"
+          ]
+        },
+        "20-1": {
+          "20": [
+            "198761d703b48c600ddee4f8",
+            "7d2764468c907a41ed1f52c9",
+            "d1117695f1477ce2f14c2965",
+            "10737f6cc9ba923aec7a8da9",
+            "8acbe10403cb60b2ee348099"
+          ],
+          "10": [
+            "9e2fc6e57dcc392f717179f2",
+            "fd11e1f7b7c94a308d4cfa7c",
+            "ca6fddb9d04e5c29bf20bb5d",
+            "a704413abe5011d29386f1ab",
+            "77911a5858501b2de0877ae0"
+          ],
+          "5": [
+            "0fd68a8a376754785fd321e8",
+            "042bc78a4a7323bb144e0f98",
+            "344c874cffee9d4537112ddd",
+            "ddfd76d1f585995f63f3e72b",
+            "b129f309e832d06526748b20"
+          ],
+          "1": [
+            "d5c0124b10fc51ee21e4aab9",
+            "881fb5f9682d082cc3e7b28e",
+            "c3513caf9c252a406d4a18d9",
+            "f0833b8c860bb85645bf8ac2",
+            "a3636fde06d487eb6a7464a8"
+          ]
+        },
+        "7-14": {
+          "20": [
+            "728aa1be9fea0446ab2a31d4",
+            "5708f8dc6a4c8d1442231930",
+            "b0761c70ba2d715bf515f5ab",
+            "4a5d27ddeaa3e78f5e044e89",
+            "fba401a6e8988417210abfbd"
+          ],
+          "10": [
+            "f49967b969ce8662ce7617f5",
+            "5c322c8bb410d37466318b83",
+            "cfd663445c98bfdb934eaadc",
+            "24886245880e4c1b519c9e02",
+            "abbc48c85b9fefae54c1c3e7"
+          ],
+          "5": [
+            "6baed94a3815fe166fb7ec04",
+            "330570afa77d7fa5f22f9ac4",
+            "ce0b59e13e920850fd5fff5b",
+            "12af892899d55894d7894a79",
+            "8a9435c03558f692a82a56ac"
+          ],
+          "1": [
+            "8e3f012243046f7faf758751",
+            "f2ad2c548dcb3519f3193ef6",
+            "15911dc9a283787d8afd09f9",
+            "7b742dc46686d3530479e548",
+            "4ee35a99726c0e08c8b59bf5"
+          ]
+        },
+        "7-7": {
+          "20": [
+            "ff6f49d58547fe7f224bb553",
+            "5557f83cfdd4d211eaafe6c2",
+            "181fc28be8feaaa26502e27c",
+            "4183044aac48a570e94fe956",
+            "f659afa177a89f473aa7425b"
+          ],
+          "10": [
+            "622cd7aea0b278fea0f5b1d4",
+            "bb390277c8ef1cc29212ee5e",
+            "6942ce4a75241fcdec344256",
+            "dbad1477a95e847a26593a71",
+            "3ffcc409f8bee73592401805"
+          ],
+          "5": [
+            "dbd02c4d1bcd49dfa4494a60",
+            "a01510c94739f37ae198cfe6",
+            "974641b12ee29418620c40a9",
+            "7bce129ae7d4540b3a96dac9",
+            "2be710c1b7000aa4cd4190cb"
+          ],
+          "1": [
+            "43a622cf58954fcb67351319",
+            "6e8ca1c9339ad54418768f01",
+            "5e7ce07cdff5abc7758f9ac0",
+            "3782d393304f297ac6052529",
+            "32e30b5f05a4650df935c2e9"
+          ]
+        },
+        "8-8": {
+          "20": [
+            "2b6e87edd0af1f26d86de927",
+            "7c01dca6158e14a08dbcd1a4",
+            "fe8e25347f1090590abc634a",
+            "4c81548f13ae8d4fc423bfa4",
+            "1faaee50d4d5782bb9e3a2b0"
+          ],
+          "10": [
+            "f27df5f2152a613c5c3b58d4",
+            "d7d1bf2877e446929a20296c",
+            "6412df14cf51b684289284cc",
+            "5e4ec33821112c513b2a905b",
+            "f6c01bfff515de38746ada84"
+          ],
+          "5": [
+            "5712b78d4ea51b0505c4fa9a",
+            "dc8176db5800281d449d442a",
+            "3419764ff255cfd45a8e2a9d",
+            "d6237a150d02acbf42f8c497",
+            "693617e5d70271f83ac1fb3e"
+          ],
+          "1": [
+            "b5682e5102727fe0cb1cbbea",
+            "620455d11ed95e2b27e277ca",
+            "5e2a19c4895bfa9bcda73bd6",
+            "c1ec7247ea1b9f44941fb650",
+            "88ac9af746210d06cc8e5421"
+          ]
+        }
+      },
+      "P03": {
+        "2-1": {
+          "20": [
+            "e5f6add6db83d6cff335b0de",
+            "c332085515568f13866c7027",
+            "7fef35b241b68ead7ceaf413",
+            "8db6d41bc1fa7c4a3fb8babf",
+            "7ff56781477c92120b9834c0"
+          ],
+          "10": [
+            "107cc138049c0b46a20fedb7",
+            "ba66bdf4ea7fecf53a4766f1",
+            "73e14b07a548530bba2ee33a",
+            "cc3dc29eaaeb0f0adfaca301",
+            "1d78b08e81f82b422384d872"
+          ],
+          "5": [
+            "ef9f9b390f13bc4fde875d50",
+            "c9d8963743d0903061891dec",
+            "8009e230d9f1a02f3521a965",
+            "c4de785fefe8128cf7b5955e",
+            "b25abdae928af0816734f181"
+          ],
+          "1": [
+            "f40304bc34196c03f9d19028",
+            "dccac60d273ba63e3de7de01",
+            "1a19bfa0e8b6624e2bb646fe",
+            "8000d994cc86dd4eaa919c38",
+            "6d1a294d2517373733d1d5bb"
+          ]
+        },
+        "20-1": {
+          "20": [
+            "13b3430e2bfa7b0eb6b7b49a",
+            "0cc860fee8d1662038cc19cf",
+            "6a6f0a4536cbb3680bec0dcb",
+            "8d10841892f9fe74f9764891",
+            "08ccb1a7feeffa419dbd1bf0"
+          ],
+          "10": [
+            "dd98a39ad33392cf23a3af64",
+            "3f602fcec167d1e5fed69776",
+            "b5e971d61ceacb8bfb641227",
+            "74a40a9f53422273cb3be151",
+            "1552bc9d3490deef6e41bfe6"
+          ],
+          "5": [
+            "ad4188a9d7b566555018c37e",
+            "6dde3cb1e1c0ec91b0d9955b",
+            "a6c88757e1d99df40caf9aa4",
+            "539ae4941c86c4cfd069a202",
+            "91de2b6c7c6c4c041d7e1f04"
+          ],
+          "1": [
+            "e8a336a76ee4845bf6319bc6",
+            "2f6e6932f08fd07b391e400d",
+            "236bbecaeb084e15fe33cf39",
+            "b82fdc6cb754239fd07c4d82",
+            "21441abd8d4d28c57b3559bf"
+          ]
+        },
+        "7-14": {
+          "20": [
+            "28e5720c3be80e1bd3d6fa5e",
+            "5bae1f90447e09569115842b",
+            "1e6df0c75011047c7990b5e8",
+            "3ca58bf80e477a3db4fc18cd",
+            "e001e980620b51a0907a5957"
+          ],
+          "10": [
+            "033919417b8b2ad76bc2165c",
+            "78773122a5352a3c3228fb9f",
+            "4371c76c5114f079db85bf72",
+            "1d60b543cf394e98f11eaf8d",
+            "a7f941a0b03bfd92e6bf9b3d"
+          ],
+          "5": [
+            "e93363296bcdcf95a375a17f",
+            "c9d7db3574f1dcb9f2025832",
+            "a0191322bff77b8ddc966e2b",
+            "9027c26c85fd655e2365a3ec",
+            "588e3266194be99702767ecf"
+          ],
+          "1": [
+            "ff695b71bd671455262e883c",
+            "52b642695a7b20b237481458",
+            "d513d69c3db8839cb2745ff6",
+            "a5877f6f1d4b7776777df3bd",
+            "9f25da9c9921a6caa43e4158"
+          ]
+        },
+        "7-7": {
+          "20": [
+            "69243bd235d2800a7668e2f2",
+            "2133c4df2bfb39ffb6e69dd7",
+            "9d53f77969d6334a288fb867",
+            "affa07e2b820f5d56755283d",
+            "ed02e5beab4049d2131fe15a"
+          ],
+          "10": [
+            "3e4026bb161985e79d502dd8",
+            "ab69fdcf1461c07e2bae4d12",
+            "e041232cf8539cec9dbb8daa",
+            "259832d34e350692c4cfbe98",
+            "02fe6c53dfc2d47d384cfd96"
+          ],
+          "5": [
+            "358aa4ef3e380ff79bd11a6e",
+            "21d7b3afa29e40b49e3e5f69",
+            "de4b65f4dae68f08fd370dec",
+            "762fe30e7b1b7a95172b1a17",
+            "76ea9fa4f2190929fb02ec33"
+          ],
+          "1": [
+            "3a2a9170f19ff2853cc8239c",
+            "2f8e506a3cf63576687dd103",
+            "72928177a9bd1ce059013d56",
+            "6921867c3a4ed2a66eb29daa",
+            "6ad5731995caf4f3f55bd469"
+          ]
+        },
+        "8-8": {
+          "20": [
+            "b82962505477fae2e4dae28d",
+            "d787899706a639a2da6689aa",
+            "7d663bde359c26e632eaedd4",
+            "88469e2e2c71df41c5a77944",
+            "cedb3fa709669c2e78397a47"
+          ],
+          "10": [
+            "1073d2498c98cf8568952fd7",
+            "bd88589efc77d7ab60b613f2",
+            "8f028ab673e777ee08419445",
+            "34b96abf415762dd2ef13e3e",
+            "cea7b17720554a4decbf6e50"
+          ],
+          "5": [
+            "6b57f7021cd086dddd16e03b",
+            "a218f8d89420c0e8e7615476",
+            "1423449cfd0883cba88d4aa8",
+            "50efa36d91fb1887dd81b90e",
+            "81aae33c1d593c092b3eadf6"
+          ],
+          "1": [
+            "c182eafa9e3570d4118f70c9",
+            "2cec6c8ad4b319dade41304a",
+            "9fa51f6f93b39eab340371fa",
+            "41c88001221f5fa82061737b",
+            "77b2be00d22f597fb5f5c2d1"
+          ]
+        }
+      }
+    },
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/capsules/<pool>/<episode>/<rx>",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        1,
+        5,
+        10,
+        20
+      ],
+      "N": [
+        2,
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P02",
+        "P03"
+      ],
+      "episodes": [
+        "MIX02"
+      ],
+      "receivers": [
+        "2-1",
+        "20-1",
+        "7-14",
+        "7-7",
+        "8-8"
+      ],
+      "model_seeds": [
+        2026092702
+      ],
+      "query": "Natural complement, observed S0Q0 only"
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "P02/P03 MIX02, paired fixed observed S0Q0, no restoration, no rejection. Development benchmark."
+  },
+  "checkpoint": {
+    "initialization": "reuse original full source-only Tri-SIG-TIME SSL",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092702/source_orbit_cca.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "MATCHING_SOURCE_ONLY_FROZEN_REUSE",
+    "selection_rule": "Original E50/11100 Tri-SIG-TIME SSL and raw branch of the frozen source bridge. No restoration model or output loaded."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+    "gpu_policy": "Physical 2/3 preferred, eligible 0..7, OSR priority and shared locks. 2500 MiB per job, safety reserve 3072 MiB.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93",
+    "launch_command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run launch --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "S0Q0/<pool>/<episode>/<rx>/K<k>/complete.json",
+    "S0Q0/<pool>/<episode>/<rx>/K<k>/fits.json",
+    "results/verdict.json",
+    "results/units.csv",
+    "results/summary.csv",
+    "results/retention.csv",
+    "results/paired.csv",
+    "results/devices.csv",
+    "results/slices.csv",
+    "results/costs.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "R",
+      "old",
+      "new",
+      "H",
+      "F1",
+      "floor",
+      "historical and current additions",
+      "adjacent retention",
+      "top2 and top5",
+      "paired switches",
+      "fit and storage",
+      "order effect"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/<pool>/<episode>/<rx>/K<k>/complete.json",
+    "scorer_ref": "experiments.pamf_phase2_practical.scalr_budget_score.score",
+    "primary": "K1/5/10/20 forward vs R42 and terminal reverse, S0Q0",
+    "secondary": "History retention, macro F1, hardware costs, forgetting vs peak and K5 batching.",
+    "success": "R88-P2 full paired descriptive matrix, raw S0Q0. All 4 K x 4 N, B, R42, reverse N20, and archived K5 N20. K1 conditional no whitening, phase width .08, uniform native views. K10/20 use disjoint K5 blocks averaged before decision. No selection."
+  },
+  "rows": [
+    {
+      "row_id": "P02-MIX02-RX2-1-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/2-1",
+        "split_ids": {
+          "20": [
+            "0961a2888ddad2909d156268",
+            "49c6097eaa510992570a7237",
+            "5f6b207b3a189124ecd97f00",
+            "e7ec2e3796cec21463d1b386",
+            "49fc7beec8bfbc4bc6d798b4"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/2-1/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-0.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 0 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX20-1-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/20-1",
+        "split_ids": {
+          "20": [
+            "198761d703b48c600ddee4f8",
+            "7d2764468c907a41ed1f52c9",
+            "d1117695f1477ce2f14c2965",
+            "10737f6cc9ba923aec7a8da9",
+            "8acbe10403cb60b2ee348099"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 7095606412082455291,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/20-1/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-1.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 1 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-14-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-14",
+        "split_ids": {
+          "20": [
+            "728aa1be9fea0446ab2a31d4",
+            "5708f8dc6a4c8d1442231930",
+            "b0761c70ba2d715bf515f5ab",
+            "4a5d27ddeaa3e78f5e044e89",
+            "fba401a6e8988417210abfbd"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1899875226650901723,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-14/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-2.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 2 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-7-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-7",
+        "split_ids": {
+          "20": [
+            "ff6f49d58547fe7f224bb553",
+            "5557f83cfdd4d211eaafe6c2",
+            "181fc28be8feaaa26502e27c",
+            "4183044aac48a570e94fe956",
+            "f659afa177a89f473aa7425b"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15829391275793061213,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-7/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-3.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 3 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX8-8-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/8-8",
+        "split_ids": {
+          "20": [
+            "2b6e87edd0af1f26d86de927",
+            "7c01dca6158e14a08dbcd1a4",
+            "fe8e25347f1090590abc634a",
+            "4c81548f13ae8d4fc423bfa4",
+            "1faaee50d4d5782bb9e3a2b0"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1652845500030637586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/8-8/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-4.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 4 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX2-1-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/2-1",
+        "split_ids": {
+          "20": [
+            "e5f6add6db83d6cff335b0de",
+            "c332085515568f13866c7027",
+            "7fef35b241b68ead7ceaf413",
+            "8db6d41bc1fa7c4a3fb8babf",
+            "7ff56781477c92120b9834c0"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/2-1/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-5.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 5 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX20-1-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/20-1",
+        "split_ids": {
+          "20": [
+            "13b3430e2bfa7b0eb6b7b49a",
+            "0cc860fee8d1662038cc19cf",
+            "6a6f0a4536cbb3680bec0dcb",
+            "8d10841892f9fe74f9764891",
+            "08ccb1a7feeffa419dbd1bf0"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 11241857757235099545,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/20-1/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-6.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 6 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-14-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-14",
+        "split_ids": {
+          "20": [
+            "28e5720c3be80e1bd3d6fa5e",
+            "5bae1f90447e09569115842b",
+            "1e6df0c75011047c7990b5e8",
+            "3ca58bf80e477a3db4fc18cd",
+            "e001e980620b51a0907a5957"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12217681449916345590,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-14/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-7.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 7 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-7-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-7",
+        "split_ids": {
+          "20": [
+            "69243bd235d2800a7668e2f2",
+            "2133c4df2bfb39ffb6e69dd7",
+            "9d53f77969d6334a288fb867",
+            "affa07e2b820f5d56755283d",
+            "ed02e5beab4049d2131fe15a"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12778187885516973496,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-7/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-8.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 8 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX8-8-S0Q0-K20",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/8-8",
+        "split_ids": {
+          "20": [
+            "b82962505477fae2e4dae28d",
+            "d787899706a639a2da6689aa",
+            "7d663bde359c26e632eaedd4",
+            "88469e2e2c71df41c5a77944",
+            "cedb3fa709669c2e78397a47"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 4209939303130196295,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        20
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=20 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/8-8/K20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-9.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 9 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX2-1-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/2-1",
+        "split_ids": {
+          "10": [
+            "771fc49eb0fcbf3d7b1637f5",
+            "2fb41005202ef4edf8c000d4",
+            "9eae2ae4c82ca7cb9ea2008a",
+            "bb6b7389e6bfc6ed1678b5a0",
+            "0fdd1654f3409bd25f06597b"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/2-1/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-10.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 10 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX20-1-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/20-1",
+        "split_ids": {
+          "10": [
+            "9e2fc6e57dcc392f717179f2",
+            "fd11e1f7b7c94a308d4cfa7c",
+            "ca6fddb9d04e5c29bf20bb5d",
+            "a704413abe5011d29386f1ab",
+            "77911a5858501b2de0877ae0"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 7095606412082455291,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/20-1/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-11.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 11 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-14-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-14",
+        "split_ids": {
+          "10": [
+            "f49967b969ce8662ce7617f5",
+            "5c322c8bb410d37466318b83",
+            "cfd663445c98bfdb934eaadc",
+            "24886245880e4c1b519c9e02",
+            "abbc48c85b9fefae54c1c3e7"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1899875226650901723,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-14/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-12.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 12 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-7-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-7",
+        "split_ids": {
+          "10": [
+            "622cd7aea0b278fea0f5b1d4",
+            "bb390277c8ef1cc29212ee5e",
+            "6942ce4a75241fcdec344256",
+            "dbad1477a95e847a26593a71",
+            "3ffcc409f8bee73592401805"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15829391275793061213,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-7/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-13.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 13 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX8-8-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/8-8",
+        "split_ids": {
+          "10": [
+            "f27df5f2152a613c5c3b58d4",
+            "d7d1bf2877e446929a20296c",
+            "6412df14cf51b684289284cc",
+            "5e4ec33821112c513b2a905b",
+            "f6c01bfff515de38746ada84"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1652845500030637586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/8-8/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-14.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 14 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX2-1-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/2-1",
+        "split_ids": {
+          "10": [
+            "107cc138049c0b46a20fedb7",
+            "ba66bdf4ea7fecf53a4766f1",
+            "73e14b07a548530bba2ee33a",
+            "cc3dc29eaaeb0f0adfaca301",
+            "1d78b08e81f82b422384d872"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/2-1/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-15.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 15 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX20-1-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/20-1",
+        "split_ids": {
+          "10": [
+            "dd98a39ad33392cf23a3af64",
+            "3f602fcec167d1e5fed69776",
+            "b5e971d61ceacb8bfb641227",
+            "74a40a9f53422273cb3be151",
+            "1552bc9d3490deef6e41bfe6"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 11241857757235099545,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/20-1/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-16.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 16 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-14-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-14",
+        "split_ids": {
+          "10": [
+            "033919417b8b2ad76bc2165c",
+            "78773122a5352a3c3228fb9f",
+            "4371c76c5114f079db85bf72",
+            "1d60b543cf394e98f11eaf8d",
+            "a7f941a0b03bfd92e6bf9b3d"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12217681449916345590,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-14/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-17.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 17 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-7-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-7",
+        "split_ids": {
+          "10": [
+            "3e4026bb161985e79d502dd8",
+            "ab69fdcf1461c07e2bae4d12",
+            "e041232cf8539cec9dbb8daa",
+            "259832d34e350692c4cfbe98",
+            "02fe6c53dfc2d47d384cfd96"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12778187885516973496,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-7/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-18.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 18 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX8-8-S0Q0-K10",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/8-8",
+        "split_ids": {
+          "10": [
+            "1073d2498c98cf8568952fd7",
+            "bd88589efc77d7ab60b613f2",
+            "8f028ab673e777ee08419445",
+            "34b96abf415762dd2ef13e3e",
+            "cea7b17720554a4decbf6e50"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 4209939303130196295,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        10
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=10 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/8-8/K10",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-19.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 19 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX2-1-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/2-1",
+        "split_ids": {
+          "5": [
+            "8029a0dda8a13dd80a5d48fb",
+            "283ea869840cdd1b92dc90b7",
+            "43a23b6bcb404296d7100ce8",
+            "2b8c222cd63a421c31b801bf",
+            "69e6a03c756383ddb0e5bb3e"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/2-1/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-20.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 20 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX20-1-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/20-1",
+        "split_ids": {
+          "5": [
+            "0fd68a8a376754785fd321e8",
+            "042bc78a4a7323bb144e0f98",
+            "344c874cffee9d4537112ddd",
+            "ddfd76d1f585995f63f3e72b",
+            "b129f309e832d06526748b20"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 7095606412082455291,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/20-1/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-21.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 21 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-14-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-14",
+        "split_ids": {
+          "5": [
+            "6baed94a3815fe166fb7ec04",
+            "330570afa77d7fa5f22f9ac4",
+            "ce0b59e13e920850fd5fff5b",
+            "12af892899d55894d7894a79",
+            "8a9435c03558f692a82a56ac"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1899875226650901723,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-14/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-22.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 22 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-7-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-7",
+        "split_ids": {
+          "5": [
+            "dbd02c4d1bcd49dfa4494a60",
+            "a01510c94739f37ae198cfe6",
+            "974641b12ee29418620c40a9",
+            "7bce129ae7d4540b3a96dac9",
+            "2be710c1b7000aa4cd4190cb"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15829391275793061213,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-7/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-23.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 23 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX8-8-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/8-8",
+        "split_ids": {
+          "5": [
+            "5712b78d4ea51b0505c4fa9a",
+            "dc8176db5800281d449d442a",
+            "3419764ff255cfd45a8e2a9d",
+            "d6237a150d02acbf42f8c497",
+            "693617e5d70271f83ac1fb3e"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1652845500030637586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/8-8/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-24.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 24 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX2-1-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/2-1",
+        "split_ids": {
+          "5": [
+            "ef9f9b390f13bc4fde875d50",
+            "c9d8963743d0903061891dec",
+            "8009e230d9f1a02f3521a965",
+            "c4de785fefe8128cf7b5955e",
+            "b25abdae928af0816734f181"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/2-1/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-25.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 25 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX20-1-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/20-1",
+        "split_ids": {
+          "5": [
+            "ad4188a9d7b566555018c37e",
+            "6dde3cb1e1c0ec91b0d9955b",
+            "a6c88757e1d99df40caf9aa4",
+            "539ae4941c86c4cfd069a202",
+            "91de2b6c7c6c4c041d7e1f04"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 11241857757235099545,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/20-1/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-26.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 26 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-14-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-14",
+        "split_ids": {
+          "5": [
+            "e93363296bcdcf95a375a17f",
+            "c9d7db3574f1dcb9f2025832",
+            "a0191322bff77b8ddc966e2b",
+            "9027c26c85fd655e2365a3ec",
+            "588e3266194be99702767ecf"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12217681449916345590,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-14/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-27.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 27 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-7-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-7",
+        "split_ids": {
+          "5": [
+            "358aa4ef3e380ff79bd11a6e",
+            "21d7b3afa29e40b49e3e5f69",
+            "de4b65f4dae68f08fd370dec",
+            "762fe30e7b1b7a95172b1a17",
+            "76ea9fa4f2190929fb02ec33"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12778187885516973496,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-7/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-28.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 28 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX8-8-S0Q0-K5",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/8-8",
+        "split_ids": {
+          "5": [
+            "6b57f7021cd086dddd16e03b",
+            "a218f8d89420c0e8e7615476",
+            "1423449cfd0883cba88d4aa8",
+            "50efa36d91fb1887dd81b90e",
+            "81aae33c1d593c092b3eadf6"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse",
+          "published"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 4209939303130196295,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 mean of disjoint physical five-shot scores",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=5 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/8-8/K5",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-29.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 29 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX2-1-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/2-1",
+        "split_ids": {
+          "1": [
+            "1c00eafc04b8894dd225b442",
+            "1ac1f001fa11daa9b9c36d1c",
+            "9b77a3b53d195a30a2a62f3c",
+            "d40954b05af35723831ac0d5",
+            "87c2515f19c423c989de2dda"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0170",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15478997756912451428,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/2-1/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-30.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 30 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX20-1-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/20-1",
+        "split_ids": {
+          "1": [
+            "d5c0124b10fc51ee21e4aab9",
+            "881fb5f9682d082cc3e7b28e",
+            "c3513caf9c252a406d4a18d9",
+            "f0833b8c860bb85645bf8ac2",
+            "a3636fde06d487eb6a7464a8"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0171",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 7095606412082455291,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/20-1/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-31.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 31 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-14-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-14",
+        "split_ids": {
+          "1": [
+            "8e3f012243046f7faf758751",
+            "f2ad2c548dcb3519f3193ef6",
+            "15911dc9a283787d8afd09f9",
+            "7b742dc46686d3530479e548",
+            "4ee35a99726c0e08c8b59bf5"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0172",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1899875226650901723,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-14/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-32.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 32 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX7-7-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/7-7",
+        "split_ids": {
+          "1": [
+            "43a622cf58954fcb67351319",
+            "6e8ca1c9339ad54418768f01",
+            "5e7ce07cdff5abc7758f9ac0",
+            "3782d393304f297ac6052529",
+            "32e30b5f05a4650df935c2e9"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0173",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 15829391275793061213,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/7-7/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-33.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 33 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P02-MIX02-RX8-8-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P02/MIX02/8-8",
+        "split_ids": {
+          "1": [
+            "b5682e5102727fe0cb1cbbea",
+            "620455d11ed95e2b27e277ca",
+            "5e2a19c4895bfa9bcda73bd6",
+            "c1ec7247ea1b9f44941fb650",
+            "88ac9af746210d06cc8e5421"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0174",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 1652845500030637586,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P02/MIX02/8-8/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-34.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 34 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX2-1-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/2-1",
+        "split_ids": {
+          "1": [
+            "f40304bc34196c03f9d19028",
+            "dccac60d273ba63e3de7de01",
+            "1a19bfa0e8b6624e2bb646fe",
+            "8000d994cc86dd4eaa919c38",
+            "6d1a294d2517373733d1d5bb"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0331",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 14669595357257359236,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/2-1/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-35.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 35 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX20-1-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/20-1",
+        "split_ids": {
+          "1": [
+            "e8a336a76ee4845bf6319bc6",
+            "2f6e6932f08fd07b391e400d",
+            "236bbecaeb084e15fe33cf39",
+            "b82fdc6cb754239fd07c4d82",
+            "21441abd8d4d28c57b3559bf"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0332",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 11241857757235099545,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/20-1/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-36.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 36 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-14-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-14",
+        "split_ids": {
+          "1": [
+            "ff695b71bd671455262e883c",
+            "52b642695a7b20b237481458",
+            "d513d69c3db8839cb2745ff6",
+            "a5877f6f1d4b7776777df3bd",
+            "9f25da9c9921a6caa43e4158"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0333",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12217681449916345590,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-14/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-37.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 37 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX7-7-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/7-7",
+        "split_ids": {
+          "1": [
+            "3a2a9170f19ff2853cc8239c",
+            "2f8e506a3cf63576687dd103",
+            "72928177a9bd1ce059013d56",
+            "6921867c3a4ed2a66eb29daa",
+            "6ad5731995caf4f3f55bd469"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0334",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 12778187885516973496,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/7-7/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-38.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 38 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    },
+    {
+      "row_id": "P03-MIX02-RX8-8-S0Q0-K1",
+      "method": "SCALR-R88-budget",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93-release/configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json",
+      "data_overrides": {
+        "capsule": "capsules/P03/MIX02/8-8",
+        "split_ids": {
+          "1": [
+            "c182eafa9e3570d4118f70c9",
+            "2cec6c8ad4b319dade41304a",
+            "9fa51f6f93b39eab340371fa",
+            "41c88001221f5fa82061737b",
+            "77b2be00d22f597fb5f5c2d1"
+          ]
+        },
+        "paths": "S0Q0",
+        "reference": "20261101-phase2-r42-mix16-mgpu-m4-r07/tasks/s2026092702-c0335",
+        "arms_B": [
+          "R42",
+          "forward"
+        ],
+        "arms_C": [
+          "R42",
+          "forward"
+        ],
+        "terminal": [
+          "reverse"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": null,
+        "data": 2026102901,
+        "support": 4209939303130196295,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        1
+      ],
+      "scenario": "MIX02",
+      "optimizer": "R88 K1 ordinary KRR and equal views",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 old plus 2/3/5/10 arrivals with K=1 separate physical observations per identity",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0/P03/MIX02/8-8/K1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261227-phase2-scalr-neighbor-grid-mix02-s2026092702-r93/S0Q0-39.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_shared_run predict --config configs/pamf_phase2_scalr_fresh_neighbor_grid_20261227.json --index 39 --path S0Q0",
+      "expected_artifacts": [
+        "complete.json",
+        "fits.json",
+        "forward/support-20.npz",
+        "reverse/support-20.npz",
+        "pred-forward-20.npz",
+        "pred-reverse-20.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "No support or query transfer across K. Each budget uses its own authorized physical split. Reverse ordering evaluated only at the registered N20 endpoint. No extra source training.",
+    "R88-P2 full paired descriptive matrix, raw S0Q0. All 4 K x 4 N, B, R42, reverse N20, and archived K5 N20. K1 conditional no whitening, phase width .08, uniform native views. K10/20 use disjoint K5 blocks averaged before decision. No selection."
+  ],
+  "registered_at": "2026-12-27T07:57:03+00:00"
+}
