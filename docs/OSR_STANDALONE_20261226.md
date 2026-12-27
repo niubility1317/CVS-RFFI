@@ -839,3 +839,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 样例仅用于重载检查。正式使用独立的当前观测。26 类状态 18848640 字节。[本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r60/report.md)显示历史复核带来额外误拒，未通过 P0。
+
+## r61 功放整库重构
+
+[整库判定入口](../experiments/osr/gallery_projection.py)与 r59 使用同一个前端空间。每版状态额外保存 gram_N 和 rule_N，分别是拼接两路功放相关中心的 Gram 矩阵，以及各项留出统计的已知均值、伪未知均值、合并方差和证据斜率。程序对当前单包计算四种重构值，按相同版本的校准参数修正动态判定。新增标签只来自本批登记，身份提名始终保持独立。
+
+```python
+from pathlib import Path
+from experiments.osr.gallery_projection import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r61")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["gram_26"].shape, model.gate.params["rule_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+重载示例使用登记记录，实际开集联测使用独立跨日观测。[本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r61/report.md)附有分日分组比较。
