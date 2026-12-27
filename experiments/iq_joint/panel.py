@@ -258,6 +258,8 @@ CHANNEL_TEACHER_ARMS = tuple("ZNT"+str(i) for i in range(4))
 SCREEN_ARMS += CHANNEL_TEACHER_ARMS
 HARDWARE_PROBE_ARMS = tuple("HPA"+str(i) for i in range(4))
 SCREEN_ARMS += HARDWARE_PROBE_ARMS
+BAND_NOISE_ARMS = tuple("SNG"+str(i) for i in range(4))
+SCREEN_ARMS += BAND_NOISE_ARMS
 
 
 def positions(side, ordinal, count):

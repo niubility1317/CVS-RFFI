@@ -24,6 +24,10 @@ elif STUDY=="HPA":
     import hardware_probe as q
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-hardware-wisig-lora-m8-r01"
+elif STUDY=="SNG":
+    import band_noise as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-bandnoise-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -32,6 +36,12 @@ else:
 def signature(side,k):
     if side not in b.SIDES or k not in q.KEYS:
         raise ValueError("Invalid probe trial")
+    if STUDY=="SNG":
+        return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                    parent=str(large.ROOT/side/q.PARENT/"final.pt"),
+                    cleaner=str(b.RUNS/q.DENOISER/side/"BVC1"/"final.pt"),cleaner_steps=7200,
+                    target_reads=0,U_label_reads=0,f_updated=False,new_steps=0,trainable=0,
+                    source_only_diagnostics=300,forwards=1,seed=2026122402)
     return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                 parent=str(dev.BASES[q.PARENT]/side/q.PARENT/"final.pt"),target_reads=0,
                 U_label_reads=0,f_updated=False,new_steps=0,trainable=0,
@@ -52,13 +62,28 @@ def restore(side,k):
     return model
 
 
+def models_for(side):
+    core = dev.backbone(side,q.PARENT).cuda().eval()
+    if STUDY!="SNG":
+        return {k:q.Recovery(k,core,b.N[side]).cuda().eval() for k in q.KEYS}
+    if os.environ.get("FRONT_STUDY")!="BVC":
+        raise ValueError("Spectral front requires the BVC source fit")
+    import paired_front_run as orig
+    if orig.ROOT!=b.RUNS/q.DENOISER:
+        raise ValueError("Mismatched BVC source root")
+    fitted = orig.restore(side,"BVC1")
+    state = core.state_dict()
+    if not all(torch.equal(x,state[name].cpu()) for name,x in fitted.backbone.state_dict().items()):
+        raise ValueError("Denoiser inherited a different BTL1")
+    return {k:q.Recovery(k,core,b.N[side],fitted.cleaner).cuda().eval() for k in q.KEYS}
+
+
 @torch.no_grad()
 def prepare(side):
     source = np.load(b.source_parent(side)/"R0"/(b.VIEWS[1]+".npy"),mmap_mode="r",allow_pickle=False)
     x = b.tensor(source[:24 if side=="lora" else 256,0])
     ref,exact,_ = b.get_reader(side)
-    backbone = dev.backbone(side,q.PARENT).cuda().eval()
-    models = {k:q.Recovery(k,backbone,b.N[side]).cuda().eval() for k in q.KEYS}
+    models = models_for(side)
     answers = q.grouped(models,x)
     for k,m in models.items():
         torch.testing.assert_close(answers[k][:4],m(x[:4]),atol=.001,rtol=.001)
@@ -73,7 +98,8 @@ def prepare(side):
 def freeze(side):
     start = time.monotonic()
     name = q.PARENT
-    backbone = dev.backbone(side,name).cuda().eval()
+    models = models_for(side)
+    backbone = next(iter(models.values())).backbone
     keys = q.KEYS
     refs = readers(side)
     guards = [FrozenStudy("FG04") for _ in refs]
@@ -87,7 +113,7 @@ def freeze(side):
     rx = torch.tensor(which.tolist(),device="cuda")
     x = b.tensor(waves[ids])
     x = x/rms(x)
-    vectors = q.directions(b.N[side]).cuda()
+    vectors = None if STUDY=="SNG" else q.directions(b.N[side]).cuda()
     results = []
     for view in b.VIEWS:
         if view=="clean":
@@ -97,9 +123,16 @@ def freeze(side):
             y,s = b.tensor(a[:,0]),b.tensor(a[:,1])
         parts = []
         for clean,obs,signal in zip(x.split(24),y.split(24),s.split(24),strict=True):
-            terms = q.probe(backbone,obs,vectors)
-            z,step,weight,scale,_,_ = terms
-            outs = q.evaluate(terms,keys)
+            if STUDY=="SNG":
+                z = backbone(obs)
+                step,sigma = models[keys[0]].cleaner(obs)
+                bands = q.components(obs,step)
+                weight,scale = bands[2],sigma.mean(1,True)
+                outs = {k:backbone(obs-q.remove(bands,k)) for k in keys}
+            else:
+                terms = q.probe(backbone,obs,vectors)
+                z,step,weight,scale,_,_ = terms
+                outs = q.evaluate(terms,keys)
             versions = (z,*[outs[k] for k in keys])
             batch = torch.cat([clean,*versions])
             matches = []
@@ -134,7 +167,7 @@ def freeze(side):
            by_rx=results))
     backbone.cpu()
     for k in keys:
-        model = q.Recovery(k,backbone,b.N[side]).eval()
+        model = models[k].cpu()
         d = ROOT/side/k
         d.mkdir()
         export(d/"final.pt",model)
@@ -145,7 +178,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY in ("OPR","HPA"):
+    if STUDY in ("OPR","HPA","SNG"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -186,7 +219,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY in ("OPR","HPA"):
+            elif STUDY in ("OPR","HPA","SNG"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
