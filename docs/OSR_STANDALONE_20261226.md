@@ -806,3 +806,20 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用登记记录验证加载。实际评测用独立跨日查询，26 类状态 9196214 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r58/report.md)显示旧设备恢复同时引入大量误收，尚未通过 P0。
+
+## r59 通道相关性复核
+
+[单包与登记入口](../experiments/osr/branch_correlation.py)在冻结 PAMF 的 t1 和 pa_b2 层上只读提取通道相关。使用本版 encode 和 extract 生成独立特征空间，每条记录为 113×320，前 55 行保持 r58 的含义。按原始和 DURA 两路拼入时域、功放、跨分支三张相关表。旧状态沿用原接口，新增输入与当前版本一致时才可扩库。首批注册参数保持 r47 原系数表。
+
+```python
+from pathlib import Path
+from experiments.osr.branch_correlation import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r59")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.counts, model.gate.centers.shape)
+for arm in ("bilinear_event", "pa_event"):
+    print(model.verify_one(model.gate.x[0,0], space=SPACE, arm=arm)["arm"])
+```
+
+示例仅检验已登记记录的状态重载。实际查询为独立物理包，内部分数只负责拒识，外部 R17B 在之后提供身份。主版为跨分支，功放版是消融对照。26 类状态 18847446 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r59/report.md)未通过 P0。
