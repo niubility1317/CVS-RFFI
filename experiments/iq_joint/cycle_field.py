@@ -110,7 +110,7 @@ def grouped(models,y):
     return {k:data[-1]+m.strength*delta for k,m in models.items()}
 
 
-def objective(net,data,clean,clean_scores,anchor_scores,reader,progress,*,carrier_fit=None):
+def objective(net,data,clean,clean_scores,anchor_scores,reader,progress,*,carrier_fit=None,pair_route=None):
     z = data[-1]
     x = clean/rms(clean)
     output = net.recover(data)
@@ -120,6 +120,8 @@ def objective(net,data,clean,clean_scores,anchor_scores,reader,progress,*,carrie
     wave = diff.mean()
     keep = diff[-4:].mean()
     a,b = matched[:-4].chunk(2)
+    if pair_route is not None:
+        a,b = pair_route(a,b,clean_scores[:-4],anchor_scores[:-4])
     twin = (a-b).abs().square().mean()
     def spectrum(t):
         return (torch.fft.fft(t,norm="ortho").abs()+.03).log()

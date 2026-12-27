@@ -53,14 +53,19 @@ def other_branch(net,y,z):
 
 
 class Recovery(nn.Module):
+    recipes = CONFIG
+
+    def build_field(self,n):
+        return base.Field(n,partial(PeerBlock,adaptive=self.adaptive))
+
     def __init__(self,key,backbone,n):
         super().__init__()
-        if key not in KEYS or n not in base.PERIOD:
+        if key not in self.recipes or n not in base.PERIOD:
             raise ValueError("Unknown peer model")
         self.n,self.key,self.backbone = n,key,backbone
         self.guided = True
-        self.adaptive,self.mix = CONFIG[key]
-        self.field = base.Field(n,partial(PeerBlock,adaptive=self.adaptive))
+        self.adaptive,self.mix = self.recipes[key]
+        self.field = self.build_field(n)
         self.register_buffer("vectors",cmx.directions(n))
 
     def recover(self,data):
