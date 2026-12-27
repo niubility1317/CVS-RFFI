@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'prior_pool' in arms:
+            if 'nested_split' in arms:
+                from .named_nested import recompute as nested_claim,rules
+                expected=nested_claim(ref,z,rules(state,n),p)
+            elif 'prior_pool' in arms:
                 from .named_pool import recompute as pool_claim,rules
                 expected=pool_claim(ref,z,rules(state,n),p)
             elif 'direct_change' in arms:
