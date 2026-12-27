@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='local_activation':
+        from . import local_activation as module
     elif version=='candidate_strength':
         from . import candidate_strength as module
     elif version=='angular_signature':

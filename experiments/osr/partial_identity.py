@@ -48,7 +48,7 @@ def peaks(z):
     return np.column_stack((band_peak,free,linked))
 
 
-def episodes(K):
+def episodes(K,summary=peaks):
     if K.ndim!=3 or K.shape[0]!=2 or K.shape[1]!=K.shape[2] or K.shape[1]%5 or K.shape[1]<20:
         raise ValueError('Need complete five-shot support kernels')
     ix=np.arange(K.shape[1]).reshape(-1,5)
@@ -59,12 +59,12 @@ def episodes(K):
             keep=np.delete(supports,i,axis=0).ravel()
             models=band.fit(K[:,keep][:,:,keep],4)
             z=responses(models,K[:,probes][:,:,keep],K[:,probes,probes])
-            yield i,peaks(z)
+            yield i,summary(z)
 
 
-def calibration(K):
+def calibration(K,summary=peaks):
     a,b=[],[]
-    for i,z in episodes(K):
+    for i,z in episodes(K,summary):
         a.append(np.delete(z,i,axis=0))
         b.append(z[i])
     pos,neg=np.concatenate(a),np.stack(b)
@@ -74,20 +74,22 @@ def calibration(K):
     return np.stack((center,slope))
 
 
-def adjust(control,z,rule):
-    return np.column_stack((control,control[:,None]+np.tanh(.5*(peaks(z)-rule[0])*rule[1])))
+def adjust(control,z,rule,summary=peaks):
+    return np.column_stack((control,control[:,None]+np.tanh(.5*(summary(z)-rule[0])*rule[1])))
 
 
 class Partial(base.Offset):
     version,depth=VERSION,DEPTH
+    kernel=staticmethod(grams)
+    summary=staticmethod(peaks)
 
     @cached_property
     def bank(self):
-        return self.x.reshape(-1,DEPTH,320)
+        return self.x.reshape(-1,self.depth,320)
 
     @cached_property
     def gram(self):
-        return grams(self.bank,self.bank)[0]
+        return self.kernel(self.bank,self.bank)[0]
 
     @cached_property
     def models(self):
@@ -96,7 +98,7 @@ class Partial(base.Offset):
     @classmethod
     def register(cls,batch,previous=None,params=None):
         state=super().register(batch,previous,params)
-        state.params[f'partial_{len(state.x)}']=calibration(state.gram)
+        state.params[f'partial_{len(state.x)}']=calibration(state.gram,state.summary)
         return state
 
     @classmethod
@@ -112,8 +114,8 @@ class Partial(base.Offset):
 
     def full(self,q):
         prior,h,w=super().trace(q)
-        z=responses(self.models,*grams(q,self.bank))
-        update=adjust(prior[:,6],z,self.params[f'partial_{len(self.x)}'])
+        z=responses(self.models,*self.kernel(q,self.bank))
+        update=adjust(prior[:,6],z,self.params[f'partial_{len(self.x)}'],self.summary)
         return np.column_stack((prior[:,:4],update)),h,w,z
 
     def trace(self,q):
