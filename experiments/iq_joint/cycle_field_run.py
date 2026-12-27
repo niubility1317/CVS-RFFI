@@ -16,6 +16,10 @@ if STUDY=="CGR":
 elif STUDY=="RPA":
     import ramp_field as q
     ROOT = b.RUNS/"20261224-phase1-iq-rampfield-wisig-lora-m16-r01"
+elif STUDY=="NLM":
+    import peer_cycle as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-peercycle-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown cycle-field study")
 SEED,STEPS = 2026122401,4800
@@ -24,6 +28,14 @@ SEED,STEPS = 2026122401,4800
 def signature(side,k):
     if k not in q.KEYS:
         raise ValueError("Wrong training objective")
+    if STUDY=="NLM":
+        direct_key = q.group_keys(int(q.CONFIG[k][0]))[-1]
+        return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                    parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
+                    packets=4800,source_observations=62400,noise_pairs=28800,
+                    target_reads=0,U_label_reads=0,f_updated=False,steps=STEPS,
+                    new_steps=STEPS if k==direct_key else 0,fit_key=direct_key,
+                    forwards=5 if q.CONFIG[k][1] else 1)
     return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                 parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                 packets=4800,source_observations=62400,noise_pairs=28800,
@@ -92,12 +104,19 @@ def held(side,net,reader,exact):
                 return (p==target).float(),(u-clean).abs().square().mean(1)
             a,c = counts(z)
             g,d = counts(out)
-            rows.append(torch.stack((a,g,c,d),1))
+            if STUDY=="NLM":
+                raw = decide(reader,exact(y),side)==target
+                rows.append(torch.stack((a,g,c,d,(a==0)&(g==1),(a==1)&~raw&(g==0),
+                                         (a==1)&raw&(g==0)),1))
+            else:
+                rows.append(torch.stack((a,g,c,d),1))
         values = torch.cat(rows)
         if not values.isfinite().all():
             raise FloatingPointError("Bad held source diagnosis")
         report[v] = dict(n=len(x),parent_agree=int(values[:,0].sum()),new_agree=int(values[:,1].sum()),
                          parent_error=float(values[:,2].mean()),new_error=float(values[:,3].mean()))
+        if STUDY=="NLM":
+            report[v]["gain_lossRepair_lossJoint"] = values[:,4:].sum(0).int().tolist()
         print("HELD",v,report[v],flush=True)
     return report
 
@@ -138,6 +157,17 @@ def fit(side,g,smoke=False):
                 if steps in (1,10) or steps%150==0:
                     print("FIT",side,g,steps,float(loss.detach()),round(time.monotonic()-start,2),flush=True)
                 if smoke:
+                    if STUDY=="NLM":
+                        with torch.no_grad():
+                            net.eval()
+                            alt = q.Recovery(keys[0],parent,b.N[side]).cuda().eval()
+                            alt.load_state_dict(net.state_dict(),strict=True)
+                            test = data[0][0][:4]
+                            result = q.grouped({net.key:net,alt.key:alt},test)
+                            for candidate in (net,alt):
+                                torch.testing.assert_close(candidate(test[:1]),result[candidate.key][:1],
+                                                           rtol=.001,atol=.001)
+                                decide(ref,exact(result[candidate.key]),side)
                     guard.end_reader(ref)
                     if any(p.grad is not None for p in net.backbone.parameters()):
                         raise ValueError("Backbone updated")
@@ -149,7 +179,12 @@ def fit(side,g,smoke=False):
         raise ValueError("Unexpected budget or backbone gradient")
     elapsed = time.monotonic()-start
     net.eval().requires_grad_(False)
-    diagnostics = held(side,net,ref,exact)
+    if STUDY=="NLM":
+        alt = q.Recovery(keys[0],parent,b.N[side]).cuda().eval().requires_grad_(False)
+        alt.load_state_dict(net.state_dict(),strict=True)
+        diagnostics = {m.key:held(side,m,ref,exact) for m in (net,alt)}
+    else:
+        diagnostics = held(side,net,ref,exact)
     guard.end_reader(ref)
     net.cpu()
     for k in keys:
@@ -159,8 +194,8 @@ def fit(side,g,smoke=False):
         b.save(d/"frozen.json",dict(**signature(side,k),**size(net),fit_seconds=elapsed,
                file_bytes=(d/"final.pt").stat().st_size,peak_MiB=torch.cuda.max_memory_reserved()//2**20,
                history=history,names=list(q.FIELDS),trainable=sum(p.numel() for p in net.field.parameters()),
-               source_diagnostic_key=keys[-1]))
-        b.save(d/"held.json",diagnostics)
+               source_diagnostic_key=k if STUDY=="NLM" else keys[-1]))
+        b.save(d/"held.json",diagnostics[k] if STUDY=="NLM" else diagnostics)
         print("FROZEN",side,k,flush=True)
 
 
@@ -175,6 +210,19 @@ def tasks():
             tag = "G"+str(g)
             keys = q.group_keys(g)
             add("fit",tag,["prepare-source"],[k+"/frozen.json" for k in keys])
+            if STUDY=="NLM":
+                deps = []
+                for i in range(len(b.VIEWS)):
+                    label = f"{tag}part{i}"
+                    outputs = [k+f"/part{i}.npz" for k in keys]
+                    if not i:
+                        outputs.extend([k+"/cost.json" for k in keys])
+                    add("predict",label,["fit-"+tag],outputs)
+                    deps.append("predict-"+label)
+                add("score","join"+tag,deps,[k+"/complete.json" for k in keys])
+                for k in keys:
+                    add("score",k,["score-join"+tag],[k+"/paired.json"])
+                continue
             add("predict",tag,["fit-"+tag],[k+"/complete.json" for k in keys])
             for k in keys:
                 add("score",k,["predict-"+tag],[k+"/paired.json"])
@@ -182,6 +230,13 @@ def tasks():
 
 
 def required(stage,side):
+    if STUDY=="NLM":
+        if stage=="prepare":
+            return 8000 if side=="lora" else 4600
+        if stage=="predict":
+            return 3900 if side=="lora" else 2700
+        peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
+        return max(5900 if side=="lora" else 3300,int(1.25*peak)+1600)
     if stage=="predict":
         return 6400 if side=="lora" else 4400
     return 7100 if side=="lora" else 3900
@@ -189,13 +244,23 @@ def required(stage,side):
 
 if __name__=="__main__":
     if len(sys.argv)==1:
-        dispatch(ROOT,tasks(),2*len(q.KEYS),"cycle_field_run.py","cycle_field_run.py",set,dev.Capacity(required))
+        if STUDY=="NLM":
+            from rec_dispatch import dispatch as launch
+            launch(ROOT,tasks(),2*len(q.KEYS),"cycle_field_run.py",required)
+        else:
+            dispatch(ROOT,tasks(),2*len(q.KEYS),"cycle_field_run.py","cycle_field_run.py",set,dev.Capacity(required))
     else:
         policy()
         mode,side,key = sys.argv[1:]
+        if STUDY=="NLM" and [mode,side,key] not in [job[2] for job in tasks()]:
+            raise ValueError("Wrong peer task")
         if side not in b.SIDES:
             raise ValueError("Wrong side")
-        if mode=="score":
+        if STUDY=="NLM" and mode=="score" and key.startswith("join"):
+            group = int(key[-1])
+            for k in q.group_keys(group):
+                probe_views.merge_one(ROOT/side/k,side,k,group)
+        elif mode=="score":
             dev.score_one(side,key,folder=ROOT,keys=q.KEYS)
         else:
             if side=="wisig":
@@ -209,6 +274,9 @@ if __name__=="__main__":
             elif mode=="fit":
                 fit(side,int(key[1:]))
             elif mode=="predict":
-                direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
+                if STUDY=="NLM":
+                    probe_views.predict(ROOT,side,int(key[-1]),q,restore,q.group_keys(int(key[1])))
+                else:
+                    direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
             else:
                 raise ValueError("Wrong task")

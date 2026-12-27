@@ -12,9 +12,9 @@ from sfx5_mobile import rms
 
 
 @torch.no_grad()
-def predict(root,side,index,recipe,loader):
+def predict(root,side,index,recipe,loader,keys=None):
     scene = b.VIEWS[index]
-    models = {k:loader(side,k).cuda() for k in recipe.KEYS}
+    models = {k:loader(side,k).cuda() for k in (recipe.KEYS if keys is None else keys)}
     ref,exact,_ = b.get_reader(side)
     guard = FrozenStudy("FG04")
     guard.begin_reader(ref)
@@ -57,7 +57,7 @@ def predict(root,side,index,recipe,loader):
     print("PART_FROZEN",side,index,flush=True)
 
 
-def merge_one(folder,side,key):
+def merge_one(folder,side,key,group=0):
     values = {}
     seconds = []
     cohorts = None
@@ -82,7 +82,7 @@ def merge_one(folder,side,key):
     with (folder/"predictions.npz").open("xb") as stream:
         np.savez_compressed(stream,**values)
     b.save(folder/"complete.json",dict(side=side,arm=key,views=list(b.VIEWS),modes=["raw","restored"],
-           panel=PANEL,truth_read=False,group=0,seconds=sum(seconds),worker_seconds=seconds))
+           panel=PANEL,truth_read=False,group=group,seconds=sum(seconds),worker_seconds=seconds))
     print("PREDICTIONS_FROZEN",side,key,flush=True)
 
 

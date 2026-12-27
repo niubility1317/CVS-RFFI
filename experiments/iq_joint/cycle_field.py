@@ -35,23 +35,26 @@ class CycleBlock(nn.Module):
         self.pool = nn.Sequential(nn.Conv1d(2*WIDTH,WIDTH,1),nn.SiLU(),nn.Conv1d(WIDTH,2*WIDTH,1))
         self.mix = nn.Conv1d(WIDTH,WIDTH,1)
 
-    def forward(self,x,period):
-        h = self.norm(x)
+    def aggregate(self,h,period):
         n = h.shape[-1]
         # Periodic positions are pooled only over real samples of this burst.
         a = F.pad(h,(0,(-n)%period)).reshape(len(h),WIDTH,-1,period)
-        count = (n//period)+(torch.arange(period,device=x.device)<n%period).to(h.dtype)
-        mu = (a.sum(2)/count).repeat(1,1,a.size(2))[...,:n]
+        count = (n//period)+(torch.arange(period,device=h.device)<n%period).to(h.dtype)
+        return (a.sum(2)/count).repeat(1,1,a.size(2))[...,:n]
+
+    def forward(self,x,period):
+        h = self.norm(x)
+        mu = self.aggregate(h,period)
         step,gate = self.pool(torch.cat((self.local(h),mu),1)).chunk(2,1)
         return x+self.mix(step*gate.sigmoid())
 
 
 class Field(nn.Module):
-    def __init__(self,n):
+    def __init__(self,n,block=CycleBlock):
         super().__init__()
         self.period = PERIOD[n]
         self.input = nn.Conv1d(20*4,WIDTH,1)
-        self.blocks = nn.ModuleList(CycleBlock(d) for d in (1,2,4,8,2,1))
+        self.blocks = nn.ModuleList(block(d) for d in (1,2,4,8,2,1))
         self.head = nn.Sequential(nn.GroupNorm(8,WIDTH),nn.SiLU(),nn.Conv1d(WIDTH,4*4,1))
         nn.init.zeros_(self.head[-1].weight)
         nn.init.zeros_(self.head[-1].bias)
