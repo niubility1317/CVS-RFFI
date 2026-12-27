@@ -21,7 +21,8 @@ def evaluate(cfg):
     align=cfg['predictive_model']=='support_alignment'
     six=cfg['predictive_model']=='six_response' or align
     patch=cfg['predictive_model']=='local_activation' or anchor or six
-    compare=cfg['predictive_model']=='candidate_strength' or patch
+    named=cfg.get('named_verification',False)
+    compare=cfg['predictive_model']=='candidate_strength' or patch or named
     profiles=runs/'20261226-phase2-osr-continual-wisig-s2026092701-r83' if compare else root
     for n in cfg['stages']:
         with np.load(profiles/'osr'/f'pred-{n}.npz') as f, \
@@ -46,7 +47,10 @@ def evaluate(cfg):
                 require(np.array_equal(now['ids'],ids) and now['names'].tolist()==names[:n]
                         and np.array_equal(values['r67']>=0,now['score'][:,4]>=0),'Unmatched candidate trial')
                 s=now['score']
-                if patch:
+                if named:
+                    for j,label in enumerate(now['arms'].tolist()[5:],5):
+                        values['trial_'+label]=s[:,j]
+                elif patch:
                     z=now['predictive']
                     if align:
                         with np.load(root/'osr'/f'state-{n}.npz') as state:

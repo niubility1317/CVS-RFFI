@@ -1,17 +1,17 @@
-"""Paired TX resampling of the R73/R74 registered and unknown groups; print aggregate CSV."""
+"""Paired TX resampling of the registered and unknown groups; print aggregate CSV."""
 from pathlib import Path
 import sys,csv
 import numpy as np
 
 
-def bootstrap(directory,arm="conditional_gain"):
+def bootstrap(directory,arm="conditional_gain",control="exact_offset"):
     data=list(csv.DictReader((directory/'devices.csv').open(encoding='utf-8-sig')))
     out=[]
     rng=np.random.default_rng(20261227)
     def H(a,r):
         return np.divide(2*a*r,a+r,out=np.zeros_like(a),where=(a+r)>0)
     for n in (6,11,16,26):
-        arms=('exact_offset',arm)
+        arms=(control,arm)
         values=[{v['tx']:v for v in data if v['arm']==key and int(v['n'])==n} for key in arms]
         if set(values[0])!=set(values[1]) or len(values[0])!=36:
             raise ValueError('Different enrollment or unknown identities')

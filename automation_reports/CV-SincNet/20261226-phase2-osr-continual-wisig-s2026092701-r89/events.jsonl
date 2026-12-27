@@ -1,0 +1,8 @@
+{"at": "2026-12-27T10:35:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T10:35:51+00:00", "status": "PLANNED", "note": "四轮全部候选验证表先冻结，再接入 R88 名称。对照 R76、候选独立强度与候选加原分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:35:59+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:36:11+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:36:50+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:39:05+00:00", "status": "ANALYZED", "note": "VERIFIED。候选表与冻结提名一致。相比 R76，末轮少误收 13 条、少接对 2 条，H 59.17%。正确损失 14.10 个百分点，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:39:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四个全候选表、四批冻结提名绑定、四个独立可载入拒识状态及 288 行独立评分。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:39:06+00:00", "status": "ANALYZED", "note": "VERIFIED。候选表与冻结提名一致。相比 R76，末轮少误收 13 条、少接对 2 条，H 59.17%。正确损失 14.10 个百分点，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

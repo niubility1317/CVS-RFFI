@@ -11,7 +11,7 @@ def evaluate(cfg):
     runs=Path.cwd().parents[1]/'runs'
     root=runs/cfg['run_id']
     status=read(root/'summary/status.json')
-    require(status['complete'] and status['primary']=='align_joint','Scores required')
+    require(status['complete'] and (status['primary']=='align_joint' or status.get('candidate_conditioned')),'Scores required')
     truth=read(runs/cfg['reference_run']/'private/truth.json')
     ids=np.array([q['id'] for q in truth['queries']])
     y=np.array([q['y'] for q in truth['queries']])
