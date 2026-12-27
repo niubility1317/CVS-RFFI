@@ -33,6 +33,8 @@ def run(path,config):
     elif cfg['verifier']=='precision':
         from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
         from .spectral import extract
+    elif cfg['verifier']=='cycle_pair':
+        from .cycle_pair import Coherence as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='mirror':
         from .mirror import Mirror as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='replicates':
@@ -67,7 +69,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -85,7 +87,20 @@ def run(path,config):
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
         return bridge.transform(f,restored=restored,old_columns=columns),f
 
-    def descriptors(bank,idx):
+    cycle = cfg['verifier']=='cycle_pair'
+    if cycle:
+        from .cycle_pair import cached
+        original = root.parent/cfg['mirror_ref']
+        base = read(original/'source-paired/frozen.json')
+        require(base['model']=='mirror' and base['seed']==cfg['pair_seed'] and
+                base['source']==cfg['source_bank'] and base['parent']==cfg['parent'] and
+                base['query_reads']==base['target_reads']==base['OE_rows']==0 and
+                not base['OE_TX_read'] and base['holdout_rx_index']==8, 'Mismatched source features')
+
+    def descriptors(bank,idx,role=None,ids=None):
+        if cycle:
+            return cached(original/'source-input',role,idx if ids is None else ids,
+                          bank[0][idx],bank[1][idx])
         return extract(bank[0][idx],bank[1][idx],encoder)
 
     train = rx!=8
@@ -100,7 +115,7 @@ def run(path,config):
         run_info = train_twins(known_train,anonymous_train,rx[train],day[train],
                                cfg['twin_seed'],cfg['twin_epochs'],out)
         extract = Extract(out)
-    feature = descriptors(inputs,ix[train])
+    feature = descriptors(inputs,ix[train],'fit')
     if cfg['verifier']=='precision':
         feature,run_info = fit_space(feature,rx[train],day[train],y[train],out)
         extract = Extract(out)
@@ -110,9 +125,9 @@ def run(path,config):
         save_frontend(root, 'fit', feature, ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','precision','twins','calendar') else 'fusion'
-        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror'):
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') else 'fusion'
+        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair'):
             source = 'relative'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
@@ -137,7 +152,7 @@ def run(path,config):
     supp = np.concatenate([np.flatnonzero((rx==8)&(day==1)&(y==i))[:5] for i in range(6)])
     check = np.flatnonzero((rx==8)&(day!=1))
     require(len(supp)==30 and not np.intersect1d(supp,check).size and len(check)==288,'Wrong source split')
-    support_features = descriptors(inputs,ix[supp])
+    support_features = descriptors(inputs,ix[supp],'support')
     if save_front:
         save_frontend(root, 'support', support_features, ix[supp])
     state = Model.register(support_features.reshape(6,5,feature.shape[1],320),params=params)
@@ -147,6 +162,9 @@ def run(path,config):
             save_frontend(root, tag, f, ids)
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
         require(s.shape==(len(set(ids)),len(ARMS)) and np.isfinite(s).all(),'Invalid held predictions')
+        if cycle and tag in ('known','novel'):
+            with (out/(tag+'-cycles.npz')).open('xb') as stream:
+                np.savez(stream, ids=ids, z=f[:, -2:, :62])
         if cfg['verifier']=='mirror' and tag in ('known','novel'):
             with (out/(tag+'-mirror.npz')).open('xb') as stream:
                 np.savez(stream, ids=ids, z=f[:, -2:, :18])
@@ -155,12 +173,15 @@ def run(path,config):
                 np.savez(file,ids=ids,z=f[:,55:,:48])
         with (out/(tag+'.npz')).open('xb') as file:
             np.savez(file,ids=ids,scores=s,arms=ARMS)
-    predict('known',descriptors(inputs,ix[check]),np.load(src/'L/ids.npy')[ix[check]])
-    predict('auxiliary',descriptors(aux,jx[check]),np.load(src/'OE/ids.npy')[jx[check]])
+    known_ids = np.load(src/'L/ids.npy')[ix[check]]
+    aux_ids = np.load(src/'OE/ids.npy')[jx[check]]
+    predict('known',descriptors(inputs,ix[check],'known',known_ids),known_ids)
+    predict('auxiliary',descriptors(aux,jx[check],'auxiliary',aux_ids),aux_ids)
     raw,ids = novel_public(src,rt,cfg,'raw')
     restored,other = novel_public(src,rt,cfg,'dura')
     require(np.array_equal(ids,other),'Novel paths differ')
-    predict('novel',extract(raw,restored,encoder),ids)
+    final = cached(original/'source-input','novel',ids,raw,restored) if cycle else extract(raw,restored,encoder)
+    predict('novel',final,ids)
     write(out/'blind.json',dict(path='paired',counts=[288,288,420],truth_read=False,arms=list(ARMS)))
     print('HELD_PREDICTED paired 288 288 420',flush=True)
 
