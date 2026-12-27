@@ -10,7 +10,7 @@ import numpy as np
 from experiments.pamf_phase2_practical.scalr_confirm import Registration, band_scores
 
 
-def audit(root,rx,*,rephase=False,exchange=False):
+def load_support(root,rx):
     path = Path('S0Q0')/rx
     with np.load(root/'20261226-phase2-scalr-local-mix03-s2026092701-r20'/path/'local-20.npz',
                  allow_pickle=False) as src:
@@ -22,6 +22,11 @@ def audit(root,rx,*,rephase=False,exchange=False):
         assert waves['stage'].item()==stage
         iq = waves['support']
         data['observed_iq'] = np.stack((iq.real,iq.imag),axis=1)
+    return data,ids,fixed
+
+
+def audit(root,rx,*,rephase=False,exchange=False):
+    data,ids,fixed=load_support(root,rx)
     rng = np.random.default_rng(607)
     bounds = (0,6,11,16,26)
     order = np.concatenate([rng.permutation(np.arange(a,b)) for a,b in zip(bounds,bounds[1:])])

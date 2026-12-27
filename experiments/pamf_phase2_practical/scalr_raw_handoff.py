@@ -1,9 +1,43 @@
 """Read-only raw, single-observation signals for a downstream rejection owner."""
+from dataclasses import dataclass
+
 import numpy as np
+
+from .milkr import scalr_exchange as exchange
 
 from .milkr.prior_fusion import head_columns
 from .milkr.scalr_budget import Budget, spectral
 from .scalr_shared_run import mapping
+
+
+@dataclass(frozen=True)
+class PrototypeReadout:
+    """Bind the optional distance head to one immutable R70 support prefix."""
+    state: object
+    space: exchange.Geometry
+
+    @classmethod
+    def fit(cls,state):
+        if isinstance(state,Budget) or state.readout!='rephase' or state.methods[-1].path!='S0Q0':
+            raise ValueError('Expected one R70 raw registration')
+        x = state.waves[-1].support
+        raw = exchange.band.gram(x,x)[0]
+        a,b = (exchange.auxiliary(op,x,raw,training=True) for op in state.frontiers[-1].changes[:2])
+        return cls(state,exchange.Geometry.fit(.5*(a+b),state.methods[-1].y))
+
+    def _evidence(self,iq,decision):
+        x = exchange.core.wave.project(iq)
+        raw = exchange.band.gram(x,self.state.waves[-1].support)[0]
+        a,b = (exchange.auxiliary(op,x,raw)[0] for op in self.state.frontiers[-1].changes[:2])
+        _,white,embedded,combined = self.space.distances(.5*(a+b))
+        winner = decision['candidate_order'][0]
+        distances = combined[0]
+        rival = int(np.argmin(np.where(np.arange(len(distances))==winner,np.inf,distances)))
+        return dict(prototype_distances=distances,prototype_rival=decision['classes'][rival],
+                    prototype_gap=float(distances[rival]-distances[winner]),
+                    prototype_separation=float(self.space.separation[winner,rival]),
+                    prototype_kind='whitened_kernel_plus_ridge_v1',
+                    whitened_distances=white[0],embedding_distances=embedded[0])
 
 
 def _block(state,mapped):
@@ -21,10 +55,12 @@ def _block(state,mapped):
     return output,before
 
 
-def candidates(state,mapped):
+def candidates(state,mapped,*,prototypes=None):
     """Retain the exact trained closed-set function. No calibration or acceptance decision."""
     if len(mapped['observed_iq'])!=1 or len(mapped['teacher_probs'])!=1:
         raise ValueError('One mapped observation required')
+    if prototypes is not None and prototypes.state is not state:
+        raise ValueError('Prototype readout requires the same receiver and registration prefix')
     single = isinstance(state,Budget) and state.k==1
     if single:
         item = state.blocks[-1]
@@ -56,7 +92,7 @@ def candidates(state,mapped):
     if not isinstance(state,Budget) and state.readout=='exchange':
         extra = {k:rows[0][k] for k in ('prototype_distances','prototype_gap','prototype_rival',
                                        'prototype_separation','prototype_kind','correct_old')}
-    return dict(**extra,path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
+    decision = dict(**extra,path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
                 classes=names,coordinate_version=version,candidate_order=order,winner=names[order[0]],
                 scores=score,raw_scores=raw.mean(0),block_scores=values,block_raw_scores=raw,
                 local_distances=distances.min(0),block_distances=distances,
@@ -65,13 +101,16 @@ def candidates(state,mapped):
                 margin=float(score[order[0]]-score[order[1]]),
                 block_winner_fraction=float(np.mean(values[:,order[0]]==values.max(1))),
                 cohort_stability=stability,rejection_enabled=False)
+    if prototypes is not None:
+        decision.update(prototypes._evidence(mapped['observed_iq'],decision))
+    return decision
 
 
-def observed_candidates(state,iq,*,reader,bridge,source_classes):
+def observed_candidates(state,iq,*,reader,bridge,source_classes,prototypes=None):
     """Map one fixed received IQ directly through the frozen matched raw projection."""
     names = state.names if isinstance(state,Budget) else state.methods[0].names
     if iq.shape!=(2,256) or iq.dtype!=np.float32 or not np.isfinite(iq).all():
         raise ValueError('Expected one float32 received block')
     columns = head_columns(list(source_classes),list(names[:6]))
     features = mapping(reader,bridge,None,columns,iq[None],1,include_wave=True)
-    return candidates(state,features)
+    return candidates(state,features,prototypes=prototypes)

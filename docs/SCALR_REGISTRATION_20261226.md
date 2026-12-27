@@ -49,6 +49,22 @@ R72 取两套辅助分数的均值，继承 R70 组内保峰重排，向旧类�
 
 在两个开发接收机的真实状态上，从 80 条支持追加最后 50 条，比较已保存状态的单条调用与重排批量调用，原型距离长度均为 26，首选与竞争类别不同，绝对分数差不超过 1.17×10⁻¹²，开关两种状态通过复核。已注册支持中的标签、原始头列和批次内部类别同时重排后，590 次判别首选零变化，含多次使用同一记录。
 
+### 保持 R70 闭集判别的距离接口
+
+如需继续使用 R70 的分数和赢家，可在包含 [PrototypeReadout](../experiments/pamf_phase2_practical/scalr_raw_handoff.py) 的工作树加载 R70/R71 原始注册状态。该兼容入口晚于 R72 实验发布，历史发布目录中的旧版代码不含此类。它直接使用 R70 当前前缀的两条辅助映射重建联合距离，无需运行 R72 的竞争规则或读取 R72 的预测。
+
+```python
+from experiments.pamf_phase2_practical.scalr_raw_handoff import PrototypeReadout, observed_candidates
+
+# state 是 readout="rephase" 的 R70 注册状态，args 来自下节的冻结模型示例。
+prototypes = PrototypeReadout.fit(state)
+out = observed_candidates(state, iq, **args, prototypes=prototypes)
+```
+
+每次追加注册、重新加载或切换接收机后，基于相应状态调用一次 `fit`。绑定对象只适用于创建它的那份注册状态。每条查询均可复用该对象，不更新任何统计量。省略 `prototypes` 即恢复原始输出。附加字段沿用上表的原型信息，并分别保留 `whitened_distances` 和 `embedding_distances`。竞争类别按 R70 实际赢家重新确定。三种距离平方满足联合距离平方等于两个分量距离平方之和。为保留原判别路径，兼容接口会额外计算距离，时延未计入 R70 历史数字。
+
+运行 `python -m tools.scalr_prototype_readout_audit root output.csv` 可复算[真实支持兼容检查](SCALR_R70_PROTOTYPES_20261227.csv)。两台接收机覆盖 6、11、16、26 类前缀，共核对 22 次单条输出。原有字段逐项一致，分数最大绝对差为 0，距离平方分解最大绝对误差小于 9×10⁻¹⁶。该检查只验证原输出不变与距离一致性，未估计未知类拒识性能。
+
 ### 证据与复算
 
 - [支持回放](SCALR_EXCHANGE_REPLAY_20261227.csv) 使用 `python -m tools.scalr_witness_replay root output.csv --exchange`，其中 root 是 R20 和 R28 原始侧支持导出的父目录。24 个短序列和六个完整顺序均有重复，四条拟合、一条留出，省略五条压力项。相对 R70 完整回放旧类增益集中于一个身份，须结合外部接收机复验解释。
