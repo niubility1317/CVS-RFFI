@@ -5,10 +5,10 @@ import csv
 import json
 from dataclasses import replace
 import numpy as np
-from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual
+from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum
 
 
-def replay(root,rx,*,multi_delay=False):
+def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
     path=Path("S0Q0")/rx
     with np.load(root/'20261226-phase2-scalr-local-mix03-s2026092701-r20'/path/'local-20.npz',allow_pickle=False) as a:
         y,ids,fixed=a['y'],a['ids'],json.loads(a['fixed'].item())
@@ -28,6 +28,10 @@ def replay(root,rx,*,multi_delay=False):
             labels=np.repeat(np.arange(len(tx)),5)
             plan=(6,11,16,26) if len(tx)==26 else (6,11)
             methods=('cycle',*coherent.NAMES,*dual.NAMES) if multi_delay else ('band_free',*candidate.NAMES,*cycle.NAMES)
+            if adaptive:
+                methods=('endorse',*periodic.NAMES,*revision.NAMES)
+                if corroborate:
+                    methods=('endorse','periodic','revision',*quorum.NAMES)
             correct={key:np.zeros(len(labels),bool) for key in methods}
             for tr,te in m.wave.physical_folds(labels,ids[use]):
                 chain,committees=[],[]
@@ -42,10 +46,13 @@ def replay(root,rx,*,multi_delay=False):
                     chain.append(item)
                     committees.append(m.parent.votes.Committee.fit(item) if first else None)
                     bank=m.wave.Wave.append(item,x[use[a]],bank)
-                    model=(coherent if multi_delay else candidate).Bank.fit(replace(item,path='S0Q0'),bank)
+                    model=(coherent if multi_delay or adaptive else candidate).Bank.fit(replace(item,path='S0Q0'),bank)
                     s=m.wave.project(signal)
                     cross=model.kernel(s,bank.support)
                     local,_=model.evidence(cross)
+                    if adaptive:
+                        op=periodic.Mapping.fit(bank.support,m.gram(bank.support,bank.support)[0],item.y)
+                        ph,joint=op.scores(s,cross[0])
                     wave=bank.evaluate(signal)[2]
                     choices,_,point,_=m.parent.votes.infer(chain,committees,test)
                     fused=wave+.5*point
@@ -53,7 +60,22 @@ def replay(root,rx,*,multi_delay=False):
                         extra=model.spectral.evaluate(signal)[0]
                         now=.25*m.wave.fuse(choices['resample'],wave,True)+.75*fused
                         updated=now+.5*extra.mean(0)+1.5*local
-                        if multi_delay:
+                        if adaptive:
+                            ev,_=model.estimate(cross)
+                            scores['endorse']=dual.advance(scores['endorse'],updated,point,ev[2:4],
+                                                           ev[4],test['teacher_probs'],'endorse')
+                            if corroborate:
+                                peak=quorum.nearest(op.basis,item.y,op.profile.transform(s),cross[0])
+                                for key in quorum.NAMES:
+                                    scores[key]=quorum.advance(scores[key],updated,point,ph,joint,
+                                                               test['teacher_probs'],prior,peak,key)
+                            for key in (('periodic',) if corroborate else periodic.NAMES):
+                                scores[key]=periodic.advance(scores[key],updated,point,ph,joint,
+                                                              test['teacher_probs'],key)
+                            for key in (('revision',) if corroborate else revision.NAMES):
+                                scores[key]=revision.advance(scores[key],updated,point,ph,joint,
+                                                             test['teacher_probs'],prior,key)
+                        elif multi_delay:
                             ev,_=model.estimate(cross)
                             scores['cycle']=cycle.advance(scores['cycle'],updated,point,ev[:2],'cycle')
                             for module in (coherent,dual):
@@ -74,6 +96,10 @@ def replay(root,rx,*,multi_delay=False):
                     else:
                         base=2.5*choices['resample']+fused+.5*local
                         scores={key:base for key in correct}
+                        if adaptive:
+                            prior=base.argmax(1)
+                            for key in (methods[1:] if corroborate else ('period_early','periodic',*revision.NAMES)):
+                                scores[key]=base+ph.mean(0)+joint
                     first=n
                 for key in scores:
                     correct[key][te]=scores[key].argmax(1)==labels[te]
@@ -86,9 +112,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path,help='Parent of the two original R20 and R28 support exports')
     parser.add_argument('output',type=Path)
-    parser.add_argument('--multi-delay',action='store_true',help='Replay the R54 and R57 arms against R52')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--quorum',action='store_true',help='Compare R68 under the same physical folds')
+    group.add_argument('--periodic',action='store_true',help='Replay R60 and R64 arms against R57')
+    group.add_argument('--multi-delay',action='store_true',help='Replay the R54 and R57 arms against R52')
     args=parser.parse_args()
-    rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay)]
+    rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay,adaptive=args.periodic or args.quorum,corroborate=args.quorum)]
     with args.output.open('x',encoding='utf8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()

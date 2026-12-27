@@ -27,11 +27,15 @@ RUNS = (
     ('R52','cycle','cycle','延迟相位与旧类核对'),
     ('R54','coherent','coherent','多延迟联合判别'),
     ('R57','endorse','endorse','旧类双重核对'),
+    ('R60','periodic','periodic','支持盲估周期'),
+    ('R64','revision','revision','初始判断变化保护'),
+    ('R68','quorum','quorum','近邻重排与三路核对'),
 )
 
 
 def records(root, key, number):
-    rid = f'20261226-phase2-scalr-{key}-mix03-s2026092701-{number.lower()}'
+    day = '20261227' if key=='quorum' else '20261226'
+    rid = f'{day}-phase2-scalr-{key}-mix03-s2026092701-{number.lower()}'
     folder = root/'automation_reports/CV-SincNet'/rid
     summary = folder/'results/summary.csv'
     if not summary.exists():
@@ -58,6 +62,13 @@ def independent_rows(root):
         ('R56','R54','20261226-phase2-scalr-confirm-coherent-mix01-s2026092704-r56'),
         ('R58','R57','20261226-phase2-scalr-endorse-mix08-s2026092703-r58'),
         ('R59','R57','20261226-phase2-scalr-endorse-mix01-s2026092704-r59'),
+        ('R61','R60','20261226-phase2-scalr-periodic-mix08-s2026092703-r61'),
+        ('R62','R60','20261226-phase2-scalr-periodic-mix01-s2026092704-r62'),
+        ('R63','R60','20261226-phase2-scalr-periodic-mix02-s2026092702-r63'),
+        ('R65','R64','20261226-phase2-scalr-revision-mix08-s2026092703-r65'),
+        ('R66','R64','20261226-phase2-scalr-revision-mix01-s2026092704-r66'),
+        ('R67','R64','20261226-phase2-scalr-revision-mix02-s2026092702-r67'),
+        ('R69','R68','20261227-phase2-scalr-quorum-mix02-s2026092702-r69'),
     ]
     lines = ['## 各轮预登记主版的原观测复验',
              '复验按面板分别判定。各面板接收机、任务或模型种子不同，部分物理记录重合。表内增益只相对同一行的匹配对照计算，跨行比较仅供描述。分数与保持率用百分数，差值和损失用百分点。',
@@ -81,8 +92,159 @@ def independent_rows(root):
                      f'{v["gain42"]:+.3f}|{v["gain13"]:+.3f}|{v["loss"]:.3f}|{min(v["old"]):.3f}|'
                      f'{min(v["historical"]):.3f}|{min(v["batch"]):+.3f}|{v["heldout"]:+.3f}|'
                      f'{v["heldout_batch"]:+.3f}|{status}|')
-    lines.append('最后两列为等分类预算的身份留出消融。R55 和 R56 用多延迟相位与乘积核，R58 和 R59 复用各自对应的同核留出对照，R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
+    lines.append('最后两列为等分类预算的身份留出消融。R60 起使用身份排除后的共享周期估计，R64 沿用相同映射消融。R55 和 R56 用多延迟相位与乘积核，R58 和 R59 复用各自对应的同核留出对照，R53 使用局部频带与延迟相位，R51 使用高阶局部频带，R49 使用局部频带投影，R44 和 R47 使用邻频相位和局部谱幅度，R33 至 R41 使用时域和全谱幅度。旧类对照只使用未被留出的旧身份估计扰动，联合对照另加入新身份。各折的分类拟合仍使用全部在册支持。')
     return lines
+
+
+def receiver_summary(root,runs):
+    from statistics import mean
+    grouped={}
+    for tag,ep,arm,rid in runs:
+        if tag not in ('R65','R66','R67','R69'):
+            continue
+        folder=root/'automation_reports/CV-SincNet'/rid/'results'
+        with (folder/'units.csv').open(encoding='utf-8-sig') as f:
+            units={(r['pool'],r['rx'],r['arm']):r for r in csv.DictReader(f) if r['n']=='20'}
+        for (pool,rx,key),r in units.items():
+            if key!=arm:
+                continue
+            ref=units[pool,rx,'endorse']
+            prev=units[pool,rx,'periodic' if arm=='revision' else 'revision']
+            if int(prev['count'])!=int(r['count']) or abs(float(r['B'])-float(prev['B']))>1e-9:
+                raise ValueError('Unmatched query counts or baseline recall')
+            delta={k:float(r[k])-float(ref[k]) for k in ('old','new','H')}
+            delta['loss']=float(r['loss'])
+            delta['change']=float(r['loss'])-float(prev['loss'])
+            grouped.setdefault(('R64' if arm=='revision' else 'R68',rx),[]).append(delta)
+    content=['### 按接收机汇总复验',
+             'R64 每台接收机覆盖三个面板各两个池，R68 每台只覆盖 MIX02 的两个池。召回与 H 相对同条件 R57，损失变化相对直接前一版。R64 的前一版是 R60，R68 的前一版是 R64。仅在评分后按接收机统计，所有接收机采用同一算法。',
+             '|算法|接收机|单元数|旧类差|累计新增差|H 差|平均损失|损失变化|损失达标|',
+             '|---|---|---:|---:|---:|---:|---:|---:|---:|']
+    for (label,rx),values in sorted(grouped.items()):
+        avg=[mean(v[k] for v in values) for k in ('old','new','H','loss','change')]
+        hits=sum(v['loss']<=5 for v in values)
+        content.append(f'|{label}|{rx}|{len(values)}|{avg[0]:+.3f}|{avg[1]:+.3f}|{avg[2]:+.3f}|'
+                       f'{avg[3]:.3f}|{avg[4]:+.3f}|{hits}/{len(values)}|')
+    return content
+
+
+def method_changes(root,runs):
+    from statistics import mean
+    rows=[]
+    for tag,ep,arm,rid in runs:
+        if arm not in ('revision','quorum'):
+            continue
+        ref,name=('periodic','R60') if arm=='revision' else ('revision','R64')
+        folder=root/'automation_reports/CV-SincNet'/rid/'results'
+        with (folder/'devices.csv').open(encoding='utf-8-sig') as f:
+            raw=[r for r in csv.DictReader(f) if r['arm'] in (ref,arm)]
+        old={r['tx'] for r in raw if r['n']=='0'}
+        new={r['tx'] for r in raw if r['n']=='20'}-old
+        data={(r['pool'],r['rx'],r['arm'],r['tx']):float(r['recall']) for r in raw if r['n']=='20'}
+        units=sorted({(p,x) for p,x,m,t in data})
+        def paired(omit):
+            delta=[]
+            for p,x in units:
+                def value(m):
+                    a=mean(data[p,x,m,t] for t in sorted(old-{omit}))
+                    b=mean(data[p,x,m,t] for t in sorted(new-{omit}))
+                    return a,b,2*a*b/(a+b)
+                delta.append(tuple(a-b for a,b in zip(value(arm),value(ref),strict=True)))
+            return tuple(mean(z) for z in zip(*delta,strict=True))
+        full=paired(None)
+        other=[paired(t) for t in sorted(old|new)]
+        with (folder/'verdict.json').open(encoding='utf8') as f:
+            saved=json.load(f)['S0Q0']['delta'+name[1:]]
+        if max(abs(x-saved[k]) for x,k in zip(full,('old','new','H'),strict=True))>1e-7:
+            raise ValueError('Matched TX means disagree with scorer')
+        rows.append(f'|{tag} 对 {name}|{ep}|{full[0]:+.3f}|{full[1]:+.3f}|{full[2]:+.3f}|'
+                    f'{min(x[0] for x in other):+.3f}|{min(x[2] for x in other):+.3f}|'
+                    f'{sum(x[2]>0 for x in other)}/{len(other)}|')
+    return [
+        '### 新增机制的独立贡献',
+        '对照改用直接前一版，保持相同的初始六类分数。各列均为百分点差。逐一剔除发射机仅改变评分权重，竞争类别和已冻结预测保持原样。该检查同时给出最小旧类增益，便于判断降损是否集中在单一身份。不同任务间的增益分别解释。',
+        '|运行与对照|面板|旧类差|新增差|H 差|剔除后最小旧类差|剔除后最小 H 差|剔除后 H 提高|',
+        '|---|---|---:|---:|---:|---:|---:|---:|',
+        *rows
+    ]
+
+
+def matched_comparison(root,runs):
+    from statistics import mean
+    table=[]
+    by_run={}
+    for tag,ep,arm,rid in runs:
+        folder=root/'automation_reports/CV-SincNet'/rid/'results'
+        with (folder/'units.csv').open(encoding='utf-8-sig') as f:
+            rows=[r for r in csv.DictReader(f) if r['n']=='20']
+        by_run[tag]=rows
+    def add(name,group,methods):
+        for method,label in methods:
+            rows=[r for run in group for r in by_run[run] if r['arm']==method]
+            cols=[mean(float(r[k]) for r in rows) for k in ('B','old','new','H','f1','loss')]
+            count=sum(float(r['loss'])<=5 for r in rows)
+            table.append('|'+name+'|'+label+'|'+'|'.join(f'{v:.3f}' for v in cols)+f'|{count}/{len(rows)}|')
+    trio=[('endorse','R57'),('periodic','R60'),('revision','R64')]
+    latest=trio+[('quorum','R68')]
+    add('开发两单元',['R68'],latest)
+    add('复验三十单元',['R65','R66','R67'],trio)
+    if 'R69' in by_run:
+        add('MIX02 复验子集',['R69'],latest)
+    return [
+        '### 各自起点与末轮表现',
+        '**R64 在三组复验中保留了相对 R57 的平均新旧类增益，旧类损失仍高于 5 个百分点。** R68 的两台开发接收机平均损失为 3.787 个百分点，但 1-1 为 5.067，14-7 为 2.507。后者的累计新增比 R57 低 0.125 个百分点。开发平均达到严格条件，两个单元均有单项缺口。',
+        '每类 5 条支持，依次新增 5、5、10 类。H 是原始六类和累计新增二十类宏召回的调和均值。先按单元计算，再对单元等权平均。损失用本方法起点减末轮旧类召回，单位为百分点。最后一列统计损失不超过 5 个百分点的单元。',
+        '|条件|方法|起点|末轮旧类|累计新增|H|宏 F1|旧类损失|达标单元|',
+        '|---|---|---:|---:|---:|---:|---:|---:|---:|',
+        *table,
+        'R64 在 R65 至 R67 的 30 个单元中全部提高了相对 R57 的 H，27 个同时提高了新旧类召回，10 个旧类损失达到目标。R64 相对 R60 旧类提高 0.739 个百分点，累计新增回落 0.391 个百分点。相对 R57 的历史新增召回下降 0.146 个百分点，末批提高 1.474 个百分点。三组中，加入新增支持后对留出旧身份的单项域估计作用分别为 −0.243、+0.302、+0.272 个百分点，方向并不一致。',
+        '三十个单元来自三个模型种子及对应的不同注册顺序、两个物理池、五台开发外接收机，部分记录重复。开发和复验分表解释，MIX02 属于上面三组之一。历史参考的源端桥接训练曾包含原始与恢复配对。本次只加载原始侧投影，注册与预测均未调用 DURA。所有候选只用开发支持留一筛查，正式评分未用于调参。',
+        'R69 是 R68 的固定复验。与同一批查询上的 R64 相比，R68 的损失少 0.393 个百分点，累计新增少 0.366 个百分点，H 少 0.035 个百分点。相对 R57 有 7 个单元同时提高新旧类召回，4 个单元旧类损失达标，两项交集为 1 个单元。R68 只在一个复验面板上评测，其他两组没有 R68 的结果。',
+        '在 [R69 预登记消融](../automation_reports/CV-SincNet/20261227-phase2-scalr-quorum-mix02-s2026092702-r69/report.md) 中，单独做三路核对相对 R64 的旧类召回提高 0.396 个百分点，累计新增下降 0.160 个百分点，H 提高 0.083 个百分点。单独重排没有降低旧类损失，累计新增下降 0.210 个百分点。重排在开发面板的轻微正收益未复现。保留预先指定的主版，消融只作机制说明。',
+        *method_changes(root,runs),
+        *receiver_summary(root,runs),
+        '### 分任务与单一身份影响'
+    ]
+
+
+def periodic_rows(root):
+    runs=[
+        ('R60','MIX03','periodic','20261226-phase2-scalr-periodic-mix03-s2026092701-r60'),
+        ('R61','MIX08','periodic','20261226-phase2-scalr-periodic-mix08-s2026092703-r61'),
+        ('R62','MIX01','periodic','20261226-phase2-scalr-periodic-mix01-s2026092704-r62'),
+        ('R63','MIX02','periodic','20261226-phase2-scalr-periodic-mix02-s2026092702-r63'),
+        ('R64','MIX03','revision','20261226-phase2-scalr-revision-mix03-s2026092701-r64'),
+        ('R65','MIX08','revision','20261226-phase2-scalr-revision-mix08-s2026092703-r65'),
+        ('R66','MIX01','revision','20261226-phase2-scalr-revision-mix01-s2026092704-r66'),
+        ('R67','MIX02','revision','20261226-phase2-scalr-revision-mix02-s2026092702-r67'),
+        ('R68','MIX03','quorum','20261227-phase2-scalr-quorum-mix03-s2026092701-r68'),
+        ('R69','MIX02','quorum','20261227-phase2-scalr-quorum-mix02-s2026092702-r69'),
+    ]
+    parts=['## R57 后续的通用判别研究',
+           '[按接收机和发射机查看比较](SCALR_R57_20261226.html) · [周期回放](SCALR_PERIODIC_REPLAY_20261226.csv) · [原始标签置换](SCALR_LABEL_PERMUTATION_20261226.csv) · [R68 支持回放](SCALR_QUORUM_REPLAY_20261227.csv) · [三版标签置换](SCALR_QUORUM_PERMUTATION_20261227.csv)',
+           'R60 由当前注册支持的自相关和相干性估计周期及可用时间位置，两个相位尺度分别与频带核联合求解。R64 在此基础上保护被适应改变的旧类判断。R68 进一步分开新组内部排序与旧类保护，主版在正式查询前固定。发射机没有单独的参数、规则或阈值。主结果限 WiSig 原始单条接收观测。',
+           *matched_comparison(root,runs),
+           '差值均为本版减同单元 R57 的百分点差。先在单元内对身份等权，再在任务内对单元等权。H 最小差是分别剔除一个发射机的评分权重、重算 H 后的最小增益。该检查保留相同的预测和竞争类别。旧损由每个版本自己的起点减去末轮旧类召回，随起点提高而增大的情况单独报告。',
+           '|实验|任务|起点差|旧类差|累计新增差|H 差|宏 F1 差|R57 旧损|本版旧损|H 最小差|H 改善单元|严格目标|',
+           '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
+    for tag,ep,arm,rid in runs:
+        out=root/'automation_reports/CV-SincNet'/rid/'results'
+        v=json.loads((out/'verdict.json').read_text(encoding='utf8'))['S0Q0']
+        with (out/'summary.csv').open(encoding='utf-8-sig') as f:
+            s={r['arm']:r for r in csv.DictReader(f) if r['n']=='20'}
+        with (out/'units.csv').open(encoding='utf-8-sig') as f:
+            u={(r['pool'],r['rx'],r['arm']):r for r in csv.DictReader(f) if r['n']=='20'}
+        flags=[float(q['H'])>float(u[p,rx,'endorse']['H']) for (p,rx,k),q in u.items() if k==arm]
+        d=v['delta57']
+        yes='达到' if v['strict'] else '未达到'
+        ref='../automation_reports/CV-SincNet/'+rid
+        parts.append(f'|[{tag}]({ref}/report.md)|[{ep}]({ref}/comparison.html)|{d["B"]:+.3f}|{d["old"]:+.3f}|'
+                     f'{d["new"]:+.3f}|{d["H"]:+.3f}|{d["f1"]:+.3f}|{float(s["endorse"]["loss"]):.3f}|'
+                     f'{v["loss"]:.3f}|{min(v["omitted_h"].values()):+.3f}|{sum(flags)}/{len(flags)}|{yes}|')
+    parts += ['严格目标同时要求 H 提高，原始旧类和累计新增召回不低于 R57，任意一次剔除后 H 差为正，且旧类损失不超过 5 个百分点。单元数量按物理池和接收机的组合统计，多个任务使用相同接收机并有采集重合。',
+              'MIX03 的两台接收机用于支持内开发。MIX08、MIX01 在两池五台开发外接收机上分别使用 03、04 种子和已有冻结预测。MIX02 使用 02 种子，在 R63 中从同一批支持重新建立 R57 和 R60。各方案从前缀支持拟合后逐条预测，不在查询间传递统计量。',
+              '两折域估计另行排除被测身份，再使用等量分类支持。该诊断和逐一剔除评分权重回答不同问题。计数与逐身份变化可从各行报告查看。']
+    return parts
 
 
 def coherent_rows(root):
@@ -277,6 +439,7 @@ def render(root):
     data = [(tag,arm,label,item) for tag,arm,label,item in data if item]
     parts = ['# SCALR 共享域信息与连续注册实验',
              '**当前只使用受扰原观测 S0Q0。** 自 R30 起支持、查询均绕过恢复网络。历史恢复路径和对应独立复验单列保留。当前完整原观测 R42 参考 H 为 57.86%，各开发单元只与同条件对照比较。',
+             *periodic_rows(root),
              *coherent_rows(root),
              *band_free_rows(root),
              *local_bands(root),
@@ -388,7 +551,7 @@ def render(root):
               '|估计方法|原观测留出旧类|原观测本批|DURA 留出旧类|DURA 本批|',
               '|---|---:|---:|---:|---:|']
     for tag,arm,label,item in data:
-        if tag not in ('R18','R19','R20','R28','R43','R48','R50','R52','R54','R57'):
+        if tag not in ('R18','R19','R20','R28','R43','R48','R50','R52','R54','R57','R60','R64','R68'):
             continue
         rid,_,v = item
         values = [v.get(path,{}).get(k) for path in ('S0Q0','S1Q1') for k in ('heldout','heldout_batch')]
@@ -418,7 +581,7 @@ def render(root):
               '若目标特征写成身份均值加共享偏移和类内扰动，只有新增身份时，可将任意向量加到每个身份均值并从共享偏移扣除，观测不变。类内中心化能消去身份均值与平移，因此本线优先估计类内扰动，而不从无锚定的新设备单独推断绝对平移。',
               '设每类物理支持数为 K，群体身份数为 C。在每个身份均值未知时，类内残差的合计自由度为 C(K−1)。K=1 时该量为零。固定坐标下的联合核求解与分块更新可做数值比较。若重估残差白化，则所有已注册身份必须进入新坐标重算。递推保留历史判别会引入次序效应，需与等支持的次序对照分开评估。',
               '', '## 交付记录',
-              'R18 至 R59 共登记 41 次运行，R42 为既有正式基线编号。40 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
+              'R18 至 R69 共登记 51 次运行，R42 为既有正式基线编号。50 次已完成独立评分。[R32](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r32/report.md) 因第四种子单样本元数据检查误用于多样本，在读取查询前停止。[R33](../automation_reports/CV-SincNet/20261226-phase2-scalr-confirm-prefix-mix06-s2026092704-r33/report.md) 修复检查后按原矩阵完成。',
               'R41、R43、R44、R46 的报告正文曾把场景 0 至 3 与相同编号的日期合并，已从原始 slices.csv 按 axis=scene 重新汇总。原预测、逐单元汇总、P0 判据和身份留出表均保持。',
               '', '## 评测范围',
               'P0 要求末轮 H 比 R42 至少高 1 个百分点且高于 R13，每次本批相对 R13 至多低 0.5 个百分点。旧类损失至多 8 个百分点，旧类、历史新增的每次相邻正确保持率分别至少 95%、90%。当前暂停双侧恢复目标，只评测原观测。开发和独立复验分表列出，完整基准另计。各行在独立评分前冻结，评测数据与支持拟合分离。']

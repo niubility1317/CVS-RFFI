@@ -2,7 +2,7 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+最新方法见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
 
 ## 原观测联测的加载入口
 
@@ -294,6 +294,67 @@ out = observed_candidates(state, iq, reader=reader, bridge=bridge,
 ```
 
 同一调用适用于 P02、P03 的 2-1、20-1、7-14、7-7、8-8，整套目录应一起替换。对照 R43 和 R13 仅在本轮同一支持上重新建立。严禁将开发池支持状态迁入，或按查询重估窗口、幅度统计与决策尺度。
+
+## R68 新类近邻重排与三路核对
+
+R68 在同一单条观测上执行两步。先用已注册的同类支持对估计全局相位尺度，按相位与局部频带的最近匹配调整本批内部排序，同时保持该组最高分。原始判断与历史赢家一致时，若新赢家未同时取得局部判别、乘积核和近邻中至少两路支持，按上一轮分差对新组统一扣分。起点沿用 R64，新增读出为 `quorum`。每轮从该接收机截至当前的注册支持重新估计，分类器始终采用同一个公式。
+
+执行提交为 `310bed443de8babd2427bfb4b24e92ce298125b5`。下表给出配置对应的运行。示例代码沿用下节的 `Registration.load` 和 `observed_candidates`，对应版本的状态文件为 `quorum-<n>.npz`。
+
+|运行|读出|任务|种子|用途|
+|---|---|---|---:|---|
+|[R68](../automation_reports/CV-SincNet/20261227-phase2-scalr-quorum-mix03-s2026092701-r68/report.md)|quorum|MIX03|2026092701|支持开发|
+|[R69](../automation_reports/CV-SincNet/20261227-phase2-scalr-quorum-mix02-s2026092702-r69/report.md)|quorum|MIX02|2026092702|同划分复验|
+
+在 N607 的 `releases/20261227-phase2-scalr-quorum-mix03-s2026092701-r68-release` 内运行下节的加载示例时，把 `run` 改为 `20261227-phase2-scalr-quorum-mix03-s2026092701-r68`，配置改为 `configs/pamf_phase2_scalr_quorum_20261227.json`，目录后缀使用 `S0Q0/P01/MIX03/1-1` 或 `S0Q0/P01/MIX03/14-7`。R69 对应配置为 `configs/pamf_phase2_scalr_fresh_quorum_20261227.json`，目录后缀为 `S0Q0/<pool>/MIX02/<rx>`。读出由配置的 `primary` 决定。三版均不需要加载恢复器。
+
+在这两台开发接收机上，实测从 80 条支持对应的状态追加末批 50 条，再与直接加载的 130 条完整状态比较。取同一支持记录分别单条推理和重排批量推理，最大绝对分数差在 R64 为 1.174×10⁻¹² 以内，在 R68 为 1.172×10⁻¹² 以内。拒识始终关闭。
+
+在工作树运行 `python -m tools.scalr_witness_replay <支持导出父目录> <新CSV> --quorum` 复算[留一回放](SCALR_QUORUM_REPLAY_20261227.csv)。运行 `python -m tools.scalr_label_permutation <支持导出父目录> <新CSV>` 复算[类别重命名检查](SCALR_QUORUM_PERMUTATION_20261227.csv)。置换保持批次边界并同步置换六类原始头的列，覆盖两台接收机、四个注册阶段以及 R60、R64、R68。1,770 次支持记录判别均未改变首选，同一记录跨阶段和版本重复使用。此项检查针对编号依赖，跨设备表现见各面板正式结果。
+
+## R60 支持盲估周期和 R64 初始判断保护
+
+查看[逐接收机和逐发射机对比](SCALR_R57_20261226.html)。当前证据范围为 WiSig。各发射机共用同一个映射和决策公式。R60 在每轮注册时从当前接收机截至当轮的全部合法支持估计重复周期与相干性窗口，不需要指定发射机专属参数。初始六类也使用相位和两个分开求解的频带乘积核。R64 还会在同一次单条输入上重算关闭相位证据时的初始首选。在适应过程改变了初始判断的情况下，只有当前两路证据都支持新候选时才撤去这项额外保护。
+
+|运行|读出|任务|种子|用途|
+|---|---|---|---:|---|
+|[R60](../automation_reports/CV-SincNet/20261226-phase2-scalr-periodic-mix03-s2026092701-r60/report.md)|periodic|MIX03|2026092701|支持开发|
+|[R61](../automation_reports/CV-SincNet/20261226-phase2-scalr-periodic-mix08-s2026092703-r61/report.md)|periodic|MIX08|2026092703|同划分复验|
+|[R62](../automation_reports/CV-SincNet/20261226-phase2-scalr-periodic-mix01-s2026092704-r62/report.md)|periodic|MIX01|2026092704|跨种子复验|
+|[R63](../automation_reports/CV-SincNet/20261226-phase2-scalr-periodic-mix02-s2026092702-r63/report.md)|periodic|MIX02|2026092702|重建对照|
+|[R64](../automation_reports/CV-SincNet/20261226-phase2-scalr-revision-mix03-s2026092701-r64/report.md)|revision|MIX03|2026092701|支持开发|
+|[R65](../automation_reports/CV-SincNet/20261226-phase2-scalr-revision-mix08-s2026092703-r65/report.md)|revision|MIX08|2026092703|同划分复验|
+|[R66](../automation_reports/CV-SincNet/20261226-phase2-scalr-revision-mix01-s2026092704-r66/report.md)|revision|MIX01|2026092704|跨种子复验|
+|[R67](../automation_reports/CV-SincNet/20261226-phase2-scalr-revision-mix02-s2026092702-r67/report.md)|revision|MIX02|2026092702|同划分复验|
+
+在 N607 使用对应行 `releases/<run>-release` 下的代码和配置。R60 的执行提交为 `f1d00065867b477b79ffe68dcd1f8c2d823cca11`，R64 的执行提交为 `fab36c7b4d09851bca9787aca78971a9679c4c4d`。本例为 R61 的 P02 和 2-1。指定一个合法单条原观测 `iq`，维度 (2,256)，类型 float32。
+
+```python
+from pathlib import Path
+from experiments.pamf_phase2_practical.io import read
+from experiments.pamf_phase2_practical.scalr_pilot import _freeze
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+project = Path("/home/szu2070436088/2510044040/CV-SincNet")
+run = "20261226-phase2-scalr-periodic-mix08-s2026092703-r61"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_replay_periodic_20261226.json"
+cfg, rt, _ = context(config)
+reader, bridge, rule = _freeze(cfg, rt)
+source_classes = read(rt["source_contract"])["classes"]
+folder = project / "runs" / run / "S0Q0/P02/MIX08/2-1"
+state = Registration.load(folder, readout=cfg["primary"], n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+out = observed_candidates(state, iq, reader=reader, bridge=bridge,
+                          source_classes=source_classes)
+```
+
+使用 n=0、5、10 或 20 对应前缀。每轮保留 local、wave 与方法同名的核文件，后三个阶段还需 resample 和 pressure。追加身份时重新估计本前缀的共享映射，再对全部当前支持重新求解。历史前缀保留原图谱，单条查询不影响任何后续查询。raw_scores 为历史保护前的全类证据，scores 为最终闭集分数，拒识关闭。
+
+通用部分是重复估计、相干性加权、双尺度乘积求解与组间判决。当前 PAMF 读入、局部频带投影、六类起点、5 条支持及评估划分仍使用 WiSig 契约。跨波形迁移时应重新匹配原生采样结构和冻结模型，另行检查是否存在可靠重复。当前版本没有跨波形实测结论。
+
+从项目根目录运行 `python -m tools.scalr_witness_replay <支持导出父目录> <新CSV> --periodic` 可复算[注册支持内回放](SCALR_PERIODIC_REPLAY_20261226.csv)。它使用 R20、R28 原始 K5 支持状态，逐身份按物理样本留一，且与正式查询评分分离。
 
 ## R57 旧类双重核对
 

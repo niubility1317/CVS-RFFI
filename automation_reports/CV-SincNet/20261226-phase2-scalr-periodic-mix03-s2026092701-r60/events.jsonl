@@ -1,0 +1,5 @@
+{"at": "2026-12-26T14:18:12+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-26T14:18:40+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 1786532，按单元顺序的工作进程为 1786553、1786629。实际物理 GPU 为 2、3。已逐行核对配置、命令、发布目录、GPU UUID、无查询探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:21:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:21:11+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-26T14:22:08+00:00", "status": "ANALYZED", "note": "末轮 H 提高 1.886 个百分点，任意单一身份剔除后保持正增益，旧类损失 4.946 个百分点，达到扩展条件。", "evidence": ["report.md"], "row_id": null}
