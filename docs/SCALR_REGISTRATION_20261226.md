@@ -2,7 +2,31 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-[R80 旧类候选确认与互补重排](#r80-旧类候选确认与互补重排)与 [R78 双相位与分支重排](#r78-双相位与分支重排)提供主原型及辅助七路距离。七路读出见 [R76 七路 PAMF 与双空间判断](#r76-七路-pamf-与双空间判断)。四视图距离见 [R74 四视图原型](#r74-四视图原型)。前版距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+[R82 原始判断保护与跨组相位校正](#r82-原始判断保护与跨组相位校正)沿用 R80 双距离接口。[R80 旧类候选确认与互补重排](#r80-旧类候选确认与互补重排)与 [R78 双相位与分支重排](#r78-双相位与分支重排)提供主原型及辅助七路距离。七路读出见 [R76 七路 PAMF 与双空间判断](#r76-七路-pamf-与双空间判断)。四视图距离见 [R74 四视图原型](#r74-四视图原型)。前版距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
+## R82 原始判断保护与跨组相位校正
+
+执行提交 `85bc913c2c5e04a7c5bbc9133492e07d3aa9401e`。使用 [R82 实现](../experiments/pamf_phase2_practical/milkr/scalr_renew.py)和[交互式对照](SCALR_RECONCILE_20261227.html)。[开发 R82](../automation_reports/CV-SincNet/20261227-phase2-scalr-reconcile-mix03-s2026092701-r82/report.md) 和 [复验 R83](../automation_reports/CV-SincNet/20261227-phase2-scalr-reconcile-mix02-s2026092702-r83/report.md) 使用同一算法。复验配置为 `configs/pamf_phase2_scalr_fresh_reconcile_20261227.json`，状态使用 `S0Q0/<pool>/MIX02/<rx>`。
+
+正式输入为 WiSig 受扰原观测，每类 5 条物理支持。使用相应独立发布目录中的 `Registration.start` 或 `Registration.load`，将 `readout` 设为 `"reconcile"`，开发组配置 `configs/pamf_phase2_scalr_reconcile_20261227.json`，对应 `S0Q0/P01/MIX03/<rx>/reconcile-{n}.npz` 和同前缀的 local、wave、resample、pressure 状态。保留四视图与七路独立距离、分支权重、组间分差和原始得分。单条调用仍为 `observed_candidates`，拒识和 DURA 关闭。开发组的两份状态与复验 P02、P03 各一份状态均由 16 类恢复后追加到 26 类，单条与重复批量输出最大绝对差小于 1.2×10⁻¹²。
+
+### 原始组保护
+
+给定六类起点首选 b 和 R80 本轮原始组拟改判身份 c，冻结 PAMF 头给出旧类概率 π。如果 π(b)>π(c)，并且本轮即时分类在原始组内的首选也不是 c，则保留 B 的相对排序；其余采用 R80。每次从起点重建并保持原始组峰值，防止跨轮重复累加。仅在原始六类内比较冻结头概率，历史新增与本批继续各自使用 R80 的互补重排。
+
+若历史首选 p 是经核对保留的旧类改判，且四视图和相位辅助都选 p，就按改判后的原始组首二分差的双曲正切给历史组额外支持。若恢复原判后 p=b 且 R74 的分歧项未激活，用 tanh(P[p]−P[q]) 表达当前联合相位估计对 p 和本批首选 q 的偏好。两项额外变化互斥，单项幅度上限 1。关闭 `correct_old` 保留 B 排名，恢复原判的相位竞争仍在。保留排序和额外奖励与残差替代的分步对照。决策一致性研究参照 [Yan 等的模型更新错误分析](https://openaccess.thecvf.com/content/CVPR2021/papers/Yan_Positive-Congruent_Training_Towards_Regression-Free_Model_Updates_CVPR_2021_paper.pdf)，本轮规则直接比较冻结输出，无额外训练。
+
+### 支持压力试验与复现
+
+`python -m tools.scalr_rotate_support <local_artifacts> <cache> --build <rx> --first 1 --count 24 --fit-shots 3` 使用 P01 的 R20 和 R28 已注册支持，每类留出一条并再排除一条，以三条重建各阶段。每台接收机分别运行，`--fit-shots 4` 复用同一留出记录，已有的四条拟合缓存只需追加 19 至 24。用 `python -m tools.scalr_support_stress <cache> <new.csv>` 生成[成对压力统计](SCALR_RECONCILE_STRESS_20261227.csv)。轮换复用同一批支持，无查询拟合，回放省去只在正式五条拟合启用的压力项。
+
+`python -m tools.scalr_label_permutation <local_artifacts> <new.csv> --reconcile` 生成[类别编号置换结果](SCALR_RECONCILE_PERMUTATION_20261227.csv)。两接收机四个前缀首选变化均为 0。对正式报告目录使用 `python -m tools.scalr_paired_omission <报告目录...> --primary reconcile --output <new.csv>` 重建[剔除统计](SCALR_RECONCILE_OMISSION_20261227.csv)，再执行 `python -m tools.scalr_exchange_report <报告目录...> --primary reconcile --omission <上述统计.csv> --html docs/SCALR_RECONCILE_20261227.html` 重建离线交互页。
+
+### 原型距离对照
+
+运行 `python -m tools.scalr_distance_stress <local_artifacts> <cache> <new.csv>` 可重建[小样本原型距离分析](SCALR_RECONCILE_DISTANCE_20261227.csv)。它以当前折支持核和查询对支持的内积表达 R74 联合空间，留一记录只在本折评价。训练 Gram 矩阵为白化核加岭嵌入内积，计算单条观测的自身范数，无测试样本两两运算。每折原距离均与原始实现及物理留出缓存核对。
+
+令每类 K 条支持的样本方差迹为 v。对照平方距离加减 v/K，减法按零截断。其他对照为各类中心与观测分别单位化、先减当前训练支持全局均值再做单位化、将每条居中支持单位化后再取均值。类别协方差方案使用类内散布与总体类内方差迹乘单位阵之和，按 Woodbury 恒等式在每类的 K 维空间计算逆矩阵作用。方法动机参考 [SimpleShot](https://arxiv.org/abs/1911.04623) 和 [Bateni 等的正则化协方差方法](https://openaccess.thecvf.com/content_CVPR_2020/papers/Bateni_Improved_Few-Shot_Visual_Classification_CVPR_2020_paper.pdf)。本次公式作用于冻结四视图核的联合空间，结果只度量已知类分离。
 
 ## R80 旧类候选确认与互补重排
 

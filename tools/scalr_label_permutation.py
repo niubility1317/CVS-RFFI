@@ -25,7 +25,9 @@ def load_support(root,rx):
     return data,ids,fixed
 
 
-def audit(root,rx,*,rephase=False,exchange=False,concord=False,prism=False,renew=False,accord=False):
+def audit(root,rx,*,rephase=False,exchange=False,concord=False,prism=False,renew=False,accord=False,reconcile=False):
+    method=next((m for m,enabled in [('reconcile',reconcile),('accord',accord),('renew',renew),('prism',prism),
+                                     ('concord',concord),('exchange',exchange),('rephase',rephase)] if enabled),'periodic')
     data,ids,fixed=load_support(root,rx)
     rng = np.random.default_rng(607)
     bounds = (0,6,11,16,26)
@@ -43,11 +45,11 @@ def audit(root,rx,*,rephase=False,exchange=False,concord=False,prism=False,renew
             names = tuple('label'+str(i) for i in range(a,b))
             if not a:
                 return Registration.start(names,payload,y,ids[take],path='S0Q0',version=str(b),
-                                         fixed=fixed,readout='accord' if accord else 'renew' if renew else 'prism' if prism else 'concord' if concord else 'exchange' if exchange else 'rephase' if rephase else 'periodic')
+                                         fixed=fixed,readout=method)
             return s.append(names,payload,y,ids[take],version=str(b))
         original = add(original,np.arange(26))
         permuted = add(permuted,order)
-        for key in (('accord',) if accord else ('renew',) if renew else ('prism',) if prism else ('concord',) if concord else ('exchange',) if exchange else ('rephase',) if rephase else ('periodic','revision','quorum')):
+        for key in ((method,) if method!='periodic' else ('periodic','revision','quorum')):
             def predict(s,cols):
                 return band_scores(replace(s,readout=key),subset(slice(0,5*b),cols[:6]))[key]
             ref = predict(original,np.arange(26))
@@ -64,13 +66,14 @@ if __name__=='__main__':
     ap.add_argument('output',type=Path)
     group=ap.add_mutually_exclusive_group()
     group.add_argument('--rephase',action='store_true')
+    group.add_argument('--reconcile',action='store_true')
     group.add_argument('--accord',action='store_true')
     group.add_argument('--renew',action='store_true')
     group.add_argument('--prism',action='store_true')
     group.add_argument('--concord',action='store_true')
     group.add_argument('--exchange',action='store_true')
     args=ap.parse_args()
-    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx,rephase=args.rephase,exchange=args.exchange,concord=args.concord,prism=args.prism,renew=args.renew,accord=args.accord)]
+    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx,rephase=args.rephase,exchange=args.exchange,concord=args.concord,prism=args.prism,renew=args.renew,accord=args.accord,reconcile=args.reconcile)]
     with args.output.open('x',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         w.writeheader()

@@ -26,10 +26,10 @@ def devices(path,method,stage):
     return groups
 
 
-def linked(report,reference,method,stage):
-    a=devices(report,'accord',stage)
+def linked(report,reference,method,stage,primary):
+    a=devices(report,primary,stage)
     b=devices(reference,method,stage)
-    origin=devices(report,'accord',0)
+    origin=devices(report,primary,0)
     if not a or a.keys()!=b.keys() or a.keys()!=origin.keys():
         raise ValueError('Receiver or source seed mismatch')
     old=set(next(iter(origin.values())))
@@ -44,8 +44,8 @@ def linked(report,reference,method,stage):
     return a,b,old,all_tx-old
 
 
-def summary(report,reference,method,stage):
-    a,b,old,new=linked(report,reference,method,stage)
+def summary(report,reference,method,stage,primary='accord'):
+    a,b,old,new=linked(report,reference,method,stage,primary)
     def get(data,rx=None,omit=None):
         selected=[v for u,v in data.items() if u[-1]!=rx]
         vals=[]
@@ -64,18 +64,22 @@ def summary(report,reference,method,stage):
                        **{key:x-y for key,x,y in zip(('old','new','H'),one,two,strict=True)})
 
 
-def collect(reports,renew):
+def collect(reports,renew=None,primary='accord'):
     for report in reports:
         refs=[(report,'rephase'),(report,'concord')]
-        if report.name.endswith('-r80'):
+        if primary=='reconcile':
+            refs.append((report,'accord'))
+        elif report.name.endswith('-r80'):
+            if renew is None:
+                raise ValueError('R80 needs the matched R78 report')
             refs.append((renew,'renew'))
         for ref,key in refs:
             for stage in (5,10,20):
-                results=list(summary(report,ref,key,stage))
+                results=list(summary(report,ref,key,stage,primary))
                 def fixed(path,name):
                     row,=(r for r in read(path,'summary') if r['arm']==name and int(r['n'])==stage)
                     return row
-                current,base=fixed(report,'accord'),fixed(ref,key)
+                current,base=fixed(report,primary),fixed(ref,key)
                 for k in ('old','new','H'):
                     if abs(results[0][k]-(float(current[k])-float(base[k])))>1e-7:
                         raise ValueError('Paired macro-averages disagree')
@@ -85,10 +89,11 @@ def collect(reports,renew):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
-    p.add_argument('--renew',type=Path,required=True)
+    p.add_argument('--renew',type=Path)
+    p.add_argument('--primary',choices=('accord','reconcile'),default='accord')
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()
-    rows=list(collect(args.reports,args.renew))
+    rows=list(collect(args.reports,args.renew,args.primary))
     with args.output.open('x',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         w.writeheader()

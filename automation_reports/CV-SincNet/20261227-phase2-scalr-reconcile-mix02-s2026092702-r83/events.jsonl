@@ -1,0 +1,5 @@
+{"at": "2026-12-27T05:52:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T05:56:08+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 2575428，按单元顺序的工作进程为 2579034、2579578、2579805、2582439、2582542、2583101、2583184、2583714、2583796、2584002。实际物理 GPU 为 4、4、4、1、1、2、5、6、3、0。已逐行核对配置、命令、发布目录、GPU UUID、无查询探测和注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:01:58+00:00", "status": "PREDICTIONS_COMPLETE", "note": "已核实全部 S0Q0 原观测预测固定，覆盖全部注册阶段对应查询。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:02:01+00:00", "status": "ARTIFACTS_COMPLETE", "note": "独立评分完成，汇总和配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:02:04+00:00", "status": "ANALYZED", "note": "两池十单元已按固定矩阵完成独立评分。", "evidence": ["report.md"], "row_id": null}

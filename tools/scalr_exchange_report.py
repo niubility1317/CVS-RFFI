@@ -13,8 +13,9 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 def analyze(report,primary='exchange'):
     seven=primary=='prism'
-    confirm=primary=='accord'
-    renew=primary in ('renew','accord')
+    secure=primary=='reconcile'
+    confirm=secure or primary=='accord'
+    renew=primary in ('renew','accord','reconcile')
     extra=renew or seven or primary=='concord'
     labels=set(LABELS)
     if extra:
@@ -25,6 +26,9 @@ def analyze(report,primary='exchange'):
         labels.update(('accord','accord_new','accord_guard','accord_pair','accord_anchor','accord_off','accord_start'))
     elif renew:
         labels.update(('renew','renew_old','renew_rank','renew_gate','renew_anchor','renew_off','renew_start'))
+    if secure:
+        labels.update(('reconcile','reconcile_rank','reconcile_credit','reconcile_delta','reconcile_anchor',
+                       'reconcile_off','reconcile_start'))
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -65,6 +69,8 @@ def analyze(report,primary='exchange'):
             contrasts+=('R80','verified','alternative','nominate','geometry')
         elif renew:
             contrasts+=('R78','renewal','prior','pamf','strength','gate_only')
+        if secure:
+            contrasts+=('R82','risk','protect','credit','reuse','residual')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
             if len(sub)!=len(units):
@@ -106,6 +112,20 @@ def analyze(report,primary='exchange'):
                 raise ValueError('Device average mismatch')
         out[n]=dict(table=s,units=units,geom=areas,attr=groups,held=h,repairs=counts,
                     omission=[dict(positive=sum(d>0 for d in col),minimum=min(col)) for col in zip(*leave)])
+    if secure:
+        retained=load('retention')
+        for n,stage in out.items():
+            stage['stability']={}
+            for arm in ('rephase','accord','reconcile_rank','reconcile_credit','reconcile'):
+                cells=[r for r in retained if r['arm']==arm and r['group']=='old' and int(r['n'])==n]
+                counts=[sum(int(row[key]) for row in cells)
+                        for key in ('previous_correct','kept','to_batch','other_loss','recovered')]
+                if not cells or sum(counts[1:4])!=counts[0]:
+                    raise ValueError('Missing or inconsistent transition counts')
+                pct=mean(float(r['retention']) for r in cells if int(r['previous_correct']))
+                if abs(pct-float(next(r for r in at('summary',n) if r['arm']==arm)['old_retention']))>1e-7:
+                    raise ValueError('Wrong averaging for retained decisions')
+                stage['stability'][arm]=[pct,*counts]
     if extra:
         flow=load('cohorts')
         for n,stage in out.items():
@@ -250,7 +270,9 @@ def sweep(rows,run):
     out={}
     for n in (5,10,20):
         table=out[n]={}
-        for method,label in [('rephase','R70'),('concord','R74'),('renew','R78')]:
+        for method,label in [('rephase','R70'),('concord','R74'),('renew','R78'),('accord','R80')]:
+            if method=='accord' and not any(r['run']==run and r['method']==method for r in rows):
+                continue
             if method=='renew' and not run.endswith('-r80'):
                 continue
             group=[r for r in rows if r['run']==run and r['method']==method and int(r['n'])==n]
@@ -266,7 +288,7 @@ def render(reports,output,primary='exchange',omission=None):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary in ('accord','renew','prism','concord'):
+    if primary in ('reconcile','accord','renew','prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
@@ -290,7 +312,7 @@ def render(reports,output,primary='exchange',omission=None):
                 'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
               'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
-    if primary in ('renew','accord'):
+    if primary in ('renew','accord','reconcile'):
         page=page.replace('卡片为 R74','卡片为 R78').replace('s.table.concord','s.table.renew')
         page=page.replace("k==='concord'","k==='renew'").replace('u.concord','u.renew')
         page=page.replace("'R70','R72','R74']","'R70','R72','R74','R78']")
@@ -320,10 +342,36 @@ def render(reports,output,primary='exchange',omission=None):
                 'accord_anchor':'仅旧相位估计','accord_off':'关闭纠错','accord_start':'增强起点'}
         geom['combined']='R80 联合原型'
         page=loss_page(page)
+    if primary=='reconcile':
+        page=page.replace('卡片为 R78','卡片为 R82').replace('s.table.renew','s.table.reconcile')
+        page=page.replace("k==='renew'","k==='reconcile'").replace('u.renew','u.reconcile')
+        page=page.replace("'R70','R72','R74','R78']","'R70','R72','R74','R80','R82']")
+        page=page.replace("R78:'双相位与 PAMF',prior:'先调整旧类',pamf:'再调整新增排序',strength:'加组间置信度',renewal:'R78 对 R74',gate_only:'仅组间调整'",
+                          "R80:'R80 共享估计',R82:'R82 共享估计',protect:'先保护原判',credit:'再奖励纠错',"
+                          "reuse:'再利用相位分差',residual:'全量对残差',risk:'R82 对 R80'")
+        page=page.replace("['rephase','concord','renew_rank','renew']",
+                          "['rephase','accord','reconcile_rank','reconcile']")
+        page=page.replace('双相位与 PAMF 怎样改变新旧类竞争？','怎样保留原来的正确判断，同时纠正错误？')
+        page=page.replace('四视图度量保持不变。独立七路表征用于重排，不改组峰值。','冻结头与即时分类器核对旧类改判。独立统计纠错、误改和跨组挤出。')
+        labels={'rephase':'R70','exchange':'R72','concord':'R74','accord':'R80','reconcile_rank':'先保护原判',
+                'reconcile_credit':'再奖励纠错','reconcile':'R82','reconcile_delta':'仅残差对照',
+                'reconcile_anchor':'仅旧相位估计','reconcile_off':'关闭纠错','reconcile_start':'增强起点'}
+        page=page.replace('<section><h2>共享估计',"""<section><h2>上轮判对的旧类去了哪里？</h2>
+<p>保持率按接收机和支持池单元等权。其余各列是全部单元的记录次数。上轮正确分为仍然正确、转到本批和其他误改三类。最后一列单列由错转对的记录。</p>
+<div class="wrap"><table><thead><tr><th>方法</th><th>旧类保持率</th><th>上轮正确</th><th>仍然正确</th><th>转到本批</th><th>其他误改</th><th>纠回</th></tr></thead><tbody id="retained"></tbody></table></div>
+<p id="retNote"></p></section><section><h2>共享估计""")
+        page=page.replace(" el('units').innerHTML=",""" const sr=s.stability;
+ el('retained').innerHTML=Object.entries(sr).map(([k,v])=>'<tr class="'+(k==='reconcile'?'main':'')+'"><td>'+labels[k]+'</td><td>'+fmt(v[0])+'%</td>'+v.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ el('retNote').textContent='本阶段保持率相对 R80 变化 '+sg(sr.reconcile[0]-sr.accord[0])+' 个百分点。不同算法的上轮正确集合可能不同。';
+ el('units').innerHTML=""")
+        geom['combined']='R82 联合原型'
+        page=loss_page(page)
     if omission:
         with omission.open(encoding='utf8') as f:
             checks=list(csv.DictReader(f))
         page=sensitivity_page(page)
+        if primary=='reconcile':
+            page=page.replace('每行以 R80 减去','每行以 R82 减去').replace('R78 只有开发组记录。','R80 与本轮的原型空间相同。')
     for report in reports:
         tag=report.name.split('-')[-1].upper()
         ep=report.name.split('-')[-3].upper()
@@ -340,7 +388,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord','reconcile'),default='exchange')
     p.add_argument('--omission',type=Path)
     args=p.parse_args()
     if args.html:
