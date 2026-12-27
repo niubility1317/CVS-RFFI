@@ -54,7 +54,7 @@ def diagnose(truth, z, pred, n):
     return hit,route,rank,~same
 
 
-def main(config,overlap=False):
+def main(config,overlap=False,by_day=False):
     cfg, _, root = runtime(config)
     assert read(root/'summary/status.json')['complete'] and OLD==6 and tuple(cfg['stages'])==SIZES
     ids, outputs = verify_predictions(root, cfg)
@@ -65,7 +65,7 @@ def main(config,overlap=False):
     assert len(ids)==len(records)==1728 and set(records)==set(ids)
     y = np.array([records[i]['y'] for i in ids])
     assert np.array_equal(np.bincount(y),np.full(36,48))
-    if cfg['verifier']=='local_exposure':
+    if cfg['verifier'] in ('local_exposure','transfer_strength'):
         features=read(root.parent/cfg['axis_ref']/'osr/complete.json')
         assert features['parent']==cfg['parent'] and features['model_seed']==cfg['seed']
         mirror=cfg['axis_ref'].removesuffix('47')+'45'
@@ -77,12 +77,19 @@ def main(config,overlap=False):
     keys = ['hit','route_only','rank_error','wrong_group','lost_correct','accept_wrong','reject_wrong',
             'correct_accept','retained','prior_lost','prior_gain']
     geom_keys = ['native_id','mapped_id','native_eight','mapped_eight']
+    if by_day:
+        assert overlap
+        day = np.array([records[i]['day'] for i in ids])
+        partitions = [('all',np.ones(len(ids),bool))]+[(d,day==d) for d in np.unique(day)]
+        assert len(partitions)==3
+        for _,selected in partitions[1:]:
+            assert np.array_equal(np.bincount(y[selected]),np.full(36,24))
     if overlap:
         writer.writerow(['path','n','role','count','native','mapped','head','accepted',
                          'only_map_fixed','map_broke','head_fixed','head_broke',
                          'rank_miss_both','rank_miss_mapped_hit','rank_miss_native_hit',
                          'triple_error','triple_error_live','head_gain_live','head_loss_live',
-                         'only_route_live','mapped_live','native_live','head_live'])
+                         'only_route_live','mapped_live','native_live','head_live'] + (['day','route','rank','rank_live','hit_rejected'] if by_day else []))
     else:
         writer.writerow(['path','n','role','count',*keys,*geom_keys,*['within_'+k for k in geom_keys]])
     for path,offset in (('raw',0),('dura',21)):
@@ -122,8 +129,18 @@ def main(config,overlap=False):
                     assert counts[1]-counts[0]==counts[4]-counts[5]
                     assert counts[2]-counts[1]==counts[6]-counts[7]
                     assert counts[-1]-counts[-3]==counts[13]-counts[14]
-                writer.writerow([path,n,role,int(mask.sum()),*counts])
+                if by_day:
+                    for label,selected in partitions:
+                        subset = mask & selected
+                        totals = [int((subset & flag).sum()) for flag in flags]
+                        extra = [int((subset & flag).sum()) for flag in (route,rank,rank & live,hit & ~live)]
+                        assert totals[2]+extra[0]+extra[1]==subset.sum()
+                        assert totals[3]==int((subset & route & live).sum())+extra[2]+totals[-1]
+                        assert totals[2]==totals[-1]+extra[3]
+                        writer.writerow([path,n,role,int(subset.sum()),*totals,label,*extra])
+                else:
+                    writer.writerow([path,n,role,int(mask.sum()),*counts])
 
 
 if __name__=='__main__':
-    main(sys.argv[1],overlap='--overlap' in sys.argv[2:])
+    main(sys.argv[1],overlap='--overlap' in sys.argv[2:],by_day='--by-day' in sys.argv[2:])

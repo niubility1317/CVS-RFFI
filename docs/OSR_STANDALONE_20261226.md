@@ -887,3 +887,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用登记特征核对重载。正式联测仍由外部 R17B 提名。末轮状态大小为 18848732 字节。[消融结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/report.md)未通过 P0。
+
+## r64 跨设备证据强度
+
+[实现入口](../experiments/osr/transfer_strength.py)对登记配对按设备同时留出行列，分别估计功放和三分支联合方向的强度。对 26 类状态，`strength_26` 保存两种方向的分离强度平方统计，`folds_26` 保存各台设备的留出贡献，`coef_26` 保存四个增量方案的系数。参数从星上登记表计算。外部 R17B 保持原提名接口。
+
+```python
+from pathlib import Path
+from experiments.osr.transfer_strength import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r64")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["strength_26"])
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用登记特征核对重载。末轮状态为 18852204 字节。[本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r64/report.md)未通过 P0。评分后的真实候选移除分析独立于部署接口。
