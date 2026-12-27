@@ -24,7 +24,7 @@ def change(z,old):
     return diff
 
 
-def paired_samples(K,last):
+def paired_samples(K,last,*,with_age=False):
     n=K.shape[1]//5
     ix=np.arange(n*5).reshape(n,5)
     positive,negative=[],[]
@@ -44,6 +44,8 @@ def paired_samples(K,last):
             x=views.pairs(z)[1]
             pick=z[:,1].argmax(1)
             obs=np.concatenate((x,delta),axis=2)[np.arange(n),pick]
+            if with_age:
+                obs=np.column_stack((obs,pick>=old.shape[2]))
             positive.append(obs[keep])
             negative.append(obs[i])
     return np.concatenate(positive),np.stack(negative)

@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'conditional_change' in arms:
+            if 'age_prior' in arms:
+                from .named_age import recompute as age_claim,rules
+                expected=age_claim(ref,z,rules(state,n),p)
+            elif 'conditional_change' in arms:
                 from .named_change import recompute as change_claim,rules
                 expected=change_claim(ref,z,rules(state,n),p)
             elif 'joint_pair' in arms:
