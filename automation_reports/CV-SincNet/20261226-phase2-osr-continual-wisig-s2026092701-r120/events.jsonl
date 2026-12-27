@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:21:18+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:21:19+00:00", "status": "PLANNED", "note": "R120 固定 R88，比较六核的方向边界与近邻距离比，动态更新、末轮共同错误和四阶段 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:21:34+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:21:50+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:23:10+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:25:03+00:00", "status": "ANALYZED", "note": "VERIFIED。方向主版 AUROC 81.88%、75.10%、76.19%、77.54%，末轮相对 R99 平均低误收正确接收增加 2.02 个百分点，冻结点少接对 11 条，少误收 6 条。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:25:03+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。方向主版 AUROC 81.88%、75.10%、76.19%、77.54%，末轮相对 R99 平均低误收正确接收增加 2.02 个百分点，冻结点少接对 11 条，少误收 6 条。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:25:04+00:00", "status": "ANALYZED", "note": "VERIFIED。方向主版 AUROC 81.88%、75.10%、76.19%、77.54%，末轮相对 R99 平均低误收正确接收增加 2.02 个百分点，冻结点少接对 11 条，少误收 6 条。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
