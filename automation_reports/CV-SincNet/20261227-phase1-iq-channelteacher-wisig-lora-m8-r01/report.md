@@ -43,3 +43,13 @@ N607 VERIFIED。控制器 PID 2482561。归档对照及编译通过。已列出�
 | wisig-fit-ZNT2 | 2485137 | 5 | 482 | 964 |
 | wisig-fit-ZNT1 | 2485214 | 6 | 414 | 1590 |
 | wisig-fit-ZNT0 | 2485355 | 7 | 414 | 1593 |
+| lora-fit-ZNT3 | 2492961 | 7 | 746 | 1133 |
+| lora-fit-ZNT2 | 2492974 | 3 | 746 | 958 |
+| lora-fit-ZNT1 | 2492987 | 0 | 464 | 2459 |
+| lora-fit-ZNT0 | 2493063 | 1 | 464 | 2474 |
+
+[两种教师的源端诊断与生成成本](teacher.md)
+
+## 完成记录
+
+N607 VERIFIED。ZNT3 的开发面板受扰六景为 WiSig 79.2674%、LoRa 79.0056%，相对 BTL1 净正确数分别变化 -131、+0。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_ZNT3.json)
