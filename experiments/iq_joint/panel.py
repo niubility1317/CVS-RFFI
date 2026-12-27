@@ -266,6 +266,8 @@ SVD_FRONT_ARMS = tuple("PVS"+str(i) for i in range(4))
 SCREEN_ARMS += SVD_FRONT_ARMS
 PERIOD_PRIOR_ARMS = tuple("PWB"+str(i) for i in range(4))
 SCREEN_ARMS += PERIOD_PRIOR_ARMS
+CARRIER_TRANSPORT_ARMS = tuple("WCT"+str(i) for i in range(4))
+SCREEN_ARMS += CARRIER_TRANSPORT_ARMS
 
 
 def positions(side, ordinal, count):

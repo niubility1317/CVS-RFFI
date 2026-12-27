@@ -1,12 +1,21 @@
 """Fit from clean U and paired BTL1 draws, then use the original seven-view scorer."""
 import sys
+import os
 import time
 import torch
-import covariance_iq as q
 import frame_guard_run as bank
 from frame_guard_run import b,dev,direct,large,export,load,policy,size,decide
 
-ROOT = b.RUNS/"20261226-phase1-iq-covariance-wisig-lora-m8-r01"
+STUDY = os.environ.get("REC_COV_STUDY","WNR")
+if STUDY=="WNR":
+    import covariance_iq as q
+    ROOT = b.RUNS/"20261226-phase1-iq-covariance-wisig-lora-m8-r01"
+elif STUDY=="WCT":
+    import carrier_transport as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-transport-wisig-lora-m8-r01"
+else:
+    raise ValueError("Unexpected moment study")
 
 
 def signature(side,k):
@@ -27,7 +36,7 @@ def restore(side,k):
         raise ValueError("Mismatched source model")
     net = q.Recovery(k,large.q.Factor(q.PARENT,b.N[side]),b.N[side])
     load(d/"final.pt",net).eval().requires_grad_(False)
-    if size(net)["parameters"]!=8908820 or any(meta[a]!=v for a,v in size(net).items()):
+    if size(net)["parameters"]!=(8942100 if STUDY=="WCT" else 8908820) or any(meta[a]!=v for a,v in size(net).items()):
         raise ValueError("Mismatched payload")
     return net
 
@@ -52,6 +61,7 @@ def calibrate(side,models,ids,groups,smoke):
         m.mu.copy_(mu)
         m.basis.copy_(basis)
     count = torch.zeros(4,dtype=torch.long,device="cuda")
+    pairs = []
     cov = torch.zeros(4,2,q.RANK,q.RANK,dtype=torch.complex128,device="cuda")
     for j in shard_ids:
         d,train,_ = rows(side,j,ids,groups)
@@ -62,12 +72,21 @@ def calibrate(side,models,ids,groups,smoke):
             both = torch.cat((ix,ix+1800))
             y,z = d["y"][both].cuda(),d["final"][both].cuda()
             _,_,h,level = m.encode(y,z)
+            if STUDY=="WCT":
+                pairs.append((h,truth[a//6].repeat(2,1),level))
+                count += torch.bincount(level,minlength=4)
+                continue
             sizes,gram = q.noise_moments(h,truth[a//6].repeat(2,1),level)
             count += sizes
             cov += gram
         print("FIT",side,j+1,count.tolist(),flush=True)
     if int(count.sum())!=len(shard_ids)*2880:
         raise ValueError("Unmatched noise pairs")
+    if STUDY=="WCT":
+        weights,counts = q.solve(*(torch.cat(col) for col in zip(*pairs,strict=True)))
+        for k,m in models.items():
+            m.weight.copy_(weights[k])
+        return dict(counts=counts,signal_trace=float(signal.diagonal().real.sum()))
     for k,m in models.items():
         w = q.solve(signal.to(torch.complex128),count,cov,k)
         m.weight.copy_(torch.view_as_real(w))
@@ -155,6 +174,8 @@ def fit(side,smoke):
 
 
 def tasks():
+    if STUDY=="WCT":
+        return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
         def add(stage,k,deps,files):
@@ -169,6 +190,9 @@ def tasks():
 
 
 def required(stage,side):
+    if STUDY=="WCT" and stage in ("fit","predict"):
+        peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
+        return max(5100 if side=="lora" else 3900,int(peak*1.3)+1800)
     if stage=="predict":
         return 7800 if side=="lora" else 5500
     return 11800 if side=="lora" else 5300
@@ -183,7 +207,10 @@ if __name__=="__main__":
         mode,side,key = sys.argv[1:]
         if [mode,side,key] not in [job[2] for job in tasks()]:
             raise ValueError("Unknown source fit or score")
-        if mode=="score":
+        if mode=="score" and key=="join":
+            for k in q.KEYS:
+                probe_views.merge_one(ROOT/side/k,side,k)
+        elif mode=="score":
             dev.score_one(side,key,folder=ROOT,keys=q.KEYS)
         else:
             if side=="wisig":
@@ -191,5 +218,7 @@ if __name__=="__main__":
                 rx_run.bind()
             if mode in ("prepare","fit"):
                 fit(side,mode=="prepare")
+            elif STUDY=="WCT":
+                probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,0,root=ROOT,recipe=q,loader=restore)
