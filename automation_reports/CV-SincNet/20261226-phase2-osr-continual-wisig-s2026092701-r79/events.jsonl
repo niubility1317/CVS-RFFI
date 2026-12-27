@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:28:00+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:28:01+00:00", "status": "PLANNED", "note": "R88 practical 四轮，锁定同一身份约束的峰值缺口、限幅与不限幅惩罚，独立检验新增纠错和正确接收代价。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:28:06+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:28:18+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0、父子进程、实际命令与目录、日志增长和真实权重无查询检查已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:28:59+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:31:04+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 practical 四轮 H 为 62.63%、59.64%、60.46%、57.44%。末轮未知拒识 79.79%，正确损失 19.71 个百分点，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:31:05+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四个独立可加载状态、288 行独立评分、72 行峰值归因、108 行误收预算与 72 行冲突证据已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:31:05+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 practical 四轮 H 为 62.63%、59.64%、60.46%、57.44%。末轮未知拒识 79.79%，正确损失 19.71 个百分点，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}
