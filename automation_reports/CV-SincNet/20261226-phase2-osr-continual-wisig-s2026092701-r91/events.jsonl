@@ -1,0 +1,8 @@
+{"at": "2026-12-27T10:47:01+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T10:47:01+00:00", "status": "PLANNED", "note": "保持 SCALR R88，注册内整台留出拟合代理候选和其他模板，对比 R89 原始校准。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:47:10+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:47:21+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:48:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:49:29+00:00", "status": "ANALYZED", "note": "VERIFIED。候选和备选联合校准，末轮 H 59.48%，正确损失 14.26 个百分点，固定未知 131/480 条误收，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:49:30+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四批状态、原 R89 判定位、全候选结果、48 行代理诊断和 288 行独立评分已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:49:30+00:00", "status": "ANALYZED", "note": "VERIFIED。候选和备选联合校准，末轮 H 59.48%，正确损失 14.26 个百分点，固定未知 131/480 条误收，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
