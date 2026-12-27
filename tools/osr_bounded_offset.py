@@ -46,11 +46,31 @@ def evaluate(cfg):
                         and np.array_equal(r['ids'],ids) for r in (f,head)) and str(head['arm'])=='neighbor',
                     'Unpaired R88 assignments')
             pred=head['y']
+            names=f['arms'].tolist()
             s=f['score']
-            require(str(f['arms'][4])=='exact_offset' and (np.abs(s[:,5:]-s[:,4:5])<=1.+1.e-12).all(),
-                    'Only for bounded corrections to R67')
+            require(names[4:6]==['exact_offset','joint_pair'] and (np.abs(s[:,5]-s[:,4])<=1.+1.e-12).all(),
+                    'Expected the R96 bounded offset control')
         for group,m in masks.items():
-            out.append(dict(n=n,subset=group,**envelope(y[m],n,pred[m],s[m,4])))
+            if names[-1]=='age_prior':
+                require((np.abs(s[:,6:]-s[:,4:5])<=1.+1.e-12).all(),'Unbounded age correction')
+                out.append(dict(n=n,subset=group,**envelope(y[m],n,pred[m],s[m,4])))
+                continue
+            b=s[:,4]
+            hit=m&(pred==y)
+            unknown=m&(y>=n)
+            first=s[:,5]>=0
+            locked_hit=hit&(b< -1.)
+            locked_unknown=unknown&(b>=1.)
+            for arm,v in zip(names[5:],s[:,5:].T,strict=True):
+                accept=v>=0
+                count=lambda x:int(x.sum())
+                out.append(dict(n=n,subset=group,arm=arm,
+                    locked_hit=count(locked_hit),restored_hit=count(locked_hit&accept),
+                    locked_unknown=count(locked_unknown),restored_unknown=count(locked_unknown&~accept),
+                    extra_lost=count(hit&first&~accept),extra_correct=count(hit&~first&accept),
+                    extra_false=count(unknown&~first&accept),extra_reject=count(unknown&first&~accept),
+                    escaped_hit=count(hit&(b>=1.)&~accept),escaped_unknown=count(unknown&(b< -1.)&accept),
+                    unbounded=count(m&(np.abs(v-b)>1.+1.e-12))))
     return out
 
 

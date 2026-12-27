@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:40:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:40:48+00:00", "status": "PLANNED", "note": "固定 R88、R96，比较相同六路判别下的 tanh、asinh 和线性增量。检验有界误差能否纠正。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:41:04+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:41:15+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:42:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:43:19+00:00", "status": "ANALYZED", "note": "VERIFIED。R99 线性主版末轮 AUROC 76.59%、H 60.11%。解除限幅仅在 16 台时纠回 1 条原本必误收记录，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:43:19+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R96 原分数、三种修正、108 行限幅诊断、198 行动态分解、54 行提名分组及 AUROC 区间均已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:43:19+00:00", "status": "ANALYZED", "note": "VERIFIED。R99 线性主版末轮 AUROC 76.59%、H 60.11%。解除限幅仅在 16 台时纠回 1 条原本必误收记录，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
