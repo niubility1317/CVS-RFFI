@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'repeat_pair' in arms:
+            if 'quality_roles' in arms:
+                from .named_quality import recompute as quality_claim,rules
+                expected=quality_claim(ref,z,rules(state,n),p)
+            elif 'repeat_pair' in arms:
                 from .named_repeat import recompute as repeat_claim,rules
                 expected=repeat_claim(ref,z,rules(state,n),p)
             elif 'group_gain' in arms:
