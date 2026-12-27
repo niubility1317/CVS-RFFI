@@ -10,6 +10,19 @@ def render(folder, dest):
         raise ValueError('Incomplete predictions')
     payload = json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
     page = PAGE
+    costs = data['status']['costs']
+    if 'practical' in costs and costs['practical']['module']=='R88/neighbor':
+        page = page.replace('R42 先提名，验证器只决定接收或拒绝',
+                            'SCALR R88 单独提名，拒识器在看到提名前独立判定')
+        page = page.replace('<option value="raw">原始受扰</option><option value="dura">双路 DURA</option>',
+                            '<option value="practical">practical · R88 S0Q0</option>')
+        page = page.replace('资源开销 · 同一输入路径','独立拒识模块的开销')
+        page = page.replace('单条延迟含输入路径、PAMF、分类和拒识，以合成观测实测。状态文件仅计拒识器。',
+                            '拒识单包计时含接收与 DURA 双路及 PAMF，以合成观测实测。R88 的提名和状态单独复用。')
+        original = next(t for t in page.splitlines() if "table('cost'" in t)
+        page = page.replace(original, """ table('cost',['类别数','新增支持','提取 ms','注册 ms','状态 KiB','中位 ms','P95 ms'],data.status.costs.osr.records.map(x=>[x.classes,x.added,...[x.support_feature_s*1000,x.fit_s*1000,x.state_bytes/1024,x.b1_median_ms,x.b1_p95_ms].map(v=>v.toFixed(2))]),n)""")
+        dest.write_text(page.replace('DATA_JSON',payload),encoding='utf8')
+        return
     if data['status']['costs']['raw']['records'][0].get('candidate_reused'):
         page = page.replace('单条延迟含输入路径、PAMF、分类和拒识','R42 提名直接复用，拟合耗时记零。单条延迟含输入路径、PAMF 和拒识，省去 R42 提名')
     if data['status'].get('joint_verifier'):

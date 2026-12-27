@@ -10,6 +10,7 @@ import sys
 import time
 
 from experiments.pamf_phase2_practical.io import read, write, atomic, require
+from .capacity import outstanding
 
 PROJECT = Path.cwd().parents[1]
 SHARED = PROJECT/'runtime/phase2_gpu'
@@ -62,7 +63,7 @@ def claim(path,preferred):
                     record = read(f)
                     for job in record.get('jobs',record.get('reservations',[])):
                         if job.get('gpu')==gpu and job.get('status','RUNNING') in ('STARTING','RESERVED','RUNNING'):
-                            pending += max(0,job['peak_mib']-apps.get((uid,job.get('pid')),0))
+                            pending += outstanding(job,uid,apps)
                 if free-pending >= PEAK[path]+MARGIN:
                     status(path,'RESERVED',gpu=gpu,free_mib=free,pending_mib=pending,uuid=uid)
                     print('RESERVED',path,gpu,free,pending,flush=True)
