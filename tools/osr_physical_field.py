@@ -28,12 +28,22 @@ def evaluate(cfg):
             pred=head['y']
             z=f['predictive']
             require(np.allclose(z[:,:6],ref['predictive'],rtol=1.e-9,atol=1.e-9),'Changed original six fields')
-            require(z.shape==(len(y),8,n) and np.isfinite(z).all(),'Expected two new physical fields')
-            arms=f['arms'][-2:].tolist()
+            fields=['spectrum','pamf','dc_power','dc_closure']
+            if cfg['predictive_model']=='named_dc_split':
+                old=runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r104')
+                with np.load(old/'osr'/f'pred-{n}.npz') as original:
+                    require(str(original['split'])==sid and np.array_equal(original['ids'],ids)
+                            and original['names'].tolist()==truth['roster'][:n]
+                            and np.allclose(z[:,:8],original['predictive'],rtol=1.e-9,atol=1.e-9)
+                            and np.allclose(f['score'][:,:7],original['score'][:,[0,1,2,3,4,5,7]],rtol=1.e-9,atol=1.e-9)
+                            and np.array_equal(f['score'][:,:7]>=0,original['score'][:,[0,1,2,3,4,5,7]]>=0),
+                            'Unpaired R104 fields or decision controls')
+                fields.extend(('split_power','split_closure'))
+            require(z.shape==(len(y),4+len(fields),n) and np.isfinite(z).all(),'Unexpected physical fields')
         hit=pred==y
         for group,mask in groups.items():
             k,u=weights(y,mask&(y<n)),weights(y,mask&(y>=n))
-            for name,field in zip(['spectrum','pamf',*arms],z[:,[0,1,6,7]].transpose(1,0,2),strict=True):
+            for name,field in zip(fields,z[:,[0,1,*range(6,z.shape[1])]].transpose(1,0,2),strict=True):
                 s=field[np.arange(len(y)),pred]
                 def auc(w):
                     return ranking(s,w/w.sum(),u,hit)['auc'] if w.sum() else None

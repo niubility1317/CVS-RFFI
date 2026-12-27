@@ -90,6 +90,10 @@ decision = model.verify_claim(feature, name, space=SPACE)
 
 [交互报告中的条件 AUROC](OSR_R88_DEVELOPMENT.html#conditional)分别计算提名正确、提名错误两组与全体未知之间的排序。两项必要值随该阶段关闭拒识时的正确率变化。各版本仍在单接收机开发阶段，尚未达到 P0。
 
+### R105 的单包分离
+
+[R105](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r105/report.md) 在 R104 后追加未恢复和 DURA 两行，输入为 `165 × 320`。从 [named_dc_split](../experiments/osr/named_dc_split.py) 导入 `Membership`、`SPACE`、`encode`、`extract`。调用方式与下一节一致，路径尾号改用 `r105`，主列为 `dc_split`。同一状态可用 `linear_link` 和 `dc_closure` 对照。分离参数只由当前一包估计。四阶段的独立重载和按名取值均已核对。本版保留为负结果。
+
 ### R104 的零频证据
 
 [R104](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r104/report.md) 从同一包的未恢复和 DURA 两路各增加一行零频信息。输入为 `163 × 320`，使用 [named_dc](../experiments/osr/named_dc.py) 模块的 `SPACE`、`encode`、`extract`，不沿用只含六路的输入状态。前导片段按接收延迟 24 点和恢复后 0 点处理。每台设备登记 5 条支持，按对应版本建库或重载。
@@ -109,11 +113,11 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R104 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R105 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R104 的验证入口
+### R75 至 R105 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -149,6 +153,7 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 |[R102](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r102/report.md)|`named_nested`|`nested_split`|嵌套留出与错认分量|
 |[R103](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r103/report.md)|`named_moments`|`cross_moment`|备选模板六路协方差|
 |[R104](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r104/report.md)|`named_dc`|`dc_closure`|零频功率和闭合相位|
+|[R105](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r105/report.md)|`named_dc_split`|`dc_split`|固定偏移分离|
 
 ```python
 from pathlib import Path

@@ -38,7 +38,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R101',101,'prior_pool','按候选命中率混合'),
          ('R102',102,'nested_split','嵌套留出与错认分量'),
          ('R103',103,'cross_moment','备选模板六路协方差'),
-         ('R104',104,'dc_closure','零频功率和闭合相位')]
+         ('R104',104,'dc_closure','零频功率和闭合相位'),
+         ('R105',105,'dc_split','固定偏移分离')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

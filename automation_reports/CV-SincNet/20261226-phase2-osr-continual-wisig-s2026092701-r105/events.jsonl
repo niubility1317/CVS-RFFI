@@ -1,0 +1,8 @@
+{"at": "2026-12-27T12:29:49+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T12:29:50+00:00", "status": "PLANNED", "note": "单包分离固定偏移，按可辨识度与噪声收缩。R99 和原 R104 对照，四阶段按冻结 R88 同行比较。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:30:04+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:30:14+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:31:42+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:34:51+00:00", "status": "ANALYZED", "note": "VERIFIED。R105 四阶段 AUROC 78.99%、75.20%、75.78%、76.04%。26 台固定工作点正确接收 50.24%、未知拒识 74.17%、H 59.90%。与 R104 相比末轮净多接对两条，未知误收仍为 124 条，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:34:52+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R105 四阶段 AUROC 78.99%、75.20%、75.78%、76.04%。26 台固定工作点正确接收 50.24%、未知拒识 74.17%、H 59.90%。与 R104 相比末轮净多接对两条，未知误收仍为 124 条，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:34:52+00:00", "status": "ANALYZED", "note": "VERIFIED。R105 四阶段 AUROC 78.99%、75.20%、75.78%、76.04%。26 台固定工作点正确接收 50.24%、未知拒识 74.17%、H 59.90%。与 R104 相比末轮净多接对两条，未知误收仍为 124 条，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
