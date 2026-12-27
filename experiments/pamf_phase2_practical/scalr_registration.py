@@ -4,10 +4,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival, scalr_spectral, scalr_guard, scalr_subband, scalr_witness, scalr_cycle, scalr_coherent, scalr_endorse, scalr_periodic, scalr_revision, scalr_quorum
+from .milkr import scalr_admission, scalr_cohort, scalr_frontier, scalr_local, scalr_modulate, scalr_prefix, scalr_pressure, scalr_quantile, scalr_quality, scalr_resample, scalr_relative, scalr_wave, scalr_survival, scalr_spectral, scalr_guard, scalr_subband, scalr_witness, scalr_cycle, scalr_coherent, scalr_endorse, scalr_periodic, scalr_revision, scalr_quorum, scalr_rephase
 from .milkr.prior_fusion import head_columns
 
-BUDGETS = {'quorum':scalr_periodic.Bank,'revision':scalr_periodic.Bank,'periodic':scalr_periodic.Bank,'endorse':scalr_coherent.Bank,'coherent':scalr_coherent.Bank,'cycle':scalr_cycle.Bank,'witness':scalr_witness.Bank,'subband':scalr_subband.Bank,'guard':scalr_spectral.Spectral,'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
+BUDGETS = {'rephase':scalr_rephase.Bank,'quorum':scalr_periodic.Bank,'revision':scalr_periodic.Bank,'periodic':scalr_periodic.Bank,'endorse':scalr_coherent.Bank,'coherent':scalr_coherent.Bank,'cycle':scalr_cycle.Bank,'witness':scalr_witness.Bank,'subband':scalr_subband.Bank,'guard':scalr_spectral.Spectral,'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
            'survival':scalr_survival.Budget}
 RAW = ('prefix','relative','modulate',*BUDGETS)
 WAVE = ('wave',*RAW)
@@ -23,6 +23,7 @@ class Registration:
     corrections: tuple = ()
     waves: tuple = ()
     frontiers: tuple = ()
+    correct_old: bool = True
 
     @classmethod
     def start(cls, old_classes, mapped, labels, ids, *, path, version, fixed, readout):
@@ -38,7 +39,7 @@ class Registration:
         first = scalr_resample.Committee.fit(head) if readout=='admission' else None
         waves = (scalr_wave.Wave.append(head,iq,None),) if readout in WAVE else ()
         frontiers = (None,) if readout in BUDGETS else ()
-        if readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum'):
+        if readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase'):
             frontiers = (BUDGETS[readout].fit(head,waves[0]),)
         return cls((head,),(first,),readout,(None,) if readout in PRESSURE else (),waves,frontiers)
 
@@ -52,7 +53,7 @@ class Registration:
             raise ValueError('A matching policy directory is required')
         heads, policies, corrections, waves, frontiers = [], [], [], [], []
         decisions = frontier_dir if readout=='frontier' else budget_dir
-        if readout in BUDGETS and (n or readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum')) and decisions is None:
+        if readout in BUDGETS and (n or readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase')) and decisions is None:
             raise ValueError('Matching budget policy directory required')
         if readout in WAVE and wave_dir is None:
             raise ValueError('Waveform state directory required')
@@ -64,7 +65,7 @@ class Registration:
                 raise ValueError('The readout requires raw received records')
             if readout in BUDGETS:
                 frontiers.append(BUDGETS[readout].load(
-                    Path(decisions)/f"{'spectral' if readout=='guard' else readout}-{number}.npz",h) if number or readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum') else None)
+                    Path(decisions)/f"{'spectral' if readout=='guard' else readout}-{number}.npz",h) if number or readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase') else None)
             if len(h.names)!=6+number:
                 raise ValueError('State belongs to another stage')
             if not number and readout=='admission':
@@ -115,8 +116,8 @@ class Registration:
             waves += (scalr_wave.Wave.append(data,iq,waves[-1]),)
         frontiers = self.frontiers
         if self.readout in BUDGETS:
-            frontiers += (BUDGETS[self.readout].fit(data if self.readout in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum') else chain,waves[-1]),)
-        return Registration(chain,self.policies+(policy,),self.readout,corrections,waves,frontiers)
+            frontiers += (BUDGETS[self.readout].fit(data if self.readout in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase') else chain,waves[-1]),)
+        return Registration(chain,self.policies+(policy,),self.readout,corrections,waves,frontiers,self.correct_old)
 
     def predict_one(self,mapped):
         """A mapped observation is a dict with one batch row per frozen C4/C8 feature."""
@@ -129,7 +130,10 @@ class Registration:
             result = scalr_quality.predict_one(self.methods,states,mapped)
         elif self.readout in WAVE:
             states = tuple(zip(self.waves,self.policies,self.corrections,strict=True))
-            if self.readout=='quorum':
+            if self.readout=='rephase':
+                result = scalr_rephase.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),
+                                                   mapped,correct_old=self.correct_old)
+            elif self.readout=='quorum':
                 result = scalr_quorum.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)
             elif self.readout=='revision':
                 result = scalr_revision.predict_one(self.methods,tuple(zip(states,self.frontiers,strict=True)),mapped)

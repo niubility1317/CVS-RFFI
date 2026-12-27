@@ -102,7 +102,7 @@ class Bank(band.Bank):
                 maps.append(Mapping.fit(x,g[0],h.y,select))
         return cls(h.version,*coef,spec,tuple(maps))
 
-    def save(self,file):
+    def payload(self):
         extra = {}
         for i,op in enumerate(self.mappings):
             for key,v in (('delays',op.profile.delays),('window',op.profile.window),('basis',op.basis),
@@ -111,8 +111,11 @@ class Bank(band.Bank):
         s = self.spectral
         if s is not None:
             extra.update(phase=s.basis[0],amplitude=s.basis[1],sw=s.weights,sb=s.bias,scale=s.scale)
+        return dict(stage=self.stage,weights=self.weights,bias=self.bias,**extra)
+
+    def save(self,file):
         with file.open('xb') as stream:
-            np.savez_compressed(stream,stage=self.stage,weights=self.weights,bias=self.bias,**extra)
+            np.savez_compressed(stream,**self.payload())
 
     @classmethod
     def load(cls,file,h):

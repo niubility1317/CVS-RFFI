@@ -58,9 +58,10 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver') in ('quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
+    confirm = cfg.get('solver') in ('rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
     out = root/'results'
     out.mkdir(exist_ok=False)
+    repairs = []
     details, groups, pairs, costs, slices, device, shared = [], [], [], [], [], [], []
     for path in cfg['paths']:
         for u in cfg['units']:
@@ -81,9 +82,13 @@ def score(config):
                 spec = read(cap/'splits'/(row['split_id']+'.json'))
                 names = spec['registered_classes']
                 table, restricted, hit = {}, {}, {}
+                indices = None
                 for arm, file in row['files'].items():
                     with np.load(file, allow_pickle=False) as z:
                         q = z['query_indices']
+                        if cfg['primary']=='rephase':
+                            require(indices is None or np.array_equal(q,indices),'Reference query index order mismatch')
+                            indices = q
                         table[arm] = z['predicted_indices']
                         if n:
                             restricted[arm] = z['old_restricted_indices']
@@ -98,6 +103,28 @@ def score(config):
                     require((take>=0).all() and (y[take]<cut).all() and int((y<cut).sum())==len(take),
                             'Inconsistent common query')
                 stage = dict(ident, n=n)
+                if cfg['primary']=='rephase':
+                    if not n:
+                        origin = q.copy()
+                        start = {key:table[key].copy() for key in ('revision','phase_start')}
+                        require(np.array_equal(table['revision'],table['rephase']),'Changed R64 starting point')
+                    else:
+                        take0 = loc[origin]
+                        require((take0>=0).all() and (y[take0]<6).all()
+                                and int((y<6).sum())==len(take0),'Different six-class cohort')
+                        truth0 = y[take0]
+                        for arm in ('rephase','phase_off','phase_old','revision'):
+                            for key,base in start.items():
+                                for target,values in [('R',restricted[arm]),('C',table[arm])]:
+                                    new_pred = values[take0]
+                                    before,after = base==truth0,new_pred==truth0
+                                    repaired = (~before)&after
+                                    hurt = before&~after
+                                    repairs.append(dict(stage,arm=arm,origin=key,target=target,
+                                        count=len(base),fixed=int(repaired.sum()),broken=int(hurt.sum()),
+                                        kept=int((before&after).sum()),net=int(after.sum()-before.sum()),
+                                        to_new=int((before&(new_pred>=6)).sum()),
+                                        wrong_old=int((hurt&(new_pred<6)).sum())))
                 for arm, pred in table.items():
                     record = dict(stage, arm=arm)
                     m = metrics(y, pred, len(names))
@@ -135,7 +162,7 @@ def score(config):
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
                     for ref in (('identity','joint') if cold else ('R42','parallel','endorse','periodic','revision')
-                                if cfg['primary']=='quorum' else ('R42','parallel','endorse','periodic')
+                                if cfg['primary'] in ('quorum','rephase') else ('R42','parallel','endorse','periodic')
                                 if cfg['primary']=='revision' else ('R42','parallel','endorse','coherent')
                                 if cfg['primary']=='periodic' else ('R42','parallel','cycle','coherent')
                                 if cfg['primary']=='endorse' else ('R42','parallel','cycle','band_free')
@@ -166,7 +193,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('period_' if cfg['primary'] in ('periodic','revision','quorum') else
+                    prefix = ('adapt_' if cfg['primary']=='rephase' else 'period_' if cfg['primary'] in ('periodic','revision','quorum','rephase') else
                               'co_' if cfg['primary'] in ('endorse','coherent') else
                               'lag_' if cfg.get('solver') in ('cycle','confirm_cycle') else
                               'w_' if cfg.get('solver') in ('witness','confirm_witness') else
@@ -181,7 +208,7 @@ def score(config):
                         delta=macro(y,b,which)-macro(y,a,which),
                         added_delta=macro(y,b,range(cut,6+n))-macro(y,a,range(cut,6+n)) if n else None))
                 previous_q, prev, cut = q, table, 6+n
-    for name, data in [('units',details), ('retention',groups), ('paired',pairs), ('costs',costs),
+    for name, data in [('old_repair',repairs),('units',details), ('retention',groups), ('paired',pairs), ('costs',costs),
                        ('devices',device), ('slices',slices), ('heldout',shared)]:
         if data:
             csv_file(out, name+'.csv', data)
@@ -219,7 +246,7 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
-        if cfg['primary'] in ('periodic','revision','quorum'):
+        if cfg['primary'] in ('periodic','revision','quorum','rephase'):
             delta = {key:last[key]-matrix[20,'endorse'][key] for key in
                      ('B','old','new','H','added','historical','f1','floor','loss')}
             sensitivity = omit_each_tx(device,path,cfg['primary'])
@@ -227,13 +254,23 @@ def score(config):
             verdict[path].update(delta57=delta,omitted_h=sensitivity,
                 strict=bool(delta['H']>0 and min(delta['old'],delta['new'])>=0 and last['loss']<=5 and worst>0),
                 extend=bool(verdict[path]['P0'] and delta['old']>0 and delta['H']>0 and delta['new']>=-.5))
-            if cfg['primary'] in ('revision','quorum'):
+            if cfg['primary'] in ('revision','quorum','rephase'):
                 against = {key:last[key]-matrix[20,'periodic'][key] for key in delta}
                 verdict[path].update(delta60=against,extend=verdict[path]['extend'] and bool(against['loss']<0))
             if cfg['primary']=='quorum':
                 prev = {key:last[key]-matrix[20,'revision'][key] for key in delta}
                 verdict[path].update(delta64=prev,extend=bool(verdict[path]['P0'] and verdict[path]['strict']
                                      and prev['loss']<0 and prev['new']>=-.5))
+            if cfg['primary']=='rephase':
+                prev = {key:last[key]-matrix[20,'revision'][key] for key in delta}
+                effect = {key:last[key]-matrix[20,'phase_old'][key] for key in delta}
+                early = matrix[20,'phase_start']
+                v = verdict[path]
+                v.update(delta64=prev,shared_delta=effect,early_loss=early['loss'],
+                         negative=bool(last['loss']<0),negative_early=bool(early['loss']<0),
+                         transfer_pass=bool(v['heldout']>=1 and v['heldout_batch']>=-.5),
+                         extend=bool(v['P0'] and last['internal']<0 and prev['old']>0
+                                     and prev['H']>0 and prev['new']>=-.5))
         if cfg['primary'] in ('endorse','coherent'):
             baseline = matrix[20,'cycle']
             gains = {key:last[key]-baseline[key] for key in ('H','old','new','f1','floor','added','historical','loss')}
