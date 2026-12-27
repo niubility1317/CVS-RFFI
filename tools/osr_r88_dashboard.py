@@ -23,7 +23,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R86',86,'anchor_linked','局部相位参考'),
          ('R87',87,'six_linked','六路同模板偏相关'),
          ('R88',88,'align_joint','OSR 注册支持核对齐'),
-         ('R89',89,'named_plus','按提名直接验证')]
+         ('R89',89,'named_plus','按提名直接验证'),
+         ('R90',90,'named_linear','候选线性修正')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

@@ -23,18 +23,22 @@ def evaluate(cfg):
     days=np.array([v['day'] for v in truth['queries']])
     y=np.array([v['y'] for v in truth['queries']])
     out=[]
+    reference=cfg['branch_ref'] if cfg['predictive_model']=='named_support' else '20261226-phase2-osr-continual-wisig-s2026092701-r89'
     for n in cfg['stages']:
         with np.load(root/'osr'/f'pred-{n}.npz') as f, \
              np.load(root/'osr'/f'choices-{n}.npz') as g, \
-             np.load(runs/cfg['branch_ref']/'osr'/f'pred-{n}.npz') as control, \
+             np.load(runs/reference/'osr'/f'pred-{n}.npz') as control, \
              np.load(runs/cfg['classifier_ref']/'practical'/f'pred-{n}.npz') as head:
             require(all(np.array_equal(v['ids'],ids) and v['names'].tolist()==truth['roster'][:n]
                         for v in (head,control,g,f)),'Mismatched registration')
             pred=head['y']
             s=f['score']
             option=g['claims']
-            require('y' not in g and 'logits' not in g and np.array_equal(s[:,6:],option[np.arange(len(y)),pred])
+            require('y' not in g and 'logits' not in g and np.array_equal(s[:,-option.shape[2]:],option[np.arange(len(y)),pred])
                     and np.array_equal(s[:,5]>=0,control['score'][:,7]>=0),'Different candidate binding')
+            if cfg['predictive_model']=='named_tail':
+                require((s[:,6]<=s[:,5]+1.e-10).all() and (s[:,7]>=s[:,6]-1.e-10).all(),
+                        'Tail direction failed')
             winner=f['predictive'].mean(1).argmax(1)
             arms=f['arms'].tolist()
         for day in ['all',*np.unique(days)]:

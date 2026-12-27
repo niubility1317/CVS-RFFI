@@ -30,13 +30,15 @@ print(independent["arm"], options.shape, selected["arm"], selected["output"])
 
 示例用一条登记记录核对各入口，正式推理只需调用所选入口一次。若已计算 options，可直接按注册名与验证列取值，分数 ≥0 即接收。单独验证结果与候选验证结果可能不同。后者以 R88 给出的设备名选择相应分数，原始提名始终不改写。详见[四阶段实验与成本](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r89/report.md)。
 
+[OSR r90](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r90/report.md) 的 `experiments.osr.named_tail` 使用相同入口和专有状态，`verify_all` 返回每台三列分数。第一列与 r89 的主版一致，第二列放开负向修正，第三列为默认的双侧线性修正。两种新列均保留 `verify_one` 原 R76 判定。
+
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R89 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R90 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R89 的验证入口
+### R75 至 R90 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -57,6 +59,7 @@ print(independent["arm"], options.shape, selected["arm"], selected["output"])
 |[R87](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r87/report.md)|`six_response`|`six_linked`|六项原始偏相关同模板合并|
 |[R88](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r88/report.md)|`support_alignment`|`align_joint`|OSR r88 支持内非负核对齐|
 |[R89](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r89/report.md)|`named_support`|`named_plus`|按外部设备名验证，保留 R76 独立判定|
+|[R90](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r90/report.md)|`named_tail`|`named_linear`|按名验证增量的正、负方向限幅对照|
 
 ```python
 from pathlib import Path
