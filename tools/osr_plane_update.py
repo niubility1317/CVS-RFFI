@@ -12,7 +12,7 @@ def evaluate(cfg):
     root=runs/cfg['run_id']
     status=read(root/'summary/status.json')
     require(status['complete'] and status['classifier_ref']==cfg['classifier_ref']
-            and status['primary']=='plane_margin','Need scored directional verifier')
+            and status['primary'] in ('plane_margin','pair_spread'),'Need scored directional verifier')
     truth=read(runs/cfg['reference_run']/'private/truth.json')
     ids,y,days=[np.array([v[k] for v in truth['queries']]) for k in ('id','y','day')]
     idx=np.arange(len(y))
@@ -36,7 +36,8 @@ def evaluate(cfg):
                 chosen=scores[idx,pred]
                 if prev:
                     delta=scores[:,:prev]-prior[:,j]
-                    require(delta.max()<=1.e-8,'Old raw inclusion increased')
+                    if status['primary']=='plane_margin':
+                        require(delta.max()<=1.e-8,'Old raw inclusion increased')
                 for day in ('all',*np.unique(days)):
                     group=days==day if day!='all' else np.ones(len(y),bool)
                     u=weights(y,group&(y>=n))

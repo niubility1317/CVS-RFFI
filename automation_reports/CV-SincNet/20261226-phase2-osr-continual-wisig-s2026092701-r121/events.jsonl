@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:27:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:27:20+00:00", "status": "PLANNED", "note": "按中心连线对同机方差分解，与共享单位方向方差配对，检查 R88 的四阶段 AUROC、误拒和错认。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:27:34+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:27:49+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:28:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:30:36+00:00", "status": "ANALYZED", "note": "VERIFIED。方向方差版 AUROC 82.31%、75.98%、76.13%、76.17%。末轮 325 个设备对留包后方差变异系数中位数 33.96%。末轮比 R99 少接对 4 条，多误收 9 条。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:30:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。方向方差版 AUROC 82.31%、75.98%、76.13%、76.17%。末轮 325 个设备对留包后方差变异系数中位数 33.96%。末轮比 R99 少接对 4 条，多误收 9 条。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:30:37+00:00", "status": "ANALYZED", "note": "VERIFIED。方向方差版 AUROC 82.31%、75.98%、76.13%、76.17%。末轮 325 个设备对留包后方差变异系数中位数 33.96%。末轮比 R99 少接对 4 条，多误收 9 条。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
