@@ -42,6 +42,10 @@ elif STUDY=="PWB":
     import period_prior_fit
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-subspace-wisig-lora-m8-r01"
+elif STUDY=="VPR":
+    import projected_consistency as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-projected-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -50,6 +54,14 @@ else:
 def signature(side,k):
     if side not in b.SIDES or k not in q.KEYS:
         raise ValueError("Invalid probe trial")
+    if STUDY=="VPR":
+        return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                    parent=str(large.ROOT/side/q.PARENT/"final.pt"),
+                    cycle=str(b.RUNS/q.CYCLE/side/"CMX3"/"final.pt"),
+                    spectral=str(b.RUNS/q.SPECTRAL/side/"PWB1"/"final.pt"),
+                    seed=q.SEED+b.N[side],ridge=.002,scale=.15,cap=.02,
+                    target_reads=0,U_label_reads=0,f_updated=False,new_steps=0,
+                    source_only_diagnostics=300,forwards=5 if q.CONFIG[k][1] else 1)
     if STUDY=="PWB":
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),
@@ -98,6 +110,29 @@ def restore(side,k):
 
 def models_for(side):
     core = dev.backbone(side,q.PARENT).cuda().eval()
+    if STUDY=="VPR":
+        components = {}
+        for run,k,prefix in ((q.CYCLE,"CMX3","field."),(q.SPECTRAL,"PWB1","calibrator.")):
+            d = b.RUNS/run/side/k
+            info = b.read(d/"frozen.json")
+            if (info["parent_key"]!=q.PARENT or info["key"]!=k or info["side"]!=side
+                    or info["file_bytes"]!=(d/"final.pt").stat().st_size or info["target_reads"]
+                    or info["U_label_reads"] or info["f_updated"] or info["new_steps"]):
+                raise ValueError("Unverified source component")
+            state = torch.load(d/"final.pt",map_location="cpu",weights_only=True)
+            if not all(torch.equal(v.cpu(),state["backbone."+name]) for name,v in core.state_dict().items()):
+                raise ValueError("Both components must share this exact BTL1")
+            components[prefix] = {name[len(prefix):]:v for name,v in state.items() if name.startswith(prefix)}
+            if k=="CMX3":
+                vectors = state["vectors"]
+        field = q.cmx.cycle_field.Field(b.N[side])
+        prior = q.prior.Prior(b.N[side])
+        field.load_state_dict(components["field."],strict=True)
+        prior.load_state_dict(components["calibrator."],strict=True)
+        models = {k:q.Recovery(k,core,b.N[side],field,prior).cuda().eval().requires_grad_(False) for k in q.KEYS}
+        for model in models.values():
+            model.vectors.copy_(vectors)
+        return models
     if STUDY=="PWB":
         head = period_prior_fit.from_parent(side,core)
         return {k:q.Recovery(k,core,b.N[side],head).cuda().eval() for k in q.KEYS}
@@ -172,7 +207,7 @@ def freeze(side):
     rx = torch.tensor(which.tolist(),device="cuda")
     x = b.tensor(waves[ids])
     x = x/rms(x)
-    vectors = None if STUDY in ("SNG","CMX","PVS","PWB") else q.directions(b.N[side]).cuda()
+    vectors = None if STUDY in ("SNG","CMX","PVS","PWB","VPR") else q.directions(b.N[side]).cuda()
     results = []
     for view in b.VIEWS:
         if view=="clean":
@@ -182,7 +217,9 @@ def freeze(side):
             y,s = b.tensor(a[:,0]),b.tensor(a[:,1])
         parts = []
         for clean,obs,signal in zip(x.split(24),y.split(24),s.split(24),strict=True):
-            if STUDY in ("PVS","PWB"):
+            if STUDY=="VPR":
+                z,step,weight,scale,outs = q.measure(models[keys[0]],obs,keys)
+            elif STUDY in ("PVS","PWB"):
                 z = backbone(obs)
                 filtered,variance,weight = q.outputs(obs,models[keys[0]].calibrator,keys)
                 step,scale = filtered[keys[-1]]-obs,variance.sqrt()
@@ -245,7 +282,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB"):
+    if STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -261,7 +298,7 @@ def tasks():
 
 
 def required(stage,side):
-    if STUDY in ("CMX","PVS","PWB") and stage in ("fit","predict"):
+    if STUDY in ("CMX","PVS","PWB","VPR") and stage in ("fit","predict"):
         peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
         return max(5100 if side=="lora" else 3900,int(1.3*peak)+1800)
     return 8900 if side=="lora" else 5900
@@ -289,7 +326,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB"):
+            elif STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)

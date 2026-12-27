@@ -272,6 +272,8 @@ PEER_CYCLE_ARMS = tuple("NLM"+str(i) for i in range(4))
 SCREEN_ARMS += PEER_CYCLE_ARMS
 FIXED_BIAS_ARMS = tuple("FPR"+str(i) for i in range(4))
 SCREEN_ARMS += FIXED_BIAS_ARMS
+PROJECTED_ARMS = tuple("VPR"+str(i) for i in range(4))
+SCREEN_ARMS += PROJECTED_ARMS
 
 
 def positions(side, ordinal, count):
