@@ -264,6 +264,8 @@ CYCLE_BLEND_ARMS = tuple("CMX"+str(i) for i in range(4))
 SCREEN_ARMS += CYCLE_BLEND_ARMS
 SVD_FRONT_ARMS = tuple("PVS"+str(i) for i in range(4))
 SCREEN_ARMS += SVD_FRONT_ARMS
+PERIOD_PRIOR_ARMS = tuple("PWB"+str(i) for i in range(4))
+SCREEN_ARMS += PERIOD_PRIOR_ARMS
 
 
 def positions(side, ordinal, count):

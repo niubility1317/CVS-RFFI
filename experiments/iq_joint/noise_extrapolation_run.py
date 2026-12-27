@@ -37,6 +37,11 @@ elif STUDY=="PVS":
     import svd_front_fit
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-svdfront-wisig-lora-m8-r01"
+elif STUDY=="PWB":
+    import period_prior as q
+    import period_prior_fit
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-subspace-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -45,6 +50,13 @@ else:
 def signature(side,k):
     if side not in b.SIDES or k not in q.KEYS:
         raise ValueError("Invalid probe trial")
+    if STUDY=="PWB":
+        return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                    parent=str(large.ROOT/side/q.PARENT/"final.pt"),
+                    power=str(b.RUNS/q.POWER_RUN/side/"PVS3"/"final.pt"),power_steps=2400,
+                    target_reads=0,U_label_reads=0,f_updated=False,new_steps=0,
+                    source_only_diagnostics=300,forwards=1,seed=q.SEED,
+                    source_packets=3840,paired_channels=23040,observations=23040)
     if STUDY=="PVS":
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),
@@ -86,6 +98,9 @@ def restore(side,k):
 
 def models_for(side):
     core = dev.backbone(side,q.PARENT).cuda().eval()
+    if STUDY=="PWB":
+        head = period_prior_fit.from_parent(side,core)
+        return {k:q.Recovery(k,core,b.N[side],head).cuda().eval() for k in q.KEYS}
     if STUDY=="PVS":
         torch.manual_seed(q.SEED)
         head = q.Calibrator().cuda()
@@ -118,6 +133,8 @@ def prepare(side):
     x = b.tensor(source[:24 if side=="lora" else 256,0])
     ref,exact,_ = b.get_reader(side)
     models = models_for(side)
+    if STUDY=="PWB":
+        period_prior_fit.fit(side,models,True)
     if STUDY=="PVS":
         svd_front_fit.fit(side,models,True)
     answers = q.grouped(models,x)
@@ -139,7 +156,9 @@ def freeze(side):
     extra = {}
     if STUDY=="PVS":
         extra = svd_front_fit.fit(side,models,False)
-    fit_seconds = time.monotonic()-start if STUDY=="PVS" else 0.
+    if STUDY=="PWB":
+        extra = period_prior_fit.fit(side,models,False)
+    fit_seconds = time.monotonic()-start if STUDY in ("PVS","PWB") else 0.
     keys = q.KEYS
     refs = readers(side)
     guards = [FrozenStudy("FG04") for _ in refs]
@@ -153,7 +172,7 @@ def freeze(side):
     rx = torch.tensor(which.tolist(),device="cuda")
     x = b.tensor(waves[ids])
     x = x/rms(x)
-    vectors = None if STUDY in ("SNG","CMX","PVS") else q.directions(b.N[side]).cuda()
+    vectors = None if STUDY in ("SNG","CMX","PVS","PWB") else q.directions(b.N[side]).cuda()
     results = []
     for view in b.VIEWS:
         if view=="clean":
@@ -163,7 +182,7 @@ def freeze(side):
             y,s = b.tensor(a[:,0]),b.tensor(a[:,1])
         parts = []
         for clean,obs,signal in zip(x.split(24),y.split(24),s.split(24),strict=True):
-            if STUDY=="PVS":
+            if STUDY in ("PVS","PWB"):
                 z = backbone(obs)
                 filtered,variance,weight = q.outputs(obs,models[keys[0]].calibrator,keys)
                 step,scale = filtered[keys[-1]]-obs,variance.sqrt()
@@ -226,7 +245,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY in ("OPR","HPA","SNG","CMX","PVS"):
+    if STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -242,7 +261,7 @@ def tasks():
 
 
 def required(stage,side):
-    if STUDY in ("CMX","PVS") and stage in ("fit","predict"):
+    if STUDY in ("CMX","PVS","PWB") and stage in ("fit","predict"):
         peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
         return max(5100 if side=="lora" else 3900,int(1.3*peak)+1800)
     return 8900 if side=="lora" else 5900
@@ -270,7 +289,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY in ("OPR","HPA","SNG","CMX","PVS"):
+            elif STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
