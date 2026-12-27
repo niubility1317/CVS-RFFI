@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'scatter_pair' in arms:
+            if 'joint_pair' in arms:
+                from .named_views import recompute as views_claim,rules
+                expected=views_claim(ref,z,rules(state,n),p)
+            elif 'scatter_pair' in arms:
                 from .named_scatter import recompute as scatter_claim,rules
                 expected=scatter_claim(ref,z,rules(state,n),p)
             elif 'residual_pair' in arms:

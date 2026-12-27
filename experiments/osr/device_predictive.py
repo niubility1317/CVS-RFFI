@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_views':
+        from . import named_views as module
     elif version=='named_scatter':
         from . import named_scatter as module
     elif version=='named_overlap':

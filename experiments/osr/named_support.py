@@ -73,7 +73,7 @@ class Membership(partial.Membership):
                     output=name if margin>=0 else None,space=self.space,version=self.version)
 
 
-def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7)):
+def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7),space=SPACE):
     """Called by the launch owner only after all four independent tables have been written."""
     from .join_outputs import join_r88
     from experiments.pamf_phase2_practical.io import read,require
@@ -86,7 +86,7 @@ def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7)):
              np.load(head/f'pred-{n}.npz',allow_pickle=False) as f:
             idx,original=join_r88(g,f,sid,partial.ARMS)
             options=g['claims']
-            require(options.shape==(len(idx),n,len(arms)-len(controls)) and str(g['space'])==SPACE and len(g['names'])==n,
+            require(options.shape==(len(idx),n,len(arms)-len(controls)) and str(g['space'])==space and len(g['names'])==n,
                     'Unmatched independent decision table')
             selected=np.column_stack((original[:,controls],lookup(options,idx)))
             result={k:g[k] for k in ('ids','names','split','space','witness','evidence','predictive')}
