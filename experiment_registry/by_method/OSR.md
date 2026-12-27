@@ -79,6 +79,7 @@
 |设备方差收缩与同身份多视图预测 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r71/report.md)|
 |子带投影与设备中心子空间覆盖 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/report.md)|
 |新增设备的条件子带覆盖增量 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r73/report.md)|
+|按符号单调组合新增设备证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|
 |通用单包拒识 · LoRa Full 与 WiSig G10 源端持续注册|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/report.md)|
 |通用动态拒识 · 正负支持与新旧库优势|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md)|

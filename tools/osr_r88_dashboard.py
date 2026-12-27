@@ -7,7 +7,8 @@ SERIES='20261226-phase2-osr-continual-wisig-s2026092701-r'
 REFERENCE='20261227-phase2-osr-clean-r88-wisig-s2026092701-r01'
 METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','留设备预测比'),
          ('R71',71,'local_joint','设备方差与共同身份'),('R72',72,'dual_span','子带覆盖'),
-         ('R73',73,'conditional_gain','条件覆盖增量')]
+         ('R73',73,'conditional_gain','条件覆盖增量'),
+         ('R74',74,'signed_gain','按符号单调加权')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
@@ -69,7 +70,7 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 #headline{background:#143747;color:#e6f5f2;padding:16px;border-radius:9px;margin:16px 0}
 </style><main><header><small>WISIG　/　RX 1-20　/　PRACTICAL</small>
 <h1>持续注册后，哪些设备更容易被误拒？</h1>
-<p>域适应及增量注册固定使用 R88。五种拒识方法按同一批支持和查询配对，每次注册只增加合法的 5-shot 支持。</p></header>
+<p>域适应及增量注册固定使用 R88。各拒识方法按同一批支持和查询配对，每次注册只增加合法的 5-shot 支持。</p></header>
 <nav><label>已注册<select id="stage"><option>6</option><option>11</option><option>16</option><option selected>26</option></select></label>
 <label>分组<select id="scope"></select></label><label>重点方法<select id="method"></select></label>
 <label>趋势指标<select id="metric"></select></label></nav>

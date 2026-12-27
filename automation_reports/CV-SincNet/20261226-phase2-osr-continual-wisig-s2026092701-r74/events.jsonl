@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:46:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:48:17+00:00", "status": "PLANNED", "note": "登记三组符号修正、R67、R73 同包对照与新旧设备检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:49:30+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:49:44+00:00", "status": "RUNNING", "note": "VERIFIED。实测物理 GPU 0，CWD、命令、父子进程、日志增长及真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:50:25+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测独立评分，288 行分组，GPU 已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:51:57+00:00", "status": "ANALYZED", "note": "VERIFIED。R74 末轮 R 71.04%、A 49.68%、H 58.47%，正确损失 14.90 个百分点。相对 R73 新增多接对 3 条、历史少接对 28 条。仍有 122 条持续误收，未通过 P0。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:51:58+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。状态重载、R73 同包判定、三组修正、固定组及六版 R88 数据对齐均通过，已检查 2376 个跨轮选择。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:51:58+00:00", "status": "ANALYZED", "note": "VERIFIED。R74 末轮 R 71.04%、A 49.68%、H 58.47%，正确损失 14.90 个百分点。相对 R73 新增多接对 3 条、历史少接对 28 条。仍有 122 条持续误收，未通过 P0。", "evidence": ["results/metrics.csv"], "row_id": null}

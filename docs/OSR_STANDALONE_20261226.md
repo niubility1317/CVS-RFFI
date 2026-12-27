@@ -4,6 +4,12 @@
 
 [注册与提名入口](../experiments/osr/clean_r88.py)直接从 R88 原发布目录加载 neighbor（提交 7b9fa159），按 S0Q0 用未经恢复的支持与查询。在已冻结的 PAMF、C8 下先调用 Registration.start，以后只给 append 本批支持。独立拒识使用接收与 DURA 双路，加载 [R67 模块](../experiments/osr/cohort_offset.py) 的 Membership，逐条调用 `verify_one(feature, space=SPACE, arm="exact_offset")` 后再用 `attach` 接入身份。两侧单独建库，不需要上传地面逐条源特征或地面原始 IQ。
 
+## 策略和模型选择
+
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R74 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+
+两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
+
 ## 历史版本 R17B
 
 以下内容保留历史实现和原有证据。旧版 [SCALR R17B](PAMF_PHASE2_SCALR_CONTINUOUS_20261213.md) 仅供追溯。
