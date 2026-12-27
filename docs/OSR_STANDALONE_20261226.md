@@ -657,3 +657,27 @@ print(model.gate.counts, decision["arm"], decision["accepted"])
 上述登记向量仅作重载示范。实际在线特征来自当前物理记录，使用 r47 的 Frozen.features 提取。注册入口与 r49 调用方式一致，须使用 r50 的 Membership，首次传入 4×139 比较系数。既往版本的判定由可用注册前缀重建。新程序同样允许每批只加一台，此时留类校准中的空批次不贡献新的通过机会。单设备追加已做合成回归，实测增量仍为 5、5、10 台。
 
 [本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r50/report.md)的批量证据复用只用于加速研发。单包实测 328.15 ms 含前端与拒识，未计外置提名。16 次新增固定未知误收仍集中在 11→16 类，末轮已知损失超限。保留此版作连续注册对照。
+
+## r51 用既有统计量校正跨日波动
+
+[单包及注册入口](../experiments/osr/day_subspace.py)在星上使用原始与恢复路同一包的 55×320 特征。第一次注册时提供 r47 比较表以及地面已有统计量压缩出的方向和强度。后续只传上一版模型和新增设备的合法 5 条支持。地面只需已有聚合协方差和迹，无需原始样本或逐条源域特征。前端模型参照 r47 的 Frozen.features。每个注册库已包含重新加载所需的拒识参数，独立日期包只用于初始建库。
+
+```python
+from pathlib import Path
+import numpy as np
+from experiments.osr.day_subspace import Membership, SPACE, check
+
+base = Path("E:/type10-7/local_artifacts")
+root = base / "20261226-phase2-osr-continual-wisig-s2026092701-r51"
+basis = base / "20261226-phase2-osr-continual-wisig-s2026092701-r47" / "source-paired/basis.npz"
+with np.load(root / "day_axes.npz", allow_pickle=False) as gap, np.load(basis, allow_pickle=False) as source:
+    assert str(gap["space"]) == SPACE and int(gap["seed"]) == 2026092701
+    params = dict(axes=gap["axes"], strength=gap["strength"], table=source["table"])
+    check(params)
+model = Membership.load(root / "osr/state-26.npz")
+for k, v in params.items():
+    np.testing.assert_array_equal(model.gate.params[k], v)
+print(model.gate.counts, model.verify_one(model.gate.x[0,0], space=SPACE)["version"])
+```
+
+示例用已注册特征核对重载。首次调用 `Membership.register(names, ids, features, params=params, space=SPACE)`，后续使用 `previous=model` 并省去 params。判定时仅输入当前单包特征。参数包净载荷 826368 字节，压缩后 584590 字节，比较器另计。26 台时状态 10008176 字节。单包时延与数据口径见[四阶段实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r51/report.md)，闭集身份和成员判断的区别见[同包诊断](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r51/modules.md)。
