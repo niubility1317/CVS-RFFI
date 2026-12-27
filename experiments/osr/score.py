@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'double_center' in arms:
+            if 'angular_signature' in arms:
+                from .angular_signature import adjust as signature
+                expected=signature(ref,z,state[f'sig_cal_{n}'],state[f'sig_model_{n}'])
+            elif 'double_center' in arms:
                 from .angular_offset import adjust as center
                 expected=center(ref,z,state[f'cal_angle_{n}'],state[f'angle_bias_{n}'])
             elif 'angular_joint' in arms:
