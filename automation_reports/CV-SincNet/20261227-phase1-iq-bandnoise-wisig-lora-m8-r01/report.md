@@ -40,3 +40,12 @@ N607 VERIFIED。控制器 PID 2514720。归档对照及编译通过。已列出�
 |---|---:|---:|---:|---:|
 | wisig-fit-G0 | 2515198 | 5 | 406 | 444 |
 | lora-fit-G0 | 2521594 | 2 | 994 | 473 |
+| lora-predict-part0 | 2529916 | 2 | 1164 | 458 |
+| lora-predict-part2 | 2537897 | 4 | 1132 | 605 |
+| lora-predict-part4 | 2540392 | 6 | 1132 | 1043 |
+| lora-predict-part3 | 2544748 | 5 | 1132 | 1173 |
+| lora-predict-part5 | 2546775 | 2 | 1132 | 981 |
+
+## 完成记录
+
+N607 VERIFIED。SNG3 的开发面板受扰六景为 WiSig 79.4499%、LoRa 78.4917%，相对 BTL1 净正确数分别变化 +237、-185。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_SNG3.json)
