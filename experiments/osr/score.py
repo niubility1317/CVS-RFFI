@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'phase_slope' in arms:
+            if 'pamf_open' in arms:
+                from .named_ground import recompute as ground_claim,rules
+                expected=ground_claim(ref,z,rules(state,n),p)
+            elif 'phase_slope' in arms:
                 from .named_sensitivity import recompute as sensitivity_claim,rules
                 expected=sensitivity_claim(ref,z,rules(state,n),p)
             elif 'rank_vote' in arms:
@@ -943,11 +946,16 @@ def score(root,cfg):
              for p in cfg['paths']}
     if cfg.get('classifier')=='R88':
         costs['osr'] = read(root/'osr/complete.json')
-        write(out/'source.json',dict(model=cfg['verifier'],new_source_fit=False,
+        ground=cfg.get('predictive_model')=='named_ground'
+        record=dict(model=cfg['verifier'],new_source_fit=ground,
               source_iq=False,source_packet_features=False,frozen_table=cfg['axis_ref'],
               table_bytes=4448,bridge='frozen C8',support_only_metric=True,
               classifier='R88/neighbor',classifier_ref=cfg['classifier_ref'],
-              predictive_model=cfg.get('predictive_model')))
+              predictive_model=cfg.get('predictive_model'))
+        if ground:
+            record.update(source_iq_scope='Phase2 only',ground_L_s_iq=True,
+                          ground={arm:read(root/arm/'complete.json') for arm in ('pamf_metric','pamf_open')})
+        write(out/'source.json',record)
     elif cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive','precision','twins','calendar','calibration'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')

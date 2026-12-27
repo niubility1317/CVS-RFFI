@@ -24,6 +24,8 @@ def resolve(cfg):
         from . import device_predictive as module
     elif version=='named_contamination':
         from . import named_contamination as module
+    elif version=='named_ground':
+        from . import named_ground as module
     elif version=='named_sensitivity':
         from . import named_sensitivity as module
     elif version=='named_vote':

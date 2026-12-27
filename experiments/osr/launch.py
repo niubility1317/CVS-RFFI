@@ -19,6 +19,9 @@ CONFIG = sys.argv[1] if len(sys.argv)>1 else 'configs/osr_r01.json'
 CFG = read(CONFIG)
 RUN = CFG['run_id']
 ROOT = PROJECT/'runs'/RUN
+GROUND = CFG.get('predictive_model')=='named_ground'
+if GROUND:
+    QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
 JOBS = {}
 MUTEX = threading.Lock()
@@ -58,6 +61,8 @@ def claim(path,preferred):
                 fcntl.flock(guard,fcntl.LOCK_EX)
                 cards,apps = devices()
                 uid,free = cards[gpu]
+                if GROUND and any(j.get('gpu')==gpu for j in list(JOBS.values())):
+                    continue
                 pending = 0
                 for f in SHARED.glob('*.json'):
                     record = read(f)
@@ -93,7 +98,10 @@ def worker(path,preferred):
             module = 'source_pairs'
         if CFG.get('paired_clean'):
             module = 'separate_predict' if path=='osr' else 'clean_r88'
-        p = subprocess.Popen([sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG],env=env)
+        cmd=[sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG]
+        if GROUND and path in ('pamf_metric','pamf_open'):
+            cmd=[sys.executable,'-u','-m','experiments.pamf_ground.train',path]
+        p = subprocess.Popen(cmd,env=env)
         status(path,'RUNNING',gpu=gpu,pid=p.pid,uuid=uid)
         print('START',p.pid,path,gpu,flush=True)
         seen = False
@@ -128,6 +136,12 @@ def main():
     paired = CFG.get('paired_clean')
     if paired:
         subprocess.run([sys.executable,'-u','-m','experiments.osr.clean_pair','build',CONFIG],check=True)
+    if GROUND:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            source=[pool.submit(worker,task,i) for i,task in enumerate(('pamf_metric','pamf_open'))]
+            for job in source:
+                job.result()
+        print('BOTH_GROUND_MODELS_FROZEN',flush=True)
     standalone = CFG.get('verifier')=='standalone'
     with ThreadPoolExecutor(max_workers=1 if paired else 3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
