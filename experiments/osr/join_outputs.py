@@ -21,6 +21,20 @@ def join(g,f,split,arms=ARMS):
     return index[y],s
 
 
+def join_r88(g,f,split,arms):
+    """Join the frozen S0Q0 main decision, including SCALR's own tie breaking."""
+    ids,names,s = g['ids'],g['names'],g['score']
+    y = f['y']
+    require(set(f)=={'y','ids','names','split','arm'} and str(f['arm'])=='neighbor'
+            and len(set(ids))==len(ids) and len(set(names))==len(names)
+            and np.array_equal(ids,f['ids']) and np.array_equal(names,f['names'])
+            and str(g['split'])==str(f['split'])==split,'Different R88 episode or arm')
+    require(y.dtype.kind in 'iu' and y.shape==ids.shape and ((y>=0)&(y<len(names))).all()
+            and tuple(g['arms'])==arms and s.shape==(len(ids),len(arms)) and np.isfinite(s).all(),
+            'Malformed R88 decision or membership')
+    return y,s
+
+
 def classifier_root(root,cfg):
     return root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root
 
@@ -177,9 +191,17 @@ def verify_outputs(root,cfg):
     else:
         space,arms,groups = SPACE,ARMS,1
     records = {}
+    r88 = cfg.get('classifier')=='R88'
+    if r88:
+        require(cfg['paths']==['practical'] and cfg['input_path']=='S0Q0' and
+                cfg['r88_run']=='20261227-phase2-scalr-neighbor-mix03-s2026092701-r88' and
+                cfg['r88_commit']=='7b9fa1594d96b9d6394f2f081669e4c3a7d52959','Unexpected R88 source')
     for path in ['osr',*cfg['paths']]:
         a = read((root if path=='osr' else heads)/path/'complete.json')
-        require(a['path']==path and a['module']==(space if path=='osr' else VERSION)
+        if r88 and path!='osr':
+            release = root.parents[1]/'releases'/(cfg['r88_run']+'-release')
+            require(a['input_path']=='S0Q0' and a['release']==str(release),'Wrong R88 release')
+        require(a['path']==path and a['module']==(space if path=='osr' else 'R88/neighbor' if r88 else VERSION)
                 and a['model_seed']==cfg['seed'] and a['parent']==cfg['parent'] and not a['query_fit']
                 and not a['truth_read'] and [r['split'] for r in a['records']]==cfg['splits'],
                 'Missing or incompatible independent output')
@@ -194,6 +216,9 @@ def verify_outputs(root,cfg):
             names = g['names'].tolist()
             for path in cfg['paths']:
                 with np.load(heads/path/f'pred-{n}.npz',allow_pickle=False) as f:
+                    if r88:
+                        records[path,n] = join_r88(g,f,sid,arms)
+                        continue
                     require(str(f['version'])==VERSION and str(f['arm'])==('B_R' if n==6 else 'full')
                             and 'score' not in f,'Unexpected classifier')
                     records[path,n] = join(g,f,sid,arms)

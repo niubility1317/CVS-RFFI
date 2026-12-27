@@ -677,7 +677,9 @@ def score(root,cfg):
                        lost_correct=int((m&opening&~gate&hit).sum()),gained_correct=int((m&opening&gate&hit).sum())))
             last = n
     overlap,quality_rows,shared_rows,persistent = [],[],[],[]
-    for n in cfg['stages']:
+    # Only legacy classifiers have two independent sets of nominations.
+    dual = 'raw' in cfg['paths'] and 'dura' in cfg['paths']
+    for n in (cfg['stages'] if dual else []):
         r,rs = results['raw',n]
         d,ds = results['dura',n]
         if cfg.get('verifier') in ('quality','shared_negative','transition','cohort'):
@@ -774,7 +776,13 @@ def score(root,cfg):
     write(out/'pairs.json',pairs)
     costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
              for p in cfg['paths']}
-    if cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive','precision','twins','calendar','calibration'):
+    if cfg.get('classifier')=='R88':
+        costs['osr'] = read(root/'osr/complete.json')
+        write(out/'source.json',dict(model=cfg['verifier'],new_source_fit=False,
+              source_iq=False,source_packet_features=False,frozen_table=cfg['axis_ref'],
+              table_bytes=4448,bridge='frozen C8',support_only_metric=True,
+              classifier='R88/neighbor',classifier_ref=cfg['classifier_ref']))
+    elif cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive','precision','twins','calendar','calibration'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')
         if 'classifier_ref' in cfg:
