@@ -72,7 +72,11 @@ def observations(z):
     return x,np.stack((y,weights@y),axis=3)
 
 
-def calibration(K):
+def hull_match(s,probes,bank,cross,diag):
+    return Hull(bank,4).scores(cross,diag)
+
+
+def calibration(K,match_fn=hull_match):
     n=K.shape[1]//5
     ix=np.arange(n*5).reshape(n,5)
     positive,negative=[],[]
@@ -85,7 +89,7 @@ def calibration(K):
             bank=K[:,s][:,:,s]
             cross,diag=K[:,probes][:,:,s],K[:,probes,probes]
             z=partial.responses(band.fit(bank,4),cross,diag)
-            match=Hull(bank,4).scores(cross,diag)
+            match=match_fn(s,probes,bank,cross,diag)
             x,y=observations(np.concatenate((z,match),axis=1))
             item=np.concatenate((x,y.reshape(n,n-1,4)),axis=2)[np.arange(n),z[:,1].argmax(1)]
             positive.append(item[keep])
