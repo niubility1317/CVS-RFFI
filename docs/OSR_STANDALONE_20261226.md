@@ -855,3 +855,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 重载示例使用登记记录，实际开集联测使用独立跨日观测。[本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r61/report.md)附有分日分组比较。
+
+## r62 逐设备功放增量与身份边缘化
+
+[独立实现](../experiments/osr/identity_mixture.py)使用 r59 的时域与功放相关特征空间，逐条计算原加权模板分和功放相似度。每次注册保存 mix_N 两行参数，依次为无条件、条件计算。每行保存回归系数、同机和异机残差均值、合并方差和证据系数。主版在原功放动态余量上加入所有候选的对数加权证据。整条通路在外部身份提名之前完成。
+
+```python
+from pathlib import Path
+from experiments.osr.identity_mixture import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r62")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["mix_26"])
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例仅检查状态加载。联测使用独立当前观测。闭集提名仍由 R17B 提供。[逐项校准与实际结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r62/report.md)。
