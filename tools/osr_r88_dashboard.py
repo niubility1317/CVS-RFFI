@@ -55,7 +55,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R118',118,'taper_signed','交界系数方向'),
          ('R119',119,'local_radius','局部半径'),
          ('R120',120,'plane_margin','方向约束'),
-         ('R121',121,'pair_spread','方向方差')]
+         ('R121',121,'pair_spread','方向方差'),
+         ('R122',122,'rank_vote','逐包投票')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

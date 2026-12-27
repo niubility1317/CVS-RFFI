@@ -12,7 +12,7 @@ def evaluate(cfg):
     root=runs/cfg['run_id']
     status=read(root/'summary/status.json')
     require(status['complete'] and status['classifier_ref']==cfg['classifier_ref']
-            and status['primary'] in ('plane_margin','pair_spread'),'Need scored directional verifier')
+            and status['primary'] in ('plane_margin','pair_spread','rank_vote'),'Need scored directional verifier')
     truth=read(runs/cfg['reference_run']/'private/truth.json')
     ids,y,days=[np.array([v[k] for v in truth['queries']]) for k in ('id','y','day')]
     idx=np.arange(len(y))
@@ -28,15 +28,16 @@ def evaluate(cfg):
             z=f['predictive'][:,6:]
             yes=f['score'][:,-2:]>=0
             require(z.shape==(len(y),2,n) and np.isfinite(z).all(),'Missing local responses')
-            require(np.array_equal(z[:,0]>=0,z[:,1]>=0) and (z.max(2)>=0).all(),
-                    'Mismatch between the two directional signs')
+            if status['primary']!='rank_vote':
+                require(np.array_equal(z[:,0]>=0,z[:,1]>=0) and (z.max(2)>=0).all(),
+                        'Mismatch between the two directional signs')
             for j,arm in enumerate(f['arms'][-2:].tolist()):
                 scores=z[:,j]
                 peak=scores.max(1)
                 chosen=scores[idx,pred]
                 if prev:
                     delta=scores[:,:prev]-prior[:,j]
-                    if status['primary']=='plane_margin':
+                    if status['primary'] in ('plane_margin','rank_vote'):
                         require(delta.max()<=1.e-8,'Old raw inclusion increased')
                 for day in ('all',*np.unique(days)):
                     group=days==day if day!='all' else np.ones(len(y),bool)
@@ -46,6 +47,7 @@ def evaluate(cfg):
                         sel=mask&group
                         known=sel&(y<n)
                         stat=dict(n=n,arm=arm,day=day,role=role,count=int(sel.sum()),
+                            no_winner=int((sel&(peak<0)).sum()),no_winner_pass=int((sel&(peak<0)&yes[:,j]).sum()),
                             same_name=int((chosen[sel]>=0).sum()),known_count=int(known.sum()),
                             correct_side=int((scores[known,y[known]]>=0).sum()),
                             same_accepted=int(((chosen>=0)&yes[:,j]&sel).sum()),

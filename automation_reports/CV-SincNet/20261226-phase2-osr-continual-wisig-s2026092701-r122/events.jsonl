@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:32:46+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:32:46+00:00", "status": "PLANNED", "note": "保留 5-shot 全部支持，比较逐对连续距离差和次序胜率，按 R88 冻结提名与局部几何统计四阶段 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:32:59+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:33:17+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:34:19+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:36:16+00:00", "status": "ANALYZED", "note": "VERIFIED。次序投票四阶段 AUROC 82.19%、75.05%、76.04%、76.55%。20 列冻结分数共漏掉 121 条正确提名，误收 92 条未知，其中 56 条固定未知四阶段全体通过。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:36:17+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。次序投票四阶段 AUROC 82.19%、75.05%、76.04%、76.55%。20 列冻结分数共漏掉 121 条正确提名，误收 92 条未知，其中 56 条固定未知四阶段全体通过。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:36:17+00:00", "status": "ANALYZED", "note": "VERIFIED。次序投票四阶段 AUROC 82.19%、75.05%、76.04%、76.55%。20 列冻结分数共漏掉 121 条正确提名，误收 92 条未知，其中 56 条固定未知四阶段全体通过。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

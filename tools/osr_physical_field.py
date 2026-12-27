@@ -39,7 +39,7 @@ def evaluate(cfg,*,gap=False):
                             and np.array_equal(f['score'][:,:7]>=0,original['score'][:,[0,1,2,3,4,5,7]]>=0),
                             'Unpaired R104 fields or decision controls')
                 fields.extend(('split_power','split_closure'))
-            if cfg['predictive_model'] in ('named_hull','named_neighbor','named_repeat','named_boundary','named_taper','named_radius','named_plane','named_projected'):
+            if cfg['predictive_model'] in ('named_hull','named_neighbor','named_repeat','named_boundary','named_taper','named_radius','named_plane','named_projected','named_vote'):
                 old=runs/(cfg['run_id'].rsplit('-r',1)[0]+'-r99')
                 with np.load(old/'osr'/f'pred-{n}.npz') as original:
                     require(str(original['split'])==sid and np.array_equal(original['ids'],ids)
