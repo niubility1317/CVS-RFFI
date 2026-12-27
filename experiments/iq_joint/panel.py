@@ -276,6 +276,8 @@ PROJECTED_ARMS = tuple("VPR"+str(i) for i in range(4))
 SCREEN_ARMS += PROJECTED_ARMS
 CROSS_VIEW_ARMS = tuple("XCH"+str(i) for i in range(4))
 SCREEN_ARMS += CROSS_VIEW_ARMS
+CONSENSUS_BIAS_ARMS = tuple("CAG"+str(i) for i in range(4))
+SCREEN_ARMS += CONSENSUS_BIAS_ARMS
 
 
 def positions(side, ordinal, count):
