@@ -9,7 +9,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R71',71,'local_joint','设备方差与共同身份'),('R72',72,'dual_span','子带覆盖'),
          ('R73',73,'conditional_gain','条件覆盖增量'),
          ('R74',74,'signed_gain','按符号单调加权'),
-         ('R75',75,'role_mixture','旧组与新增组似然')]
+         ('R75',75,'role_mixture','旧组与新增组似然'),
+         ('R76',76,'partial_linked','同身份条件峰值')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

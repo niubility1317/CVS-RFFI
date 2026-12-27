@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:04:09+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:04:09+00:00", "status": "PLANNED", "note": "固定单台条件贡献、双核独立与同身份峰值及持续误收比较。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:04:16+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:04:31+00:00", "status": "RUNNING", "note": "VERIFIED。实际 GPU 0、进程与命令、工作目录、日志增长和无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:05:35+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:07:37+00:00", "status": "ANALYZED", "note": "VERIFIED。首三轮 H 增加 3.69、4.87、3.97 个百分点，末轮 58.32%，P0 未达。首批 658 条同峰误收中 615 条落在两台模板。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:07:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。状态重载、R67 复算、36 行一致性与 236 行模板分解、跨轮 3168 个交互组合已检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:07:38+00:00", "status": "ANALYZED", "note": "VERIFIED。首三轮 H 增加 3.69、4.87、3.97 个百分点，末轮 58.32%，P0 未达。首批 658 条同峰误收中 615 条落在两台模板。", "evidence": ["results/metrics.csv"], "row_id": null}
