@@ -36,7 +36,7 @@ class Geometry:
     separation: np.ndarray
 
     @classmethod
-    def fit(cls,gram,y):
+    def fit(cls,gram,y,*,embedding_weight=1.):
         # Phi is implicit. G = Phi Phi^T, W = I - Phi^T A Phi shrinks within-ID residuals.
         Y = np.eye(int(y.max())+1)[y]
         M = Y/Y.sum(0)
@@ -52,6 +52,7 @@ class Geometry:
         K = (K+K.T)/2
         # Fit a regularized one-hot embedding, retaining the orthogonal residual for rejection.
         ridge = solve(K+.1*I,Y,assume_a='pos')
+        ridge *= np.sqrt(embedding_weight)
         centers = M.T@K@ridge
         C = M.T@K@M
         P = C+centers@centers.T
@@ -168,7 +169,11 @@ def predict_one(chain,states,mapped,*,correct_old=True):
         raise ValueError('Only a single observation is allowed')
     key = 'exchange' if correct_old else 'exchange_off'
     result,local,raw,z,dist = infer(chain,states,mapped,only=key)
-    scores = result[key]
+    return single_result(chain,states,result[key],local,raw,z,dist,correct_old,
+                         'whitened_kernel_plus_ridge_v1')
+
+
+def single_result(chain,states,scores,local,raw,z,dist,correct_old,kind):
     h = chain[-1]
     winner = scores[0].argmax()
     d = dist[-1,0]
@@ -180,4 +185,4 @@ def predict_one(chain,states,mapped,*,correct_old=True):
                 margin=float(loc._margin(scores)[0]),cohort_stability=None if z is None else float(z[0]),
                 correct_old=correct_old,prototype_distances=d,prototype_rival=h.names[rival],
                 prototype_gap=float(d[rival]-d[winner]),prototype_separation=float(sep[winner,rival]),
-                prototype_kind='whitened_kernel_plus_ridge_v1')
+                prototype_kind=kind)
