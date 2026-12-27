@@ -15,8 +15,8 @@ def subset(f, i):
     return {k:v[i] for k,v in f.items()}
 
 
-def inner_step(f,y,ids,rule,chain):
-    """4-shot internal validation, rebuilding all ranks without the held record."""
+def inner_step(f,y,ids,rule,chain,*,shots=4):
+    """Internal validation on 3 or 4 physical rows per class; default reproduces K4."""
     old = chain[-1] if chain else None
     gain = loc.r13.gain
     if old is None:
@@ -29,8 +29,8 @@ def inner_step(f,y,ids,rule,chain):
         ids = old.ids+tuple(ids)
     v = loc.blocks(f)
     count = int(y.max())+1
-    if len(y)!=4*count:
-        raise ValueError('Expected exactly four training examples per class')
+    if shots not in (3,4) or len(y)!=shots*count or not np.all(np.bincount(y)==shots):
+        raise ValueError('Wrong number of inner training rows per class')
     z = np.empty((len(y),count,12))
     for tr,te in physical_folds(y,ids):
         z[te] = loc.Local.fit(v[tr],y[tr],'joint').predict(v[te])[0]

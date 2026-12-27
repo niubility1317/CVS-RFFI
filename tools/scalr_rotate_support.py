@@ -20,18 +20,23 @@ from tools.scalr_label_permutation import load_support
 from tools.scalr_pamf_branches import native_grams, reliability, mix
 
 
-def folds(y,ids,seed):
+def folds(y,ids,seed,*,shots=4):
     indices=np.stack([val for _,val in band.wave.physical_folds(y,ids)],axis=1)
     if seed:
         rng=np.random.default_rng(seed)
         indices=np.stack([rng.permutation(row) for row in indices])
-    for test in indices.T:
-        train=np.setdiff1d(np.arange(len(y)),test)
+    if indices.shape[1]!=5 or shots not in (3,4):
+        raise ValueError('Use exactly five eligible physical supports per class')
+    for j,test in enumerate(indices.T):
+        # The same item is held for scoring at K3 and K4. K3 also omits its cyclic neighbor.
+        excluded=test if shots==4 else np.r_[test,indices[:,(j+1)%5]]
+        train=np.setdiff1d(np.arange(len(y)),excluded)
+        assert np.all(np.bincount(y[train])==shots)
         assert not set(ids[train]) & set(ids[test])
         yield train,test
 
 
-def fit_episode(root,rx,seed):
+def fit_episode(root,rx,seed,*,shots=4):
     features,ids,fixed=load_support(root,rx)
     iq=features.pop('observed_iq')
     first=features['teacher_probs'].shape[1]
@@ -42,7 +47,7 @@ def fit_episode(root,rx,seed):
     labels=np.arange(len(ix))//5
     data={'classes':order,'y':labels,'teacher':features['teacher_probs'][ix]}
     filled=np.zeros(len(labels),int)
-    for tr,te in folds(labels,ids[ix],seed):
+    for tr,te in folds(labels,ids[ix],seed,shots=shots):
         filled[te]+=1
         def save(key,v):
             v=np.asarray(v)
@@ -56,8 +61,8 @@ def fit_episode(root,rx,seed):
         last=0
         for n in (first,first+5,first+10,len(order)):
             new=tr[(labels[tr]>=last)&(labels[tr]<n)]
-            item=held.inner_step(held.subset(features,ix[new]),labels[new],ids[ix[new]],fixed,chain)
-            assert len(item.y)==4*n and set(item.ids).isdisjoint(ids[ix[te]])
+            item=held.inner_step(held.subset(features,ix[new]),labels[new],ids[ix[new]],fixed,chain,shots=shots)
+            assert len(item.y)==shots*n and set(item.ids).isdisjoint(ids[ix[te]])
             chain.append(item)
             committees.append(band.parent.votes.Committee.fit(item) if last else None)
             w=band.wave.Wave.append(item,iq[ix[new]],w)
@@ -106,12 +111,13 @@ def fit_episode(root,rx,seed):
     return data
 
 
-def build(root,folder,rx,count,first=0):
+def build(root,folder,rx,count,first=0,*,shots=4):
     folder.mkdir(exist_ok=True,parents=True)
     for j in range(first,first+count):
-        dest=folder/f'{rx}_{j:03d}.npz'
+        prefix='k3_' if shots==3 else ''
+        dest=folder/f'{prefix}{rx}_{j:03d}.npz'
         with dest.open('xb') as f:
-            np.savez(f,**fit_episode(root,rx,j))
+            np.savez(f,**fit_episode(root,rx,j,shots=shots))
         print(dest.name,flush=True)
 
 
@@ -185,8 +191,11 @@ if __name__=='__main__':
     parser.add_argument('--count',type=int,default=13)
     parser.add_argument('--first',type=int,default=0,help='First rotation to build, only for --build')
     parser.add_argument('--accord',action='store_true',help='Compare R80 with R78 in the report')
+    parser.add_argument('--fit-shots',type=int,choices=(3,4),default=4,help='K3 stress fit or standard K4 internal fit')
     args=parser.parse_args()
+    if args.report and args.fit_shots!=4:
+        parser.error('Standard rotation reports require K4; use the stress comparison for K3')
     if args.report:
         report(args.cache,args.report,args.count,accord=args.accord)
     else:
-        build(args.root,args.cache,args.build,args.count,args.first)
+        build(args.root,args.cache,args.build,args.count,args.first,shots=args.fit_shots)

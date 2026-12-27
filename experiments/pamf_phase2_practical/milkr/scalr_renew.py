@@ -7,6 +7,7 @@ from . import scalr_concord as cc, scalr_prism as prism
 ex,core,band,loc=cc.ex,cc.core,cc.band,cc.loc
 NAMES=('renew_old','renew_rank','renew_gate','renew_off','renew_anchor','renew')
 ACCORD=('accord_guard','accord_new','accord_pair','accord_off','accord_anchor','accord')
+RECONCILE=('reconcile_rank','reconcile_credit','reconcile_delta','reconcile_off','reconcile_anchor','reconcile')
 DISTANCES=(*ex.DISTANCES,'native')
 
 
@@ -58,10 +59,11 @@ class Bank(cc.Bank):
 
 
 def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,dist,native,name):
-    confirm=name in ACCORD
+    reconcile=name in RECONCILE
+    confirm=reconcile or name in ACCORD
     if name not in NAMES and not confirm:
         raise ValueError('Unknown cohort renewal rule')
-    if name in ('renew_anchor','accord_anchor'):
+    if name in ('renew_anchor','accord_anchor','reconcile_anchor'):
         pooled=anchor
     args=(previous,base,prior,updated,local,phase,joint,teacher)
     mixed=.5*(pooled+anchor)
@@ -82,6 +84,15 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             if name!='accord_pair':
                 valid |= nominee==dist[-1][:,:initial].argmin(1)
             combined=np.where(valid[:,None],combined,primary)
+        if reconcile:
+            # Compare only two original identities. The source head has no columns for arrivals.
+            idx=np.arange(len(base))
+            original=base.argmax(1)
+            proposal=combined.argmax(1)
+            veto=(teacher[idx,original]>teacher[idx,proposal]) & (current[:,:initial].argmax(1)!=proposal)
+            combined=np.where(veto[:,None],base,combined)
+            if name=='reconcile_off':
+                combined=base
         old[:]=loc.center(combined)+old.max(1,keepdims=True)
     if name not in ('renew_old','renew_gate'):
         # Only refresh ranks within each new cohort, preserving both group peaks.
@@ -110,6 +121,16 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
         # On agreement use the confidence of the corresponding unmodified decision.
         bias+=np.tanh(loc._margin(previous))*((winner==p)&(aux==p))
         bias-=np.tanh(loc._margin(current[:,k:]))*((winner==q)&(aux==q))
+    if reconcile and name!='reconcile_rank':
+        # Extra credit uses the confidence of the corrected decision, never that of the displaced identity.
+        revised=(p<initial)&(p!=original)&(winner==p)&(aux==p)
+        bias+=np.tanh(loc._margin(out[:,:initial]))*revised
+        if name!='reconcile_credit':
+            # When rank correction was vetoed, keep the signed cross-group evidence.
+            # The R74 disagreement term and this contrast are mutually exclusive.
+            keep=veto&(p==original)&(~ready)
+            signal=pooled-anchor if name=='reconcile_delta' else pooled
+            bias+=np.tanh(signal[i,p]-signal[i,q])*keep
     out[:,:k]+=bias[:,None]
     return out
 
@@ -118,7 +139,7 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
     if controls:
         raise ValueError('Use matched reference predictions')
     x=core.wave.project(f['observed_iq'])
-    family={'renew':NAMES,'accord':ACCORD}[primary]
+    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE}[primary]
     keys=family if only is None else (only,)
     features=prism.pamf(f)
     for j,(updated,_,local,distance,z,_,cross) in enumerate(band.stages(chain,states,f)):
@@ -138,7 +159,7 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
         native=op.spaces[2].distances(np.tensordot(op.native_weights,latent,axes=1))[-1]
         if j:
             for key in keys:
-                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor') else dist
+                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor','reconcile_anchor') else dist
                 result[key]=advance(result[key],base,prior,updated,local,ph,joint,f['teacher_probs'],
                                     pooled,anchor,use,native,key)
     if only is None:

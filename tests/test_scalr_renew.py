@@ -12,16 +12,16 @@ from tests.test_milkr_adaptive_residual import example, fixed
 from tests.test_scalr_incremental import take
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.RENEW_ARMS),('accord',c.ACCORD_ARMS),('reconcile',c.RECONCILE_ARMS)])
 def test_matched_raw_only(primary,arms):
     root=Path(__file__).resolve().parents[1]/'configs'
     load=lambda key:json.loads((root/f'pamf_phase2_scalr_{key}_20261227.json').read_text())
     for suffix in ('','fresh_'):
         cfg=json.loads((root/f'pamf_phase2_scalr_{suffix}{primary}_20261227.json').read_text())
-        ref=load(suffix+'concord')
+        ref=load(suffix+('accord' if primary=='reconcile' else 'concord'))
         assert cfg['reference_run']==ref['run_id'] and cfg['units']==ref['units']
         c.check_plan(cfg)
-        assert run.arms(cfg)==arms and len(arms)==39
+        assert run.arms(cfg)==arms and len(arms)==(46 if primary=='reconcile' else 39)
         for change in [dict(paths=['S1Q1']),dict(restoration=True),dict(shots=10),dict(seed=0),
                        dict(reference_run='other'),dict(committee_support='other'),dict(primary='periodic')]:
             with pytest.raises(ValueError):
@@ -31,13 +31,13 @@ def test_matched_raw_only(primary,arms):
 def test_conserved_transfer_and_unchanged_earlier_controls():
     from experiments.pamf_phase2_practical.scalr_shared_score import transfer_rows,cohort_rows
     y=np.tile(np.arange(26),2)
-    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS):
+    for arms in (c.PRISM_ARMS,c.RENEW_ARMS,c.ACCORD_ARMS,c.RECONCILE_ARMS):
         t={k:y.copy() for k in arms}
         s={k:y%6 for k in arms}
-        key='accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
+        key='reconcile' if arms==c.RECONCILE_ARMS else 'accord' if arms==c.ACCORD_ARMS else 'renew' if arms==c.RENEW_ARMS else 'prism'
         t[key][0]=20
         t[key][1]=s[key][1]=2
-        contrast={'renew':'renewal','accord':'verified','prism':'branches'}[key]
+        contrast={'reconcile':'risk','renew':'renewal','accord':'verified','prism':'branches'}[key]
         a={r['contrast']:r for r in transfer_rows({},t,s,y)}
         assert a[contrast]['net']==pytest.approx(-100/6)
         assert a[contrast]['rank']==pytest.approx(-100/12)
@@ -69,6 +69,46 @@ def test_disjoint_margin_and_winner_agreement():
         np.testing.assert_allclose(c.renew.loc.center(out[disagree,sel]),c.renew.loc.center(plain[disagree,sel]))
 
 
+def test_physical_stress_folds():
+    from tools.scalr_rotate_support import folds
+    y=np.arange(130)//5
+    ids=np.array([str(i) for i in range(len(y))])
+    held=[]
+    for (tr,te),(short,same) in zip(folds(y,ids,12),folds(y,ids,12,shots=3),strict=True):
+        assert np.array_equal(te,same) and set(short)<set(tr)
+        assert not set(tr)&set(te) and np.all(np.bincount(y[short])==3)
+        held.extend(te)
+    assert sorted(held)==list(range(len(y)))
+    with pytest.raises(ValueError):
+        list(folds(y,np.repeat('duplicate',130),12,shots=3))
+
+
+def test_reconcile_only_reverts_a_disputed_old_winner():
+    rng=np.random.default_rng(82)
+    prev,base=rng.normal(size=(420,11)),rng.normal(size=(420,6))
+    z,l,j,a,b=rng.normal(size=(5,420,16))
+    ph=rng.normal(size=(2,420,16))
+    geom=rng.uniform(size=(4,420,16))
+    native=rng.uniform(size=(420,16))
+    teacher=rng.uniform(size=(420,6))
+    args=(prev,base,base.argmax(1),z,l,ph,j,teacher,a,b,geom,native)
+    ref=c.renew.advance(*args,'accord')
+    full=c.renew.advance(*args,'reconcile')
+    left=base.argmax(1)
+    right=ref[:,:6].argmax(1)
+    i=np.arange(len(left))
+    veto=(teacher[i,left]>teacher[i,right])&((z+ph.mean(0)+j)[:,:6].argmax(1)!=right)
+    assert 0<veto.sum()<len(veto)
+    np.testing.assert_array_equal(full[:,:6].argmax(1),np.where(veto,left,right))
+    rank=c.renew.advance(*args,'reconcile_rank')
+    credit=c.renew.advance(*args,'reconcile_credit')
+    np.testing.assert_allclose(full[:,11:],ref[:,11:])
+    np.testing.assert_allclose(full[~veto],credit[~veto])
+    assert np.ptp((full-rank)[:,:11],axis=1).max()<1e-10
+    assert abs(full-rank).max()<=1+1e-10
+    np.testing.assert_allclose(credit[veto],rank[veto])
+
+
 def test_additive_nomination_and_exclusive_alternative():
     rng=np.random.default_rng(80)
     prev,base=rng.normal(size=(500,11)),rng.normal(size=(500,6))
@@ -94,7 +134,7 @@ def test_additive_nomination_and_exclusive_alternative():
         np.testing.assert_allclose(c.renew.loc.center(values[:,sel]),c.renew.loc.center(expected),atol=1e-10)
 
 
-@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD)])
+@pytest.mark.parametrize('primary,arms',[('renew',c.renew.NAMES),('accord',c.renew.ACCORD),('reconcile',c.renew.RECONCILE)])
 def test_frozen_prefix_and_single_prediction(tmp_path,primary,arms):
     rng=np.random.default_rng(52)
     f=dict(example(451,130),observed_iq=rng.normal(size=(130,2,256)))
