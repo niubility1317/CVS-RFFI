@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:57:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:57:02+00:00", "status": "PLANNED", "note": "锁定双组排除实验、历史与新增正确接收、全程未知及持续误收判据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:57:09+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:57:27+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0 子进程 2877035、工作目录、命令行、日志增长与真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:58:12+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:00:41+00:00", "status": "ANALYZED", "note": "VERIFIED。R75 末轮历史多接对 22 条、本批少接对 20 条，固定未知误收比 R74 增加 36 条。H 55.86%，P0 未达。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:00:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R67 与 R74 复算、四个状态、跨日三组分量、连续与反复误收及设备重采样已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:00:42+00:00", "status": "ANALYZED", "note": "VERIFIED。R75 末轮历史多接对 22 条、本批少接对 20 条，固定未知误收比 R74 增加 36 条。H 55.86%，P0 未达。", "evidence": ["results/metrics.csv"], "row_id": null}
