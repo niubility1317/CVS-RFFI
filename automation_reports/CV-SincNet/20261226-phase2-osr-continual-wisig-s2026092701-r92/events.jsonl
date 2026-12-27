@@ -1,0 +1,8 @@
+{"at": "2026-12-27T10:52:05+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T10:52:06+00:00", "status": "PLANNED", "note": "SCALR R88，比较 R89、R91 和已知正确与已知错认的混合似然。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:52:15+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:52:29+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:53:18+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:54:50+00:00", "status": "ANALYZED", "note": "VERIFIED。与 R91 共享协方差的三角色建模已实测，末轮 H 58.33%，正确损失 16.35 个百分点，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:54:50+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段候选表、无提名接口、两种原版对照、36 行成分诊断与 288 行评分已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:54:51+00:00", "status": "ANALYZED", "note": "VERIFIED。与 R91 共享协方差的三角色建模已实测，末轮 H 58.33%，正确损失 16.35 个百分点，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
