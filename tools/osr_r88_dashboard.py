@@ -16,7 +16,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R79',79,'profile_gap','共同身份峰值差'),
          ('R80',80,'temporal_both','包内时间关系'),
          ('R81',81,'angular_joint','双核同机角度'),
-         ('R82',82,'double_center','双侧角度校正')]
+         ('R82',82,'double_center','双侧角度校正'),
+         ('R83',83,'angular_signature','整库角度响应')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

@@ -6,11 +6,11 @@
 
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R82 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R83 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R82 的验证入口
+### R75 至 R83 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，单包判定后再附上 R88 的提名。
 
@@ -24,6 +24,7 @@
 |[R80](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r80/report.md)|`temporal_gram`|`temporal_both`|时域与功放的包内时间关系|
 |[R81](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r81/report.md)|`angular_depth`|`angular_joint`|频带与 PAMF 双核的同设备角度|
 |[R82](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r82/report.md)|`angular_offset`|`double_center`|模板与当前单包的双侧角度校正|
+|[R83](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r83/report.md)|`angular_signature`|`angular_signature`|本机增量和整库角度向量匹配|
 
 ```python
 from pathlib import Path

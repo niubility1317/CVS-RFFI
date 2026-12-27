@@ -2,7 +2,7 @@
 
 本阶段定位 **26 类下“已知但提名错误”与“未注册”的混淆**，并检验在同条查询上限制注册后新增误收的办法。当前 [独立拒识器](OSR_STANDALONE_20261226.md) 在没有身份提名时完成判定。域适应与注册现用 SCALR R88。[R88 配对联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)单列。此前的 R17B、R42 与 R20 均保留原始版本。结论来自已曝光的单接收机开发面板。P0 仍未通过。
 
-[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R82。完整指标按日期和六种场景分别列出。
+[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R83。完整指标按日期和六种场景分别列出。
 
 [历史交互总表](OSR_DEVELOPMENT_20261226.html) 按原始受扰、双路 DURA、日期、信道和注册阶段查看。各行的 B、C、A、R、H、AUROC 和 OSCR 使用同一模型和同一工作点。表中正确接收是全体已知里既接受又认对的比例。
 
@@ -675,3 +675,9 @@ R88 固定，R79 用两路独立首选总分与共同身份最优总分的差，
 [报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r82/report.md) · [改判与首选变化](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r82/results/centering.csv)
 
 只用注册支持估计模板偏移，再扣除当前单包的全库共同偏移。末轮已知的独立角度首选正确率 30.05%→51.68%。未知首选从集中于 1.71 台有效模板分散到 12.95 台。原有 363 条指向 11-7 的记录转走 343 条，其中仍有 91 条获准接收。H 相对 R67 在前三轮提高 5.18、4.39、3.20 个百分点，末轮下降 2.04 个百分点。固定未知最后一次多误收 11 条，未过 2 个百分点上限。下一步测量每个模板本机相对异机的正常增量。
+
+## r83 角度响应匹配与同提名误收
+
+[报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r83/report.md) · [同名配对](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r83/results/claimed_pairs.csv) · [单调判定下界](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r83/results/dominance.csv)
+
+完整响应在 26 台时 H 为 56.23%，全程未知 11-20 的 48 条全部放行。对 R88 同一提名的正确设备，全部未知共有 15267 对可比记录。11-20→8-3 的 R83 分数使已知仅胜 19.5%，同提名的频带偏相关却有 64.9%。7-14→20-12 的 12 项证据合并日期后全低于 50%。单包同时核验同一候选可能保留部分原始信息，但仍需找出能区分高度相似设备的新证据。已有 120 列做逐坐标单调组合，即使各 R88 提名分别设规则，满足已知两项要求时也至少误收 90 条，远超 48 条。

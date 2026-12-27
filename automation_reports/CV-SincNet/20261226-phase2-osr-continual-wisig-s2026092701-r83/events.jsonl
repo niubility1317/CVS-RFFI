@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:53:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:53:48+00:00", "status": "PLANNED", "note": "预登记 R82 同分对照、本机角度增量以及完整的整库响应匹配，R88 固定。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:53:54+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:54:04+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:54:52+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:56:57+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 末轮已知接收 70.83%，未知拒识 62.71%，正确损失 13.62 个百分点。完成 15267 对同一提名诊断，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:56:58+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。288 行独立评分、36 行响应归因、928 行同名配对分组与 72 行冲突分析通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:56:58+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 末轮已知接收 70.83%，未知拒识 62.71%，正确损失 13.62 个百分点。完成 15267 对同一提名诊断，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
