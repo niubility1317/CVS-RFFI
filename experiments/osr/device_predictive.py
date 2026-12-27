@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='angular_offset':
+        from . import angular_offset as module
     elif version=='angular_depth':
         from . import angular_depth as module
     elif version=='temporal_gram':
