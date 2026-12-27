@@ -43,3 +43,9 @@ N607 VERIFIED。控制器 PID 2619098。归档对照及编译通过。已列出�
 | lora-fit-G0 | 2619890 | 1 | 852 | 438 |
 | wisig-predict-part5 | 2622678 | 0 | 692 | 477 |
 | wisig-predict-part6 | 2622827 | 0 | 692 | 477 |
+
+[五折估计与实际纠回、重失、误伤](calibration.md) · [WiSig 与 CMX3 的同包重叠](joint_wisig.csv)
+
+## 完成记录
+
+N607 VERIFIED。FPR3 的开发面板受扰六景为 WiSig 78.8502%、LoRa 79.1472%，相对 BTL1 净正确数分别变化 -972、+51。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_FPR3.json)
