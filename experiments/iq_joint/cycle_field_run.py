@@ -24,10 +24,16 @@ elif STUDY=="XCH":
     import crossview_cycle as q
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-crossview-wisig-lora-m8-r01"
+elif STUDY=="MGD":
+    import multi_guide as q
+    import probe_views
+    from reader_transfer_run import readers,order,SEEDS
+    from frozen_guide_run import FrozenStudy
+    ROOT = b.RUNS/"20261227-phase1-iq-dualguide-wisig-lora-m8-r01"
 else:
     raise ValueError("Unknown cycle-field study")
 SEED,STEPS = 2026122401,4800
-PAIRED_READOUT = STUDY in ("NLM","XCH")
+PAIRED_READOUT = STUDY in ("NLM","XCH","MGD")
 
 
 def signature(side,k):
@@ -35,12 +41,16 @@ def signature(side,k):
         raise ValueError("Wrong training objective")
     if PAIRED_READOUT:
         direct_key = q.group_keys(int(q.CONFIG[k][0]))[-1]
+        extra = {}
+        if STUDY=="MGD":
+            seeds = [SEEDS[i] for i in order(side)]
+            extra = dict(guides=seeds[:2],diagnostic_only=seeds[-1])
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                     packets=4800,source_observations=62400,noise_pairs=28800,
                     target_reads=0,U_label_reads=0,f_updated=False,steps=STEPS,
                     new_steps=STEPS if k==direct_key else 0,fit_key=direct_key,
-                    forwards=5 if q.CONFIG[k][1] else 1)
+                    forwards=5 if q.CONFIG[k][1] else 1,**extra)
     return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                 parent=str(large.ROOT/side/q.PARENT/"final.pt"),seed=SEED,
                 packets=4800,source_observations=62400,noise_pairs=28800,
@@ -85,7 +95,7 @@ def verify_source(side,item,net,ref,transform):
 
 
 @torch.no_grad()
-def held(side,net,reader,exact):
+def held(side,net,reader,exact,additional=()):
     ids = b.held_ids(side)
     if len(ids)!=300 or len(np.unique(ids))!=300:
         raise ValueError("Wrong U diagnostic population")
@@ -98,11 +108,18 @@ def held(side,net,reader,exact):
         if obs.shape!=x.shape:
             raise ValueError("Incomplete held source draws")
         rows = []
+        aux = []
         for y,clean in zip(obs.split(24),x.split(24),strict=True):
             target = decide(reader,exact(clean),side)
             data = q.parts(net.backbone,y)
             z = data[-1]
             out = net.recover(data)
+            if additional:
+                matches = []
+                for _,model,encode,_ in additional:
+                    label = decide(model,encode(clean),side)
+                    matches.extend((decide(model,encode(z),side)==label,decide(model,encode(out),side)==label))
+                aux.append(torch.stack(matches,1))
             def counts(w):
                 p = decide(reader,exact(w),side)
                 u = q.align(w/q.rms(w),clean) if STUDY=="CGR" else q.match(w/q.rms(w),clean,z)
@@ -122,6 +139,9 @@ def held(side,net,reader,exact):
                          parent_error=float(values[:,2].mean()),new_error=float(values[:,3].mean()))
         if PAIRED_READOUT:
             report[v]["gain_lossRepair_lossJoint"] = values[:,4:].sum(0).int().tolist()
+        if additional:
+            counts = torch.cat(aux).sum(0).reshape(-1,2).tolist()
+            report[v]["additional"] = {str(t[0]):val for t,val in zip(additional,counts,strict=True)}
         print("HELD",v,report[v],flush=True)
     return report
 
@@ -135,9 +155,22 @@ def fit(side,g,smoke=False):
     rng = torch.Generator().manual_seed(SEED)
     net = q.Recovery(keys[-1],parent,b.N[side]).cuda()
     net.backbone.eval().requires_grad_(False)
-    ref,exact,transform,guard = direct.bank.first.frozen_reader(side)
-    def reader(t):
-        return b.forward(ref,transform(t),side)
+    if STUDY=="MGD":
+        original = readers(side)
+        _,ref,exact,transform = original[0]
+        checks = []
+        for _,model,_,_ in original:
+            guard = FrozenStudy("FG04")
+            guard.begin_reader(model)
+            checks.append((guard,model))
+        def closure(model,encode):
+            return lambda t:b.forward(model,encode(t),side)
+        reader = [closure(model,encode) for _,model,_,encode in original[:2]]
+    else:
+        ref,exact,transform,guard = direct.bank.first.frozen_reader(side)
+        checks = [(guard,ref)]
+        def reader(t):
+            return b.forward(ref,transform(t),side)
     opt = torch.optim.AdamW(net.field.parameters(),lr=.00035,weight_decay=.001,fused=True)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt,STEPS,eta_min=.00001)
     history,steps = [],0
@@ -175,7 +208,8 @@ def fit(side,g,smoke=False):
                                 torch.testing.assert_close(candidate(test[:1]),result[candidate.key][:1],
                                                            rtol=.001,atol=.001)
                                 decide(ref,exact(result[candidate.key]),side)
-                    guard.end_reader(ref)
+                    for check,model in checks:
+                        check.end_reader(model)
                     if any(p.grad is not None for p in net.backbone.parameters()):
                         raise ValueError("Backbone updated")
                     print("REAL_CHECKPOINT_NO_QUERY_PASS",side,g,flush=True)
@@ -189,10 +223,12 @@ def fit(side,g,smoke=False):
     if PAIRED_READOUT:
         alt = q.Recovery(keys[0],parent,b.N[side]).cuda().eval().requires_grad_(False)
         alt.load_state_dict(net.state_dict(),strict=True)
-        diagnostics = {m.key:held(side,m,ref,exact) for m in (net,alt)}
+        additional = original[1:] if STUDY=="MGD" else ()
+        diagnostics = {m.key:held(side,m,ref,exact,additional) for m in (net,alt)}
     else:
         diagnostics = held(side,net,ref,exact)
-    guard.end_reader(ref)
+    for check,model in checks:
+        check.end_reader(model)
     net.cpu()
     for k in keys:
         d = ROOT/side/k
