@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_change':
+        from . import named_change as module
     elif version=='named_views':
         from . import named_views as module
     elif version=='named_scatter':
