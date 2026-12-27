@@ -18,7 +18,8 @@ def run(path,config):
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
-    versioned = cfg['verifier']=='versioned_admission'
+    propensity = cfg['verifier']=='template_exposure'
+    versioned = propensity or cfg['verifier']=='versioned_admission'
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
@@ -63,6 +64,12 @@ def run(path,config):
             from .identity_guard import Membership,SPACE,ARMS,extract,summary as read_day
         elif day:
             from .day_subspace import Membership,SPACE,ARMS,extract,summarize
+        elif propensity:
+            from .template_exposure import Membership,SPACE,ARMS,extract,cached_evidence
+            frozen = read(root.parent/cfg['axis_ref']/'osr/complete.json')
+            require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
+                    and not frozen['query_fit'] and frozen['parent']==cfg['parent']
+                    and frozen['model_seed']==cfg['seed'],'Wrong blind r47 evidence')
         elif versioned:
             from .versioned_admission import Membership,SPACE,ARMS,extract,cached_evidence
             frozen = read(root.parent/cfg['wccn_ref']/'osr/complete.json')
