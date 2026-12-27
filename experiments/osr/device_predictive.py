@@ -24,6 +24,8 @@ def resolve(cfg):
         from . import device_predictive as module
     elif version=='named_contamination':
         from . import named_contamination as module
+    elif version=='named_projected':
+        from . import named_projected as module
     elif version=='named_plane':
         from . import named_plane as module
     elif version=='named_radius':
