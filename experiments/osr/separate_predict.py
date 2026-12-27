@@ -23,7 +23,8 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    orbit = cfg['verifier']=='orbit_kernel'
+    bilinear = cfg['verifier']=='branch_correlation'
+    orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
@@ -56,6 +57,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif bilinear:
+            from .branch_correlation import Membership,SPACE,ARMS,extract,encode
         elif orbit:
             from .orbit_kernel import Membership,SPACE,ARMS,extract,encode
         elif family:
@@ -268,10 +271,16 @@ def run(path,config):
                         before,after = ref['evidence'][:,:n],ref['evidence'][:,3*n:4*n]
                         s,h = state.gate.margins(before,after),np.column_stack((before,after))
             else:
-                parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
-                s,h = [np.concatenate(v) for v in zip(*parts)]
+                if bilinear:
+                    parts=[state.gate.trace(qfeat[i:i+128]) for i in range(0,len(qids),128)]
+                    s,h,witness=[np.concatenate(v) for v in zip(*parts)]
+                else:
+                    parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
+                    s,h = [np.concatenate(v) for v in zip(*parts)]
             require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(),'Unusable scores')
             payload = dict(arms=ARMS,score=s,evidence=h,space=SPACE)
+            if bilinear:
+                payload['witness']=witness
         else:
             parts = [state.predict(subset(qfeat,slice(i,i+128))) for i in range(0,len(qids),128)]
             z,h = [np.concatenate(v) for v in list(zip(*parts))[:2]]
