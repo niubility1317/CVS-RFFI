@@ -22,7 +22,8 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    registration = family or day or guard or versioned or cfg['verifier']=='registration_wccn'
+    orbit = cfg['verifier']=='orbit_kernel'
+    registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
@@ -54,6 +55,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif orbit:
+            from .orbit_kernel import Membership,SPACE,ARMS,extract,encode
         elif family:
             from .family_agreement import Membership,SPACE,ARMS,extract
         elif guard:
@@ -141,6 +144,9 @@ def run(path,config):
     engine = load_G(rt,'cuda:0') if path!='raw' else None
     columns = head_columns(read(rt['source_contract'])['classes'],rt['old_classes'])
     def encoder(iq,restored):
+        if orbit:
+            f,z = encode(reader,iq,'cuda:0',cfg['batch'])
+            return bridge.transform(f,restored=restored,old_columns=columns),f,z
         f,_ = orbit_features(reader,iq,'cuda:0',cfg['batch'],True)
         return bridge.transform(f,restored=restored,old_columns=columns),f
     def mapping(iq):
