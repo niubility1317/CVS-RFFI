@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'proxy_pair' in arms:
+            if 'known_mixture' in arms:
+                from .named_mixture import recompute as mix_claim,rules
+                expected=mix_claim(ref,z,rules(state,n),p)
+            elif 'proxy_pair' in arms:
                 from .named_proxy import recompute as proxy_claim,rules
                 expected=proxy_claim(ref,z,rules(state,n),p)
             elif 'named_linear' in arms:

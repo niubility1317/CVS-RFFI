@@ -39,12 +39,18 @@ def episodes(K):
             yield obs[keep],obs[i],np.flatnonzero(keep)[pick[keep]]==rows[keep]
 
 
-def fit(a,b,n):
+def common_covariance(a,b,n):
     pos,neg=a.mean(0),b.mean(0)
     p=a-pos
     q=b-neg
     cov=(p.T@p/len(p)+q.T@q/len(q))/2.
     cov+=np.eye(2)*max(np.trace(cov)/(2.*(n-1)),1.e-12)
+    return cov
+
+
+def fit(a,b,n):
+    cov=common_covariance(a,b,n)
+    pos,neg=a.mean(0),b.mean(0)
     diff=pos-neg
     slope=np.stack(([diff[0]/cov[0,0],0.],np.linalg.solve(cov,diff)))
     return np.column_stack((slope,-.5*slope@(pos+neg)))
@@ -79,9 +85,12 @@ class Proxy(prior.Named):
     @classmethod
     def register(cls,batch,previous=None,params=None):
         state=super().register(batch,previous,params)
-        n=len(state.x)
-        state.params[f'proxy_{n}'],state.params[f'count_{n}']=calibration(state.gram)
+        state.fit_nomination()
         return state
+
+    def fit_nomination(self):
+        n=len(self.x)
+        self.params[f'proxy_{n}'],self.params[f'count_{n}']=calibration(self.gram)
 
     @classmethod
     def load(cls,path):
