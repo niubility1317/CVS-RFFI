@@ -1,4 +1,4 @@
-"""Score-side component analysis for the WiSig cross-field projector."""
+"""Score-side component analysis for WiSig field projections and temporal similarity."""
 import json
 from pathlib import Path
 import sys
@@ -20,6 +20,8 @@ def calculate(cfg):
     groups={'all':np.ones(len(ids),bool)}
     for labels in (days,scenes):
         groups.update({v:labels==v for v in np.unique(labels)})
+    labels={'field_projector':('power','cross','full'),
+            'temporal_gram':('time_gram','pa_gram','temporal_both')}[cfg['predictive_model']]
     rows=[]
     for n in cfg['stages']:
         with np.load(root/'osr'/f'pred-{n}.npz') as f, \
@@ -27,6 +29,10 @@ def calculate(cfg):
              np.load(runs/cfg['classifier_ref']/'practical'/f'pred-{n}.npz') as head, \
              np.load(root/'osr'/f'state-{n}.npz') as d:
             require(all(np.array_equal(ids,q['ids']) for q in (before,f,head)),'Mismatched series')
+            require(all(np.array_equal(q['names'],truth['roster'][:n]) for q in (f,before,head)),
+                    'Changed registration order')
+            require(f['arms'][-1] in ('field_full','temporal_both') and
+                    np.array_equal(f['score'][:,4]>=0,before['score'][:,4]>=0),'Wrong family or R67 control')
             a,b=before['predictive'].argmax(2).T
             shared=(a==b)&(before['score'][:,7]>=0)
             z=f['predictive']
@@ -34,7 +40,7 @@ def calculate(cfg):
             h=f['evidence'][:,n:2*n]
             hit=head['y']==y
             rule=d[f'field_{n}']
-        for j,arm in enumerate(('power','cross','full')):
+        for j,arm in enumerate(labels):
             winner=(z[:,j]*rule[2,j]).argmax(1)
             shift=score[:,5+j]-score[:,4]
             accepted=score[:,5+j]>=0

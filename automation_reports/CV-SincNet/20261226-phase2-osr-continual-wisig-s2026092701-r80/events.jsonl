@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:35:06+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:35:07+00:00", "status": "PLANNED", "note": "锁定 R88 practical 四个注册阶段，按时域、功放及等权核比较单包时间位置的相似性。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:35:12+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:35:27+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0，控制器 2918591，子进程 2918602，真实权重与双路路径无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:36:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:38:54+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 practical 四轮 H 为 54.44%、52.16%、53.45%、52.49%。末轮正确接收增 51 条，未知误收增 78 条，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:38:54+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四个独立可加载状态、288 行评分、108 行分支诊断和 192 行跨日配对归因已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:38:54+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 practical 四轮 H 为 54.44%、52.16%、53.45%、52.49%。末轮正确接收增 51 条，未知误收增 78 条，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}
