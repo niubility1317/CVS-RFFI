@@ -4,8 +4,7 @@ import sys
 
 import numpy as np
 
-from experiments.osr.cohort_offset import ARMS
-from experiments.osr.score import verify_predictions
+from experiments.osr.score import methods, verify_predictions
 from experiments.pamf_phase2_practical.io import read
 from experiments.pamf_phase2_practical.scalr_pilot import runtime
 
@@ -34,7 +33,8 @@ def lower_bound(values,correct,negative,target=90):
 
 def main(config):
     cfg,_,root=runtime(config)
-    assert cfg['verifier']=='cohort_offset' and read(root/'summary/status.json')['complete']
+    assert cfg['verifier'] in ('cohort_offset','support_influence') and read(root/'summary/status.json')['complete']
+    arms,_=methods(cfg)
     ids,outputs=verify_predictions(root,cfg)
     truth=read(root.parent/cfg['reference_run']/'private/truth.json')
     index={v['id']:v for v in truth['queries']}
@@ -54,8 +54,9 @@ def main(config):
                 correct=pred[known]==y[known]
                 for target in (90,95):
                     results=[lower_bound(v[known],correct,v[unknown],target) for v in s.T]
-                    assert results[5]==results[7]
-                    for arm,record in zip(ARMS,results,strict=True):
+                    if 'support_offset' in arms:
+                        assert results[arms.index('pa_tail')]==results[arms.index('support_offset')]
+                    for arm,record in zip(arms,results,strict=True):
                         out.writerow([path,n,label,arm,target,*record])
 
 

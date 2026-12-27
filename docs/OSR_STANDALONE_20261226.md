@@ -951,3 +951,20 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用登记样本检查加载，正式推理不依赖其他记录。已知与未知的顺序下界只在冻结后的评分侧计算。[本轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r67/report.md)。
+
+## r68 五条注册记录对当前候选的影响
+
+[实现入口](../experiments/osr/support_influence.py)以 r65 的动态判定为基准。逐个候选删去自身五条支持中的一条，其他参考和当前校准保持冻结。模型从已有的星上状态构造留一计算所需的中间量。在线入口使用一条新观测的原始和恢复路径特征，无跨查询状态。
+
+```python
+from pathlib import Path
+from experiments.osr.support_influence import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r68")
+model = Membership.load(root / "osr/state-26.npz")
+q = model.gate.x[0,0]
+print(model.verify_one(q, space=SPACE)["arm"])
+print(model.gate.deletions(q[None,:55]).shape)
+```
+
+示例用登记样本核对接口。第二个输出为 1×26×5 的原匹配分减去删样分，未使用 R17B 提名。正式实验只复用只读盲特征，不需要在设备上保存目标查询库。单包推理与离线复算的成本见[第 68 轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r68/report.md)。
