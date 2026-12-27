@@ -49,3 +49,9 @@ N607 VERIFIED。控制器 PID 2493676。归档对照及编译通过。已列出�
 | lora-predict-part4 | 2519436 | 4 | 1448 | 735 |
 | lora-predict-part5 | 2521311 | 6 | 1446 | 679 |
 | lora-predict-part6 | 2521806 | 1 | 1446 | 679 |
+
+## 完成记录
+
+N607 VERIFIED。HPA3 的开发面板受扰六景为 WiSig 79.8413%、LoRa 78.4528%，相对 BTL1 净正确数分别变化 +1026、-199。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_HPA3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
