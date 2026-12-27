@@ -758,3 +758,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 样例用已登记记录检验加载，实际判定使用当前物理包。首批 6 台传入 `params={"table":table}`，后续只传新设备、对应记录 ID、新支持特征与上一版模型。拒识完成后保留外部原提名。末轮状态 9183250 字节，比 r47 多 1962 字节。[独立联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r55/report.md)保留使用冻结盲证据的研发耗时和原始单包的实测时延。
+
+## r56 其他模板响应与局部风险
+
+[局部判定入口](../experiments/osr/local_exposure.py)保持 r55 的注册接口。新状态在每阶段保存 profile_N 和 mass_N 两张 N×N 表，分别为星上登记支持的平均响应与留出异机份额。评估候选 j 时，逐参考设备 i 移除 i、j 对应两列，按其余模板响应的 Hellinger 距离确定近邻。过去各版表和门限保留，单包不需要查询队列、类别提名或地面样本。外置身份选择在判定后进行。
+
+```python
+from pathlib import Path
+from experiments.osr.local_exposure import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r56")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.counts, model.gate.params["profile_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用一条登记支持验证重载。实际部署输入为当前独立物理包，首批注册仍使用冻结 r47 系数，后续仅添加合法支持和上一版状态。26 类状态 9202650 字节。[本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r56/report.md)未通过 P0，保留为对照。

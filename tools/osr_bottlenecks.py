@@ -54,7 +54,7 @@ def diagnose(truth, z, pred, n):
     return hit,route,rank,~same
 
 
-def main(config):
+def main(config,overlap=False):
     cfg, _, root = runtime(config)
     assert read(root/'summary/status.json')['complete'] and OLD==6 and tuple(cfg['stages'])==SIZES
     ids, outputs = verify_predictions(root, cfg)
@@ -65,12 +65,26 @@ def main(config):
     assert len(ids)==len(records)==1728 and set(records)==set(ids)
     y = np.array([records[i]['y'] for i in ids])
     assert np.array_equal(np.bincount(y),np.full(36,48))
-    q = cached_prefix(root.parent/cfg['mirror_ref']/'prediction-input','query',ids)
+    if cfg['verifier']=='local_exposure':
+        features=read(root.parent/cfg['axis_ref']/'osr/complete.json')
+        assert features['parent']==cfg['parent'] and features['model_seed']==cfg['seed']
+        mirror=cfg['axis_ref'].removesuffix('47')+'45'
+        assert cfg['axis_ref'].endswith('-r47')
+    else:
+        mirror=cfg['mirror_ref']
+    q = cached_prefix(root.parent/mirror/'prediction-input','query',ids)
     writer = csv.writer(sys.stdout,lineterminator='\n')
     keys = ['hit','route_only','rank_error','wrong_group','lost_correct','accept_wrong','reject_wrong',
             'correct_accept','retained','prior_lost','prior_gain']
     geom_keys = ['native_id','mapped_id','native_eight','mapped_eight']
-    writer.writerow(['path','n','role','count',*keys,*geom_keys,*['within_'+k for k in geom_keys]])
+    if overlap:
+        writer.writerow(['path','n','role','count','native','mapped','head','accepted',
+                         'only_map_fixed','map_broke','head_fixed','head_broke',
+                         'rank_miss_both','rank_miss_mapped_hit','rank_miss_native_hit',
+                         'triple_error','triple_error_live','head_gain_live','head_loss_live',
+                         'only_route_live','mapped_live','native_live','head_live'])
+    else:
+        writer.writerow(['path','n','role','count',*keys,*geom_keys,*['within_'+k for k in geom_keys]])
     for path,offset in (('raw',0),('dura',21)):
         for step, n in enumerate(SIZES):
             last = SIZES[step-1] if step else OLD
@@ -97,8 +111,19 @@ def main(config):
                     continue
                 counts = [int((mask&e).sum()) for e in events]
                 assert sum(counts[:3])==mask.sum() and sum(counts[4:8])==mask.sum()
+                if overlap:
+                    a,b=[geom[k].argmax(1)==y for k in ('native_eight','mapped_eight')]
+                    u,v=[within(geom[k],y,n)==y for k in ('native_eight','mapped_eight')]
+                    all_missed=~a&~b&~hit
+                    flags=[a,b,hit,live,~a&b,a&~b,~b&hit,b&~hit,rank&~u&~v,
+                           rank&v,rank&u,all_missed,all_missed&live,~b&hit&live,
+                           b&~hit&live,route&live,b&live,a&live,hit&live]
+                    counts=[int((mask&e).sum()) for e in flags]
+                    assert counts[1]-counts[0]==counts[4]-counts[5]
+                    assert counts[2]-counts[1]==counts[6]-counts[7]
+                    assert counts[-1]-counts[-3]==counts[13]-counts[14]
                 writer.writerow([path,n,role,int(mask.sum()),*counts])
 
 
 if __name__=='__main__':
-    main(sys.argv[1])
+    main(sys.argv[1],overlap='--overlap' in sys.argv[2:])

@@ -27,7 +27,7 @@ def recurrence(a,b):
 
 def main(config):
     cfg,_,root=runtime(config)
-    assert cfg['verifier']=='template_exposure' and read(root/'summary/status.json')['complete']
+    assert cfg['verifier'] in ('template_exposure','local_exposure') and read(root/'summary/status.json')['complete']
     ids,outputs=verify_predictions(root,cfg)
     arms,_=methods(cfg)
     truth=read(root.parent/cfg['reference_run']/'private/truth.json')
