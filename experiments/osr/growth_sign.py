@@ -38,7 +38,7 @@ def replay_inputs(root,cfg,state,ids,expected):
     stages=[]
     for i,n in enumerate(state.gate.counts):
         with np.load(source/f'pred-{n}.npz',allow_pickle=False) as f:
-            if (str(f['space'])!=SPACE or tuple(f['arms'])!=expected or
+            if (str(f['space'])!=state.space or tuple(f['arms'])!=expected or
                     str(f['split'])!=cfg['splits'][i] or tuple(f['names'])!=state.names[:n]
                     or not np.array_equal(f['ids'],ids)):
                 raise ValueError('Unmatched coverage inputs')
