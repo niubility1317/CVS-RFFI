@@ -342,7 +342,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
                     from .field_projector import adjust as field
                 expected=field(ref,evidence[:,1],z,state[f'field_{n}'])
             elif 'partial_linked' in arms:
-                if 'six_linked' in arms:
+                if 'named_plus' in arms:
+                    from .named_support import recompute
+                    expected=recompute(ref,z,state[f'partial_{n}'],p)
+                elif 'six_linked' in arms:
                     from .six_response import adjust as six
                     expected=six(ref,z,state[f'partial_{n}'])
                 elif 'claim_mean' in arms:
@@ -914,6 +917,7 @@ def score(root,cfg):
     if cfg.get('verifier') in ('transfer','representation','exposure','contrast','preamble','drift','response','rival'):
         write(out/'source.json',{path:read(root/('source-'+path)/'frozen.json') for path in cfg['paths']})
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,joint_verifier=bool(overlap),
+         candidate_conditioned=bool(cfg.get('named_verification')),
          P0_development=passed,P0_subsets=list(P0_SUBSETS),independent_confirmation=False,queries=len(ids),predictions=len(results),
          costs=costs,classifier_ref=cfg.get('classifier_ref'),builder=read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)

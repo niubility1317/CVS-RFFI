@@ -220,6 +220,8 @@ def verify_outputs(root,cfg):
                 with np.load(heads/path/f'pred-{n}.npz',allow_pickle=False) as f:
                     if r88:
                         records[path,n] = join_r88(g,f,sid,arms)
+                        if cfg.get('named_verification'):
+                            model.verify_bound(root/'osr',n,g,records[path,n][0])
                         continue
                     require(str(f['version'])==VERSION and str(f['arm'])==('B_R' if n==6 else 'full')
                             and 'score' not in f,'Unexpected classifier')

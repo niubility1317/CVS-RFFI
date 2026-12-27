@@ -141,6 +141,9 @@ def main():
         jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
         for job in jobs:
             job.result()
+    if CFG.get('named_verification'):
+        from .device_predictive import resolve
+        resolve(CFG).bind_run(ROOT,CFG)
     scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
     subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 

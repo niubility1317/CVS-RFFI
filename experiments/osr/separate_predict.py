@@ -16,6 +16,7 @@ def run(path,config):
     import torch
     cfg,rt,root = runtime(config)
     is_gate = path=='osr'
+    named=is_gate and cfg.get('named_verification',False)
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
     propensity = cfg['verifier'] in ('template_exposure','local_exposure','reciprocal_review','conditional_recovery')
@@ -252,13 +253,17 @@ def run(path,config):
         for _ in range(12):
             t = perf_counter()
             one = mapping(probe[:1])
-            if is_gate:
+            if named:
+                decision=state.verify_claim(one[0],names[0],space=SPACE)
+            elif is_gate:
                 decision = state.verify_one(one[0],space=SPACE,arm=cfg['arm']) if cfg.get('paired_clean') else state.verify_one(one[0],space=SPACE)
             else:
                 decision = state.predict(one)[0]
             torch.cuda.synchronize()
             timings.append(1000*(perf_counter()-t))
         if is_gate:
+            if named:
+                decision=state.verify_one(one[0],space=SPACE)
             for name in names:
                 a = state.attach(decision,name)
                 require((a['margin'],a['accepted'])==(decision['margin'],decision['accepted']),
@@ -335,6 +340,8 @@ def run(path,config):
                 payload['support_effects']=support_effects
             if cfg['verifier']=='device_predictive':
                 payload['predictive']=predictive
+                if named:
+                    payload.update(arms=state.arms,claims=state.table(s,predictive))
         else:
             parts = [state.predict(subset(qfeat,slice(i,i+128))) for i in range(0,len(qids),128)]
             z,h = [np.concatenate(v) for v in list(zip(*parts))[:2]]
@@ -344,7 +351,8 @@ def run(path,config):
             if n>6:
                 payload['valid'] = np.concatenate([v[2] for v in parts])
         elapsed = perf_counter()-t
-        with (out/f'pred-{n}.npz').open('xb') as file_out:
+        prefix='choices' if named else 'pred'
+        with (out/f'{prefix}-{n}.npz').open('xb') as file_out:
             np.savez(file_out,ids=qids,names=names,split=sid,**payload)
         records.append(dict(classes=n,split=sid,added=len(added),support_feature_s=t1-t0,
           evidence_reused=reuse or versioned or screening,fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),

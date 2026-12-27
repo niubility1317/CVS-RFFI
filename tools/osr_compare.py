@@ -13,6 +13,8 @@ def render(folder, dest):
     costs = data['status']['costs']
     if 'practical' in costs and costs['practical']['module']=='R88/neighbor':
         page = page.replace('R42 先提名，验证器只决定接收或拒绝',
+                            '先冻结每台设备的验证结果，再按 SCALR R88 提名取值。无提名对照独立判定'
+                            if data['status'].get('candidate_conditioned') else
                             'SCALR R88 单独提名，拒识器在看到提名前独立判定')
         page = page.replace('<option value="raw">原始受扰</option><option value="dura">双路 DURA</option>',
                             '<option value="practical">practical · R88 S0Q0</option>')
