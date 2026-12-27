@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_pool':
+        from . import named_pool as module
     elif version=='named_direct':
         from . import named_direct as module
     elif version=='named_link':
