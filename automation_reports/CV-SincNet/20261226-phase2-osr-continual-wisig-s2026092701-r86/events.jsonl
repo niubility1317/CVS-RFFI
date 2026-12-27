@@ -1,0 +1,8 @@
+{"at": "2026-12-27T10:11:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T10:11:51+00:00", "status": "PLANNED", "note": "单包局部 IQ 参考，比较幅度、复响应和同机平均，冻结 R88。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:11:58+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:12:08+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:13:15+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:14:22+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮相对响应幅度 H 58.53%，复数 57.97%，联合主版 58.04%，正确损失 14.02 个百分点，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:14:23+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四轮可加载状态、288 行独立评分、144 行分支诊断、928 行同名配对、108 行误收预算及 72 行冲突。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:14:23+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮相对响应幅度 H 58.53%，复数 57.97%，联合主版 58.04%，正确损失 14.02 个百分点，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

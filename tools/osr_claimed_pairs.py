@@ -17,7 +17,8 @@ def evaluate(cfg):
     names=truth['roster']
     days=np.array([v['day'] for v in truth['queries']])
     rows=[]
-    patch=cfg['predictive_model']=='local_activation'
+    anchor=cfg['predictive_model']=='phase_anchor'
+    patch=cfg['predictive_model']=='local_activation' or anchor
     compare=cfg['predictive_model']=='candidate_strength' or patch
     profiles=runs/'20261226-phase2-osr-continual-wisig-s2026092701-r83' if compare else root
     for n in cfg['stages']:
@@ -45,8 +46,13 @@ def evaluate(cfg):
                 s=now['score']
                 if patch:
                     z=now['predictive']
-                    values.update(repeat=z[:,0][select],tail=z[:,1][select],joint=z.mean(1)[select],
-                                  repeat_gate=s[:,5],tail_gate=s[:,6],paired_gate=s[:,7])
+                    if anchor:
+                        values.update(magnitude=z[:,0][select],complex_response=z[:,1][select],
+                                      joint=z.mean(1)[select],magnitude_gate=s[:,5],complex_gate=s[:,6],
+                                      paired_gate=s[:,7])
+                    else:
+                        values.update(repeat=z[:,0][select],tail=z[:,1][select],joint=z.mean(1)[select],
+                                      repeat_gate=s[:,5],tail_gate=s[:,6],paired_gate=s[:,7])
                 else:
                     require(np.allclose(values['r76'],s[:,5]),'Changed R76')
                     values.update(hard=s[:,6],soft=s[:,7])

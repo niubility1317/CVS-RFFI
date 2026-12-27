@@ -42,7 +42,9 @@ def evaluate(cfg):
             k=np.flatnonzero(mask&(y<n))
             u=np.flatnonzero(mask&(y>=n))
             h=np.flatnonzero(mask&hit)
-            for label,v,keep in zip(('r76','repeat','tail','paired'),views,accept,strict=True):
+            labels={'phase_anchor':('r76','magnitude','complex','paired'),
+                    'local_activation':('r76','repeat','tail','paired')}[cfg['predictive_model']]
+            for label,v,keep in zip(labels,views,accept,strict=True):
                 win=v.argmax(1)
                 m=v.max(1)
                 out.append(dict(n=n,group=day,arm=label,

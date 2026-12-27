@@ -2,7 +2,7 @@
 
 本阶段定位 **26 类下“已知但提名错误”与“未注册”的混淆**，并检验在同条查询上限制注册后新增误收的办法。当前 [独立拒识器](OSR_STANDALONE_20261226.md) 在没有身份提名时完成判定。域适应与注册现用 SCALR R88。[R88 配对联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)单列。此前的 R17B、R42 与 R20 均保留原始版本。结论来自已曝光的单接收机开发面板。P0 仍未通过。
 
-[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R85。完整指标按日期和六种场景分别列出。
+[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R86。完整指标按日期和六种场景分别列出。
 
 [历史交互总表](OSR_DEVELOPMENT_20261226.html) 按原始受扰、双路 DURA、日期、信道和注册阶段查看。各行的 B、C、A、R、H、AUROC 和 OSCR 使用同一模型和同一工作点。表中正确接收是全体已知里既接受又认对的比例。
 
@@ -705,3 +705,11 @@ R88 固定，R79 用两路独立首选总分与共同身份最优总分的差，
 [报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r85/report.md) · [跨日分段配对](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r85/results/claimed_pairs.csv)
 
 重复段与后段的同机核在 26 台时独立首选正确率 42.95%，高于两段各自的 35.82% 和 39.18%，低于 R76 的 60.42%。固定误收 48 条保留 425 条正确提名，R76 为 442 条。7-14→20-12 的后段仅 50.6% 同名胜率，分日 49.0% 与 51.9%。单独保留位置仍然缺少稳定区分，下一步检验八个相位响应中被平均消去的分量。
+
+## r86 用同一位置的接收 IQ 作相位参考
+
+[报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r86/report.md) · [幅度与复响应](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r86/results/patches.csv) · [同一提名分析](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r86/results/claimed_pairs.csv)
+
+C8 隐藏激活的一阶复系数与局部 IQ 共轭相乘。26 台时幅度对照 H 58.53%，复响应 57.97%，联合主版 58.04%。在 7-14→20-12 上，后者的独立证据在两个日期分别为 53.7% 和 30.9%。11-20→8-3 的幅度证据两日都超过 50%，但固定联合分数仅 20.3%。同一提名下的原始强度与最终排序还需分层检验，当前没有稳定的跨日相位增益。
+
+[同名证据下界](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r86/results/conditional.csv)在允许各 R88 提名单独判定的条件下，末轮只用 144 列最终分数至少误收 88 条。增加提名处十个原始分量后，下界为 11 条。这个变化反映信息的互补性，实际判定尚未接近该下界。仅十个分量本身在 11、16 台阶段仍不足以靠单调组合达到目标。
