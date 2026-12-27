@@ -1,0 +1,8 @@
+{"at": "2026-12-27T12:38:16+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T12:38:16+00:00", "status": "PLANNED", "note": "六路共用的注册样本凸组合与均值对照，按设备和提名核对四阶段 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:38:40+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:38:51+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:40:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:43:32+00:00", "status": "ANALYZED", "note": "VERIFIED。R106 四阶段 AUROC 82.54%、75.24%、76.48%、76.89%。末轮正确接收 50.32%，未知拒识 73.96%，H 59.89%。相比均值的四阶段配对区间均跨零。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:43:33+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R106 四阶段 AUROC 82.54%、75.24%、76.48%、76.89%。末轮正确接收 50.32%，未知拒识 73.96%，H 59.89%。相比均值的四阶段配对区间均跨零。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:43:33+00:00", "status": "ANALYZED", "note": "VERIFIED。R106 四阶段 AUROC 82.54%、75.24%、76.48%、76.89%。末轮正确接收 50.32%，未知拒识 73.96%，H 59.89%。相比均值的四阶段配对区间均跨零。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

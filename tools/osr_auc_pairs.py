@@ -1,7 +1,7 @@
 """Device-paired AUROC uncertainty for already scored WiSig practical comparisons."""
 from pathlib import Path
 import json
-import sys
+import argparse
 import numpy as np
 from experiments.pamf_phase2_practical.io import read,require
 
@@ -25,7 +25,7 @@ def bootstrap(matrices,rng,draws=20000):
     return np.stack([((left@a)*right).sum(axis=1) for a in matrices])
 
 
-def evaluate(cfg,earlier):
+def evaluate(cfg,earlier,control_arm=None):
     runs=Path.cwd().parents[1]/'runs'
     current=cfg['run_id']
     prefix,suffix=current.rsplit('-r',1)
@@ -58,6 +58,11 @@ def evaluate(cfg,earlier):
                     names.append((versions[j],arm))
                     matrices.append(a)
                     controls.append(max(0,j-1))
+        if control_arm is not None:
+            # Within-run ablation. Keep earlier publications as separately paired historical rows.
+            target=names.index((versions[-1],control_arm))
+            controls=[target if version==versions[-1] else c
+                      for (version,_),c in zip(names,controls,strict=True)]
         sims=bootstrap(matrices,rng)
         for i,((version,arm),base) in enumerate(zip(names,controls,strict=True)):
             lo,hi=np.percentile(sims[i],[2.5,97.5])
@@ -69,4 +74,9 @@ def evaluate(cfg,earlier):
 
 
 if __name__=='__main__':
-    print(json.dumps(evaluate(read(sys.argv[1]),list(map(int,sys.argv[2:]))),allow_nan=False))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('config')
+    parser.add_argument('earlier',type=int,nargs='+')
+    parser.add_argument('--control-arm')
+    args=parser.parse_args()
+    print(json.dumps(evaluate(read(args.config),args.earlier,args.control_arm),allow_nan=False))

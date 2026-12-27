@@ -28,7 +28,7 @@ def evaluate(cfg):
         primary=[]
         all_scores=[]
         last=int(cfg['run_id'].rsplit('-r',1)[1])
-        require(77<=last<=105,'Unspecified family of verified margins')
+        require(77<=last<=106,'Unspecified family of verified margins')
         for number in (67,*range(70,last+1)):
             previous=runs/('20261226-phase2-osr-continual-wisig-s2026092701-r'+str(number))
             status=read(previous/'summary/status.json')

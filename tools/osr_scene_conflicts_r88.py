@@ -65,7 +65,33 @@ def bound(edges,num,den):
     return int(mass.sum()),int(prices.sum()),prices
 
 
-def evaluate(cfg):
+def component_bounds(cfg,folder,n,aligned,y,scene,pred,order,mask,count):
+    """Can retaining the named pre-fusion values remove compulsory conflicts?"""
+    from experiments.osr.named_hull import observations
+    require(cfg['predictive_model']=='named_hull','Need the paired six-view hull experiment')
+    with np.load(folder/'osr'/f'pred-{n}.npz') as f:
+        aligned(f)
+        pair,hull=observations(f['predictive'])
+    rows=np.arange(len(y))
+    a=pair[rows,pred]
+    b=hull[rows,pred]
+    # High candidate support and low support for the same competitor both favor acceptance.
+    extra=np.column_stack((a[:,:6],-a[:,6:],b[:,:,0],-b[:,:,1]))
+    k=y<n
+    hit=pred[k]==y[k]
+    num,den,labels=budgets(y[order],pred[order]==y[order],k[order],scene[order],P0_SUBSETS)
+    out=[]
+    for scope,width in [('margins',0),('candidate',6),('candidate_rival',12),('with_hull',16)]:
+        edges=mask&conflicts(extra[k,:width],extra[~k,:width])
+        value,total,prices=bound(edges,num,den)
+        out.append(dict(n=n,scope=scope,budgets='overall_and_scenes',columns=count+width,
+                        edges=int(edges.sum()),hit_edges=int(edges[hit].sum()),miss_edges=int(edges[~hit].sum()),
+                        mass=value,price=total,ratio=value/total,excluded=value*10**9>total*(10**9+1),
+                        active=' '.join(f'{name}={w}' for name,w in zip(labels,prices) if w)))
+    return out
+
+
+def evaluate(cfg,*,components=False):
     runs=Path.cwd().parents[1]/'runs'
     root=runs/cfg['run_id']
     require(read(root/'summary/status.json')['complete'],'Only after independent scoring')
@@ -98,6 +124,9 @@ def evaluate(cfg):
         k=y<n
         order=np.r_[np.flatnonzero(k),np.flatnonzero(~k)]
         mask=conflicts(z[k],z[~k])&(pred[k,None]==pred[None,~k])
+        if components:
+            out.extend(component_bounds(cfg,root,n,aligned,y,scene,pred,order,mask,z.shape[1]))
+            continue
         for scope,edges in [('same_nominee',mask),('same_nominee_and_scene',mask&(scene[k,None]==scene[None,~k]))]:
             for subset,groups in [('overall',['all']),('overall_and_scenes',P0_SUBSETS)]:
                 num,den,labels=budgets(y[order],pred[order]==y[order],k[order],scene[order],groups)
@@ -109,4 +138,5 @@ def evaluate(cfg):
 
 
 if __name__=='__main__':
-    print(json.dumps(evaluate(read(sys.argv[1])),allow_nan=False))
+    require(sys.argv[2:] in ([],['--components']),'Unexpected arguments')
+    print(json.dumps(evaluate(read(sys.argv[1]),components=len(sys.argv)>2),allow_nan=False))
