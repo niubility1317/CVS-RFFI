@@ -133,3 +133,4 @@
 |通用动态拒识 · 正负支持与新旧库优势|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md)|
 |周期相干度与频谱形状的双波形拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r03/report.md)|
 |WiSig 全 clean 与 practical 配对 · R88 联测 R67|managed_run|[打开](../../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/report.md)|
+|PAMF 分类子空间、通用指纹与双路动态拒识 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261227-phase2-pamf-osr-wisig-s2026092701-r01/report.md)|

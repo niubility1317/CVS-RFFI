@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAMF 与 OSR · 连续注册配对实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#152e35;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:36px auto}header{border-top:5px solid #143841;padding-top:20px}
+h1,h2,p{margin:.35em 0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em}h2{font-size:19px}small,.hint{color:#536b70}
+section{background:#fff;border:1px solid #d7e0df;padding:20px 24px;margin:16px 0;border-radius:10px}
+nav,.controls,.lead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+a{color:#02645c}select{padding:8px 12px;border:1px solid #99aeae;border-radius:6px;background:white;color:inherit;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.num{font-size:28px;line-height:1.2;font-weight:700;color:#006d63}.loss{color:#a64922}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}td,th{padding:8px 11px;text-align:right;border-bottom:1px solid #e3ebea}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:inherit}
+thead tr{background:#edf1f1;color:#355359}tbody tr{background:#fff}tr.primary{background:#dff4ec;font-weight:700}tr.ref{background:#e6eef8}tr:hover{background:#f5f0d9}
+svg{width:100%;display:block;margin:8px auto}svg text{font-size:13px;fill:#39545a}
+.tag{font-size:12px;font-weight:700;color:#006d63;letter-spacing:.12em}.rule{border-left:3px solid #c2d5d1;padding-left:16px}
+@media(max-width:730px){.grid{grid-template-columns:1fr}section{padding:14px}main{margin:16px auto}td,th{padding:7px}}
+</style>
+<main>
+<header><nav><span class="tag">WISIG　/　PHASE 2　/　5-SHOT</span><a href="results/metrics.csv">下载完整指标 CSV</a></nav>
+<h1>PAMF 的哪些特征有助于识别新设备？</h1>
+<p>RX1-20 · 36 台设备 · 1728 条查询 · 每条记录一份 practical 观测 · 冻结 R88 提名</p></header>
+<section class="grid"><div><p class="tag">26 台注册后　/　20 台新增设备</p><p class="num">34.17% → 46.98%</p><h2>正交补与 SIG 改善身份匹配</h2>
+<p>用同一种匹配方法，融合表征相对原始向量提高 12.81 个百分点。R88 在相同新增设备上的识别率为 62.40%。</p></div>
+<div class="rule"><p class="tag">26 台注册后　/　双路动态校准相对 R99</p><p class="num loss">+16 正确接收　+26 未知误收</p>
+<h2>接收更多样本，拒识能力下降</h2><p>已知错认后被接收的记录也净增 40 条。主方法未达到预定改进条件，保留原系统。</p></div></section>
+<section><div class="controls"><h2>四阶段配对比较</h2><label>分组 <select id="subset"></select></label>
+<label>对照 R99 <select id="arm"></select></label><label>指标 <select id="measure"></select></label></div>
+<svg id="chart" viewBox="0 0 820 235" role="img" aria-label="当前方法和 R99 在四个注册阶段的指标"></svg>
+<p id="caption" class="hint"></p></section>
+<section><div class="controls"><h2>同一工作点的完整表现</h2><label>注册设备数 <select id="stage"><option>6</option><option>11</option><option>16</option><option selected>26</option></select></label></div>
+<p class="hint">表格随上方分组切换。各项为设备宏平均百分比，正确损失用百分点表示。绿色为预定主方法，蓝色为匹配基线。</p>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="hint">“联合成功”指该批设备在注册前被拒且注册后正确接收的比例。首轮无前序记录。“拒识上限”仅描述已知接收 ≥90%、正确损失 ≤2 个百分点时，该排序在本面板可达到的最高未知拒识率。</p></section>
+<footer><small>单种子 2026092701，已曝光开发面板。固定工作点按已知接收与未知拒识均 ≥90%、正确损失 ≤2 个百分点验收。<a href="results/transfer.csv">表征迁移</a> · <a href="results/paired_auc.csv">配对区间</a> · <a href="results/common.csv">共同错误</a> · <a href="results/devices.csv">逐设备数据</a></small></footer>
+</main>
+<script>
+const data=@@DATA@@, names=@@NAMES@@, groups=@@GROUPS@@;
+const by=id=>document.getElementById(id), ref='linear_link', stages=[6,11,16,26];
+const labels=['闭集','已知接收','正确接收','未知拒识','正确损失','开集 H','AUROC','OSCR','联合成功','拒识上限'];
+const titles={all:'全部',practical_high:'高仰角郊区',practical_mid:'中仰角郊区',practical_low_suburban:'低仰角郊区',practical_high_urban:'高仰角城市',practical_mid_urban:'中仰角城市',practical_low_urban:'低仰角城市'};
+for(const g of groups)by('subset').add(new Option(titles[g]||g.replaceAll('_','-'),g));
+for(const [k,v] of Object.entries(names))if(k!==ref)by('arm').add(new Option(v,k));
+labels.forEach((v,i)=>by('measure').add(new Option(v,i+3)));
+by('arm').value='fp_dual';by('subset').value='all';by('measure').value='9';
+const fmt=x=>x===null?'—':x.toFixed(2);
+by('head').innerHTML='<tr><th>方法</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr>';
+function paint(){
+ const n=+by('stage').value,m=+by('measure').value,g=by('subset').value,a=by('arm').value;
+ const rows=data.filter(r=>r[2]===g);
+ const get=(k,s)=>rows.find(r=>r[0]===k&&r[1]===s)[m];
+ let svg='', text=(x,y,t)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'">'+t+'</text>';
+ for(let t=0;t<=100;t+=25){let y=197-t*1.64;svg+='<path stroke="#dfe7e7" d="M45 '+y+' H805"/>'+text(24,y+4,t)}
+ stages.forEach((s,j)=>{let x=142+j*185;svg+=text(x,219,s+' 台');
+ [ref,a].forEach((k,i)=>{let v=get(k,s),u=x-35+70*i;if(v===null)return;
+ let h=v*1.64;svg+='<rect x="'+(u-30)+'" y="'+(197-h)+'" width="60" height="'+h+'" rx="3" fill="'+(i?'#08796a':'#7892b4')+'"/>'+text(u,190-h,fmt(v))})});
+ by('chart').innerHTML=svg;
+ by('caption').textContent='左侧蓝色为 R99，右侧绿色为'+names[a]+'。'+labels[m-3]+(m===7?'以百分点表示。':'以百分比表示。');
+ by('body').innerHTML=['fp_dual',ref,...Object.keys(names).filter(k=>k!==ref&&k!=='fp_dual')].map(k=>{
+ const row=rows.find(r=>r[0]===k&&r[1]===n);return '<tr class="'+(k===ref?'ref':k==='fp_dual'?'primary':'')+'"><td>'+names[k]+'</td>'+row.slice(3).map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>'}).join('');
+}
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',paint));paint();
+</script></html>

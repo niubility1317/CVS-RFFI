@@ -1,0 +1,4 @@
+{"at": "2026-12-27T15:44:59+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T15:46:37+00:00", "status": "RUNNING", "note": "VERIFIED 发布归档与编译。N607 GPU 0，控制器 3272666，预测进程 3272686，日志 270→836 字节，两路真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:48:20+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED 四阶段状态与全名表各 4 份，R88 绑定完成，独立评分 1728 条、792 行，已取回汇总。P0 未通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:51:43+00:00", "status": "ANALYZED", "note": "VERIFIED 22 列四阶段，792 行评分。26 台正交补加 SIG 新增设备首选命中 46.98%。双路主方法 AUROC 76.54%，正确接收 51.52%，未知拒识 69.38%，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}
