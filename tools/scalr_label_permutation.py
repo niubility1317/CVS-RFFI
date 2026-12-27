@@ -25,8 +25,8 @@ def load_support(root,rx):
     return data,ids,fixed
 
 
-def audit(root,rx,*,rephase=False,exchange=False,concord=False,prism=False,renew=False,accord=False,reconcile=False,contrast=False,align=False):
-    method=next((m for m,enabled in [('align',align),('contrast',contrast),('reconcile',reconcile),('accord',accord),('renew',renew),('prism',prism),
+def audit(root,rx,*,rephase=False,exchange=False,concord=False,prism=False,renew=False,accord=False,reconcile=False,contrast=False,align=False,neighbor=False):
+    method=next((m for m,enabled in [('neighbor',neighbor),('align',align),('contrast',contrast),('reconcile',reconcile),('accord',accord),('renew',renew),('prism',prism),
                                      ('concord',concord),('exchange',exchange),('rephase',rephase)] if enabled),'periodic')
     data,ids,fixed=load_support(root,rx)
     rng = np.random.default_rng(607)
@@ -66,6 +66,7 @@ if __name__=='__main__':
     ap.add_argument('output',type=Path)
     group=ap.add_mutually_exclusive_group()
     group.add_argument('--rephase',action='store_true')
+    group.add_argument('--neighbor',action='store_true')
     group.add_argument('--align',action='store_true')
     group.add_argument('--contrast',action='store_true')
     group.add_argument('--reconcile',action='store_true')
@@ -75,7 +76,7 @@ if __name__=='__main__':
     group.add_argument('--concord',action='store_true')
     group.add_argument('--exchange',action='store_true')
     args=ap.parse_args()
-    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx,rephase=args.rephase,exchange=args.exchange,concord=args.concord,prism=args.prism,renew=args.renew,accord=args.accord,reconcile=args.reconcile,contrast=args.contrast,align=args.align)]
+    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx,rephase=args.rephase,exchange=args.exchange,concord=args.concord,prism=args.prism,renew=args.renew,accord=args.accord,reconcile=args.reconcile,contrast=args.contrast,align=args.align,neighbor=args.neighbor)]
     with args.output.open('x',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         w.writeheader()

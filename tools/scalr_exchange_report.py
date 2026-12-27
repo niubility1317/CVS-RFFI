@@ -13,10 +13,10 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 def analyze(report,primary='exchange'):
     seven=primary=='prism'
-    contrast=primary in ('contrast','align')
+    contrast=primary in ('contrast','align','neighbor')
     secure=contrast or primary=='reconcile'
     confirm=secure or primary=='accord'
-    renew=primary in ('renew','accord','reconcile','contrast','align')
+    renew=primary in ('renew','accord','reconcile','contrast','align','neighbor')
     extra=renew or seven or primary=='concord'
     labels=set(LABELS)
     if extra:
@@ -32,7 +32,11 @@ def analyze(report,primary='exchange'):
                        'reconcile_off','reconcile_start'))
     if contrast:
         labels.update(primary+suffix for suffix in ('','_rank','_gate','_anchor','_off','_start'))
-        labels.add('align_guard' if primary=='align' else 'contrast_mean')
+        if primary=='neighbor':
+            labels.update(('neighbor_static','neighbor_free','align','align_rank','align_gate','align_guard',
+                           'align_off','align_anchor','align_start'))
+        else:
+            labels.add('align_guard' if primary=='align' else 'contrast_mean')
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -57,7 +61,7 @@ def analyze(report,primary='exchange'):
         areas={}
         for group in ['all','old','new']:
             areas[group]={}
-            for name in (list(GEOM)+(['simplex'] if contrast else [])+(['R72'] if extra else [])+(['R74','native'] if renew else ['R74','without_pamf'] if seven else [])):
+            for name in (list(GEOM)+(['joint_neighbor'] if primary=='neighbor' else [])+(['simplex'] if contrast else [])+(['R72'] if extra else [])+(['R74','native'] if renew else ['R74','without_pamf'] if seven else [])):
                 rows=[r for r in geom if r['geometry']==name and
                       (group=='all' or (int(r['class_index'])<6)==(group=='old'))]
                 if len(rows)!=len(units)*{'all':n+6,'old':6,'new':n}[group]:
@@ -75,10 +79,12 @@ def analyze(report,primary='exchange'):
             contrasts+=('R78','renewal','prior','pamf','strength','gate_only')
         if secure:
             contrasts+=('R82','risk','protect','credit','reuse','residual')
-        if primary=='align':
+        if primary in ('align','neighbor'):
             contrasts+=('R86','alignment','rerank','arbitrate','symmetric','intragroup')
         elif contrast:
             contrasts+=('R84','residual_pair','fallback','displace','pa','refine')
+        if primary=='neighbor':
+            contrasts+=('R88','retrieval','local_rank','local_gate','phase_guard','shared_local','local_extra')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
             if len(sub)!=len(units):
@@ -90,6 +96,9 @@ def analyze(report,primary='exchange'):
                 raise ValueError('Wrong attribution')
             groups[method]=v
         h=avg(held,'held_old held_joint delta added_delta')
+        if primary=='neighbor':
+            h.update(avg(held,'local_old local_joint local_delta local_added'))
+            h['local_positive']=sum(float(r['local_delta'])>0 for r in held)
         h['median']=median(float(r['delta']) for r in held)
         h['positive']=sum(float(r['delta'])>0 for r in held)
         counts={}
@@ -125,10 +134,12 @@ def analyze(report,primary='exchange'):
         for n,stage in out.items():
             stage['stability']={}
             arms=('rephase','accord','reconcile_rank','reconcile_credit','reconcile')
-            if primary=='align':
+            if primary in ('align','neighbor'):
                 arms+=('align_rank','align_gate','align_guard','align')
             elif contrast:
                 arms+=('contrast_rank','contrast_gate','contrast_mean','contrast')
+            if primary=='neighbor':
+                arms+=('neighbor','neighbor_rank','neighbor_gate','neighbor_static','neighbor_free')
             for arm in arms:
                 cells=[r for r in retained if r['arm']==arm and r['group']=='old' and int(r['n'])==n]
                 counts=[sum(int(row[key]) for row in cells)
@@ -283,8 +294,8 @@ def sweep(rows,run):
     out={}
     for n in (5,10,20):
         table=out[n]={}
-        for method,label in [('rephase','R70'),('concord','R74'),('renew','R78'),('accord','R80'),('reconcile','R82')]:
-            if method in ('accord','reconcile') and not any(r['run']==run and r['method']==method for r in rows):
+        for method,label in [('rephase','R70'),('concord','R74'),('renew','R78'),('accord','R80'),('reconcile','R82'),('align','R86')]:
+            if method in ('accord','reconcile','align') and not any(r['run']==run and r['method']==method for r in rows):
                 continue
             if method=='renew' and not run.endswith('-r80'):
                 continue
@@ -301,7 +312,7 @@ def render(reports,output,primary='exchange',omission=None):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary in ('align','contrast','reconcile','accord','renew','prism','concord'):
+    if primary in ('neighbor','align','contrast','reconcile','accord','renew','prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
@@ -325,7 +336,7 @@ def render(reports,output,primary='exchange',omission=None):
                 'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
               'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
-    if primary in ('renew','accord','reconcile','contrast','align'):
+    if primary in ('renew','accord','reconcile','contrast','align','neighbor'):
         page=page.replace('卡片为 R74','卡片为 R78').replace('s.table.concord','s.table.renew')
         page=page.replace("k==='concord'","k==='renew'").replace('u.concord','u.renew')
         page=page.replace("'R70','R72','R74']","'R70','R72','R74','R78']")
@@ -355,7 +366,7 @@ def render(reports,output,primary='exchange',omission=None):
                 'accord_anchor':'仅旧相位估计','accord_off':'关闭纠错','accord_start':'增强起点'}
         geom['combined']='R80 联合原型'
         page=loss_page(page)
-    if primary in ('reconcile','contrast','align'):
+    if primary in ('reconcile','contrast','align','neighbor'):
         page=page.replace('卡片为 R78','卡片为 R82').replace('s.table.renew','s.table.reconcile')
         page=page.replace("k==='renew'","k==='reconcile'").replace('u.renew','u.reconcile')
         page=page.replace("'R70','R72','R74','R78']","'R70','R72','R74','R80','R82']")
@@ -379,19 +390,19 @@ def render(reports,output,primary='exchange',omission=None):
  el('units').innerHTML=""")
         geom['combined']='R82 联合原型'
         page=loss_page(page)
-    if primary in ('contrast','align'):
+    if primary in ('contrast','align','neighbor'):
         labels.update(contrast='R84',contrast_rank='只在批内重排',contrast_gate='只改跨批竞争',
                       contrast_mean='竞争只用均值',contrast_off='R84 保留起点次序',contrast_anchor='R84 仅旧相位',
                       contrast_start='R84 增强起点',reconcile_rank='R82 只保护原判',reconcile_credit='R82 加纠错奖励')
         geom.update(combined='原四视图距离',simplex='等距标签原型')
         page=page.replace('四视图联合原型对 R72 距离','等距标签对四视图距离')
-        page=page.replace('下一行是相对 R70','下一行是相对 R82').replace('a=s.table.rephase','a=s.table.reconcile')
-        page=page.replace('各接收机相对 R70','各接收机相对 R82').replace('u.rephase[m]','u.reconcile[m]')
         page=page.replace('每次移去一个身份的评分权重，','相对 R70，每次移去一个身份的评分权重，')
         page=page.replace('g.combined.nearest-g.R72.nearest','g.simplex.nearest-g.combined.nearest')
         page=page.replace('g.combined.relative_gap-g.R72.relative_gap','g.simplex.relative_gap-g.combined.relative_gap')
         page=page.replace('卡片为 R82','卡片为 R84').replace('s.table.reconcile','s.table.contrast')
         page=page.replace("k==='reconcile'","k==='contrast'").replace('u.reconcile','u.contrast')
+        page=page.replace('下一行是相对 R70','下一行是相对 R82').replace('a=s.table.rephase','a=s.table.reconcile')
+        page=page.replace('各接收机相对 R70','各接收机相对 R82').replace('u.rephase[m]','u.reconcile[m]')
         page=page.replace("'R70','R72','R74','R80','R82']","'R70','R72','R74','R80','R82','R84']")
         page=page.replace("risk:'R82 对 R80'", "risk:'R82 对 R80',R84:'R84 共享估计',fallback:'仅重排',"
                           "displace:'再改变跨批竞争',pa:'PA 确认对均值',refine:'重排的边际变化',residual_pair:'R84 对 R82'")
@@ -402,7 +413,7 @@ def render(reports,output,primary='exchange',omission=None):
                           '分开查看新增组内重排、跨批竞争和等距原型。距离仅评估已知类，拒识关闭。')
         page=page.replace('保持率相对 R80','保持率相对 R82').replace('sr.reconcile[0]-sr.accord[0]',
                                                                'sr.contrast[0]-sr.reconcile[0]')
-        if primary=='align':
+        if primary in ('align','neighbor'):
             labels={k.replace('contrast_mean','align_guard').replace('contrast','align'):v.replace('R84','R86')
                     for k,v in labels.items()}
             labels['align_guard']='原始组单向保护'
@@ -422,12 +433,39 @@ def render(reports,output,primary='exchange',omission=None):
   return '<tr><td>'+desc[k]+'</td>'+[fixed,fixed-t.restricted,t.saved_repair,t.lost_repair,t.new_to_old,t.old_to_new,t.net].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>';
  }).join('');
  el('bridge').innerHTML=""")
+        if primary=='neighbor':
+            labels.update(neighbor='R88',neighbor_rank='仅近邻重排',neighbor_gate='仅近邻竞争',
+                          neighbor_static='局部仅旧相位',neighbor_free='关闭相位去重',
+                          neighbor_off='保留起点次序',neighbor_anchor='全程仅旧相位',neighbor_start='增强起点')
+            geom['joint_neighbor']='同条联合近邻'
+            page=page.replace('卡片为 R86','卡片为 R88').replace('下一行是相对 R82','下一行是相对 R86')
+            page=page.replace('a=s.table.reconcile,b=s.table.align','a=s.table.align,b=s.table.neighbor')
+            page=page.replace("k==='align'","k==='neighbor'").replace('各接收机相对 R82','各接收机相对 R86')
+            page=page.replace('u.align','u.neighbor').replace('u.reconcile[m]','u.align[m]')
+            page=page.replace('保持率相对 R82','保持率相对 R86').replace('sr.align[0]-sr.reconcile[0]',
+                                                               'sr.neighbor[0]-sr.align[0]')
+            page=page.replace("'R82','R86']","'R82','R86','R88']")
+            page=page.replace("alignment:'R86 对 R82'", "alignment:'R86 对 R82',R88:'R88 共享估计',"
+                              "local_rank:'近邻组内排序',local_gate:'再加近邻跨组',phase_guard:'相位去重',"
+                              "shared_local:'仅局部共享',local_extra:'局部排序边际',retrieval:'R88 对 R86'")
+            page=page.replace("['rephase','reconcile','align_rank','align_gate','align']",
+                              "['rephase','align','neighbor_rank','neighbor_gate','neighbor']")
+            page=page.replace('等距标签能否改善新旧类竞争？','原始频带和 PAMF 匹配同一条支持时，谁获益？')
+            page=page.replace('分开查看三方核对重排与有符号跨批校正。','同一条物理支持提供两路证据，按共享相位核对。')
+            page=page.replace('<section><h2>共享相位在哪一步起作用？',
+                              '<section><h2>局部检索的跨身份迁移</h2><p id="localTransfer"></p>'
+                              '<p>固定等权七路分支及所有分类支持，旧类估计与联合估计都排除该折的被测旧身份。'
+                              '下表另列完整算法的相位消融。</p></section><section><h2>共享相位在哪一步起作用？')
+            page=page.replace(" el('shared').innerHTML=", """ el('localTransfer').textContent=
+ '局部旧类召回由 '+fmt(s.held.local_old)+'% 到 '+fmt(s.held.local_joint)+'%，变化 '+
+ sg(s.held.local_delta)+' 个百分点，本批变化 '+sg(s.held.local_added)+' 个百分点。';
+ el('shared').innerHTML=""")
     if omission:
         with omission.open(encoding='utf8') as f:
             checks=list(csv.DictReader(f))
         page=sensitivity_page(page)
-        if primary in ('contrast','align'):
-            current='R86' if primary=='align' else 'R84'
+        if primary in ('contrast','align','neighbor'):
+            current={'neighbor':'R88','align':'R86','contrast':'R84'}[primary]
             page=page.replace('每行以 R80 减去',f'每行以 {current} 减去').replace('R78 只有开发组记录。','逐次剔除只作用于评分。')
         if primary=='reconcile':
             page=page.replace('每行以 R80 减去','每行以 R82 减去').replace('R78 只有开发组记录。','R80 与本轮的原型空间相同。')
@@ -447,7 +485,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord','reconcile','contrast','align'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord','reconcile','contrast','align','neighbor'),default='exchange')
     p.add_argument('--omission',type=Path)
     args=p.parse_args()
     if args.html:
