@@ -40,3 +40,26 @@ N607 VERIFIED。控制器 PID 2526343。归档对照及编译通过。已列出�
 | 任务 | PID | GPU | 已用 MiB | 日志字节 |
 |---|---:|---:|---:|---:|
 | wisig-fit-G0 | 2527583 | 5 | 448 | 505 |
+| lora-fit-G0 | 2530595 | 0 | 1464 | 473 |
+| wisig-predict-part1 | 2529150 | 5 | 988 | 471 |
+| wisig-predict-part4 | 2529317 | 2 | 988 | 478 |
+| wisig-predict-part2 | 2529163 | 6 | 988 | 472 |
+| wisig-predict-part3 | 2529240 | 7 | 988 | 481 |
+| wisig-predict-part5 | 2529395 | 3 | 988 | 478 |
+| wisig-predict-part6 | 2529541 | 1 | 988 | 478 |
+| wisig-predict-part0 | 2529135 | 4 | 1022 | 464 |
+| lora-predict-part0 | 2539988 | 6 | 1600 | 458 |
+| lora-predict-part1 | 2540003 | 4 | 1600 | 516 |
+| lora-predict-part2 | 2540146 | 0 | 1600 | 560 |
+| lora-predict-part3 | 2540854 | 3 | 1600 | 586 |
+| lora-predict-part4 | 2542077 | 0 | 1600 | 473 |
+| lora-predict-part5 | 2542557 | 7 | 1600 | 526 |
+| lora-predict-part6 | 2544517 | 7 | 1600 | 783 |
+
+## 完成记录
+
+N607 VERIFIED。CMX3 的开发面板受扰六景为 WiSig 79.7932%、LoRa 79.3472%，相对 BTL1 净正确数分别变化 +929、+123。达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_CMX3.json)
+
+已按原定条件启动 [CMX3 全量三识别器复测](../20261227-phase1-cmx3-full-wisig-lora-m4-r01/report.md)。
+
+[第 20 轮以来的恢复器对照](progress.md)
