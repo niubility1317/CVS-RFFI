@@ -1,0 +1,233 @@
+{
+  "model": "device_predictive",
+  "new_source_fit": true,
+  "source_iq": false,
+  "source_packet_features": false,
+  "frozen_table": "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+  "table_bytes": 4448,
+  "bridge": "frozen C8",
+  "support_only_metric": true,
+  "classifier": "R88/neighbor",
+  "classifier_ref": "20261227-phase2-osr-clean-r88-wisig-s2026092701-r01",
+  "predictive_model": "named_ground",
+  "source_iq_scope": "Phase2 only",
+  "ground_L_s_iq": true,
+  "ground": {
+    "pamf_metric": {
+      "arm": "pamf_metric",
+      "seed": 2026092701,
+      "base": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "base_commit": "3ff8f4b7e85b5608f5b45350aa18081499a7ef1d",
+      "source_role": "L_s",
+      "rows": 6300,
+      "practical_rows": 6300,
+      "steps": 840,
+      "ground_parameters": 15408,
+      "export_bytes": 63736,
+      "target_reads": 0,
+      "query_reads": 0,
+      "unlabeled_reads": 0,
+      "validation_updates": 0,
+      "base_updates": 0,
+      "default_head_updates": 0,
+      "loss": [
+        {
+          "step": 1,
+          "loss": 1.7590203285217285,
+          "metric": 1.7590203285217285,
+          "ranking": 1.4867033958435059
+        },
+        {
+          "step": 105,
+          "loss": 0.9937421083450317,
+          "metric": 0.9937421083450317,
+          "ranking": 1.2260537147521973
+        },
+        {
+          "step": 210,
+          "loss": 1.0063567161560059,
+          "metric": 1.0063567161560059,
+          "ranking": 1.3521041870117188
+        },
+        {
+          "step": 315,
+          "loss": 0.678705632686615,
+          "metric": 0.678705632686615,
+          "ranking": 0.9581682682037354
+        },
+        {
+          "step": 420,
+          "loss": 0.6559072732925415,
+          "metric": 0.6559072732925415,
+          "ranking": 0.8815542459487915
+        },
+        {
+          "step": 525,
+          "loss": 0.49514487385749817,
+          "metric": 0.49514487385749817,
+          "ranking": 0.7275075316429138
+        },
+        {
+          "step": 630,
+          "loss": 0.49066662788391113,
+          "metric": 0.49066662788391113,
+          "ranking": 0.6167462468147278
+        },
+        {
+          "step": 735,
+          "loss": 0.5463241338729858,
+          "metric": 0.5463241338729858,
+          "ranking": 0.64015132188797
+        },
+        {
+          "step": 840,
+          "loss": 0.49232274293899536,
+          "metric": 0.49232274293899536,
+          "ranking": 0.6205941438674927
+        }
+      ],
+      "validation": {
+        "clean": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.9177777777777778,
+          "proxy_auc": 0.9592888888888887,
+          "proxy_by_device": [
+            0.9856,
+            0.8746666666666667,
+            0.9962666666666666,
+            0.9082666666666667,
+            0.9968,
+            0.9941333333333333
+          ],
+          "default_logit_max_abs_change": 0.0
+        },
+        "practical": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.6733333333333333,
+          "proxy_auc": 0.8140444444444445,
+          "proxy_by_device": [
+            0.7568,
+            0.6912,
+            0.9264,
+            0.6730666666666667,
+            0.8853333333333333,
+            0.9514666666666667
+          ],
+          "default_logit_max_abs_change": 0.0
+        }
+      },
+      "peak_cuda_mib": 1112.0,
+      "seconds": 42.911823379807174
+    },
+    "pamf_open": {
+      "arm": "pamf_open",
+      "seed": 2026092701,
+      "base": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "base_commit": "3ff8f4b7e85b5608f5b45350aa18081499a7ef1d",
+      "source_role": "L_s",
+      "rows": 6300,
+      "practical_rows": 6300,
+      "steps": 840,
+      "ground_parameters": 15408,
+      "export_bytes": 63736,
+      "target_reads": 0,
+      "query_reads": 0,
+      "unlabeled_reads": 0,
+      "validation_updates": 0,
+      "base_updates": 0,
+      "default_head_updates": 0,
+      "loss": [
+        {
+          "step": 1,
+          "loss": 2.5023720264434814,
+          "metric": 1.7590203285217285,
+          "ranking": 1.4867033958435059
+        },
+        {
+          "step": 105,
+          "loss": 1.5650315284729004,
+          "metric": 0.9952868223190308,
+          "ranking": 1.1394891738891602
+        },
+        {
+          "step": 210,
+          "loss": 1.315006971359253,
+          "metric": 0.7899627685546875,
+          "ranking": 1.0500882863998413
+        },
+        {
+          "step": 315,
+          "loss": 1.2447645664215088,
+          "metric": 0.7417404651641846,
+          "ranking": 1.0060482025146484
+        },
+        {
+          "step": 420,
+          "loss": 1.2160459756851196,
+          "metric": 0.7874559164047241,
+          "ranking": 0.857180118560791
+        },
+        {
+          "step": 525,
+          "loss": 0.8924117684364319,
+          "metric": 0.5610954165458679,
+          "ranking": 0.6626327633857727
+        },
+        {
+          "step": 630,
+          "loss": 0.7159686088562012,
+          "metric": 0.4379085898399353,
+          "ranking": 0.556119978427887
+        },
+        {
+          "step": 735,
+          "loss": 0.8814225196838379,
+          "metric": 0.5640723705291748,
+          "ranking": 0.6347002983093262
+        },
+        {
+          "step": 840,
+          "loss": 0.7073423862457275,
+          "metric": 0.46532607078552246,
+          "ranking": 0.48403263092041016
+        }
+      ],
+      "validation": {
+        "clean": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.9288888888888889,
+          "proxy_auc": 0.9776888888888889,
+          "proxy_by_device": [
+            0.9925333333333334,
+            0.9413333333333334,
+            0.9930666666666667,
+            0.9552,
+            0.9941333333333333,
+            0.9898666666666667
+          ],
+          "default_logit_max_abs_change": 0.0
+        },
+        "practical": {
+          "samples": 900,
+          "probes": 450,
+          "top1": 0.7044444444444444,
+          "proxy_auc": 0.8454222222222222,
+          "proxy_by_device": [
+            0.8042666666666667,
+            0.7562666666666666,
+            0.944,
+            0.7210666666666666,
+            0.9066666666666666,
+            0.9402666666666667
+          ],
+          "default_logit_max_abs_change": 0.0
+        }
+      },
+      "peak_cuda_mib": 1112.0,
+      "seconds": 46.17772958613932
+    }
+  }
+}

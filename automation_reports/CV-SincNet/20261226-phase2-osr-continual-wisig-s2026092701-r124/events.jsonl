@@ -1,0 +1,8 @@
+{"at": "2026-12-27T15:50:24+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T15:50:25+00:00", "status": "PLANNED", "note": "地面新增两个独立 PAMF 特征分支，仅 L_s 拟合，导出纯参数。星上 R88 与原头保护，单份 practical 四阶段开集测试。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:50:44+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:51:03+00:00", "status": "RUNNING", "note": "VERIFIED。两卡地面 PAMF 进程启动，原权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:52:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T15:55:35+00:00", "status": "ANALYZED", "note": "VERIFIED。地面两版各 840 步，导出各 15408 个参数，原默认头在 V 的 clean 和 practical 输出差为 0。主版四阶段 AUROC 80.04%、74.71%、76.11%、75.72%，地面代理提升未迁移。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T15:55:35+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。地面两版各 840 步，导出各 15408 个参数，原默认头在 V 的 clean 和 practical 输出差为 0。主版四阶段 AUROC 80.04%、74.71%、76.11%、75.72%，地面代理提升未迁移。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T15:55:36+00:00", "status": "ANALYZED", "note": "VERIFIED。地面两版各 840 步，导出各 15408 个参数，原默认头在 V 的 clean 和 practical 输出差为 0。主版四阶段 AUROC 80.04%、74.71%、76.11%、75.72%，地面代理提升未迁移。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

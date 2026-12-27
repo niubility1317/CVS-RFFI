@@ -90,6 +90,10 @@ decision = model.verify_claim(feature, name, space=SPACE)
 
 [交互报告中的条件 AUROC](OSR_R88_DEVELOPMENT.html#conditional)分别计算提名正确、提名错误两组与全体未知之间的排序。两项必要值随该阶段关闭拒识时的正确率变化。各版本仍在单接收机开发阶段，尚未达到 P0。
 
+### R124 的地面 PAMF 指纹分支
+
+[R124](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r124/report.md) 用 [地面训练](../experiments/pamf_ground/train.py) 的两个独立进程学习时域与 PA 低层读出。[部署层](../experiments/pamf_ground/features.py) 只加载具名 FP32 参数。[拒识端](../experiments/osr/named_ground.py) 用 `encode` 和 `Extract(deploy_dir, device)` 处理同包原始接收及 DURA，特征空间为 `SPACE`，形状 `162 × 320`。用 `Membership.load` 重载 `osr/state-{n}.npz` 后可验证 `linear_link`、`pamf_metric`、`pamf_open`。权重在运行目录 `deploy/pamf_metric.npz` 与 `deploy/pamf_open.npz`。重载时使用本版权重，禁止从地面记录重建。R88 原分类与默认头保持冻结，实验版未晋级。
+
 ### R123 的幅相方向响应
 
 [R123](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r123/report.md) 使用 [named_sensitivity](../experiments/osr/named_sensitivity.py) 的 `Membership`、`SPACE`、`encode` 和 `extract`。输入 `174 × 320`，同包原始接收及 DURA 各计算幅相正负探针。额外 13 行打包两种方向和两条路径的七块原生 C8 均值差分。重载 `r123/osr/state-{n}.npz` 后可查询 `linear_link`、`amplitude_slope` 和 `phase_slope`。原独立 `verify_one` 与已冻结提名的 `verify_claim` 分离。
@@ -185,11 +189,11 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R123 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R124 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R123 的验证入口
+### R75 至 R124 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -244,6 +248,7 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 |[R121](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r121/report.md)|`named_projected`|`pair_spread`|方向方差|
 |[R122](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r122/report.md)|`named_vote`|`rank_vote`|逐包投票|
 |[R123](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r123/report.md)|`named_sensitivity`|`phase_slope`|幅相方向响应|
+|[R124](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r124/report.md)|`named_ground`|`pamf_open`|地面跨域指纹|
 
 ```python
 from pathlib import Path
