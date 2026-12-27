@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_veto':
+        from . import named_veto as module
     elif version=='named_history':
         from . import named_history as module
     elif version=='named_smooth':

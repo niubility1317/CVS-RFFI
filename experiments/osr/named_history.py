@@ -31,7 +31,13 @@ def recompute(base,z,rule,pred):
     return np.column_stack((base,prior.lookup(all_claims(base,z,rule),pred)))
 
 
-def pack(now,past):
+def update(state,last,base,claim):
+    n=claim.shape[1]
+    state[:,:,last:n]=claim[:,None,last:n]
+    state[:,1,:last]=np.minimum(state[:,1,:last],claim[:,:last])
+
+
+def pack(now,past,accumulate):
     """Each earlier library sees the same single probe, with no nomination or prior decision input."""
     s,h,w,z=now
     state=np.zeros((len(z),2,z.shape[2]),dtype=float)
@@ -42,14 +48,14 @@ def pack(now,past):
             raise ValueError('Invalid prefix order')
         prior_scores,_,_,fields=output
         claim=link.all_claims(prior_scores[:,4],fields,link.rules(library.params,n))[:,:,2]
-        state[:,:,last:n]=claim[:,None,last:n]
-        state[:,1,:last]=np.minimum(state[:,1,:last],claim[:,:last])
+        accumulate(state,last,prior_scores[:,4],claim)
         last=n
     return s,h,w,np.concatenate((z,state),axis=1)
 
 
 class History(views.Views):
     version=VERSION
+    accumulate=staticmethod(update)
 
     def fit_nomination(self):
         super().fit_nomination()
@@ -61,7 +67,7 @@ class History(views.Views):
                 for j,n in enumerate(self.counts[:-1],1)]
 
     def full(self,q):
-        return pack(super().full(q),((library,library.full(q)) for library in self.previous))
+        return pack(super().full(q),((library,library.full(q)) for library in self.previous),self.accumulate)
 
     @classmethod
     def load(cls,path):
@@ -83,7 +89,7 @@ def cached_replay(root,cfg,state,ids):
         for library in state.gate.previous:
             prefix=SimpleNamespace(gate=library,names=state.names[:len(library.x)],space=SPACE)
             yield library,views.cached_replay(root,cfg,prefix,ids)
-    return pack(now,earlier())
+    return pack(now,earlier(),state.gate.accumulate)
 
 
 class Membership(views.Membership):
