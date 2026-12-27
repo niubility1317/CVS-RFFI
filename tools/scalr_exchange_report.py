@@ -13,14 +13,17 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 def analyze(report,primary='exchange'):
     seven=primary=='prism'
-    renew=primary=='renew'
+    confirm=primary=='accord'
+    renew=primary in ('renew','accord')
     extra=renew or seven or primary=='concord'
     labels=set(LABELS)
     if extra:
         labels.update(('concord','concord_rank','concord_direct','concord_pool','concord_anchor','concord_off','concord_start'))
     if seven:
         labels.update(('prism','prism_native','prism_raw','prism_union','prism_anchor','prism_off','prism_start'))
-    if renew:
+    if confirm:
+        labels.update(('accord','accord_new','accord_guard','accord_pair','accord_anchor','accord_off','accord_start'))
+    elif renew:
         labels.update(('renew','renew_old','renew_rank','renew_gate','renew_anchor','renew_off','renew_start'))
     folder=report/'results'
     def load(name):
@@ -58,7 +61,9 @@ def analyze(report,primary='exchange'):
             contrasts+=('R74','main','contest','arrivals')
         if seven:
             contrasts+=('R76','branches','direct','agreement')
-        if renew:
+        if confirm:
+            contrasts+=('R80','verified','alternative','nominate','geometry')
+        elif renew:
             contrasts+=('R78','renewal','prior','pamf','strength','gate_only')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
@@ -207,11 +212,61 @@ def concord_page():
  el('units').innerHTML=""")
 
 
-def render(reports,output,primary='exchange'):
+def loss_page(page):
+    panel="""<section><h2>负旧类损失还差多少？</h2>
+<p id="lossTerms"></p>
+<div class="lossPlot" role="img" aria-label="内部损失和跨组挤出相加得到总损失" id="lossPlot"></div>
+<p id="breakEven"></p>
+<label>假设挽回跨组挤出的比例 <input id="recovery" type="range" min="0" max="100" step="1" value="0" oninput="draw()"></label>
+<strong id="scenario"></strong>
+<p>滑块只做算术推演。假设原六类内部排序固定，挽回的记录都恢复正确，其他记录没有新增错误。未改动模型、阈值或实测指标，也没有测量该假设下的新类代价。</p></section>"""
+    style="""#lossPlot{display:grid;grid-template-columns:6em 1fr 6em;gap:8px;align-items:center;margin:15px 0}
+#lossPlot b{font-variant-numeric:tabular-nums;text-align:right}#recovery{width:min(230px,57vw);accent-color:#006958;vertical-align:middle}
+#scenario{display:block;margin-top:8px;color:#145a66}"""
+    script=""" const parts=[['内部损失',b.internal],['跨组挤出',b.displacement],['总损失',b.loss]];
+ const maxLoss=Math.max(.01,...parts.map(t=>Math.abs(t[1])));
+ el('lossTerms').textContent='原始组起点 '+fmt(b.B)+'%，只在原六类中判别达到 '+fmt(b.R)+'%，全类竞争后为 '+fmt(b.old)+'%。各项损失单位为百分点，越小越好。';
+ el('lossPlot').innerHTML=parts.map(([k,x])=>'<span>'+k+'</span><div class="rail"><i class="fill" style="background:'+(x<=0?'#147e70':'#b9532b')+';left:'+(50+Math.min(0,x/maxLoss*49))+'%;width:'+Math.abs(x/maxLoss*49)+'%"></i></div><b>'+sg(x)+'</b>').join('');
+ el('breakEven').textContent=b.loss<0?'实测已达到负旧类损失。':b.R<=b.B?'仅调整组间竞争的上限仍不高于原始起点，需要改善组内排序。':'若只改变组间竞争，需挽回超过约 '+fmt(100*b.loss/b.displacement,2)+'% 的挤出损失，才会出现负旧类损失。';
+ const pct=Number(el('recovery').value),gain=pct*b.displacement/100;
+ el('scenario').textContent='假设挽回 '+pct+'%，推演旧类召回 '+fmt(b.old+gain)+'%，损失 '+sg(b.loss-gain)+' 个百分点。';
+"""
+    return page.replace('</style>',style+'</style>').replace('<section><h2>共享估计',panel+'<section><h2>共享估计').replace(" el('counts').textContent=",script+" el('counts').textContent=")
+
+
+def sensitivity_page(page):
+    panel="""<section><h2>提升是否依赖某台设备？</h2>
+<p>每行以 R80 减去对应参照。先展示完整面板差值，再展示逐次移去一个身份或一个接收机后最小的差值。单位为百分点。</p>
+<div class="wrap"><table><thead><tr><th>配对参照</th><th>旧类差</th><th>新增差</th><th>H 差</th><th>去一旧类后旧类差</th><th>去一新增后新增差</th><th>去一接收机后 H 差</th></tr></thead>
+<tbody id="sweep"></tbody></table></div>
+<p>移去仅改变汇总权重。移去接收机时同步移去其所有池，保留全类别竞争。R78 只有开发组记录。</p></section>"""
+    script=""" el('sweep').innerHTML=Object.entries(p.sweep[el('n').value]).map(([k,q])=>
+ '<tr><td>'+k+'</td>'+q.map(v=>diff(v)).join('')+'</tr>').join('');
+"""
+    return page.replace('<section><h2>各接收机',panel+'<section><h2>各接收机').replace(" el('units').innerHTML=",script+" el('units').innerHTML=")
+
+
+def sweep(rows,run):
+    out={}
+    for n in (5,10,20):
+        table=out[n]={}
+        for method,label in [('rephase','R70'),('concord','R74'),('renew','R78')]:
+            if method=='renew' and not run.endswith('-r80'):
+                continue
+            group=[r for r in rows if r['run']==run and r['method']==method and int(r['n'])==n]
+            common,=(r for r in group if r['contrast']=='all')
+            cols=[float(common[k]) for k in ('old','new','H')]
+            for tag,key in [('omit_old','old'),('omit_new','new'),('omit_rx','H')]:
+                cols.append(min(float(r[key]) for r in group if r['contrast']==tag))
+            table[label]=cols
+    return out
+
+
+def render(reports,output,primary='exchange',omission=None):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary in ('renew','prism','concord'):
+    if primary in ('accord','renew','prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
@@ -235,7 +290,7 @@ def render(reports,output,primary='exchange'):
                 'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
               'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
-    if primary=='renew':
+    if primary in ('renew','accord'):
         page=page.replace('卡片为 R74','卡片为 R78').replace('s.table.concord','s.table.renew')
         page=page.replace("k==='concord'","k==='renew'").replace('u.concord','u.renew')
         page=page.replace("'R70','R72','R74']","'R70','R72','R74','R78']")
@@ -252,10 +307,29 @@ def render(reports,output,primary='exchange'):
                 'renew_anchor':'仅旧相位估计','renew_off':'关闭纠错','renew_start':'增强起点'}
         geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','native':'PAMF 七路',
               'raw':'四视图原始核','white':'白化空间','embedding':'判别嵌入','combined':'R78 联合原型'}
+    if primary=='accord':
+        page=page.replace('R78','R80').replace('s.table.renew','s.table.accord')
+        page=page.replace("k==='renew'","k==='accord'").replace('u.renew','u.accord')
+        page=page.replace("R80:'双相位与 PAMF',prior:'先调整旧类',pamf:'再调整新增排序',strength:'加组间置信度',renewal:'R80 对 R74',gate_only:'仅组间调整'",
+                          "R80:'候选确认',alternative:'加互补重排',nominate:'加旧类确认',geometry:'加原型提名',verified:'R80 对 R74'")
+        page=page.replace("['rephase','concord','renew_rank','renew']",
+                          "['rephase','concord','accord_guard','accord']")
+        page=page.replace('双相位与 PAMF 怎样改变新旧类竞争？','旧类首选如何核对，新增候选如何重排？')
+        labels={'rephase':'R70','exchange':'R72','concord':'R74','accord_guard':'仅旧类确认',
+                'accord_new':'仅新增互补重排','accord_pair':'去掉原型提名','accord':'R80',
+                'accord_anchor':'仅旧相位估计','accord_off':'关闭纠错','accord_start':'增强起点'}
+        geom['combined']='R80 联合原型'
+        page=loss_page(page)
+    if omission:
+        with omission.open(encoding='utf8') as f:
+            checks=list(csv.DictReader(f))
+        page=sensitivity_page(page)
     for report in reports:
         tag=report.name.split('-')[-1].upper()
         ep=report.name.split('-')[-3].upper()
         data[tag]=dict(stages=analyze(report,primary),ref='../automation_reports/CV-SincNet/'+report.name)
+        if omission:
+            data[tag]['sweep']=sweep(checks,report.name)
         options.append(f'<option value="{tag}">{tag} · {ep} · {"支持开发" if ep=="MIX03" else "开发外复验"}</option>')
     page=page.replace('@OPTIONS@',''.join(options)).replace('@DATA@',json.dumps(data,ensure_ascii=False))
     page=page.replace('@LABELS@',json.dumps(labels,ensure_ascii=False)).replace('@GEOM@',json.dumps(geom,ensure_ascii=False))
@@ -266,10 +340,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord','prism','renew'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism','renew','accord'),default='exchange')
+    p.add_argument('--omission',type=Path)
     args=p.parse_args()
     if args.html:
-        render(args.reports,args.html,args.primary)
+        render(args.reports,args.html,args.primary,args.omission)
         raise SystemExit(0)
     for report in args.reports:
         print(json.dumps(analyze(report,args.primary),ensure_ascii=False))

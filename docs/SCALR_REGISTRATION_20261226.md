@@ -2,7 +2,21 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-[R78 双相位与分支重排](#r78-双相位与分支重排)提供主原型及辅助七路距离。七路读出见 [R76 七路 PAMF 与双空间判断](#r76-七路-pamf-与双空间判断)。四视图距离见 [R74 四视图原型](#r74-四视图原型)。前版距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+[R80 旧类候选确认与互补重排](#r80-旧类候选确认与互补重排)与 [R78 双相位与分支重排](#r78-双相位与分支重排)提供主原型及辅助七路距离。七路读出见 [R76 七路 PAMF 与双空间判断](#r76-七路-pamf-与双空间判断)。四视图距离见 [R74 四视图原型](#r74-四视图原型)。前版距离接口见 [R72 双映射判别与原型距离](#r72-双映射判别与原型距离)。[R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
+## R80 旧类候选确认与互补重排
+
+执行提交 `edd907ca537bd841d815e5916604d0f2f8610f00`，见[算法实现](../experiments/pamf_phase2_practical/milkr/scalr_renew.py)与[交互分析](SCALR_ACCORD_20261227.html)。[开发 R80](../automation_reports/CV-SincNet/20261227-phase2-scalr-accord-mix03-s2026092701-r80/report.md) 和 [复验 R81](../automation_reports/CV-SincNet/20261227-phase2-scalr-accord-mix02-s2026092702-r81/report.md) 使用同一算法。复验配置为 `configs/pamf_phase2_scalr_fresh_accord_20261227.json`，使用 `S0Q0/<pool>/MIX02/<rx>`。
+
+R80 在 R78 的相同支持信息和相同状态结构上改变组内判断。始终走单条原始受扰 IQ、冻结 PAMF、原始映射、注册分类；拒识关闭，DURA 关闭。使用下文的 `Registration.load` 或 `Registration.start`，将 `readout` 设为 `"accord"`，在 `S0Q0/P01/MIX03/<rx>` 下使用同一运行的 `accord-{n}.npz` 和其余对应状态，开发组配置为 `configs/pamf_phase2_scalr_accord_20261227.json`。沿用 R78 对应的 `prototype_distances`、`native_distances`、`native_weights` 和类别顺序。遇到类别集合或支持前缀变化，按该接收机对应前缀重新拟合。开发两台及 P02、P03 各第一台接收机使用 16 类状态添加末批，单条输出与原保存版本最大分差小于 1.2×10⁻¹²。四阶段编号同步置换，八个单元均无首选变化。
+
+旧类从 B+P+A 排序，其中 P 为联合相位、A 为仅旧类相位。叠加得到的首选应属于 B+P、B+A、四视图最近原型中至少一项的原六类首选。三者均不支持时回到 B+P 的次序。这条规则不读取发射机名称。可选 `correct_old=False` 保留 B 的内部次序。
+
+历史新增和本批各自比较七路 PAMF 最近原型与相位均值的组内首选。二者相同时采用 R78 的 PAMF 组内修正；二者分歧而 PAMF 与当前分类器一致时，加入当前分类器组内标准化分数；其余保持。组峰值固定，组间沿用 R78。原型与分类首选可以不同。四视图及七路几何的定义保持，以便单独分析分类决策变化。
+
+轮换 1 至 12 已在 R78 使用。另使用 `python -m tools.scalr_rotate_support <local_artifacts> <cache> --build <rx> --first 13 --count 6` 为两台接收机追加轮换 13 至 18。已有 0 至 18 全部缓存后，以 `--report <new.csv> --count 19 --accord` 取代构建参数可重现[轮换表](SCALR_ACCORD_ROTATION_20261227.csv)。相对变化以 R78 逐条输出为参照。用 `python -m tools.scalr_label_permutation <local_artifacts> <new.csv> --accord` 复现[编号置换](SCALR_ACCORD_PERMUTATION_20261227.csv)。仅靠正式汇总文件即可运行 `python -m tools.scalr_paired_omission <R80报告目录> [其他报告目录] --renew <R78报告目录> --output <new.csv>` 重建[剔除统计](SCALR_ACCORD_OMISSION_20261227.csv)。运行 `python -m tools.scalr_cohort_agreement <cache> <new.csv> --accord` 可复现新增轮换的[已知类误判区分](SCALR_ACCORD_AGREEMENT_20261227.csv)。[实际分支系数](SCALR_ACCORD_BRANCH_WEIGHTS_20261227.csv)直接读取同一前缀 `accord-{n}.npz` 中的 `native_weights`。每次移去同一身份的汇总权重，或移去同一接收机的所有支持池，保留各单元自己的类别宏召回与 H 口径。
+
+可在本工作树执行 `python -m tools.scalr_exchange_report <R81报告目录> <R80报告目录> --primary accord --omission docs/SCALR_ACCORD_OMISSION_20261227.csv --html docs/SCALR_ACCORD_20261227.html`，重建包含剔除敏感性与旧类损失滑块的离线交互页。
 
 ## R78 双相位与分支重排
 

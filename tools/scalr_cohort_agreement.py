@@ -25,12 +25,14 @@ def gap(distances,pred):
     return (other-own)/(other+own).clip(min=1e-12)
 
 
-def evaluate(cache):
+def evaluate(cache,*,accord=False):
+    order=range(13,19) if accord else range(7,13)
+    methods=('renew','accord') if accord else ('concord','renew')
     for rx in ('1-1','14-7'):
-        for j in range(7,13):
+        for j in order:
             with np.load(cache/f'{rx}_{j:03d}.npz',allow_pickle=False) as state:
                 data=dict(state)
-            for name in ('concord','renew'):
+            for name in methods:
                 for scores in list(decisions(data,name))[1:]:
                     n=scores.shape[1]
                     pred=scores.argmax(1)
@@ -50,6 +52,11 @@ def evaluate(cache):
                             row[mode+'_correct']=int((mask&select&ok).sum())
                         for mode,value in [('margin',margin),('four',a),('pamf',b),('average',(a+b)/2)]:
                             row[mode+'_auc']=quality(value[mask],ok[mask])
+                        if accord:
+                            # One fixed score, no rank normalization over test observations.
+                            unit_margin=margin/np.sqrt(np.mean((scores-scores.mean(1,keepdims=True))**2,1)).clip(min=1e-12)
+                            row['scaled_auc']=quality(unit_margin[mask],ok[mask])
+                            row['joint_auc']=quality((unit_margin+a+b)[mask],ok[mask])
                         yield row
 
 
@@ -57,8 +64,9 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('cache',type=Path)
     ap.add_argument('output',type=Path)
+    ap.add_argument('--accord',action='store_true',help='Use rotations 13 to 18 for R78 vs R80')
     args=ap.parse_args()
-    rows=list(evaluate(args.cache))
+    rows=list(evaluate(args.cache,accord=args.accord))
     with args.output.open('x',encoding='utf-8',newline='') as stream:
         w=csv.DictWriter(stream,list(rows[0]),lineterminator='\n')
         w.writeheader()
