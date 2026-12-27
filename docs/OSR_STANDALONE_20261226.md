@@ -639,3 +639,21 @@ print(result["arm"], result["version"], model.gate.counts)
 ```
 
 示例仅核对重载，未把已登记支持计入独立评测。跨日 26 类主版 AUROC 为 73.20%，低于原等权控制。更新后仍需保存前一版的原始决定来核算风险，旧前缀在新坐标重放用于分解变化原因。[第 49 轮结果与开销](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r49/report.md)。
+
+## r50 跨版本新增准入
+
+[跨版本接口](../experiments/osr/versioned_admission.py)与 r49 共用输入特征和地面参数。保存本轮合法星上登记特征、各批设备数和每个版本的校准门槛。保留 26 台时状态约 9.19 MB，较 r49 只增加 7086 字节。单包调用会把同一个输入依次放到各版注册库中判断，不需要其他查询，也没有常驻的评测结果缓存。
+
+```python
+from pathlib import Path
+from experiments.osr.versioned_admission import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r50")
+model = Membership.load(root / "osr/state-26.npz")
+decision = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(model.gate.counts, decision["arm"], decision["accepted"])
+```
+
+上述登记向量仅作重载示范。实际在线特征来自当前物理记录，使用 r47 的 Frozen.features 提取。注册入口与 r49 调用方式一致，须使用 r50 的 Membership，首次传入 4×139 比较系数。既往版本的判定由可用注册前缀重建。新程序同样允许每批只加一台，此时留类校准中的空批次不贡献新的通过机会。单设备追加已做合成回归，实测增量仍为 5、5、10 台。
+
+[本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r50/report.md)的批量证据复用只用于加速研发。单包实测 328.15 ms 含前端与拒识，未计外置提名。16 次新增固定未知误收仍集中在 11→16 类，末轮已知损失超限。保留此版作连续注册对照。

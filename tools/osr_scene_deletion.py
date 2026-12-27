@@ -23,7 +23,7 @@ def cells(y, scores, n):
     return m
 
 
-def main(config):
+def main(config, primary_only=False):
     cfg, _, root = runtime(config)
     assert read(root/'summary/status.json')['complete']
     ids, results = verify_predictions(root, cfg)
@@ -49,7 +49,7 @@ def main(config):
                 previous = next(r['auc'] for r in metrics if
                                 (r['path'], r['n'], r['subset'], r['arm']) == ('dura', n, name, arm))
                 np.testing.assert_allclose(average[j], previous, atol=1e-10)
-            for j in (5, 7):
+            for j in ((arms.index(primary),) if primary_only else (5, 7)):
                 for base in (1, 3, 5):
                     if base == j:
                         continue
@@ -63,4 +63,4 @@ def main(config):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], primary_only='--primary' in sys.argv[2:])
