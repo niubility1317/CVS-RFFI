@@ -44,3 +44,14 @@ N607 VERIFIED。控制器 PID 1376770。归档对照及编译通过。已列出�
 | lora-fit-DMX1 | 1377435 | 3 | 744 | 596 |
 | wisig-fit-DMX3 | 1377808 | 5 | 482 | 604 |
 | wisig-fit-DMX2 | 1377826 | 6 | 482 | 961 |
+| wisig-fit-DMX1 | 1380017 | 6 | 482 | 2036 |
+| lora-fit-DMX0 | 1380577 | 7 | 746 | 1979 |
+| wisig-fit-DMX0 | 1384467 | 4 | 482 | 1319 |
+
+## 完成记录
+
+N607 VERIFIED。DMX3 的开发面板受扰六景为 WiSig 78.9717%、LoRa 78.9583%，相对 BTL1 净正确数分别变化 -727、-17。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_DMX3.json)
+
+[前 31 轮共同错例和新增覆盖](coverage.md)
+
+[第 20 轮以来的恢复器对照](progress.md)
