@@ -681,3 +681,24 @@ print(model.gate.counts, model.verify_one(model.gate.x[0,0], space=SPACE)["versi
 ```
 
 示例用已注册特征核对重载。首次调用 `Membership.register(names, ids, features, params=params, space=SPACE)`，后续使用 `previous=model` 并省去 params。判定时仅输入当前单包特征。参数包净载荷 826368 字节，压缩后 584590 字节，比较器另计。26 台时状态 10008176 字节。单包时延与数据口径见[四阶段实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r51/report.md)，闭集身份和成员判断的区别见[同包诊断](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r51/modules.md)。
+
+## r52 保护登记中心差异
+
+[注册和验证接口](../experiments/osr/identity_guard.py)与 r51 需要相同的地面参数。星上按当前支持重新计算保护方向，不增加地面传输。旧模板的度量和门限可能随注册改变，各版本需分别保存。下例仅用已登记特征核对独立重载。
+
+```python
+from pathlib import Path
+import numpy as np
+from experiments.osr.identity_guard import Membership, SPACE, summary
+
+base = Path("E:/type10-7/local_artifacts")
+params = summary(base / "20261226-phase2-osr-continual-wisig-s2026092701-r51/day_axes.npz", 2026092701)
+with np.load(base / "20261226-phase2-osr-continual-wisig-s2026092701-r47/source-paired/basis.npz", allow_pickle=False) as f:
+    params["table"] = f["table"]
+model = Membership.load(base / "20261226-phase2-osr-continual-wisig-s2026092701-r52/osr/state-26.npz")
+for k,v in params.items():
+    np.testing.assert_array_equal(model.gate.params[k],v)
+print(model.gate.counts, model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+首批注册通过本版 `Membership.register` 传入 params，后续只传新增设备支持与 previous，单包始终使用当前前端。r52 的附加计算仅包括登记中心差的奇异值分解和日期算子的正交投影。线性保护不延伸到逐包单位化与其他日期。[结果和开销](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r52/report.md)。

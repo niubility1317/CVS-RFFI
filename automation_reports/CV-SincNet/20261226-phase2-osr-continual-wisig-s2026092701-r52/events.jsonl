@@ -1,0 +1,7 @@
+{"at": "2026-12-27T04:35:04+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T04:35:29+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:35:39+00:00", "status": "RUNNING", "note": "VERIFIED。实际 PID、CWD、命令、GPU 与日志增长已核实，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:36:39+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段各 1728 条独立预测固定，576 行评分完整，六列历史判定匹配，GPU 0 已归还。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T04:38:18+00:00", "status": "ANALYZED", "note": "VERIFIED。保护版恢复路净多接对 17 条，额外误收 20 条未知。末轮 AUROC 77.14%，已知接收 83.49%，未知拒识 53.75%，损失 5.69 个百分点。P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T04:38:18+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段预测、独立状态、六列历史对照、单位化前后与逐对排序已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:38:18+00:00", "status": "ANALYZED", "note": "VERIFIED。保护版恢复路净多接对 17 条，额外误收 20 条未知。末轮 AUROC 77.14%，已知接收 83.49%，未知拒识 53.75%，损失 5.69 个百分点。P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}
