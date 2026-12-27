@@ -38,3 +38,15 @@ N607 VERIFIED。控制器 PID 2589422。归档对照及编译通过。已列出�
 | 任务 | PID | GPU | 已用 MiB | 日志字节 |
 |---|---:|---:|---:|---:|
 | wisig-fit-G0 | 2595025 | 6 | 642 | 1016 |
+| wisig-predict-part3 | 2598653 | 2 | 692 | 480 |
+| lora-predict-part0 | 2600554 | 0 | 1084 | 785 |
+| lora-predict-part1 | 2600567 | 6 | 1024 | 833 |
+| lora-predict-part2 | 2600643 | 2 | 1024 | 954 |
+| lora-predict-part3 | 2600720 | 0 | 1024 | 1057 |
+| lora-predict-part4 | 2600797 | 6 | 1024 | 835 |
+
+## 完成记录
+
+N607 VERIFIED。WCT3 的开发面板受扰六景为 WiSig 78.6151%、LoRa 74.9806%，相对 BTL1 净正确数分别变化 -1446、-1449。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_WCT3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
