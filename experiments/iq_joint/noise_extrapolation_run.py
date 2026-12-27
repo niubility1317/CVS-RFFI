@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 
-import noise_extrapolation as q
+import os
 import band_repair_run as dev
 from band_repair_run import b, policy, export, load, size, direct, large
 from cross_equalizer import rms, distance, advance
@@ -12,7 +12,16 @@ from reader_transfer_run import readers
 from frozen_guide_run import FrozenStudy
 from predict import decide
 
-ROOT = b.RUNS/"20261226-phase1-iq-extrapolate-wisig-lora-m8-r01"
+STUDY = os.environ.get("REC_NOISE_STUDY","NSE")
+if STUDY=="NSE":
+    import noise_extrapolation as q
+    ROOT = b.RUNS/"20261226-phase1-iq-extrapolate-wisig-lora-m8-r01"
+elif STUDY=="OPR":
+    import odd_probe as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-oddprobe-wisig-lora-m8-r01"
+else:
+    raise ValueError("Unexpected noise probe study")
 
 
 
@@ -22,7 +31,8 @@ def signature(side,k):
     return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                 parent=str(dev.BASES[q.PARENT]/side/q.PARENT/"final.pt"),target_reads=0,
                 U_label_reads=0,f_updated=False,new_steps=0,trainable=0,
-                source_only_diagnostics=300,directions=2,variances=[1,2],forwards=9,seed=q.SEED+b.N[side],relative_cap=.04)
+                source_only_diagnostics=300,directions=2,variances=[1,2] if STUDY=="NSE" else [1],
+                forwards=9 if STUDY=="NSE" else 5,seed=q.SEED+b.N[side],relative_cap=.04)
 
 
 def restore(side,k):
@@ -131,6 +141,8 @@ def freeze(side):
 
 
 def tasks():
+    if STUDY=="OPR":
+        return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
         def add(stage,key,deps,files):
@@ -157,7 +169,10 @@ if __name__=="__main__":
         mode,side,key = sys.argv[1:]
         if [mode,side,key] not in [job[2] for job in tasks()]:
             raise ValueError("Unknown phase study")
-        if mode=="score":
+        if mode=="score" and key=="join":
+            for k in q.KEYS:
+                probe_views.merge_one(ROOT/side/k,side,k)
+        elif mode=="score":
             dev.score_one(side,key,folder=ROOT,keys=q.KEYS)
         else:
             if side=="wisig":
@@ -167,5 +182,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
+            elif STUDY=="OPR":
+                probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
