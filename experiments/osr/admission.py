@@ -35,7 +35,13 @@ def history(a,h,counts,cuts):
         if j==0:
             result = np.repeat(margin[:,None],4,axis=1)
         else:
-            tests,win,_ = values(a[:,:n],q,counts[j-1])
+            # In a deleted-device fold, a singleton past batch can be entirely absent.
+            # It offers no new admission; the earlier decision still faces the global cut.
+            present = ~np.isneginf(q[:,counts[j-1]:]).all(1)
+            tests = np.full((len(q),4), -np.inf)
+            win = np.full(len(q), -np.inf)
+            if present.any():
+                tests[present],win[present],_ = values(a[present,:n],q[present],counts[j-1])
             net = tests-cuts[j,2,:4]
             net[:,cuts[j,2,4:8].astype(bool)] = np.inf
             result = np.minimum(margin[:,None],np.maximum(result,np.minimum(win[:,None],net)))

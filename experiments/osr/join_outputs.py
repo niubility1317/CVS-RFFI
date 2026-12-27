@@ -42,6 +42,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='compact_bank':
         from .compact_predict import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='versioned_admission':
+        from .versioned_admission import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='registration_wccn':
         from .registration_wccn import SPACE as space,ARMS as arms
         groups = 4
@@ -150,6 +153,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .precision import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='compact_bank':
         from .compact_predict import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='versioned_admission':
+        from .versioned_admission import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='registration_wccn':
         from .registration_wccn import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='axis_transfer':
@@ -219,7 +224,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -377,6 +382,12 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
+        if cfg['verifier']=='versioned_admission':
+            with np.load(root.parent/cfg['wccn_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
+                require(np.array_equal(ids,ctl['ids']) and
+                        np.array_equal(current[:,:6]>=0,ctl['score'][:,[0,1,2,3,6,7]]>=0)
+                        and np.all(current[:,7]<=current[:,6]) and np.all(current[:,6]<=current[:,5]),
+                        'Historical control or nested admission changed')
         if cfg['verifier']=='registration_wccn':
             with np.load(root.parent/cfg['axis_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and ctl['arms'].tolist()[4:6]==['center','center_event']

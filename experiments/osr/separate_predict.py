@@ -18,7 +18,8 @@ def run(path,config):
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
-    registration = cfg['verifier']=='registration_wccn'
+    versioned = cfg['verifier']=='versioned_admission'
+    registration = versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
@@ -50,6 +51,12 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif versioned:
+            from .versioned_admission import Membership,SPACE,ARMS,extract,cached_evidence
+            frozen = read(root.parent/cfg['wccn_ref']/'osr/complete.json')
+            require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
+                    and not frozen['query_fit'] and frozen['parent']==cfg['parent']
+                    and frozen['model_seed']==cfg['seed'],'Incompatible prior evidence')
         elif registration:
             from .registration_wccn import Membership,SPACE,ARMS,extract
         elif cfg['verifier']=='axis_transfer':
@@ -184,7 +191,9 @@ def run(path,config):
                 qids = q['ids']
                 require(len(set(qids))==len(qids)==len(q['iq']),'Repeated query ID')
                 tic = perf_counter()
-                if cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn'):
+                if versioned:
+                    require(len(qids)==1728,'Wrong blinded panel')
+                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn'):
                     from .cycle_pair import cached,cached_prefix
                     parent = root.parent/cfg['mirror_ref']
                     meta = read(parent/'osr/complete.json')
@@ -206,7 +215,9 @@ def run(path,config):
         require(not set(qids)&set(ids),'Query and support overlap')
         t = perf_counter()
         if is_gate:
-            if reuse:
+            if versioned:
+                s,h = cached_evidence(root,cfg,state,qids)
+            elif reuse:
                 with np.load(cache/'osr'/f'pred-{n}.npz',allow_pickle=False) as ref:
                     require(str(ref['space'])==SPACE and np.array_equal(ref['ids'],qids)
                             and str(ref['split'])==sid and ref['names'].tolist()==names,
@@ -236,7 +247,7 @@ def run(path,config):
         with (out/f'pred-{n}.npz').open('xb') as file_out:
             np.savez(file_out,ids=qids,names=names,split=sid,**payload)
         records.append(dict(classes=n,split=sid,added=len(added),support_feature_s=t1-t0,
-          evidence_reused=reuse,fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),
+          evidence_reused=reuse or versioned,fit_s=t2-t1,state_bytes=file.stat().st_size,b1_median_ms=float(np.median(timings[2:])),
           b1_p95_ms=float(np.quantile(timings[2:],.95)),query_features_s=seconds if not records else 0.,
           decision_s=elapsed,query_count=len(qids),peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
         print('PREDICTED',path,n,len(qids),records[-1]['peak_cuda_mib'],flush=True)
