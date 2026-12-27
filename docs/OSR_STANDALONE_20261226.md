@@ -871,3 +871,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例仅检查状态加载。联测使用独立当前观测。闭集提名仍由 R17B 提供。[逐项校准与实际结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r62/report.md)。
+
+## r63 登记证据方向和强度交叉验证
+
+[实现入口](../experiments/osr/crossed_strength.py)保留 r62 同设备和异设备的登记统计，在应用时计算原方向、条件方向各自的标准化分离度，交换其绝对值。若某方向方差退化或同异机均值相同，其新增证据为零。重放历史与独立单包接口不变，加载时核对状态版本。
+
+```python
+from pathlib import Path
+from experiments.osr.crossed_strength import Membership, SPACE, exchange
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r63")
+model = Membership.load(root / "osr/state-26.npz")
+print(exchange(model.gate.params["mix_26"]))
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例使用登记特征核对重载。正式联测仍由外部 R17B 提名。末轮状态大小为 18848732 字节。[消融结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/report.md)未通过 P0。

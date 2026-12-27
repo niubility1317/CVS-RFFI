@@ -37,7 +37,7 @@ F\le 0.10 .
 
 [r07 与 R20 联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r07/report.md) 严格复用 r06 同条门控，只替换提名时，原始输入 26 类下正确接收总数从 514 增至 528，双路从 669 降至 660。局部再放行在原始受扰增加 8 条正确和 3 条未知误收，双路末阶段没有新增接收。不同闭集开发划分的相对名次不自动迁移。
 
-## 六十一轮结论及可复用结果
+## 六十二轮结论及可复用结果
 
 表内统一为双路 DURA、26 类、相同 5-shot 注册序列，各行均为发布前指定的主方法。各率为百分数，损失和三次注册中的最大误收变化为百分点。r21 起使用 R17B。r07 为历史 R20，r02 至 r20 的其余记录为历史 R42。每阶段的同权约束按各自关闭拒识的提名核对。
 
@@ -104,6 +104,7 @@ F\le 0.10 .
 |[r60 持续放行复核](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r60/report.md)|75.88|47.52|28.37|7.85|61.25|75.03|+0.21|13.75|
 |[r61 整库非负重构](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r61/report.md)|74.76|46.71|28.04|8.65|59.17|74.33|+4.58|12.92|
 |[r62 逐设备条件证据](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r62/report.md)|75.80|47.52|28.29|7.85|63.13|77.08|−0.83|13.96|
+|[r63 交叉证据强度](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/report.md)|74.84|46.55|28.29|8.81|53.96|73.94|+3.54|10.00|
 
 r03 显示了较多成功身份转换，但首次注册后固定未知误收新增 120 条、只纠回 7 条。r06 提供了相对稳定的扩张控制。r08 的单独全库判别对照中，增加源端未知后，末阶段 AUROC 在原始和双路分别提高 4.94、3.39 个百分点。结合动态约束后，双路却净少拒识 33 条未知，提示训练时已知的辅助分布和未来陌生设备仍有差距。这些是开发观测，后续研究需重新预登记。
 
@@ -458,3 +459,9 @@ R21 至 R54 共 34 轮，在相同 26 类、恢复路提名、相同跨日查询
 ## R17B 联测至第 62 轮的复盘
 
 同一开发面板的 42 轮、336 列恢复路对照中，H 由此前最高 53.57% 升至 54.25%。逐台移除一个已知或固定未知设备后，条件首选对照相对此前最高的增益仍为 0.30 至 1.02 个百分点。两种条件版之间的 H 差异可变号。AUROC 最高 77.94%，已知双约束下拒识的事后上限最高 38.54%，均与第 54 轮复盘一致。按实际冻结工作点，70 列满足两项已知条件，其中最高未知拒识为 33.75%。未达到 P0。[26 类历史列](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r62/results/r17_archive.csv) · [配对剔除](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r62/results/h_deletion.csv)
+
+## r63 方向、强度与候选范围
+
+[第 63 轮](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/report.md)将 r62 的原功放与条件功放证据按各自登记组内标准差归一化，再交换两种标准化强度。配对结果表明，末轮四组条件中改用较低的登记强度平均提高 AUROC 3.37 个百分点。固定条件方向和全部候选，较低强度比高强度多接对 12 条、少误收 44 条。固定较低强度后单独把原方向换成条件方向，首选和求和的 AUROC 分别提高 0.11 和 0.14 个百分点。
+
+[八个工作点](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/results/factorial.csv)中，条件方向高强度求和的预登记主版未超过原条件求和，四阶段固定未知误收为 228、209、226、221。两轮印证权重变化会放大其他设备的补分。后续应分别检查登记估计稳定性和跨日迁移。[配对变化](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/results/paired_axes.csv) · [主效应与交互差](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r63/results/effects.csv)

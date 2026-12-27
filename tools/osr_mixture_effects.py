@@ -5,7 +5,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 from scipy.special import softmax
-from experiments.osr.identity_mixture import ARMS,increments
+from experiments.osr import identity_mixture,crossed_strength
 from experiments.osr.score import verify_predictions
 from experiments.pamf_phase2_practical.io import read
 from experiments.pamf_phase2_practical.scalr_pilot import runtime
@@ -21,7 +21,9 @@ def auc(values,a,b):
 
 def main(config):
     cfg,_,root=runtime(config)
-    assert cfg['verifier']=='identity_mixture' and read(root/'summary/status.json')['complete']
+    assert cfg['verifier'] in ('identity_mixture','crossed_strength') and read(root/'summary/status.json')['complete']
+    model=crossed_strength if cfg['verifier']=='crossed_strength' else identity_mixture
+    ARMS=model.ARMS
     ids,outputs=verify_predictions(root,cfg)
     truth=read(root.parent/cfg['reference_run']/'private/truth.json')
     by_id={v['id']:v for v in truth['queries']}
@@ -45,7 +47,9 @@ def main(config):
                 obs=f['witness'][:,1]
             with np.load(root/'osr'/f'state-{n}.npz',allow_pickle=False) as f:
                 rule=f[f'mix_{n}']
-            shift=increments(h,obs,rule)
+            shift=model.increments(h,obs,rule)
+            if model is crossed_strength:
+                rule=model.exchange(rule)
             before=softmax(h,axis=1)
             winner=h.argmax(1)
             np.testing.assert_allclose(s[:,3:4]+shift,s[:,4:],atol=1e-9)

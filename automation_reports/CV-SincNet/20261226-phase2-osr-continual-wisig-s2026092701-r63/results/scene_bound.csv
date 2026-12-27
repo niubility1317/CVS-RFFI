@@ -1,0 +1,13 @@
+n,columns,path,edges,flow,budget,lower_ratio,excluded,prices
+6,344,raw,1069,9822092,10000001,0.9822091017790898,0,practical_high_urban/loss_raw=51239|practical_low_urban/known=684906|practical_low_urban/unknown=4834630|practical_low_urban/loss_raw=4273359|practical_mid/loss_raw=155867
+6,344,dura,1069,9244425,10000000,0.9244425,0,practical_high_urban/loss_dura=58996|practical_low_urban/unknown=5566539|practical_low_urban/loss_dura=4268457|practical_mid/loss_dura=106008
+6,344,shared,1069,10356298,10000001,1.0356296964370304,1,practical_high_urban/loss_raw=53201|practical_low_urban/unknown=5019769|practical_low_urban/loss_raw=3005519|practical_low_urban/loss_dura=1824080|practical_mid/loss_raw=97432
+11,344,raw,847,4788173,10000000,0.4788173,0,practical_high/unknown=521942|practical_low_urban/known=4647769|practical_low_urban/unknown=3841132|practical_low_urban/loss_raw=989157
+11,344,dura,847,6058196,10000000,0.6058196,0,practical_high/unknown=4924666|practical_low_urban/known=250857|practical_low_urban/unknown=510116|practical_low_urban/loss_dura=4314361
+11,344,shared,847,6058196,10000000,0.6058196,0,practical_high/unknown=4924666|practical_low_urban/known=250857|practical_low_urban/unknown=510116|practical_low_urban/loss_dura=4314361
+16,344,raw,434,3626237,10000000,0.3626237,0,practical_low_urban/known=3246582|practical_low_urban/unknown=2999560|practical_mid_urban/known=3753858
+16,344,dura,434,3626237,10000000,0.3626237,0,practical_low_urban/known=3246582|practical_low_urban/unknown=2999560|practical_mid_urban/known=3753858
+16,344,shared,434,3626237,10000000,0.3626237,0,practical_low_urban/known=3246582|practical_low_urban/unknown=2999560|practical_mid_urban/known=3753858
+26,344,raw,402,3234090,9999999,0.32340903234090324,0,practical_high/known=1315621|practical_high/unknown=395677|practical_low_suburban/known=900707|practical_low_suburban/unknown=329929|practical_low_suburban/loss_raw=1097093|practical_low_urban/known=1096098|practical_low_urban/unknown=2705750|practical_mid_urban/known=2159124
+26,344,dura,402,3288048,10000002,0.32880473423905315,0,practical_high/known=344808|practical_high/unknown=205533|practical_low_suburban/known=1263717|practical_low_suburban/unknown=462900|practical_low_suburban/loss_dura=1452148|practical_low_urban/unknown=3020415|practical_low_urban/loss_dura=673732|practical_mid_urban/known=2576749
+26,344,shared,402,3408429,10000000,0.3408429,0,practical_high/known=1262711|practical_high/unknown=618243|practical_low_suburban/loss_raw=1012086|practical_low_suburban/loss_dura=814625|practical_low_urban/unknown=2633255|practical_low_urban/loss_dura=1131155|practical_mid_urban/known=2527925
