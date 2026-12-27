@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='support_alignment':
+        from . import support_alignment as module
     elif version=='six_response':
         from . import six_response as module
     elif version=='phase_anchor':

@@ -95,10 +95,13 @@ class Partial(base.Offset):
     def models(self):
         return band.fit(self.gram,5)
 
+    def calibrate(self):
+        return calibration(self.gram,self.summary)
+
     @classmethod
     def register(cls,batch,previous=None,params=None):
         state=super().register(batch,previous,params)
-        state.params[f'partial_{len(state.x)}']=calibration(state.gram,state.summary)
+        state.params[f'partial_{len(state.x)}']=state.calibrate()
         return state
 
     @classmethod
