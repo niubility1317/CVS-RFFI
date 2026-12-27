@@ -23,7 +23,7 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction')
+    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
     bilinear = screening or cfg['verifier']=='branch_correlation'
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
@@ -59,7 +59,9 @@ def run(path,config):
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
         elif screening:
-            if cfg['verifier']=='pair_interaction':
+            if cfg['verifier']=='device_predictive':
+                from .device_predictive import Membership,SPACE,ARMS,extract,encode,cached_replay
+            elif cfg['verifier']=='pair_interaction':
                 from .pair_interaction import Membership,SPACE,ARMS,extract,encode,cached_replay
             elif cfg['verifier']=='support_influence':
                 from .support_influence import Membership,SPACE,ARMS,extract,encode,cached_replay
@@ -281,7 +283,9 @@ def run(path,config):
         require(not set(qids)&set(ids),'Query and support overlap')
         t = perf_counter()
         if is_gate:
-            if cfg['verifier']=='support_influence':
+            if cfg['verifier']=='device_predictive':
+                s,h,witness,predictive=cached_replay(root,cfg,state,qids)
+            elif cfg['verifier']=='support_influence':
                 s,h,witness,support_effects=cached_replay(root,cfg,state,qids)
             elif screening:
                 s,h,witness=cached_replay(root,cfg,state,qids)
@@ -313,6 +317,8 @@ def run(path,config):
                 payload['witness']=witness
             if cfg['verifier']=='support_influence':
                 payload['support_effects']=support_effects
+            if cfg['verifier']=='device_predictive':
+                payload['predictive']=predictive
         else:
             parts = [state.predict(subset(qfeat,slice(i,i+128))) for i in range(0,len(qids),128)]
             z,h = [np.concatenate(v) for v in list(zip(*parts))[:2]]

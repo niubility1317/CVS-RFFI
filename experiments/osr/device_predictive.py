@@ -1,0 +1,149 @@
+"""Spherical predictive evidence with device exclusion before population estimation."""
+from functools import cached_property
+
+import numpy as np
+from scipy.special import logsumexp
+
+from . import cohort_agreement as old, witness_persistence
+from .cohort_agreement import SPACE, DEPTH, encode, extract
+from .cycle_pair import cached_prefix
+from .registration_wccn import VIEWS
+from experiments.pamf_phase2_practical.io import read
+
+VERSION='osr-device-predictive-1'
+ARMS=('quartet','peak_event','weighted','pa_event',
+      'tail_match','predictive_raw','predictive_mask','predictive_held')
+PRIMARY='predictive_held'
+INDICES=np.array([i for i,d in VIEWS])
+D=np.array([d for i,d in VIEWS],dtype=float)
+
+
+def blocks(x):
+    # Both front-end paths already zero-pad the feature blocks.
+    return x[...,INDICES,:].astype(float)
+
+
+class Gallery:
+    """Each view has one within- and one between-device variance (trace units)."""
+    def __init__(self,x):
+        n,k=x.shape[:2]
+        if n<2 or k<2 or x.shape[2:]!=(len(D),320):
+            raise ValueError('Invalid predictive enrollment shape')
+        centers=x.mean(1)
+        self.origin=centers.mean(0)
+        self.centers=centers-self.origin
+        residual=x-centers[:,None]
+        w=np.einsum('nkvj,nkvj->v',residual,residual)/(n*(k-1))
+        observed=np.einsum('nvj,nvj->v',self.centers,self.centers)/(n-1)
+        b=np.maximum(observed-w/k,0.)
+        self.within=np.maximum(w,1.e-12)
+        self.between=b
+        shrink=k*b/(self.within+k*b)
+        self.mean=shrink[:,None]*self.centers
+        self.var=self.within*(1.+b/(self.within+k*b))
+        self.background=self.within+b
+
+    def ratios(self,q):
+        z=q-self.origin
+        length=np.einsum('qvj,qvj->qv',z,z)[:,None,:]
+        dot=np.einsum('qvj,nvj->qnv',z,self.mean,optimize=True)
+        norm=np.einsum('nvj,nvj->nv',self.mean,self.mean)
+        err=np.maximum(length+norm-2*dot,0.)
+        return .5*(np.log(self.background/self.var)+length/self.background-err/self.var)
+
+    def __call__(self,q):
+        return marginal(self.ratios(q))
+
+
+def marginal(values):
+    # Equal prior on visible identities. Divide the log ratio by true view width.
+    return (logsumexp(values*D,axis=1)-np.log(values.shape[1]))/D
+
+
+def episodes(x):
+    """Same probes, same four-shot gallery. Only the timing of deletion differs."""
+    n=len(x)
+    if x.shape[:2]!=(n,5) or n<4 or not np.isfinite(x).all():
+        raise ValueError('Need five finite support observations per identity')
+    for f in range(5):
+        bank=np.delete(x,f,axis=1)
+        q=x[:,f]
+        pooled=Gallery(bank).ratios(q)
+        for i in range(n):
+            keep=np.arange(n)!=i
+            masked=marginal(pooled[:,keep])
+            held=Gallery(bank[keep])(q)
+            yield i,f,np.stack((masked,held))
+
+
+def calibration(x):
+    positives,negatives=[],[]
+    for i,_,scores in episodes(x):
+        positives.append(scores[:,np.arange(len(x))!=i])
+        negatives.append(scores[:,i:i+1])
+    a,b=(np.concatenate(rows,axis=1) for rows in (positives,negatives))
+    center=(a.mean(1)+b.mean(1))/2.
+    pooled=(a.var(1)+b.var(1))/2.
+    slope=np.divide(a.mean(1)-b.mean(1),pooled,out=np.zeros_like(center),where=pooled>1.e-12)
+    return np.stack((center,slope),axis=1)
+
+
+def increments(z,rule):
+    if z.ndim!=2 or z.shape[1]!=len(D) or not np.isfinite(z).all():
+        raise ValueError('Invalid predictive response')
+    calibrated=np.tanh(.5*(z[:,None,:]-rule[:,0])*rule[:,1]).mean(2)
+    return np.column_stack((z.mean(1),calibrated))
+
+
+class Predictive(old.Agreement):
+    version=VERSION
+
+    @classmethod
+    def register(cls,batch,previous=None,params=None):
+        state=super().register(batch,previous,params)
+        n=len(state.x)
+        state.params[f'cal_{n}']=calibration(blocks(state.x))
+        return state
+
+    @classmethod
+    def load(cls,path):
+        state=super().load(path)
+        with np.load(path,allow_pickle=False) as data:
+            for n in state.counts:
+                cal=data[f'cal_{n}']
+                if cal.shape!=(2,2,len(D)) or not np.isfinite(cal).all():
+                    raise ValueError('Invalid predictive calibration')
+                state.params[f'cal_{n}']=cal
+        return state
+
+    @cached_property
+    def gallery(self):
+        return Gallery(blocks(self.x))
+
+    def combine(self,previous,z):
+        tail=previous[:,7:8]
+        shifts=increments(z,self.params[f'cal_{len(self.x)}'])
+        return np.column_stack((previous[:,:4],tail,tail+shifts))
+
+    def trace(self,q):
+        prior,h,w=super().trace(q)
+        return self.combine(prior,self.gallery(blocks(q))),h,w
+
+
+def cached_replay(root,cfg,state,ids):
+    parent=root.parent/cfg['mirror_ref']
+    meta=read(parent/'osr/complete.json')
+    if (meta['module']!='pamf-f0-2701-r69-stf-mirror-v1' or meta['parent']!=cfg['parent']
+            or meta['model_seed']!=cfg['seed'] or meta['truth_read'] or meta['query_fit']):
+        raise ValueError('Unusable blind prefix')
+    q=cached_prefix(parent/'prediction-input','query',ids)
+    prior,h,w=witness_persistence.cached_replay(root,cfg,state,ids)
+    z=np.concatenate([state.gate.gallery(blocks(q[i:i+128])) for i in range(0,len(q),128)])
+    return state.gate.combine(prior,z),h,w,z
+
+
+class Membership(old.Membership):
+    version,arms,primary,backend=VERSION,ARMS,PRIMARY,Predictive
+
+    def identity_scores(self,h,arm):
+        return h.reshape(4,-1)[ARMS.index(arm)//2]
