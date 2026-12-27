@@ -38,3 +38,15 @@ N607 VERIFIED。控制器 PID 2570245。归档对照及编译通过。已列出�
 | 任务 | PID | GPU | 已用 MiB | 日志字节 |
 |---|---:|---:|---:|---:|
 | wisig-fit-G0 | 2570727 | 2 | 448 | 865 |
+| lora-fit-G0 | 2571599 | 1 | 972 | 776 |
+| lora-predict-part0 | 2584423 | 1 | 1110 | 499 |
+| lora-predict-part1 | 2584787 | 2 | 1084 | 517 |
+| lora-predict-part2 | 2589924 | 4 | 1084 | 1049 |
+| lora-predict-part4 | 2591236 | 4 | 1084 | 1093 |
+| lora-predict-part6 | 2593095 | 1 | 1084 | 932 |
+| lora-predict-part3 | 2593518 | 1 | 1084 | 909 |
+| lora-predict-part5 | 2594378 | 5 | 1084 | 883 |
+
+## 完成记录
+
+N607 VERIFIED。PWB3 的开发面板受扰六景为 WiSig 79.3859%、LoRa 78.6389%，相对 BTL1 净正确数分别变化 +108、-132。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_PWB3.json)
