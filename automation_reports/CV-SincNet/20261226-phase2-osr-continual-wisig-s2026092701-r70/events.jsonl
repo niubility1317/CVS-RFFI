@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:00:56+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:01:31+00:00", "status": "PLANNED", "note": "登记 R88 冻结提名与估计前设备留出对照。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:01:38+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:12:57+00:00", "status": "RUNNING", "note": "VERIFIED。原队列接续，控制器 2796824、GPU 0 子进程 2813978，CWD、实际命令、日志增长与真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:13:34+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。4 份冻结预测各 1728 条。仅接入 R88 的 practical 提名，评分 288 行，GPU 已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:14:37+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 四轮提名已对齐。末轮 predictive_held 正确接收 52.40%、未知拒识 63.96%、H 57.61%，未超过 R67，P0 未达到。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:14:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。4 个状态重载和提名切换一致。288 行评分、1152 行设备记录、逐阶段改判及交互表已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:14:38+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 四轮提名已对齐。末轮 predictive_held 正确接收 52.40%、未知拒识 63.96%、H 57.61%，未超过 R67，P0 未达到。", "evidence": ["results/metrics.csv"], "row_id": null}
