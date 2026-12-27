@@ -84,14 +84,15 @@ def adjust(control,h,z,rule):
 
 class Fields(base.Offset):
     version,depth=VERSION,DEPTH
+    kernel=staticmethod(grams)
 
     @cached_property
     def bank(self):
-        return self.x.reshape(-1,DEPTH,320)
+        return self.x.reshape(-1,self.depth,320)
 
     @cached_property
     def gram(self):
-        return grams(self.bank,self.bank)[0]
+        return self.kernel(self.bank,self.bank)[0]
 
     @cached_property
     def models(self):
@@ -117,7 +118,7 @@ class Fields(base.Offset):
     def full(self,q):
         prior,h,w=super().trace(q)
         n=len(self.x)
-        z=responses(self.models,*grams(q,self.bank))
+        z=responses(self.models,*self.kernel(q,self.bank))
         update=adjust(prior[:,6],h[:,n:2*n],z,self.params[f'field_{n}'])
         return np.column_stack((prior[:,:4],update)),h,w,z
 

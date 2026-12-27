@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='temporal_gram':
+        from . import temporal_gram as module
     elif version=='profile_gap':
         from . import profile_gap as module
     elif version=='field_projector':

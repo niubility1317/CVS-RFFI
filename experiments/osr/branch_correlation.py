@@ -32,14 +32,14 @@ def correlations(time,pa):
     return torch.cat((gram[:,i,j],gram[:,T+u,T+v],gram[:,:T,T:].flatten(1)),dim=1)
 
 
-def encode(reader,iq,device,batch):
+def encode(reader,iq,device,batch,*,descriptor=correlations,width=WIDTH):
     """One set of hooks for this forward, leaving the PAMF output untouched."""
     import torch
     time,pa=[],[]
     def aggregate(phases):
         if len(time)!=8 or len(pa)!=8:
             raise ValueError('Incomplete set of phase views')
-        values=torch.stack([correlations(x,y) for x,y in zip(time,pa)],0).mean(0)
+        values=torch.stack([descriptor(x,y) for x,y in zip(time,pa)],0).mean(0)
         time.clear()
         pa.clear()
         return dict(phase_orbit.ensemble_moments(phases),correlations=to_numpy(values,np.float32))
@@ -53,7 +53,7 @@ def encode(reader,iq,device,batch):
         a.remove()
         b.remove()
     extra=f.pop('correlations')
-    if extra.shape!=(len(iq),WIDTH) or not np.isfinite(extra).all():
+    if extra.shape!=(len(iq),width) or not np.isfinite(extra).all():
         raise ValueError('Unusable time/PA correlation blocks')
     return dict(f,teacher_phase_logits=logits),extra
 
