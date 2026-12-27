@@ -21,8 +21,8 @@ def all_claims(base,z,rule):
     return np.stack((raw,base[:,None]+np.tanh(.5*raw)),axis=2)
 
 
-def lookup(table,indices):
-    if (table.ndim!=3 or table.shape[2] not in (2,3) or indices.shape!=(len(table),)
+def lookup(table,indices,*,width=None):
+    if (table.ndim!=3 or table.shape[2] not in ((2,3) if width is None else (width,)) or indices.shape!=(len(table),)
             or indices.dtype.kind not in 'iu' or not np.isfinite(table).all()
             or np.any(indices<0) or np.any(indices>=table.shape[1])):
         raise ValueError('Missing or invalid registered name')
@@ -88,7 +88,7 @@ def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7),space=SPACE):
             options=g['claims']
             require(options.shape==(len(idx),n,len(arms)-len(controls)) and str(g['space'])==space and len(g['names'])==n,
                     'Unmatched independent decision table')
-            selected=np.column_stack((original[:,controls],lookup(options,idx)))
+            selected=np.column_stack((original[:,controls],lookup(options,idx,width=len(arms)-len(controls))))
             result={k:g[k] for k in ('ids','names','split','space','witness','evidence','predictive')}
         with (out/f'pred-{n}.npz').open('xb') as stream:
             np.savez(stream,**result,score=selected,arms=arms)

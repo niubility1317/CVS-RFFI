@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'phase_slope' in arms:
+            if 'fp_dual' in arms:
+                from .pamf_fingerprint import recompute as fingerprint_claim,rules
+                expected=fingerprint_claim(ref,z,rules(state,n),p)
+            elif 'phase_slope' in arms:
                 from .named_sensitivity import recompute as sensitivity_claim,rules
                 expected=sensitivity_claim(ref,z,rules(state,n),p)
             elif 'rank_vote' in arms:
@@ -578,7 +581,9 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             require(np.allclose(expected,s[:,2:],rtol=1e-9,atol=1e-9)
                     and np.array_equal(expected>=0,s[:,2:]>=0),'Inconsistent two-sided decision')
     for j,name in enumerate(arms):
-        h = evidence[:,int(j>=2) if entry else j//2 if cohort else 0]
+        # All fingerprint variants share the original four evidence groups.
+        group = min(j//2, 3) if 'fp_dual' in arms else j//2
+        h = evidence[:,int(j>=2) if entry else group if cohort else 0]
         winner = h.argmax(1)
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
@@ -939,6 +944,9 @@ def score(root,cfg):
     write(out/'metrics.json',rows)
     write(out/'devices.json',devices)
     write(out/'pairs.json',pairs)
+    if cfg.get('predictive_model') == 'pamf_fingerprint':
+        from .fingerprint_metrics import diagnose
+        diagnose(root,cfg,ids,y,results)
     costs = {p:read((root.parent/cfg['classifier_ref'] if 'classifier_ref' in cfg else root)/p/'complete.json')
              for p in cfg['paths']}
     if cfg.get('classifier')=='R88':

@@ -27,6 +27,7 @@ def run(path,config):
     screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
     bilinear = screening or cfg['verifier'] in ('branch_correlation','paired_clean')
     fresh_band = cfg.get('predictive_model') in ('band_span','band_growth','partial_identity','field_projector','temporal_gram','angular_depth','local_activation','phase_anchor','six_response','named_scatter','named_dc','named_dc_split','named_hull','named_neighbor','named_library','named_shuffle','named_repeat','named_quality','named_nuisance','named_boundary','named_taper','named_radius','named_plane','named_projected','named_vote','named_sensitivity')
+    fresh_band = fresh_band or cfg.get('predictive_model') == 'pamf_fingerprint'
     if fresh_band:
         screening=False
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
@@ -332,7 +333,7 @@ def run(path,config):
                 else:
                     parts = [state.scores(qfeat[i:i+128],space=SPACE) for i in range(0,len(qids),128)]
                     s,h = [np.concatenate(v) for v in zip(*parts)]
-            require(s.shape==(len(qids),len(ARMS)) and np.isfinite(s).all(),'Unusable scores')
+            require(s.shape==(len(qids),len(state.arms if named else ARMS)) and np.isfinite(s).all(),'Unusable scores')
             payload = dict(arms=ARMS,score=s,evidence=h,space=SPACE)
             if bilinear:
                 payload['witness']=witness
