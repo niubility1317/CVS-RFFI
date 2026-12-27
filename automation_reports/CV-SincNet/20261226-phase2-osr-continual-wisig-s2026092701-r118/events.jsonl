@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:05:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:05:51+00:00", "status": "PLANNED", "note": "由同包内部线性响应反推交界系数，比较复数有向特征与幅度控制，预设共同错误及四阶段 AUROC 诊断。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:06:04+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:06:21+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:07:36+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:11:05+00:00", "status": "ANALYZED", "note": "VERIFIED。四阶段 AUROC 82.28%、74.19%、76.06%、76.73%。末轮 373 条已知对全部名字被拒，固定门限仅换提名时已知接收上限 70.11%，268 条全局和所有局部分量同时为负。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:11:06+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段 AUROC 82.28%、74.19%、76.06%、76.73%。末轮 373 条已知对全部名字被拒，固定门限仅换提名时已知接收上限 70.11%，268 条全局和所有局部分量同时为负。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:11:06+00:00", "status": "ANALYZED", "note": "VERIFIED。四阶段 AUROC 82.28%、74.19%、76.06%、76.73%。末轮 373 条已知对全部名字被拒，固定门限仅换提名时已知接收上限 70.11%，268 条全局和所有局部分量同时为负。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

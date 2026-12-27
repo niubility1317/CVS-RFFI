@@ -35,6 +35,7 @@
 |单包可靠度与共同污染分布 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r115/report.md)|
 |在匹配前消除设备内质量变化 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r116/report.md)|
 |用短长训练字段的交界预测误差验证身份 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r117/report.md)|
+|从同包响应恢复训练字段交界的相对方向 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r118/report.md)|
 |OSR 跨日频偏漂移与注册库碰撞|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r12/report.md)|
 |OSR 局部误匹配尾部与注册次序重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r13/report.md)|
 |OSR 频偏补偿与冻结网络频移响应|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r14/report.md)|
