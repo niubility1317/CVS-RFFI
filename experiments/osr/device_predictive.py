@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='partial_identity':
+        from . import partial_identity as module
     elif version=='role_mixture':
         from . import role_mixture as module
     elif version=='growth_sign':
