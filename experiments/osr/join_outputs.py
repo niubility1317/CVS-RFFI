@@ -45,6 +45,9 @@ def verify_outputs(root,cfg):
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import SPACE as space,ARMS as arms
         groups = 4
+    elif cfg['verifier']=='identity_guard':
+        from .identity_guard import SPACE as space,ARMS as arms
+        groups = 4
     elif cfg['verifier']=='day_subspace':
         from .day_subspace import SPACE as space,ARMS as arms
         groups = 4
@@ -158,6 +161,8 @@ def diagnostics(root,cfg,ids,y,results):
         from .compact_predict import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import ARMS as arms,PRIMARY as primary
+    elif cfg['verifier']=='identity_guard':
+        from .identity_guard import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='day_subspace':
         from .day_subspace import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='registration_wccn':
@@ -229,7 +234,7 @@ def diagnostics(root,cfg,ids,y,results):
 
 def retention(root,cfg,ids,y,results,roster,arms):
     # Score-side decomposition only, on a registered panel with identical query IDs.
-    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','precision','twins','calendar','calibration')
+    window = cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','precision','twins','calendar','calibration')
     reference = root.parent/cfg['admission_ref'] if window else classifier_root(root,cfg)
     rows = []
     intersection = np.ones(len(ids),bool)
@@ -387,6 +392,11 @@ def common_errors(root,cfg,ids,y,results,roster,arms):
                 'Wrong window intersection')
             common &= (f['score'][:,1::2]>=0).all(1)
         current = results['dura',n][1]
+        if cfg['verifier']=='identity_guard':
+            with np.load(root.parent/cfg['day_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
+                require(np.array_equal(ids,ctl['ids']) and
+                        np.array_equal(current[:,:6]>=0,ctl['score'][:,[0,1,2,3,6,7]]>=0),
+                        'Frozen r51 controls changed')
         if cfg['verifier']=='versioned_admission':
             with np.load(root.parent/cfg['wccn_ref']/'osr'/f'pred-{n}.npz',allow_pickle=False) as ctl:
                 require(np.array_equal(ids,ctl['ids']) and

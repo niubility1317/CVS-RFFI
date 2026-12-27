@@ -20,7 +20,8 @@ def run(path,config):
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
     versioned = cfg['verifier']=='versioned_admission'
     day = cfg['verifier']=='day_subspace'
-    registration = day or versioned or cfg['verifier']=='registration_wccn'
+    guard = cfg['verifier']=='identity_guard'
+    registration = day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
@@ -52,6 +53,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif guard:
+            from .identity_guard import Membership,SPACE,ARMS,extract,summary as read_day
         elif day:
             from .day_subspace import Membership,SPACE,ARMS,extract,summarize
         elif versioned:
@@ -117,6 +120,8 @@ def run(path,config):
             if registration:
                 require(set(f.files)=={'table'},'Expected a frozen parameter table only')
             params = dict(f)
+        if guard:
+            params.update(read_day(root.parent/cfg['day_ref']/'day_axes.npz',cfg['seed']))
         if day:
             summary = summarize(root.parent/cfg['precision_ref']/'source-paired',cfg)
             with (root/'day_axes.npz').open('xb') as f:
@@ -202,7 +207,7 @@ def run(path,config):
                 tic = perf_counter()
                 if versioned:
                     require(len(qids)==1728,'Wrong blinded panel')
-                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn','day_subspace'):
+                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn','day_subspace','identity_guard'):
                     from .cycle_pair import cached,cached_prefix
                     parent = root.parent/cfg['mirror_ref']
                     meta = read(parent/'osr/complete.json')
