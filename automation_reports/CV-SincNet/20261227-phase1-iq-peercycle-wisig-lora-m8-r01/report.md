@@ -39,3 +39,33 @@ N607 VERIFIED。控制器 PID 2603543。归档对照及编译通过。已列出�
 | wisig-fit-G0 | 2604188 | 5 | 588 | 504 |
 | lora-fit-G1 | 2606389 | 2 | 4604 | 502 |
 | lora-fit-G0 | 2606402 | 0 | 3642 | 500 |
+| wisig-predict-G1part1 | 2614273 | 1 | 916 | 473 |
+| wisig-predict-G1part3 | 2614363 | 6 | 916 | 481 |
+| wisig-predict-G1part4 | 2614440 | 0 | 916 | 479 |
+| wisig-predict-G1part5 | 2614518 | 1 | 916 | 478 |
+| wisig-predict-G0part0 | 2615589 | 5 | 952 | 464 |
+| wisig-predict-G0part1 | 2615602 | 5 | 916 | 473 |
+| wisig-predict-G0part2 | 2615615 | 6 | 916 | 472 |
+| wisig-predict-G0part4 | 2615769 | 3 | 916 | 479 |
+| wisig-predict-G0part5 | 2615849 | 2 | 916 | 478 |
+| wisig-predict-G0part6 | 2616049 | 0 | 916 | 478 |
+| lora-predict-G0part1 | 2633065 | 0 | 1510 | 467 |
+| lora-predict-G0part2 | 2633078 | 4 | 1510 | 466 |
+| lora-predict-G0part3 | 2633155 | 5 | 1510 | 475 |
+| lora-predict-G0part4 | 2633232 | 6 | 1510 | 473 |
+| lora-predict-G0part5 | 2633312 | 0 | 1510 | 472 |
+| lora-predict-G0part6 | 2633394 | 1 | 1510 | 472 |
+| lora-predict-G0part0 | 2633051 | 4 | 1508 | 498 |
+| lora-predict-G1part0 | 2649232 | 2 | 1508 | 458 |
+| lora-predict-G1part1 | 2649322 | 6 | 1508 | 516 |
+| lora-predict-G1part2 | 2649335 | 7 | 1508 | 466 |
+| lora-predict-G1part3 | 2649482 | 2 | 1508 | 533 |
+| lora-predict-G1part4 | 2649559 | 3 | 1508 | 529 |
+
+## 完成记录
+
+N607 VERIFIED。NLM3 的开发面板受扰六景为 WiSig 79.7927%、LoRa 79.4361%，相对 BTL1 净正确数分别变化 +928、+155。达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_NLM3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
+
+已按原定条件启动 [NLM3 全量三识别器复测](../20261227-phase1-nlm3-full-wisig-lora-m4-r01/report.md)。
