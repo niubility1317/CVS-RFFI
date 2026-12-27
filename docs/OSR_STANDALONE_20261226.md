@@ -774,3 +774,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用一条登记支持验证重载。实际部署输入为当前独立物理包，首批注册仍使用冻结 r47 系数，后续仅添加合法支持和上一版状态。26 类状态 9202650 字节。[本轮联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r56/report.md)未通过 P0，保留为对照。
+
+## r57 历史模板恢复与旧判定复核
+
+[独立实现](../experiments/osr/reciprocal_review.py)沿用 r55 加权模板分和准入判定。每个前缀存 ref_N、limits_N、budget_N，分别为星上支持交叉响应、保留和恢复门限、经验校准预算与两端越界数。查询按冻结前缀重放，只在当前前向保存各版临时余量。首次登记提供 r47 系数表，增量只传上一状态和新增合法支持。
+
+```python
+from pathlib import Path
+from experiments.osr.reciprocal_review import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r57")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.counts, model.gate.params["limits_26"])
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例用已登记记录验证加载。实际使用新到达的物理包。26 类状态 9195092 字节。[联测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r57/report.md)未通过 P0。跨环境使用冻结状态，重估临界次序统计量会受浮点末位差异影响。
