@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'taper_signed' in arms:
+            if 'local_radius' in arms:
+                from .named_radius import recompute as radius_claim,rules
+                expected=radius_claim(ref,z,rules(state,n),p)
+            elif 'taper_signed' in arms:
                 from .named_taper import recompute as taper_claim,rules
                 expected=taper_claim(ref,z,rules(state,n),p)
             elif 'edge_match' in arms:
