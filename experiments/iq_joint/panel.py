@@ -270,6 +270,8 @@ CARRIER_TRANSPORT_ARMS = tuple("WCT"+str(i) for i in range(4))
 SCREEN_ARMS += CARRIER_TRANSPORT_ARMS
 PEER_CYCLE_ARMS = tuple("NLM"+str(i) for i in range(4))
 SCREEN_ARMS += PEER_CYCLE_ARMS
+FIXED_BIAS_ARMS = tuple("FPR"+str(i) for i in range(4))
+SCREEN_ARMS += FIXED_BIAS_ARMS
 
 
 def positions(side, ordinal, count):
