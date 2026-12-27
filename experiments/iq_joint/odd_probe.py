@@ -50,14 +50,22 @@ def contract(step,odd):
     return torch.cat((first[:,:offset],.5*(first[:,offset:]+last[:,:-offset]),last[:,-offset:]),1)
 
 
-def probe(backbone,y,vectors):
+def probe(backbone,y,vectors,anchor=None):
     if (y.ndim!=2 or y.dtype!=torch.complex64 or y.size(1) not in PERIOD
             or vectors.shape!=(2,y.size(1))):
         raise ValueError("Expected one native wave per input row")
     sigma = noise_scale(y)
     p,r = (vectors*sigma[:,None]).unbind(1)
-    pieces = torch.cat((y,y+p,y-p,y+r,y-r)).split(48 if y.size(1)==8192 else 512)
-    z,a,b,c,d = torch.cat([backbone(x) for x in pieces]).chunk(5)
+    waves = (y+p,y-p,y+r,y-r)
+    if anchor is None:
+        waves = (y,*waves)
+    pieces = torch.cat(waves).split(48 if y.size(1)==8192 else 512)
+    outputs = torch.cat([backbone(x) for x in pieces]).chunk(len(waves))
+    if anchor is None:
+        z,a,b,c,d = outputs
+    else:
+        z = anchor
+        a,b,c,d = outputs
     scale = rms(z)
     f,g = [tangent(z,.5*(i+j)-z,False) for i,j in ((a,b),(c,d))]
     odd = torch.stack([tangent(z,.5*(i-j),False)/scale for i,j in ((a,b),(c,d))],1)

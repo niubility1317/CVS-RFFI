@@ -260,6 +260,8 @@ HARDWARE_PROBE_ARMS = tuple("HPA"+str(i) for i in range(4))
 SCREEN_ARMS += HARDWARE_PROBE_ARMS
 BAND_NOISE_ARMS = tuple("SNG"+str(i) for i in range(4))
 SCREEN_ARMS += BAND_NOISE_ARMS
+CYCLE_BLEND_ARMS = tuple("CMX"+str(i) for i in range(4))
+SCREEN_ARMS += CYCLE_BLEND_ARMS
 
 
 def positions(side, ordinal, count):

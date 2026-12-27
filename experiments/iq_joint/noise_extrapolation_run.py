@@ -28,6 +28,10 @@ elif STUDY=="SNG":
     import band_noise as q
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-bandnoise-wisig-lora-m8-r01"
+elif STUDY=="CMX":
+    import cycle_blend as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-cycleblend-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -36,6 +40,13 @@ else:
 def signature(side,k):
     if side not in b.SIDES or k not in q.KEYS:
         raise ValueError("Invalid probe trial")
+    if STUDY=="CMX":
+        return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
+                    parent=str(large.ROOT/side/q.PARENT/"final.pt"),
+                    field=str(b.RUNS/q.CYCLE_RUN/side/"RPA7"/"final.pt"),field_steps=4800,
+                    target_reads=0,U_label_reads=0,f_updated=False,new_steps=0,trainable=0,
+                    source_only_diagnostics=300,forwards=5,directions=2,variances=[1],
+                    seed=q.SEED+b.N[side],relative_cap=.12)
     if STUDY=="SNG":
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),
@@ -64,18 +75,26 @@ def restore(side,k):
 
 def models_for(side):
     core = dev.backbone(side,q.PARENT).cuda().eval()
-    if STUDY!="SNG":
+    if STUDY not in ("SNG","CMX"):
         return {k:q.Recovery(k,core,b.N[side]).cuda().eval() for k in q.KEYS}
-    if os.environ.get("FRONT_STUDY")!="BVC":
-        raise ValueError("Spectral front requires the BVC source fit")
-    import paired_front_run as orig
-    if orig.ROOT!=b.RUNS/q.DENOISER:
-        raise ValueError("Mismatched BVC source root")
-    fitted = orig.restore(side,"BVC1")
+    if STUDY=="CMX":
+        import cycle_field_run as orig
+        if orig.ROOT!=b.RUNS/q.CYCLE_RUN:
+            raise ValueError("Require the source-frozen RPA study")
+        fitted = orig.restore(side,"RPA7")
+        head = fitted.field
+    else:
+        if os.environ.get("FRONT_STUDY")!="BVC":
+            raise ValueError("Spectral front requires the BVC source fit")
+        import paired_front_run as orig
+        if orig.ROOT!=b.RUNS/q.DENOISER:
+            raise ValueError("Mismatched BVC source root")
+        fitted = orig.restore(side,"BVC1")
+        head = fitted.cleaner
     state = core.state_dict()
     if not all(torch.equal(x,state[name].cpu()) for name,x in fitted.backbone.state_dict().items()):
-        raise ValueError("Denoiser inherited a different BTL1")
-    return {k:q.Recovery(k,core,b.N[side],fitted.cleaner).cuda().eval() for k in q.KEYS}
+        raise ValueError("The inherited operator uses a different BTL1")
+    return {k:q.Recovery(k,core,b.N[side],head).cuda().eval() for k in q.KEYS}
 
 
 @torch.no_grad()
@@ -113,7 +132,7 @@ def freeze(side):
     rx = torch.tensor(which.tolist(),device="cuda")
     x = b.tensor(waves[ids])
     x = x/rms(x)
-    vectors = None if STUDY=="SNG" else q.directions(b.N[side]).cuda()
+    vectors = None if STUDY in ("SNG","CMX") else q.directions(b.N[side]).cuda()
     results = []
     for view in b.VIEWS:
         if view=="clean":
@@ -123,7 +142,10 @@ def freeze(side):
             y,s = b.tensor(a[:,0]),b.tensor(a[:,1])
         parts = []
         for clean,obs,signal in zip(x.split(24),y.split(24),s.split(24),strict=True):
-            if STUDY=="SNG":
+            if STUDY=="CMX":
+                z,step,noise,weight,scale = q.measure(models[keys[0]],obs)
+                outs = {k:q.blend(k,z,step,noise,weight) for k in keys}
+            elif STUDY=="SNG":
                 z = backbone(obs)
                 step,sigma = models[keys[0]].cleaner(obs)
                 bands = q.components(obs,step)
@@ -178,7 +200,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY in ("OPR","HPA","SNG"):
+    if STUDY in ("OPR","HPA","SNG","CMX"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -194,6 +216,9 @@ def tasks():
 
 
 def required(stage,side):
+    if STUDY=="CMX" and stage in ("fit","predict"):
+        peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
+        return max(5100 if side=="lora" else 3900,int(1.3*peak)+1800)
     return 8900 if side=="lora" else 5900
 
 
@@ -219,7 +244,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY in ("OPR","HPA","SNG"):
+            elif STUDY in ("OPR","HPA","SNG","CMX"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
