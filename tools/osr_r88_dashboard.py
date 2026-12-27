@@ -52,7 +52,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R115',115,'noise_mixture','污染似然比'),
          ('R116',116,'quality_residual','六路质量位移回归'),
          ('R117',117,'edge_match','交界残差'),
-         ('R118',118,'taper_signed','交界系数方向')]
+         ('R118',118,'taper_signed','交界系数方向'),
+         ('R119',119,'local_radius','局部半径')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

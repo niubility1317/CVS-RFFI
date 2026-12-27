@@ -1,0 +1,8 @@
+{"at": "2026-12-27T14:13:29+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T14:13:30+00:00", "status": "PLANNED", "note": "共享半径与最近异机半距下的动态更新，固定 R88 身份和原 R99 判定，核对单调性、AUROC 和实际误收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:13:46+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:14:21+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:15:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:17:10+00:00", "status": "ANALYZED", "note": "VERIFIED。局部半径四阶段 AUROC 82.13%、75.05%、75.88%、76.37%。57024 个旧名原始响应无上升，末轮覆盖真名仅 19/1248，实际接对 630 条、误收 120 条。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T14:17:10+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。局部半径四阶段 AUROC 82.13%、75.05%、75.88%、76.37%。57024 个旧名原始响应无上升，末轮覆盖真名仅 19/1248，实际接对 630 条、误收 120 条。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T14:17:11+00:00", "status": "ANALYZED", "note": "VERIFIED。局部半径四阶段 AUROC 82.13%、75.05%、75.88%、76.37%。57024 个旧名原始响应无上升，末轮覆盖真名仅 19/1248，实际接对 630 条、误收 120 条。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
