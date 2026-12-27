@@ -84,9 +84,9 @@ class State(frames.State):
 
 
 def register(names, ids, iq, previous=None):
-    if previous is not None and not isinstance(previous, State):
+    if previous is not None and type(previous) is not State:
         raise ValueError('Rebuild from supports when changing versions')
-    s = frames.register(names, ids, iq, previous)
+    s = frames._register(names, ids, iq, previous, frames.feature)
     t = np.zeros((len(s.sizes), 3, len(frames.FEATURES)))
     if previous is not None:
         t[:-1] = previous.limits

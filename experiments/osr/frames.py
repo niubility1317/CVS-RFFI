@@ -93,11 +93,17 @@ class State:
 
 def register(names, ids, iq, previous=None):
     """Register only the new batch. Leave one packet per device out of each calibration fold."""
+    if previous is not None and type(previous) is not State:
+        raise ValueError('Do not mix verifier versions')
+    return _register(names, ids, iq, previous, feature)
+
+
+def _register(names, ids, iq, previous, extract):
     names, ids, iq = tuple(names), tuple(ids), np.asarray(iq)
     if iq.ndim != 3 or iq.shape[:2] != (len(names), 5) or not names or len(ids)!=5*len(names):
         raise ValueError('Expected five packets per new device')
     width = iq.shape[-1]
-    x = feature(iq.reshape(-1, width)).reshape(len(names), 5, len(FEATURES), -1)
+    x = extract(iq.reshape(-1, width)).reshape(len(names), 5, len(FEATURES), -1)
     sizes = ()
     if previous is not None:
         if previous.length != width:

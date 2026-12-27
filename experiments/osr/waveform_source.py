@@ -9,7 +9,6 @@ from time import perf_counter
 import numpy as np
 from scipy.stats import rankdata
 
-from .frames import feature
 
 
 def save(path, **data):
@@ -80,10 +79,15 @@ def build(root, cfg):
 
 
 def predict(root, cfg):
-    if 'control' in cfg:
+    cyclic = cfg.get('feature')=='cycles'
+    if cyclic:
+        from .cycles import ARMS, PRIMARY, State, register, feature
+        from .frames import distances
+    elif 'control' in cfg:
         from .frame_margin import ARMS, PRIMARY, State, register
+        from .frames import feature
     else:
-        from .frames import ARMS, PRIMARY, State, register
+        from .frames import ARMS, PRIMARY, State, register, feature
     for name, entry in cfg['devices'].items():
         base = root/name
         # Test the feature and standalone reload path before opening any probes.
@@ -131,15 +135,37 @@ def predict(root, cfg):
                     scores = state.scores(z)
                     elapsed = perf_counter()-tic
                     assert scores.shape==(len(ids), len(ARMS)) and np.isfinite(scores).all()
+                    evidence = {}
+                    if cyclic:
+                        evidence['dist'] = distances(z.astype(float), state.centers, 5)
                     save(folder/f'pred-{r}-{n}.npz', ids=ids, scores=scores, arms=ARMS, names=state.names,
                          fit=fit, b1=np.median(single), p95=np.quantile(single,.95), size=size,
-                         extract=extract_time, decision=elapsed)
+                         extract=extract_time, decision=elapsed, **evidence)
                 print('PREDICTED', name, q, n, len(ids), len(models), flush=True)
     write(root/'complete.json', dict(primary=PRIMARY, arms=ARMS, truth_read=False, query_fit=False))
 
 
+def template_comparison(d, y, names, known):
+    # Per-template: an actually registered packet versus an unknown on the SAME template.
+    wins, best, nearest = [], [], []
+    other = d[~known]
+    for j, name in enumerate(names):
+        rows = d[y==name]
+        truth = rows[:,j,None]
+        def rate(z):
+            return np.mean((truth<z)+.5*(truth==z))
+        wins.append(rate(other[:,j]))
+        best.append(rate(other.min(1)))
+        nearest.append(rate(np.delete(rows,j,axis=1).min(1,keepdims=True)))
+    return dict(single_win=float(np.mean(wins)), gallery_win=float(np.mean(best)),
+                true_first=float(np.mean(nearest)))
+
+
 def score(root, cfg):
-    if 'control' in cfg:
+    cyclic = cfg.get('feature')=='cycles'
+    if cyclic:
+        from .cycles import ARMS, State
+    elif 'control' in cfg:
         from .frame_margin import ARMS, State
     else:
         from .frames import ARMS, State
@@ -166,6 +192,9 @@ def score(root, cfg):
                         assert np.array_equal(ids, f['ids']) and np.array_equal(order[:n], f['names'])
                         assert f['arms'].tolist()==list(ARMS)
                         s = f['scores']
+                        if cyclic:
+                            dist = f['dist']
+                            assert dist.shape==(len(ids),n,3) and np.isfinite(dist).all()
                         costs = {k:float(f[k]) for k in ('fit','b1','p95','size','extract','decision')}
                     if 'control' in cfg:
                         old_folder = root.parent/cfg['control']/name/str(q)
@@ -175,9 +204,12 @@ def score(root, cfg):
                             assert np.array_equal(old_pred['ids'],ids)
                             assert np.array_equal(old_pred['names'],order[:n])
                             keep = [j for j, arm in enumerate(ARMS) if arm in old_pred['arms']]
-                            assert len(keep)==6
-                            indices = [old_pred['arms'].tolist().index(ARMS[j]) for j in keep]
-                            np.testing.assert_array_equal(old_pred['scores'][:,indices], s[:,keep])
+                            if cyclic:
+                                baseline = old_pred['scores'][:,old_pred['arms'].tolist().index('centered_balanced')]
+                            else:
+                                assert len(keep)==6
+                                indices = [old_pred['arms'].tolist().index(ARMS[j]) for j in keep]
+                                np.testing.assert_array_equal(old_pred['scores'][:,indices], s[:,keep])
                     fixed = np.isin(y,order[entry['stages'][-1]:])
                     known, batch = np.isin(y,order[:n]), np.isin(y,order[old:n])
                     accept = s>=0
@@ -188,6 +220,14 @@ def score(root, cfg):
                         def rate(mask):
                             return float(a[mask].mean())
                         auc = (rankdata(s[:,i])[known].mean()-(known.sum()+1)/2)/(~known).sum()
+                        diag = {}
+                        if cyclic:
+                            on = baseline>=0
+                            diag = dict(known_won=int((known & a & ~on).sum()),
+                                        known_lost=int((known & ~a & on).sum()),
+                                        unknown_saved=int((~known & ~a & on).sum()),
+                                        unknown_lost=int((~known & a & ~on).sum()),
+                                        **template_comparison(dist[:,:,i//4],y,order[:n],known))
                         change = {}
                         if old:
                             b = prior[:, i]
@@ -196,7 +236,7 @@ def score(root, cfg):
                                           conversion=float((a[batch] & ~b[batch]).mean()))
                         rows.append(dict(**meta, C=rate(known),R=1-rate(~known),auc=float(auc),
                                          fixed_far=rate(fixed),registered=rate(batch),
-                                         known=int(known.sum()),unknown=int((~known).sum()),**change,**costs))
+                                         known=int(known.sum()),unknown=int((~known).sum()),**change,**costs,**diag))
                         for c in order:
                             for d in np.unique(day):
                                 subset = (y==c)&(day==d)
