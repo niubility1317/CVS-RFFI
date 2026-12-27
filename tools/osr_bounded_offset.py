@@ -50,6 +50,16 @@ def evaluate(cfg):
             s=f['score']
             require(names[4:6]==['exact_offset','joint_pair'] and (np.abs(s[:,5]-s[:,4])<=1.+1.e-12).all(),
                     'Expected the R96 bounded offset control')
+            if names[-1]=='direct_change':
+                prefix=cfg['run_id'].rsplit('-r',1)[0]
+                for version,target,arm,expected in [(99,7,'linear_link',s[:,4]+s[:,6]),
+                                                     (97,6,'marginal_change',s[:,4]+np.tanh(s[:,7]))]:
+                    with np.load(runs/(prefix+'-r'+str(version))/'osr'/f'pred-{n}.npz') as ref:
+                        require(str(ref['split'])==sid and np.array_equal(ref['ids'],ids)
+                                and ref['names'].tolist()==truth['roster'][:n]
+                                and ref['arms'][target]==arm and np.allclose(ref['score'][:,target],expected,
+                                                                           atol=1.e-10,rtol=1.e-10),
+                                'Mismatched prior and standalone estimates')
         for group,m in masks.items():
             if names[-1]=='age_prior':
                 require((np.abs(s[:,6:]-s[:,4:5])<=1.+1.e-12).all(),'Unbounded age correction')

@@ -50,13 +50,32 @@ assert decision["margin"] == options[-1, model.claim_arms.index("joint_pair")]
 
 实际单包验证时用当前记录的特征与 R88 的设备名。R96 的三列依次为 `proxy_pair`、`six_pair`、`joint_pair`，默认使用最后一列。若已生成完整分数表，可直接按 `model.names.index(name)` 和列名取分，避免重复计算。[交互报告](OSR_R88_DEVELOPMENT.html#flow)中 R89 至 R96 的“新设备注册前后”用于评分后诊断，部署仅需当前状态和单包。
 
+### 注册变化与直接验证
+
+R97、R98、R99 和 R100 继续使用同一个六路输入空间，各自独立加载对应版本的注册状态。R97、R98 和 R100 在单个状态里保留当前注册库及上次扩库的设备数量。已登记设备在当前库与上一前缀中按同名比较。新设备以上一前缀的最强模板为参考。每次只输入当前的一条记录，旧查询无需保存或重新上传。
+
+R100 的 [named_direct](../experiments/osr/named_direct.py) 主版与 direct_only 对照使用六路判别的独立入口。完整表还包括 R96 供配对研究。两列单包验证都跳过 R67 评分，注册时仍保存兼容无提名入口和 R96 对照的参数。该版本在末轮损失较多正确身份，保留为机制消融。
+
+```python
+from pathlib import Path
+from experiments.osr.named_direct import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r100/osr")
+model = Membership.load(root / "state-26.npz")
+feature = model.gate.x[-1, 0]  # 使用已登记特征检查接口
+name = model.names[-1]
+decision = model.verify_claim(feature, name, space=SPACE, arm="direct_change")
+```
+
+实际部署候选名由外部分类器提供。主版 `direct_change` 计算当期分数和新增证据，`direct_only` 仅用当期分数。无提名时沿用 `verify_one` 独立成员判断。三者的工作点和性能分列。完整对比见[新增设备的注册转换](OSR_R88_DEVELOPMENT.html#flow)及[幅度限制与实际纠回](OSR_R88_DEVELOPMENT.html#limit)。
+
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R99 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R100 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R99 的验证入口
+### R75 至 R100 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -87,6 +106,7 @@ assert decision["margin"] == options[-1, model.claim_arms.index("joint_pair")]
 |[R97](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r97/report.md)|`named_change`|`conditional_change`|注册前后条件增量|
 |[R98](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r98/report.md)|`named_age`|`age_prior`|新旧提名频率修正|
 |[R99](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r99/report.md)|`named_link`|`linear_link`|六路线性修正|
+|[R100](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r100/report.md)|`named_direct`|`direct_change`|移除 R67 的动态验证|
 
 ```python
 from pathlib import Path

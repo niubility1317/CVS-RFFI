@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:45:06+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:45:07+00:00", "status": "PLANNED", "note": "固定 R88、R96 对照，直接验证当期六路与叠加动态差的独立证据，真实单包走专用入口，四阶段报告 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:45:24+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:45:36+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:46:24+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:48:49+00:00", "status": "ANALYZED", "note": "VERIFIED。R100 直接动态验证末轮 AUROC 64.01%，未知拒识 85.62%，正确接收 34.70%，H 49.38%。纠回 26/31 条原受限幅约束的未知误收，R96 对照相比净少接对 196 条。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:48:50+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段单包与整表、R97 和 R99 的分数恒等式、216 行注册分解、108 行限幅诊断和 12672 组交互选择均已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:48:50+00:00", "status": "ANALYZED", "note": "VERIFIED。R100 直接动态验证末轮 AUROC 64.01%，未知拒识 85.62%，正确接收 34.70%，H 49.38%。纠回 26/31 条原受限幅约束的未知误收，R96 对照相比净少接对 196 条。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

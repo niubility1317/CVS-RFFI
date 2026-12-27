@@ -33,7 +33,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R96',96,'joint_pair','六路联合判别'),
          ('R97',97,'conditional_change','注册前后条件增量'),
          ('R98',98,'age_prior','新旧提名频率修正'),
-         ('R99',99,'linear_link','六路线性修正')]
+         ('R99',99,'linear_link','六路线性修正'),
+         ('R100',100,'direct_change','移除 R67 的动态验证')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
@@ -89,7 +90,18 @@ def build(root):
         output.append(dict(label=label,method=name,primary=arm,aurocs=aurocs,data=data,devices=devices,
                            incoming=transitions.get(label,[]),link='../automation_reports/CV-SincNet/'+
                            (REFERENCE if label=='R67' else SERIES+str(number))+'/compare.html'))
+    limits=rows(directory/(SERIES+'98')/'results/offset_bound.csv')
+    for version,primary in [('R99','linear_link'),('R100','direct_change')]:
+        file=directory/(SERIES+version[1:])/'results/offset_effect.csv'
+        if file.exists():
+            effects={(v['n'],v['subset']):v for v in rows(file) if v['arm']==primary}
+            for r in limits:
+                v=effects[r['n'],r['subset']]
+                if v['locked_unknown']!=r['forced_false'] or v['locked_hit']!=r['forced_lost']:
+                    raise ValueError('Mismatched fixed-offset groups')
+                r[version]=v
     text=PAGE.replace('__DATA__',json.dumps(output,ensure_ascii=False,separators=(',',':'),allow_nan=False))
+    text=text.replace('__LIMITS__',json.dumps(limits,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     (root/'docs/OSR_R88_DEVELOPMENT.html').write_text(text,encoding='utf8',newline='\n')
 
 
@@ -123,10 +135,13 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 <section><h2>同阶段对照</h2><div id="scores"></div><p>数值为设备宏平均百分比。正确损失为关闭拒识时的正确率减去正确接收率，单位为百分点。H 取正确接收与未知拒识的调和平均。点击编号查看完整记录。</p></section>
 <section><h2>四次注册的变化</h2><div id="trend"></div><p>联合成功要求同一条记录在注册前被拒、注册后通过且身份正确。固定未知为全程未注册的 10 台。</p></section>
 <section><h2>重点方法与消融的四阶段 AUROC</h2><div id="aucs"></div><p>此表随重点方法和分组切换。主方法高亮显示。AUROC 采用已知与未知各自按设备等权的分数排序，同分计半，单位为百分比。已知包含提名错误的查询。R67 为固定对照，仅列原版。缺少任一组时显示“—”。</p></section>
+<section id="limit"><h2>R67 限幅下的错误与实际纠回</h2>
+<p id="limitText"></p><div id="limits"></div>
+<p>四阶段按当前分组统计。对 R67 基础分数只能增减 1 时，零阈值下部分错误一定会发生。拒识上界把已知放在允许区间的最高端、未知放在最低端，同时满足已知接收和正确损失要求，只用于说明结构限制。R99 用线性修正，R100 直接使用含注册变化的六路分数。表中纠回数只计算这些原本无法修正的记录。</p></section>
 <section><h2>逐设备变化 · 全部查询</h2><p>下表仅随重点方法和注册数切换。每台 48 条。已知设备比较正确接收数，未知设备比较正确拒识数。按相对 R67 的变化从低到高排列。</p><div id="devices"></div></section>
 <small class="note">03/08 登记，03/15 与 03/23 查询。仅一台接收机、一个模型种子和一次登记顺序。开发结果用于诊断，未通过 P0 时保留全部负结果。</small></main>
 <script>
-const series=__DATA__, $=id=>document.getElementById(id);
+const limits=__LIMITS__,series=__DATA__, $=id=>document.getElementById(id);
 const fmt=v=>v==null?'—':(100*v).toFixed(2), metrics={H:'开集 H',A:'正确接收',C:'已知接收',R:'未知拒识',loss:'正确损失',W:'接收错认',auc:'AUROC',oscr:'OSCR',joint:'联合成功',permanent_reject:'固定未知拒识',near_reject:'近邻拒识'};
 const options=(id,a)=>a.forEach(([v,l])=>$(id).add(new Option(l,v)));
 options('method',series.map(s=>[s.label,s.label+' '+s.method]));$('method').value=series.at(-1).label;
@@ -150,6 +165,10 @@ function update(){
   table('flowTable',['注册数','注册前 AUROC','仅更新拒识库','更新提名后 AUROC','本批条数','提名错','提名对但被拒','接对但此前已放行','先拒后接对'],
    transitions.map(v=>[+v.n,v.prior+' → '+v.n,...[+v.before_auc,+v.fixed_name_auc,+v.after_auc].map(fmt),v.size,v.size-v.nominated,v.blocked,v.direct,v.regained]),n);
  }
+ const scoped=limits.filter(t=>t.subset===g),now=scoped.find(t=>+t.n===n);
+ $('limitText').textContent=(g==='all'?'全部':g)+' · '+n+' 台。限幅情况下，即使允许改变阈值，未知拒识率上界为 '+fmt(+now.upper_reject)+'%。'+(+now.upper_reject<.9-1e-12?'低于 90% 的要求。':'仍需实际模型验证。');
+ table('limits',['注册数','未知数','必误收','必拒正确身份','拒识上界 %','R99 纠回误收','R100 纠回误收','R100 恢复正确身份'],
+ scoped.map(t=>[+t.n,t.n,t.unknown,t.forced_false,t.forced_lost,fmt(+t.upper_reject),t.R99?.restored_unknown??'—',t.R100?.restored_unknown??'—',t.R100?.restored_hit??'—']),n);
  const roles={old:'初始已知',batch:'本批新增',history:'历史新增',future:'未来注册',permanent:'全程未知'};
  const base=series[0].devices.filter(a=>a[0]===n);
  let records=selected.devices.filter(a=>a[0]===n).map(a=>{let b=base.find(v=>v[1]===a[1]),old=b[4]??b[5],now=a[4]??a[5];return [now-old,a[1],roles[a[2]],a[3]??'—',old,now,delta(now-old),a[3]==null?'—':a[3]-now]});
