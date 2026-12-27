@@ -336,7 +336,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
                     from .field_projector import adjust as field
                 expected=field(ref,evidence[:,1],z,state[f'field_{n}'])
             elif 'partial_linked' in arms:
-                if 'template_pairs' in arms:
+                if 'claim_mean' in arms:
+                    from .candidate_strength import adjust as claim
+                    expected=claim(ref,evidence[:,1],z,state[f'partial_{n}'])
+                elif 'template_pairs' in arms:
                     from .template_density import adjust as density
                     expected=density(ref,z,state[f'partial_{n}'],state[f'density_{n}'])
                 else:
