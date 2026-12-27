@@ -26,7 +26,7 @@ UNCERTAINTY=len(EDGE)+np.linalg.norm(PREDICT)**2
 WIDTH=4*len(EDGE)
 
 
-def describe(iq,delay):
+def observe(iq,delay):
     if iq.ndim!=3 or iq.shape[1:]!=(2,256) or delay not in (0,24) or not np.isfinite(iq).all():
         raise ValueError('Expected one finite WiSig observation with a known alignment')
     z=iq[:,0].astype(float)+1j*iq[:,1]
@@ -40,7 +40,11 @@ def describe(iq,delay):
     train=np.column_stack((short,y[:,tx.TAIL+delay]))*WEIGHT
     fit=train@PROJECT.T
     noise=(abs(train-fit)**2).sum(1)/DOF
-    edge=y[:,EDGE+delay]
+    return train,y[:,EDGE+delay],noise
+
+
+def describe(iq,delay):
+    train,edge,noise=observe(iq,delay)
     v=np.stack((edge,edge-train@PREDICT.T),axis=1)
     v/=np.sqrt((abs(v)**2).sum(2)+noise[:,None]*UNCERTAINTY+1.e-10)[:,:,None]
     return np.stack((v.real,v.imag),axis=2).reshape(len(iq),WIDTH)
