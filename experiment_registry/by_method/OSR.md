@@ -17,6 +17,7 @@
 |OSR 匿名方差对比子空间与未见源设备检验|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r09/report.md)|
 |OSR 等规模留设备验证与条件排序上限|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r10/report.md)|
 |独立六路判别及动态更新的直接验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r100/report.md)|
+|支持真名对留出设备的全库边际验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r101/report.md)|
 |OSR 前导码相对滤波与跨日拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r11/report.md)|
 |OSR 跨日频偏漂移与注册库碰撞|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r12/report.md)|
 |OSR 局部误匹配尾部与注册次序重建|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r13/report.md)|

@@ -1,0 +1,8 @@
+{"at": "2026-12-27T11:53:26+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T11:53:27+00:00", "status": "PLANNED", "note": "R96 对照、真名匹配的全库等权边际与按命中率分配的候选混合。保持 R88 原提名，报告四阶段 AUROC。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:53:44+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:53:56+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:54:41+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:56:24+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 75.88%，正确接收 53.69%，未知拒识 66.46%，H 59.39%。相对 R96 多接对 41 条，多误收 36 条。全库等权的已知错认条件 AUROC 为 67.90%，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T11:56:25+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。已核对 R96 复现、全库等权列的提名无关性、234 行注册变化、54 行提名分组及 36 行 R100 冻结备选诊断。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T11:56:25+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 AUROC 75.88%，正确接收 53.69%，未知拒识 66.46%，H 59.39%。相对 R96 多接对 41 条，多误收 36 条。全库等权的已知错认条件 AUROC 为 67.90%，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

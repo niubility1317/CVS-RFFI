@@ -28,7 +28,9 @@ def evaluate(cfg):
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r92'
     if cfg['predictive_model'] in ('named_overlap','named_scatter','named_views'):
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r91'
-    if cfg['predictive_model'] in ('named_change','named_age','named_link','named_direct'):
+    with np.load(root/'osr'/f"pred-{cfg['stages'][0]}.npz") as first:
+        joint=first['arms'][5]=='joint_pair'
+    if joint:
         reference='20261226-phase2-osr-continual-wisig-s2026092701-r96'
     for n in cfg['stages']:
         with np.load(root/'osr'/f'pred-{n}.npz') as f, \
@@ -48,7 +50,7 @@ def evaluate(cfg):
             if cfg['predictive_model'] in ('named_overlap','named_scatter','named_views'):
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
                         'Changed proxy pair scores')
-            if cfg['predictive_model'] in ('named_change','named_age','named_link','named_direct'):
+            if joint:
                 require(np.allclose(s[:,5],control['score'][:,7],rtol=1e-10,atol=1e-10),
                         'Changed joint control')
                 if cfg['predictive_model']=='named_link':
@@ -57,7 +59,9 @@ def evaluate(cfg):
                     require(np.allclose(s[:,5],s[:,4]+np.tanh(s[:,6])),'Changed current likelihood')
                     if n==cfg['stages'][0]:
                         require(np.array_equal(s[:,6],s[:,7]),'Nonzero first-step change')
-                elif n==cfg['stages'][0]:
+                elif cfg['predictive_model']=='named_pool':
+                    require((option[:,:,1]==option[:,:1,1]).all(),'Uniform score depends on name')
+                elif cfg['predictive_model'] in ('named_change','named_age') and n==cfg['stages'][0]:
                     require((s[:,5:]==s[:,5:6]).all(),'Changed initial library')
             if cfg['predictive_model']=='named_tail':
                 require((s[:,6]<=s[:,5]+1.e-10).all() and (s[:,7]>=s[:,6]-1.e-10).all(),
