@@ -76,7 +76,7 @@ def hull_match(s,probes,bank,cross,diag):
     return Hull(bank,4).scores(cross,diag)
 
 
-def calibration(K,match_fn=hull_match):
+def calibration(K,match_fn=hull_match,*,fitter=views.fit_views):
     n=K.shape[1]//5
     ix=np.arange(n*5).reshape(n,5)
     positive,negative=[],[]
@@ -95,7 +95,7 @@ def calibration(K,match_fn=hull_match):
             positive.append(item[keep])
             negative.append(item[i])
     a,b=np.concatenate(positive),np.stack(negative)
-    return [views.fit_views(a[:,j],b[:,j],n) for j in (np.arange(14),np.r_[:12,14:16])]
+    return [fitter(a[:,j],b[:,j],n) for j in (np.arange(14),np.r_[:12,14:16])]
 
 
 def rules(params,n):

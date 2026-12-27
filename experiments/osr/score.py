@@ -320,7 +320,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             pa,z=file['witness'][:,1],file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
-            if 'pair_spread' in arms:
+            if 'rank_vote' in arms:
+                from .named_vote import recompute as vote_claim,rules
+                expected=vote_claim(ref,z,rules(state,n),p)
+            elif 'pair_spread' in arms:
                 from .named_projected import recompute as projected_claim,rules
                 expected=projected_claim(ref,z,rules(state,n),p)
             elif 'plane_margin' in arms:
