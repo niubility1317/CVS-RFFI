@@ -59,6 +59,7 @@
 |WiSig 跨日期波动的低秩抑制与持续准入|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r51/report.md)|
 |保护 WiSig 已注册设备中心差异的跨日校正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r52/report.md)|
 |WiSig 神经特征与频率证据交叉确认|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r53/report.md)|
+|WiSig 八相位响应功率与双谱核的连续身份验证|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r54/report.md)|
 |OSR r17 与 r16 跨轮新增误收独立更正|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-pair-recount-wisig-s2026092701-r01/report.md)|
 |通用单包拒识 · LoRa Full 与 WiSig G10 源端持续注册|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r01/report.md)|
 |通用动态拒识 · 正负支持与新旧库优势|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r02/report.md)|

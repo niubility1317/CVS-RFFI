@@ -718,3 +718,27 @@ print(result["arm"], result["version"], model.gate.counts)
 ```
 
 示例仅验证模型重载。实际在线验证依旧输入一条新观测。两类匹配证据均由同一记录产生，重合项只作排序校正。外部接收结果使用 R17B 原提名。[联测与同台错配](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r53/report.md)显示当前仍未达到目标。
+
+## r54 八相位响应
+
+[八相位接口](../experiments/osr/orbit_kernel.py)扩展每条目标观测的表示为 80×320，前 55 块保持 r47 语义，其余容纳两条路径上第一、二次相位谐波的实部和虚部。地面侧仍只需既有模型及 r47 的比较系数。初始化时传入同一匹配表，之后只提供旧模型与当前新增支持。原 r47 的单包特征缺少有序相位响应，不能直接用于该版本。
+
+```python
+from pathlib import Path
+from experiments.osr import orbit_kernel as gate
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r54")
+model = gate.Membership.load(root / "osr/state-26.npz")
+print(model.gate.x.shape, model.verify_one(model.gate.x[0, 0], space=gate.SPACE)["arm"])
+
+def verify_packet(reader, bridge, columns, raw, restored):
+    # raw、restored 是同一包的两条前端路径，各为 (1, 2, 256)。
+    def encoder(iq, recovered):
+        native, harmonics = gate.encode(reader, iq, "cuda:0", 1)
+        mapped = bridge.transform(native, restored=recovered, old_columns=columns)
+        return mapped, native, harmonics
+    x = gate.extract(raw, restored, encoder)
+    return model.verify_one(x[0], space=gate.SPACE)
+```
+
+首个打印用已注册向量检查加载。实际单包函数的 reader、bridge、columns 来自本轮相同的冻结前端，按 [N607 推理路径](../experiments/osr/separate_predict.py) 初始化。相同前端只执行一次相位循环。末轮状态约 13.34 MB。[独立评估](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r54/report.md)中排序与未知拒识下降，不替换此前使用的对照。
