@@ -18,7 +18,8 @@ def evaluate(cfg):
     days=np.array([v['day'] for v in truth['queries']])
     rows=[]
     anchor=cfg['predictive_model']=='phase_anchor'
-    six=cfg['predictive_model']=='six_response'
+    align=cfg['predictive_model']=='support_alignment'
+    six=cfg['predictive_model']=='six_response' or align
     patch=cfg['predictive_model']=='local_activation' or anchor or six
     compare=cfg['predictive_model']=='candidate_strength' or patch
     profiles=runs/'20261226-phase2-osr-continual-wisig-s2026092701-r83' if compare else root
@@ -47,7 +48,13 @@ def evaluate(cfg):
                 s=now['score']
                 if patch:
                     z=now['predictive']
-                    if six:
+                    if align:
+                        with np.load(root/'osr'/f'state-{n}.npz') as state:
+                            w=state[f'align_{n}']
+                        current=np.einsum('jk,ikt->ijt',w,z)
+                        values.update(equal=z.mean(1)[select],direct=current[:,0][select],joint=current[:,1][select],
+                                      equal_gate=s[:,5],direct_gate=s[:,6],joint_gate=s[:,7])
+                    elif six:
                         values.update(six_direct=z.mean(1)[select],six_free_peak=z.max(2).mean(1),
                                       six_linked_peak=z.mean(1).max(1),free_gate=s[:,6],linked_gate=s[:,7])
                     elif anchor:

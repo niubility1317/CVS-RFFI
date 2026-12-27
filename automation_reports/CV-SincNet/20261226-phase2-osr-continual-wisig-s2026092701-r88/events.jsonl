@@ -1,0 +1,8 @@
+{"at": "2026-12-27T10:26:36+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T10:26:36+00:00", "status": "PLANNED", "note": "仅用注册支持非对角核对齐，比较等权、直接和联合估计。SCALR R88 不变。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:26:43+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:27:02+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:27:49+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:29:38+00:00", "status": "ANALYZED", "note": "VERIFIED。OSR r88 固定使用 SCALR R88。末轮 H 58.21%，正确损失 14.66 个百分点。直接对照只多保留 1 条的排序差距经逐台剔除后不稳定，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T10:29:38+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四批状态及 288 行评分、36 行实际权重、928 行提名配对、132 行逐台排除、108 行预算及 72 行冲突均已检查。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T10:29:39+00:00", "status": "ANALYZED", "note": "VERIFIED。OSR r88 固定使用 SCALR R88。末轮 H 58.21%，正确损失 14.66 个百分点。直接对照只多保留 1 条的排序差距经逐台剔除后不稳定，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

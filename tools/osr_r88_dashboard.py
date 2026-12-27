@@ -21,7 +21,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R84',84,'claim_mean','同模板加权验证'),
          ('R85',85,'patch_linked','重复与后段位置响应'),
          ('R86',86,'anchor_linked','局部相位参考'),
-         ('R87',87,'six_linked','六路同模板偏相关')]
+         ('R87',87,'six_linked','六路同模板偏相关'),
+         ('R88',88,'align_joint','OSR 注册支持核对齐')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 
@@ -83,7 +84,7 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 #headline{background:#143747;color:#e6f5f2;padding:16px;border-radius:9px;margin:16px 0}
 </style><main><header><small>WISIG　/　RX 1-20　/　PRACTICAL</small>
 <h1>持续注册后，哪些设备更容易被误拒？</h1>
-<p>域适应及增量注册固定使用 R88。各拒识方法按同一批支持和查询配对，每次注册只增加合法的 5-shot 支持。</p></header>
+<p>域适应及增量注册固定使用 SCALR R88。表中 R 编号均指独立拒识实验，OSR R88 采用注册支持核对齐。各拒识方法按同一批支持和查询配对，每次注册只增加合法的 5-shot 支持。</p></header>
 <nav><label>已注册<select id="stage"><option>6</option><option>11</option><option>16</option><option selected>26</option></select></label>
 <label>分组<select id="scope"></select></label><label>重点方法<select id="method"></select></label>
 <label>趋势指标<select id="metric"></select></label></nav>
