@@ -7,7 +7,7 @@ from .episodic_experiment import split_rows
 from .episodic_io import load_task
 from .io import read, write, require
 from .milkr import scalr_local as loc, scalr_pressure as method, scalr_wave as wave, scalr_prefix as prefix, scalr_quantile as budget, scalr_relative as relative, scalr_modulate as modulate
-from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband, scalr_witness as witness, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as endorse, scalr_periodic as periodic, scalr_revision as revision
+from .milkr import scalr_spectral as spectral, scalr_guard as guard, scalr_subband as subband, scalr_witness as witness, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as endorse, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum
 from .milkr.prior_fusion import head_columns
 from .r42_suite_worker import _decisions, subset
 from .scalr_pilot import _freeze
@@ -21,6 +21,7 @@ WAVE_ARMS = ('R42','parallel','pressure','wave_old','wave',*wave.HELD)
 PREFIX_ARMS = (*WAVE_ARMS,'prefix')
 QUANTILE_ARMS = (*PREFIX_ARMS,'quantile')
 RELATIVE_ARMS = ('R42','parallel','wave','prefix','relative',*wave.HELD)
+QUORUM_ARMS = ('R42','parallel','cycle','coherent','endorse','periodic','revision',*quorum.NAMES,*periodic.HELD)
 REVISION_ARMS = ('R42','parallel','cycle','coherent','endorse','periodic',*revision.NAMES,*periodic.HELD)
 PERIODIC_ARMS = ('R42','parallel','cycle','coherent','endorse',*periodic.NAMES,*periodic.HELD)
 ENDORSE_ARMS = ('R42','parallel','spectral','band_free','subband','cycle','coherent',*endorse.NAMES,*coherent.HELD)
@@ -37,9 +38,13 @@ SURVIVAL_ARMS = ('R42','parallel','wave','prefix','quantile','survival',*wave.HE
 def check_plan(cfg):
     if cfg['solver'] in ('coherent','replay_coherent','confirm_coherent','endorse','replay_endorse','confirm_endorse',
                           'periodic','replay_periodic','confirm_periodic','fresh_periodic',
-                          'revision','replay_revision','confirm_revision','fresh_revision'):
+                          'quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision'):
         receivers = ('2-1','20-1','7-14','7-7','8-8')
         seed,episode,pools,rxs,source = {
+            'quorum':(2026092701,'MIX03',('P01',),('1-1','14-7'),
+                      '20261226-phase2-scalr-revision-mix03-s2026092701-r64'),
+            'fresh_quorum':(2026092702,'MIX02',('P02','P03'),receivers,
+                            '20261226-phase2-scalr-revision-mix02-s2026092702-r67'),
             'revision':(2026092701,'MIX03',('P01',),('1-1','14-7'),
                         '20261226-phase2-scalr-periodic-mix03-s2026092701-r60'),
             'replay_revision':(2026092703,'MIX08',('P02','P03'),receivers,
@@ -201,6 +206,8 @@ def previous_controls(root,cfg,u,capsule,spec):
         keep = ('spectral','parallel','band_free','subband','cycle','coherent',*coherent.HELD)
     elif cfg['primary']=='periodic':
         keep = ('parallel','cycle','coherent','endorse')
+    elif cfg['primary']=='quorum':
+        keep = ('parallel','cycle','coherent','endorse','periodic','revision',*periodic.HELD)
     elif cfg['primary']=='revision':
         keep = ('parallel','cycle','coherent','endorse','periodic',*periodic.HELD)
     return {key:row['files'][key] for key in keep}
@@ -208,7 +215,7 @@ def previous_controls(root,cfg,u,capsule,spec):
 
 def band_scores(state,f,controls=False):
     banks = tuple(zip(state.waves,state.policies,state.corrections,strict=True))
-    model = {'revision':revision,'periodic':periodic,'endorse':endorse,'coherent':coherent,'cycle':cycle,'witness':witness,'subband':subband}[state.readout]
+    model = {'quorum':quorum,'revision':revision,'periodic':periodic,'endorse':endorse,'coherent':coherent,'cycle':cycle,'witness':witness,'subband':subband}[state.readout]
     return model.infer(state.methods,tuple(zip(banks,state.frontiers,strict=True)),f,controls=controls)[0]
 
 
@@ -216,7 +223,7 @@ def predict(config,index,path):
     import torch
     cfg,rt,root = context(config)
     check_plan(cfg)
-    physical = cfg['primary'] in ('revision','periodic','endorse','coherent','cycle','witness','subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
+    physical = cfg['primary'] in ('quorum','revision','periodic','endorse','coherent','cycle','witness','subband','guard','spectral','wave','prefix','quantile','survival','relative','modulate')
     compare_relative = cfg['primary'] in ('relative','modulate')
     compare_budgets = cfg['primary']=='survival'
     reference = []
@@ -270,7 +277,7 @@ def predict(config,index,path):
         if physical:
             files.append(out/f'wave-{n}.npz')
             state.waves[-1].save(files[-1])
-        if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision') or (state.readout in ('quantile','survival','spectral','guard') and n):
+        if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum') or (state.readout in ('quantile','survival','spectral','guard') and n):
             prefix_name = 'spectral' if state.readout=='guard' else state.readout
             files.append(out/f'{prefix_name}-{n}.npz')
             state.frontiers[-1].save(files[-1])
@@ -294,7 +301,7 @@ def predict(config,index,path):
             controls['A0'] = matched(ref,capsule,spec,'LocalRidge',path[2:],'A0',cfg['seed'])
         if cfg['solver'] in ('subband','witness','cycle','coherent','replay_coherent',
                              'endorse','replay_endorse','confirm_endorse','periodic','replay_periodic','confirm_periodic',
-                             'revision','replay_revision','confirm_revision','fresh_revision'):
+                             'quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision'):
             controls.update(previous_controls(root,cfg,u,capsule,spec))
         rows.append(dict(n=n,split_id=sid,files=controls))
         fits.append(dict(n=n,mode=cfg['primary'],new_rows=len(y),fit_s=fit_s,feature_s_shared=feature_s,
@@ -333,13 +340,13 @@ def predict(config,index,path):
         names = spec['registered_classes']
         q = split_rows(cap,spec)
         require((pos[q]>=0).all() and len(q)==spec['query_count'],'Query coverage mismatch')
-        table = (REVISION_ARMS if state.readout=='revision' else PERIODIC_ARMS if state.readout=='periodic' else ENDORSE_ARMS if state.readout=='endorse' else COHERENT_ARMS if state.readout=='coherent' else CYCLE_ARMS if state.readout=='cycle' else WITNESS_ARMS if state.readout=='witness' else SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
+        table = (QUORUM_ARMS if state.readout=='quorum' else REVISION_ARMS if state.readout=='revision' else PERIODIC_ARMS if state.readout=='periodic' else ENDORSE_ARMS if state.readout=='endorse' else COHERENT_ARMS if state.readout=='coherent' else CYCLE_ARMS if state.readout=='cycle' else WITNESS_ARMS if state.readout=='witness' else SUBBAND_ARMS if state.readout=='subband' else GUARD_ARMS if state.readout=='guard' else SPECTRAL_ARMS if state.readout=='spectral' else MODULATE_ARMS if state.readout=='modulate' else RELATIVE_ARMS if compare_relative else SURVIVAL_ARMS if compare_budgets else QUANTILE_ARMS if state.readout=='quantile' else PREFIX_ARMS
                  if state.readout=='prefix' else WAVE_ARMS if physical else ARMS)
         collect = {a:[] for a in table if a not in row['files']}
         for start in range(0,len(q),rt['decision_batch']):
             batch = subset(mapped,pos[q[start:start+rt['decision_batch']]])
             answers = (band_scores(state,batch,controls=cfg['solver'] in ('confirm_subband','confirm_witness','confirm_cycle','confirm_coherent'))
-                       if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision') else
+                       if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum') else
                        spectral_scores(state,batch) if state.readout in ('spectral','guard') else
                        survival_scores(state,reference[:len(state.methods)],batch)
                        if compare_budgets or compare_relative else evaluate(state,batch))
