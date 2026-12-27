@@ -321,7 +321,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             ref=s[:,3]+increments(evidence[:,1],pa,state[f'mix_{n}'],state[f'offset_{n}'])[:,2]
             if 'conditional_gain' in arms:
-                from .band_growth import adjust as growth
+                if 'signed_gain' in arms:
+                    from .growth_sign import adjust as growth
+                else:
+                    from .band_growth import adjust as growth
                 expected=growth(ref,evidence[:,1],z,state[f'gain_{n}'],last)
             else:
                 expected=adjust(ref,z,state[f'band_{n}'])

@@ -106,17 +106,24 @@ class Gain(base.Offset):
                 state.params[f'gain_{n}']=rule
         return state
 
-    def full(self,q):
-        prior,h,w=super().trace(q)
+    correction=staticmethod(adjust)
+
+    def combine(self,prior,h,z):
         n=len(self.x)
         if len(self.counts)==1:
-            z=np.zeros((len(q),3))
             update=np.repeat(prior[:,6:7],4,axis=1)
+        else:
+            update=self.correction(prior[:,6],h[:,n:2*n],z,self.params[f'gain_{n}'],self.counts[-2])
+        return np.column_stack((prior[:,:4],update))
+
+    def full(self,q):
+        prior,h,w=super().trace(q)
+        if len(self.counts)==1:
+            z=np.zeros((len(q),3))
         else:
             cross,diag=grams(q,self.bank)
             z=self.model(cross[2],diag[2])
-            update=adjust(prior[:,6],h[:,n:2*n],z,self.params[f'gain_{n}'],self.counts[-2])
-        return np.column_stack((prior[:,:4],update)),h,w,z
+        return self.combine(prior,h,z),h,w,z
 
     def trace(self,q):
         return self.full(q)[:3]
