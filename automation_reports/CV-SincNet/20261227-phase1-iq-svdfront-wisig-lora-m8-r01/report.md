@@ -41,3 +41,21 @@ N607 VERIFIED。控制器 PID 2551825。归档对照及编译通过。已列出�
 |---|---:|---:|---:|---:|
 | lora-fit-G0 | 2552700 | 1 | 444 | 593 |
 | wisig-fit-G0 | 2553354 | 5 | 446 | 820 |
+| wisig-predict-part1 | 2554706 | 2 | 726 | 472 |
+| wisig-predict-part3 | 2554798 | 5 | 726 | 480 |
+| wisig-predict-part4 | 2554875 | 2 | 726 | 478 |
+| wisig-predict-part5 | 2555214 | 3 | 726 | 477 |
+| wisig-predict-part6 | 2555445 | 1 | 726 | 477 |
+| lora-predict-part0 | 2558059 | 4 | 1070 | 646 |
+| lora-predict-part1 | 2558072 | 6 | 1080 | 880 |
+| lora-predict-part2 | 2558085 | 2 | 1080 | 869 |
+| lora-predict-part3 | 2558162 | 0 | 1080 | 960 |
+| lora-predict-part4 | 2558239 | 1 | 1080 | 941 |
+| lora-predict-part5 | 2558317 | 4 | 1080 | 731 |
+| lora-predict-part6 | 2558399 | 5 | 1080 | 931 |
+
+## 完成记录
+
+N607 VERIFIED。PVS3 的开发面板受扰六景为 WiSig 79.7034%、LoRa 67.6861%，相对 BTL1 净正确数分别变化 +748、-4075。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_PVS3.json)
+
+[第 20 轮以来的恢复器对照](progress.md)
