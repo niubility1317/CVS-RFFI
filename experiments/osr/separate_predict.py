@@ -60,7 +60,10 @@ def run(path,config):
             from .precision import Membership,SPACE,ARMS,Extract
         elif screening:
             if cfg['verifier']=='device_predictive':
-                from .device_predictive import Membership,SPACE,ARMS,extract,encode,cached_replay
+                from .device_predictive import resolve
+                model=resolve(cfg)
+                Membership,SPACE,ARMS=model.Membership,model.SPACE,model.ARMS
+                extract,encode,cached_replay=model.extract,model.encode,model.cached_replay
             elif cfg['verifier']=='pair_interaction':
                 from .pair_interaction import Membership,SPACE,ARMS,extract,encode,cached_replay
             elif cfg['verifier']=='support_influence':

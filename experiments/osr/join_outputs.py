@@ -60,7 +60,9 @@ def verify_outputs(root,cfg):
         from .versioned_admission import SPACE as space,ARMS as arms
         groups = 4
     elif cfg['verifier']=='device_predictive':
-        from .device_predictive import SPACE as space,ARMS as arms
+        from .device_predictive import resolve
+        model=resolve(cfg)
+        space,arms=model.SPACE,model.ARMS
         groups = 4
     elif cfg['verifier']=='pair_interaction':
         from .pair_interaction import SPACE as space,ARMS as arms
@@ -241,7 +243,9 @@ def diagnostics(root,cfg,ids,y,results):
     elif cfg['verifier']=='versioned_admission':
         from .versioned_admission import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='device_predictive':
-        from .device_predictive import ARMS as arms,PRIMARY as primary
+        from .device_predictive import resolve
+        model=resolve(cfg)
+        arms,primary=model.ARMS,model.PRIMARY
     elif cfg['verifier']=='pair_interaction':
         from .pair_interaction import ARMS as arms,PRIMARY as primary
     elif cfg['verifier']=='support_influence':

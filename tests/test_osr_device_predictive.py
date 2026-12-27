@@ -47,7 +47,10 @@ def test_marginal_matches_direct_log_density_and_degenerate_views():
         p.increments(z[:,:17],np.zeros((2,2,32)))
 
 
-def test_cached_and_online_histories(tmp_path):
+@pytest.mark.parametrize('version',['spherical','moderated'])
+def test_cached_and_online_histories(tmp_path,version):
+    from experiments.osr.device_predictive import resolve
+    p=resolve(dict(predictive_model=version))
     rng=np.random.default_rng(64)
     x=rng.normal(size=(9,5,p.DEPTH,320)).astype('f')*.02
     for j,width in b.w.VIEWS:
@@ -92,7 +95,7 @@ def test_cached_and_online_histories(tmp_path):
         if start:
             np.testing.assert_array_equal(first,model.gate.params['cal_6'])
         first=model.gate.params['cal_6'].copy()
-    assert methods({'verifier':'device_predictive'})==(p.ARMS,p.PRIMARY)
+    assert methods({'verifier':'device_predictive','predictive_model':version})==(p.ARMS,p.PRIMARY)
     assert model.verify_one(q[1],space=p.SPACE)['margin']==pytest.approx(s[1,7])
     file.write_text(json.dumps(dict(meta,query_fit=True)),encoding='utf8')
     with pytest.raises(ValueError,match='blind prefix'):

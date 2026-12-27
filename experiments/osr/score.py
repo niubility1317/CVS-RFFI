@@ -18,7 +18,9 @@ def methods(cfg):
     elif cfg.get('verifier')=='versioned_admission':
         from .versioned_admission import ARMS,PRIMARY
     elif cfg.get('verifier')=='device_predictive':
-        from .device_predictive import ARMS,PRIMARY
+        from .device_predictive import resolve
+        model=resolve(cfg)
+        ARMS,PRIMARY=model.ARMS,model.PRIMARY
     elif cfg.get('verifier')=='pair_interaction':
         from .pair_interaction import ARMS,PRIMARY
     elif cfg.get('verifier')=='support_influence':
@@ -311,15 +313,19 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
             expected=s[:,3:4]+increments(evidence[:,1],witness,state[f'coef_{n}'])
             require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
                     and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent joint increment')
-    elif 'predictive_held' in arms:
-        from .device_predictive import increments as adjust_predictive
+    elif 'predictive_held' in arms or 'local_joint' in arms:
+        if 'local_joint' in arms:
+            from .moderated import increments as adjust_predictive
+        else:
+            from .device_predictive import increments as adjust_predictive
         from .cohort_agreement import increments
         with np.load(evidence_dir/f'pred-{n}.npz',allow_pickle=False) as file:
             pa=file['witness'][:,1]
             z=file['predictive']
         with np.load(evidence_dir/f'state-{n}.npz',allow_pickle=False) as state:
             tail=s[:,3:4]+increments(evidence[:,1],pa,state[f'mix_{n}'])[:,3:4]
-            expected=np.column_stack((tail,tail+adjust_predictive(z,state[f'cal_{n}'])))
+            corrected=tail+adjust_predictive(z,state[f'cal_{n}'])
+            expected=corrected if 'local_joint' in arms else np.column_stack((tail,corrected))
             require(np.allclose(expected,s[:,4:],rtol=1e-9,atol=1e-9)
                     and np.array_equal(expected>=0,s[:,4:]>=0),'Inconsistent predictive margin')
     elif 'pair_only' in arms:
@@ -418,7 +424,7 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
         accepted,prior = s[:,j]>=0,prev[:,j]>=0
         opened = accepted&~prior
         base = 2*int(j>=2) if entry else j-1 if cohort else 0
-        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms) and j>=3:
+        if ('cone_set' in arms or 'residual_mix' in arms or 'cond_raw_mix' in arms or 'joint_transfer' in arms or 'tail_match' in arms or 'local_joint' in arms) and j>=3:
             # The set likelihood can change either sign without a new winning template.
             require(np.isfinite(s[:,j]).all(),'Invalid set adjustment')
         elif 'pa_chain' in arms and j>=3:
@@ -781,7 +787,8 @@ def score(root,cfg):
         write(out/'source.json',dict(model=cfg['verifier'],new_source_fit=False,
               source_iq=False,source_packet_features=False,frozen_table=cfg['axis_ref'],
               table_bytes=4448,bridge='frozen C8',support_only_metric=True,
-              classifier='R88/neighbor',classifier_ref=cfg['classifier_ref']))
+              classifier='R88/neighbor',classifier_ref=cfg['classifier_ref'],
+              predictive_model=cfg.get('predictive_model')))
     elif cfg.get('verifier') in ('standalone','spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive','precision','twins','calendar','calibration'):
         from .join_outputs import diagnostics,retention
         costs['osr'] = read(root/'osr/complete.json')

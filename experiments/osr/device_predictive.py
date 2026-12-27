@@ -18,6 +18,17 @@ INDICES=np.array([i for i,d in VIEWS])
 D=np.array([d for i,d in VIEWS],dtype=float)
 
 
+def resolve(cfg):
+    version=cfg.get('predictive_model','spherical')
+    if version=='spherical':
+        from . import device_predictive as module
+    elif version=='moderated':
+        from . import moderated as module
+    else:
+        raise ValueError('Unexpected predictive model')
+    return module
+
+
 def blocks(x):
     # Both front-end paths already zero-pad the feature blocks.
     return x[...,INDICES,:].astype(float)
