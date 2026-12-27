@@ -217,6 +217,24 @@ def neighbor_rows(root):
                  for rx in ('1-1','14-7')]
             parts.append(f'|{desc}|{title}|{measured(factorial,model,scale):.3f}|{fixed}|{broken}|{a:+.3f}|{b:+.3f}|')
     parts.extend(['只让宽度使用新增支持，与只让相位模板使用新增支持的净收益均为 2.222 个百分点。前者纠正 10 次、误改 2 次，两个接收机均净增 4 次。后者纠正 30 次、误改 22 次，两个接收机净变化分别为 −5 和 +13 次。两项同时使用为 +2.778 个百分点，比单项相加低 1.667 个百分点。下一步值得检验的是让宽度先适应、用独立支持的稳定性控制模板更新。该推断仍需更多接收机验证。'])
+    parts.extend(['### 完整注册中的模板和宽度',
+                  '把同一问题放回 R88 全流程，只在联合支路中改变相位估计。分类标签、白化协方差的可用支持数以及仅旧辅助支路保持一致。每步重算频偏对齐、核岭、白化空间、标签嵌入和近邻，再由上一步实际分数继续。下表为末轮相对 R88 的净正确次数，旧类、新类按物理记录相加。两台接收机、42 种重复轮换，每档 2,520 次旧类、8,400 次新增判别。每种设置含相同物理记录，变化用于机制分析。',
+                  '|模板支持|宽度估计|三条旧类差|三条新类差|四条旧类差|四条新类差|',
+                  '|---|---|---:|---:|---:|---:|'])
+    with (root/'docs/SCALR_NEIGHBOR_WIDTH_REPLAY_20261227.csv').open(encoding='utf8') as f:
+        widths=list(csv.DictReader(f))
+    for mode,model,scale in [('old','仅旧','仅旧'),('width','仅旧','联合'),('template','联合','该模板的旧类对'),
+                             ('transport','联合','旧模板的原始宽度'),('joint','联合','联合，R88')]:
+        delta=[]
+        for shots in ('3','4'):
+            rows=[r for r in widths if r['mode']==mode and r['n']=='26' and r['shots']==shots]
+            if len(rows)!=84:
+                raise ValueError('Incomplete K3/K4 phase replay')
+            for cohort in ('old','new'):
+                delta.append(sum(int(x[cohort+'_fixed'])-int(x[cohort+'_broken']) for x in rows))
+        parts.append(f'|{model}|{scale}|'+'|'.join(f'{v:+d}' for v in delta)+'|')
+    parts.extend(['[完整回放记录](SCALR_NEIGHBOR_WIDTH_REPLAY_20261227.csv)共 2,520 行。全部 504 个 R88 基线前缀的原旧、累计新增和本批正确数都与上一份回放一致。这里的全部原始六类均参与分类和适应，与前面的身份排除局部实验有不同的估计范围。',
+                  '只让宽度使用新增支持在局部实验中有正收益，放回完整注册后，相对全联合估计，三条和四条的新增净少对 6 和 30 次。冻结旧模板的原始宽度、更新联合模板，在四条条件下多对 6 次新增但少对 8 次原旧。暂时保留 R88 的联合拟合。以上来自开发支持回放，正式 K5 仍按预登记执行。'])
     return parts
 
 
