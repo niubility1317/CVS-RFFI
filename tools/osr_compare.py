@@ -76,6 +76,9 @@ tr.sel{background:#def1ec}tbody tr:hover{background:#f1f7fd}.small{color:#57778c
 <h2>每轮身份验证</h2>
 <p>数值为按设备宏平均的百分数，正确损失与误收变化用百分点。空白组显示为“—”。</p>
 <section id="stages"></section>
+<h2>主方法与消融的四阶段 AUROC</h2>
+<p>按已知和未知两组分别给每台设备相同权重。AUROC 衡量已知分数排在未知分数之前的概率，同分计半。已知包括提名错误的查询。单位为百分比。</p>
+<section id="aucs"></section>
 <h2>同阶段的分数与排序上限</h2>
 <p>R 上限只用于诊断，表示满足接收率至少 90% 和正确损失至多 2 个百分点时，该分数在当前样本上可达到的最高拒识率。模型使用支持集冻结的门限。</p>
 <section id="methods"></section>
@@ -101,10 +104,12 @@ function table(id,labels,rows,chosen) {
 function update(){
  let path=$('route').value,n=+$('count').value,arm=$('arm').value,subset=$('slice').value
  const active=M.filter(r=>r.path===path&&r.subset===subset),group=active.filter(r=>r.arm===arm),r=group.find(r=>r.n===n)
- const stats=x=>[x.B,x.C,x.A,x.W,x.FR,x.R,x.loss,x.H].map(pct)
+ const stats=x=>[x.B,x.C,x.A,x.W,x.FR,x.R,x.loss,x.H,x.auc].map(pct)
  const ok=r.C>=.9&&r.R>=.9&&r.loss<=.02
- $('note').innerHTML='<strong>'+n+' 类 · '+(ok?'本切片三项达标':'本切片未通过三项联合检查')+'</strong>　已知 '+r.known+' 条，未知 '+r.unknown+' 条。已知接收 '+pct(r.C)+'%，未知拒识 '+pct(r.R)+'%，正确损失 '+pct(r.loss)+' 个百分点。'
- table('stages',['类别数','闭集正确','已知接收','正确接收','接收错认','误拒','未知拒识','正确损失','开集 H'],group.map(x=>[x.n,...stats(x)]),n)
+ $('note').innerHTML='<strong>'+n+' 类 · '+(ok?'本切片三项达标':'本切片未通过三项联合检查')+'</strong>　已知 '+r.known+' 条，未知 '+r.unknown+' 条。AUROC '+(r.auc==null?'—':pct(r.auc)+'%')+'，已知接收 '+pct(r.C)+'%，未知拒识 '+pct(r.R)+'%，正确损失 '+pct(r.loss)+' 个百分点。'
+ table('stages',['类别数','闭集正确','已知接收','正确接收','接收错认','误拒','未知拒识','正确损失','开集 H','AUROC'],group.map(x=>[x.n,...stats(x)]),n)
+ const stages=[...new Set(active.map(x=>x.n))].sort((a,b)=>a-b)
+ table('aucs',['方法',...stages.map(t=>t+' 台')], [...new Set(active.map(x=>x.arm))].map(a=>[a,...stages.map(t=>pct(active.find(x=>x.arm===a&&x.n===t)?.auc))]),arm)
  table('methods',['方法','接收','正确接收','拒识','正确损失','AUROC','OSCR','R 上限'],active.filter(x=>x.n===n).map(x=>[x.arm,...[x.C,x.A,x.R,x.loss,x.auc,x.oscr,x.upper_R].map(pct)]),arm)
  table('trans',['类别数','注册前拒识','本批正确接收','联合成功','近邻拒识','近邻误入本批','固定未知拒识','误收变化','新增','纠回'],group.map(x=>[x.n,...[x.before,x.batch.correct,x.joint,x.near.reject,x.near_to_batch,x.permanent.reject,x.fixed_delta].map(pct),num(x.fixed_added),num(x.fixed_removed)]),n)
  let records=data.devices.filter(x=>x.path===path&&x.n===n&&x.arm===arm)

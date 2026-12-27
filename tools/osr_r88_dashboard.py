@@ -46,8 +46,16 @@ def build(root):
             raise ValueError('Missing matched R88 practical nominations')
         data=[]
         devices=[]
+        aurocs={}
         for r in rows(folder/'metrics.csv'):
-            if r['arm']!=arm or r['path']!='practical':
+            if r['path']!='practical':
+                continue
+            if label!='R67' or r['arm']==arm:
+                by_stage=aurocs.setdefault(r['subset'],{}).setdefault(r['arm'],{})
+                if r['n'] in by_stage:
+                    raise ValueError('Duplicate AUROC record')
+                by_stage[r['n']]=float(r['auc']) if r['auc'] else None
+            if r['arm']!=arm:
                 continue
             key=(r['subset'],int(r['n']))
             signature=(int(r['known']),int(r['unknown']),float(r['B']))
@@ -63,7 +71,7 @@ def build(root):
                                  if v[k] else None for k in ('B','A','R')]])
         if len(devices)!=144:
             raise ValueError('Incomplete device records')
-        output.append(dict(label=label,method=name,data=data,devices=devices,link='../automation_reports/CV-SincNet/'+
+        output.append(dict(label=label,method=name,primary=arm,aurocs=aurocs,data=data,devices=devices,link='../automation_reports/CV-SincNet/'+
                            (REFERENCE if label=='R67' else SERIES+str(number))+'/compare.html'))
     text=PAGE.replace('__DATA__',json.dumps(output,ensure_ascii=False,separators=(',',':'),allow_nan=False))
     (root/'docs/OSR_R88_DEVELOPMENT.html').write_text(text,encoding='utf8',newline='\n')
@@ -95,6 +103,7 @@ small.note{font-size:13px;letter-spacing:0;font-weight:400}.pos{color:#067764}.n
 <div id="headline"></div>
 <section><h2>同阶段对照</h2><div id="scores"></div><p>数值为设备宏平均百分比。正确损失为关闭拒识时的正确率减去正确接收率，单位为百分点。H 取正确接收与未知拒识的调和平均。点击编号查看完整记录。</p></section>
 <section><h2>四次注册的变化</h2><div id="trend"></div><p>联合成功要求同一条记录在注册前被拒、注册后通过且身份正确。固定未知为全程未注册的 10 台。</p></section>
+<section><h2>重点方法与消融的四阶段 AUROC</h2><div id="aucs"></div><p>此表随重点方法和分组切换。主方法高亮显示。AUROC 采用已知与未知各自按设备等权的分数排序，同分计半，单位为百分比。已知包含提名错误的查询。R67 为固定对照，仅列原版。缺少任一组时显示“—”。</p></section>
 <section><h2>逐设备变化 · 全部查询</h2><p>下表仅随重点方法和注册数切换。每台 48 条。已知设备比较正确接收数，未知设备比较正确拒识数。按相对 R67 的变化从低到高排列。</p><div id="devices"></div></section>
 <small class="note">03/08 登记，03/15 与 03/23 查询。仅一台接收机、一个模型种子和一次登记顺序。开发结果用于诊断，未通过 P0 时保留全部负结果。</small></main>
 <script>
@@ -102,7 +111,7 @@ const series=__DATA__, $=id=>document.getElementById(id);
 const fmt=v=>v==null?'—':(100*v).toFixed(2), metrics={H:'开集 H',A:'正确接收',C:'已知接收',R:'未知拒识',loss:'正确损失',W:'接收错认',auc:'AUROC',oscr:'OSCR',joint:'联合成功',permanent_reject:'固定未知拒识',near_reject:'近邻拒识'};
 const options=(id,a)=>a.forEach(([v,l])=>$(id).add(new Option(l,v)));
 options('method',series.map(s=>[s.label,s.label+' '+s.method]));$('method').value=series.at(-1).label;
-options('metric',Object.entries(metrics));options('scope',[...new Set(series[0].data.map(r=>r.group))].map(v=>[v,v==='all'?'全部':v]));$('scope').value='all';
+options('metric',Object.entries(metrics));$('metric').value='auc';options('scope',[...new Set(series[0].data.map(r=>r.group))].map(v=>[v,v==='all'?'全部':v]));$('scope').value='all';
 function table(id,title,rows,key){
  $(id).innerHTML='<table><thead><tr>'+title.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,...r])=>'<tr class="'+(k===key?'selected':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
@@ -111,9 +120,10 @@ function update(){
  const row=(s,t=n)=>s.data.find(r=>r.n===t&&r.group===g),selected=series.find(s=>s.label===m),r=row(selected);
  const link=s=>'<a href="'+s.link+'">'+s.label+'</a> '+s.method;
  const delta=x=>'<b class="'+(x>=0?'pos':'neg')+'">'+(x>0?'+':'')+x+'</b>';
- $('headline').textContent=m+'　·　已知 '+r.known+' 条，未知 '+r.unknown+' 条。R88 闭集正确率 '+fmt(r.B)+'%。'+(r.C>=.90&&r.R>=.90&&r.loss<=.02?'该分组满足三项要求。':'该分组未同时达到已知接收 90%、未知拒识 90% 和正确损失至多 2 个百分点。');
+ $('headline').textContent=m+'　·　已知 '+r.known+' 条，未知 '+r.unknown+' 条。AUROC '+(r.auc==null?'—':fmt(r.auc)+'%')+'，R88 闭集正确率 '+fmt(r.B)+'%。'+(r.C>=.90&&r.R>=.90&&r.loss<=.02?'该分组满足三项要求。':'该分组未同时达到已知接收 90%、未知拒识 90% 和正确损失至多 2 个百分点。');
  table('scores',['拒识版本','已知接收','正确接收','未知拒识','接收错认','正确损失','开集 H','AUROC','OSCR','H 差值'],series.map(s=>{let q=row(s);return [s.label,link(s),...[q.C,q.A,q.R,q.W,q.loss,q.H,q.auc,q.oscr].map(fmt),delta(fmt(q.H-row(series[0]).H))]}),m);
  table('trend',[metrics[k],'6 台','11 台','16 台','26 台'],series.map(s=>[s.label,link(s),...[6,11,16,26].map(t=>{let v=row(s,t)[k];return v==null?'—':'<i style="width:'+Math.round(110*v)+'px"></i>　'+fmt(v)})]),m);
+ table('aucs',['验证规则','6 台','11 台','16 台','26 台'],Object.entries(selected.aurocs[g]).map(([a,values])=>[a,a+(a===selected.primary?'（主方法）':''),...[6,11,16,26].map(t=>fmt(values[t]))]),selected.primary);
  const roles={old:'初始已知',batch:'本批新增',history:'历史新增',future:'未来注册',permanent:'全程未知'};
  const base=series[0].devices.filter(a=>a[0]===n);
  let records=selected.devices.filter(a=>a[0]===n).map(a=>{let b=base.find(v=>v[1]===a[1]),old=b[4]??b[5],now=a[4]??a[5];return [now-old,a[1],roles[a[2]],a[3]??'—',old,now,delta(now-old),a[3]==null?'—':a[3]-now]});
