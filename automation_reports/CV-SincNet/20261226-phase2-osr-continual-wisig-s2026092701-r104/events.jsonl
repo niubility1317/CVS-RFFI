@@ -1,0 +1,8 @@
+{"at": "2026-12-27T12:18:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T12:18:19+00:00", "status": "PLANNED", "note": "固定 R88，逐包重新提取双路特征，复现 R99、加入零频相对功率及相位闭合量。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:18:32+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:18:42+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:20:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:23:59+00:00", "status": "ANALYZED", "note": "VERIFIED。R104 末轮 AUROC 76.35%，正确接收 50.08%，未知拒识 74.17%，H 59.79%。原六路重算匹配。加入中心频点功率及闭合相位后末轮同提名冲突仍为 1413 对，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:23:59+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。核实全量双路重提取、R87 六路响应和 R99 对照、四个真实快照、144 行物理诊断、288 行注册分解、16 项冲突下界与 14256 个交互组合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:24:00+00:00", "status": "ANALYZED", "note": "VERIFIED。R104 末轮 AUROC 76.35%，正确接收 50.08%，未知拒识 74.17%，H 59.79%。原六路重算匹配。加入中心频点功率及闭合相位后末轮同提名冲突仍为 1413 对，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}

@@ -40,7 +40,7 @@ def bound(edges,num,den):
                  shape=(k+u,m+num.shape[1])).tocsr()
     c=np.r_[-np.ones(m),np.zeros(num.shape[1])]
     result=linprog(c,A_ub=A,b_ub=np.zeros(k+u),A_eq=(c+1)[None],b_eq=[1.],
-                   bounds=(0,None),method='highs')
+                   bounds=(0,None),method='highs-ipm')
     require(result.success,result.message)
     # Round the certificate and trim excess incident flow. All final checks use integers.
     scale=10**8
