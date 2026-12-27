@@ -278,6 +278,8 @@ CROSS_VIEW_ARMS = tuple("XCH"+str(i) for i in range(4))
 SCREEN_ARMS += CROSS_VIEW_ARMS
 CONSENSUS_BIAS_ARMS = tuple("CAG"+str(i) for i in range(4))
 SCREEN_ARMS += CONSENSUS_BIAS_ARMS
+RELIABILITY_ARMS = tuple("RGC"+str(i) for i in range(4))
+SCREEN_ARMS += RELIABILITY_ARMS
 DUAL_GUIDE_ARMS = tuple("MGD"+str(i) for i in range(4))
 SCREEN_ARMS += DUAL_GUIDE_ARMS
 

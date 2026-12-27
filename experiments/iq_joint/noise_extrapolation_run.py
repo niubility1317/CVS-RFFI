@@ -50,6 +50,10 @@ elif STUDY=="CAG":
     import consensus_bias as q
     import probe_views
     ROOT = b.RUNS/"20261227-phase1-iq-consensus-wisig-lora-m8-r01"
+elif STUDY=="RGC":
+    import probe_reliability as q
+    import probe_views
+    ROOT = b.RUNS/"20261227-phase1-iq-reliability-wisig-lora-m8-r01"
 else:
     raise ValueError("Unexpected noise probe study")
 
@@ -58,13 +62,13 @@ else:
 def signature(side,k):
     if side not in b.SIDES or k not in q.KEYS:
         raise ValueError("Invalid probe trial")
-    if STUDY=="CAG":
+    if STUDY in ("CAG","RGC"):
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),
                     cycle=str(b.RUNS/q.CYCLE/side/"CMX3"/"final.pt"),
-                    seed=q.SEED+b.N[side],window=33,cap=.02,
+                    seed=q.SEED+b.N[side],window=33,cap=.02 if STUDY=="CAG" else .04,
                     target_reads=0,U_label_reads=0,f_updated=False,new_steps=0,
-                    source_only_diagnostics=300,forwards=6)
+                    source_only_diagnostics=300,forwards=6 if STUDY=="CAG" else 5)
     if STUDY=="VPR":
         return dict(side=side,key=k,recipe=list(q.CONFIG[k]),parent_key=q.PARENT,
                     parent=str(large.ROOT/side/q.PARENT/"final.pt"),
@@ -121,7 +125,7 @@ def restore(side,k):
 
 def models_for(side):
     core = dev.backbone(side,q.PARENT).cuda().eval()
-    if STUDY=="CAG":
+    if STUDY in ("CAG","RGC"):
         d = b.RUNS/q.CYCLE/side/"CMX3"
         info = b.read(d/"frozen.json")
         if (info["parent_key"]!=q.PARENT or info["key"]!="CMX3" or info["side"]!=side
@@ -232,7 +236,7 @@ def freeze(side):
     rx = torch.tensor(which.tolist(),device="cuda")
     x = b.tensor(waves[ids])
     x = x/rms(x)
-    vectors = None if STUDY in ("SNG","CMX","PVS","PWB","VPR","CAG") else q.directions(b.N[side]).cuda()
+    vectors = None if STUDY in ("SNG","CMX","PVS","PWB","VPR","CAG","RGC") else q.directions(b.N[side]).cuda()
     results = []
     for view in b.VIEWS:
         if view=="clean":
@@ -242,7 +246,7 @@ def freeze(side):
             y,s = b.tensor(a[:,0]),b.tensor(a[:,1])
         parts = []
         for clean,obs,signal in zip(x.split(24),y.split(24),s.split(24),strict=True):
-            if STUDY in ("VPR","CAG"):
+            if STUDY in ("VPR","CAG","RGC"):
                 z,step,weight,scale,outs = q.measure(models[keys[0]],obs,keys)
             elif STUDY in ("PVS","PWB"):
                 z = backbone(obs)
@@ -307,7 +311,7 @@ def freeze(side):
 
 
 def tasks():
-    if STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR","CAG"):
+    if STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR","CAG","RGC"):
         return probe_views.tasks(ROOT,q.KEYS)
     jobs = []
     for side in ("lora","wisig"):
@@ -323,7 +327,7 @@ def tasks():
 
 
 def required(stage,side):
-    if STUDY=="CAG":
+    if STUDY in ("CAG","RGC"):
         if stage=="prepare":
             return 4200 if side=="lora" else 2800
         peak = b.read(ROOT/side/"source.json")["reserved_MiB"]
@@ -356,7 +360,7 @@ if __name__=="__main__":
                 prepare(side)
             elif mode=="fit":
                 freeze(side)
-            elif STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR","CAG"):
+            elif STUDY in ("OPR","HPA","SNG","CMX","PVS","PWB","VPR","CAG","RGC"):
                 probe_views.predict(ROOT,side,int(key[4:]),q,restore)
             else:
                 direct.predict(side,int(key[1:]),root=ROOT,recipe=q,loader=restore)
