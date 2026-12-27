@@ -18,7 +18,7 @@ def all_claims(base,z,rule):
 
 
 def lookup(table,indices):
-    if (table.ndim!=3 or table.shape[2]!=2 or indices.shape!=(len(table),)
+    if (table.ndim!=3 or table.shape[2] not in (2,3) or indices.shape!=(len(table),)
             or indices.dtype.kind not in 'iu' or not np.isfinite(table).all()
             or np.any(indices<0) or np.any(indices>=table.shape[1])):
         raise ValueError('Missing or invalid registered name')
@@ -46,11 +46,12 @@ class Membership(partial.Membership):
     """verify_one keeps the autonomous R76 decision. verify_claim uses a supplied name."""
     version,backend=VERSION,Named
     claim_arms,claim_primary=ARMS[-2:],PRIMARY
+    claim_rule=staticmethod(all_claims)
 
     def table(self,s,z):
         if z.shape[2]!=len(self.names):
             raise ValueError('Claim roster mismatch')
-        return all_claims(s[:,4],z,self.gate.params[f'partial_{len(self.names)}'])
+        return self.claim_rule(s[:,4],z,self.gate.params[f'partial_{len(self.names)}'])
 
     def verify_all(self,feature,*,space):
         if space!=self.space or feature.shape!=(self.depth,320):
@@ -67,7 +68,7 @@ class Membership(partial.Membership):
                     output=name if margin>=0 else None,space=self.space,version=self.version)
 
 
-def bind_run(root,cfg):
+def bind_run(root,cfg,*,arms=ARMS,controls=(0,1,2,3,4,7)):
     """Called by the launch owner only after all four independent tables have been written."""
     from .join_outputs import join_r88
     from experiments.pamf_phase2_practical.io import read,require
@@ -80,16 +81,16 @@ def bind_run(root,cfg):
              np.load(head/f'pred-{n}.npz',allow_pickle=False) as f:
             idx,original=join_r88(g,f,sid,partial.ARMS)
             options=g['claims']
-            require(options.shape==(len(idx),n,2) and str(g['space'])==SPACE and len(g['names'])==n,
+            require(options.shape==(len(idx),n,len(arms)-len(controls)) and str(g['space'])==SPACE and len(g['names'])==n,
                     'Unmatched independent decision table')
-            selected=np.column_stack((original[:,:5],original[:,7],lookup(options,idx)))
+            selected=np.column_stack((original[:,controls],lookup(options,idx)))
             result={k:g[k] for k in ('ids','names','split','space','witness','evidence','predictive')}
         with (out/f'pred-{n}.npz').open('xb') as stream:
-            np.savez(stream,**result,score=selected,arms=ARMS)
+            np.savez(stream,**result,score=selected,arms=arms)
         print('NAMED_BOUND',n,len(idx),flush=True)
 
 
-def verify_bound(folder,n,gate,pred):
+def verify_bound(folder,n,gate,pred,*,claim_rule=all_claims,assemble=recompute):
     """Check all candidate scores and the chosen column before truth is opened."""
     from experiments.pamf_phase2_practical.io import require
     with np.load(folder/f'choices-{n}.npz',allow_pickle=False) as original, \
@@ -99,7 +100,7 @@ def verify_bound(folder,n,gate,pred):
         rule=state[f'partial_{n}']
         base=original['score'][:,4]
         z=original['predictive']
-        require(np.allclose(original['claims'],all_claims(base,z,rule)),'Invalid decision table')
-        expected=np.column_stack((original['score'][:,:4],recompute(base,z,rule,pred)))
+        require(np.allclose(original['claims'],claim_rule(base,z,rule)),'Invalid decision table')
+        expected=np.column_stack((original['score'][:,:4],assemble(base,z,rule,pred)))
         require(np.allclose(expected,gate['score'],atol=1.e-9,rtol=1.e-9) and
                 np.array_equal(expected>=0,gate['score']>=0),'Wrong named decision')
