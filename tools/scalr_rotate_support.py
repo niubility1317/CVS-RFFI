@@ -106,9 +106,9 @@ def fit_episode(root,rx,seed):
     return data
 
 
-def build(root,folder,rx,count):
+def build(root,folder,rx,count,first=0):
     folder.mkdir(exist_ok=True,parents=True)
-    for j in range(count):
+    for j in range(first,first+count):
         dest=folder/f'{rx}_{j:03d}.npz'
         with dest.open('xb') as f:
             np.savez(f,**fit_episode(root,rx,j))
@@ -133,15 +133,18 @@ def decisions(d,name):
         yield out
 
 
-def results(folder,count):
+def results(folder,count,accord=False):
+    names=('rephase','concord','renew_old','renew_rank','renew_gate','renew_off','renew')
+    if accord:
+        names=('rephase','concord','renew','accord_guard','accord_new','accord_pair','accord_off','accord')
     for rx in ('1-1','14-7'):
         for j in range(count):
             with np.load(folder/f'{rx}_{j:03d}.npz',allow_pickle=False) as state:
                 d=dict(state)
             y=d['y']
             target=d['classes'][y]
-            ref=list(decisions(d,'concord'))
-            for name in ('rephase','concord','renew_old','renew_rank','renew_gate','renew_off','renew'):
+            ref=list(decisions(d,'renew' if accord else 'concord'))
+            for name in names:
                 previous=None
                 for scores,baseline in zip(decisions(d,name),ref,strict=True):
                     n=scores.shape[1]
@@ -156,7 +159,7 @@ def results(folder,count):
                             if not group.any():
                                 continue
                             changes=np.bincount(target[group],weights=diff[group],minlength=26)
-                            yield dict(receiver=rx,order=j,subset='natural' if not j else 'dev' if j<=6 else 'reserved',
+                            yield dict(receiver=rx,order=j,subset='natural' if not j else 'dev' if j<=6 else 'reserved' if j<=12 else 'fresh',
                                        classes=n,arm=name,group=cohort,count=int(group.sum()),correct=int(good[group].sum()),
                                        previous_correct=int(prev[group].sum()),kept=int((prev&good&group).sum()),
                                        fixed=int(((diff>0)&group).sum()),broken=int(((diff<0)&group).sum()),
@@ -164,8 +167,8 @@ def results(folder,count):
                     previous=scores
 
 
-def report(folder,destination,count):
-    rows=list(results(folder,count))
+def report(folder,destination,count,accord=False):
+    rows=list(results(folder,count,accord=accord))
     with destination.open('x',encoding='utf8',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         w.writeheader()
@@ -180,8 +183,10 @@ if __name__=='__main__':
     group.add_argument('--build',choices=('1-1','14-7'))
     group.add_argument('--report',type=Path)
     parser.add_argument('--count',type=int,default=13)
+    parser.add_argument('--first',type=int,default=0,help='First rotation to build, only for --build')
+    parser.add_argument('--accord',action='store_true',help='Compare R80 with R78 in the report')
     args=parser.parse_args()
     if args.report:
-        report(args.cache,args.report,args.count)
+        report(args.cache,args.report,args.count,accord=args.accord)
     else:
-        build(args.root,args.cache,args.build,args.count)
+        build(args.root,args.cache,args.build,args.count,args.first)

@@ -41,10 +41,10 @@ class PrototypeReadout:
 
 
 def _block(state,mapped):
-    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange','concord','prism','renew') or state.methods[-1].path!='S0Q0':
+    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange','concord','prism','renew','accord') or state.methods[-1].path!='S0Q0':
         raise ValueError('Expected an observed spectral registration')
     output = state.predict_one(mapped)
-    if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange','concord','prism','renew'):
+    if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange','concord','prism','renew','accord'):
         return output,output['raw_scores']
     if len(state.methods)==1:
         return output,output['scores']
@@ -89,10 +89,10 @@ def candidates(state,mapped,*,prototypes=None):
     def gap(cut):
         return float(score[:cut].max()-score[cut:].max()) if cut else None
     extra = {}
-    if not isinstance(state,Budget) and state.readout in ('exchange','concord','prism','renew'):
+    if not isinstance(state,Budget) and state.readout in ('exchange','concord','prism','renew','accord'):
         extra = {k:rows[0][k] for k in ('prototype_distances','prototype_gap','prototype_rival',
                                        'prototype_separation','prototype_kind','correct_old')}
-        if state.readout=='renew':
+        if state.readout in ('renew','accord'):
             extra.update(native_distances=rows[0]['native_distances'],native_weights=rows[0]['native_weights'])
     decision = dict(**extra,path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
                 classes=names,coordinate_version=version,candidate_order=order,winner=names[order[0]],

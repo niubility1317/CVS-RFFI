@@ -6,6 +6,7 @@ from . import scalr_concord as cc, scalr_prism as prism
 
 ex,core,band,loc=cc.ex,cc.core,cc.band,cc.loc
 NAMES=('renew_old','renew_rank','renew_gate','renew_off','renew_anchor','renew')
+ACCORD=('accord_guard','accord_new','accord_pair','accord_off','accord_anchor','accord')
 DISTANCES=(*ex.DISTANCES,'native')
 
 
@@ -57,20 +58,31 @@ class Bank(cc.Bank):
 
 
 def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,dist,native,name):
-    if name not in NAMES:
+    confirm=name in ACCORD
+    if name not in NAMES and not confirm:
         raise ValueError('Unknown cohort renewal rule')
-    if name=='renew_anchor':
+    if name in ('renew_anchor','accord_anchor'):
         pooled=anchor
     args=(previous,base,prior,updated,local,phase,joint,teacher)
     mixed=.5*(pooled+anchor)
-    if name=='renew_off':
+    if name in ('renew_off','accord_off'):
         out=core.advance(*args,mixed,correct_old=False)
     else:
         out=cc.advance(*args,pooled,anchor,dist,'concord_rank')
     k,initial=previous.shape[1],base.shape[1]
-    if name not in ('renew_off','renew_gate'):
+    current=updated+phase.mean(0)+joint
+    if name not in ('renew_off','renew_gate','accord_off'):
         old=out[:,:initial]
-        old[:]=loc.center(base+pooled[:,:initial]+anchor[:,:initial])+old.max(1,keepdims=True)
+        primary=base+pooled[:,:initial]
+        combined=primary+anchor[:,:initial]
+        if confirm and name!='accord_new':
+            # An additive winner must be nominated by a one-map decision or by the prototype.
+            nominee=combined.argmax(1)
+            valid=(nominee==primary.argmax(1)) | (nominee==(base+anchor[:,:initial]).argmax(1))
+            if name!='accord_pair':
+                valid |= nominee==dist[-1][:,:initial].argmin(1)
+            combined=np.where(valid[:,None],combined,primary)
+        old[:]=loc.center(combined)+old.max(1,keepdims=True)
     if name not in ('renew_old','renew_gate'):
         # Only refresh ranks within each new cohort, preserving both group peaks.
         for lo,hi in ((initial,k),(k,out.shape[1])):
@@ -79,7 +91,13 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             group=out[:,lo:hi]
             vote=band.normalize(-native[:,lo:hi]**2)
             agree=vote.argmax(1)==mixed[:,lo:hi].argmax(1)
-            group[:]=loc.center(group+vote*agree[:,None])+group.max(1,keepdims=True)
+            extra=vote*agree[:,None]
+            if confirm and name!='accord_guard':
+                # Only use current evidence when the usual PAMF + phase decision abstains.
+                now=band.normalize(current[:,lo:hi])
+                alternate=(~agree)&(vote.argmax(1)==now.argmax(1))
+                extra+=now*alternate[:,None]
+            group[:]=loc.center(group+extra)+group.max(1,keepdims=True)
     metric=band.normalize(-dist[-1]**2)
     winner=metric.argmax(1)
     aux=mixed.argmax(1)
@@ -89,7 +107,6 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
     ready=(winner==dist[1].argmin(1)) & (winner!=aux)
     bias=ready*np.tanh(metric[i,p]-metric[i,q])
     if name not in ('renew_old','renew_rank'):
-        current=updated+phase.mean(0)+joint
         # On agreement use the confidence of the corresponding unmodified decision.
         bias+=np.tanh(loc._margin(previous))*((winner==p)&(aux==p))
         bias-=np.tanh(loc._margin(current[:,k:]))*((winner==q)&(aux==q))
@@ -97,11 +114,12 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
     return out
 
 
-def infer(chain,states,f,*,controls=False,only=None,diagnostics=None):
+def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='renew'):
     if controls:
         raise ValueError('Use matched reference predictions')
     x=core.wave.project(f['observed_iq'])
-    keys=NAMES if only is None else (only,)
+    family={'renew':NAMES,'accord':ACCORD}[primary]
+    keys=family if only is None else (only,)
     features=prism.pamf(f)
     for j,(updated,_,local,distance,z,_,cross) in enumerate(band.stages(chain,states,f)):
         banks,op=states[j]
@@ -120,11 +138,11 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None):
         native=op.spaces[2].distances(np.tensordot(op.native_weights,latent,axes=1))[-1]
         if j:
             for key in keys:
-                use=op.spaces[1].distances(.25*(common+b)) if key=='renew_anchor' else dist
+                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor') else dist
                 result[key]=advance(result[key],base,prior,updated,local,ph,joint,f['teacher_probs'],
                                     pooled,anchor,use,native,key)
     if only is None:
-        result['renew_start']=result['renew'] if j else base+pooled
+        result[primary+'_start']=result[primary] if j else base+pooled
     h=chain[-1]
     nearest=np.stack([distance[:,h.y==i].min(1) for i in range(len(h.names))],1)
     if diagnostics is not None:
@@ -132,11 +150,11 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None):
     return result,nearest,current,z,dist,native
 
 
-def predict_one(chain,states,mapped,*,correct_old=True):
+def predict_one(chain,states,mapped,*,correct_old=True,primary='renew'):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('Only a single observation is allowed')
-    key='renew' if correct_old else 'renew_off'
-    result,near,raw,z,dist,native=infer(chain,states,mapped,only=key)
+    key=primary if correct_old else primary+'_off'
+    result,near,raw,z,dist,native=infer(chain,states,mapped,only=key,primary=primary)
     data=ex.single_result(chain,states,result[key],near,raw,z,dist,correct_old,
                           'four_view_whitened_ridge_v1')
     data.update(native_distances=native[0],native_weights=states[-1][1].native_weights.copy())
