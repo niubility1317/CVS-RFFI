@@ -18,7 +18,7 @@ def run(path,config):
     is_gate = path=='osr'
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
-    propensity = cfg['verifier'] in ('template_exposure','local_exposure')
+    propensity = cfg['verifier'] in ('template_exposure','local_exposure','reciprocal_review')
     versioned = propensity or cfg['verifier']=='versioned_admission'
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
@@ -65,7 +65,9 @@ def run(path,config):
         elif day:
             from .day_subspace import Membership,SPACE,ARMS,extract,summarize
         elif propensity:
-            if cfg['verifier']=='local_exposure':
+            if cfg['verifier']=='reciprocal_review':
+                from .reciprocal_review import Membership,SPACE,ARMS,extract,cached_evidence
+            elif cfg['verifier']=='local_exposure':
                 from .local_exposure import Membership,SPACE,ARMS,extract,cached_evidence
             else:
                 from .template_exposure import Membership,SPACE,ARMS,extract,cached_evidence
