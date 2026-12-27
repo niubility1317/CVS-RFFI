@@ -46,3 +46,11 @@ N607 VERIFIED。控制器 PID 2634869。归档对照及编译通过。已列出�
 | wisig-predict-part4 | 2637842 | 3 | 1020 | 479 |
 | wisig-predict-part5 | 2637922 | 0 | 1020 | 477 |
 | wisig-predict-part0 | 2637514 | 4 | 1024 | 463 |
+| lora-fit-G0 | 2648515 | 6 | 1522 | 443 |
+| lora-predict-part0 | 2658806 | 6 | 1678 | 899 |
+| lora-predict-part4 | 2677840 | 6 | 1640 | 995 |
+| lora-predict-part5 | 2680251 | 4 | 1640 | 1030 |
+
+## 完成记录
+
+N607 VERIFIED。VPR3 的开发面板受扰六景为 WiSig 79.7927%、LoRa 78.2278%，相对 BTL1 净正确数分别变化 +928、-280。未达到双侧全量复测条件。[分析](overview.md) · [交互比较](compare.html) · [配对变化](changes.csv) · [成本](cost.csv) · [主模型重载](portable_VPR3.json)
