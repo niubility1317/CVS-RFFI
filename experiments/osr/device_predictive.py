@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='named_contamination':
+        from . import named_contamination as module
     elif version=='named_quality':
         from . import named_quality as module
     elif version=='named_repeat':
