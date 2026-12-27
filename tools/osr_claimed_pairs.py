@@ -17,7 +17,8 @@ def evaluate(cfg):
     names=truth['roster']
     days=np.array([v['day'] for v in truth['queries']])
     rows=[]
-    compare=cfg['predictive_model']=='candidate_strength'
+    patch=cfg['predictive_model']=='local_activation'
+    compare=cfg['predictive_model']=='candidate_strength' or patch
     profiles=runs/'20261226-phase2-osr-continual-wisig-s2026092701-r83' if compare else root
     for n in cfg['stages']:
         with np.load(profiles/'osr'/f'pred-{n}.npz') as f, \
@@ -40,9 +41,15 @@ def evaluate(cfg):
         if compare:
             with np.load(root/'osr'/f'pred-{n}.npz') as now:
                 require(np.array_equal(now['ids'],ids) and now['names'].tolist()==names[:n]
-                        and np.allclose(values['r76'],now['score'][:,5]),'Unmatched candidate trial')
-                values.update(hard=now['score'][:,6],soft=now['score'][:,7])
+                        and np.array_equal(values['r67']>=0,now['score'][:,4]>=0),'Unmatched candidate trial')
                 s=now['score']
+                if patch:
+                    z=now['predictive']
+                    values.update(repeat=z[:,0][select],tail=z[:,1][select],joint=z.mean(1)[select],
+                                  repeat_gate=s[:,5],tail_gate=s[:,6],paired_gate=s[:,7])
+                else:
+                    require(np.allclose(values['r76'],s[:,5]),'Changed R76')
+                    values.update(hard=s[:,6],soft=s[:,7])
         for day in ['all',*np.unique(days)]:
             sel=days==day if day!='all' else np.ones(len(y),bool)
             for u in range(n,len(names)):
