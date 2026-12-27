@@ -1,0 +1,8 @@
+{"at": "2026-12-27T07:52:12+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T07:52:32+00:00", "status": "PLANNED", "note": "完成同物理样本、R88 和 R67 的配对预登记。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T07:52:38+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T07:53:00+00:00", "status": "RUNNING", "note": "VERIFIED。配对 130 条支持和 1728 条查询，PID、命令、CWD、物理显卡、日志增长和真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T07:55:00+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。3 组各 4 份冻结预测，R88/neighbor、R67/exact_offset 双观测，独立评分 72 行分组和 288 行逐设备。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T07:57:20+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 与独立 R67 末轮 practical H 58.33%，全 clean 70.66%，未达 P0。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T07:57:21+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四轮状态重载、配对计数和独立注册记录通过，交互结果及五张 CSV 已导出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T07:57:21+00:00", "status": "ANALYZED", "note": "VERIFIED。R88 与独立 R67 末轮 practical H 58.33%，全 clean 70.66%，未达 P0。", "evidence": ["results/metrics.csv"], "row_id": null}

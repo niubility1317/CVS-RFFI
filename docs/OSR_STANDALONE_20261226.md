@@ -1,6 +1,12 @@
-# 独立拒识模块与 R17B 开集联测
+# 独立拒识模块与 R88 开集联测
 
-**拒识器可在没有身份提名时独立注册和判断。** 当前域适应与增量分类模块按用户指定使用 [SCALR R17B 主版](PAMF_PHASE2_SCALR_CONTINUOUS_20261213.md)。更新分类模块时保留独立拒识器和原始拒识输出，按同批设备、同一单包重新联合评分。所有结果均为开发证据。
+**域适应与增量注册从本次起使用 SCALR R88，拒识器单独注册和判断。** [R88 联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/report.md)与[交互结果](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)采用相同的 5-shot 6→11→16→26 序列。仅用 WiSig。日常联测全部使用 practical 观测，用户指定的全 clean 是单独的配对诊断。
+
+[注册与提名入口](../experiments/osr/clean_r88.py)直接从 R88 原发布目录加载 neighbor（提交 7b9fa159），按 S0Q0 用未经恢复的支持与查询。在已冻结的 PAMF、C8 下先调用 Registration.start，以后只给 append 本批支持。独立拒识使用接收与 DURA 双路，加载 [R67 模块](../experiments/osr/cohort_offset.py) 的 Membership，逐条调用 `verify_one(feature, space=SPACE, arm="exact_offset")` 后再用 `attach` 接入身份。两侧单独建库，不需要上传地面逐条源特征或地面原始 IQ。
+
+## 历史版本 R17B
+
+以下内容保留历史实现和原有证据。旧版 [SCALR R17B](PAMF_PHASE2_SCALR_CONTINUOUS_20261213.md) 仅供追溯。
 
 [r44 注册重放](#从源端参数独立注册和增量更新) · [接口实现](../experiments/osr/portable.py) · [R17B 适配器](../experiments/osr/r17_adapter.py) · [独立执行入口](../experiments/osr/separate_predict.py) · [后置对齐](../experiments/osr/join_outputs.py) · [r21 实测](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r21/report.md) · [交互表](OSR_DEVELOPMENT_20261226.html)
 
