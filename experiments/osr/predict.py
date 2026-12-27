@@ -19,6 +19,8 @@ def check(m,cfg):
                     capsule_id=cfg['capsule'],split_ids=cfg['splits'],receiver=cfg['receiver'],
                     k=cfg['shots'],single_leo_observation=True,clean_source_runtime_access=False,
                     query_fit_access=False,query_decision_policy='per_sample_all_registered_classes')
+    if cfg.get('paired_clean'):
+        expected.update(single_leo_observation=False,input_view='paired_clean')
     require(m==expected, 'Wrong OSR data handle or extra metadata')
 
 

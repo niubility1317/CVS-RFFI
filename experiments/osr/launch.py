@@ -90,6 +90,8 @@ def worker(path,preferred):
             module = 'joint_predict'
         if CFG.get('verifier') in ('transfer','representation'):
             module = 'source_pairs'
+        if CFG.get('paired_clean'):
+            module = 'separate_predict' if path=='osr' else 'clean_r88'
         p = subprocess.Popen([sys.executable,'-u','-m','experiments.osr.'+module,path,CONFIG],env=env)
         status(path,'RUNNING',gpu=gpu,pid=p.pid,uuid=uid)
         print('START',p.pid,path,gpu,flush=True)
@@ -122,18 +124,24 @@ def main():
         subprocess.run([sys.executable,'-u','-m','experiments.osr.build'],check=True)
     if CFG.get('verifier')=='compact_bank':
         subprocess.run([sys.executable,'-u','-m','experiments.osr.compact_summary',CONFIG],check=True)
+    paired = CFG.get('paired_clean')
+    if paired:
+        subprocess.run([sys.executable,'-u','-m','experiments.osr.clean_pair','build',CONFIG],check=True)
     standalone = CFG.get('verifier')=='standalone'
-    with ThreadPoolExecutor(max_workers=3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
+    with ThreadPoolExecutor(max_workers=1 if paired else 3 if standalone else 2 if 'reference_run' in CFG else 1) as pool:
         # One paired verifier serves both immutable R42 candidate files.
         ready = ['dura'] if CFG.get('verifier') in ('fusion','quality','shared_negative','transition','cohort') else CFG['paths']
         if CFG.get('verifier') in ('spectral','admission','order','removal','endpoint','revocation','handover','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','compact_bank','registration_wccn','versioned_admission','day_subspace','identity_guard','family_agreement','orbit_kernel','template_exposure','local_exposure','reciprocal_review','conditional_recovery','branch_correlation','witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive','precision','twins','calendar','calibration'):
             ready = ['osr']
         if standalone:
             ready = ['osr','raw','dura']
+        if paired:
+            ready = ['osr','clean','practical']
         jobs=[pool.submit(worker,path,i%2) for i,path in enumerate(ready)]
         for job in jobs:
             job.result()
-    subprocess.run([sys.executable,'-u','-m','experiments.osr.score',CONFIG],check=True)
+    scorer = ['experiments.osr.clean_pair','score'] if paired else ['experiments.osr.score']
+    subprocess.run([sys.executable,'-u','-m',*scorer,CONFIG],check=True)
 
 
 if __name__=='__main__':

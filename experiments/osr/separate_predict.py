@@ -24,7 +24,7 @@ def run(path,config):
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
     screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction','device_predictive')
-    bilinear = screening or cfg['verifier']=='branch_correlation'
+    bilinear = screening or cfg['verifier'] in ('branch_correlation','paired_clean')
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
@@ -85,6 +85,8 @@ def run(path,config):
             require(frozen['module']==SPACE and frozen['path']=='osr' and not frozen['truth_read']
                     and not frozen['query_fit'] and frozen['parent']==cfg['parent']
                     and frozen['model_seed']==cfg['seed'],'Wrong frozen branch features')
+        elif cfg['verifier']=='paired_clean':
+            from .cohort_offset import Membership,SPACE,ARMS,extract,encode
         elif bilinear:
             from .branch_correlation import Membership,SPACE,ARMS,extract,encode
         elif orbit:
@@ -240,7 +242,7 @@ def run(path,config):
             t = perf_counter()
             one = mapping(probe[:1])
             if is_gate:
-                decision = state.verify_one(one[0],space=SPACE)
+                decision = state.verify_one(one[0],space=SPACE,arm=cfg['arm']) if cfg.get('paired_clean') else state.verify_one(one[0],space=SPACE)
             else:
                 decision = state.predict(one)[0]
             torch.cuda.synchronize()
