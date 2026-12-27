@@ -23,7 +23,7 @@ def run(path,config):
     day = cfg['verifier']=='day_subspace'
     guard = cfg['verifier']=='identity_guard'
     family = cfg['verifier']=='family_agreement'
-    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence')
+    screening = cfg['verifier'] in ('witness_persistence','gallery_projection','identity_mixture','crossed_strength','transfer_strength','cohort_agreement','cohort_preference','cohort_offset','support_influence','pair_interaction')
     bilinear = screening or cfg['verifier']=='branch_correlation'
     orbit = bilinear or cfg['verifier']=='orbit_kernel'
     registration = orbit or family or day or guard or versioned or cfg['verifier']=='registration_wccn'
@@ -59,7 +59,9 @@ def run(path,config):
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
         elif screening:
-            if cfg['verifier']=='support_influence':
+            if cfg['verifier']=='pair_interaction':
+                from .pair_interaction import Membership,SPACE,ARMS,extract,encode,cached_replay
+            elif cfg['verifier']=='support_influence':
                 from .support_influence import Membership,SPACE,ARMS,extract,encode,cached_replay
             elif cfg['verifier']=='cohort_offset':
                 from .cohort_offset import Membership,SPACE,ARMS,extract,encode,cached_replay
