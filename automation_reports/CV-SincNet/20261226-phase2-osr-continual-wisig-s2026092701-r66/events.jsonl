@@ -1,0 +1,7 @@
+{"at": "2026-12-27T06:52:52+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T06:53:04+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:54:14+00:00", "status": "RUNNING", "note": "VERIFIED。实际 PID、CWD、命令、GPU 与日志增长已核实，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:54:55+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。GPU 1 释放。四阶段各 1728 条预测已固定，576 行评分完成。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T06:57:04+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 C 76.28%、R 60.63%、正确损失 7.85 个百分点。模板方向可迁移，得分整体上移导致新增误收，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T06:57:04+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段预测、独立状态、六个历史对照与单包重放通过，分折参考及实际迁移误差、两日同包改判已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T06:57:05+00:00", "status": "ANALYZED", "note": "VERIFIED。末轮 C 76.28%、R 60.63%、正确损失 7.85 个百分点。模板方向可迁移，得分整体上移导致新增误收，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

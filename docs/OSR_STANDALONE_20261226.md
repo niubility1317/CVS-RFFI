@@ -919,3 +919,19 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例使用合法登记特征核对状态重载。对齐分项、跨包替换和独立 R17B 提名详见[本轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r65/report.md)。借用同一设备其他记录的对照只用于预测冻结后的评分归因。
+
+## r66 异设备模板偏好校正
+
+[实现入口](../experiments/osr/cohort_preference.py)沿用 r62 的 `mix_n` 条件统计。每个前缀增加 `preference_n`，形状为 n×n，行标表示被排除的首选设备，列标表示其他候选的参考概率。矩阵对角为零，每行概率和为 1。更新按当前前缀进行，保留之前的状态。推理使用单包，不依赖其他查询和批量统计。
+
+```python
+from pathlib import Path
+from experiments.osr.cohort_preference import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r66")
+model = Membership.load(root / "osr/state-26.npz")
+print(model.gate.params["preference_26"].shape)
+print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
+```
+
+示例以登记特征核对状态重载。估计只使用星上注册时每台 5 条合法支持，真值侧的偏好迁移分析仅作诊断。[本轮对照与成本](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r66/report.md)。

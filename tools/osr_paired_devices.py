@@ -13,13 +13,13 @@ def data(root,path,n,arm):
     return table
 
 
-def summarize(dest,ref):
+def summarize(dest,ref,active_arm='tail_match',controls=('residual_mix','residual_top')):
     rng=np.random.default_rng(2026122765)
     fields=['path','n','control','metric','estimate_pp','p025_pp','p975_pp','delete_min_pp',
             'delete_max_pp','positive_fraction','negative_fraction','resamples']
     records=[]
     for n in (6,11,16,26):
-        original=data(dest,'dura',n,'tail_match')
+        original=data(dest,'dura',n,active_arm)
         keys=sorted(original)
         order=np.array([g for g,_ in keys])
         known=np.array([bool(original[k]['A']) for k in keys])
@@ -30,8 +30,8 @@ def summarize(dest,ref):
             ix=np.flatnonzero(order==role)
             choices[:,ix]=rng.choice(ix,size=(len(choices),len(ix)))
         for path in ('raw','dura'):
-            active=data(dest,path,n,'tail_match')
-            for arm in ('residual_mix','residual_top'):
+            active=data(dest,path,n,active_arm)
+            for arm in controls:
                 other=data(ref,path,n,arm)
                 assert set(keys)==set(active)==set(other)
                 for k in keys:
