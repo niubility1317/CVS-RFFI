@@ -7,10 +7,10 @@ from .scalr_shared_run import mapping
 
 
 def _block(state,mapped):
-    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase') or state.methods[-1].path!='S0Q0':
+    if state.readout not in ('spectral','guard','subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange') or state.methods[-1].path!='S0Q0':
         raise ValueError('Expected an observed spectral registration')
     output = state.predict_one(mapped)
-    if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase'):
+    if state.readout in ('subband','witness','cycle','coherent','endorse','periodic','revision','quorum','rephase','exchange'):
         return output,output['raw_scores']
     if len(state.methods)==1:
         return output,output['scores']
@@ -52,7 +52,11 @@ def candidates(state,mapped):
     order = tuple(sorted(range(len(score)),key=lambda i:(-score[i],names[i])))
     def gap(cut):
         return float(score[:cut].max()-score[cut:].max()) if cut else None
-    return dict(path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
+    extra = {}
+    if not isinstance(state,Budget) and state.readout=='exchange':
+        extra = {k:rows[0][k] for k in ('prototype_distances','prototype_gap','prototype_rival',
+                                       'prototype_separation','prototype_kind','correct_old')}
+    return dict(**extra,path='S0Q0',readout=state.readout if not isinstance(state,Budget) else f'budget-K{state.k}',
                 classes=names,coordinate_version=version,candidate_order=order,winner=names[order[0]],
                 scores=score,raw_scores=raw.mean(0),block_scores=values,block_raw_scores=raw,
                 local_distances=distances.min(0),block_distances=distances,
