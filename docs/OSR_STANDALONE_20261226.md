@@ -90,6 +90,10 @@ decision = model.verify_claim(feature, name, space=SPACE)
 
 [交互报告中的条件 AUROC](OSR_R88_DEVELOPMENT.html#conditional)分别计算提名正确、提名错误两组与全体未知之间的排序。两项必要值随该阶段关闭拒识时的正确率变化。各版本仍在单接收机开发阶段，尚未达到 P0。
 
+### R108 的历史边界
+
+[R108](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r108/report.md) 在 [named_history](../experiments/osr/named_history.py) 中从同一包和当前登记库的各前缀重建旧名分数。输入沿用六路的 `161 × 320`。从本模块导入 `Membership`、`SPACE`，按 `r108/osr/state-{n}.npz` 加载。三列依次为 `linear_link`、`birth_score`、`history_min`。首登和历次最小值都逐名计算。历史指注册库的变化，计算时无须保留过去查询。只有提名保持为同一设备时，交集才保证扩库后不会把旧拒绝改为接受。
+
 ### R107 的联合核密度验证
 
 [R107](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r107/report.md) 的独立入口为 [named_smooth](../experiments/osr/named_smooth.py) 中的 `Membership`，使用本模块的 `SPACE` 与 `r107/osr/state-{n}.npz`。同份 practical 观测的两路处理产出 `161 × 320` 特征。单包调用 `verify_all(feature, space=SPACE)` 依次返回 `linear_link`、`shared_smooth`、`class_smooth` 三列。已知注册名时，调用 `verify_claim(feature, name, space=SPACE, arm="class_smooth")`。状态含从本地当前注册支持产生的核中心。四阶段支持依次追加，白化与混合参数按当前库重新估计。
@@ -121,11 +125,11 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 
 ## 策略和模型选择
 
-[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R107 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
+[同输入 R88 对照](OSR_R88_DEVELOPMENT.html)统一展示 R67 和 R70 至 R108 在同一批 practical 记录上的单点结果。R67 exact_offset 保留为正确接收对照。需要复核子带条件增量和较高拒识率时，参考 [R74 的分段修正](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r74/report.md)。R74 末轮未知拒识 71.04%，已知正确接收 49.68%，没有达到 P0。
 
 两者均可使用 `Membership.load(path)`、`verify_one(feature, space=SPACE, arm=...)` 单包判断，之后才调用 `attach`。R74 对应 `experiments.osr.growth_sign`，主列 `signed_gain`。使用该模块的 extract 和 encode，对合法的目标接收和 DURA 两路生成含中心频点的输入。沿用 R67 原特征时不可直接载入 R74 状态。首次和后续 register 都需给出本批设备名、不透明 ID 及该批 5-shot 特征，首轮给出原 r47 参数表，后续提供上次的 Membership 状态。N607 上各版的四个快照位于报告列出的原输出根 `osr/state-{6,11,16,26}.npz`。模型选择和重载不依赖目标查询。旧版接口继续保留下文。
 
-### R75 至 R107 的验证入口
+### R75 至 R108 的验证入口
 
 以下均为研究对照。域适应和增量注册固定使用 SCALR R88 neighbor，独立拒识器可切换。每次加载与该模块匹配的状态，无提名路线单包判断后附上设备名，候选路线先独立打好全部分数，再按 R88 的提名选取。
 
@@ -164,6 +168,7 @@ decision = model.verify_claim(feature, model.names[-1], space=SPACE, arm="dc_clo
 |[R105](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r105/report.md)|`named_dc_split`|`dc_split`|固定偏移分离|
 |[R106](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r106/report.md)|`named_hull`|`hull_joint`|六路共用凸组合|
 |[R107](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r107/report.md)|`named_smooth`|`class_smooth`|分组残差平滑|
+|[R108](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r108/report.md)|`named_history`|`history_min`|历次边界交集|
 
 ```python
 from pathlib import Path

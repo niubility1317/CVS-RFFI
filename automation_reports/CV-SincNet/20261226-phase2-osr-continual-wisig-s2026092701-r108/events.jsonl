@@ -1,0 +1,8 @@
+{"at": "2026-12-27T12:55:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T12:55:34+00:00", "status": "PLANNED", "note": "同一候选的首登边界、逐轮重算与历次交集，比较未知误收的重开来源和旧身份正确损失。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:55:45+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:55:55+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:56:43+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:58:31+00:00", "status": "ANALYZED", "note": "VERIFIED。R108 AUROC 82.17%、74.92%、75.84%、76.73%。末轮旧名交集少误收 11 条未知，少接对 40 条已知，新批正确接收未变。固定未知误收逐次下降，近邻拒识 75.69%，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T12:58:31+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R108 AUROC 82.17%、74.92%、75.84%、76.73%。末轮旧名交集少误收 11 条未知，少接对 40 条已知，新批正确接收未变。固定未知误收逐次下降，近邻拒识 75.69%，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T12:58:32+00:00", "status": "ANALYZED", "note": "VERIFIED。R108 AUROC 82.17%、74.92%、75.84%、76.73%。末轮旧名交集少误收 11 条未知，少接对 40 条已知，新批正确接收未变。固定未知误收逐次下降，近邻拒识 75.69%，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
