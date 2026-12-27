@@ -1,4 +1,5 @@
 """WiSig reference-device estimation of transferable feature reliability."""
+from functools import cached_property
 import numpy as np
 
 from . import relative, window
@@ -103,6 +104,22 @@ class AxisTransfer(window.Windows):
     def predict(q,bank,params):
         w = params['table']
         h, probes, means = relative.observe(q,bank,w[0])
+        return AxisTransfer.combine(q, bank, w, h, probes, means)
+
+    @cached_property
+    def reference_means(self):
+        # Only registration features contribute. A new registration builds a new gate.
+        x = self.x.reshape(-1, DEPTH, 320)
+        _, ref = relative.responses(x, self.x[:relative.PANEL], self.params['table'][0])
+        return ref.reshape(*self.x.shape[:2], relative.PANEL, -1).mean(1)
+
+    def scores(self, q):
+        w = self.params['table']
+        h, probes = relative.responses(q, self.x, w[0])
+        return self.apply_scores(self.combine(q, self.x, w, h, probes, self.reference_means))
+
+    @staticmethod
+    def combine(q, bank, w, h, probes, means):
         ref = relative.match_features(h,probes,means)
         out = [h,ref@w[1,:relative.WIDTH]+w[1,-1]]
         extra = features(q,bank)

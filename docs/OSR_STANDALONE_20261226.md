@@ -576,3 +576,50 @@ with np.load(root / "aggregate.npz", allow_pickle=False) as f:
 ```
 
 独立压缩包在同目录 wisig-osr-compact.zip，内含代码、说明和均值。真实设备库独立存放。每阶段只需本批新增支持，以前的中心和初始半径保持原值，加入新设备后重新计算与当前邻居的距离上界。接入 R17B 时只使用拒识结果和置信余量，保留上游给出的身份。若域适应改变了特征坐标，需在新空间重新建库。
+
+## r47 历史比较器只带冻结参数上星
+
+需要保留原版分支证据时，可直接使用[冻结比较器接口](../experiments/osr/axis_frozen.py)。此路径与 r48 均值版分开提供。使用原版已训练完成的参数，无需重新训练。其产生过程曾使用 1728 条有标签地面记录。本次导出、重建及计时均未访问地面原始样本、逐条源特征或评测查询。
+
+|输入条件|本次新增的拒识数据|文件字节|
+|---|---|---:|
+|已有同版 C8 映射及 PAMF、DURA|4×139 个 FP64 匹配系数，净载荷 4448 字节|4712|
+|已有 PAMF、DURA，需要 C8 映射|匹配系数和 C8 两路的均值、投影、残差网络，共 96 组映射参数|3443700|
+|r48 轻量版已有 PAMF、DURA|16 组 FP32 公共均值|18028|
+|r48 星上均值版已有 PAMF、DURA|初始 30 条星上支持求均值|0|
+
+两种 r47 配置使用同一组系数，单独的 4712 字节文件无需在完整参数包之外再次传输。r47 会在星上保留目标设备的支持特征以便计算相似度极值和重新校准。r48 只保存中心和半径。数据大小均不含前端权重、代码或星上本地建立的注册状态。所有路径均保持 R17B 外置，拒识内部的匹配分不改写其提名。
+
+以下示例从已有星上注册快照中取每一批的支持，验证只传冻结参数就能重新完成注册。运行目录为 OSR 工作树。实际上星时以新设备的支持特征代替快照。前端给出当前目标受扰波形、同包恢复波形和各自的 PAMF C8 特征字典后，调用 `frozen.features(raw, restored, raw_c8, restored_c8)`。输出按每台 5 条整理为形状 (新增类数, 5, 55, 320) 的特征。只验一条时取首行即可。地面无需发送星上支持快照。
+
+```python
+from pathlib import Path
+from experiments.osr.axis_frozen import Frozen, Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r47")
+frozen = Frozen(root / "deployment/wisig-osr-r47-parameters.npz")
+model = None
+for n in (6, 11, 16, 26):
+    snapshot = Membership.load(root / f"osr/state-{n}.npz")
+    first = 0 if model is None else len(model.names)
+    model = frozen.register(snapshot.names[first:], snapshot.ids[5*first:],
+                            snapshot.gate.x[first:], previous=model)
+    print(n, model.verify_one(snapshot.gate.x[-1, 0], space=SPACE)["version"])
+```
+
+如果已有同一版 C8 映射，直接使用原 r47 的 `Membership.register`，首次以 `params={"table": table}` 传入 `source-paired/basis.npz` 的唯一数组。后续只传旧状态和新支持。完整参数包通过 `axis_frozen.export(c8_path, basis_path, output)` 从现有冻结参数导出，不包含原始记录或任何支持、查询、身份名单。旧参数目录名中的 r42 仅用于检查原始特征映射来源。
+
+### 重建和计算开销
+
+在每个阶段，先由当批新增的星上 5-shot 支持重建门限，再与第 47 轮已保存的原版状态逐项核对。对每台支持先计算其相对最初 6 台参考设备的平均响应，缓存为 N×6×47 个 FP64 数。每次追加注册或重载后按当前库重新生成，支持平均响应与查询无关。单条验证只计算新包的响应。下表为本机单线程 NumPy，缓存预热后，取同一批 24 个登记特征交替计时的中位数，不含波形前端与 R17B。
+
+|设备数|当期支持数|核对判定数（含八种规则）|缓存字节|原实现 ms|缓存后 ms|
+|---:|---:|---:|---:|---:|---:|
+|6|30|240|13536|21.88|10.89|
+|11|55|440|24816|32.63|15.07|
+|16|80|640|36096|41.97|18.54|
+|26|130|1040|58656|61.37|25.26|
+
+四阶段门限最大数值差 8.89×10⁻¹⁵ 以内，2360 个登记判定完全一致。26 类缓存占 57.28 KiB，单包拒识约加速 2.43 倍。重建验证仅说明接口、边界与缓存一致。识别率沿用第 47 轮原有的开发面板，未重新访问查询。该轮预登记主版在 26 类时已知接收 81.97%，未知拒识 55.21%，恢复正确损失 6.57 个百分点。P0 仍未达到。
+
+复现命令为 `python -m tools.verify_osr_axis_deploy <完整参数包路径> <星上状态目录>`。原始运行采用单线程 OPENBLAS、MKL 和 OMP。四阶段支持存在前缀重叠，核对判定数按阶段与规则累加。
