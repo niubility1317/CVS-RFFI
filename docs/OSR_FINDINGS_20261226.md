@@ -583,3 +583,9 @@ R21 至 R54 共 34 轮，在相同 26 类、恢复路提名、相同跨日查询
 [四组配对结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r71/report.md)与[固定设备表](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r71/results/fixed_panel.csv)表明，11 台时按设备收缩、要求同一身份的主版比 R67 少误收 18 条全程未知，多接对 3 条。16 台时总体未知拒识上升，固定未知却多误收 10 条。末轮 H 降至 56.49%，相对 R67 少接对 34 条，其中末批占 28 条。
 
 固定最初 6 台与 10 台全程未知比较，四轮 AUROC 为 86.74%、87.61%、84.88%、85.67%。同一末轮的新增 10 台对这组未知只有 69.15%。[方差分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r71/results/variance.csv)显示，五条登记支持的离散对后续实际距离仅有弱相关，按设备估计离散不足以处理跨日偏移。后续同时报告恒定组与新增组，避免把设备组成变化误读为边界更新收益。
+
+## r72 子带覆盖与注册增量
+
+[本轮结果](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/report.md)用原始、DURA 及双路局部频域投影检验已知设备均值子空间对单包的解释力。R67 重新前向的四轮分数与原值完全相同。双路修正末轮 H 56.63%，少接对 16 条、多误收 11 条。校准期模拟未知上的子带 AUROC 为 65.70%，实际未知上为 53.64%。
+
+[同包前后差分](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r72/results/span_gains.csv)显示，末批新增和全程未知的双路子带 AUROC 从注册后绝对量的 47.09% 提升到增量的 66.91%。但 11→16 台时从 62.62% 降至 54.72%。下一步检验在同一中心和度量下仅计算新设备的条件覆盖增长，区别观测本身容易被解释与新增设备确实提供新证据。

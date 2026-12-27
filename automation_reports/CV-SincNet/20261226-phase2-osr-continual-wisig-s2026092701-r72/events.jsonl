@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:29:23+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:30:15+00:00", "status": "PLANNED", "note": "固定子带投影三路对照、R67 同包复算和末批身份判据。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:30:22+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:30:42+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0、实际运行目录与命令、日志增长和两项无查询检查已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:32:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。每轮 1728 条盲预测，独立评分 288 行，GPU 0 已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:34:13+00:00", "status": "ANALYZED", "note": "VERIFIED。主版末轮 H 56.63%，较 R67 少接对 16 条、多误收 11 条。子带绝对值与注册增量在末批的 AUROC 分别为 47.09% 和 66.91%，P0 未达。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:34:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。4 份状态、288 组交互选择、120 行固定组、36 行子带对照与 54 行注册增量已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:34:14+00:00", "status": "ANALYZED", "note": "VERIFIED。主版末轮 H 56.63%，较 R67 少接对 16 条、多误收 11 条。子带绝对值与注册增量在末批的 AUROC 分别为 47.09% 和 66.91%，P0 未达。", "evidence": ["results/metrics.csv"], "row_id": null}

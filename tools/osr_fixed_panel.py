@@ -39,6 +39,9 @@ def calculate(cfg):
             require(np.array_equal(result['shared_marginal']>=0,prev>=0)
                     and np.allclose(result['shared_marginal'],prev,rtol=0.,atol=1e-9),
                     'Shared control differs from R70')
+        if 'exact_offset' in result:
+            require(np.array_equal(result['exact_offset']>=0,ref>=0),
+                    'Recomputed R67 decisions have changed')
         check={'R67':ref,'R70':prev,**result}
         for label,day in [('all',np.ones(len(y),bool))]+[(str(d),days==d) for d in np.unique(days)]:
             fixed=day&(y>=26)
