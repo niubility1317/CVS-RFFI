@@ -87,7 +87,62 @@ def run_branch(a,b,fa,fb,y):
 
 
 
-def trials(root,rx):
+def branch_residual(g,q,y):
+    """Whiten each feature block separately in support residual directions, then renormalize."""
+    result=[]
+    for G,Q in zip(g,q,strict=True):
+        space=ex.Geometry.fit(G,y)
+        K=G@space.projection
+        h=Q@space.projection
+        a=np.sqrt(np.diag(K).clip(min=1e-12))
+        b=np.sqrt((1-((Q@space.remove)*Q).sum(1)).clip(min=1e-12))
+        result.append((K/(a[:,None]*a),h/(b[:,None]*a)))
+    return np.stack([entry[0] for entry in result]),np.stack([entry[1] for entry in result])
+
+
+def branch_design(a,b,fa,fb,y):
+    """Full factorial for the SIG mass and FFT inclusion, then nonlinear per-view variants."""
+    # Reuse the three signal kernels of the original ablation.
+    ref=iter(candidates(a,b,fa,fb,y))
+    _,baseline,base_q,w=next(ref)
+    _,sig,sig_q,_=next(ref)
+    g,q=native_grams(fa,fb)
+    af,bf=m.loc.blocks(fa),m.loc.blocks(fb)
+    fft,fft_q=af[:,4]@af[:,4].T,bf[:,4]@af[:,4].T
+    def pool(u,v,split,extra):
+        def one(z,t):
+            parts=z if split else np.concatenate((z[:3].mean(0,keepdims=True),z[3:]))
+            return (parts.sum(0)+t*int(extra))/(len(parts)+int(extra))
+        return one(u,fft),one(v,fft_q)
+    def calc(u,v):
+        return ex.Geometry.fit((3*sig+u)/4,y,embedding_weight=2.).distances((3*sig_q+v)/4)
+    def score(name,d):
+        names.append(name)
+        distances.extend([d[1],d[-1]])
+    names,distances=[],[]
+    for split in (False,True):
+        for extra in (True,False):
+            u,v=pool(g,q,split,extra)
+            if not split and extra:
+                np.testing.assert_allclose((3*sig+u)/4,baseline,atol=1e-8)
+                np.testing.assert_allclose((3*sig_q+v)/4,base_q,atol=1e-8)
+            score(('split' if split else 'pooled')+('_fft' if extra else '_nofft'),calc(u,v))
+    white,white_q=branch_residual(g,q,y)
+    score('per_branch_white',calc(white.mean(0),white_q.mean(0)))
+    score('per_branch_white_fft',calc(*pool(white,white_q,True,True)))
+    # Polynomial kernels act before the average, so they retain inter-view disagreement.
+    score('square_before',calc((g**2).mean(0),(q**2).mean(0)))
+    score('square_after',calc(g.mean(0)**2,q.mean(0)**2))
+    score('identity_product',calc(g[:3].mean(0)*g[3],q[:3].mean(0)*q[3]))
+    score('signal_product',calc(g.mean(0)*sig,q.mean(0)*sig_q))
+    # Independent experts in a direct sum metric. RMS, not averaging raw scores.
+    layers=np.stack([calc(x,z) for x,z in zip(g,q,strict=True)])
+    score('late',np.sqrt(np.mean(layers**2,0)))
+    score('late_adaptive',np.sqrt(np.tensordot(w,layers**2,axes=1)))
+    return names,np.stack(distances),w
+
+
+def trials(root,rx,*,design=False):
     data,ids,_=load_support(root,rx)
     iq=data.pop('observed_iq')
     x=iq[:,0]+1j*iq[:,1]
@@ -109,7 +164,8 @@ def trials(root,rx):
             assert not set(ids[a])&set(ids[b])
             def subset(i):
                 return {k:v[i] for k,v in data.items()}
-            names,d,w=run_branch(x[a],x[b],subset(a),subset(b),target[train])
+            transform=branch_design if design else run_branch
+            names,d,w=transform(x[a],x[b],subset(a),subset(b),target[train])
             weights.append(w)
             for name,dist in zip(names,d[1::2],strict=True):
                 q=results.setdefault(name,np.full((5*n,n),np.nan))
@@ -134,8 +190,9 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('root',type=Path)
     ap.add_argument('output',type=Path)
+    ap.add_argument('--design',action='store_true',help='Separate signature weighting, FFT, and per-view processing')
     args=ap.parse_args()
-    rows=[row for rx in ('1-1','14-7') for row in trials(args.root,rx)]
+    rows=[row for rx in ('1-1','14-7') for row in trials(args.root,rx,design=args.design)]
     with args.output.open('x',encoding='utf-8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()

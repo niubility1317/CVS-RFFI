@@ -5,10 +5,11 @@ import csv
 import json
 from dataclasses import replace
 import numpy as np
-from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum, scalr_rephase as rephase, scalr_exchange as exchange, scalr_concord as concord
+from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum, scalr_rephase as rephase, scalr_exchange as exchange, scalr_concord as concord, scalr_prism as prism
 
 
-def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_mode=False,width_only=False,exchange_mode=False,concord_mode=False):
+def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_mode=False,width_only=False,exchange_mode=False,concord_mode=False,prism_mode=False):
+    concord_mode |= prism_mode
     exchange_mode |= concord_mode
     rephase_mode |= exchange_mode
     adaptive |= rephase_mode
@@ -41,6 +42,8 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                         methods+=exchange.NAMES
                         if concord_mode:
                             methods+=concord.NAMES
+                            if prism_mode:
+                                methods+=prism.NAMES
             correct={key:np.zeros(len(labels),bool) for key in methods}
             if rephase_mode:
                 initial=np.zeros(len(labels),bool)
@@ -91,6 +94,13 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                                 space=exchange.Geometry.fit(.25*(common+g),item.y,embedding_weight=2.)
                                 return space.distances(.25*(query+q))
                             four,old_four=multiview(combined),multiview(kernels['old'])
+                            if prism_mode:
+                                common,_,signal_g=prism.contexts(item.features,item.features,bank.support,bank.support,
+                                                                 m.gram(bank.support,bank.support))
+                                query,_,signal_q=prism.contexts(test,item.features,s,bank.support,cross[:2])
+                                native,old_native=multiview(combined),multiview(kernels['old'])
+                                space=exchange.Geometry.fit((signal_g+combined[0])/3,item.y,embedding_weight=2.)
+                                only_signal=space.distances((signal_q+combined[1])/3)
                         if width_only:
                             from tools.scalr_rephase_donors import width_transfer
                             shared['joint']=width_transfer(bank.support,item.y,gram,item.y<6).scores(s,cross[0])
@@ -120,6 +130,15 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_
                                     dist=old_four if key=='concord_anchor' else four
                                     scores[key]=concord.advance(scores[key],origin,prior,updated,point,ph,joint,
                                                                  test['teacher_probs'],shared['joint'],shared['old'],dist,key)
+                            if prism_mode:
+                                for key in prism.NAMES:
+                                    geom_dist,guard=native,four
+                                    if key=='prism_anchor':
+                                        geom_dist,guard=old_native,old_four
+                                    if key=='prism_raw':
+                                        geom_dist=only_signal
+                                    scores[key]=prism.advance(scores[key],origin,prior,updated,point,ph,joint,
+                                                              test['teacher_probs'],shared['joint'],shared['old'],geom_dist,guard,key)
                             if corroborate:
                                 peak=quorum.nearest(op.basis,item.y,op.profile.transform(s),cross[0])
                                 for key in quorum.NAMES:
@@ -182,6 +201,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--width-only',action='store_true',help='Vary only the auxiliary phase bandwidth')
+    group.add_argument('--prism',action='store_true',help='R76 separate PAMF features')
     group.add_argument('--concord',action='store_true',help='R74 four-view competition')
     group.add_argument('--exchange',action='store_true',help='R72 paired maps and class geometry')
     group.add_argument('--rephase',action='store_true',help='R70 correction and shared-map controls')
@@ -191,7 +211,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay,adaptive=args.periodic or args.quorum or args.rephase or args.width_only or args.exchange,
              corroborate=args.quorum,rephase_mode=args.rephase or args.width_only or args.exchange,
-             width_only=args.width_only,exchange_mode=args.exchange,concord_mode=args.concord)]
+             width_only=args.width_only,exchange_mode=args.exchange,concord_mode=args.concord,prism_mode=args.prism)]
     with args.output.open('x',encoding='utf8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()

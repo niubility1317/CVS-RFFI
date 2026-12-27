@@ -12,10 +12,13 @@ GEOM={'local':'历史局部距离','raw':'双映射原始核','white':'类内白
 
 
 def analyze(report,primary='exchange'):
-    extra=primary=='concord'
+    seven=primary=='prism'
+    extra=seven or primary=='concord'
     labels=set(LABELS)
     if extra:
         labels.update(('concord','concord_rank','concord_direct','concord_pool','concord_anchor','concord_off','concord_start'))
+    if seven:
+        labels.update(('prism','prism_native','prism_raw','prism_union','prism_anchor','prism_off','prism_start'))
     folder=report/'results'
     def load(name):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -40,7 +43,7 @@ def analyze(report,primary='exchange'):
         areas={}
         for group in ['all','old','new']:
             areas[group]={}
-            for name in (list(GEOM)+(['R72'] if extra else [])):
+            for name in (list(GEOM)+(['R72'] if extra else [])+(['R74','without_pamf'] if seven else [])):
                 rows=[r for r in geom if r['geometry']==name and
                       (group=='all' or (int(r['class_index'])<6)==(group=='old'))]
                 if len(rows)!=len(units)*{'all':n+6,'old':6,'new':n}[group]:
@@ -50,6 +53,8 @@ def analyze(report,primary='exchange'):
         contrasts=('plain','white','R70','R72','policy','competition')
         if extra:
             contrasts+=('R74','main','contest','arrivals')
+        if seven:
+            contrasts+=('R76','branches','direct','agreement')
         for method in contrasts:
             sub=[r for r in attr if r['contrast']==method]
             if len(sub)!=len(units):
@@ -201,12 +206,30 @@ def render(reports,output,primary='exchange'):
     data={}
     options=[]
     page,labels,geom=PAGE,LABELS,GEOM
-    if primary=='concord':
+    if primary in ('prism','concord'):
         page=concord_page()
         labels={'revision':'R64','rephase':'R70','exchange':'R72','concord_rank':'R74 只调整排序',
                 'concord':'R74','concord_off':'R74 关闭纠错','concord_anchor':'仅原旧估计',
                 'concord_direct':'直接组间调整','concord_pool':'原始组也混合','concord_start':'增强起点'}
         geom=dict(GEOM,R72='R72 联合原型',raw='四视图原始核')
+    if primary=='prism':
+        page=page.replace('卡片为 R74','卡片为 R76').replace('s.table.concord','s.table.prism')
+        page=page.replace("k==='concord'","k==='prism'").replace('u.concord','u.prism')
+        page=page.replace("'R70','R72','R74']","'R70','R72','R74','R76']")
+        page=page.replace("main:'R74 对 R70',arrivals:'调整本批排序',contest:'再调整组间竞争'",
+                          "R76:'七路同向',branches:'R76 对 R74',direct:'直接七路对 R74',agreement:'同向对直接七路'")
+        page=page.replace('对 R72 距离','对 R74 距离').replace('g.R72.','g.R74.')
+        page=page.replace("['rephase','exchange','concord_rank','concord']",
+                          "['rephase','concord','prism_native','prism']")
+        page=page.replace('sg(g.combined.relative_gap-g.R74.relative_gap)',
+                          '(g.combined.relative_gap-g.R74.relative_gap).toFixed(5)')
+        page=page.replace('每次注册按当前接收机的支持重建映射。','三路 SIG-TIME、融合、时间、频谱与功放局部特征分别建核。')
+        page=page.replace('已保留原局部距离和新的全类别原型距离。','去除 PAMF 项仅改变几何中的特征核，分类骨干仍用 PAMF。')
+        labels={'rephase':'R70','exchange':'R72','concord':'R74','prism':'R76 七路同向',
+                'prism_native':'直接七路','prism_raw':'几何去掉 PAMF','prism_union':'任一空间满足资格',
+                'prism_anchor':'仅旧相位估计','prism_off':'关闭纠错','prism_start':'增强起点'}
+        geom={'local':'历史局部距离','R72':'R72 联合原型','R74':'R74 联合原型','without_pamf':'几何去掉 PAMF',
+              'raw':'七路与信号的原始核','white':'白化空间','embedding':'判别嵌入','combined':'R76 联合原型'}
     for report in reports:
         tag=report.name.split('-')[-1].upper()
         ep=report.name.split('-')[-3].upper()
@@ -221,7 +244,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('reports',type=Path,nargs='+')
     p.add_argument('--html',type=Path)
-    p.add_argument('--primary',choices=('exchange','concord'),default='exchange')
+    p.add_argument('--primary',choices=('exchange','concord','prism'),default='exchange')
     args=p.parse_args()
     if args.html:
         render(args.reports,args.html,args.primary)
