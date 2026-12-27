@@ -26,6 +26,17 @@ def evaluate(cfg):
             table=g['claims']
             score=f['score'][:,-3:]
             require(np.isfinite(table).all() and np.array_equal(table[rows,p],score),'Wrong candidate scores')
+        if arms==['linear_link','history_min','both_veto']:
+            require((table[:,:,1]<=table[:,:,2]).all() and (table[:,:,2]<=table[:,:,0]).all()
+                    and np.array_equal(table[:,last:,0],table[:,last:,2]),'Non-nested historical veto')
+            for version,j in [(99,0),(108,1)]:
+                ref=runs/(cfg['run_id'].rsplit('-r',1)[0]+f'-r{version}')
+                require(read(ref/'summary/status.json')['complete'],'Expected complete paired baseline')
+                with np.load(ref/'osr'/f'pred-{n}.npz') as original:
+                    require(original['arms'][-1]==arms[j] and np.array_equal(original['ids'],ids)
+                            and np.array_equal(original['names'],truth['roster'][:n]) and str(original['split'])==sid
+                            and np.allclose(score[:,j],original['score'][:,-1],atol=1.e-9,rtol=1.e-9)
+                            and np.array_equal(score[:,j]>=0,original['score'][:,-1]>=0),'Mismatched baseline')
         if last:
             require(arms==previous_arms,'Changed comparison arms')
             same=table[rows,old_p]

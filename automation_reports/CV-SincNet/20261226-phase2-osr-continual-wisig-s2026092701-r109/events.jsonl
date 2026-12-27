@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:00:55+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:00:55+00:00", "status": "PLANNED", "note": "核对同一历史前缀上的全局与逐名证据，比较双负否决、R108 严格交集和 R99 重算。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:01:10+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:01:20+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:02:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:03:42+00:00", "status": "ANALYZED", "note": "VERIFIED。R109 四阶段 AUROC 82.17%、74.90%、75.83%、76.37%。较完全交集恢复 17 条正确、9 条未知及 10 条错认。相比 R99 仍丢失 23 条正确提名而仅多拒绝 2 条未知，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:03:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R109 四阶段 AUROC 82.17%、74.90%、75.83%、76.37%。较完全交集恢复 17 条正确、9 条未知及 10 条错认。相比 R99 仍丢失 23 条正确提名而仅多拒绝 2 条未知，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:03:42+00:00", "status": "ANALYZED", "note": "VERIFIED。R109 四阶段 AUROC 82.17%、74.90%、75.83%、76.37%。较完全交集恢复 17 条正确、9 条未知及 10 条错认。相比 R99 仍丢失 23 条正确提名而仅多拒绝 2 条未知，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
