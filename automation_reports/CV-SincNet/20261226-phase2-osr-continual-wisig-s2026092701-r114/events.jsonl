@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:35:56+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:35:56+00:00", "status": "PLANNED", "note": "单包训练字段重复误差的条件均值校准。按支持设备内变化估计共用或分角色斜率，匹配 R99。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:36:07+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:36:20+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:37:52+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:40:16+00:00", "status": "ANALYZED", "note": "VERIFIED。R114 条件均值版 AUROC 82.94%、76.12%、77.29%、76.94%。末轮相对 R99 少接对 19 条、多误收 8 条未知。四个质量分组分别赋予最有利阈值时，48 条误收预算下正确接收上界 476，P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:40:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R114 条件均值版 AUROC 82.94%、76.12%、77.29%、76.94%。末轮相对 R99 少接对 19 条、多误收 8 条未知。四个质量分组分别赋予最有利阈值时，48 条误收预算下正确接收上界 476，P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:40:17+00:00", "status": "ANALYZED", "note": "VERIFIED。R114 条件均值版 AUROC 82.94%、76.12%、77.29%、76.94%。末轮相对 R99 少接对 19 条、多误收 8 条未知。四个质量分组分别赋予最有利阈值时，48 条误收预算下正确接收上界 476，P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
