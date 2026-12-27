@@ -135,7 +135,8 @@ def decisions(d,name):
         elif name=='concord':
             out=cc.advance(*args,get('old'),geometry,name)
         else:
-            out=renew.advance(*args,get('old'),geometry,get('pamf'),name,response=d.get('contrast'+str(n)))
+            response=(get('emb'),get('simplex')) if name in renew.ALIGN else d.get('contrast'+str(n))
+            out=renew.advance(*args,get('old'),geometry,get('pamf'),name,response=response)
         yield out
 
 

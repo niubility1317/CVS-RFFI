@@ -10,6 +10,7 @@ ACCORD=('accord_guard','accord_new','accord_pair','accord_off','accord_anchor','
 RECONCILE=('reconcile_rank','reconcile_credit','reconcile_delta','reconcile_off','reconcile_anchor','reconcile')
 CONTRAST=('contrast_rank','contrast_gate','contrast_mean','contrast_off','contrast_anchor','contrast')
 DISTANCES=(*ex.DISTANCES,'native')
+ALIGN=('align_rank','align_gate','align_guard','align_off','align_anchor','align')
 CONTRAST_DISTANCES=(*DISTANCES,'simplex')
 
 
@@ -110,13 +111,44 @@ def refine(out,k,initial,mixed,current,native,winner,aux,response,name):
     return out
 
 
+def align_labels(out,k,initial,mixed,current,coordinates,name):
+    """Calibrate across batches before refining each group with its peak fixed."""
+    z,d=coordinates
+    if name!='align_rank':
+        i=np.arange(len(out))
+        p=out[:,:k].argmax(1)
+        q=k+out[:,k:].argmax(1)
+        win=z.argmax(1)
+        # A previous arrival has no frozen-head column. For an original incumbent
+        # use this view only if it disagrees with the instantaneous classifier.
+        eligible=(p>=initial)|(win!=current.argmax(1))
+        if name=='align_guard':
+            eligible&=(p>=initial)|(win==p)
+        active=eligible&((win==p)|(win==q))
+        normalized=band.normalize(z)
+        adjustment=np.tanh(normalized[i,p]-normalized[i,q])
+        out[:,:k]+=(active*adjustment)[:,None]
+    if name!='align_gate':
+        for lo,hi in ((0,initial),(initial,k),(k,out.shape[1])):
+            if lo==hi or (lo==0 and name=='align_off'):
+                continue
+            section=slice(lo,hi)
+            group=out[:,section]
+            closest=d[:,section].argmin(1)
+            active=(closest==current[:,section].argmax(1))&(closest==mixed[:,section].argmax(1))
+            evidence=band.normalize(z[:,section])*active[:,None]
+            group[:]=loc.center(group+evidence)+group.max(1,keepdims=True)
+    return out
+
+
 def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,dist,native,name,*,response=None):
     contrast=name in CONTRAST
-    reconcile=contrast or name in RECONCILE
+    align=name in ALIGN
+    reconcile=contrast or align or name in RECONCILE
     confirm=reconcile or name in ACCORD
     if name not in NAMES and not confirm:
         raise ValueError('Unknown cohort renewal rule')
-    if name in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor'):
+    if name in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor','align_anchor'):
         pooled=anchor
     args=(previous,base,prior,updated,local,phase,joint,teacher)
     mixed=.5*(pooled+anchor)
@@ -144,7 +176,7 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             proposal=combined.argmax(1)
             veto=(teacher[idx,original]>teacher[idx,proposal]) & (current[:,:initial].argmax(1)!=proposal)
             combined=np.where(veto[:,None],base,combined)
-            if name in ('reconcile_off','contrast_off'):
+            if name in ('reconcile_off','contrast_off','align_off'):
                 combined=base
         old[:]=loc.center(combined)+old.max(1,keepdims=True)
     if name not in ('renew_old','renew_gate'):
@@ -185,6 +217,8 @@ def advance(previous,base,prior,updated,local,phase,joint,teacher,pooled,anchor,
             signal=pooled-anchor if name=='reconcile_delta' else pooled
             bias+=np.tanh(signal[i,p]-signal[i,q])*keep
     out[:,:k]+=bias[:,None]
+    if align:
+        return align_labels(out,k,initial,mixed,current,response,name)
     if contrast:
         return refine(out,k,initial,mixed,current,native,winner,aux,response,name)
     return out
@@ -194,7 +228,7 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
     if controls:
         raise ValueError('Use matched reference predictions')
     x=core.wave.project(f['observed_iq'])
-    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE,'contrast':CONTRAST}[primary]
+    family={'renew':NAMES,'accord':ACCORD,'reconcile':RECONCILE,'contrast':CONTRAST,'align':ALIGN}[primary]
     keys=family if only is None else (only,)
     features=prism.pamf(f)
     residual=residual_blocks(f) if primary=='contrast' else None
@@ -216,17 +250,26 @@ def infer(chain,states,f,*,controls=False,only=None,diagnostics=None,primary='re
         native=op.spaces[2].distances(np.tensordot(op.native_weights,latent,axes=1))[-1]
         if j:
             response=residual_scores(residual,chain[j]) if residual is not None else None
+            if primary=='align':
+                op0=op.spaces[0]
+                response=space_cross@op0.projection@op0.ridge,simplex(op0,space_cross,dist[1])
             for key in keys:
-                use=op.spaces[1].distances(.25*(common+b)) if key in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor') else dist
+                use,extra=dist,response
+                if key in ('renew_anchor','accord_anchor','reconcile_anchor','contrast_anchor','align_anchor'):
+                    fixed=op.spaces[1]
+                    cross_old=.25*(common+b)
+                    use=fixed.distances(cross_old)
+                    if key=='align_anchor':
+                        extra=cross_old@fixed.projection@fixed.ridge,simplex(fixed,cross_old,use[1])
                 result[key]=advance(result[key],base,prior,updated,local,ph,joint,f['teacher_probs'],
-                                    pooled,anchor,use,native,key,response=response)
+                                    pooled,anchor,use,native,key,response=extra)
     if only is None:
         result[primary+'_start']=result[primary] if j else base+pooled
     h=chain[-1]
     nearest=np.stack([distance[:,h.y==i].min(1) for i in range(len(h.names))],1)
     if diagnostics is not None:
         parts=[nearest[None],dist,native[None]]
-        if primary=='contrast':
+        if primary in ('contrast','align'):
             parts.append(simplex(op.spaces[0],space_cross,dist[1])[None])
         diagnostics.append(np.concatenate(parts).astype(np.float32))
     return result,nearest,current,z,dist,native
@@ -236,7 +279,7 @@ def predict_one(chain,states,mapped,*,correct_old=True,primary='renew'):
     if len(mapped['teacher_probs'])!=1 or len(mapped['observed_iq'])!=1:
         raise ValueError('Only a single observation is allowed')
     key=primary if correct_old else primary+'_off'
-    diagnostics=[] if primary=='contrast' else None
+    diagnostics=[] if primary in ('contrast','align') else None
     result,near,raw,z,dist,native=infer(chain,states,mapped,only=key,primary=primary,diagnostics=diagnostics)
     data=ex.single_result(chain,states,result[key],near,raw,z,dist,correct_old,
                           'four_view_whitened_ridge_v1')
