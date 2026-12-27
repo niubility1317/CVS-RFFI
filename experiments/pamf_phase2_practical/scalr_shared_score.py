@@ -86,6 +86,9 @@ def transfer_rows(stage,table,restricted,y):
     if 'concord' in table:
         contrasts.extend([('R74','concord_anchor','concord'),('main','rephase','concord'),
                           ('contest','concord_rank','concord'),('arrivals','rephase','concord_rank')])
+    if 'prism' in table:
+        contrasts.extend([('R76','prism_anchor','prism'),('branches','concord','prism'),
+                          ('direct','concord','prism_native'),('agreement','prism_native','prism')])
     for name,a,b in contrasts:
         ga,gb = (table[k]<6 for k in (a,b))
         ya,yb = (restricted[k]==y for k in (a,b))
@@ -105,7 +108,10 @@ def transfer_rows(stage,table,restricted,y):
 
 def cohort_rows(stage,table,y,cut):
     """Class-balanced destinations including within-group mistakes, conditioned on truth."""
-    for arm in ('rephase','exchange','concord_rank','concord_anchor','concord_direct','concord_pool','concord'):
+    arms=('rephase','exchange','concord_rank','concord_anchor','concord_direct','concord_pool','concord')
+    if 'prism' in table:
+        arms+=('prism','prism_anchor','prism_native','prism_union','prism_raw')
+    for arm in arms:
         pred=table[arm]
         for j in range(6+stage['n']):
             group='original' if j<6 else 'previous' if j<cut else 'arriving'
@@ -120,7 +126,7 @@ def score(config):
     cfg, rt, root = context(config)
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED', 'Incomplete launch')
     cold = cfg.get('solver')=='cold'
-    confirm = cfg.get('solver') in ('concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
+    confirm = cfg.get('solver') in ('prism','fresh_prism','concord','fresh_concord','exchange','fresh_exchange','rephase','fresh_rephase','quorum','fresh_quorum','revision','replay_revision','confirm_revision','fresh_revision','periodic','replay_periodic','confirm_periodic','fresh_periodic','endorse','replay_endorse','confirm_endorse','coherent','replay_coherent','confirm_coherent','cycle','confirm_cycle','witness','confirm_witness','subband','confirm_subband','confirm_pressure','confirm_wave','confirm_prefix','confirm_quantile','confirm_survival','confirm_relative','confirm_modulate','confirm_spectral','confirm_guard')
     out = root/'results'
     out.mkdir(exist_ok=False)
     repairs,geometry,attribution,flows = [],[],[],[]
@@ -148,12 +154,14 @@ def score(config):
                 for arm, file in row['files'].items():
                     with np.load(file, allow_pickle=False) as z:
                         q = z['query_indices']
-                        if cfg['primary'] in ('rephase','exchange','concord'):
+                        if cfg['primary'] in ('rephase','exchange','concord','prism'):
                             require(indices is None or np.array_equal(q,indices),'Reference query index order mismatch')
                             indices = q
-                        if arm==cfg['primary'] and arm in ('concord','exchange'):
+                        if arm==cfg['primary'] and arm in ('prism','concord','exchange'):
                             distances,kinds=z['distances'],z['kinds'].tolist()
-                        if arm=='exchange' and cfg['primary']=='concord':
+                        if arm=='concord' and cfg['primary']=='prism':
+                            guard_distance=z['distances'][z['kinds'].tolist().index('combined')]
+                        if arm=='exchange' and cfg['primary'] in ('prism','concord'):
                             previous_distance=z['distances'][z['kinds'].tolist().index('combined')]
                         table[arm] = z['predicted_indices']
                         if n:
@@ -169,8 +177,14 @@ def score(config):
                     require((take>=0).all() and (y[take]<cut).all() and int((y<cut).sum())==len(take),
                             'Inconsistent common query')
                 stage = dict(ident, n=n)
-                if cfg['primary'] in ('exchange','concord'):
-                    if cfg['primary']=='concord':
+                if cfg['primary'] in ('exchange','concord','prism'):
+                    if cfg['primary']=='prism':
+                        distances=np.concatenate((distances,guard_distance[None]),axis=0)
+                        kinds.append('R74')
+                        if not n:
+                            require(np.array_equal(table['prism'],table['rephase']) and
+                                    np.array_equal(table['prism_start'],table['phase_start']),'Prism B mismatch')
+                    if cfg['primary'] in ('concord','prism'):
                         distances=np.concatenate((distances,previous_distance[None]),axis=0)
                         kinds.append('R72')
                         if n:
@@ -184,7 +198,7 @@ def score(config):
                     else:
                         require(np.array_equal(table['exchange'],table['rephase']) and
                                 np.array_equal(table['exchange_start'],table['phase_start']),'Mismatched starting point')
-                if cfg['primary'] in ('rephase','exchange','concord'):
+                if cfg['primary'] in ('rephase','exchange','concord','prism'):
                     if not n:
                         origin = q.copy()
                         start = {key:table[key].copy() for key in ('revision','phase_start')}
@@ -195,9 +209,11 @@ def score(config):
                                 and int((y<6).sum())==len(take0),'Different six-class cohort')
                         truth0 = y[take0]
                         arms_to_check = ('rephase','phase_off','phase_old','revision')
-                        if cfg['primary']=='concord':
+                        if cfg['primary']=='prism':
+                            arms_to_check += ('prism','prism_native','prism_raw','prism_union','prism_anchor','prism_off')
+                        if cfg['primary'] in ('concord','prism'):
                             arms_to_check += ('concord','concord_rank','concord_anchor','concord_off','concord_pool')
-                        if cfg['primary'] in ('exchange','concord'):
+                        if cfg['primary'] in ('exchange','concord','prism'):
                             arms_to_check += ('exchange','exchange_off','exchange_anchor','exchange_rank','blend')
                         for arm in arms_to_check:
                             for key,base in start.items():
@@ -247,10 +263,11 @@ def score(config):
                             slices.append(dict(record, axis=key, value=int(val), count=sm['count'],
                                 **{j:sm[j]*100 if sm[j] is not None else None for j in
                                    ('old_macro_accuracy','new_macro_accuracy','H_macro','macro_f1')}))
-                    for ref in (('identity','joint') if cold else ('R42','parallel','endorse','periodic','revision','rephase','exchange','concord_anchor')
+                    for ref in (('identity','joint') if cold else ('R42','parallel','endorse','periodic','revision','rephase','exchange','concord','prism_anchor')
+                                if cfg['primary']=='prism' else ('R42','parallel','endorse','periodic','revision','rephase','exchange','concord_anchor')
                                 if cfg['primary']=='concord' else ('R42','parallel','endorse','periodic','revision','rephase','exchange_anchor')
                                 if cfg['primary']=='exchange' else ('R42','parallel','endorse','periodic','revision')
-                                if cfg['primary'] in ('quorum','rephase','exchange','concord') else ('R42','parallel','endorse','periodic')
+                                if cfg['primary'] in ('quorum','rephase','exchange','concord','prism') else ('R42','parallel','endorse','periodic')
                                 if cfg['primary']=='revision' else ('R42','parallel','endorse','coherent')
                                 if cfg['primary']=='periodic' else ('R42','parallel','cycle','coherent')
                                 if cfg['primary']=='endorse' else ('R42','parallel','cycle','band_free')
@@ -281,7 +298,7 @@ def score(config):
                                              changed=int((group & (pred!=table[ref])).sum())))
                 for fold in range(0 if cold else 2):
                     which = list(range(fold, 6, 2))
-                    prefix = ('adapt_' if cfg['primary'] in ('rephase','exchange','concord') else 'period_' if cfg['primary'] in ('periodic','revision','quorum','rephase','exchange','concord') else
+                    prefix = ('adapt_' if cfg['primary'] in ('rephase','exchange','concord','prism') else 'period_' if cfg['primary'] in ('periodic','revision','quorum','rephase','exchange','concord','prism') else
                               'co_' if cfg['primary'] in ('endorse','coherent') else
                               'lag_' if cfg.get('solver') in ('cycle','confirm_cycle') else
                               'w_' if cfg.get('solver') in ('witness','confirm_witness') else
@@ -334,7 +351,7 @@ def score(config):
                              heldout_batch=float(np.mean([v['added_delta'] for v in folds])),
                              P0=bool(gain>=1 and diff>0 and min(batch)>=-.5 and last['loss']<=8
                                      and min(old)>=95 and min(hist)>=90))
-        if cfg['primary'] in ('periodic','revision','quorum','rephase','exchange','concord'):
+        if cfg['primary'] in ('periodic','revision','quorum','rephase','exchange','concord','prism'):
             delta = {key:last[key]-matrix[20,'endorse'][key] for key in
                      ('B','old','new','H','added','historical','f1','floor','loss')}
             sensitivity = omit_each_tx(device,path,cfg['primary'])
@@ -342,7 +359,7 @@ def score(config):
             verdict[path].update(delta57=delta,omitted_h=sensitivity,
                 strict=bool(delta['H']>0 and min(delta['old'],delta['new'])>=0 and last['loss']<=5 and worst>0),
                 extend=bool(verdict[path]['P0'] and delta['old']>0 and delta['H']>0 and delta['new']>=-.5))
-            if cfg['primary'] in ('revision','quorum','rephase','exchange','concord'):
+            if cfg['primary'] in ('revision','quorum','rephase','exchange','concord','prism'):
                 against = {key:last[key]-matrix[20,'periodic'][key] for key in delta}
                 verdict[path].update(delta60=against,extend=verdict[path]['extend'] and bool(against['loss']<0))
             if cfg['primary']=='quorum':
@@ -370,7 +387,7 @@ def score(config):
                          transfer_pass=bool(v['heldout']>=1 and v['heldout_batch']>=-.5),
                          extend=bool(v['P0'] and last['internal']<0 and d70['H']>=-.15
                                      and max(d70['old'],d70['new'])>0 and min(d70['old'],d70['new'])>=-.2))
-            if cfg['primary']=='concord':
+            if cfg['primary'] in ('concord','prism'):
                 def change(key):
                     return {m:last[m]-matrix[20,key][m] for m in delta}
                 def nearest(key):
@@ -379,13 +396,19 @@ def score(config):
                 v=verdict[path]
                 d70=change('rephase')
                 separation=nearest('combined')-nearest('R72')
-                early=matrix[20,'concord_start']['loss']
+                early=matrix[20,cfg['primary']+'_start']['loss']
                 v.update(delta64=change('revision'),delta70=d70,delta72=change('exchange'),
-                         shared_delta=change('concord_anchor'),early_loss=early,
+                         shared_delta=change(cfg['primary']+'_anchor'),early_loss=early,
                          nearest_delta72=separation,negative=bool(last['loss']<0),
                          negative_early=bool(early<0),
                          transfer_pass=bool(v['heldout']>=1 and v['heldout_batch']>=-.5),
                          extend=bool(v['P0'] and separation>0 and min(d70[k] for k in ('old','new','H'))>=-.10))
+                if cfg['primary']=='prism':
+                    d74=change('concord')
+                    sep=nearest('combined')-nearest('R74')
+                    v.update(delta74=d74,nearest_delta74=sep,
+                             nearest_vs_signal=nearest('combined')-nearest('without_pamf'),
+                             extend=bool(v['P0'] and sep>0 and min(d74[k] for k in ('old','new','H'))>=-.10))
         if cfg['primary'] in ('endorse','coherent'):
             baseline = matrix[20,'cycle']
             gains = {key:last[key]-baseline[key] for key in ('H','old','new','f1','floor','added','historical','loss')}

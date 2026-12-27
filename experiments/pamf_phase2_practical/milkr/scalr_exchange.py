@@ -73,6 +73,7 @@ class Geometry:
 
 @dataclass
 class Bank(parent.Bank):
+    space_count=2
     changes: tuple
     spaces: tuple
 
@@ -101,7 +102,7 @@ class Bank(parent.Bank):
         with np.load(file,allow_pickle=False) as data:
             def restore(group,kind):
                 return tuple(kind(**{f.name:data[f'{group}_{j}_{f.name}'] for f in fields(kind)})
-                             for j in range(2))
+                             for j in range(cls.space_count if group=='spaces' else 2))
             return cls(**vars(base),changes=restore('changes',core.Adaptation),spaces=restore('spaces',Geometry))
 
 
