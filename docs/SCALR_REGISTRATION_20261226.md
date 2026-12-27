@@ -2,7 +2,74 @@
 
 统一入口为 [scalr_registration.py](../experiments/pamf_phase2_practical/scalr_registration.py)。支持本轮 P01 开发、P02/P03 独立复验与单独的多预算接口。接收机各自持有独立状态。闭集始终对所有在册身份竞争，未启用拒识。
 
-最新方法见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+最新方法见 [R70 共享相位估计与可选旧类纠错](#r70-共享相位估计与可选旧类纠错)。前一版见 [R68 新类近邻重排与三路核对](#r68-新类近邻重排与三路核对)。R57 后续研究见 [支持盲估周期与初始判断保护](#r60-支持盲估周期和-r64-初始判断保护)。R52 后续优化见 [R57 双重核对](#r57-旧类双重核对)和 [R54 多延迟联合判别](#r54-多延迟联合判别)。在 N607 进入本行的 `releases/<run>-release` 目录，从相应发布代码导入。示例的 iq 使用当前获准处理的原始记录。
+
+## R70 共享相位估计与可选旧类纠错
+
+[开发实验 R70](../automation_reports/CV-SincNet/20261227-phase2-scalr-rephase-mix03-s2026092701-r70/report.md) 和 [跨接收机复验 R71](../automation_reports/CV-SincNet/20261227-phase2-scalr-rephase-mix02-s2026092702-r71/report.md) 均基于 R64。见[按接收机和注册阶段查看误判变化](SCALR_REPHASE_20261227.html)。算法文件为 [scalr_rephase.py](../experiments/pamf_phase2_practical/milkr/scalr_rephase.py)，执行提交为 `13273bee4b95a2144ad8b5a43e707ea1ddae032e`。这两个实验只走原始观测 S0Q0，拒识关闭。R42 桥接源训练曾有双路配对，此处只使用已冻结的原始侧投影，未调用 DURA 或读取恢复后的样本。
+
+### 共享估计
+
+令单条接收记录为 $x_i(t)$。首先从本接收机截至当前的支持估计重复周期，用相邻延迟估计初始相位斜率 $\omega_i$，得到 $z_i(t)=x_i(t)\exp(-j\omega_i t)$。以归一化的支持集延迟相关 $h_{dt}$ 为参考模板，将单条观测的相关量投影到共享模板上。
+
+$
+v_d=\sum_t z_i(t+d) z_i(t)^* h_{dt}^* |h_{dt}|^3,
+\qquad \Delta\omega_i=\frac{\sum_d d\,\mathrm{Im}(v_d)}
+{\sum_d d^2\max(0,\mathrm{Re}(v_d))}.
+$
+
+分母不超过 $10^{-10}$ 时保留原估计。将修正后的斜率投影到首个延迟的单位圆，用同类不同物理记录的弦长中位数估计共用尺度。相位核与原始、去旋转后局部频带核相乘，每加入一批支持都在统一坐标下重算。去旋转只用于核计算，不导出恢复信号。每个身份共用同一公式，随机划分、接收机和设备名称均不进入参数选择。
+
+对旧组，令 $b$ 为同一条输入在 R64 起点 B 的原始六类分数，$u$ 为当前前缀的辅助分数，$s$ 为按 R64 递推后的旧类分数。采用
+
+$
+s' = b+u-\max(b+u)+\max(s).
+$
+
+每次从原始 B 重算，避免将同一纠正量多次累加。本批新增采用同样的组内峰值约束。当前组峰值保持不变，赢家和分差仍会影响下一轮竞争。因此报告同时列出旧组内部召回 R、全部在册类别竞争时的旧类召回 C 和原始损失 B−C。另以初始六类就启用辅助映射的增强 B 作对照，其 C 与主版相同。
+
+### 单条调用与开关
+
+在 N607 的 `releases/20261227-phase2-scalr-rephase-mix03-s2026092701-r70-release` 中运行以下代码。输入 `iq` 为一条获准使用的原始接收记录，形状为 (2,256)，类型为 float32。
+
+```python
+from dataclasses import replace
+from pathlib import Path
+from experiments.pamf_phase2_practical.io import read
+from experiments.pamf_phase2_practical.scalr_pilot import _freeze
+from experiments.pamf_phase2_practical.scalr_registration import Registration
+from experiments.pamf_phase2_practical.scalr_shared_run import context
+from experiments.pamf_phase2_practical.scalr_raw_handoff import observed_candidates
+
+project = Path("/home/szu2070436088/2510044040/CV-SincNet")
+run = "20261227-phase2-scalr-rephase-mix03-s2026092701-r70"
+config = project / "releases" / (run + "-release") / "configs/pamf_phase2_scalr_rephase_20261227.json"
+cfg, rt, _ = context(config)
+reader, bridge, _ = _freeze(cfg, rt)
+folder = project / "runs" / run / "S0Q0/P01/MIX03/1-1"
+state = Registration.load(folder, readout="rephase", n=20, policy_dir=folder,
+                          correction_dir=folder, wave_dir=folder, budget_dir=folder)
+no_correction = replace(state, correct_old=False)
+args = dict(reader=reader, bridge=bridge, source_classes=read(rt["source_contract"])["classes"])
+on = observed_candidates(state, iq, **args)
+off = observed_candidates(no_correction, iq, **args)
+```
+
+默认允许原六类纠错。关闭后保留新增组重排，原六类相对次序与初始一致。开关由部署者固定，查询到来时不按预测是否正确切换。支持状态可共用，追加注册时保留开关，重新从磁盘加载后按部署选择再次设置。R71 使用 `20261227-phase2-scalr-rephase-mix02-s2026092702-r71`、`configs/pamf_phase2_scalr_fresh_rephase_20261227.json` 和相应的 `S0Q0/<pool>/MIX02/<rx>` 目录。每一前缀保留 local、wave 与 rephase 状态，增量前缀另需 resample 和 pressure。
+
+在 R70 两个开发单元上，用 80 条状态追加末批 50 条支持，再与已保存的 130 条状态比较。两种开关均通过真实支持单条与打乱批次的一致性检查，开启时最大绝对分数差 1.11×10⁻¹² 以内。真实支持同步置换标签与冻结头列，四个前缀共 590 次判别，首选变化 0 次，重复观测计入次数。该检查用于发现编号依赖。当前只在 WiSig 实测，周期估计器本身不指定发射机或固定重复延迟，频带、输入长度、骨干及六类起点仍按 WiSig 契约。
+
+### 复算与研究依据
+
+以 `root` 指代 R20、R28 两个支持导出目录的父路径，`output.csv` 为新的输出路径。以下回放均不加载正式查询。每次将每一身份的一条物理记录留出，四条用于拟合，不估计五样本压力项。多个顺序重复使用同一批支持。
+
+- [注册支持回放](SCALR_REPHASE_REPLAY_20261227.csv) 用 `python -m tools.scalr_witness_replay root output.csv --rephase` 复算。
+- [身份排除与映射拆分](SCALR_REPHASE_DONORS_20261227.csv) 用 `python -m tools.scalr_rephase_donors root output.csv` 复算。只在末轮支持上做诊断，将被测身份从共享估计中删除，仍使用相同的 26 类四样本分类器。按注册顺序加入 5、10、20 个新身份，单独改变模板或带宽的估计集合。
+- [固定旧类模板、只更新尺度](SCALR_REPHASE_SCALE_20261227.csv) 用 `python -m tools.scalr_witness_replay root output.csv --width-only` 复算。此项是支持诊断，不参与正式评分或替换已冻结主版。
+- [标签置换](SCALR_REPHASE_PERMUTATION_20261227.csv) 用 `python -m tools.scalr_label_permutation root output.csv --rephase` 复算。
+- 用 `python -m tools.scalr_rephase_report <复验报告目录> <开发报告目录> --html <输出路径>` 从独立评分明细生成交互页。去掉 `--html` 和输出路径可导出逐阶段统计。
+
+在目标支持上学习共享比较规则的动机可参见 [Sung 等的关系网络](https://openaccess.thecvf.com/content_cvpr_2018/papers/Sung_Learning_to_Compare_CVPR_2018_paper.pdf)，小样本下的协方差正则化思路可参见 [Bateni 等的任务自适应分类](https://openaccess.thecvf.com/content_CVPR_2020/papers/Bateni_Improved_Few-Shot_Visual_Classification_CVPR_2020_paper.pdf)。这里的相位模板和组内峰值约束为本项目的设计，未训练关系网络。
 
 ## 原观测联测的加载入口
 

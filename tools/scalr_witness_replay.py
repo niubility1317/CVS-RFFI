@@ -5,10 +5,10 @@ import csv
 import json
 from dataclasses import replace
 import numpy as np
-from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum
+from experiments.pamf_phase2_practical.milkr import scalr_subband as m,scalr_cohort as held, scalr_witness as candidate, scalr_cycle as cycle, scalr_coherent as coherent, scalr_endorse as dual, scalr_periodic as periodic, scalr_revision as revision, scalr_quorum as quorum, scalr_rephase as rephase
 
 
-def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
+def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False,rephase_mode=False,width_only=False):
     path=Path("S0Q0")/rx
     with np.load(root/'20261226-phase2-scalr-local-mix03-s2026092701-r20'/path/'local-20.npz',allow_pickle=False) as a:
         y,ids,fixed=a['y'],a['ids'],json.loads(a['fixed'].item())
@@ -32,7 +32,13 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
                 methods=('endorse',*periodic.NAMES,*revision.NAMES)
                 if corroborate:
                     methods=('endorse','periodic','revision',*quorum.NAMES)
+                if rephase_mode:
+                    methods=('endorse','periodic','revision','phase_old','phase_off','rephase')
             correct={key:np.zeros(len(labels),bool) for key in methods}
+            if rephase_mode:
+                initial=np.zeros(len(labels),bool)
+                early=initial.copy()
+                restricted={key:initial.copy() for key in methods}
             for tr,te in m.wave.physical_folds(labels,ids[use]):
                 chain,committees=[],[]
                 first=0
@@ -53,6 +59,15 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
                     if adaptive:
                         op=periodic.Mapping.fit(bank.support,m.gram(bank.support,bank.support)[0],item.y)
                         ph,joint=op.scores(s,cross[0])
+                    if rephase_mode:
+                        shared={}
+                        gram=m.gram(bank.support,bank.support)[0]
+                        for mode,mask in [('joint',np.ones(len(item.y),bool)),('old',item.y<6)]:
+                            probe=rephase.Adaptation.fit(bank.support,item.y,gram,mask,mode)
+                            shared[mode]=probe.scores(s,cross[0])
+                        if width_only:
+                            from tools.scalr_rephase_donors import width_transfer
+                            shared['joint']=width_transfer(bank.support,item.y,gram,item.y<6).scores(s,cross[0])
                     wave=bank.evaluate(signal)[2]
                     choices,_,point,_=m.parent.votes.infer(chain,committees,test)
                     fused=wave+.5*point
@@ -64,15 +79,20 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
                             ev,_=model.estimate(cross)
                             scores['endorse']=dual.advance(scores['endorse'],updated,point,ev[2:4],
                                                            ev[4],test['teacher_probs'],'endorse')
+                            if rephase_mode:
+                                for key in ('phase_old','phase_off','rephase'):
+                                    aux=shared['old' if key=='phase_old' else 'joint']
+                                    scores[key]=rephase.advance(scores[key],origin,prior,updated,point,ph,joint,
+                                                                test['teacher_probs'],aux,correct_old=key!='phase_off')
                             if corroborate:
                                 peak=quorum.nearest(op.basis,item.y,op.profile.transform(s),cross[0])
                                 for key in quorum.NAMES:
                                     scores[key]=quorum.advance(scores[key],updated,point,ph,joint,
                                                                test['teacher_probs'],prior,peak,key)
-                            for key in (('periodic',) if corroborate else periodic.NAMES):
+                            for key in (('periodic',) if corroborate or rephase_mode else periodic.NAMES):
                                 scores[key]=periodic.advance(scores[key],updated,point,ph,joint,
                                                               test['teacher_probs'],key)
-                            for key in (('revision',) if corroborate else revision.NAMES):
+                            for key in (('revision',) if corroborate or rephase_mode else revision.NAMES):
                                 scores[key]=revision.advance(scores[key],updated,point,ph,joint,
                                                              test['teacher_probs'],prior,key)
                         elif multi_delay:
@@ -98,14 +118,26 @@ def replay(root,rx,*,multi_delay=False,adaptive=False,corroborate=False):
                         scores={key:base for key in correct}
                         if adaptive:
                             prior=base.argmax(1)
-                            for key in (methods[1:] if corroborate else ('period_early','periodic',*revision.NAMES)):
+                            for key in (methods[1:] if corroborate or rephase_mode else ('period_early','periodic',*revision.NAMES)):
                                 scores[key]=base+ph.mean(0)+joint
+                            if rephase_mode:
+                                origin=scores['revision']
+                                initial[te]=origin.argmax(1)==labels[te]
+                                early[te]=(origin+shared['joint']).argmax(1)==labels[te]
                     first=n
                 for key in scores:
                     correct[key][te]=scores[key].argmax(1)==labels[te]
+                    if rephase_mode:
+                        restricted[key][te]=scores[key][:,:6].argmax(1)==labels[te]
             for key,z in correct.items():
-                yield dict(rx=rx,schedule=index,block=j,classes=len(tx),method=key,
+                row=dict(rx=rx,schedule=index,block=j,classes=len(tx),method=key,
                            old_correct=int(z[:30].sum()),old_n=30,new_correct=int(z[30:].sum()),new_n=len(z)-30)
+                if rephase_mode:
+                    row.update(B=int(initial.sum()),early=int(early.sum()),R=int(restricted[key].sum()),
+                               fixed=int((~initial&restricted[key]).sum()),broken=int((initial&~restricted[key]).sum()))
+                if width_only:
+                    row['method']={'rephase':'width_only','phase_off':'width_off'}.get(key,key)
+                yield row
 
 
 if __name__=='__main__':
@@ -113,11 +145,14 @@ if __name__=='__main__':
     parser.add_argument('root',type=Path,help='Parent of the two original R20 and R28 support exports')
     parser.add_argument('output',type=Path)
     group=parser.add_mutually_exclusive_group()
+    group.add_argument('--width-only',action='store_true',help='Vary only the auxiliary phase bandwidth')
+    group.add_argument('--rephase',action='store_true',help='R70 correction and shared-map controls')
     group.add_argument('--quorum',action='store_true',help='Compare R68 under the same physical folds')
     group.add_argument('--periodic',action='store_true',help='Replay R60 and R64 arms against R57')
     group.add_argument('--multi-delay',action='store_true',help='Replay the R54 and R57 arms against R52')
     args=parser.parse_args()
-    rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay,adaptive=args.periodic or args.quorum,corroborate=args.quorum)]
+    rows=[v for rx in ('1-1','14-7') for v in replay(args.root,rx,multi_delay=args.multi_delay,adaptive=args.periodic or args.quorum or args.rephase or args.width_only,
+             corroborate=args.quorum,rephase_mode=args.rephase or args.width_only,width_only=args.width_only)]
     with args.output.open('x',encoding='utf8',newline='') as f:
         writer=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         writer.writeheader()

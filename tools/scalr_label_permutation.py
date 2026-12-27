@@ -10,7 +10,7 @@ import numpy as np
 from experiments.pamf_phase2_practical.scalr_confirm import Registration, band_scores
 
 
-def audit(root,rx):
+def audit(root,rx,*,rephase=False):
     path = Path('S0Q0')/rx
     with np.load(root/'20261226-phase2-scalr-local-mix03-s2026092701-r20'/path/'local-20.npz',
                  allow_pickle=False) as src:
@@ -38,11 +38,11 @@ def audit(root,rx):
             names = tuple('label'+str(i) for i in range(a,b))
             if not a:
                 return Registration.start(names,payload,y,ids[take],path='S0Q0',version=str(b),
-                                         fixed=fixed,readout='periodic')
+                                         fixed=fixed,readout='rephase' if rephase else 'periodic')
             return s.append(names,payload,y,ids[take],version=str(b))
         original = add(original,np.arange(26))
         permuted = add(permuted,order)
-        for key in ('periodic','revision','quorum'):
+        for key in (('rephase',) if rephase else ('periodic','revision','quorum')):
             def predict(s,cols):
                 return band_scores(replace(s,readout=key),subset(slice(0,5*b),cols[:6]))[key]
             ref = predict(original,np.arange(26))
@@ -57,8 +57,9 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('root',type=Path)
     ap.add_argument('output',type=Path)
+    ap.add_argument('--rephase',action='store_true')
     args=ap.parse_args()
-    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx)]
+    rows=[r for rx in ('1-1','14-7') for r in audit(args.root,rx,rephase=args.rephase)]
     with args.output.open('x',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]),lineterminator='\n')
         w.writeheader()
