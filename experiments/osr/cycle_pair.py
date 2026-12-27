@@ -32,7 +32,7 @@ def extract(raw, restored, encoder):
     return extend(relative.extract(raw, restored, encoder), raw, restored)
 
 
-def cached(directory, role, ids, raw, restored):
+def cached_prefix(directory, role, ids):
     # Reuse only the fixed first 55 feature blocks. The mirror blocks are dropped.
     with np.load(directory/(role+'.npz'), allow_pickle=False) as data:
         if (str(data['space'])!='pamf-f0-2701-r69-stf-mirror-v1' or str(data['role'])!=role
@@ -41,7 +41,11 @@ def cached(directory, role, ids, raw, restored):
         x = data['x']
     if x.shape!=(len(ids), 57, 320) or not np.isfinite(x[:, :55]).all():
         raise ValueError('Incomplete frozen frontend')
-    return extend(x[:, :55], raw, restored)
+    return x[:, :55].copy()
+
+
+def cached(directory, role, ids, raw, restored):
+    return extend(cached_prefix(directory, role, ids), raw, restored)
 
 
 def distances(a, b):

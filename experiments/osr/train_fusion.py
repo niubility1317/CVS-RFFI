@@ -33,6 +33,8 @@ def run(path,config):
     elif cfg['verifier']=='precision':
         from .precision import Precision as Model,ARMS,source_fit,fit_space,Extract
         from .spectral import extract
+    elif cfg['verifier']=='axis_transfer':
+        from .axis_transfer import AxisTransfer as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='cycle_pair':
         from .cycle_pair import Coherence as Model,ARMS,source_fit,extract
     elif cfg['verifier']=='mirror':
@@ -69,7 +71,7 @@ def run(path,config):
         from .quality import Quality as Model,ARMS,source_fit,extract
     else:
         from .fusion import Fusion as Model,ARMS,source_fit,extract
-    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
+    require(cfg['verifier'] in ('fusion','quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar') and path==('osr' if cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar') else 'dura') and cfg['paths']==['raw','dura'],
             'Unexpected fused run')
     out = root/'source-paired'
     out.mkdir()
@@ -88,8 +90,9 @@ def run(path,config):
         return bridge.transform(f,restored=restored,old_columns=columns),f
 
     cycle = cfg['verifier']=='cycle_pair'
-    if cycle:
-        from .cycle_pair import cached
+    axes = cfg['verifier']=='axis_transfer'
+    if cycle or axes:
+        from .cycle_pair import cached, cached_prefix
         original = root.parent/cfg['mirror_ref']
         base = read(original/'source-paired/frozen.json')
         require(base['model']=='mirror' and base['seed']==cfg['pair_seed'] and
@@ -98,6 +101,8 @@ def run(path,config):
                 not base['OE_TX_read'] and base['holdout_rx_index']==8, 'Mismatched source features')
 
     def descriptors(bank,idx,role=None,ids=None):
+        if axes:
+            return cached_prefix(original/'source-input',role,idx if ids is None else ids)
         if cycle:
             return cached(original/'source-input',role,idx if ids is None else ids,
                           bank[0][idx],bank[1][idx])
@@ -125,9 +130,9 @@ def run(path,config):
         save_frontend(root, 'fit', feature, ix[train])
     t = perf_counter()
     frozen = {}
-    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar'):
-        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','precision','twins','calendar') else 'fusion'
-        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair'):
+    if cfg['verifier'] in ('quality','shared_negative','spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar'):
+        source = 'spectral' if cfg['verifier'] in ('window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision','twins','calendar') else 'fusion'
+        if cfg['verifier'] in ('profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer'):
             source = 'relative'
         prior = root.parent/cfg[source+'_ref']/'source-paired'
         base = read(prior/'frozen.json')
@@ -155,6 +160,10 @@ def run(path,config):
     support_features = descriptors(inputs,ix[supp],'support')
     if save_front:
         save_frontend(root, 'support', support_features, ix[supp])
+    if axes:
+        from .axis_transfer import NATIVE
+        with (out/'support-native.npz').open('xb') as stream:
+            np.savez(stream, z=support_features[:,NATIVE])
     state = Model.register(support_features.reshape(6,5,feature.shape[1],320),params=params)
 
     def predict(tag,f,ids):
@@ -162,6 +171,9 @@ def run(path,config):
             save_frontend(root, tag, f, ids)
         s = np.concatenate([state.scores(f[i:i+128])[0] for i in range(0,len(f),128)])
         require(s.shape==(len(set(ids)),len(ARMS)) and np.isfinite(s).all(),'Invalid held predictions')
+        if axes and tag in ('known','novel'):
+            with (out/(tag+'-native.npz')).open('xb') as stream:
+                np.savez(stream,ids=ids,z=f[:,NATIVE])
         if cycle and tag in ('known','novel'):
             with (out/(tag+'-cycles.npz')).open('xb') as stream:
                 np.savez(stream, ids=ids, z=f[:, -2:, :62])
@@ -180,7 +192,10 @@ def run(path,config):
     raw,ids = novel_public(src,rt,cfg,'raw')
     restored,other = novel_public(src,rt,cfg,'dura')
     require(np.array_equal(ids,other),'Novel paths differ')
-    final = cached(original/'source-input','novel',ids,raw,restored) if cycle else extract(raw,restored,encoder)
+    if axes:
+        final = cached_prefix(original/'source-input','novel',ids)
+    else:
+        final = cached(original/'source-input','novel',ids,raw,restored) if cycle else extract(raw,restored,encoder)
     predict('novel',final,ids)
     write(out/'blind.json',dict(path='paired',counts=[288,288,420],truth_read=False,arms=list(ARMS)))
     print('HELD_PREDICTED paired 288 288 420',flush=True)
