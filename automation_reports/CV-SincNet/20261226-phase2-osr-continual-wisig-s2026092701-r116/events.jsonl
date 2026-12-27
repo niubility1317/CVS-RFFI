@@ -1,0 +1,8 @@
+{"at": "2026-12-27T13:48:21+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T13:48:21+00:00", "status": "PLANNED", "note": "六路核空间内移除设备内重复误差相关方向，比较 R99、正交投影、质量回归。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:48:33+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:48:43+00:00", "status": "RUNNING", "note": "VERIFIED。父子进程、命令、工作目录与显存预约一致，真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:49:58+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:52:22+00:00", "status": "ANALYZED", "note": "VERIFIED。R116 四阶段 AUROC 81.85%、74.62%、75.92%、76.49%。校正后设备内线性质量趋势消除，末轮仍少接对 8 条，多误收 1 条未知。R67、R99 和六个质量修正全体共同损失 122 条正确、误收 103 条未知。P0 未过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T13:52:22+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R116 四阶段 AUROC 81.85%、74.62%、75.92%、76.49%。校正后设备内线性质量趋势消除，末轮仍少接对 8 条，多误收 1 条未知。R67、R99 和六个质量修正全体共同损失 122 条正确、误收 103 条未知。P0 未过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T13:52:23+00:00", "status": "ANALYZED", "note": "VERIFIED。R116 四阶段 AUROC 81.85%、74.62%、75.92%、76.49%。校正后设备内线性质量趋势消除，末轮仍少接对 8 条，多误收 1 条未知。R67、R99 和六个质量修正全体共同损失 122 条正确、误收 103 条未知。P0 未过。", "evidence": ["results/metrics.csv"], "row_id": null}
