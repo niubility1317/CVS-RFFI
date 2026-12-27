@@ -1,0 +1,8 @@
+{"at": "2026-12-27T08:21:01+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T08:21:01+00:00", "status": "PLANNED", "note": "固定 2×2 预测证据矩阵、末轮主比较和全程未知组。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:21:08+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:21:22+00:00", "status": "RUNNING", "note": "VERIFIED。GPU 0 实际进程、CWD、命令、日志增长和真实权重无查询检查已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:22:02+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮冻结预测、独立评分 288 行，N607 GPU 0 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:24:37+00:00", "status": "ANALYZED", "note": "VERIFIED。R71 末轮 C 70.83%、R 64.38%、正确损失 14.26 个百分点，未达 P0。初始六台和末批对固定未知的 AUROC 分别为 85.67% 与 69.15%。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T08:24:37+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。冻结 4 个阶段，288 个交互组合、120 行固定组结果、256 行方差记录与历史基线重放已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T08:24:38+00:00", "status": "ANALYZED", "note": "VERIFIED。R71 末轮 C 70.83%、R 64.38%、正确损失 14.26 个百分点，未达 P0。初始六台和末批对固定未知的 AUROC 分别为 85.67% 与 69.15%。", "evidence": ["results/metrics.csv"], "row_id": null}
