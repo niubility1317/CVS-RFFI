@@ -9,37 +9,11 @@ from pathlib import Path
 
 from tools.scalr_label_permutation import load_support
 from experiments.pamf_phase2_practical.milkr import scalr_exchange as ex
+from experiments.pamf_phase2_practical.milkr.scalr_renew import reliability
+from experiments.pamf_phase2_practical.milkr.scalr_prism import pamf
 import numpy as np
 m=ex.band
 NATIVE=('sig1','sig2','sig3','fused','time','spectrum','pa')
-
-def pamf(f):
-    views=m.loc.coordinates(f)
-    paired=np.concatenate([views[:,:4],views[:,4:]],axis=2)/np.sqrt(2)
-    blocks=m.loc.blocks(f)[:,[2,3,5],:128]
-    return np.concatenate([paired,blocks],axis=1)
-
-def center_off(K):
-    """U-center with zero diagonal so self-pairs do not dominate K=4 training."""
-    n=K.shape[-1]
-    z=K.copy()
-    i=np.arange(n)
-    z[...,i,i]=0.
-    sums=z.sum(-1,keepdims=True)
-    z-=(sums+sums.swapaxes(-2,-1))/(n-2)-sums.sum(-2,keepdims=True)/((n-1)*(n-2))
-    z[...,i,i]=0.
-    return z.reshape(-1,n*n)
-
-def reliability(G,y):
-    """Redundancy-penalized alignment, clipped and shrunk halfway to uniform."""
-    v=center_off(G)
-    v/=np.linalg.norm(v,axis=1,keepdims=True).clip(min=1e-12)
-    t=center_off((y[:,None]==y[None]).astype(float))
-    alpha=(v@t.T).ravel()/np.linalg.norm(t)
-    w=np.linalg.solve(v@v.T+np.eye(len(v)),alpha).clip(min=0)
-    total=w.sum()
-    w=w/total if total>0 else np.full(len(w),1/len(w))
-    return alpha,.5*w+.5/len(w)
 
 def native_grams(fa,fb):
     left,right=pamf(fa),pamf(fb)
