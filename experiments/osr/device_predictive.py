@@ -22,6 +22,8 @@ def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
     if version=='spherical':
         from . import device_predictive as module
+    elif version=='six_response':
+        from . import six_response as module
     elif version=='phase_anchor':
         from . import phase_anchor as module
     elif version=='local_activation':

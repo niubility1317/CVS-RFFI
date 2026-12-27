@@ -49,7 +49,7 @@ def peaks(z):
 
 
 def episodes(K,summary=peaks):
-    if K.ndim!=3 or K.shape[0]!=2 or K.shape[1]!=K.shape[2] or K.shape[1]%5 or K.shape[1]<20:
+    if K.ndim!=3 or K.shape[0] not in (2,6) or K.shape[1]!=K.shape[2] or K.shape[1]%5 or K.shape[1]<20:
         raise ValueError('Need complete five-shot support kernels')
     ix=np.arange(K.shape[1]).reshape(-1,5)
     for f in range(5):

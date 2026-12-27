@@ -339,7 +339,10 @@ def opening_rows(root,path,n,last,ids,y,p,s,results,arms,roster,end,cohort=False
                     from .field_projector import adjust as field
                 expected=field(ref,evidence[:,1],z,state[f'field_{n}'])
             elif 'partial_linked' in arms:
-                if 'claim_mean' in arms:
+                if 'six_linked' in arms:
+                    from .six_response import adjust as six
+                    expected=six(ref,z,state[f'partial_{n}'])
+                elif 'claim_mean' in arms:
                     from .candidate_strength import adjust as claim
                     expected=claim(ref,evidence[:,1],z,state[f'partial_{n}'])
                 elif 'template_pairs' in arms:
