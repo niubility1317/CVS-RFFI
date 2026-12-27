@@ -11,7 +11,8 @@ METHODS=[('R67',72,'exact_offset','冻结对照'),('R70',70,'predictive_held','�
          ('R74',74,'signed_gain','按符号单调加权'),
          ('R75',75,'role_mixture','旧组与新增组似然'),
          ('R76',76,'partial_linked','同身份条件峰值'),
-         ('R77',77,'template_pairs','按模板估计匹配分布')]
+         ('R77',77,'template_pairs','按模板估计匹配分布'),
+         ('R78',78,'field_full','同频点跨字段投影')]
 FIELDS='B C A R H W loss auc oscr joint permanent_reject fixed_delta near_reject'.split()
 
 

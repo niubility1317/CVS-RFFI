@@ -1,0 +1,8 @@
+{"at": "2026-12-27T09:20:03+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T09:20:03+00:00", "status": "PLANNED", "note": "冻结同频点跨训练字段投影、原始与恢复两路联合，以及 80 列单调组合冲突诊断。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:20:11+00:00", "status": "LANDED", "note": "VERIFIED。发布归档与编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:20:28+00:00", "status": "RUNNING", "note": "VERIFIED。运行 ID、实际 GPU 0、子进程、工作目录、实参、日志增长和无查询检查已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:21:18+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条冻结预测，独立评分 288 行，GPU 预约已释放。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:23:33+00:00", "status": "ANALYZED", "note": "VERIFIED。R78 末轮接对 664 条、误收 194 条，H 56.21%。新增 8 列解除 3041 对冲突，单调组合误收下界从 240 降为 239 条，仍远超 48 条。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T09:23:34+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。状态重载、108 行字段结果、60 行分歧与饱和分析、72 行整数流及 3960 个跨轮选择已核对。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T09:23:34+00:00", "status": "ANALYZED", "note": "VERIFIED。R78 末轮接对 664 条、误收 194 条，H 56.21%。新增 8 列解除 3041 对冲突，单调组合误收下界从 240 降为 239 条，仍远超 48 条。", "evidence": ["results/metrics.csv"], "row_id": null}

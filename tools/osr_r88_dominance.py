@@ -27,7 +27,9 @@ def evaluate(cfg):
             pred=h['y']
         primary=[]
         all_scores=[]
-        for number in (67,70,71,72,73,74,75,76,77):
+        last=int(cfg['run_id'].rsplit('-r',1)[1])
+        require(last in (77,78),'Unspecified family of verified margins')
+        for number in (67,*range(70,last+1)):
             previous=runs/('20261226-phase2-osr-continual-wisig-s2026092701-r'+str(number))
             status=read(previous/'summary/status.json')
             require(status['complete'] and (number==67 or status['classifier_ref']==cfg['classifier_ref']),

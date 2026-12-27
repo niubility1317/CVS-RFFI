@@ -2,7 +2,7 @@
 
 本阶段定位 **26 类下“已知但提名错误”与“未注册”的混淆**，并检验在同条查询上限制注册后新增误收的办法。当前 [独立拒识器](OSR_STANDALONE_20261226.md) 在没有身份提名时完成判定。域适应与注册现用 SCALR R88。[R88 配对联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)单列。此前的 R17B、R42 与 R20 均保留原始版本。结论来自已曝光的单接收机开发面板。P0 仍未通过。
 
-[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R77。下方为旧版研究记录。
+[R88 开集跨轮对照](OSR_R88_DEVELOPMENT.html)固定同批提名，对比 R67、R70 至 R78。下方为旧版研究记录。
 
 [历史交互总表](OSR_DEVELOPMENT_20261226.html) 按原始受扰、双路 DURA、日期、信道和注册阶段查看。各行的 B、C、A、R、H、AUROC 和 OSCR 使用同一模型和同一工作点。表中正确接收是全体已知里既接受又认对的比例。
 
@@ -619,3 +619,9 @@ R21 至 R54 共 34 轮，在相同 26 类、恢复路提名、相同跨日查询
 [模板级密度实验](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r77/report.md)的共享均值对照末轮拒识 83.125%，但正确接收降至 41.19%。分模板主版拒识 77.50%，正确接收 43.75%。固定未知误收 108 条，四轮均误收 72 条。登记模拟与真实同峰误收的模板间秩相关在首批为 −0.203，末轮为 0.341，未获得可跨阶段稳定复现的风险顺序。
 
 [等误收分析](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r77/results/matched_counts.csv)显示末轮相同 48 条误收下，R76 最多保留 442 条正确提名，目标至少需 782 条。[单调组合下界](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r77/results/dominance.csv)把 R67 和 R70 至 R77 的 72 列裕量一起比较。满足已知接收和正确损失要求的全局单调判定，末轮至少误收 240 条，即使按 R88 提名分组仍至少误收 110 条。该结果限于本面板和这组分数。后续优先增加能改变同模板内部排序的观测，避免重复对这批最终分数进行单调重组合。
+
+## r78 跨字段投影、同峰分歧与边界幅度
+
+[同频点的三时段投影](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r78/report.md)在共用复增益模型下保持不变。末轮比 R67 多接对 2 条，同时多误收 25 条未知，H 降至 56.21%。[符号分解](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r78/results/saturation.csv)表明首批原双核一致误收中的 382 条与新投影首选不一致，其中 140 条仍获正修正、165 条即使获负修正也有至少一个单位的原始裕量，最终仍放行 371 条。末轮 73 条分歧中还有 47 条被加分。
+
+[80 列单调组合](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r78/results/dominance.csv)在末轮解除了 3041 对冲突，所证误收下界只从 240 降至 239，按 R88 提名分组后仍有 103 条，目标最多 48 条。后续优先识别头部强分歧及同模板内的异机证据，同时保护强真匹配。
