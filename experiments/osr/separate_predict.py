@@ -19,7 +19,8 @@ def run(path,config):
     calibrated = cfg['verifier']=='calibration'
     reuse = calibrated or cfg['verifier'] in ('admission','order','removal','endpoint','revocation','handover')
     versioned = cfg['verifier']=='versioned_admission'
-    registration = versioned or cfg['verifier']=='registration_wccn'
+    day = cfg['verifier']=='day_subspace'
+    registration = day or versioned or cfg['verifier']=='registration_wccn'
     twins = cfg['verifier']=='twins'
     calendar = calibrated or cfg['verifier']=='calendar'
     spectral = registration or reuse or twins or calendar or cfg['verifier'] in ('spectral','window','tangent','relative','profile','ranking','crossfield','support_transfer','competition','conditional','signature','slope','replicates','mirror','cycle_pair','axis_transfer','precision')
@@ -51,6 +52,8 @@ def run(path,config):
             from .twins import Membership,SPACE,ARMS,Extract
         elif cfg['verifier']=='precision':
             from .precision import Membership,SPACE,ARMS,Extract
+        elif day:
+            from .day_subspace import Membership,SPACE,ARMS,extract,summarize
         elif versioned:
             from .versioned_admission import Membership,SPACE,ARMS,extract,cached_evidence
             frozen = read(root.parent/cfg['wccn_ref']/'osr/complete.json')
@@ -114,6 +117,12 @@ def run(path,config):
             if registration:
                 require(set(f.files)=={'table'},'Expected a frozen parameter table only')
             params = dict(f)
+        if day:
+            summary = summarize(root.parent/cfg['precision_ref']/'source-paired',cfg)
+            with (root/'day_axes.npz').open('xb') as f:
+                np.savez_compressed(f,space=SPACE,seed=cfg['seed'],**summary)
+            params.update(summary)
+            print('DAY_AXES',sum(x.nbytes for x in summary.values()),(root/'day_axes.npz').stat().st_size,flush=True)
     else:
         from .r17_adapter import R17B,VERSION
         require(cfg['r17b_commit']==VERSION,'Unexpected R17B version')
@@ -193,7 +202,7 @@ def run(path,config):
                 tic = perf_counter()
                 if versioned:
                     require(len(qids)==1728,'Wrong blinded panel')
-                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn'):
+                elif cfg['verifier'] in ('cycle_pair','axis_transfer','registration_wccn','day_subspace'):
                     from .cycle_pair import cached,cached_prefix
                     parent = root.parent/cfg['mirror_ref']
                     meta = read(parent/'osr/complete.json')

@@ -104,6 +104,10 @@ def refit(held, counts):
 class Registration(window.Windows):
     depth, width, version = DEPTH, 139, VERSION
 
+    @staticmethod
+    def comparisons(bank, params):
+        return prepare(bank, params['table'])
+
     @classmethod
     def register(cls, batch, previous=None, params=None):
         if batch.ndim != 4 or batch.shape[1:] != (5, DEPTH, 320) or not len(batch):
@@ -119,7 +123,7 @@ class Registration(window.Windows):
             params = previous.params
             bank = np.concatenate((previous.x, batch))
             counts = previous.counts + [len(bank)]
-        held = np.stack([evidence(bank[:, i], prepare(np.delete(bank, i, axis=1), params['table']))
+        held = np.stack([evidence(bank[:, i], cls.comparisons(np.delete(bank, i, axis=1), params))
                          for i in range(5)], axis=1)
         if not np.isfinite(held).all():
             raise ValueError('Invalid support comparison')
@@ -128,7 +132,7 @@ class Registration(window.Windows):
 
     @cached_property
     def prepared(self):
-        return prepare(self.x, self.params['table'])
+        return self.comparisons(self.x, self.params)
 
     def scores(self, q):
         return self.apply_scores(evidence(q, self.prepared))
