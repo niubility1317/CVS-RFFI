@@ -1,0 +1,7 @@
+{"at": "2026-12-27T03:58:58+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-27T03:59:39+00:00", "status": "LANDED", "note": "VERIFIED。单包 SHA 匹配，远端编译与目录核对完成。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T03:59:52+00:00", "status": "RUNNING", "note": "VERIFIED。物理 GPU 0、实际 PID、目录、命令和日志已核对，真权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:01:09+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四阶段每阶段 1728 条已固定。首轮独立评分在全库重估的旧赢家重新接收上触发静态断言，尚未写出汇总。保留原预测，按版本重算评分。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T04:04:55+00:00", "status": "ANALYZED", "note": "VERIFIED。滚动类内协方差四阶段完成。联合成功 203/960，末轮已知接收 79.89%，未知拒识 59.17%，恢复正确损失 8.17 个百分点，P0 未通过。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-27T04:04:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四阶段预测与对照已校验，修复评分按当前注册坐标重放通过，单包与同日支持统计完整。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-27T04:04:55+00:00", "status": "ANALYZED", "note": "VERIFIED。滚动类内协方差四阶段完成。联合成功 203/960，末轮已知接收 79.89%，未知拒识 59.17%，恢复正确损失 8.17 个百分点，P0 未通过。", "evidence": ["results/metrics.csv"], "row_id": null}

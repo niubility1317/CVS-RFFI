@@ -623,3 +623,19 @@ for n in (6, 11, 16, 26):
 四阶段门限最大数值差 8.89×10⁻¹⁵ 以内，2360 个登记判定完全一致。26 类缓存占 57.28 KiB，单包拒识约加速 2.43 倍。重建验证仅说明接口、边界与缓存一致。识别率沿用第 47 轮原有的开发面板，未重新访问查询。该轮预登记主版在 26 类时已知接收 81.97%，未知拒识 55.21%，恢复正确损失 6.57 个百分点。P0 仍未达到。
 
 复现命令为 `python -m tools.verify_osr_axis_deploy <完整参数包路径> <星上状态目录>`。原始运行采用单线程 OPENBLAS、MKL 和 OMP。四阶段支持存在前缀重叠，核对判定数按阶段与规则累加。
+
+## r49 星上类内协方差
+
+[注册实现](../experiments/osr/registration_wccn.py)保留与 r47 一致的 55×320 单包输入，注册状态版本独立。地面只需已有前端映射和 r47 的 4×139 匹配权重。将 5 条星上记录的特征按设备堆叠，调用 `Membership.register(names, ids, features, previous, params, space=SPACE)`。首批 6 台时传 `params={"table": table}`，以后传旧模型和本轮新增身份，params 为 None。需使用本版 Membership，原版 Frozen 的特征提取入口仍可沿用。所有门限都由当前可见支持重建。
+
+```python
+from pathlib import Path
+from experiments.osr.registration_wccn import Membership, SPACE
+
+root = Path("E:/type10-7/local_artifacts/20261226-phase2-osr-continual-wisig-s2026092701-r49")
+model = Membership.load(root / "osr/state-26.npz")
+result = model.verify_one(model.gate.x[0, 0], space=SPACE)
+print(result["arm"], result["version"], model.gate.counts)
+```
+
+示例仅核对重载，未把已登记支持计入独立评测。跨日 26 类主版 AUROC 为 73.20%，低于原等权控制。更新后仍需保存前一版的原始决定来核算风险，旧前缀在新坐标重放用于分解变化原因。[第 49 轮结果与开销](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r49/report.md)。
