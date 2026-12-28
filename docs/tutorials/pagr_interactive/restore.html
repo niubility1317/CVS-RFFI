@@ -1,0 +1,158 @@
+<article id="restore" data-set="四　PAGR-Net 波形恢复" data-name="图 3 · PAGR-Net 计算流程">
+<h1>PAGR-Net 的输入、计算和输出</h1>
+<p class="lead">PAGR-Net 输入一包接收信号 \(y\)，输出等长的复数波形 \(\hat x\)。恢复目标是叠加模拟信道前的地面记录。PAMF 随后对恢复波形分块、编码和分类。</p>
+<figure><img alt="论文图 3，PAGR-Net 的四个修正方向与增益预测" src="@@pic:pagr_network@@"/><figcaption>图 3　上支路计算波形修正量，下支路计算各修正量的增益。</figcaption><div class="options" id="pagrBtns"></div><div aria-live="polite" class="answer" id="pagrDesc"></div></figure>
+<h2>四个模块</h2>
+<ol>
+<li><a href="#pginside"><b>时间对齐与波形初估</b></a>。先按频带、相邻采样点和重复周期修正接收波形。网络再估计整包延迟 24 点的概率 \(p\)，将原位置和左移 24 点的候选波形加权合并，再加入局部修正，得到初估 \(i\)。</li>
+<li><a href="#pginside"><b>观测校正</b></a>。以 \(i\) 为基准，分别计算参考波形和对齐观测与它的差。参考提供整段波形的估计，观测保留当前包的细节。两路差值经滤波后加回 \(i\)，得到 \(o\)。</li>
+<li><a href="#pgcycle"><b>周期细化</b></a>。从 \(o\) 开始，每轮重新估计回波，比较不同周期的对应位置和同一周期的不同位置。两轮后输出主干波形 \(b\) 和两条累积残差 \(e_1,e_2\)。</li>
+<li><a href="#gain"><b>增益融合</b></a>。从当前包提取 75 个统计量，计算四个实数增益。每个增益乘一条等长的复数修正序列。</li></ol>
+\[\hat x=i+g_1(o-i)+g_2(b-o)+g_3e_1+g_4e_2.\]
+<p>前两项差值分别记录观测校正和主干细化改了多少。若 \(g_1=g_2=1\)，则 \(i+(o-i)+(b-o)=b\)。因此四个增益全为 1 时，结果为 \(b+e_1+e_2\)。</p>
+<p><a class="next" href="#pgtrace">逐点查看中间结果</a></p>
+<details><summary>WiSig 各阶段识别准确率（论文表 IX）</summary><div class="lab"><div class="cap">表 IX · WiSig 三种子实测<span>单位为准确率百分比，均值 ± 样本标准差</span></div><div class="options" id="stageBtns"></div><div id="stageTable"></div><div aria-live="polite" class="answer" id="stageRead"></div></div></details>
+</article>
+<article id="pgtrace" data-set="四　PAGR-Net 波形恢复" data-name="逐点回放 · 中间结果">
+<h1>逐点核对波形更新</h1><p>使用论文版 PGT2 冻结权重处理两段合成信号。选定采样点后，切换步骤查看同一位置的 I 或 Q 分量。表中各项按未舍入值计算。</p><div class="lab"><div class="cap">冻结权重回放 · 合成输入<span>切换步骤，或点波形选择位置</span></div>
+<div class="options" id="pgSide"></div><div class="options" id="pgStages"></div>
+<div class="row"><div class="legend"><span><i style="background:var(--blue)"></i>本步起点</span><span><i style="background:var(--orange)"></i>本步结果</span></div><div class="options" id="pgIQ"></div></div>
+<div class="chart" id="pgWave"></div>
+<label class="range">采样点<input id="pgN" max="255" min="0" type="range" value="42"/><output id="pgNV"></output></label>
+<div class="actions"><button id="pgPrev">前一点</button><button id="pgNext">后一点</button><button id="pgTail">末尾 24 点</button><button id="pgStart">回到第 42 点</button></div>
+<div aria-live="polite" class="answer" id="pgTip"></div><div id="pgCalc"></div>
+<div class="actions"><button id="pgBack">上一步</button><button id="pgGo">下一步</button></div>
+<p class="small">曲线显示所选位置附近的 49 个点，编号从 0 开始。切换 I、Q 查看同一个复数的两个分量。表内按完整精度计算后显示小数，最后一位可能有舍入差异。</p></div><details><summary>合成输入与计算条件</summary><p>短窗为 256 点调相波，周期 20 点。长包为 8,192 点扫频波，周期 1,024 点。两者均含幅度调制。输入为 \(y[n]=s[n-24]+(0.23+0.14\mathrm j)s[n-27]+0.06\epsilon[n]\)，越界补零，复高斯噪声种子 203。</p><p>两套权重分别在 CPU 上以 complex64 精度推理。回放展示合成输入的中间计算。论文识别准确率另见<a href="#results">配对结果</a>。</p></details>
+</article>
+<article id="pginside" data-set="四　PAGR-Net 波形恢复" data-name="时间对齐与观测校正">
+<h1>时间对齐与观测校正</h1>
+<p class="lead">接收机找到了包头，为什么还要做初估？假设直达波在第 42 点到达，同一信号的回波晚 3 点到达。把整包左移 24 点，两条路径仍相差 3 点。接收机解决了从哪里开始取样，波形里仍有回波和噪声。</p>
+<p>这一节分两步。先从接收波形 \(y\) 得到初估 \(i\)，再用原始观测和从源数据学到的参考检查 \(i\) 改了哪些地方，得到 \(o\)。<b>两步都有时域和频域运算，区别在于处理对象。</b>第一步处理波形本身，第二步处理相对初估的差值。</p>
+<h2>1　初估：哪些变化值得保留？</h2>
+<p><b>先统一幅度。</b> 同样的波形经过不同接收增益，幅度可能相差几倍。除以整包均方根幅度（RMS）后，两包整体尺度相近，包内强弱关系仍然保留。输出初估时再乘回原尺度。</p>
+<h3>频域预处理：为什么用两种窗长？</h3>
+<p>直达波和回波在某些频率同相叠加，在另一些频率相互抵消。整包乘同一个系数会把强弱频带一起放大，难以修正这种差异。网络把波形分帧做 FFT，让每个频点有自己的增减量。</p>
+<p><b>64 点短窗更容易定位短暂变化，256 点长窗能分得更细。</b>在 WiSig 的 25 MHz 采样率下，64 点覆盖 2.56 μs，频点间隔约 391 kHz。256 点覆盖 10.24 μs，频点间隔约 98 kHz。短窗能看出变化发生在哪段，长窗有助于分辨靠近的频率成分。</p>
+<p>每帧乘正弦窗，相邻帧重叠一半。网络读取对数功率、相对功率和相邻帧的复数相关性，判断某个频点的能量变化是否伴随相位关系的变化。它给复频谱乘一个实数修正系数，逆变换后重叠相加，让相邻帧共同覆盖窗边缘。两种窗长的修正取平均，再加回原波形。</p>
+<h3>时域预处理：为什么还要读前后两个点？</h3>
+<p>一个采样点里可能混有前一点的回波。以简化模型 \(y[n]=x[n]+0.2x[n-1]\) 为例，若上一点为 1、当前点为 0.5，接收值就会变成 0.7。知道上一点的贡献，就有机会从 0.7 中扣掉 0.2。</p>
+<p>实际接收时看不到 \(x\)。网络用原始输入、频域修正后的波形和输入一阶差分预测三个复系数。差分突出相邻点的突变，复系数允许同时调节幅度和相位。网络把前一点、当前点和后一点的加权结果作为小幅修正，加回当前点。整包已在缓存中，因此可以使用后一点。</p>
+<h3>为什么还要比较重复周期？</h3>
+<p>WiSig 前导每 20 点重复一次。第 42 点若受短时干扰，可以查看第 22、62 点等对应位置。网络先按复相关估计周期之间的幅度比和相位差，再让相似度高的完整周期贡献更多。末尾不完整的周期可以接受修正，但不用于预测别的周期。</p>
+<p>这一步利用了同一包内的多次观测。随机噪声往往在每次重复中不同，稳定的波形结构更容易保留。若某个回波在各周期重复出现，它也会保留下来，因此后面还要拟合回波。处理后的波形记为 \(s\)。</p>
+<details><summary>已经补偿 24 点，初估还有用吗？查看 WiSig 消融</summary>
+<p>49 抽头模拟滤波器引入 24 点公共延迟。在 25 MHz 下相当于 0.96 μs。这个固定数值来自滤波器设计。原模型为“不移位”和“左移 24 点”分配权重。两种候选都在初估模块里，频域和时域预处理也在其中。</p>
+<div class="tbl"><table><thead><tr><th>提前补偿后重新训练</th><th>六景均值</th><th>低仰角城区</th></tr></thead><tbody><tr><td>E　保留完整初估</td><td>80.613%</td><td>66.467%</td></tr><tr><td>F　直接令 i=y</td><td>75.927%</td><td>55.115%</td></tr></tbody></table></div>
+<p>两组使用相同的训练样本、训练步数和测试波形。WiSig 跨接收机主集每景 126,000 包，取三个 PAMF 读出的平均值。删掉整段初估后，平均下降 4.687 个百分点。该结果支持保留初估。单独移除 24 点候选、同时保留波形预处理的效果仍需另测。下面的逐点回放沿用原论文权重和合成输入。</p></details>
+<p><b>估计移位概率。</b> 取归一化输入、\(s[n]\) 和 \(s[n]\overline{s[n-24]}\) 的实部与虚部，共 6 个通道。第三项描述相隔 24 点的幅度和相位关系。卷积提取 40 通道特征，沿时间池化到 8 个位置。将 320 个数经两层全连接映射为两个分数，用 softmax 得到“不移位”和“左移 24 点”的概率 \(1-p,p\)。</p>
+<p><b>生成初估。</b> 定义 \(S_p(v)[n]=(1-p)v[n]+pv[n+24]\)，越界补零。将各项还原至原幅度后，初估为</p>
+\[i=S_p(s)+c+S_p(\delta).\]
+<p>\(c\) 是定时分支预测的逐点修正，已乘移位概率。另一分支每 64 点统计能量和相关性，预测局部滤波系数，分别处理观测差值和波形差分，得到 \(\delta\)。这一路也要对齐后才能加到初估上。</p>
+<details><summary>定时分支的卷积与输出尺寸</summary><p>首层卷积核宽 8、步长 4，后接膨胀率为 1、4、16 的三个残差块。概率分支按 320、24、2 维依次映射。修正分支用 1 点卷积输出 8 个通道，对应连续 4 点的 I、Q。重排回原长度后，逐分量取 tanh，再乘 \(1.25p\) 和输入 RMS，得到 \(c\)。</p></details>
+<h2>2　观测校正：如何判断初估改多了还是改少了？</h2>
+<p>设某点初估的实部为 0.5，对齐观测为 0.7。多出来的 0.2 可能是前面压掉的有效信号，也可能是已经去掉的干扰。直接把差值全部加回去会得到 \(i+(a-i)=a\)，前面的处理就白做了。网络还需要另一条线索。</p>
+<p>对原始接收波形使用同一个移位概率，得到对齐观测 \(a=S_p(y)\)。这里处理的是原始 \(y\)，而初估 \(i\) 还包含前述预处理和修正。末尾 24 点缺少左移候选，回波拟合时有效权重降为 \(1-p\)。</p>
+<div class="lab"><div class="cap">读取两个候选值<span>合成输入 · 模型输出概率</span></div><div class="options" id="alignMode"></div>
+<label class="range">位置 n<input id="alignN" max="255" min="0" type="range" value="42"/><output id="alignV"></output></label><div class="actions"><button id="alignMid">正常位置</button><button id="alignTail">最后 24 点内</button></div><div class="answer" id="alignOut"></div></div><details><summary>移位概率对单个脉冲的影响</summary><div class="lab"><div class="cap">软对齐示意<span>单脉冲示例</span></div>
+<div class="chart" id="timePlot"></div><label class="range">移位概率 p<input id="timing" max="100" min="0" type="range" value="80"/><output id="timingV"></output></label><p class="answer" id="timeRead"></p></div></details>
+<p><b>参考波形从哪里来？</b> 训练时，用源域成对波形拟合一个 256 × 256 的复矩阵 \(W\)。推理时，每段 256 点的对齐观测右乘 \(W\)，得到参考 \(r=aW\)。这样每个参考点都可利用整段信息。它与前面由同一包的重复周期得到的参考来源不同。两者都无需读取当前包的干净真值。</p>
+<p><b>比较两条差值。</b> \(d_r=r-i\) 描述源域学到的整段映射建议怎样改。\(d_a=a-i\) 记录初估从这次观测中改掉了什么。当 \(r=0.65\) 时，两条实部差值分别为 +0.15 和 +0.20，都指向上调。若 \(r=0.40\)，两条差值变成 −0.10 和 +0.20，方向相反。网络结合邻点和频谱判断各采纳多少。这里用实部举例，实际计算保留 I、Q 两个分量。</p>
+<h2>3　滤波并加回初估</h2>
+<p><b>时域修正看局部。</b> 如果只有一个点跳变，而相邻位置都平稳，照搬这个点的差值可能会把噪声加回来。引入左右邻点后，网络可以根据局部形状决定修正方向。将 \(i,a,r,d_r,d_a\) 和 \(i\) 的一阶差分拆成 12 个实通道，再加入尾部缺失提示和移位概率。卷积网络根据这 14 路输入，在每个位置为每路差值分别预测 3 个复系数，按下式滤波。</p>
+\[F(d)[n]=c_0[n]d[n]+0.25\big(c_-[n]d[n-1]+c_+[n]d[n+1]\big).\]
+<p><b>频域修正看整帧。</b> 如果多个位置的误差呈规律振荡，在频谱上可能集中在少数频点。逐频点修正可以针对这些成分调节幅度和相位。论文版只给观测差值 \(d_a\) 增加频域补偿。将初估和两路差值按 256 点分帧、步长 128 点做 FFT。网络读取功率与归一化互谱，预测复系数，乘上 \(d_a\) 的频谱，再逆变换并重叠相加，得到 \(C_a\)。</p>
+\[o=i+F_r(d_r)+F_a(d_a)+C_a.\]
+<p>这里的 \(C_a\) 以观测差值的频谱为输入。如果整段 \(a=i\)，那么 \(d_a=0\)，观测时域和频域两项都为零，参考分支仍可能修正初估。</p>
+<div class="lab"><div class="cap">第 42 点的变化从哪里来？<span>原模型 · 合成输入</span></div>
+<p>先取消“观测频域”，看少了多少，再单独保留“参考时域”。可切换 I、Q 和采样位置，比较三项是相加还是抵消。</p>
+<div class="options" id="whySide"></div><div class="options" id="whyIQ"></div>
+<label class="range">采样点<input id="whyN" type="range" min="0" max="255" value="42"/><output id="whyV"></output></label>
+<div class="actions"><label><input type="checkbox" checked id="whyR"/> 参考时域</label><label><input type="checkbox" checked id="whyA"/> 观测时域</label><label><input type="checkbox" checked id="whyC"/> 观测频域</label><button type="button" id="whyReset">重置</button></div>
+<div id="whyTable"></div><p class="answer" aria-live="polite" id="whyRead"></p><p class="small">仅对一次前向保存的三项修正重新求和。未重跑后续网络，数值变化不代表识别准确率变化。</p></div>
+<p><a href="#pgtrace">回放中的“观测校正”</a>列出了这三项。以短窗第 42 点的 I 分量为例，初估为 −0.128504，参考时域修正为 +0.087377，观测时域修正为 +0.005719，观测频域补偿为 +0.031071。相加得到 −0.004337。三项修正之和就是最终融合的第一条方向 \(o-i\)。</p>
+</article>
+<article id="axis" data-set="四　PAGR-Net 波形恢复" data-name="跨周期与周期内注意力">
+<h1>沿周期和位置两个方向计算注意力</h1>
+<p>将波形按前导周期分行，每行代表一次重复，每列对应周期内的相同位置。连续 4 个采样点组成一个局部单元。每个单元有 64 个特征。</p>
+<div class="tbl"><table><thead><tr><th>内部形状</th><th>WiSig 长度</th><th>LoRa 长度</th></tr></thead><tbody><tr><td>输入及补齐</td><td>256 补到 260 点</td><td>8,192 点</td></tr><tr><td>特征图，通道 × 周期 × 位置</td><td>64 × 13 × 5</td><td>64 × 8 × 256</td></tr><tr><td>跨周期，一列看多少项</td><td>13</td><td>8</td></tr><tr><td>周期内，一行看多少项</td><td>5</td><td>池化为 32 项后再插值回去</td></tr></tbody></table></div>
+<p><b>跨周期注意力</b>固定列，比较同一位置在不同重复中的响应。<b>周期内注意力</b>固定行，比较同一周期的不同位置。前者利用重复性，后者利用周期内部的波形结构。</p>
+<h2>一次注意力运算</h2>
+<p>每个位置的特征经线性映射生成查询 \(Q\)、键 \(K\) 和值 \(V\)。64 个通道分为 4 个头，每头 16 维。对位置 \(i\)，用它的查询与各位置的键做内积，再除以 \(\sqrt{16}=4\)。</p>
+\[s_{ij}=Q_i^\mathsf{T}K_j/4,\qquad w_{ij}=\frac{\exp(s_{ij})}{\sum_k\exp(s_{ik})},\qquad h_i=\sum_jw_{ij}V_j.\]
+<p>例如，两个位置的分数为 2 和 0，归一化后权重约为 0.881 和 0.119。若它们在某个分量上的值为 10 和 2，该分量输出约为 9.05。各头独立计算，拼接并投影后加回输入特征。</p>
+<div class="lab"><div class="cap">点选格子，切换比较方向<span>四个周期、六个位置的教学特征</span></div>
+<div class="options" id="axisMode"></div><div class="axgrid" id="axgrid"></div><div aria-live="polite" class="answer" id="axisRead"></div><p class="small">深色为查询位置，浅色为可比较位置。算例取单维的 Q、K、V，三者都用格子里的数，温度为 1。实际模型会学习不同投影。</p></div>
+</article>
+<article id="pgcycle" data-set="四　PAGR-Net 波形恢复" data-name="回波拟合与两轮主干更新">
+<h1>每轮重新拟合回波，更新主干和两条残差</h1>
+<p>第一轮以观测校正结果 \(o\) 为起点。第二轮用更新后的主干重新计算下列各项。两轮使用相同的接收观测和模型参数。</p>
+<h2>1　估计当前波形能解释的回波</h2>
+<p><b>为什么要反复估计回波？</b> 若观测比主干多出一个延迟 3 点的弱副本，把它当成原波形细节补回去，就会保留回波。先用主干的若干平移副本解释这部分差异，再看还剩多少误差。第一轮会改变主干，第二轮据此重建候选副本，重新估计系数。</p><p>先补偿估计的相位漂移。将当前主干除以 \(s=\mathrm{RMS}(o)\)，得到 \(u\)。将其按 −2 至 14 点平移，得到 17 列候选波形，构成矩阵 \(X\)。用这些列的加权和拟合归一化对齐观测 \(a'\) 与 \(u\) 的差。</p>
+\[\hat c=\arg\min_c\left(\frac1N\sum_n v_n|a'_n-u_n-(Xc)_n|^2+\lambda\|c\|^2\right).\]
+<p>\(v_n\) 是位置有效权重。正则项限制系数幅度，减小多个平移副本相似时的拟合波动。扣除预测回波后得到残差 \(r=v\odot(a'-u-X\hat c)\)。</p>
+<p>将拟合响应转换成频域响应 \(H\)，对残差频谱 \(R\) 计算 \(\bar H R/(|H|^2+\epsilon)\) 并逆变换。分母中的正数抑制深衰落频点的噪声放大。该结果作为网络输入，最终更新量由网络预测。</p>
+<h2>2　提取周期特征</h2>
+<p>将当前波形、观测、回波残差、反向修正、周期参考和局部频谱等 18 路复数序列拆成 36 路实数，再加有效权重和移位概率。每 4 点合并得到 \(38\times4=152\) 个数，用 1 × 1 卷积映射到 64 维。每轮依次执行两组<a href="#axis">跨周期与周期内注意力</a>，两组各有独立参数。</p>
+<details><summary>查看网络的注意力分数、权重和加权值</summary><div class="lab"><div class="cap">冻结模型 · 合成信号的注意力回放<span>选一个查询，看它参考了哪些位置</span></div>
+<div class="options" id="attSide"></div><div class="options" id="attRound"></div><div class="options" id="attAxis"></div>
+<div class="actions"><label>轴向模块 <select id="attPair"><option>第一组</option><option>第二组</option></select></label><label>注意力头 <select id="attHead"><option>第 1 头</option><option>第 2 头</option><option>第 3 头</option><option>第 4 头</option></select></label></div>
+<label class="range">查询编号<input id="attQuery" max="13" min="1" type="range" value="3"/><output id="attQ"></output></label>
+<div id="attRead"></div><div id="attMap"></div><div class="answer" id="attNum"></div>
+<p class="small">跨周期固定第一列，周期内固定第一行。每头有 16 个值分量，例子取第一个分量。点任意一条查看该项具体贡献。所有权重由这次前向的查询与键复算。</p></div></details>
+<h2>3　解码并累加修正</h2>
+<p>读出层为每个采样点输出 6 个实数，两两配成 3 个复数 \(u_0,u_1,u_2\)。第一项修改主干，后两项分别累积到两条残差。设轮次为 \(r=1,2\)，更新式为</p>
+\[\begin{aligned}
+z^{(r)}&=z^{(r-1)}+0.045s\,u_0^{(r)},\\
+e_k^{(r)}&=e_k^{(r-1)}+0.0175s\,u_k^{(r)},\quad k=1,2.
+\end{aligned}\]
+<p>初始主干是相位补偿后的 \(o\)，两条残差初值为零。只有 \(z^{(1)}\) 进入第二轮回波拟合。两轮结束后恢复原相位，输出 \(b,e_1,e_2\)。<b>每条残差都包含两轮的贡献。</b></p>
+</article>
+<article id="gain" data-set="四　PAGR-Net 波形恢复" data-name="四个增益的计算与融合">
+<h1>从 75 个输入计算 4 个增益</h1>
+<p><b>为什么还要分配增益？</b> 两条修正可能在同一位置同向叠加，也可能彼此抵消。例如两条修正各加 0.1，直接相加就是 0.2。若两者都在补同一个偏差，就可能补过量。网络用每条修正的强度和两两相关性，按包调整四条修正的比例。</p><p>把四条修正序列按列组成 \(D=[o-i,\ b-o,\ e_1,\ e_2]\)。前两列是连续阶段的波形差，后两列是主干额外输出的残差。每列长度均为 \(N\)。</p>
+<h2>1　计算包级特征</h2>
+<ul><li><b>64 个主干特征。</b> 对最后一轮的 64 个隐藏通道分别沿位置求平均。</li>
+<li><b>4 个相对强度。</b> 每列的均方根幅度除以暂定波形 \(x_*=b+e_1+e_2\) 的均方根幅度，取自然对数后乘 0.25。</li>
+<li><b>6 个相关系数。</b> 四列两两组合，计算复内积的实部，再除以两个向量的范数乘积。正值表示修正倾向同向，负值表示倾向抵消。</li>
+<li><b>1 个移位概率。</b> 使用定时分支输出的 \(p\)。</li></ul>
+<h2>2　计算增益</h2>
+<p>将以上数值依次拼成 \(h\)。每个输出有 75 个权重和 1 个偏置，共 304 个参数。先做线性组合，再截断、缩放并加到基准增益上。</p>
+\[g=(1,1.04,1,2.25)^\mathsf T+0.25\,\mathrm{clip}(Wh+a,-0.6,0.6).\]
+<p>每个增益最多偏离基准 0.15，同一包内所有采样点共用这四个增益。</p>
+<div class="lab"><div class="cap">冻结读出层 · 合成输入回放<span>可对照逐点回放中的最终融合</span></div><div class="options" id="pgGainSide"></div><div class="options" id="pgGainDir"></div>
+<label class="range">输入序号<input id="pgFeature" max="75" min="1" type="range" value="75"/><output id="pgFeatureV"></output></label><div id="pgFeatureRead"></div><div id="pgTerms"></div><div class="answer" id="pgGainResult"></div></div>
+<h2>3　逐点合成波形</h2>
+\[\hat x[n]=i[n]+\sum_{k=1}^{4}g_kD_{nk}.\]
+<p>例如某点的初估实部为 0.50，四个方向的实部分别为 0.10、0.20、0.03、−0.02。使用基准增益，结果为 \(0.50+0.10+0.208+0.03-0.045=0.793\)。虚部独立执行相同的加权求和。</p>
+<details><summary>调整线性层输出，复算示例</summary><div class="lab"><div class="cap">单点实部计算<span>教学数值，四个滑块表示线性层的原始输出</span></div>
+<p>取 i = 0.50，o = 0.60，b = 0.80，e₁ = 0.03，e₂ = −0.02。复数虚部使用同一组系数。</p>
+<div id="gainSliders"></div><div class="actions"><button id="g0">使用基准增益</button><button id="gclip">试一次超限输入</button></div><div id="gainTable"></div><div aria-live="polite" class="answer" id="gainRead"></div></div></details><details><summary>各测试场景的增益分布</summary><div class="lab"><div class="cap">实测增益 · 每包算出的系数如何分布<span>原实验归档，跨接收机统计</span></div>
+<div class="actions"><select aria-label="增益数据集" id="gainDS"><option value="wisig">WiSig</option><option value="lora">LoRa</option></select><select aria-label="增益场景" id="gainScene"></select></div><div id="gainStats"></div><p class="small">均值、标准差和截断比例来自所选场景的跨接收机记录。截断比例表示调整量触及限制的包所占比例。它描述使用情况，单独评价增益作用还需匹配对照。</p></div></details>
+</article>
+<article id="distill" data-set="四　PAGR-Net 波形恢复" data-name="蒸馏训练与增益拟合">
+<h1>先训练恢复网络，再拟合增益</h1>
+<p>WiSig 和 LoRa 分别训练。每套数据选取 4,800 条无标签源记录，每条保留原始观测，并对六个信道条件各模拟两次，共 62,400 份观测。</p>
+<h2>1　训练学生网络</h2>
+<p>教师恢复器与学生接收同一份观测。训练前 10% 使用教师的初估和定时分数作为学生观测校正模块的输入。随后线性增加学生输入的比例，训练进度达到 25% 后全部使用学生自己的估计。</p>
+<p>学生每次更新同时计算三类误差。</p>
+<ul><li><b>定时误差。</b> 比较移位概率分布和初始波形，并单独计算末尾 24 点的误差。</li>
+<li><b>波形误差。</b> 对齐整体相位后，比较观测校正、主干和暂定输出与教师对应波形的差异。另比较频谱幅度、中间特征和两路修正。</li>
+<li><b>识别误差。</b> 冻结的 PAMF 分别读取教师和学生输出。用 KL 散度比较类别概率，用余弦距离比较身份特征，并对高置信样本约束类别分数间隔。</li></ul>
+<p>加权求和后反向传播，学生训练 4 轮，共 4,800 次更新。教师和 PAMF 保持冻结。学生没有直接读取这些记录的身份标签，但使用了 PAMF 已学习的身份信息。</p>
+<details><summary>损失函数与权重</summary>
+<p>训练进度前 10% 采用教师初始估计和定时分数，随后线性过渡，到 25% 完全采用学生自身的估计。其他教师目标仍保留。这能让起步时的初估误差少干扰下游学习。</p>
+<p>假设教师、学生恢复后的分类分数为 \(a_T,a_S\)，身份特征为 \(v_T,v_S\)。识别响应损失是</p>
+\[L_r=4\,\mathrm{KL}(\mathrm{softmax}(a_T/2)\Vert\mathrm{softmax}(a_S/2))+0.5[1-\cos(v_T,v_S)].\]
+<p>分数除以 2 让概率分布更平缓，可以看到其他候选类别的相对关系。余弦项则比较特征方向。原始地面观测预测置信度达到 0.90 时，若教师恢复后仍支持该类，就额外关注它与次强类别的分数差。差距小时更容易翻转，因此加入边界保护。</p>
+<p>完整目标中，\(L_f\) 是最终波形误差并加重原始对照，\(L_o,L_b\) 对应观测校正和主干，\(L_h,L_s\) 管中间特征与频谱，\(L_i,L_t,L_q\) 管初估、末尾 24 点与定时概率，\(L_e\) 管两条修正，\(L_g,L_m\) 管类别间隔。令 \(p\) 为训练进度，\(r=\operatorname{clip}((p-0.25)/0.25,0,1)\)。</p>
+\[\begin{aligned}L={}&amp;L_f+0.4(L_o+L_b)+0.04L_h+0.08L_s\\&amp;+0.012\min(1,p/0.35)L_r+\lambda_qL_q\\&amp;+0.3L_i+0.06L_t+0.004L_e\\&amp;+r(0.032L_g+0.025L_m).\end{aligned}\]
+<p>开始 10% 的定时权重 \(\lambda_q\) 为 0.3，随后为 0.12。每项损失的原始量纲和数值范围不同，系数大小无法单独说明某项贡献最大。</p></details>
+<h2>2　拟合增益读出层</h2>
+<p>冻结学生，计算每包的暂定波形 \(x_*=b+e_1+e_2\)。将教师输出与 \(x_*\) 做整体相位对齐，二者相减得到目标残差。用同一个均方根幅度归一化目标残差和四条方向。</p>
+<p>以 \(D(Wh+a)\) 拟合目标残差，联合求解 304 个系数。四个方向可能相近，分别拟合会重复解释同一段误差。岭回归保留方向之间的交叉项，并对系数加入尺度为 0.005 的对角正则。</p>
+<p>拟合时使用未截断的线性输出。推理时才应用基准增益、截断和 0.25 倍缩放。每包只做前向计算，无需教师或重新拟合。</p>
+<details><summary>单变量岭回归算例</summary><div class="lab"><div class="cap">正则项对系数的影响<span>单变量教学例，与论文多维正则尺度分开</span></div>
+<p>希望 \(2w\) 接近 1，同时希望系数别太大。把两项加起来，目标为 \((2w-1)^2+\lambda w^2\)。</p>
+<label class="range">惩罚 λ<input id="ridgeDemo" max="400" min="0" type="range" value="100"/><output id="ridgeV"></output></label><div class="answer" id="ridgeRead"></div>
+<p>对 w 求导得到 \(4(2w-1)+2\lambda w\)，令它等于 0，解出 \(w=2/(4+\lambda)\)。多方向时，几个系数可能共同解释同一处误差，联合求解就需要同时考虑它们的相关性。</p></div></details>
+</article>
