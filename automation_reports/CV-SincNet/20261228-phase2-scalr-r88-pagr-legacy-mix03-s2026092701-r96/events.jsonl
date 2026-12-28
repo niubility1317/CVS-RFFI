@@ -1,0 +1,5 @@
+{"at": "2026-12-28T06:36:08+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T06:37:12+00:00", "status": "RUNNING", "note": "VERIFIED。N607 调度 PID 3979849，首行 PID 3979878、物理 GPU 3，已核对命令、发布目录、GPU UUID、真实 PAMF 和 PGT2 探测、注册日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:42:06+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两台接收机各四路径和四阶段的预测均已固定。独立评分进程随后接入真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:42:09+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。32 行已独立评分，末轮每路 52,697 条查询，汇总与配对明细已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:43:19+00:00", "status": "ANALYZED", "note": "VERIFIED。32 组配对，旧窗口原始 R88 与原记录逐条一致。26 类 H 原始 79.24%，完整 PGT2 75.36%，仅 PAMF 79.56%，仅波形 75.69%。", "evidence": ["report.md"], "row_id": null}

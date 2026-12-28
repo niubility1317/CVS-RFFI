@@ -1,0 +1,423 @@
+{
+  "raw_reproduction": "Per stage comparison with 20261227-phase2-scalr-neighbor-mix03-s2026092701-r88 neighbor. Identical class order, query indices, split IDs and model seed.",
+  "support_lags": "argmax |correlate(PGT2,raw,full)| minus 255, unit-energy native complex records; scene=-1 means all. Support only.",
+  "support_geometry": "Leave self out, compare best same-identity support vs best different identity. First band kernel; unweighted seven PAMF kernels; product on the same record. No adaptive reweighting. Descriptive support geometry only.",
+  "data": [
+    {
+      "rx": "1-1",
+      "support_geometry": [
+        {
+          "arm": "S0Q0",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 58,
+          "mean_match": 0.3362004895480199,
+          "mean_rival": 0.3125688018030842,
+          "median_gap": -0.019353566985785303
+        },
+        {
+          "arm": "S0Q0",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 78,
+          "mean_match": 0.673247839182783,
+          "mean_rival": 0.661556692692971,
+          "median_gap": 0.011588852769478408
+        },
+        {
+          "arm": "S0Q0",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 71,
+          "mean_match": 0.2678152588799409,
+          "mean_rival": 0.2056445143848276,
+          "median_gap": 0.00431353066674256
+        },
+        {
+          "arm": "PGT2",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 79,
+          "mean_match": 0.5136641388987814,
+          "mean_rival": 0.4820248359484003,
+          "median_gap": 0.04845900241640866
+        },
+        {
+          "arm": "PGT2",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 67,
+          "mean_match": 0.8740528217893669,
+          "mean_rival": 0.8645690986286981,
+          "median_gap": 0.0018498416904443316
+        },
+        {
+          "arm": "PGT2",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 77,
+          "mean_match": 0.45896784177611016,
+          "mean_rival": 0.4106320958757172,
+          "median_gap": 0.049463075040264315
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 79,
+          "mean_match": 0.5136641388987814,
+          "mean_rival": 0.4820248359484003,
+          "median_gap": 0.04845900241640866
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 78,
+          "mean_match": 0.673247839182783,
+          "mean_rival": 0.661556692692971,
+          "median_gap": 0.011588852769478408
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 77,
+          "mean_match": 0.36631448041207837,
+          "mean_rival": 0.29333903527828586,
+          "median_gap": 0.027737419383722553
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 58,
+          "mean_match": 0.3362004895480199,
+          "mean_rival": 0.3125688018030842,
+          "median_gap": -0.019353566985785303
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 67,
+          "mean_match": 0.8740528217893669,
+          "mean_rival": 0.8645690986286981,
+          "median_gap": 0.0018498416904443316
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 61,
+          "mean_match": 0.30490553275338883,
+          "mean_rival": 0.2592430570264363,
+          "median_gap": -0.010321015726015265
+        }
+      ],
+      "raw_reproduction": [
+        {
+          "n": 0,
+          "count": 10332,
+          "different": 0
+        },
+        {
+          "n": 5,
+          "count": 16214,
+          "different": 0
+        },
+        {
+          "n": 10,
+          "count": 19694,
+          "different": 0
+        },
+        {
+          "n": 20,
+          "count": 26471,
+          "different": 0
+        }
+      ],
+      "matched_support_wave": true,
+      "support_lags": [
+        {
+          "scene": -1,
+          "records": 130,
+          "zero": 0,
+          "minus24": 123,
+          "within1": 123,
+          "other": 7,
+          "median_peak": 0.8920489135546157,
+          "median_zero": 0.03791943156457632
+        },
+        {
+          "scene": 0,
+          "records": 7,
+          "zero": 0,
+          "minus24": 7,
+          "within1": 7,
+          "other": 0,
+          "median_peak": 0.8982675098918236,
+          "median_zero": 0.032764990750147015
+        },
+        {
+          "scene": 1,
+          "records": 13,
+          "zero": 0,
+          "minus24": 13,
+          "within1": 13,
+          "other": 0,
+          "median_peak": 0.8935353533359981,
+          "median_zero": 0.024553208808404947
+        },
+        {
+          "scene": 2,
+          "records": 52,
+          "zero": 0,
+          "minus24": 52,
+          "within1": 52,
+          "other": 0,
+          "median_peak": 0.8985467634873798,
+          "median_zero": 0.03528765093868806
+        },
+        {
+          "scene": 3,
+          "records": 3,
+          "zero": 0,
+          "minus24": 3,
+          "within1": 3,
+          "other": 0,
+          "median_peak": 0.9029280276510692,
+          "median_zero": 0.0556430143318345
+        },
+        {
+          "scene": 4,
+          "records": 8,
+          "zero": 0,
+          "minus24": 8,
+          "within1": 8,
+          "other": 0,
+          "median_peak": 0.9018891516427318,
+          "median_zero": 0.027266683627307938
+        },
+        {
+          "scene": 5,
+          "records": 47,
+          "zero": 0,
+          "minus24": 40,
+          "within1": 40,
+          "other": 7,
+          "median_peak": 0.6505165462635801,
+          "median_zero": 0.04789349575008263
+        }
+      ]
+    },
+    {
+      "rx": "14-7",
+      "support_geometry": [
+        {
+          "arm": "S0Q0",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 70,
+          "mean_match": 0.3506260720298459,
+          "mean_rival": 0.3039242282436923,
+          "median_gap": 0.018519232439880004
+        },
+        {
+          "arm": "S0Q0",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 83,
+          "mean_match": 0.7132396493144577,
+          "mean_rival": 0.6655696464228166,
+          "median_gap": 0.022206466653221235
+        },
+        {
+          "arm": "S0Q0",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 75,
+          "mean_match": 0.2898916700811721,
+          "mean_rival": 0.19408842923094854,
+          "median_gap": 0.022666808754267676
+        },
+        {
+          "arm": "PGT2",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 71,
+          "mean_match": 0.5034241900149351,
+          "mean_rival": 0.45144137052417577,
+          "median_gap": 0.025991726710891422
+        },
+        {
+          "arm": "PGT2",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 75,
+          "mean_match": 0.8590805650382599,
+          "mean_rival": 0.835514032239432,
+          "median_gap": 0.013008418540071787
+        },
+        {
+          "arm": "PGT2",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 72,
+          "mean_match": 0.44712725947452003,
+          "mean_rival": 0.3699201602639953,
+          "median_gap": 0.035419149169219816
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 71,
+          "mean_match": 0.5034241900149351,
+          "mean_rival": 0.45144137052417577,
+          "median_gap": 0.025991726710891422
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 83,
+          "mean_match": 0.7132396493144577,
+          "mean_rival": 0.6655696464228166,
+          "median_gap": 0.022206466653221235
+        },
+        {
+          "arm": "PGT2_F",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 78,
+          "mean_match": 0.3831540376372742,
+          "mean_rival": 0.27395350258002854,
+          "median_gap": 0.043518664188141404
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "pamf",
+          "rows": 130,
+          "wins": 70,
+          "mean_match": 0.3506260720298459,
+          "mean_rival": 0.3039242282436923,
+          "median_gap": 0.018519232439880004
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "wave",
+          "rows": 130,
+          "wins": 75,
+          "mean_match": 0.8590805650382599,
+          "mean_rival": 0.835514032239432,
+          "median_gap": 0.013008418540071787
+        },
+        {
+          "arm": "PGT2_W",
+          "kind": "joint",
+          "rows": 130,
+          "wins": 74,
+          "mean_match": 0.31533450571878857,
+          "mean_rival": 0.2396749446365706,
+          "median_gap": 0.017244796399186357
+        }
+      ],
+      "raw_reproduction": [
+        {
+          "n": 0,
+          "count": 10452,
+          "different": 0
+        },
+        {
+          "n": 5,
+          "count": 16115,
+          "different": 0
+        },
+        {
+          "n": 10,
+          "count": 19356,
+          "different": 0
+        },
+        {
+          "n": 20,
+          "count": 26226,
+          "different": 0
+        }
+      ],
+      "matched_support_wave": true,
+      "support_lags": [
+        {
+          "scene": -1,
+          "records": 130,
+          "zero": 0,
+          "minus24": 126,
+          "within1": 126,
+          "other": 4,
+          "median_peak": 0.8936749865082543,
+          "median_zero": 0.0403772544330042
+        },
+        {
+          "scene": 0,
+          "records": 5,
+          "zero": 0,
+          "minus24": 5,
+          "within1": 5,
+          "other": 0,
+          "median_peak": 0.899085269165568,
+          "median_zero": 0.03653673823801041
+        },
+        {
+          "scene": 1,
+          "records": 12,
+          "zero": 0,
+          "minus24": 12,
+          "within1": 12,
+          "other": 0,
+          "median_peak": 0.8863033061606084,
+          "median_zero": 0.0322050899415937
+        },
+        {
+          "scene": 2,
+          "records": 49,
+          "zero": 0,
+          "minus24": 49,
+          "within1": 49,
+          "other": 0,
+          "median_peak": 0.8976611069508139,
+          "median_zero": 0.03472645056861294
+        },
+        {
+          "scene": 3,
+          "records": 3,
+          "zero": 0,
+          "minus24": 3,
+          "within1": 3,
+          "other": 0,
+          "median_peak": 0.8941709884612845,
+          "median_zero": 0.04126914868890218
+        },
+        {
+          "scene": 4,
+          "records": 17,
+          "zero": 0,
+          "minus24": 16,
+          "within1": 16,
+          "other": 1,
+          "median_peak": 0.896129454353791,
+          "median_zero": 0.044401122097709106
+        },
+        {
+          "scene": 5,
+          "records": 44,
+          "zero": 0,
+          "minus24": 41,
+          "within1": 41,
+          "other": 3,
+          "median_peak": 0.7560249835016246,
+          "median_zero": 0.05299081543348887
+        }
+      ]
+    }
+  ]
+}
