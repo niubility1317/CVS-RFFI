@@ -60,3 +60,22 @@ choices('whyIQ',['I 分量','Q 分量'],j=>{axis=j;drawWhy()});
 $('whyN').oninput=drawWhy;checks.forEach(x=>x.onchange=drawWhy);
 $('whyReset').onclick=()=>{checks.forEach(x=>x.checked=true);$('whyN').value=42;$('whySide').children[0].click();$('whyIQ').children[0].click()};
 }
+
+{
+let side=0,axis=0,mode=0;
+const data=D.pretrace;
+function drawPre(){
+ const n=val('preN'),a=data[side].map(u=>u[axis][n]),[y,d,e,f,l,c,r,u,q,s]=a;
+ txt('preV',n);
+ let fmt6=v=>fmt(v,6), signed=v=>sg(v,6);
+ put('preRows',table(['处理步骤','起点','加回量','结果'],[['频域',y,f],['相邻点',f,u],['重复周期',u,s]].map(([name,x,z])=>[name,fmt6(x),signed(z-x),fmt6(z)]),mode,true));
+ const sample=(k)=>k<0||k>=data[side][0][0].length?'边界补零':'第 '+k+' 点';
+ let tips=['64 点窗给出 '+signed(d)+'，256 点窗给出 '+signed(e)+'。两路加起来除以 2，得到 '+signed(f-y)+'。',sample(n-1)+'贡献 '+signed(l)+'，'+sample(n)+'贡献 '+signed(c)+'，'+sample(n+1)+'贡献 '+signed(r)+'。三项已计入 0.1，合计 '+signed(u-f)+'。','周期参考为 '+fmt6(q)+'，减去当前估计 '+fmt6(u)+'，差值为 '+signed(q-u)+'。结合左右邻点的差值滤波后，实际修正为 '+signed(s-u)+'。'];
+ put('preExplain','<b>第 '+n+' 点 · '+(axis?'Q':'I')+' 分量</b>　'+tips[mode]+'<br>本步结果 = '+fmt6([y,f,u][mode])+' '+signed([f-y,u-f,s-u][mode])+' = <b>'+fmt6([f,u,s][mode])+'</b>。');
+}
+choices('preSide',['WiSig 长度','LoRa 长度'],i=>{side=i;$('preN').max=data[i][0][0].length-1;drawPre()});
+choices('preIQ',['I 分量','Q 分量'],i=>{axis=i;drawPre()});
+choices('preStep',['看双窗平均','看三个点的贡献','看周期差值'],i=>{mode=i;drawPre()});
+$('preN').oninput=drawPre;
+$('preReset').onclick=()=>{$('preN').value=42;for(let id of ['preSide','preIQ','preStep'])$(id).children[0].click()};
+}
