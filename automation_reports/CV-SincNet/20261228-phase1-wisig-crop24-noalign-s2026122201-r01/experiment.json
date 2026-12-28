@@ -1,0 +1,207 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+  "group_id": "wisig-crop24-noalign",
+  "display_name": "WiSig 对齐窗移除初估模块重新训练 F，与 E 配对",
+  "description": "D 的 i=y 结构从训练到推理全程使用。与 E 同源域缓存、教师、优化器、步数、分类器及测试窗。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [
+    "PGT2",
+    "crop24"
+  ],
+  "tags": [
+    "WiSig",
+    "PAGR-Net",
+    "PAMF",
+    "timing"
+  ],
+  "comparison_group_id": "wisig-crop24-20261228",
+  "parent_run_ids": [
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261228-phase1-wisig-pgt2-crop24-m6-r01",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+    "20261222-phase1-pagr-direct-wisig-lora-m144-r01",
+    "20261219-phase1-iq-local-fusion-wisig-lora-m128-r149",
+    "20261222-phase1-pagr-paper-residual-wisig-m3-r01",
+    "20261222-phase1-pagr-paper-wisig-lora-m6-r01",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定去掉 PAGR-Net 时间对齐模块，重新训练并与 E 比较六种 practical。",
+  "code": {
+    "commit": "2adfa37ded3c1fda4728ac91e822a0b3683aad4f",
+    "checkout": "E:/codex/home/worktrees/pagr-paper-20261222/CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-noalign-s2026122201-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main",
+    "version": "Main 392005",
+    "representation": "25 MHz 2x256 IQ",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "Validated F0-cross_rx and F0-cross_both index.npz IDs and positions into ManySig observations, original manuscript residual/post_sync/noeq.",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "Main 392005",
+    "validation_ref": "VALIDATED_ONCE /home/szu2070436088/2510044040/CV-SincNet/runs/20261023-phase1-practical-residual-full2x2-m600-r01/data/views/F0-{cross_rx,cross_both}",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "residual/post_sync/noeq 392005 receiver 2027; phase1_full_six_fixed_20261002_v1, fixed original 256 RMS, append 24 zero inputs, crop 24:280"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": null,
+    "claim_scope": "Both deployments were chosen on an exposed development panel. Descriptive matched full re-evaluation only, no new selection."
+  },
+  "checkpoint": {
+    "initialization": "Same WiSig LCF1 prior for retained modules and exact E supervised source cache. No E student weights. E predictions reused. Same three Main PAMF readers.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/wisig/PGD0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261222-phase1-pagr-direct-wisig-lora-m144-r01/wisig/C0/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261219-phase1-iq-local-fusion-wisig-lora-m128-r149/wisig/LCF1/final.pt"
+    ],
+    "contract_check_ref": "Original PGT2 paper report and loader, original Main contract",
+    "provenance_verdict": "Matched WiSig source roles and original frozen paths. 20% development exposure, descriptive only.",
+    "selection_rule": "Fixed 4800 steps, one source calibration and PGT2 gains. No target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex F 20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+    "gpu_policy": "GPU 0 training, GPUs 0,1,7 prediction, one job worker per GPU. One independent CPU scorer.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+    "launch_command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-noalign-s2026122201-r01-release && CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu noalign.py main",
+    "stop_rule": "Stop affected job on protocol, collision, nonfinite, shape, checkpoint, system failure or incomplete predictions. No metric stop."
+  },
+  "expected_artifacts": [
+    "complete.json",
+    "per_seed.csv",
+    "groups.csv",
+    "wisig/F/final.pt",
+    "wisig/F/frozen.json",
+    "scored.json",
+    "practical_*.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "Macro-F1",
+      "fix/harm",
+      "F-E pp",
+      "parameters"
+    ],
+    "dimensions": [
+      "side",
+      "output",
+      "frozen PAMF seed",
+      "view",
+      "population",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-noalign-s2026122201-r01/practical_*.npz",
+    "scorer_ref": "noalign.py score after six scenes frozen"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-F",
+      "method": "F raw initial, no timing network",
+      "purpose": "paired_main",
+      "config_ref": "experiments/wisig_crop24/noalign.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-noalign-s2026122201-r01/wisig/F/frozen.json",
+      "data_overrides": {
+        "side": "wisig",
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "outputs": [
+          "F"
+        ],
+        "baseline": "20261228-phase1-wisig-crop24-cde-m3-r01/E",
+        "teacher": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261219-phase1-iq-local-fusion-wisig-lora-m128-r149/wisig/LCF1/final.pt",
+        "cache": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/LCF1_{0..15}.pt",
+        "source_physical_U": 4800,
+        "source_observations": 62400,
+        "test_n": 168000,
+        "primary_n": 126000,
+        "reader": "Full three-view E50 Main"
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026122201,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "F uses E seed 2026122201 for model and original paired source cache. 392005 evaluation; RX 2027. Frozen readers in overrides.",
+      "k": null,
+      "scenario": "six practical, both cohorts",
+      "optimizer": "AdamW wd .001 cosine floor 8e-6",
+      "lr": 0.0004,
+      "epochs": 4,
+      "fl_rounds": null,
+      "budget_ref": "4800 updates. Early 0.0001, late 0.0004. 52/batch, 2 microbatches. Calibration 62400.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-noalign-s2026122201-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-noalign-s2026122201-r01-release/controller.log",
+      "command": "cd /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-noalign-s2026122201-r01-release && CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu noalign.py main",
+      "expected_artifacts": [
+        "complete.json",
+        "per_seed.csv",
+        "groups.csv",
+        "wisig/F/final.pt",
+        "wisig/F/frozen.json",
+        "scored.json",
+        "practical_*.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "Entire initial estimator removed. Initial waveform is y. Fixed no-shift features, no timing losses or teacher initial warmup, 74 gain inputs. D parity smoke on U. Existing E paired supervision unchanged except initial and timing. Same IDs and shared aligned test windows. No query adaptation."
+  ],
+  "registered_at": "2026-12-28T06:39:10+00:00"
+}

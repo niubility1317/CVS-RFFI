@@ -1,0 +1,4 @@
+{"at": "2026-12-28T06:39:10+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T06:40:20+00:00", "status": "RUNNING", "note": "N607 3983501 及训练 3983772 已核实。源样本 D 输出一致、F 反向传播及冻结 PAMF 校验通过，训练已开始。", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T06:59:07+00:00", "status": "PREDICTIONS_COMPLETE", "note": "4,800 步及源校准完成，六景三读出已固定。", "evidence": ["complete.json", "frozen.json"], "row_id": null}
+{"at": "2026-12-28T06:59:07+00:00", "status": "ANALYZED", "note": "独立评分完成并逐行与 E 原始正确数核对。", "evidence": ["scored.json", "report.md", "per_seed.csv"], "row_id": null}
