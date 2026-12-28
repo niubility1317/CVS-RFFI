@@ -5,7 +5,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from common import ARMS, K, N, VIEWS, validate_bank, SIDE, source
+from common import K, N, VIEWS, validate_bank, SIDE, source
+
+ARMS=("REL","REPLAY","TAN","JOINT","RX","SAFE")
 from dispatch import choices, jobs
 from objective import Training
 from rec_model import Teacher, load_teacher
@@ -103,7 +105,7 @@ if __name__=="__main__":
     assert "leo_practical.channel" not in sys.modules, "preload shadows registered simulator"
     torch.manual_seed(2817)
     torch.set_num_threads(3)
-    reject(lambda:source("lora" if SIDE=="wisig" else "wisig","REL"))
+    reject(lambda:source("lora" if SIDE=="wisig" else "wisig","ALL"))
     for side in [SIDE]:
         with tempfile.TemporaryDirectory() as tmp:
             exercise(side,Path(tmp))
@@ -111,5 +113,5 @@ if __name__=="__main__":
     assert choices(cards,{},{"OSR":{"ready":[{"peak_mib":13000}]}},12000)==[4,5,6,7,2,3,1]
     assert 4 not in choices(cards,{("4",91):2000},{"REC":{"reservations":[dict(gpu=4,pid=91,peak_mib=9000)]}},9000)
     rows=list(jobs())
-    assert len(rows)==len(set(j[:3] for j in rows))==21
+    assert len(rows)==len(set(j[:3] for j in rows))==20
     print("PASS",len(rows))

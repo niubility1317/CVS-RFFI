@@ -41,9 +41,13 @@ def summary(side, data, dest):
         src=obj["validation"]
         for key,r in src["views"].items():
             vals={k:v for k,v in r.items() if not isinstance(v,list)}
+            stages = ("raw","observation","TC1","parent","real_gain","final") if "parent_fix" in r else ("raw","initial","filter","local","full","final")
             for name,array in (("accuracy",r["step_accuracy"]),("error",r["phase_aligned_error"])):
-                vals.update({f"{name}_{k}":v for k,v in zip(("raw","initial","filter","local","full","final"),array)})
-            vals.update(dict(zip(("self","correct","wrong","zero"),src["swap_self_correct_wrong_zero"])))
+                vals.update({f"{name}_{k}":v for k,v in zip(stages,array)})
+            if "swap_self_correct_wrong_zero" in src:
+                vals.update(dict(zip(("self","correct","wrong","zero"),src["swap_self_correct_wrong_zero"])))
+            if "held_memory_error_gain_cosine" in src:
+                vals.update(dict(zip(("held_error","held_gain","held_cosine"),src["held_memory_error_gain_cosine"])))
             diagnostics.append(dict(arm=arm,view=key,**vals))
         detail.extend(dict(arm=arm,**r) for r in obj["paired"])
         groups.extend(dict(arm=arm,**r) for r in obj["strata"])

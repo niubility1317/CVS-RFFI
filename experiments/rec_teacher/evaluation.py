@@ -47,7 +47,7 @@ def batch_decisions(api,models,z,side):
 
 def predict(side,arm,folder):
     import torch
-    from rec_model import load_teacher
+    from inherited import load_recovery
     api = reader_api(side)
     models = list(api.paper.readers(side))
     check(tuple(m[0] for m in models)==SEEDS,"wrong readouts")
@@ -63,7 +63,7 @@ def predict(side,arm,folder):
         cfg = freeze["source"]
         check(freeze["step"]==6*BATCHES[side] and (cfg["arm"],cfg["side"],cfg["run"])==(arm,side,RUN)
               and read(folder/"validation.json")["arm"]==arm,"unfrozen teacher")
-        net = load_teacher(folder/"teacher.pt","cuda")
+        net = load_recovery(folder/"teacher.pt",api,side,"cuda")
         check(net.side == side,"wrong model side")
     batch = 192 if side=="wisig" else 32
     outputs = {}

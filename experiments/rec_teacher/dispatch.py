@@ -80,13 +80,12 @@ def states(shared):
 
 
 def jobs():
-    yield "smoke",SIDE,"REL",[],BASE/SIDE/"smoke.json"
-    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-REL"],BASE/"cycle3"/SIDE/"complete.json"
-    yield "pairs",SIDE,"build",["smoke-"+SIDE+"-REL"],BASE/"pairs"/"complete.json"
+    yield "smoke",SIDE,"ALL",[],BASE/SIDE/"smoke.json"
+    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-ALL"],BASE/"cycle4"/SIDE/"complete.json"
     for arm in ARMS:
         for side in SIDES:
             folder = BASE/side/arm
-            yield "fit",side,arm,["pairs-"+side+"-build"],folder/"validation.json"
+            yield "fit",side,arm,["smoke-"+side+"-ALL"],folder/"validation.json"
             key = side+"-"+arm
             yield "predict",side,arm,["fit-"+key],folder/"predicted.json"
             deps = ["predict-"+key]
@@ -117,17 +116,17 @@ def dispatch():
     def need(job):
         stage,side,arm = job[:3]
         key = bucket(stage,side,arm)
-        if stage in ("score","cycle","pairs"):
+        if stage in ("score","cycle"):
             return 0
         if stage=="predict":
-            return 4300  # same packet widths, same three readers and measured peak <= 348 MiB
+            return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
             return 9000
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
             return None
-        return 12700
+        return 10400
 
     def publish():
         ready = [dict(task=k,peak_mib=need(job)) for k,job in wait.items()
@@ -150,7 +149,7 @@ def dispatch():
         size = need(job)
         if size is None:
             return
-        if stage in ("score","cycle","pairs"):
+        if stage in ("score","cycle"):
             if sum(r["gpu"] is None for _,r,_ in live.values())>=2:
                 return
             del wait[name]
@@ -188,7 +187,7 @@ def dispatch():
             print("END",name,rc,flush=True)
             publish()
         ready = [(k,j) for k,j in wait.items() if set(j[3]).issubset(done)]
-        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"pairs":1,"predict":2,"fit":3}[v[1][0]])
+        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3}[v[1][0]])
         for name,job in ready:
             if failed:
                 break
@@ -225,17 +224,14 @@ if __name__=="__main__":
         stage,side,arm = sys.argv[1:]
         check((stage,side,arm) in [j[:3] for j in jobs()],"outside registered matrix")
         folder = BASE/side/arm
-        if stage=="pairs":
-            from hardware import build
-            build()
-        elif stage=="cycle":
+        if stage=="cycle":
             from prior import next_cycle
             next_cycle()
         elif stage=="smoke":
-            from train import smoke
+            from continue_pagr import smoke
             smoke(side,arm,BASE/side)
         elif stage=="fit":
-            from train import fit
+            from continue_pagr import fit
             fit(side,arm,folder)
         elif stage=="predict":
             from evaluation import predict
