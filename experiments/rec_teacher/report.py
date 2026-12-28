@@ -63,6 +63,12 @@ def summary(side, data, dest):
                          delta_raw=mean(seeds)-avg(sub,"raw"),delta_ref=mean(seeds)-avg(sub,"reference"))
                 for k in ("fix","harm","net","lost_reference_fixes"):
                     row[k]=sum(int(r[k]) for r in sub)
+                if "matched" in sub[0]:
+                    row["matched"]=avg(sub,"matched")
+                    row["delta_same_solver"]=row["acc"]-row["matched"]
+                    for key in ("solver_flips","matched_fix","matched_harm"):
+                        row[key]=sum(int(r[key]) for r in sub)
+                    assert abs((row["matched_fix"]-row["matched_harm"])*100/(n*len(sub))-row["delta_same_solver"])<1e-7
                 if "parent_fix" in sub[0]:
                     for key in ("parent_fix","parent_harm"):
                         row[key]=sum(int(r[key]) for r in sub)

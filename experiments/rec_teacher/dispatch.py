@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import PROJECT, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -81,14 +81,14 @@ def states(shared):
 
 def jobs():
     yield "smoke",SIDE,"ALL",[],BASE/SIDE/"smoke.json"
-    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-ALL"],BASE/"cycle4"/SIDE/"complete.json"
+    yield "predict",SIDE,"PARENT",["smoke-"+SIDE+"-ALL"],BASE/SIDE/"PARENT"/"predicted.json"
     for arm in ARMS:
         for side in SIDES:
             folder = BASE/side/arm
             yield "fit",side,arm,["smoke-"+side+"-ALL"],folder/"validation.json"
             key = side+"-"+arm
             yield "predict",side,arm,["fit-"+key],folder/"predicted.json"
-            deps = ["predict-"+key]
+            deps = ["predict-"+key,"predict-"+side+"-PARENT"]
             yield "score",side,arm,deps,folder/"scored.json"
 
 
@@ -107,6 +107,17 @@ def dispatch():
     live, failed, done, peaks = {},{},[],{}
     pid = os.getpid()
 
+    def available(name,job):
+        if job[1] not in SIDES or not set(job[3]).issubset(done):
+            return False
+        if job[0]!="fit":
+            return True
+        old=read(PROJECT/"runs"/ORIGINAL/"state.json")
+        # Failed dispatchers stop taking new tasks, but their healthy workers are allowed to finish.
+        check(old["failed"] and not any(k.startswith("predict-") for k in
+              [*old["done"],*old["running"],*old["failed"]]),"original owner is still dispatching")
+        return name not in old["running"]
+
     def eligible(need):
         return choices(*snapshot(),states(shared),need)
 
@@ -121,16 +132,16 @@ def dispatch():
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 9000
+            return 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
             return None
-        return 10400
+        return 6200 if side=="lora" else 4400
 
     def publish():
         ready = [dict(task=k,peak_mib=need(job)) for k,job in wait.items()
-                 if not failed and set(job[3]).issubset(done) and need(job)]
+                 if not failed and available(k,job) and need(job)]
         atomic(queue,dict(owner="REC",run_id=RUN,pid=pid,updated=time.time(),ready=ready,
                           reservations=[r for _,r,_ in live.values() if r["gpu"] is not None]))
         atomic(BASE/"state.json",dict(pid=pid,failed=failed,done=done,
@@ -186,7 +197,7 @@ def dispatch():
             del live[name]
             print("END",name,rc,flush=True)
             publish()
-        ready = [(k,j) for k,j in wait.items() if set(j[3]).issubset(done)]
+        ready = [(k,j) for k,j in wait.items() if available(k,j)]
         ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3}[v[1][0]])
         for name,job in ready:
             if failed:
@@ -231,8 +242,8 @@ if __name__=="__main__":
             from continue_pagr import smoke
             smoke(side,arm,BASE/side)
         elif stage=="fit":
-            from continue_pagr import fit
-            fit(side,arm,folder)
+            from continue_pagr import continue_row
+            continue_row(side,arm,folder)
         elif stage=="predict":
             from evaluation import predict
             predict(side,arm,folder)

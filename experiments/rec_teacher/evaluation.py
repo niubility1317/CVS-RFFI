@@ -4,7 +4,7 @@ import time
 
 import numpy as np
 
-from common import (BASE, RUN, SEEDS, VIEWS, CROP, REF, K, N, BATCHES,
+from common import (BASE, RUN, ORIGINAL, SEEDS, VIEWS, CROP, REF, K, N, BATCHES,
                     reader_api, check, read, save)
 
 GROUPS = {"cross_rx":126000,"cross_both":42000}
@@ -47,21 +47,18 @@ def batch_decisions(api,models,z,side):
 
 def predict(side,arm,folder):
     import torch
-    from inherited import load_recovery
+    from inherited import load_recovery, foundation
     api = reader_api(side)
     models = list(api.paper.readers(side))
     check(tuple(m[0] for m in models)==SEEDS,"wrong readouts")
-    reference = arm == "E"
-    if reference:
+    if arm=="PARENT":
         folder.mkdir()
-        from fit import load
-        path = REF.parent/"wisig/PGT2"
-        check(side=="wisig" and read(path/"frozen.json")["steps"]==4800,"wrong reference")
-        net = load(path/"final.pt",api.restore(side)).eval()
+        net=foundation(side,"cuda")
     else:
         freeze = read(folder/"frozen.json")
         cfg = freeze["source"]
-        check(freeze["step"]==6*BATCHES[side] and (cfg["arm"],cfg["side"],cfg["run"])==(arm,side,RUN)
+        source_run = ORIGINAL if (folder/"reuse.json").is_file() else RUN
+        check(freeze["step"]==6*BATCHES[side] and (cfg["arm"],cfg["side"],cfg["run"])==(arm,side,source_run)
               and read(folder/"validation.json")["arm"]==arm,"unfrozen teacher")
         net = load_recovery(folder/"teacher.pt",api,side,"cuda")
         check(net.side == side,"wrong model side")
@@ -92,10 +89,8 @@ def predict(side,arm,folder):
                     print("PREDICT",group,view,total,round(time.perf_counter()-start,2),
                           torch.cuda.max_memory_reserved()//2**20,flush=True)
             outputs[group+"__"+view] = np.from_dlpack(torch.cat(rows)).copy()
-            if reference:
-                break
-    expected = 168000 if reference else (1176000 if side=="wisig" else 210000)
-    check(total==expected and len(outputs)==(1 if reference else (7 if side=="wisig" else 105)),
+    expected = 1176000 if side=="wisig" else 210000
+    check(total==expected and len(outputs)==(7 if side=="wisig" else 105),
           "incomplete population")
     if side=="wisig":
         outputs["ids"] = np.load(CROP/"ids.npy",allow_pickle=False)
@@ -149,6 +144,7 @@ def score(side,arm,folder):
     else:
         groups={"main":168000}
     pred=fixed(folder,side,arm,groups,VIEWS)
+    paired=fixed(BASE/side/"PARENT",side,"PARENT",groups,VIEWS)
     if side=="wisig":
         old=CROP.parent/"20261228-phase1-pagr-teacher-wisig-lora-m28-r02"/side/"E"
         check(read(old/"predicted.json")["run"]==old.parents[1].name,"E provenance")
@@ -180,9 +176,13 @@ def score(side,arm,folder):
             for j,seed in enumerate(SEEDS):
                 a,b,c=[m[i,mask,j] for m in (raw,ref,pred)]
                 hit,old,new=(a==ty),(b==ty),(c==ty)
+                matched=paired[i,mask,j]
+                same_solver=matched==ty
                 acc,f1=summarize(ty,c,K[side])
                 row=dict(pop=pop,view=view,seed=seed,n=len(ty),raw=100*hit.mean(),reference=100*old.mean(),
                          acc=acc,macro_f1=f1,fix=int((new&~hit).sum()),harm=int((~new&hit).sum()),
+                         matched=100*same_solver.mean(),solver_flips=int((matched!=b).sum()),
+                         matched_fix=int((new&~same_solver).sum()),matched_harm=int((same_solver&~new).sum()),
                          parent_fix=int((new&~old).sum()),parent_harm=int((~new&old).sum()),
                          lost_reference_fixes=int((~hit&old&~new).sum()),net=int(new.sum())-int(hit.sum()))
                 rows.append(row)

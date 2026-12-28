@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from common import (ARMS, BASE, BATCHES, DATA, K, N, RUN, SEED, SIDE, VIEWS, check,
+from common import (ARMS, ORIGINAL, PROJECT, BASE, BATCHES, DATA, K, N, RUN, SEED, SIDE, VIEWS, check,
                     read, reader_api, save, source)
 from inherited import PARENTS, RECIPE, create, foundation, load_recovery, rms
 from train import batches, checked, guidance, stream, tensor
@@ -125,6 +125,39 @@ def validate(net,parent,side,arm,folder,exact):
          peak_mib=torch.cuda.max_memory_reserved()//2**20))
 
 
+def continue_row(side,arm,folder):
+    import shutil
+    old = PROJECT/"runs"/ORIGINAL
+    d = old/side/arm
+    state = read(old/"state.json")
+    key = f"fit-{side}-{arm}"
+    check(state["failed"] and key not in state["running"],"original fit still owned")
+    if key in state["done"]:
+        cfg = read(d/"config.json")
+        frozen = read(d/"frozen.json")
+        valid = read(d/"validation.json")
+        check((cfg["run"],cfg["arm"],cfg["side"],cfg["bank"],cfg["parent"],cfg["cycle"],cfg["seed"])==
+              (ORIGINAL,arm,side,str(source(side,arm)),str(PARENTS[side]/"final.pt"),3,SEED)
+              and frozen["source"]==cfg and frozen["step"]==6*BATCHES[side] and frozen["query_reads"]==0
+              and valid["side"]==side and valid["arm"]==arm and not (d/"predicted.json").exists(),
+              "incompatible original fit")
+        folder.mkdir()
+        for file in ("teacher.pt","config.json","frozen.json","validation.json","progress.json"):
+            shutil.copyfile(d/file,folder/file)
+        save(folder/"reuse.json",dict(from_run=ORIGINAL,arm=arm,side=side,scope="fit and V only"))
+        print("REUSED_FROZEN",side,arm,ORIGINAL,flush=True)
+        return
+    if key in state["failed"]:
+        text=(old/"logs"/(key+".log")).read_text()
+        check("apply_lu_factor_batched_magma" in text and "twc_multipath.py" in text,
+              "unrecognized previous failure")
+        earlier=d if (d/"resume.pt").is_file() else None
+    else:
+        check(key in state["pending"] and not d.exists(),"unresolved row")
+        earlier=None
+    fit(side,arm,folder,restart=earlier)
+
+
 def fit(side,arm,folder,restart=None):
     folder.mkdir()
     batches(side,arm,0)
@@ -144,23 +177,25 @@ def fit(side,arm,folder,restart=None):
     step=0
     if restart is not None:
         cfg=read(restart/"config.json")
-        check((cfg["arm"],cfg["side"],cfg["bank"],cfg["parent"])==
+        check(cfg["run"]==ORIGINAL and cfg["cycle"]==3 and cfg["seed"]==SEED and
+              (cfg["arm"],cfg["side"],cfg["bank"],cfg["parent"])==
               (arm,side,str(source(side,arm)),str(PARENTS[side]/"final.pt")),"restart provenance")
         d=torch.load(restart/"resume.pt",map_location="cpu",weights_only=True)
         model.load_state_dict(d["teacher"],strict=True)
         opt.load_state_dict(d["optimizer"])
         step=d["step"]
+        check(0<step<=total,"bad resume position")
         del d
     params_total=sum(p.numel() for p in model.parameters())
     micro=40 if side=="wisig" else 10
     save(folder/"config.json",dict(run=RUN,side=side,arm=arm,seed=SEED,params=params_total,
          trainable=sum(p.numel() for p in params),cycle=3,bank=str(source(side,arm)),total_steps=total,
-         start_step=step,micro=micro,reader=2026092701 if side=="wisig" else 2026092702,
+         start_step=step,resume_from=str(restart) if restart else None,micro=micro,reader=2026092701 if side=="wisig" else 2026092702,
          parent=str(PARENTS[side]/"final.pt"),recipe=RECIPE,guide=True,query_reads=0,u_tx_reads=0,precision="FP32"))
     start=last=time.perf_counter()
     stats=np.zeros(4)
     acc=torch.zeros(8,device="cuda")
-    since=step
+    since=first=step
     events=[]
     for visit in range(step//count,6):
         for j,cpu,decode,wait in stream(side,arm,visit,step%count):
@@ -184,7 +219,7 @@ def fit(side,arm,folder,restart=None):
             events.append((t0,t1,t2))
             stats[:2]+=[decode,wait]
             step+=1
-            if step in (1,12,40) or step%100==0 or j+1==count:
+            if step-first in (1,12,40) or step%100==0 or j+1==count:
                 torch.cuda.synchronize()
                 stats[2:]+=np.sum([[a.elapsed_time(b),b.elapsed_time(c)] for a,b,c in events],0)*.001
                 events.clear()

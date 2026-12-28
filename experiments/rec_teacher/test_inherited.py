@@ -20,6 +20,20 @@ def test(model_dir, weights):
     base.load_state_dict(torch.load(weights,weights_only=True,map_location="cpu"),strict=True)
     y=torch.randn(8,n,dtype=torch.complex64)
     reference=base(y)
+    import stable_echo
+    stable_echo.bind()
+    from unittest.mock import patch
+    lu=torch.linalg.solve
+    def reject_lu(a,b,*args,**kwargs):
+        if a.shape[-2:]==(17,17):
+            raise RuntimeError("unexpected batched LU in PAGR echo")
+        return lu(a,b,*args,**kwargs)
+    with patch("torch.linalg.solve",reject_lu):
+        stable=base(y)
+    error=(stable-reference).norm()/reference.norm()
+    print("relative IQ difference",float(error))
+    assert torch.isfinite(error) and error<1e-4
+    reference=stable
     action=PacketAction(y,reference)
     x,v=y[:4],y[4:]
     op=PacketAction(x,v)

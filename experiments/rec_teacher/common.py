@@ -6,8 +6,9 @@ from pathlib import Path
 SIDE = os.environ["REC_SIDE"]
 PREVIOUS = {"wisig":"20261228-phase1-pagr-response-wisig-m6-r01",
        "lora":"20261228-phase1-pagr-response-lora-m6-r01"}[SIDE]
-RUN = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
-       "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
+ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
+            "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
+RUN = ORIGINAL.removesuffix("-r01")+"-r02"
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"
@@ -62,6 +63,8 @@ def reader_api(side):
     sys.path.insert(0, str(PAPER))
     import pgt2_paper as plan
     plan.policy()
+    from stable_echo import bind
+    bind()
     if side == "wisig":
         import rx_run
         rx_run.bind()
