@@ -1,0 +1,5 @@
+{"at": "2026-12-28T06:10:21+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T06:11:21+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 3956870，工作进程 3956906、3956993 运行于物理 GPU 3、6。已核对 CWD、配置、命令、GPU UUID、PAMF 及 DURA 探测和数据生成进度。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:18:22+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两台接收机、原始与 DURA 两路、四个注册阶段全部预测固定，独立评分器随后读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:18:25+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。独立评分和 52,697 条终点配对完成，16 行汇总、逐设备与场景表及两份对齐记录已取回。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T06:19:31+00:00", "status": "ANALYZED", "note": "R88+DURA v1 在新取窗下的 26 类 H 由 80.78% 变为 61.99%，净少 8840 条正确。两台接收机均退步，保留原始路径。", "evidence": ["report.md"], "row_id": null}

@@ -1,0 +1,124 @@
+{
+  "method": "post-score only, argmax |numpy.correlate(restored, direct, full)| minus 255, unit-energy complex IQ, negative lag indicates earlier output; paired support IDs equal",
+  "data": [
+    {
+      "rx": "1-1",
+      "scenes": [
+        {
+          "scene": 0,
+          "n": 7,
+          "zero": 7,
+          "minus24": 0
+        },
+        {
+          "scene": 1,
+          "n": 13,
+          "zero": 12,
+          "minus24": 1
+        },
+        {
+          "scene": 2,
+          "n": 52,
+          "zero": 46,
+          "minus24": 4
+        },
+        {
+          "scene": 3,
+          "n": 3,
+          "zero": 2,
+          "minus24": 0
+        },
+        {
+          "scene": 4,
+          "n": 8,
+          "zero": 6,
+          "minus24": 2
+        },
+        {
+          "scene": 5,
+          "n": 47,
+          "zero": 26,
+          "minus24": 13
+        }
+      ],
+      "n": 130,
+      "hist": {
+        "0": 99,
+        "-24": 20,
+        "-3": 4,
+        "-27": 2,
+        "-21": 1,
+        "-33": 1,
+        "-32": 1,
+        "-1": 1,
+        "-23": 1
+      },
+      "median_zero": 0.999796778254973,
+      "median_minus24": 0.0850634352009711,
+      "median_peak": 0.999796778254973,
+      "early24": 20,
+      "late24": 0,
+      "unchanged": 99
+    },
+    {
+      "rx": "14-7",
+      "scenes": [
+        {
+          "scene": 0,
+          "n": 5,
+          "zero": 5,
+          "minus24": 0
+        },
+        {
+          "scene": 1,
+          "n": 12,
+          "zero": 10,
+          "minus24": 2
+        },
+        {
+          "scene": 2,
+          "n": 49,
+          "zero": 43,
+          "minus24": 4
+        },
+        {
+          "scene": 3,
+          "n": 3,
+          "zero": 3,
+          "minus24": 0
+        },
+        {
+          "scene": 4,
+          "n": 17,
+          "zero": 11,
+          "minus24": 5
+        },
+        {
+          "scene": 5,
+          "n": 44,
+          "zero": 24,
+          "minus24": 12
+        }
+      ],
+      "n": 130,
+      "hist": {
+        "0": 96,
+        "1": 1,
+        "-24": 23,
+        "-32": 2,
+        "-9": 2,
+        "-1": 2,
+        "-3": 1,
+        "-33": 1,
+        "-27": 1,
+        "-26": 1
+      },
+      "median_zero": 0.9998039085226691,
+      "median_minus24": 0.090298050576159,
+      "median_peak": 0.9998039085226691,
+      "early24": 23,
+      "late24": 0,
+      "unchanged": 96
+    }
+  ]
+}
