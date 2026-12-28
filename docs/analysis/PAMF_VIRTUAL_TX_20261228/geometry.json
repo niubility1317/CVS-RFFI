@@ -1,0 +1,91 @@
+{
+  "scope": "analytic steady fields, common-tone ratios, noiseless ideal equalization; no WiSig data",
+  "shared_tones": [
+    -24,
+    -20,
+    -16,
+    -12,
+    -8,
+    -4,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24
+  ],
+  "mirror_contrast_abs_per_tone": [
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095,
+    1.414213562373095
+  ],
+  "mirror_contrast_after_centering_rms": 1.414213562373095,
+  "unprojected_cubic_quintic_abs_cosine": 0.9914344672331016,
+  "projected_cubic_quintic_abs_cosine": 0.9916253686516725,
+  "quintic_energy_fraction_outside_cubic": 0.016679128246434347,
+  "projected_mirror_cubic_abs_cosine": 0.5528118130497396,
+  "projected_mirror_quintic_abs_cosine": 0.5052747712648653,
+  "centered_delay_bases": [
+    {
+      "taps_per_order": 1,
+      "complex_columns": 2,
+      "complex_rank_rtol_1e-10": 2,
+      "sigma_max_over_min": 15.421299633931165,
+      "singular_values": [
+        1.4112495770244438,
+        0.09151301190720014
+      ]
+    },
+    {
+      "taps_per_order": 2,
+      "complex_columns": 4,
+      "complex_rank_rtol_1e-10": 4,
+      "sigma_max_over_min": 34.162833297699386,
+      "singular_values": [
+        1.7450775781452919,
+        0.968573036066273,
+        0.11815766536199394,
+        0.05108117242321379
+      ]
+    },
+    {
+      "taps_per_order": 3,
+      "complex_columns": 6,
+      "complex_rank_rtol_1e-10": 6,
+      "sigma_max_over_min": 114.25631974872309,
+      "singular_values": [
+        2.0009704154583496,
+        1.204107275364504,
+        0.7225448522596452,
+        0.13110078399032593,
+        0.08171830745291708,
+        0.01751299551621268
+      ]
+    },
+    {
+      "taps_per_order": 4,
+      "complex_columns": 8,
+      "complex_rank_rtol_1e-10": 8,
+      "sigma_max_over_min": 206.93512222136414,
+      "singular_values": [
+        2.2182229097231665,
+        1.29839944427719,
+        1.121935083619897,
+        0.3249169711259885,
+        0.12914864220076394,
+        0.10691093960715567,
+        0.033352800564199266,
+        0.010719412373846684
+      ]
+    }
+  ]
+}
