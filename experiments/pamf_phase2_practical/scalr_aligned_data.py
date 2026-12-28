@@ -8,7 +8,7 @@ from .episodic_io import observation_id, query_complement
 from .io import read, write, require
 
 
-def build(cfg,rt,root,u):
+def build(cfg,rt,root,u,*,tail=None):
     parent=Path(rt['data_root'])
     plans=read(parent.parents[1]/'releases'/(parent.name+'-release')/'runtime.json')
     full=read(Path(plans['input_release_root'])/'runtime.json')
@@ -41,10 +41,12 @@ def build(cfg,rt,root,u):
     spec,=[s for s in full['episodes'] if s['id']==episode]
     bank=np.lib.format.open_memmap(dest/'received.npy',mode='w+',dtype=np.float32,shape=(len(take),2,256))
     counts={s['id']:0 for s in mix['scenarios']}
+    old_bank=np.load(prev/'received.npy',mmap_mode='r',allow_pickle=False) if tail else None
     for j,index in enumerate(take):
         session=f"rx:{rx}/day:{full['dates'][int(days[index])]}"
         bank[j],info=observe(raw[index],mix['scenarios'],sid=str(keys[j]),session=session,
-                             pool=spec,mixture=mix,compensate=True)
+                             pool=spec,mixture=mix,compensate=True,
+                             paired_tail=(tail,old_bank[j]) if tail else None)
         counts[info['scenario']]+=1
         if (j+1)%5000==0:
             print('GENERATED',rx,j+1,flush=True)

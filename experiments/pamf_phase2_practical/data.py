@@ -41,7 +41,7 @@ def geometry(cfg,band,rng):
     speed=math.sqrt(GM/(RE+cfg.altitude_m));rate=float(rng.choice([-1,1])*speed*math.cos(math.radians(elevation)))
     return Geometry(cfg.altitude_m,elevation,float(slant_range(cfg.altitude_m,elevation)),rate,'coverage_uniform_cospsi_reference_not_ephemeris')
 
-def observe(raw,scene_spec,*,sid,session,pool,mixture,compensate=False):
+def observe(raw,scene_spec,*,sid,session,pool,mixture,compensate=False,paired_tail=None):
     from leo_practical.channel import Config,stable_seed,normalize_input,receiver_for_session
     from leo_practical.residual import ResidualChannel
     rng=np.random.default_rng(stable_seed(pool['scene_seed'],sid,'scene-and-geometry'))
@@ -59,10 +59,16 @@ def observe(raw,scene_spec,*,sid,session,pool,mixture,compensate=False):
     seed=stable_seed(pool['channel_seed'],'phase2-practical-20261028',spec['id'],sid)
     if compensate:
         require(cfg.fractional_delay_half_length==24 and cfg.fs_hz==25000000,'Unexpected numerical delay')
-        z=np.pad(z,(0,24))
+        if paired_tail is None:
+            z=np.pad(z,(0,24))
+        else:
+            ResidualChannel,reference=paired_tail
     y,meta=ResidualChannel(cfg,seed,receiver,geometry=g).process(z)
     if compensate:
         require(meta['numerical_filter_latency_samples']==24 and len(y)==280,'Wrong receive window')
+        if paired_tail is not None:
+            prefix=np.stack((y.real[:256],y.imag[:256])).astype(np.float32)
+            require(np.array_equal(prefix,reference),'Changed original observation before cropping')
         y=y[24:280]
     return np.stack((y.real,y.imag)).astype(np.float32),dict(scenario=spec['id'],overlay_seed=seed,input_rms=float(rms),geometry=asdict(g) if g else meta.get('geometry'))
 

@@ -42,15 +42,20 @@ def bind(cfg,rt,root,u):
     return cap,cid
 
 
-def load_pgt2(cfg,rt,device):
+def load_pgt2(cfg,rt,device,*,aligned_run=None):
     import torch
     project=Path(rt['project'])
-    d=project/'runs'/PGT_RUN/'wisig/PGT2'
+    d=project/'runs'/(aligned_run or PGT_RUN)/'wisig/PGT2'
     meta=read(d/'frozen.json')
     require(meta['key']=='PGT2' and meta['side']=='wisig' and meta['parent_key']=='LCF1'
             and meta['center']=='C0' and meta['recipe']==cfg['recipe'] and meta['steps']==4800
             and meta['calibration_count']==62400 and meta['target_reads']==meta['U_label_reads']==0
             and not meta['f_updated'],'Wrong PGT2 origin')
+    if aligned_run:
+        require(meta['crop']==[24,280] and meta['teacher_crop']==[0,256] and
+                meta['timing_target']==[8,-8],'Expected retrained aligned PGT2')
+    else:
+        require('crop' not in meta,'Unexpected crop on original PGT2')
     # Use the published inference constructor and WiSig state only.
     sys.path.insert(0,str(project/'releases'/(PGT_RUN+'-release')))
     from pagr_edit_balance import EditBalance
