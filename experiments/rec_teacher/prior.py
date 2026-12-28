@@ -13,18 +13,18 @@ def next_cycle():
     release = PROJECT/"releases"/(BANK+"-release")
     sys.path[:0] = [str(PROJECT/"releases"/(RUN+"-release")),str(release),str(release/"code")]
     from experiments import pagr_teacher_precompute as pc
-    args = SimpleNamespace(project=PROJECT, seed=2026122809, cycle=2,
+    args = SimpleNamespace(project=PROJECT, seed=2026122809, cycle=3,
                            tail_dir=PROJECT/"releases/20261228-phase1-wisig-crop24-cde-m3-r01-release",
                            workers=12 if SIDE=="wisig" else 40)
-    (BASE/"cycle2").mkdir()
-    pc.prepare(SIDE,args,BASE/"cycle2"/SIDE)
+    (BASE/"cycle3").mkdir()
+    pc.prepare(SIDE,args,BASE/"cycle3"/SIDE)
 
 
 def source_prior():
     import torch
     from train import tensor
-    d = source(SIDE,"BASE")
-    validate_bank(SIDE,"BASE",d)
+    d = source(SIDE,"REL")
+    validate_bank(SIDE,"REL",d)
     packets = np.load(d/"clean.npy",mmap_mode="r",allow_pickle=False)
     check(packets.shape==(BATCHES[SIDE]*40,N[SIDE]) and packets.dtype==np.complex64,"bad source IQ")
     width = 256 if SIDE=="wisig" else 1024
@@ -46,7 +46,7 @@ def source_prior():
     phase = np.angle(vecs[np.abs(vecs).argmax(0),np.arange(128)])
     vecs = vecs*np.exp(-1j*phase[None,:])
     check(np.isfinite(vals).all() and abs(vals.sum()/width-1)<1e-6,"bad source covariance")
-    payload = dict(side=SIDE,cycle=1,n=len(packets),basis=tensor(vecs.astype(np.complex64)),
+    payload = dict(side=SIDE,cycle=2,n=len(packets),basis=tensor(vecs.astype(np.complex64)),
                    power=tensor(vals[::-1][:128].astype(np.float32)))
     with (BASE/SIDE/"prior.pt").open("xb") as file:
         torch.save(payload,file)

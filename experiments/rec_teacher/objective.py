@@ -4,6 +4,7 @@ from torch import nn
 from torch.nn import functional as F
 from rec_model import Teacher, unit, distance
 from common import K
+from replay import cycle, tangent
 
 
 def metric(z):
@@ -68,7 +69,7 @@ class Training(nn.Module):
         return loss
 
     def forward(self, batch, guide=None):
-        y, x, inverse, tx, rx, phy = batch
+        y, x, inverse, tx, rx, phy, samples, kernel, taps, image, quiet = batch
         x = unit(x)
         net, arm = self.teacher, self.arm
         ctx = net.encode(torch.cat([y, x]))
@@ -109,7 +110,7 @@ class Training(nn.Module):
                 one = F.one_hot(truth,K[self.side]).bool()
                 margin = a.gather(1,truth[:,None]).squeeze(1)-a.masked_fill(one,-1e6).amax(1)
                 guidance = guidance+.015*F.cross_entropy(a,truth)+.003*F.relu(1-margin).mean()
-            if arm in ("REL","OPEN"):
+            if arm:
                 q = F.normalize(feats,dim=1)
                 a = F.normalize(anchors,dim=1)
                 d0 = (1-a@a.T).clamp_min(0)
@@ -122,6 +123,31 @@ class Training(nn.Module):
             if arm=="OPEN":
                 vector = feats.reshape(40,3,-1)[valid].flatten(0,1)
                 guidance = guidance+.25*self.open_margin(vector,clean_f[valid],tx[valid])
-            loss = loss+guidance
+            risk = zero
+            if arm=="SAFE":
+                with torch.no_grad():
+                    _,before = guide(y[inverse])
+                    improvement = (F.cosine_similarity(feats,anchors)-
+                                   F.cosine_similarity(before,anchors))
+                    goal = (improvement/.025).sigmoid()
+                prob = gains[:120,4][inverse].clamp(.001,.999)
+                risk = .025*F.binary_cross_entropy(prob,goal)
+                guidance = guidance+risk
+            if arm=="RX":
+                # L-only, center within TX and compare the two acquisition receivers.
+                v = q.reshape(40,3,-1)[valid]
+                t = tx[valid]
+                same = (t[:,None]==t[None,:]).float()/2
+                center = torch.einsum("ij,jkd->ikd",same,v)
+                h = F.normalize(v-center,dim=2).flatten(0,1)
+                adversary = F.cross_entropy(self.domain(1.05*h.detach()-.05*h),rx[valid].repeat_interleave(3))
+            loss = loss+guidance+.15*adversary
+            physical = derivative = zero
+            if arm in ("REPLAY","JOINT","RX","SAFE"):
+                physical = cycle(restored[valid,1],x[valid],kernel,taps,image,quiet)
+                loss = loss+.10*physical
+            if arm in ("TAN","JOINT","RX","SAFE"):
+                derivative,_,_ = tangent(net,samples)
+                loss = loss+.025*derivative
         return loss, torch.stack([loss, loss_wave, ident, signal, positive, pair, swap,
-                                  adversary, guidance, gains[:,3].mean()]).detach()
+                                  adversary, guidance, gains[:,3].mean(), physical, derivative]).detach()

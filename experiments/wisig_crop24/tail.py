@@ -141,5 +141,6 @@ class ResidualChannel:
             parameter_provenance="same_practical_engineering_parameters_not_independent_weak_channel")
         if return_traces:
             return y.astype(np.complex64),meta,dict(pre_agc_signal=signal,pre_agc_noise=noise,
-                propagation_kernel=h,residual_kernel=main_kernel,equalizer_kernel=g)
+                propagation_kernel=h,residual_kernel=main_kernel,equalizer_kernel=g,
+                operator_main=alpha*main_rotation,operator_image=beta*image_rotation)
         return y.astype(np.complex64),meta

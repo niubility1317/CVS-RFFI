@@ -53,16 +53,27 @@ def batches(side, arm, visit, offset=0):
 
 def stream(side, arm, visit, offset):
     iterator = batches(side,arm,visit,offset)
-    def fetch():
+    location = BASE/"pairs"
+    metadata = read(location/"complete.json")
+    check(metadata["side"]==side and metadata["source"]==str(source(side,arm))
+          and metadata["role"]=="L_s" and metadata["cycle"]==2,"hardware bank")
+    block = {}
+    def fetch(j):
         start = time.perf_counter()
         y,t = next(iterator)
-        data = [a.pin_memory() for a in checked(side,y,t)]
+        first = j-j%5
+        if not block or j==first:
+            home = location/f"v{visit}"/f"b{first:04d}"
+            for key in ("pair","kernel","taps","image","quiet"):
+                block[key] = np.load(home/(key+".npy"),mmap_mode="r",allow_pickle=False)
+        extra = [tensor(block[k][j%5]) for k in ("pair","kernel","taps","image","quiet")]
+        data = [a.pin_memory() for a in checked(side,y,t)+extra]
         return data, time.perf_counter()-start
     with ThreadPoolExecutor(1) as pool:
         pending = deque()
         for j in range(offset, BATCHES[side]):
             while len(pending) < min(3,BATCHES[side]-j):
-                pending.append(pool.submit(fetch))
+                pending.append(pool.submit(fetch,j+len(pending)))
             start = time.perf_counter()
             data, decode = pending.popleft().result()
             yield j, data, decode, time.perf_counter()-start
@@ -111,9 +122,13 @@ def fit(side,arm,folder,restart=None):
     torch.manual_seed(SEED)
     net = Training(side,arm).cuda()
     prior = torch.load(BASE/side/"prior.pt",map_location="cpu",weights_only=True)
-    check((prior["side"],prior["cycle"],prior["n"]) == (side,1,BATCHES[side]*40),"wrong prior")
+    check((prior["side"],prior["cycle"],prior["n"]) == (side,2,BATCHES[side]*40),"wrong prior")
     net.teacher.basis.copy_(prior["basis"])
     net.teacher.power.copy_(prior["power"])
+    if arm=="RX":
+        with torch.no_grad():
+            _,sample = guide(net.teacher.basis[:,0].conj()[None].repeat(2,1 if side=="wisig" else 8))
+        net.domain = torch.nn.Linear(sample.shape[1],5,device="cuda")
     opt = torch.optim.AdamW(net.parameters(),lr=.00018,weight_decay=.01,fused=True)
     count = BATCHES[side]
     total = 6*count
@@ -134,12 +149,12 @@ def fit(side,arm,folder,restart=None):
             net.rotation = state["rotation"]
         del state
     params = sum(p.numel() for p in net.teacher.parameters())
-    save(folder/"config.json",dict(run=RUN,side=side,arm=arm,seed=SEED,params=params,cycle=1,
+    save(folder/"config.json",dict(run=RUN,side=side,arm=arm,seed=SEED,params=params,cycle=2,
          bank=str(source(side,arm)),total_steps=total,start_step=step,reader=(2026092701 if side=="wisig" else 2026092702),
          guide=True,query_reads=0,u_tx_reads=0,precision="bf16 autocast, FP32 IQ and loss"))
     clock = time.perf_counter
     stats = np.zeros(4)
-    acc = torch.zeros(10,device="cuda")
+    acc = torch.zeros(12,device="cuda")
     timing = []
     started = last = clock()
     since = step
@@ -187,7 +202,7 @@ def fit(side,arm,folder,restart=None):
     net.eval().requires_grad_(False)
     with (folder/"teacher.pt").open("xb") as file:
         torch.save(dict(side=side,arm=arm,teacher=net.teacher.state_dict()),file)
-    save(folder/"frozen.json",dict(step=step,visit=5,batch=count,cycle=1,query_reads=0,
+    save(folder/"frozen.json",dict(step=step,visit=5,batch=count,cycle=2,query_reads=0,
          seconds=clock()-started,peak_mib=torch.cuda.max_memory_reserved()//2**20,params=params,
          decode_wait_h2d_train_s=stats.tolist(),source=read(folder/"config.json")))
     from validation import validate

@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from common import DATA, N, K, VIEWS, check, read, save
+from common import BASE, DATA, N, K, VIEWS, check, read, save
 from rec_model import distance
 
 
@@ -40,7 +40,7 @@ def episodes(h, tx, rx):
 def fit_probes(net,side,batches,checked):
     # Frozen post-hoc ridge probes use L_s identities and L_s/U_s RX only.
     features, labels, radios, swaps = [],[],[],[]
-    for j,(y,t) in enumerate(batches(side,"BASE",0)):
+    for j,(y,t) in enumerate(batches(side,"REL",0)):
         if j == 96:
             break
         data = checked(side,y,t)
@@ -112,6 +112,11 @@ def validate(net,side,arm,folder,exact,batches,checked,tensor):
                               condition_var=float(code.var(0).sum()),**episodes(torch.cat(features),tx,rx))
             print("SOURCE_V",view,rows[view]["step_accuracy"][-1],flush=True)
     delta = [v["step_accuracy"][-1]-v["step_accuracy"][0] for v in rows.values()]
+    from replay import tangent
+    held = torch.cat([tensor(np.load(f,allow_pickle=False)) for f in sorted((BASE/"pairs/v0").glob("b*/held.npy"))])
+    check(len(held)==256,"held hardware count")
+    measured = torch.stack([torch.stack(tangent(model,v.cuda())) for v in held.split(16)]).mean(0)
     save(folder/"validation.json",dict(arm=arm,side=side,views=rows,swap_self_correct_wrong_zero=swap,
+         held_memory_error_gain_cosine=measured.tolist(),
          clean_delta=delta[0],six_delta=sum(delta[1:])/6,seconds=time.perf_counter()-started,
          peak_mib=torch.cuda.max_memory_reserved()//2**20))

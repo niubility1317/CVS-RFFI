@@ -58,6 +58,10 @@ class Teacher(nn.Module):
         for layer in (self.local, self.spectral, self.filter, self.route):
             nn.init.normal_(layer.weight, std=.001)
             nn.init.zeros_(layer.bias)
+        if arm=="SAFE":
+            self.benefit = nn.Linear(96,1)
+            nn.init.zeros_(self.benefit.weight)
+            nn.init.constant_(self.benefit.bias,1.5)
         self.register_buffer("axis", torch.arange(self.n).float()/1024)
 
         m = 256 if side=="wisig" else 1024
@@ -140,13 +144,21 @@ class Teacher(nn.Module):
         delta = iq(self.spectral(local).float().tanh())
         full = time + gain[:, 2:3]*torch.fft.ifft(freq*delta, norm="ortho")
         amount = gain[:,3:4]
-        if self.arm in ("GUARD","REL","OPEN"):
+        if self.arm not in ("BASE","FRAME","SHRINK"):
             lower, knee = (.012,.035) if self.side=="wisig" else (.0004,.008)
             energy = (noise-lower).clamp_min(0)
             amount = amount*energy/(energy+knee)
         out = unit(x+amount*(full-x))*rotation
-        if self.arm in ("GUARD","REL","OPEN"):
+        if self.arm not in ("BASE","FRAME","SHRINK"):
             out = torch.where(noise<=lower,original,out)
+        if self.arm=="SAFE":
+            benefit = self.benefit(cues).float().sigmoid()
+            # Work in the estimated packet reference frame before interpolation.
+            donor = x*rotation if self.side=="lora" else original
+            out = unit(donor+benefit*(out-donor))
+            if self.side=="lora":
+                out = torch.where(noise<=lower,original,out)
+            gain = torch.cat([gain,benefit],1)
         return out, tuple(t*rotation for t in (y,base,time,full)), gain
 
     def forward(self, x):

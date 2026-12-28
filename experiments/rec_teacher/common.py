@@ -4,8 +4,10 @@ import os
 from pathlib import Path
 
 SIDE = os.environ["REC_SIDE"]
-RUN = {"wisig":"20261228-phase1-pagr-guard-wisig-m6-r01",
+PREVIOUS = {"wisig":"20261228-phase1-pagr-guard-wisig-m6-r01",
        "lora":"20261228-phase1-pagr-guard-lora-m6-r01"}[SIDE]
+RUN = {"wisig":"20261228-phase1-pagr-response-wisig-m6-r01",
+       "lora":"20261228-phase1-pagr-response-lora-m6-r01"}[SIDE]
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"
@@ -15,7 +17,7 @@ CROP = PROJECT/"runs/20261228-phase1-wisig-pgt2-crop24-m6-r01"
 REF = PROJECT/"runs/20261228-phase1-wisig-crop24-cde-m3-r01/E"
 SEED = 2026122817
 SEEDS = (2026092701, 2026092702, 2026092703)
-ARMS = ("BASE","FRAME","SHRINK","GUARD","REL","OPEN")
+ARMS = ("REL","REPLAY","TAN","JOINT","RX","SAFE")
 SIDES = (SIDE,)
 N = {"wisig":256, "lora":8192}
 K = {"wisig":6, "lora":10}
@@ -40,13 +42,13 @@ def save(path, data):
 
 def source(side, arm):
     check(side == SIDE and arm in ARMS,"wrong dataset or candidate")
-    return DATA/"cycle1"/SIDE
+    return PROJECT/"runs"/PREVIOUS/"cycle2"/SIDE
 
 
 def validate_bank(side, arm, folder):
     cfg, done = read(folder/"config.json"), read(folder/"complete.json")
     check(all(done[k] == v for k, v in cfg.items()), "bad completion record")
-    check(cfg["side"] == side and cfg["cycle"] == 1 and cfg["seed"] == 2026122809
+    check(cfg["side"] == side and cfg["cycle"] == 2 and cfg["seed"] == 2026122809
           and cfg.get("design", "cross") == "cross" and folder == source(side,arm)
           and cfg["additional_shift"] == 0 and cfg["crop"] == [24,24+N[side]]
           and cfg["tx_visible_on"] == "L_s" and cfg["query_reads"] == 0

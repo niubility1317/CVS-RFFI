@@ -80,12 +80,13 @@ def states(shared):
 
 
 def jobs():
-    yield "smoke",SIDE,"BASE",[],BASE/SIDE/"smoke.json"
-    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-BASE"],BASE/"cycle2"/SIDE/"complete.json"
+    yield "smoke",SIDE,"REL",[],BASE/SIDE/"smoke.json"
+    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-REL"],BASE/"cycle3"/SIDE/"complete.json"
+    yield "pairs",SIDE,"build",["smoke-"+SIDE+"-REL"],BASE/"pairs"/"complete.json"
     for arm in ARMS:
         for side in SIDES:
             folder = BASE/side/arm
-            yield "fit",side,arm,["smoke-"+side+"-BASE"],folder/"validation.json"
+            yield "fit",side,arm,["pairs-"+side+"-build"],folder/"validation.json"
             key = side+"-"+arm
             yield "predict",side,arm,["fit-"+key],folder/"predicted.json"
             deps = ["predict-"+key]
@@ -116,8 +117,10 @@ def dispatch():
     def need(job):
         stage,side,arm = job[:3]
         key = bucket(stage,side,arm)
-        if stage in ("score","cycle"):
+        if stage in ("score","cycle","pairs"):
             return 0
+        if stage=="predict":
+            return 4300  # same packet widths, same three readers and measured peak <= 348 MiB
         if stage=="smoke":
             return 9000
         if key in peaks:
@@ -147,7 +150,7 @@ def dispatch():
         size = need(job)
         if size is None:
             return
-        if stage in ("score","cycle"):
+        if stage in ("score","cycle","pairs"):
             if sum(r["gpu"] is None for _,r,_ in live.values())>=2:
                 return
             del wait[name]
@@ -185,7 +188,7 @@ def dispatch():
             print("END",name,rc,flush=True)
             publish()
         ready = [(k,j) for k,j in wait.items() if set(j[3]).issubset(done)]
-        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3}[v[1][0]])
+        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"pairs":1,"predict":2,"fit":3}[v[1][0]])
         for name,job in ready:
             if failed:
                 break
@@ -222,7 +225,10 @@ if __name__=="__main__":
         stage,side,arm = sys.argv[1:]
         check((stage,side,arm) in [j[:3] for j in jobs()],"outside registered matrix")
         folder = BASE/side/arm
-        if stage=="cycle":
+        if stage=="pairs":
+            from hardware import build
+            build()
+        elif stage=="cycle":
             from prior import next_cycle
             next_cycle()
         elif stage=="smoke":
