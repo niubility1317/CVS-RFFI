@@ -183,6 +183,7 @@ def score(side,arm,folder):
                 acc,f1=summarize(ty,c,K[side])
                 row=dict(pop=pop,view=view,seed=seed,n=len(ty),raw=100*hit.mean(),reference=100*old.mean(),
                          acc=acc,macro_f1=f1,fix=int((new&~hit).sum()),harm=int((~new&hit).sum()),
+                         parent_fix=int((new&~old).sum()),parent_harm=int((~new&old).sum()),
                          lost_reference_fixes=int((~hit&old&~new).sum()),net=int(new.sum())-int(hit.sum()))
                 rows.append(row)
                 for key,k,idx in subsets:

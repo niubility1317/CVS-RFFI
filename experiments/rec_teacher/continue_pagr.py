@@ -95,7 +95,7 @@ def validate(net,parent,side,arm,folder,exact):
         clean=data["clean"]
         step=48 if side=="wisig" else 16
         for view,raw in zip(VIEWS,[clean,*data["y"].transpose(1,0,2)]):
-            pred,feats,err=[],[],[]
+            pred,feats,base_feats,err=[],[],[],[]
             for i in range(0,len(raw),step):
                 y=tensor(raw[i:i+step]).cuda()
                 x=tensor(clean[i:i+step]).cuda()
@@ -107,12 +107,14 @@ def validate(net,parent,side,arm,folder,exact):
                 check(torch.isfinite(logits).all() and torch.isfinite(h).all(),"invalid source readout")
                 pred.append(logits.argmax(1).reshape(len(order),len(y)).T)
                 feats.append(h[-len(y):])
+                base_feats.append(h[3*len(y):4*len(y)])
                 err.append(torch.stack([distance(v,x) for v in order],1))
             hit=torch.cat(pred)==labels[:,None]
             rows[view]=dict(n=len(tx),step_accuracy=hit.float().mean(0).tolist(),
                  phase_aligned_error=torch.cat(err).mean(0).tolist(),
                  fix=int((hit[:,-1]&~hit[:,0]).sum()),harm=int((~hit[:,-1]&hit[:,0]).sum()),
                  parent_fix=int((hit[:,-1]&~hit[:,3]).sum()),parent_harm=int((~hit[:,-1]&hit[:,3]).sum()),
+                 parent_open_margin=episodes(torch.cat(base_feats),tx,rx)["open_margin"],
                  **episodes(torch.cat(feats),tx,rx))
             print("SOURCE_V",view,rows[view]["step_accuracy"][3:],flush=True)
     values=np.array([d["step_accuracy"] for d in rows.values()])

@@ -63,6 +63,10 @@ def summary(side, data, dest):
                          delta_raw=mean(seeds)-avg(sub,"raw"),delta_ref=mean(seeds)-avg(sub,"reference"))
                 for k in ("fix","harm","net","lost_reference_fixes"):
                     row[k]=sum(int(r[k]) for r in sub)
+                if "parent_fix" in sub[0]:
+                    for key in ("parent_fix","parent_harm"):
+                        row[key]=sum(int(r[key]) for r in sub)
+                    assert abs((row["parent_fix"]-row["parent_harm"])*100/(n*len(sub))-row["delta_ref"])<1e-7
                 assert row["fix"]-row["harm"]==row["net"]
                 assert abs(row["net"]*100/(len(sub)*n)-row["delta_raw"])<1e-7
                 for key in ("rx","tx"):
