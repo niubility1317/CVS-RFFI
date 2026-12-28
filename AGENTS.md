@@ -1,3 +1,7 @@
+## 后续 Phase2 整体时延补偿（2026-12-28）
+
+执行 Phase2 前按 [项目协议](docs/PROJECT_PROTOCOL.md) 和 [数据生成附录](docs/PHASE2_DATA_VALIDATION_APPENDIX.md) 处理接收窗口。生成时统一补偿剩余公共时延，再固定 IQ。当前 WiSig 模拟链补偿 24 点，已对齐的 LoRa 不重复移位。所有方法共用对齐输入，旧未对齐缓存另存保留。Phase1 定稿不改。
+
 ## PAMF 当前方法与对照定义（2026-10-27，用户最新指定）
 
 - 后续未限定PAMF网络采用三视图SIG-TIME（六类完整识别器232993参数）；完整半监督方法为 **Tri-SIG-TIME SSL**，中文“三视图SIG-TIME时序重排半监督学习”，即原版REPL全部机制加固定局部排列[0,5,3,6,2,1,4,7]。论文完整方法简称PAMF。覆盖下方单视图／普通PL默认，定义见 `docs/PAMF_METHOD_DEFINITION_20261027.md` 和 `configs/pamf_current_method.json`。
