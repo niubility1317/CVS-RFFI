@@ -1,0 +1,489 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase1-pagr-guard-wisig-m6-r01",
+  "group_id": "phase1-pagr-guard-wisig",
+  "display_name": "WiSig Main 大教师相位与指纹保护六版本",
+  "description": "同侧从零对照、相位标准化、收缩、低噪声直通、关系方向与轮换留出。固定同侧训练池与三份读出，自动全量七景测试。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAGR",
+    "WiSig Main",
+    "REC",
+    "aligned",
+    "cycle1"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261228-phase1-pagr-replay-control-wisig-lora-m6-r01",
+    "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261228-phase1-wisig-crop24-cde-m3-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "GOAL_RECOVERY.md；单数据集独立发布，独立测试，禁止跨侧数据、权重或选择状态。",
+  "code": {
+    "commit": "2f32461056b835cd32884273c0f87d1ba5baee73",
+    "checkout": "E:/type10-7/code/worktrees/rec_teacher_20261228",
+    "environment": "N607 CVS-RFFI Python 3.10 Torch 2.1.0+cu121, complex64 / bf16 autocast train / fp32 evaluation",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-guard-wisig-m6-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main",
+    "version": "WiSig Main F0 aligned [24,280)",
+    "representation": "complex64 256 at 25 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/cycle1/wisig/source.npz and its same-side role_ids; F0-cross_rx 126000+F0-cross_both 42000 and aligned WiSig ids.npy",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/configs/score__main_split-repl-shuffled_time-3view-s2026092701.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "1080/27000 fixed V"
+    },
+    "train_ratio": 0.1,
+    "capsule_id": null,
+    "split_id": "WiSig Main 392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/validation/wisig/panel.npz; runs/20261228-phase1-wisig-pgt2-crop24-m6-r01/generated.json",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "practical residual post_sync noeq [24,280)"
+  },
+  "permissions": {
+    "regime": "Phase1 source only",
+    "query_use": "Frozen seven views, no adaptation, separate truth-last score",
+    "external_method_exception": null,
+    "claim_scope": "本侧已曝光基准，全量按三读出平均。单恢复器种子，无目标适应。"
+  },
+  "checkpoint": {
+    "initialization": "scratch without historical G; same-side aggregate clean covariance",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092702/source/final_ssdg.pth",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092703/source/final_ssdg.pth"
+    ],
+    "contract_check_ref": "automation_reports/CV-SincNet/20261228-phase1-pagr-teacher-wisig-lora-m28-r02/report.md and paper_main.readers, /home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "provenance_verdict": "F0 Main Tri-SIG-TIME SSL frozen 01 features, 02/03 scoring only. PGT2 E same-window predictions only.",
+    "selection_rule": "Final visit 5 for all; compare only within this dataset using its held-out source V first. No target feedback."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "REC / 20261228-phase1-pagr-guard-wisig-m6-r01",
+    "gpu_policy": "N607 all 0–7 by memory, prefer 4–7, OSR first, measure first matched job; cycle2 CPU nice 12 x 12",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase1-pagr-guard-wisig-m6-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+    "stop_rule": "Stop dispatch on nonzero task exit, incomplete mandatory output, illegal data, collision, wrong freeze/score input, nonfinite loss or launch failure. Preserve live jobs. Never stop on performance."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "finished.json",
+    "wisig/{arm}/teacher.pt",
+    "validation.json",
+    "predictions.npz",
+    "paired.csv",
+    "strata.csv",
+    "scored.json",
+    "cycle2/wisig/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "net",
+      "fix",
+      "harm",
+      "lost_reference_fixes",
+      "six mean",
+      "reader sd",
+      "time",
+      "memory"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "split",
+      "view",
+      "seed",
+      "TX",
+      "RX",
+      "day if applicable"
+    ],
+    "prediction_ref": "wisig/{arm}/predictions.npz",
+    "scorer_ref": "experiments/rec_teacher/evaluation.py score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-BASE",
+      "method": "同窗从零训练对照",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/BASE/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/BASE",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-BASE.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-FRAME",
+      "method": "统一相位与频偏",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/FRAME/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/FRAME",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-FRAME.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-SHRINK",
+      "method": "加同侧协方差收缩",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/SHRINK/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/SHRINK",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-SHRINK.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-GUARD",
+      "method": "加噪声自适应直通",
+      "purpose": "primary",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/GUARD/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/GUARD",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-GUARD.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-REL",
+      "method": "加干净关系与方向保护",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/REL/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/REL",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-REL.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-OPEN",
+      "method": "加轮换留出开放间隔",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/OPEN/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 1, 6 x 1575 steps; 40 physical x 3 per step, 4 L+36 U",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/wisig/OPEN",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/fit-wisig-OPEN.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "wisig-cycle2",
+      "method": "next same-side cycle 2",
+      "purpose": "data",
+      "config_ref": "experiments/rec_teacher/prior.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/cycle2/wisig/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "PAMF Main fixed physical split. Source scheduling and augmentation have independent named streams. No model, support or evaluation.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "cycle2 fresh 6 visits x 3 observations per packet",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/cycle2/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-wisig-m6-r01/logs/cycle-wisig-next.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=wisig /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "source.npz",
+        "clean.npy",
+        "v0..5/",
+        "complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Independent WiSig Main only. No cross-dataset input or checkpoint. Six fits, one CPU data task. No support or resampling on the target."
+  ],
+  "registered_at": "2026-12-28T12:49:17+00:00"
+}
