@@ -1,0 +1,3 @@
+{"at": "2026-12-28T10:56:13+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T10:59:03+00:00", "status": "RUNNING", "note": "VERIFIED。N607 PID 4176853，已核对 CWD、命令、48 个低优先级子进程。日志从 WiSig V 1080 包增长到 LoRa V 600 包和独立重放。未分配 GPU。", "evidence": ["automation_reports/CV-SincNet/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/report.md"], "row_id": null}
+{"at": "2026-12-28T11:20:49+00:00", "status": "ANALYZED", "note": "VERIFIED。6 行构建均已结束，父进程已退出。读回周期 1 的双侧完成记录、分片数和每次遍历首批。独立组与周期 0 每轮记录的物理顺序、排列、场景和噪声键一致。周期 1 与周期 0 同次遍历的噪声键无交集，双侧追加移位均为 0。", "evidence": ["automation_reports/CV-SincNet/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/report.md"], "row_id": null}
