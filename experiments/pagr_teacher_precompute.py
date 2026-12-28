@@ -251,7 +251,7 @@ def prepare(side, args, dest):
     return summary
 
 
-def batches(folder, visit):
+def batches(folder, visit, offset=0):
     """One traversal. Only received is the model input. Everything else is for losses."""
     folder = Path(folder)
     done = json.loads((folder/"complete.json").read_text())
@@ -260,9 +260,11 @@ def batches(folder, visit):
     clean = np.load(folder/"clean.npy", mmap_mode="r", allow_pickle=False)
     with np.load(path/"plan.npz", allow_pickle=False) as p, np.load(folder/"source.npz", allow_pickle=False) as m:
         plan, meta = dict(p), dict(m)
-    for j, ids in enumerate(plan["ids"]):
-        if j % done["shard"] == 0:
-            shard_dir = path/f"b{j:04d}"
+    require(0 <= offset < len(plan["ids"]), "invalid consumed batch offset")
+    for j in range(offset, len(plan["ids"])):
+        ids = plan["ids"][j]
+        if j == offset or j % done["shard"] == 0:
+            shard_dir = path/f"b{j-j % done['shard']:04d}"
             data = {k:np.load(shard_dir/(k+".npy"), mmap_mode="r", allow_pickle=False)
                     for k in ("received", "pre_agc_signal", "physics")}
         perm = plan["permutation"][j]
