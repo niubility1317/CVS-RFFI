@@ -1,0 +1,3 @@
+{"at": "2026-12-28T13:48:30+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T13:52:08+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 119129 的当前目录、命令行及所属进程已核实，实权重无查询检查通过，六行独立训练均已取得 GPU。REL 进程 120297 在卡 4 达 300 步，周期 3 预生成持续推进。GitHub 已读回执行提交，发布归档和编译核对通过。", "evidence": ["automation_reports/CV-SincNet/20261228-phase1-pagr-response-wisig-m6-r01/report.md"], "row_id": null}
+{"at": "2026-12-28T13:52:08+00:00", "status": "ANALYZED", "note": "VERIFIED。实测 37,800 个源锚点、75,600 个正负观测，最大相对信号重放误差 2.67×10⁻¹⁶，耗时 12.63 秒。另有 256 条留出方向。", "evidence": ["automation_reports/CV-SincNet/20261228-phase1-pagr-response-wisig-m6-r01/report.md"], "row_id": "wisig-pairs"}

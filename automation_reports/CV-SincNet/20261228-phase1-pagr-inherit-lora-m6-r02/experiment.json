@@ -1,0 +1,479 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase1-pagr-inherit-lora-m6-r02",
+  "group_id": "phase1-pagr-inherit-lora",
+  "display_name": "LoRa Full PGT2 原权重续调、实谱增益与 DURA 软一致性（正定求解接续）",
+  "description": "以本侧原 PAGR 作零步原点，比较四路增益、末端编辑层的原参数续调、原实增益模块与 DURA 两步 CG 增量。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAGR",
+    "inherited",
+    "real-gain",
+    "DURA-CG",
+    "LoRa Full PGT2"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261228-phase1-pagr-replay-control-wisig-lora-m6-r01",
+    "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261228-phase1-pagr-guard-lora-m6-r01",
+    "20261228-phase1-pagr-response-lora-m6-r01",
+    "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+    "20261228-phase1-pagr-inherit-lora-m6-r01"
+  ],
+  "replaces_run_id": "20261228-phase1-pagr-inherit-lora-m6-r01",
+  "authorization": "用户最新指定在 DURA、实增益及 PAGR 已验证经验上优化。坚持同侧训练测试和数据权重隔离。",
+  "code": {
+    "commit": "9ddf85784b882cf6054ef5a200cdca414619faa2",
+    "checkout": "E:/type10-7/code/worktrees/rec_teacher_20261228",
+    "environment": "N607 CVS-RFFI Python 3.10 PyTorch 2.1.0+cu121, FP32, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-inherit-lora-m6-r02-release"
+  },
+  "data": {
+    "dataset": "LoRa Full",
+    "version": "LoRa full packets v1 [24,8216)",
+    "representation": "complex64 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/cycle3/lora/source.npz and its same-side role_ids; 15 native receivers × 2000 frozen packet permutations",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-path-replay-wisig-lora-m40-r80-independent-scoring/official-labels/official-target.zip",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      0
+    ],
+    "target_days": [],
+    "tx_sets_ref": "31..40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "600/12000 fixed V"
+    },
+    "train_ratio": 0.1,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/validation/lora/panel.npz; runs/20261213-phase1-lora-five-direct-m15-r01/full_iq/complete.json",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "practical full post_sync noeq [24,8216)"
+  },
+  "permissions": {
+    "regime": "Phase1 source only",
+    "query_use": "Frozen seven views, no adaptation, separate truth-last score",
+    "external_method_exception": null,
+    "claim_scope": "本侧已曝光基准，全量按三读出平均。单恢复器种子，无目标适应。"
+  },
+  "checkpoint": {
+    "initialization": "strict inherited LoRa Full PGT2 / 559019 parameters. Additional spectral and CG updates exactly zero at initialization.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/lora/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092701/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092703/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r01/lora/<arm>/resume.pt or completed teacher.pt where verified"
+    ],
+    "contract_check_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/lora/PGT2/frozen.json; /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; automation_reports/CV-SincNet/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/experiment.json; automation_reports/CV-SincNet/20261228-phase1-wisig-crop24-cde-m3-r01/experiment.json",
+    "provenance_verdict": "Matched source roles, parent PGT2 C0 single-stage recipe 4800 steps, 62400 exposures. target_reads=U_label_reads=0. Fixed designated deployment with historical benchmark exposure. Same-side LCF1 on full-length aligned LoRa. No WiSig state or unaligned teacher. Previous owner uses same parent/seed/contract and cycle3 plan. Resume exact optimizer and next step. No official predictions opened by original dispatcher.",
+    "selection_rule": "Freeze each final visit, compare source V against original PAGR on this side only; no target ranking."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "REC / 20261228-phase1-pagr-inherit-lora-m6-r02",
+    "gpu_policy": "N607 4–7 preferred, all 0–7 memory-based shared queue, OSR first. Existing cycle4 job remains under original owner.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase1-pagr-inherit-lora-m6-r02",
+    "launch_command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+    "stop_rule": "Stop dispatch on nonzero task exit, incomplete mandatory output, illegal data, collision, wrong freeze/score input, nonfinite loss or launch failure. Preserve live jobs. Never stop on performance."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "finished.json",
+    "lora/{arm}/teacher.pt",
+    "validation.json",
+    "predictions.npz",
+    "paired.csv",
+    "strata.csv",
+    "scored.json",
+    "lora/PARENT/predictions.npz",
+    "lora/PARENT/predicted.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "net",
+      "fix",
+      "harm",
+      "lost_reference_fixes",
+      "six mean",
+      "reader sd",
+      "time",
+      "memory"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "split",
+      "view",
+      "seed",
+      "TX",
+      "RX",
+      "day if applicable"
+    ],
+    "prediction_ref": "lora/{arm}/predictions.npz",
+    "scorer_ref": "experiments/rec_teacher/evaluation.py score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-GAIN",
+      "method": "原 PAGR 逐包增益续调",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/GAIN/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/GAIN",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-GAIN.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-REAL",
+      "method": "原 PAGR 加实谱增益",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/REAL/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/REAL",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-REAL.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-DURA",
+      "method": "原 PAGR 加 DURA 软一致性",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/DURA/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/DURA",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-DURA.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-JOINT",
+      "method": "增益、实谱与软一致性联合",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/JOINT/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/JOINT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-JOINT.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-READ",
+      "method": "原末端编辑与增益续调",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/READ/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/READ",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-READ.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-ALL",
+      "method": "末端编辑与联合修正",
+      "purpose": "primary",
+      "config_ref": "experiments/rec_teacher/continue_pagr.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/ALL/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "fresh AdamW wd=.0001 warmup 120 cosine floor .05; original adjust ×.15, read ×.035, spectral ×1, CG mixer ×.4",
+      "lr": 0.00035,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "original C0 4800 steps, then cycle 3, 6 visits x 700 updates; 40 clean + 120 observations per step",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/ALL",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/fit-lora-ALL.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-PARENT",
+      "method": "冻结原 PAGR 与更换求解器后的同包对照",
+      "purpose": "baseline",
+      "config_ref": "experiments/rec_teacher/inherited.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/PARENT/predicted.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122201,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "same side native parent seed, fixed observed IQ, no support",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "no fit, 7 views x 3 frozen readers",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/lora/PARENT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-inherit-lora-m6-r02/logs/predict-lora-PARENT.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "predictions.npz",
+        "predicted.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Same registered six continuations. Extra matched solver measurement to separate roundoff. Original cycle4 generator and completed source fits are reused. No new cycle4 or duplicated live row."
+  ],
+  "registered_at": "2026-12-28T14:24:17+00:00"
+}

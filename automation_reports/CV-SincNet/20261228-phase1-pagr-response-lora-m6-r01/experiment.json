@@ -1,0 +1,520 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase1-pagr-response-lora-m6-r01",
+  "group_id": "phase1-pagr-response-lora",
+  "display_name": "LoRa Full 信道重放与硬件微扰保真研究",
+  "description": "独立恢复器比较、同传播同噪声的正负微扰、原位可微物理重放、同 TX 反采集 RX 和逐包收益门控。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAGR",
+    "LoRa Full",
+    "hardware",
+    "replay",
+    "cycle2"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261228-phase1-pagr-replay-control-wisig-lora-m6-r01",
+    "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "20261223-phase1-pgt2-paper-wisig-lora-m20-r01",
+    "20261228-phase1-pagr-guard-lora-m6-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "GOAL_RECOVERY.md；单数据集独立发布，独立测试，禁止跨侧数据、权重或选择状态。",
+  "code": {
+    "commit": "4967855fff406b4bc7564d71cabbb7aa8e01c6bd",
+    "checkout": "E:/type10-7/code/worktrees/rec_teacher_20261228",
+    "environment": "N607 CVS-RFFI Python 3.10 Torch 2.1.0+cu121, complex64 / bf16 autocast train / fp32 evaluation",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-response-lora-m6-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full",
+    "version": "LoRa full packets v1 [24,8216)",
+    "representation": "complex64 8192 at 1 MHz",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-guard-lora-m6-r01/cycle2/lora/source.npz and its same-side role_ids; 15 native receivers × 2000 frozen packet permutations",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261217-phase1-iq-path-replay-wisig-lora-m40-r80-independent-scoring/official-labels/official-target.zip",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [
+      0
+    ],
+    "target_days": [],
+    "tx_sets_ref": "31..40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "600/12000 fixed V"
+    },
+    "train_ratio": 0.1,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/validation/lora/panel.npz; runs/20261213-phase1-lora-five-direct-m15-r01/full_iq/complete.json",
+    "support_query_ref": "Phase1 held receivers, no support",
+    "leo_config_ref": "practical full post_sync noeq [24,8216)"
+  },
+  "permissions": {
+    "regime": "Phase1 source only",
+    "query_use": "Frozen seven views, no adaptation, separate truth-last score",
+    "external_method_exception": null,
+    "claim_scope": "本侧已曝光基准，全量按三读出平均。单恢复器种子，无目标适应。"
+  },
+  "checkpoint": {
+    "initialization": "scratch without historical G; same-side aggregate clean covariance",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092701/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092702/best.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261213-phase1-lora-pamf18-sat-m3-r02/F/pamf-2026092703/best.pt"
+    ],
+    "contract_check_ref": "automation_reports/CV-SincNet/20261228-phase1-pagr-teacher-wisig-lora-m28-r02/report.md and paper_main.readers, /home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "provenance_verdict": "LoRa source E112 scratch 02 frozen features and L class support, 01/03 scoring only. Native PGT2 predictions only.",
+    "selection_rule": "Final visit 5, full evaluation all fixed rows. Screen on held V vs direct and REL only on this side, then held memory response."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "REC / 20261228-phase1-pagr-response-lora-m6-r01",
+    "gpu_policy": "All physical GPU 0-7 by measured margin, prefer 4-7; OSR first, shared locks. CPU next cycle/pairs 40+24 low priority.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase1-pagr-response-lora-m6-r01",
+    "launch_command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+    "stop_rule": "Stop dispatch on nonzero task exit, incomplete mandatory output, illegal data, collision, wrong freeze/score input, nonfinite loss or launch failure. Preserve live jobs. Never stop on performance."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "finished.json",
+    "lora/{arm}/teacher.pt",
+    "validation.json",
+    "predictions.npz",
+    "paired.csv",
+    "strata.csv",
+    "scored.json",
+    "cycle3/lora/complete.json",
+    "pairs/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "net",
+      "fix",
+      "harm",
+      "lost_reference_fixes",
+      "six mean",
+      "reader sd",
+      "time",
+      "memory"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "split",
+      "view",
+      "seed",
+      "TX",
+      "RX",
+      "day if applicable"
+    ],
+    "prediction_ref": "lora/{arm}/predictions.npz",
+    "scorer_ref": "experiments/rec_teacher/evaluation.py score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-REL",
+      "method": "同侧关系与直通基准",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/REL/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/REL",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-REL.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-REPLAY",
+      "method": "增加可微信道重放",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/REPLAY/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/REPLAY",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-REPLAY.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-TAN",
+      "method": "增加微扰差分保护",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/TAN/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/TAN",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-TAN.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-JOINT",
+      "method": "同时重放与差分保护",
+      "purpose": "primary",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/JOINT/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/JOINT",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-JOINT.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-RX",
+      "method": "联合约束加身份特征反采集 RX",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/RX/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/RX",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-RX.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-SAFE",
+      "method": "联合约束加逐包风险回退",
+      "purpose": "ablation",
+      "config_ref": "experiments/rec_teacher/objective.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/SAFE/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": 2026122817,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "无星上支持。官方固定测试观测，读出 2026092701/02/03。模型初始化相同。",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": "AdamW wd=.01, warmup 200, cosine floor .08, clip 1",
+      "lr": 0.00018,
+      "epochs": 6,
+      "fl_rounds": null,
+      "budget_ref": "cycle 2, 6 x 700 steps; 40 physical x 3 per step, 4 L+36 U, 4 matched L finite differences in TAN / JOINT / RX / SAFE",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/lora/SAFE",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/fit-lora-SAFE.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "teacher.pt",
+        "frozen.json",
+        "validation.json",
+        "predicted.json",
+        "paired.csv",
+        "strata.csv",
+        "scored.json"
+      ]
+    },
+    {
+      "row_id": "lora-pairs",
+      "method": "signed controls and exact simulator coefficients",
+      "purpose": "data",
+      "config_ref": "experiments/rec_teacher/hardware.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/pairs/complete.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "PAMF Main fixed physical split. Source scheduling and augmentation have independent named streams. No model, support or evaluation.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "four L per logical batch, view 1; same-noise plus/minus hardware and 256 held directions",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/pairs",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/pairs-lora-build.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "complete.json",
+        "v0..5/b*/pair.npy",
+        "kernel,taps,image,quiet",
+        "v0/b*/held.npy"
+      ]
+    },
+    {
+      "row_id": "lora-cycle3",
+      "method": "next same-side cycle 2",
+      "purpose": "data",
+      "config_ref": "experiments/rec_teacher/prior.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/cycle3/lora/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "PAMF Main fixed physical split. Source scheduling and augmentation have independent named streams. No model, support or evaluation.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "cycle3 fresh 6 visits x 3 observations per packet",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/cycle3/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-response-lora-m6-r01/logs/cycle-lora-next.log",
+      "command": "env OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 REC_SIDE=lora /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -Bu experiments/rec_teacher/dispatch.py",
+      "expected_artifacts": [
+        "config.json",
+        "source.npz",
+        "clean.npy",
+        "v0..5/",
+        "complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only LoRa Full. One independent GPU training and testing run with six rows. Two independent CPU inputs. No cross-dataset weights, priors, data or scoring."
+  ],
+  "registered_at": "2026-12-28T13:48:30+00:00"
+}
