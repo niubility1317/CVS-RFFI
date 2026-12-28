@@ -1,0 +1,7 @@
+{"at": "2026-12-28T05:49:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T05:50:44+00:00", "status": "RUNNING", "note": "N607 PID 3940068，真实权重前向通过，四个 CD 预测进程已写进度。16 份源波形已生成，训练进程 3941066。", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T05:55:12+00:00", "status": "PREDICTIONS_COMPLETE", "note": "C、D 六景预测完整。", "evidence": ["CD/complete.json"], "row_id": "wisig-CD"}
+{"at": "2026-12-28T05:55:12+00:00", "status": "ANALYZED", "note": "C、D 已评分，E 继续。", "evidence": ["CD/scored.json", "CD/per_seed.csv"], "row_id": "wisig-CD"}
+{"at": "2026-12-28T05:55:12+00:00", "status": "RUNNING", "note": "E 完成 16 份源域监督，正在训练。", "evidence": ["experiment.json"], "row_id": "wisig-E"}
+{"at": "2026-12-28T06:25:59+00:00", "status": "PREDICTIONS_COMPLETE", "note": "E 完成训练、校准和六景预测。", "evidence": ["E/complete.json", "E/frozen.json"], "row_id": "wisig-E"}
+{"at": "2026-12-28T06:25:59+00:00", "status": "ANALYZED", "note": "已按两组样本分别核对 A、B、R 全部正确数，并完成 C、D、E 配对分析。", "evidence": ["CD/scored.json", "E/scored.json", "report.md"], "row_id": null}
