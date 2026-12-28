@@ -1,0 +1,199 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01",
+  "group_id": "phase1-pagr-teacher-aligned-pairs",
+  "display_name": "PAGR 大教师双侧源域交叉重放预生成（周期 0）",
+  "description": "提前制作 WiSig 与 LoRa 两套补偿后训练对，完整六次遍历。只使用源 L_s 与 U_s，按物理 ID 对齐。四包共传播、独立传播、随机第三视图。只做 CPU 预计算，无训练、预测、评分或模型加载。",
+  "kind": "data",
+  "stage": "Phase1-data",
+  "aliases": [],
+  "tags": [
+    "PAGR",
+    "LCF1",
+    "WiSig",
+    "LoRa",
+    "replay",
+    "aligned"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "用户要求训练前准备样本和样本对，WiSig 与 LoRa 均使用时延补偿后信号。",
+  "code": {
+    "commit": "597d7edbd0abdb85c3af6220b097b9237d270275",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226/",
+    "environment": "N607 CVS-RFFI CPU numpy; CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig Main + LoRa Full main",
+    "version": "PAMF frozen source roles",
+    "representation": "complex64 after one generation-time crop, 256@25MHz and 8192@1MHz",
+    "contract_ref": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json and releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "role_ids, *_metadata.npz; WiSig storage *_index.npz",
+    "label_map_ref": "L_s_metadata.y; U_s TX hidden; rx_i day_i domain",
+    "source_receivers": [],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "6/10 source TX respectively, five source receivers each",
+    "roles": {
+      "L_s": [
+        6300,
+        2800
+      ],
+      "U_s": [
+        56700,
+        25200
+      ],
+      "V": "excluded IQ"
+    },
+    "train_ratio": 0.1,
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": "unchanged source role handles",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pagr_teacher_precompute.py configs; /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-cde-m3-r01-release/tail.py"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "仅预生成训练输入，零验证或目标 IQ、零模型。"
+  },
+  "checkpoint": {
+    "initialization": "none",
+    "sources": [],
+    "contract_check_ref": null,
+    "provenance_verdict": "no_checkpoint",
+    "selection_rule": "none"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "SCALR / one CPU data builder (user preparation request)",
+    "gpu_policy": "no CUDA; nice 12; 48 processes x 1 CPU thread",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01-release",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01/",
+    "launch_command": "env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 nice -n 12 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -B -u -m experiments.pagr_teacher_precompute --project /home/szu2070436088/2510044040/CV-SincNet --tail-dir /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-cde-m3-r01-release --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01 --seed 2026122809 --cycle 0 --workers 48",
+    "stop_rule": "源索引、TX权限、尺寸、对齐或数值错误、文件冲突或构建异常立即退出。只读其他 owner。"
+  },
+  "expected_artifacts": [
+    "complete.json",
+    "wisig/complete.json",
+    "lora/complete.json",
+    "每侧 clean.npy、source.npz、v0..v5/plan.npz、分片 received、pre_agc_signal、physics"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "observations",
+      "shards",
+      "scene_counts",
+      "seconds",
+      "reordered"
+    ],
+    "dimensions": [
+      "dataset",
+      "visit",
+      "scene"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "wisig paired practical preload",
+      "purpose": "primary",
+      "config_ref": "experiments/pagr_teacher_precompute.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01/wisig/config.json",
+      "data_overrides": {
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "classes": 6,
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "crop": [
+          24,
+          280
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "PAMF Main fixed physical split. Source scheduling and augmentation have independent named streams. No model, support or evaluation.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6 visits x 3 augmented views per source packet, cycle 0",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01-release/precompute.log",
+      "command": "env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 nice -n 12 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -B -u -m experiments.pagr_teacher_precompute --project /home/szu2070436088/2510044040/CV-SincNet --tail-dir /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-cde-m3-r01-release --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01 --seed 2026122809 --cycle 0 --workers 48",
+      "expected_artifacts": [
+        "config.json",
+        "source.npz",
+        "clean.npy",
+        "v0..5/",
+        "complete.json"
+      ]
+    },
+    {
+      "row_id": "lora",
+      "method": "lora paired practical preload",
+      "purpose": "primary",
+      "config_ref": "experiments/pagr_teacher_precompute.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01/lora/config.json",
+      "data_overrides": {
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "classes": 10,
+        "source_days": [
+          0
+        ],
+        "crop": [
+          24,
+          8216
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026122809,
+        "augmentation": 2026122809,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "PAMF Main fixed physical split. Source scheduling and augmentation have independent named streams. No model, support or evaluation.",
+      "k": null,
+      "scenario": "six practical plus native clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "6 visits x 3 augmented views per source packet, cycle 0",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01-release/precompute.log",
+      "command": "env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 nice -n 12 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -B -u -m experiments.pagr_teacher_precompute --project /home/szu2070436088/2510044040/CV-SincNet --tail-dir /home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase1-wisig-crop24-cde-m3-r01-release --output /home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r01 --seed 2026122809 --cycle 0 --workers 48",
+      "expected_artifacts": [
+        "config.json",
+        "source.npz",
+        "clean.npy",
+        "v0..5/",
+        "complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "无目标输入。源域数据工程，模型、优化、支持、评测和 Phase2 胶囊不适用。参考 E 版 tail.py 和 LoRa native_full_view。"
+  ],
+  "registered_at": "2026-12-28T10:23:53+00:00"
+}

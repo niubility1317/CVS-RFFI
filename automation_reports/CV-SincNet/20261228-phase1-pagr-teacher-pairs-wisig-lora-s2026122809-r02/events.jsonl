@@ -1,0 +1,6 @@
+{"at": "2026-12-28T10:26:03+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T10:26:04+00:00", "status": "LOCAL_VERIFIED", "note": "两侧各完成 120 条端到端读写及对齐测试。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T10:26:23+00:00", "status": "LANDED", "note": "单归档完整性比对和 9 文件编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T10:26:54+00:00", "status": "RUNNING", "note": "VERIFIED。PID 4152397，已核对 CWD、命令中的独立输出目录、48 个低优先级 CPU 子进程及无 GPU 进程。日志从 1,083 字节增长到 1,779 字节，WiSig 120 到 500 个分片。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T10:39:19+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。两侧完成文件、分片、配置、源角色映射和读回一致性已核实。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T10:39:19+00:00", "status": "ANALYZED", "note": "VERIFIED。两侧总计 1638000 条不同噪声键的对齐训练观测，全部输入覆盖六景。仅 CPU 样本准备，未启动训练。", "evidence": ["report.md"], "row_id": null}

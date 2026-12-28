@@ -1,0 +1,252 @@
+{
+  "checks": [
+    {
+      "side": "wisig",
+      "source_rows": 63000,
+      "unique_per_visit": true,
+      "rectangles": 9450,
+      "private_scenes_per_source": 6,
+      "third_view": [
+        188509,
+        94282,
+        95209
+      ],
+      "shards_read": 1890,
+      "unhidden_U_TX": 0,
+      "aligned_replays": 6,
+      "max_replay_abs_diff": 0,
+      "shard_bytes": 4677341760,
+      "precompute": {
+        "side": "wisig",
+        "seed": 2026122809,
+        "cycle": 0,
+        "source": "runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0",
+        "source_counts": [
+          6300,
+          56700
+        ],
+        "reordered": {
+          "L_s": 6298,
+          "U_s": 56699
+        },
+        "visits": 6,
+        "batch": 40,
+        "shard": 5,
+        "scenes": [
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "scene_counts": [
+          188758,
+          188739,
+          189157,
+          189476,
+          189088,
+          188782
+        ],
+        "observations": 1134000,
+        "tx_visible_on": "L_s",
+        "query_reads": 0,
+        "width": 256,
+        "crop": [
+          24,
+          280
+        ],
+        "fs_hz": 25000000,
+        "additional_shift": 0,
+        "columns": [
+          "elevation_deg",
+          "output_frequency_hz",
+          "quality_snr_db",
+          "agc_gain_db",
+          "signal_to_added_noise_db",
+          "residual_scale",
+          "lock_code"
+        ],
+        "lock_codes": [
+          "locked",
+          "degraded",
+          "unlocked"
+        ],
+        "extra_codes": [
+          "noise",
+          "session",
+          "fresh"
+        ],
+        "batches": [
+          1575,
+          1575,
+          1575,
+          1575,
+          1575,
+          1575
+        ],
+        "shards": 1890,
+        "seconds": 66.368
+      }
+    },
+    {
+      "side": "lora",
+      "source_rows": 28000,
+      "unique_per_visit": true,
+      "rectangles": 4200,
+      "private_scenes_per_source": 6,
+      "third_view": [
+        84026,
+        42012,
+        41962
+      ],
+      "shards_read": 840,
+      "unhidden_U_TX": 0,
+      "aligned_replays": 6,
+      "max_replay_abs_diff": 0,
+      "shard_bytes": 66074722560,
+      "precompute": {
+        "side": "lora",
+        "seed": 2026122809,
+        "cycle": 0,
+        "source": "releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+        "source_counts": [
+          2800,
+          25200
+        ],
+        "reordered": {
+          "L_s": 0,
+          "U_s": 0
+        },
+        "visits": 6,
+        "batch": 40,
+        "shard": 5,
+        "scenes": [
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "scene_counts": [
+          84249,
+          83874,
+          84214,
+          83880,
+          83977,
+          83806
+        ],
+        "observations": 504000,
+        "tx_visible_on": "L_s",
+        "query_reads": 0,
+        "width": 8192,
+        "crop": [
+          24,
+          8216
+        ],
+        "fs_hz": 1000000,
+        "additional_shift": 0,
+        "columns": [
+          "elevation_deg",
+          "output_frequency_hz",
+          "quality_snr_db",
+          "agc_gain_db",
+          "signal_to_added_noise_db",
+          "residual_scale",
+          "lock_code"
+        ],
+        "lock_codes": [
+          "locked",
+          "degraded",
+          "unlocked"
+        ],
+        "extra_codes": [
+          "noise",
+          "session",
+          "fresh"
+        ],
+        "batches": [
+          700,
+          700,
+          700,
+          700,
+          700,
+          700
+        ],
+        "shards": 840,
+        "seconds": 683.812
+      }
+    }
+  ],
+  "loader_timings": [
+    {
+      "side": "wisig",
+      "first_ms": 32.62481279671192,
+      "mean_next20_ms": 1.0914630722254515,
+      "p95_next20_ms": 2.4153852835297585,
+      "regenerate_120_ms": 357.8644981607795,
+      "all_equal": 120
+    },
+    {
+      "side": "lora",
+      "first_ms": 19.212051294744015,
+      "mean_next20_ms": 6.570198712870479,
+      "p95_next20_ms": 9.508979925885797,
+      "regenerate_120_ms": 4715.45441634953,
+      "all_equal": 120
+    }
+  ],
+  "counts": {
+    "wisig": {
+      "scene_counts": [
+        188758,
+        188739,
+        189157,
+        189476,
+        189088,
+        188782
+      ],
+      "visits": 6,
+      "logical_batches": 9450,
+      "unique_noise_keys": 1134000,
+      "distinct_propagations": 567709,
+      "source_tx_scene_max_spread_pp": 1.0476190476190474,
+      "source_rx_scene_max_spread_pp": 0.2711640211640187,
+      "source_domain_scene_max_spread_pp": 0.6084656084656075,
+      "unlabeled_scene_counts": [
+        169682,
+        169686,
+        170327,
+        170793,
+        170191,
+        169921
+      ]
+    },
+    "lora": {
+      "scene_counts": [
+        84249,
+        83874,
+        84214,
+        83880,
+        83977,
+        83806
+      ],
+      "visits": 6,
+      "logical_batches": 4200,
+      "unique_noise_keys": 504000,
+      "distinct_propagations": 251962,
+      "source_tx_scene_max_spread_pp": 2.996031746031747,
+      "source_rx_scene_max_spread_pp": 0.3888888888888893,
+      "source_domain_scene_max_spread_pp": 0.3888888888888893,
+      "unlabeled_scene_counts": [
+        75871,
+        75684,
+        75698,
+        75456,
+        75421,
+        75470
+      ]
+    }
+  }
+}

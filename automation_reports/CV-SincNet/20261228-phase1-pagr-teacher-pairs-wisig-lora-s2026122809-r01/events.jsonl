@@ -1,0 +1,3 @@
+{"at": "2026-12-28T10:23:53+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T10:24:28+00:00", "status": "LANDED", "note": "VERIFIED。一次归档传输和编译通过，双侧源角色可读。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T10:25:20+00:00", "status": "FAILED", "note": "FAILED。PID 4144840 在 WiSig 分片创建前的 worker 初始化中缺少 sys 导入。核实 PID/目录/命令后仅停止本构建进程。复查同运行进程为 0，旧目录保留。", "evidence": ["report.md"], "row_id": null}
