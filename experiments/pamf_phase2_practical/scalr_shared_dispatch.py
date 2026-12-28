@@ -69,7 +69,7 @@ def launch(config, *, module=MODULE, verify_rows=verify):
         waiting = [dict(path=path, index=i, peak_mib=peak) for i in range(len(cfg['units']))]
         publish()
         # DURA is a new path. Measure one live worker before admitting another.
-        measured = route == 0 or bool(cfg.get("previous_predictions"))
+        measured = (route == 0 and cfg.get("solver")!="pagr_legacy") or bool(cfg.get("previous_predictions"))
         while live or waiting:
             for i, (process, entry) in list(live.items()):
                 status = process.poll()

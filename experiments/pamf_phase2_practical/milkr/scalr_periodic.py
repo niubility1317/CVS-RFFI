@@ -89,7 +89,7 @@ class Bank(band.Bank):
 
     @classmethod
     def fit(cls,h,bank):
-        if h.path not in ('S0Q0','S1Q1') or h.version!=bank.stage or len(h.y)!=len(bank.support):
+        if h.path not in loc.NEIGHBOR_PATHS or h.version!=bank.stage or len(h.y)!=len(bank.support):
             raise ValueError('Mismatched observed support')
         x = bank.support
         g = band.gram(x,x)

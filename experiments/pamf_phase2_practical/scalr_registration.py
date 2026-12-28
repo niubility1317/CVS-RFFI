@@ -30,7 +30,8 @@ class Registration:
         """Initialize B using this receiver's 30 old-class supports and its frozen source rule."""
         if readout in RAW and path!='S0Q0':
             raise ValueError('The readout requires raw received records')
-        if path not in ('S0Q0','S1Q1') or readout not in READOUTS:
+        allowed = scalr_local.NEIGHBOR_PATHS if readout=='neighbor' else ('S0Q0','S1Q1')
+        if path not in allowed or readout not in READOUTS:
             raise ValueError('Unknown registration readout or input path')
         if readout in WAVE:
             mapped = dict(mapped)
@@ -61,6 +62,8 @@ class Registration:
             raise ValueError('Matching pressure correction files required')
         for number in (0,5,10,20):
             h = scalr_local.Step.load(Path(support_dir)/f'local-{number}.npz',heads)
+            if h.path in scalr_local.PAGR_PATHS and readout!='neighbor':
+                raise ValueError('PAGR state requires the R88 readout')
             if readout in RAW and h.path!='S0Q0':
                 raise ValueError('The readout requires raw received records')
             if readout in BUDGETS:
@@ -193,7 +196,13 @@ class Registration:
         signal = np.asarray(iq)
         if signal.shape!=(2,256) or signal.dtype!=np.float32 or not np.isfinite(signal).all():
             raise ValueError('Expected one finite float32 received record shaped (2,256)')
-        if (engine is not None)!=(self.methods[-1].path=='S1Q1'):
+        path = self.methods[-1].path
+        if path in scalr_local.PAGR_PATHS:
+            from .scalr_pagr_legacy import encode
+            columns = head_columns(list(source_classes),list(self.methods[0].names))
+            return self.predict_one(encode(reader,bridge,engine,columns,signal[None],1,
+                                           path=path,include_wave=True))
+        if (engine is not None)!=(path=='S1Q1'):
             raise ValueError('Restoration must match the support path')
         columns = head_columns(list(source_classes),list(self.methods[0].names))
         return self.predict_one(mapping(reader,bridge,engine,columns,signal[None],1,

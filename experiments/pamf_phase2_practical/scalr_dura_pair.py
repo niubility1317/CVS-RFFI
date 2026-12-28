@@ -44,6 +44,11 @@ def scores(state,f):
 
 def predict_arm(cfg,rt,root,u,path,reader,bridge,rule,engine):
     require((path=='S1Q1')==(engine is not None) and path in cfg['arms'],'Wrong IQ route')
+    run_mapped(cfg,rt,root,u,path,reader,bridge,rule,engine,bind,mapping)
+
+
+def run_mapped(cfg,rt,root,u,path,reader,bridge,rule,engine,bind,encode):
+    """One route per registered prefix. The same input adapter maps support and queries."""
     out=task_dir(root,path,u)
     out.mkdir(parents=True,exist_ok=False)
     cap,cid=bind(cfg,rt,root,u)
@@ -61,7 +66,7 @@ def predict_arm(cfg,rt,root,u,path,reader,bridge,rule,engine):
         if not n:
             columns=head_columns(classes,names)
         tic=perf_counter()
-        f=mapping(reader,bridge,engine,columns,task['support_x'][cut:],5,include_wave=True)
+        f=encode(reader,bridge,engine,columns,task['support_x'][cut:],5,include_wave=True)
         feature_s=perf_counter()-tic
         args=names[cut//5:],f,task['support_y'][cut:],task['support_ids'][cut:]
         v=path+'/'+sid
@@ -85,7 +90,7 @@ def predict_arm(cfg,rt,root,u,path,reader,bridge,rule,engine):
     pos=np.full(task['manifest']['received_count'],-1,np.int64)
     pos[terminal]=np.arange(len(terminal))
     tic=perf_counter()
-    features=mapping(reader,bridge,engine,columns,task['query_x'],rt['batch_size'],include_wave=True)
+    features=encode(reader,bridge,engine,columns,task['query_x'],rt['batch_size'],include_wave=True)
     query_s=perf_counter()-tic
     print('FEATURES',u['rx'],path,len(terminal),flush=True)
     for state,row in zip(states,rows,strict=True):
@@ -131,7 +136,7 @@ def predict(config,cfg,rt,root,index):
         require(all(torch.equal(a,b) for a,b in zip(m.state_dict().values(),tensors,strict=True)),'Model changed')
 
 
-def verify(cfg,rt,root):
+def verify(cfg,rt,root,*,bind=bind):
     for u in cfg['units']:
         cap,cid=bind(cfg,rt,root,u)
         for path in cfg['arms']:

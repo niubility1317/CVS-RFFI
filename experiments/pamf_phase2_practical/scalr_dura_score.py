@@ -16,7 +16,7 @@ def rates(y,p,n):
          ('f1','macro_f1'),('floor','class_floor'),('accuracy','accuracy')]})
 
 
-def score(cfg,rt,root):
+def score(cfg,rt,root,*,capsule_root=None,full_route='S1Q1'):
     require(read(root/'predictions_complete.json')['status']=='ALL_PREDICTIONS_FIXED','Unfrozen predictions')
     out=root/'results'
     out.mkdir(exist_ok=False)
@@ -29,7 +29,7 @@ def score(cfg,rt,root):
             labels,scenes,days=(a[k] for k in ('labels','scene_indices','days'))
         initial={}
         for n,sid in zip(cfg['sessions'],u['splits'],strict=True):
-            spec=read(task_dir(root,'capsules',u)/'splits'/(sid+'.json'))
+            spec=read(task_dir(capsule_root or root,'capsules',u)/'splits'/(sid+'.json'))
             pred={}
             for path in cfg['arms']:
                 d=task_dir(root,path,u)
@@ -57,7 +57,7 @@ def score(cfg,rt,root):
                 for i,name in enumerate(spec['registered_classes']):
                     mask=y==i
                     devices.append(dict(**group,tx=name,count=int(mask.sum()),recall=100*float((p[mask]==i).mean())))
-            a,b=pred['S0Q0'],pred['S1Q1']
+            a,b=pred['S0Q0'],pred[full_route]
             for role,mask in [('all',y>=0),('old',y<6),('new',y>=6)]:
                 if mask.any():
                     wins=int(((a!=y)&(b==y)&mask).sum())

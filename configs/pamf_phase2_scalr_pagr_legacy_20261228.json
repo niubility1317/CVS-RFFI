@@ -1,0 +1,145 @@
+{
+  "run_id": "20261228-phase2-scalr-r88-dura-legacy-mix03-s2026092701-r96",
+  "solver": "pagr_legacy",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "paths": [
+    "LEGACY"
+  ],
+  "arms": [
+    "PGT2",
+    "S0Q0",
+    "PGT2_F",
+    "PGT2_W"
+  ],
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "shots": 5,
+  "alignment": {
+    "version": "historical-wisig-residual-uncompensated",
+    "fs_hz": 25000000,
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      0,
+      256
+    ]
+  },
+  "pagr_run": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "scope": "EXPOSED_HISTORICAL_DIAGNOSTIC_ONLY",
+  "units": [
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ]
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ]
+    },
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "S0Q0",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ]
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "S0Q0",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ]
+    },
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2_F",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ]
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2_F",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ]
+    },
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2_W",
+      "splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ]
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "arm": "PGT2_W",
+      "splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ]
+    }
+  ],
+  "expected_peak_mib": [
+    1450
+  ],
+  "reserve_mib": 3072
+}

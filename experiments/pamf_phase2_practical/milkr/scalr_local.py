@@ -16,6 +16,8 @@ from .scalr_decoupled import _compose, _gap, _margin
 ARMS = ('local_rank','local_gap','local_joint','local_history','local_full')
 HELD = ('layer_old0','layer_joint0','layer_old1','layer_joint1')
 OLD = 6
+PAGR_PATHS = ('PGT2','PGT2_F','PGT2_W')
+NEIGHBOR_PATHS = ('S0Q0','S1Q1',*PAGR_PATHS)
 
 
 def blocks(f):
