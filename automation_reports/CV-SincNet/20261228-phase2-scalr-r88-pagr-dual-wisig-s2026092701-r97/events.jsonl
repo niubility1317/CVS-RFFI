@@ -1,0 +1,5 @@
+{"at": "2026-12-28T07:02:06+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-28T07:03:12+00:00", "status": "RUNNING", "note": "VERIFIED。调度 PID 4003452。逐行核对命令、发布目录、物理 GPU UUID、PAMF 与对应 PGT2 的无查询测试及日志。索引、PID、物理卡依次为 0 / 4003471 / GPU 3，1 / 4003958 / GPU 4，2 / 4004041 / GPU 6，3 / 4004124 / GPU 7，4 / 4004207 / GPU 0，5 / 4004305 / GPU 1。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T07:13:55+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两种窗口及六行全部预测冻结，真值仅由后续独立进程读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T07:14:00+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。闭集 80 行及开集 32 行已评分并取回，附逐设备、场景、注册组和配对改判。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-28T07:16:53+00:00", "status": "ANALYZED", "note": "VERIFIED。闭集两窗联合版旧召回 85.35% 和 86.70%，新召回 74.90% 和 76.12%。末轮一致性提高固定误收上限下的正确接收率，前三阶段下降。", "evidence": ["report.md"], "row_id": null}

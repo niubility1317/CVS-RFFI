@@ -1,0 +1,570 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "group_id": "phase2-scalr-dual-pamf",
+  "display_name": "R88 双路 PAMF 融合与一致性拒识 · WiSig 两种接收窗口",
+  "description": "原始 PAMF 与同包 PAGR-Net PAMF 配合原始物理指纹，比较新旧召回与未知拒识。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "R88",
+    "PGT2",
+    "open",
+    "dual"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261228-phase2-scalr-r88-pagr-legacy-mix03-s2026092701-r96",
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested both original and crop24 WiSig with matched PAGR, physical branch always raw and independent OSR panel. N607 OSR priority.",
+  "code": {
+    "commit": "7209962bf443eb80a259724496d6908c4caca947",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release"
+  },
+  "data": {
+    "dataset": "/home/szu2070436088/2510044040/CV-SincNet/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "WiSig eq1 residual/post_sync/noEQ at 25 MHz. Original [0,256) and paired E tail [24,280), 232 common samples verified during generation.",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-1",
+      "14-7",
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX03:1-1",
+      "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX03:14-7",
+      "osr-dev-rx1-20-mix-20261226-v1",
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:1-1",
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:14-7",
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20"
+    ],
+    "split_id": {
+      "legacy-1-1": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ],
+      "legacy-14-7": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ],
+      "legacy-1-20": [
+        "osr-dev-20261226-k5-c6",
+        "osr-dev-20261226-k5-c11",
+        "osr-dev-20261226-k5-c16",
+        "osr-dev-20261226-k5-c26"
+      ],
+      "aligned-1-1": [
+        "9cbd4dd09b456d259fdffdc8",
+        "304daa26771ce879789ae8b6",
+        "2899d4b72661916bdd7ed55c",
+        "df74c68dfb09ca29501d42ed"
+      ],
+      "aligned-14-7": [
+        "4719778b3c94af941c0b80dc",
+        "037e26b1b67d398f10ccd2f1",
+        "79e498e887f33b4a58ba1acd",
+        "2a18807c64f2d92a29ab04db"
+      ],
+      "aligned-1-20": [
+        "osr-crop24-r97-k5-c6",
+        "osr-crop24-r97-k5-c11",
+        "osr-crop24-r97-k5-c16",
+        "osr-crop24-r97-k5-c26"
+      ]
+    },
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "K": [
+        5
+      ],
+      "N": [
+        5,
+        10,
+        20
+      ],
+      "physical_pools": [
+        "P01"
+      ],
+      "episodes": [
+        "MIX03",
+        "OSR"
+      ],
+      "receivers": [
+        "1-1",
+        "14-7",
+        "1-20"
+      ],
+      "model_seeds": [
+        2026092701
+      ],
+      "query": "1-1/14-7 closed natural complement. 1-20 independent fixed OSR 1728 observations. Both windows, no pooling.",
+      "arms": [
+        "raw",
+        "pagr",
+        "mean",
+        "rank",
+        "dual"
+      ],
+      "gates": [
+        "raw",
+        "pagr",
+        "add",
+        "consistent"
+      ]
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "Matched diagnostic panel. Preselected R88 and PGT2 lineages. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION. No formal promotion or retuning."
+  },
+  "checkpoint": {
+    "initialization": "frozen PGT2 WiSig and PAMF same F0; only native source-bridge projection",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092701/source_orbit_cca.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "PGT2 CHECKPOINT_TARGET_CONTAMINATED for formal generalization due to historical development-panel readout selection. Fixed retrospective diagnostics only.",
+    "selection_rule": "Source-fitted frozen PAMF, PGT2 native or E crop24 by window; both C0 4800 fixed steps / 62400 observations no U labels or target fitting. Native projections only, no test-driven choice in this comparison."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "gpu_policy": "2/3 preferred, 0..7 elastic, OSR first, 1450 MiB per task from measured PGT2, 3072 MiB headroom.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "launch_command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual launch --config configs/pamf_phase2_scalr_dual_20261228.json",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "<scope>/<mode>/<rx>/complete.json",
+    "results/verdict.json",
+    "results/summary.csv",
+    "results/open.csv",
+    "results/devices.csv",
+    "results/open_devices.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "old",
+      "new",
+      "H",
+      "loss",
+      "floor",
+      "macro F1",
+      "AUROC",
+      "OSCR",
+      "correct acceptance",
+      "unknown rejection",
+      "paired changes",
+      "timing"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/<scope>/<mode>/<rx>/pred-<n>.npz",
+    "scorer_ref": "experiments.pamf_phase2_practical.scalr_dual_score.score",
+    "primary": "dual vs raw and pagr at 26 classes; consistent vs add under fixed dual nominations",
+    "secondary": "mean and rank controls, raw and recovered gates, per-stage, per-scene, per-device, paired error changes.",
+    "success": "Report all. Seek old recall at least restored and new at least original. Evaluate simultaneous C and R >=90%, B-A <=2pp. No retuning."
+  },
+  "notes": [
+    "Raw IQ in every physical branch. LOO support verification and whole-class removal; no query scores or labels used for fitting or thresholding. Separate offline mapping for the open paired window."
+  ],
+  "rows": [
+    {
+      "row_id": "legacy-RX1-1",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX03:1-1",
+        "split_ids": {
+          "5": [
+            "85e91a92bc39c955c8e97af7",
+            "ae958c57ddf45b54179d01d6",
+            "d4ebbc55735b8377b524f1ca",
+            "f209760dd2f1682710aab8f0"
+          ]
+        },
+        "parent_splits": [
+          "85e91a92bc39c955c8e97af7",
+          "ae958c57ddf45b54179d01d6",
+          "d4ebbc55735b8377b524f1ca",
+          "f209760dd2f1682710aab8f0"
+        ],
+        "window": [
+          0,
+          256
+        ],
+        "pagr_run": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 12143231463214987905,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "legacy-closed",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/closed/legacy/1-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-0.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 0 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    },
+    {
+      "row_id": "legacy-RX14-7",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "20261029-phase2-threepool-episodes-s2026102901-r01:P01:MIX03:14-7",
+        "split_ids": {
+          "5": [
+            "9a484ee9ed166f6d63f03743",
+            "c52ad9b3a0b2ed5301161c0c",
+            "cb47296a527b3030d933ec2b",
+            "81b498ebb33d20819ffec2e0"
+          ]
+        },
+        "parent_splits": [
+          "9a484ee9ed166f6d63f03743",
+          "c52ad9b3a0b2ed5301161c0c",
+          "cb47296a527b3030d933ec2b",
+          "81b498ebb33d20819ffec2e0"
+        ],
+        "window": [
+          0,
+          256
+        ],
+        "pagr_run": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 5756940804402936242,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "legacy-closed",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/closed/legacy/14-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-1.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 1 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    },
+    {
+      "row_id": "legacy-RX1-20",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "osr-dev-rx1-20-mix-20261226-v1",
+        "split_ids": {
+          "5": [
+            "osr-dev-20261226-k5-c6",
+            "osr-dev-20261226-k5-c11",
+            "osr-dev-20261226-k5-c16",
+            "osr-dev-20261226-k5-c26"
+          ]
+        },
+        "parent_splits": [
+          "osr-dev-20261226-k5-c6",
+          "osr-dev-20261226-k5-c11",
+          "osr-dev-20261226-k5-c16",
+          "osr-dev-20261226-k5-c26"
+        ],
+        "window": [
+          0,
+          256
+        ],
+        "pagr_run": "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "legacy-open",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open/legacy/1-20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-2.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 2 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    },
+    {
+      "row_id": "aligned-RX1-1",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:1-1",
+        "split_ids": {
+          "5": [
+            "9cbd4dd09b456d259fdffdc8",
+            "304daa26771ce879789ae8b6",
+            "2899d4b72661916bdd7ed55c",
+            "df74c68dfb09ca29501d42ed"
+          ]
+        },
+        "parent_splits": [
+          "85e91a92bc39c955c8e97af7",
+          "ae958c57ddf45b54179d01d6",
+          "d4ebbc55735b8377b524f1ca",
+          "f209760dd2f1682710aab8f0"
+        ],
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 12143231463214987905,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/closed/aligned/1-1",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-3.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 3 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    },
+    {
+      "row_id": "aligned-RX14-7",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:14-7",
+        "split_ids": {
+          "5": [
+            "4719778b3c94af941c0b80dc",
+            "037e26b1b67d398f10ccd2f1",
+            "79e498e887f33b4a58ba1acd",
+            "2a18807c64f2d92a29ab04db"
+          ]
+        },
+        "parent_splits": [
+          "9a484ee9ed166f6d63f03743",
+          "c52ad9b3a0b2ed5301161c0c",
+          "cb47296a527b3030d933ec2b",
+          "81b498ebb33d20819ffec2e0"
+        ],
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": null,
+        "data": 2026102901,
+        "support": 5756940804402936242,
+        "augmentation": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-closed",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/closed/aligned/14-7",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-4.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 4 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    },
+    {
+      "row_id": "aligned-RX1-20",
+      "method": "R88-dual-PAMF",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_dual_20261228.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97-release/configs/pamf_phase2_scalr_dual_20261228.json",
+      "data_overrides": {
+        "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+        "split_ids": {
+          "5": [
+            "osr-crop24-r97-k5-c6",
+            "osr-crop24-r97-k5-c11",
+            "osr-crop24-r97-k5-c16",
+            "osr-crop24-r97-k5-c26"
+          ]
+        },
+        "parent_splits": [
+          "osr-dev-20261226-k5-c6",
+          "osr-dev-20261226-k5-c11",
+          "osr-dev-20261226-k5-c16",
+          "osr-dev-20261226-k5-c26"
+        ],
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-open",
+      "optimizer": "frozen reader and PGT2, two R88 states, centered KRR 0.1, support-only LDA shrinkage 0.5 and held positive 10th percentile for OSR",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open/aligned/1-20",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/DUAL-5.log",
+      "command": "env CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_dual predict --config configs/pamf_phase2_scalr_dual_20261228.json --index 5 --path DUAL",
+      "expected_artifacts": [
+        "complete.json",
+        "dual-20.npz",
+        "pred-20.npz"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-28T07:02:06+00:00"
+}
