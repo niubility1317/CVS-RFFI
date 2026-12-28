@@ -43,10 +43,9 @@ def checked(side, y, t):
 def batches(side, arm, visit, offset=0):
     bank = source(side,arm)
     validate_bank(side,arm,bank)
-    release = PROJECT/"releases"/(BANK+"-release")
-    for path in (PROJECT/"releases"/(RUN+"-release"),release,release/"code"):
-        if str(path) not in sys.path:
-            sys.path.append(str(path))
+    release = str(PROJECT/"releases"/(RUN+"-release"))
+    if release not in sys.path:
+        sys.path.insert(0,release)
     from experiments.pagr_teacher_precompute import batches as retrieve
     return retrieve(bank,visit,offset)
 

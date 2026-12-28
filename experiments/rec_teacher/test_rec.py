@@ -1,4 +1,5 @@
 import json
+import sys
 import tempfile
 from pathlib import Path
 
@@ -71,6 +72,9 @@ def fixed_bad(path,side):
 
 
 if __name__=="__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from experiments.pagr_teacher_precompute import batches
+    assert "leo_practical.channel" not in sys.modules, "preload shadows registered simulator"
     torch.set_num_threads(3)
     for side in N:
         with tempfile.TemporaryDirectory() as tmp:

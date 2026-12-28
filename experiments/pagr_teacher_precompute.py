@@ -10,8 +10,10 @@ import time
 
 import numpy as np
 
-from experiments.cvs_sixscene_eval.views import SCENES, configuration
-from leo_practical.channel import Config, ChannelStream, normalize_input, receiver_for_session
+# Import generator dependencies only while building. The frozen reader has its own simulator.
+def normalize_input(x):
+    from leo_practical.channel import normalize_input as normalize
+    return normalize(x)
 
 # These are the original PAMF source handles, in their native storage formats.
 SOURCES = {
@@ -150,6 +152,8 @@ def make_plan(side, meta, seed, cycle):
 
 
 def configs(side):
+    from experiments.cvs_sixscene_eval.views import SCENES, configuration
+    from leo_practical.channel import Config
     if side == "wisig":
         return [configuration(v) for v in SCENES]
     return [Config(fs_hz=1_000_000, fc_hz=868_100_000, scenario=v, processing_route="full",
@@ -158,6 +162,7 @@ def configs(side):
 
 
 def render(side, cfg, x, channel, session, noise):
+    from leo_practical.channel import ChannelStream, receiver_for_session
     rx = receiver_for_session(cfg, int(session), "source_replay")
     if side == "wisig":
         from tail import ResidualChannel
@@ -215,6 +220,7 @@ def shard(job):
 
 
 def prepare(side, args, dest):
+    from experiments.cvs_sixscene_eval.views import SCENES
     t0 = time.monotonic()
     dest.mkdir()
     meta, reordered = sources(args.project, side, dest)

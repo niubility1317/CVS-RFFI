@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 
-RUN = "20261228-phase1-pagr-teacher-wisig-lora-m28-r01"
+RUN = "20261228-phase1-pagr-teacher-wisig-lora-m28-r02"
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"
