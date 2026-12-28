@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import multiprocessing as mp
-import os
+import sys
 from pathlib import Path
 import time
 
@@ -176,7 +176,7 @@ def render(side, cfg, x, channel, session, noise):
            LOCKS.index(m["receiver_lock_status"]))
     return y[24:], traces["pre_agc_signal"][24:], aux
 
-def init_worker(folder, side, tail_dir):
+def init_bank(folder, side, tail_dir):
     global BANK, CLEAN, PLANS, SIDE, CFG
     BANK, SIDE, CFG = folder, side, configs(side)
     CLEAN = np.load(folder/"clean.npy", mmap_mode="r", allow_pickle=False)
@@ -186,6 +186,8 @@ def init_worker(folder, side, tail_dir):
             PLANS.append(dict(data))
     if side == "wisig":
         sys.path.insert(0, str(tail_dir))
+        from tail import ResidualChannel
+        require(callable(ResidualChannel), "missing aligned tail")
 
 
 def shard(job):
@@ -234,8 +236,9 @@ def prepare(side, args, dest):
     dump(dest/"config.json", summary)
     print("PLANS_READY", side, json.dumps(summary), flush=True)
     completed = [0]*6
-    with mp.get_context("fork").Pool(args.workers, init_worker,
-                                      (dest, side, args.tail_dir)) as pool:
+    # Fail once in the parent on bad files/imports, before creating any workers.
+    init_bank(dest, side, args.tail_dir)
+    with mp.get_context("fork").Pool(args.workers) as pool:
         for num, (visit, count) in enumerate(pool.imap_unordered(shard, tasks), 1):
             completed[visit] += count
             if num == 1 or num % 20 == 0 or num == len(tasks):
