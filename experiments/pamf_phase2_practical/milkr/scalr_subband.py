@@ -70,7 +70,7 @@ class Bank:
     @classmethod
     def load(cls,file,h):
         with np.load(file,allow_pickle=False) as d:
-            if h.path!='S0Q0' or d['stage'].item()!=h.version or d['weights'].shape[-2:]!=(len(h.y),len(h.names)):
+            if h.path not in ('S0Q0','S1Q1') or d['stage'].item()!=h.version or d['weights'].shape[-2:]!=(len(h.y),len(h.names)):
                 raise ValueError('Wrong local kernel stage')
             s = (parent.Spectral(h.version,(d['phase'],d['amplitude']),d['sw'],d['sb'],d['scale'])
                  if len(h.names)>6 else None)
@@ -104,8 +104,8 @@ def advance(previous,reference,updated,name):
 
 
 def stages(chain,states,f):
-    if not chain or len(states)!=len(chain) or any(h.path!='S0Q0' for h in chain):
-        raise ValueError('Expected a raw registration prefix')
+    if not chain or len(states)!=len(chain) or chain[0].path not in ('S0Q0','S1Q1') or any(h.path!=chain[0].path for h in chain):
+        raise ValueError('Expected one consistent registration path')
     banks,models = zip(*states,strict=True)
     iq = f['observed_iq']
     # Wave.append concatenates immutable samples. Every earlier kernel uses only its own columns.

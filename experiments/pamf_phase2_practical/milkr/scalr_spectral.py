@@ -35,7 +35,7 @@ class Spectral:
 
     @classmethod
     def fit(cls,h,bank):
-        if h.path!='S0Q0' or h.version!=bank.stage or len(h.y)!=len(bank.support):
+        if h.path not in ('S0Q0','S1Q1') or h.version!=bank.stage or len(h.y)!=len(bank.support):
             raise ValueError('A matching raw support bank is required')
         basis = views(bank.support)
         g = gram(basis,basis)
@@ -62,7 +62,7 @@ class Spectral:
     @classmethod
     def load(cls,path,h):
         with np.load(path,allow_pickle=False) as data:
-            if h.path!='S0Q0' or data['stage'].item()!=h.version or len(data['phase'])!=len(h.y):
+            if h.path not in ('S0Q0','S1Q1') or data['stage'].item()!=h.version or len(data['phase'])!=len(h.y):
                 raise ValueError('Mismatched spectral state')
             return cls(h.version,(data['phase'],data['amplitude']),data['weights'],data['bias'],data['scale'])
 

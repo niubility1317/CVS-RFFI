@@ -50,7 +50,7 @@ def capacity(shared, gpu, own):
     return free-reserve
 
 
-def launch(config):
+def launch(config, *, module=MODULE, verify_rows=verify):
     cfg, rt, root = context(config)
     root.mkdir(exist_ok=False)
     shared = Path(rt['project'])/'runtime'/'phase2_gpu'
@@ -59,7 +59,7 @@ def launch(config):
     if queue.exists():
         old = read(queue)
         require(not old['reservations'] and not old['ready'], 'Outstanding SCALR queue')
-    command = [sys.executable, '-u', '-m', MODULE]
+    command = [sys.executable, '-u', '-m', module]
     live, failed, waiting = {}, [], []
     def publish():
         atomic(queue, dict(owner='SCALR', run_id=cfg['run_id'], ready=waiting,
@@ -127,7 +127,7 @@ def launch(config):
                     break
             if live or waiting:
                 time.sleep(2 if live else 15)
-    verify(cfg, rt, root)
+    verify_rows(cfg, rt, root)
     write(root/'predictions_complete.json', dict(status='ALL_PREDICTIONS_FIXED', truth_read=False))
     print('PREDICTIONS_FIXED', flush=True)
     subprocess.run(command+['score','--config',config], check=True, env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))

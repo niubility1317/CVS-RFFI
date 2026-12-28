@@ -9,8 +9,8 @@ from .milkr.prior_fusion import head_columns
 
 BUDGETS = {'revisit':scalr_renew.Bank,'neighbor':scalr_renew.Bank,'align':scalr_renew.Bank,'contrast':scalr_renew.Bank,'reconcile':scalr_renew.Bank,'accord':scalr_renew.Bank,'renew':scalr_renew.Bank,'prism':scalr_prism.Bank,'concord':scalr_concord.Bank,'exchange':scalr_exchange.Bank,'rephase':scalr_rephase.Bank,'quorum':scalr_periodic.Bank,'revision':scalr_periodic.Bank,'periodic':scalr_periodic.Bank,'endorse':scalr_coherent.Bank,'coherent':scalr_coherent.Bank,'cycle':scalr_cycle.Bank,'witness':scalr_witness.Bank,'subband':scalr_subband.Bank,'guard':scalr_spectral.Spectral,'spectral':scalr_spectral.Spectral,'frontier':scalr_frontier.Frontier, 'quantile':scalr_quantile.Budget,
            'survival':scalr_survival.Budget}
-RAW = ('prefix','relative','modulate',*BUDGETS)
-WAVE = ('wave',*RAW)
+RAW = ('prefix','relative','modulate',*(k for k in BUDGETS if k!='neighbor'))
+WAVE = ('wave','neighbor',*RAW)
 PRESSURE = ('pressure','quality',*WAVE)
 READOUTS = ('local_full','cohort','resample','admission',*PRESSURE)
 
