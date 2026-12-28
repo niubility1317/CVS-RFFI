@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import PROJECT, SIDES, save, read, BASE, RUN, ARMS, check
+from common import PROJECT, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -80,23 +80,21 @@ def states(shared):
 
 
 def jobs():
-    for side in SIDES:
-        yield "smoke",side,"G",[],BASE/side/"smoke.json"
-    yield "predict","wisig","E",["smoke-wisig-G"],BASE/"wisig/E/predicted.json"
-    for arm in ("G","B","I","P","X","S","T","R","TR","CT","CR","CTR","F","L"):
+    yield "smoke",SIDE,"BASE",[],BASE/SIDE/"smoke.json"
+    yield "cycle",SIDE,"next",["smoke-"+SIDE+"-BASE"],BASE/"cycle2"/SIDE/"complete.json"
+    for arm in ARMS:
         for side in SIDES:
             folder = BASE/side/arm
-            yield "fit",side,arm,["smoke-"+side+"-G"],folder/"validation.json"
+            yield "fit",side,arm,["smoke-"+side+"-BASE"],folder/"validation.json"
             key = side+"-"+arm
             yield "predict",side,arm,["fit-"+key],folder/"predicted.json"
             deps = ["predict-"+key]
-            if side=="wisig":
-                deps.append("predict-wisig-E")
             yield "score",side,arm,deps,folder/"scored.json"
 
 
 def dispatch():
     import fcntl
+    check(Path.cwd().resolve()==(PROJECT/"releases"/(RUN+"-release")).resolve(),"wrong release")
     BASE.mkdir()
     logs = BASE/"logs"
     logs.mkdir()
@@ -118,15 +116,15 @@ def dispatch():
     def need(job):
         stage,side,arm = job[:3]
         key = bucket(stage,side,arm)
-        if stage=="score":
+        if stage in ("score","cycle"):
             return 0
         if stage=="smoke":
-            return 11000
+            return 9000
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
             return None
-        return 14200
+        return 12700
 
     def publish():
         ready = [dict(task=k,peak_mib=need(job)) for k,job in wait.items()
@@ -149,7 +147,7 @@ def dispatch():
         size = need(job)
         if size is None:
             return
-        if stage=="score":
+        if stage in ("score","cycle"):
             if sum(r["gpu"] is None for _,r,_ in live.values())>=2:
                 return
             del wait[name]
@@ -187,7 +185,7 @@ def dispatch():
             print("END",name,rc,flush=True)
             publish()
         ready = [(k,j) for k,j in wait.items() if set(j[3]).issubset(done)]
-        ready.sort(key=lambda v:{"score":0,"smoke":1,"predict":2,"fit":3}[v[1][0]])
+        ready.sort(key=lambda v:{"score":0,"smoke":1,"cycle":1,"predict":2,"fit":3}[v[1][0]])
         for name,job in ready:
             if failed:
                 break
@@ -214,7 +212,7 @@ def dispatch():
         time.sleep(12)
     if failed or wait:
         raise RuntimeError(failed)
-    save(BASE/"finished.json",dict(run=RUN,rows=len(ARMS)*2,tasks=len(done)))
+    save(BASE/"finished.json",dict(run=RUN,rows=len(ARMS),tasks=len(done)))
 
 
 if __name__=="__main__":
@@ -224,7 +222,10 @@ if __name__=="__main__":
         stage,side,arm = sys.argv[1:]
         check((stage,side,arm) in [j[:3] for j in jobs()],"outside registered matrix")
         folder = BASE/side/arm
-        if stage=="smoke":
+        if stage=="cycle":
+            from prior import next_cycle
+            next_cycle()
+        elif stage=="smoke":
             from train import smoke
             smoke(side,arm,BASE/side)
         elif stage=="fit":

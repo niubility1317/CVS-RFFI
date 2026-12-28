@@ -106,10 +106,10 @@ def predict(side,arm,folder):
          b1_median_ms=float(np.median(times)),b1_p95_ms=float(np.percentile(times,95))))
 
 
-def fixed(folder,side,arm,groups,views):
+def fixed(folder,side,arm,groups,views,run_id=RUN):
     cfg = read(folder/"predicted.json")
     check((cfg["run"],cfg["side"],cfg["arm"],tuple(cfg["seeds"]),cfg["truth_read"]) ==
-          (RUN,side,arm,SEEDS,False),"wrong predictions")
+          (run_id,side,arm,SEEDS,False),"wrong predictions")
     with np.load(folder/"predictions.npz",allow_pickle=False) as f:
         if side=="wisig":
             check(np.array_equal(f["ids"],np.load(CROP/"ids.npy")),"prediction order")
@@ -150,7 +150,9 @@ def score(side,arm,folder):
         groups={"main":168000}
     pred=fixed(folder,side,arm,groups,VIEWS)
     if side=="wisig":
-        e=fixed(BASE/side/"E",side,"E",groups,("clean",))
+        old=CROP.parent/"20261228-phase1-pagr-teacher-wisig-lora-m28-r02"/side/"E"
+        check(read(old/"predicted.json")["run"]==old.parents[1].name,"E provenance")
+        e=fixed(old,side,"E",groups,("clean",),old.parents[1].name)
         _,_,ids=sc.frozen(plan.ROOT/"wisig/main",side,"main",GROUPS,plan)
         check(np.array_equal(np.concatenate(list(ids.values())),np.load(CROP/"ids.npy")),"wrong baseline IDs")
         prior,direct=[],[]

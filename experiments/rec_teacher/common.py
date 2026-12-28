@@ -1,8 +1,11 @@
 import json
 import sys
+import os
 from pathlib import Path
 
-RUN = "20261228-phase1-pagr-teacher-wisig-lora-m28-r02"
+SIDE = os.environ["REC_SIDE"]
+RUN = {"wisig":"20261228-phase1-pagr-guard-wisig-m6-r01",
+       "lora":"20261228-phase1-pagr-guard-lora-m6-r01"}[SIDE]
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"
@@ -12,8 +15,8 @@ CROP = PROJECT/"runs/20261228-phase1-wisig-pgt2-crop24-m6-r01"
 REF = PROJECT/"runs/20261228-phase1-wisig-crop24-cde-m3-r01/E"
 SEED = 2026122817
 SEEDS = (2026092701, 2026092702, 2026092703)
-ARMS = ("I", "B", "P", "X", "S", "T", "R", "TR", "CT", "CR", "CTR", "F", "L", "G")
-SIDES = ("wisig", "lora")
+ARMS = ("BASE","FRAME","SHRINK","GUARD","REL","OPEN")
+SIDES = (SIDE,)
 N = {"wisig":256, "lora":8192}
 K = {"wisig":6, "lora":10}
 BATCHES = {"wisig":1575, "lora":700}
@@ -36,14 +39,15 @@ def save(path, data):
 
 
 def source(side, arm):
-    return (DATA/"independent" if arm == "I" else PROJECT/"runs"/BANK)/side
+    check(side == SIDE and arm in ARMS,"wrong dataset or candidate")
+    return DATA/"cycle1"/SIDE
 
 
 def validate_bank(side, arm, folder):
     cfg, done = read(folder/"config.json"), read(folder/"complete.json")
     check(all(done[k] == v for k, v in cfg.items()), "bad completion record")
-    check(cfg["side"] == side and cfg["cycle"] == 0 and cfg["seed"] == 2026122809
-          and cfg.get("design", "cross") == ("independent" if arm == "I" else "cross")
+    check(cfg["side"] == side and cfg["cycle"] == 1 and cfg["seed"] == 2026122809
+          and cfg.get("design", "cross") == "cross" and folder == source(side,arm)
           and cfg["additional_shift"] == 0 and cfg["crop"] == [24,24+N[side]]
           and cfg["tx_visible_on"] == "L_s" and cfg["query_reads"] == 0
           and cfg["source_counts"] == [BATCHES[side]*4,BATCHES[side]*36]
@@ -52,6 +56,7 @@ def validate_bank(side, arm, folder):
 
 
 def reader_api(side):
+    check(side == SIDE,"cross-dataset reader")
     sys.path.insert(0, str(PAPER))
     import pgt2_paper as plan
     plan.policy()

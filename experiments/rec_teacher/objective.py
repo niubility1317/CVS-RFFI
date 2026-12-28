@@ -1,3 +1,4 @@
+from itertools import combinations
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -29,33 +30,42 @@ def geometry(out, clean, tx):
     return F.smooth_l1_loss(rel, torch.zeros_like(rel)) + F.relu(.02 + hi - lo).mean()
 
 
-class Discriminator(nn.Module):
-    def __init__(self, n):
-        super().__init__()
-        self.inner = nn.Linear(64,128)
-        self.out = nn.Linear(128,n)
-
-    def forward(self, code, target, confusion):
-        if not confusion:
-            # Identity forward, negative encoder gradient, normal discriminator gradient.
-            z = 1.04*code.detach()-.04*code
-            return F.cross_entropy(self.out(F.silu(self.inner(z))), target)
-        pred = self.out(F.silu(self.inner(code.detach())))
-        h = F.silu(F.linear(code,self.inner.weight.detach(),self.inner.bias.detach()))
-        logits = F.linear(h,self.out.weight.detach(),self.out.bias.detach()).float()
-        # Both source margins are balanced by design, including RX on all source packets.
-        return F.cross_entropy(pred,target) - .04*F.log_softmax(logits,1).mean()
-
-
 class Training(nn.Module):
     def __init__(self, side, arm, **kwargs):
         super().__init__()
-        self.teacher = Teacher(side, **kwargs)
-        self.tx_head = Discriminator(K[side])
-        self.rx_head = Discriminator(5)
+        self.teacher = Teacher(side, arm=arm, **kwargs)
         self.physical = nn.Linear(64,3)
         self.arm = arm
         self.side = side
+
+    def reset_support(self):
+        # The visit is a permutation. Previous supports cannot reappear as this visit's queries.
+        self.support = [[] for _ in range(K[self.side])]
+        self.rotation = 0
+
+    def open_margin(self,query,clean,labels):
+        known = [i for i,rows in enumerate(self.support) if len(rows)==5]
+        loss = query.new_zeros(())
+        if len(known)==K[self.side]:
+            pairs = list(combinations(known,2))
+            a,b = pairs[self.rotation%len(pairs)]
+            self.rotation += 1
+            centers = F.normalize(torch.stack([torch.stack(g).mean(0) for g in self.support]),dim=1)
+            y = labels.repeat_interleave(3)
+            q = F.normalize(query,dim=1)
+            d = 1-q@centers.T
+            pos = d.gather(1,y[:,None]).squeeze(1)
+            drop = (y==a)|(y==b)
+            mask = torch.zeros_like(d,dtype=torch.bool)
+            mask[:,[a,b]] = True
+            nearest = d.masked_fill(mask,4.).amin(1)
+            neg = d.masked_fill(mask | F.one_hot(y,K[self.side]).bool(),4.).amin(1)
+            base = 1-F.normalize(clean,dim=1)@centers.T
+            radius = base.gather(1,labels[:,None]).flatten().repeat_interleave(3)
+            loss = torch.where(drop,F.relu(.04+radius-nearest),F.relu(.04+pos-neg)).mean()
+        for t,h in zip(labels.tolist(),clean.detach()):
+            self.support[t] = (self.support[t]+[h.clone()])[-5:]
+        return loss
 
     def forward(self, batch, guide=None):
         y, x, inverse, tx, rx, phy = batch
@@ -75,44 +85,43 @@ class Training(nn.Module):
         loss = loss_wave+.4*ident+.12*local+.02*signal
         zero = loss.new_zeros(())
         positive = pair = swap = adversary = guidance = zero
-        if arm not in ("I","B"):
-            positive = geometry(restored,x,tx)
-            loss = loss+.04*positive
-        if arm not in ("I","B","P"):
-            pair = distance(restored[:,0],restored[:,1]).mean()
-            loss = loss+.1*pair
-        if arm not in ("I","B","P","X"):
-            shared = inverse[::3]
-            packed = tuple(t.index_select(0,shared) for t in ctx)
-            # Swap opposite members symmetrically within each random group of four.
-            exchanged = packed[4].view(10,4,-1).roll(2,1).reshape(40,-1)
-            other = net.decode(packed, exchanged)[0]
-            swap = distance(other,x).mean()+.025*F.mse_loss(packed[4].float(),exchanged.float())
-            loss = loss+.2*swap
-        if arm in ("T","R","TR","CT","CR","CTR"):
-            confusion = arm.startswith("C")
-            if "T" in arm:
-                valid = tx >= 0
-                adversary = adversary+self.tx_head(code[valid].flatten(0,1),tx[valid].repeat_interleave(3),confusion)
-            if "R" in arm:
-                adversary = adversary+self.rx_head(code.flatten(0,1),rx.repeat_interleave(3),confusion)
-            loss = loss+.15*adversary
-        if arm in ("F","L","G"):
-            with torch.autocast("cuda",enabled=False):
-                valid = tx >= 0
-                use = restored if arm != "L" else restored[valid]
-                logits, feats = guide(use.flatten(0,1))
-                if arm in ("F","G"):
-                    with torch.no_grad():
-                        _, clean_f = guide(x)
-                    guidance = guidance+.15*(1-F.cosine_similarity(feats,clean_f.repeat_interleave(3,0))).mean()
-                if arm in ("L","G"):
-                    a = logits.reshape(-1,3,K[self.side])
-                    a = (a[valid] if arm == "G" else a).flatten(0,1)
-                    truth = tx[valid].repeat_interleave(3)
-                    one = F.one_hot(truth, K[self.side]).bool()
-                    margin = a.gather(1,truth[:,None]).squeeze(1)-a.masked_fill(one,-1e6).amax(1)
-                    guidance = guidance+.015*F.cross_entropy(a,truth)+.003*F.relu(1-margin).mean()
-                loss = loss+guidance
+        positive = geometry(restored,x,tx)
+        loss = loss+.04*positive
+        pair = distance(restored[:,0],restored[:,1]).mean()
+        loss = loss+.1*pair
+        shared = inverse[::3]
+        packed = tuple(t.index_select(0,shared) for t in ctx)
+        # Swap opposite members symmetrically within each random group of four.
+        exchanged = packed[4].view(10,4,-1).roll(2,1).reshape(40,-1)
+        other = net.decode(packed, exchanged)[0]
+        swap = distance(other,x).mean()+.025*F.mse_loss(packed[4].float(),exchanged.float())
+        loss = loss+.2*swap
+        with torch.autocast("cuda",enabled=False):
+            valid = tx>=0
+            logits,feats = guide(restored.flatten(0,1))
+            with torch.no_grad():
+                _,clean_f = guide(x)
+            anchors = clean_f.repeat_interleave(3,0)
+            guidance = .15*(1-F.cosine_similarity(feats,anchors)).mean()
+            if self.side=="lora":
+                a = logits.reshape(40,3,K[self.side])[valid].flatten(0,1)
+                truth = tx[valid].repeat_interleave(3)
+                one = F.one_hot(truth,K[self.side]).bool()
+                margin = a.gather(1,truth[:,None]).squeeze(1)-a.masked_fill(one,-1e6).amax(1)
+                guidance = guidance+.015*F.cross_entropy(a,truth)+.003*F.relu(1-margin).mean()
+            if arm in ("REL","OPEN"):
+                q = F.normalize(feats,dim=1)
+                a = F.normalize(anchors,dim=1)
+                d0 = (1-a@a.T).clamp_min(0)
+                d1 = (1-q@q.T).clamp_min(0)
+                # Match relative distances. Unlabeled pairs carry no identity sign.
+                rel = ((d1+.02)/(d0+.02)).log()
+                _,clean_out = guide(z[120:])
+                guidance = guidance+.12*F.smooth_l1_loss(rel,torch.zeros_like(rel)) + .18*(
+                    1-F.cosine_similarity(clean_out,clean_f)).mean()
+            if arm=="OPEN":
+                vector = feats.reshape(40,3,-1)[valid].flatten(0,1)
+                guidance = guidance+.25*self.open_margin(vector,clean_f[valid],tx[valid])
+            loss = loss+guidance
         return loss, torch.stack([loss, loss_wave, ident, signal, positive, pair, swap,
                                   adversary, guidance, gains[:,3].mean()]).detach()

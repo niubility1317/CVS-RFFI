@@ -40,7 +40,7 @@ def episodes(h, tx, rx):
 def fit_probes(net,side,batches,checked):
     # Frozen post-hoc ridge probes use L_s identities and L_s/U_s RX only.
     features, labels, radios, swaps = [],[],[],[]
-    for j,(y,t) in enumerate(batches(side,"B",0)):
+    for j,(y,t) in enumerate(batches(side,"BASE",0)):
         if j == 96:
             break
         data = checked(side,y,t)

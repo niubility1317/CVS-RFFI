@@ -6,9 +6,10 @@ from collections import deque
 
 import numpy as np
 import torch
+from prior import source_prior
 from torch.nn import functional as F
 
-from common import (PROJECT, BANK, SEED, BATCHES, N, K, RUN, DATA, check, read,
+from common import (PROJECT, BASE, BANK, SEED, BATCHES, N, K, RUN, DATA, check, read,
                     save, source, validate_bank, reader_api)
 from rec_model import unit, distance
 from objective import Training
@@ -89,6 +90,7 @@ def smoke(side, arm, folder):
     check(official.shape == logits.shape == (4,K[side]) and torch.isfinite(official).all(), "reader")
     grad, = torch.autograd.grad(logits.square().mean()+h.square().mean(),x)
     check(torch.isfinite(grad).all() and grad.abs().max()>0, "bad guidance gradient")
+    source_prior()
     print("SOURCE_SMOKE_PASS",side,"query=0",float((official-logits).abs().mean()),flush=True)
     save(folder/"smoke.json",dict(side=side,query_reads=0,status="PASS"))
 
@@ -96,7 +98,8 @@ def smoke(side, arm, folder):
 def checkpoint(folder,net,opt,steps):
     tmp = folder/"resume.tmp"
     torch.save(dict(net=net.state_dict(),optimizer=opt.state_dict(),steps=steps,
-                    rng=torch.get_rng_state(),cuda=torch.cuda.get_rng_state()),tmp)
+                    rng=torch.get_rng_state(),cuda=torch.cuda.get_rng_state(),
+                    support=getattr(net,"support",[]),rotation=getattr(net,"rotation",0)),tmp)
     tmp.replace(folder/"resume.pt")
 
 
@@ -107,6 +110,10 @@ def fit(side,arm,folder,restart=None):
     guide, exact = guidance(reader_api(side),side)
     torch.manual_seed(SEED)
     net = Training(side,arm).cuda()
+    prior = torch.load(BASE/side/"prior.pt",map_location="cpu",weights_only=True)
+    check((prior["side"],prior["cycle"],prior["n"]) == (side,1,BATCHES[side]*40),"wrong prior")
+    net.teacher.basis.copy_(prior["basis"])
+    net.teacher.power.copy_(prior["power"])
     opt = torch.optim.AdamW(net.parameters(),lr=.00018,weight_decay=.01,fused=True)
     count = BATCHES[side]
     total = 6*count
@@ -122,11 +129,14 @@ def fit(side,arm,folder,restart=None):
         torch.set_rng_state(state["rng"])
         torch.cuda.set_rng_state(state["cuda"])
         step = state["steps"]
+        if arm=="OPEN" and step%count:
+            net.support = [[x.cuda() for x in rows] for rows in state["support"]]
+            net.rotation = state["rotation"]
         del state
     params = sum(p.numel() for p in net.teacher.parameters())
-    save(folder/"config.json",dict(run=RUN,side=side,arm=arm,seed=SEED,params=params,cycle=0,
+    save(folder/"config.json",dict(run=RUN,side=side,arm=arm,seed=SEED,params=params,cycle=1,
          bank=str(source(side,arm)),total_steps=total,start_step=step,reader=(2026092701 if side=="wisig" else 2026092702),
-         guide=arm in ("F","L","G"),query_reads=0,u_tx_reads=0,precision="bf16 autocast, FP32 IQ and loss"))
+         guide=True,query_reads=0,u_tx_reads=0,precision="bf16 autocast, FP32 IQ and loss"))
     clock = time.perf_counter
     stats = np.zeros(4)
     acc = torch.zeros(10,device="cuda")
@@ -134,6 +144,8 @@ def fit(side,arm,folder,restart=None):
     started = last = clock()
     since = step
     for visit in range(step//count,6):
+        if arm=="OPEN" and not step%count:
+            net.reset_support()
         for j, cpu, decode, wait in stream(side,arm,visit,step%count):
             lr = .00018*min(1.,(step+1)/200)*(.08+.92*.5*(1+math.cos(math.pi*step/total)))
             opt.param_groups[0]["lr"] = lr
@@ -174,8 +186,8 @@ def fit(side,arm,folder,restart=None):
     check(step == total,"missing visits")
     net.eval().requires_grad_(False)
     with (folder/"teacher.pt").open("xb") as file:
-        torch.save(dict(side=side,teacher=net.teacher.state_dict()),file)
-    save(folder/"frozen.json",dict(step=step,visit=5,batch=count,cycle=0,query_reads=0,
+        torch.save(dict(side=side,arm=arm,teacher=net.teacher.state_dict()),file)
+    save(folder/"frozen.json",dict(step=step,visit=5,batch=count,cycle=1,query_reads=0,
          seconds=clock()-started,peak_mib=torch.cuda.max_memory_reserved()//2**20,params=params,
          decode_wait_h2d_train_s=stats.tolist(),source=read(folder/"config.json")))
     from validation import validate
