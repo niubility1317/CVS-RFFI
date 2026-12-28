@@ -1,0 +1,327 @@
+[
+  {
+    "scope": "synthetic_only",
+    "seed": 20261228,
+    "cycle": 0,
+    "schedule": {
+      "anchor_slots": 63000,
+      "labeled_slots": 6300,
+      "visits": 6,
+      "observations": 1134000,
+      "labeled_blocks": 9450,
+      "shared_and_private_and_fresh_draws": 566809,
+      "extra": {
+        "noise": 189034,
+        "session": 94657,
+        "fresh": 94309
+      },
+      "all_scenes_by_slot": 63000,
+      "scene_counts": {
+        "practical_high": 187669,
+        "practical_mid": 188834,
+        "practical_low_suburban": 188883,
+        "practical_high_urban": 188801,
+        "practical_mid_urban": 189787,
+        "practical_low_urban": 190026
+      },
+      "max_scene_spread_tx_pp": 1.0634920634920637,
+      "max_scene_spread_rx_L_pp": 0.7231040564373903
+    },
+    "physical_checks": {
+      "blocks": 144,
+      "primary_renders": 1728,
+      "perturbation_renders": 288,
+      "ideal_edit_difference_ratio": {
+        "overall_p10_p50_p90": [
+          0.04149501180360543,
+          0.08737321933480896,
+          0.5590570097787833
+        ],
+        "scene_medians": {
+          "practical_high": 0.0661967785040267,
+          "practical_mid": 0.08018544009362502,
+          "practical_low_suburban": 0.08170848345244842,
+          "practical_high_urban": 0.08559625439838936,
+          "practical_mid_urban": 0.09396528886170231,
+          "practical_low_urban": 0.24171473276566907
+        }
+      },
+      "exact_rechecks": 144,
+      "checks": {
+        "fresh": 152,
+        "noise": 310,
+        "session": 114
+      },
+      "states": {
+        "LOS": 1220,
+        "BLOCKED": 352,
+        "PARTIAL": 156
+      },
+      "locks": {
+        "locked": 1331,
+        "degraded": 177,
+        "unlocked": 220
+      }
+    }
+  },
+  {
+    "scope": "synthetic_only",
+    "seed": 20261229,
+    "cycle": 0,
+    "schedule": {
+      "anchor_slots": 63000,
+      "labeled_slots": 6300,
+      "visits": 6,
+      "observations": 1134000,
+      "labeled_blocks": 9450,
+      "shared_and_private_and_fresh_draws": 567969,
+      "extra": {
+        "noise": 188189,
+        "session": 94342,
+        "fresh": 95469
+      },
+      "all_scenes_by_slot": 63000,
+      "scene_counts": {
+        "practical_high": 188899,
+        "practical_mid": 189347,
+        "practical_low_suburban": 189879,
+        "practical_high_urban": 188478,
+        "practical_mid_urban": 189203,
+        "practical_low_urban": 188194
+      },
+      "max_scene_spread_tx_pp": 1.2962962962962954,
+      "max_scene_spread_rx_L_pp": 1.6490299823633174
+    },
+    "physical_checks": {
+      "blocks": 144,
+      "primary_renders": 1728,
+      "perturbation_renders": 288,
+      "ideal_edit_difference_ratio": {
+        "overall_p10_p50_p90": [
+          0.042155693899410485,
+          0.07864970142894685,
+          0.4906468373246837
+        ],
+        "scene_medians": {
+          "practical_high": 0.059375187711447425,
+          "practical_mid": 0.06721011629895453,
+          "practical_low_suburban": 0.0844819517991642,
+          "practical_high_urban": 0.06385525619029953,
+          "practical_mid_urban": 0.14838925420395777,
+          "practical_low_urban": 0.11347369207454347
+        }
+      },
+      "exact_rechecks": 144,
+      "checks": {
+        "noise": 284,
+        "session": 155,
+        "fresh": 137
+      },
+      "states": {
+        "LOS": 1212,
+        "PARTIAL": 197,
+        "BLOCKED": 319
+      },
+      "locks": {
+        "locked": 1348,
+        "unlocked": 209,
+        "degraded": 171
+      }
+    }
+  },
+  {
+    "scope": "synthetic_only",
+    "seed": 20261230,
+    "cycle": 0,
+    "schedule": {
+      "anchor_slots": 63000,
+      "labeled_slots": 6300,
+      "visits": 6,
+      "observations": 1134000,
+      "labeled_blocks": 9450,
+      "shared_and_private_and_fresh_draws": 567404,
+      "extra": {
+        "noise": 188872,
+        "session": 94224,
+        "fresh": 94904
+      },
+      "all_scenes_by_slot": 63000,
+      "scene_counts": {
+        "practical_high": 188708,
+        "practical_mid": 189500,
+        "practical_low_suburban": 188628,
+        "practical_high_urban": 188836,
+        "practical_mid_urban": 188603,
+        "practical_low_urban": 189725
+      },
+      "max_scene_spread_tx_pp": 1.1005291005291018,
+      "max_scene_spread_rx_L_pp": 1.0582010582010581
+    },
+    "physical_checks": {
+      "blocks": 144,
+      "primary_renders": 1728,
+      "perturbation_renders": 288,
+      "ideal_edit_difference_ratio": {
+        "overall_p10_p50_p90": [
+          0.04163687423200634,
+          0.08947193208659543,
+          0.6241479462284325
+        ],
+        "scene_medians": {
+          "practical_high": 0.07537598496326471,
+          "practical_mid": 0.08568572369718067,
+          "practical_low_suburban": 0.06493000261530404,
+          "practical_high_urban": 0.0667978808327815,
+          "practical_mid_urban": 0.21402804429083724,
+          "practical_low_urban": 0.48252718397063177
+        }
+      },
+      "exact_rechecks": 144,
+      "checks": {
+        "noise": 283,
+        "session": 151,
+        "fresh": 142
+      },
+      "states": {
+        "LOS": 1174,
+        "BLOCKED": 352,
+        "PARTIAL": 202
+      },
+      "locks": {
+        "locked": 1332,
+        "degraded": 176,
+        "unlocked": 220
+      }
+    }
+  },
+  {
+    "scope": "synthetic_only",
+    "seed": 20261231,
+    "cycle": 0,
+    "schedule": {
+      "anchor_slots": 63000,
+      "labeled_slots": 6300,
+      "visits": 6,
+      "observations": 1134000,
+      "labeled_blocks": 9450,
+      "shared_and_private_and_fresh_draws": 566791,
+      "extra": {
+        "noise": 188674,
+        "session": 95035,
+        "fresh": 94291
+      },
+      "all_scenes_by_slot": 63000,
+      "scene_counts": {
+        "practical_high": 189132,
+        "practical_mid": 189004,
+        "practical_low_suburban": 190377,
+        "practical_high_urban": 188995,
+        "practical_mid_urban": 187118,
+        "practical_low_urban": 189374
+      },
+      "max_scene_spread_tx_pp": 1.0423280423280445,
+      "max_scene_spread_rx_L_pp": 0.9744268077601426
+    },
+    "physical_checks": {
+      "blocks": 144,
+      "primary_renders": 1728,
+      "perturbation_renders": 288,
+      "ideal_edit_difference_ratio": {
+        "overall_p10_p50_p90": [
+          0.03663103633134259,
+          0.08016502752229845,
+          0.5917411285955447
+        ],
+        "scene_medians": {
+          "practical_high": 0.06706127760824984,
+          "practical_mid": 0.07089443168353812,
+          "practical_low_suburban": 0.07722485935975305,
+          "practical_high_urban": 0.06997481726483745,
+          "practical_mid_urban": 0.11162434391962484,
+          "practical_low_urban": 0.3050353126988058
+        }
+      },
+      "exact_rechecks": 144,
+      "checks": {
+        "session": 126,
+        "noise": 307,
+        "fresh": 143
+      },
+      "states": {
+        "LOS": 1228,
+        "PARTIAL": 154,
+        "BLOCKED": 346
+      },
+      "locks": {
+        "locked": 1317,
+        "degraded": 185,
+        "unlocked": 226
+      }
+    }
+  },
+  {
+    "scope": "synthetic_only",
+    "seed": 20261232,
+    "cycle": 0,
+    "schedule": {
+      "anchor_slots": 63000,
+      "labeled_slots": 6300,
+      "visits": 6,
+      "observations": 1134000,
+      "labeled_blocks": 9450,
+      "shared_and_private_and_fresh_draws": 566858,
+      "extra": {
+        "noise": 189131,
+        "session": 94511,
+        "fresh": 94358
+      },
+      "all_scenes_by_slot": 63000,
+      "scene_counts": {
+        "practical_high": 189072,
+        "practical_mid": 189575,
+        "practical_low_suburban": 188650,
+        "practical_high_urban": 188256,
+        "practical_mid_urban": 189504,
+        "practical_low_urban": 188943
+      },
+      "max_scene_spread_tx_pp": 0.9999999999999981,
+      "max_scene_spread_rx_L_pp": 1.1067019400352733
+    },
+    "physical_checks": {
+      "blocks": 144,
+      "primary_renders": 1728,
+      "perturbation_renders": 288,
+      "ideal_edit_difference_ratio": {
+        "overall_p10_p50_p90": [
+          0.04105150552852578,
+          0.08147655657961314,
+          0.4714214851996601
+        ],
+        "scene_medians": {
+          "practical_high": 0.056939447919770875,
+          "practical_mid": 0.0664213201979397,
+          "practical_low_suburban": 0.07088119223075759,
+          "practical_high_urban": 0.07808066301569172,
+          "practical_mid_urban": 0.12359431816536179,
+          "practical_low_urban": 0.4407038314824486
+        }
+      },
+      "exact_rechecks": 144,
+      "checks": {
+        "fresh": 138,
+        "noise": 287,
+        "session": 151
+      },
+      "states": {
+        "LOS": 1215,
+        "BLOCKED": 328,
+        "PARTIAL": 185
+      },
+      "locks": {
+        "locked": 1352,
+        "unlocked": 203,
+        "degraded": 173
+      }
+    }
+  }
+]
