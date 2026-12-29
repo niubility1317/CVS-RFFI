@@ -1,5 +1,4 @@
 """N607 line-owned queue. No persistent SSH, no cross-owner process control."""
-import fcntl
 import os
 import subprocess
 import sys
@@ -23,6 +22,22 @@ def devices():
     return card, apps
 
 
+PROC = Path('/proc')
+
+
+def ended_paused_job(queue, entry):
+    # A suspended queue may still have real running jobs. Only a confirmed
+    # defunct PID releases its future peak. The live memory reading still applies.
+    pid = entry.get('pid')
+    if not queue.get('paused') or not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        stat = (PROC/str(pid)/'stat').read_text()
+    except FileNotFoundError:
+        return True
+    return stat.rsplit(') ',1)[-1].startswith('Z ')
+
+
 def capacity(shared, gpu, own):
     cards, apps = devices()
     key, free = cards[gpu]
@@ -42,7 +57,7 @@ def capacity(shared, gpu, own):
         if state.stem.lower().startswith('osr') and (data.get('ready') or data.get('ready_tasks')):
             reserve = max(reserve, int(data.get('peak_mib', data.get('expected_peak_mib', 8192))))
         for entry in data.get('reservations', []):
-            if int(entry['gpu']) == gpu:
+            if int(entry['gpu']) == gpu and not ended_paused_job(data, entry):
                 free -= max(0, entry['peak_mib']-apps.get((key, entry.get('pid')), 0))
     for entry in own:
         if entry['gpu'] == gpu:
@@ -51,6 +66,7 @@ def capacity(shared, gpu, own):
 
 
 def launch(config, *, module=MODULE, verify_rows=verify):
+    import fcntl
     cfg, rt, root = context(config)
     root.mkdir(exist_ok=False)
     shared = Path(rt['project'])/'runtime'/'phase2_gpu'
