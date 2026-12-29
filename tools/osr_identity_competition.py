@@ -25,6 +25,7 @@ AGGREGATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r142"
 DIFFICULTY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r143"
 RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
+TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -709,6 +710,26 @@ def support_directions(fields,record):
 
 
 
+def axis_changes(n,y,table,actual,arms,p):
+    direct=table[:,:,arms.index("conditional")]
+    mapped=table[:,:,arms.index("isometry")]
+    error=float(np.max(abs(direct-mapped)))
+    assert error<1.e-6
+    control=actual[:,arms.index("locked_conditional")]>=0
+    assert np.array_equal(control,actual[:,arms.index("locked_isometry")]>=0)
+    for key in ("locked_fisher","locked_tangent","locked_blend","locked_tangent_fisher",
+                "locked_radial","locked_scrambled","locked_fisher_moved",
+                "locked_fisher_union","locked_tangent_union"):
+        accept=actual[:,arms.index(key)]>=0
+        reference="locked_mean_other" if key.endswith("union") else "locked_conditional"
+        original=actual[:,arms.index(reference)]>=0
+        for label,group in (("hit",y==p),("miss",(y<n)&(y!=p)),("unknown",y>=n)):
+            yield dict(n=n,arm=key,control=reference,role=label,count=int(group.sum()),max_error=error,
+                old=int((group&original).sum()),new=int((group&accept).sum()),
+                gained=int((group&~original&accept).sum()),lost=int((group&original&~accept).sum()))
+
+
+
 def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
     table,actual,_,p=frames[n]
     cols=("raw_drift","raw_leak","raw_ratio","restored_drift","restored_leak","restored_ratio")
@@ -723,6 +744,11 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
         names=("conditional","precision","query_weight","support_weight","population","moved",
                "inverted","raw_weight","restored_weight","shrunk","shrunk_moved","energy",
                "locked_conditional","locked_precision","locked_mean_other","locked_precision_union")
+    if "fisher" in arms:
+        names=("conditional","tangent","radial","phase_plane","tangent_moved","whiten","fisher",
+               "uncorrected","trace_only","orientation","fisher_moved","scrambled","tangent_fisher",
+               "radial_fisher","blend","locked_conditional","locked_fisher","locked_tangent",
+               "locked_mean_other","locked_fisher_union","locked_tangent_union")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -884,6 +910,17 @@ def main(run=RUN):
                ("raw_weight","restored_weight"),("shrunk","conditional"),("shrunk","shrunk_moved"),
                ("shrunk","energy"),("locked_precision","locked_conditional"),("locked_precision","locked_moved"),
                ("locked_precision","locked_population"),("locked_precision_union","locked_mean_other"))
+    if run==TANGENT:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],axis_changes=[])
+        pairs=(("fisher","conditional"),("fisher","uncorrected"),("fisher","whiten"),
+               ("fisher","fisher_moved"),("fisher","scrambled"),("fisher","trace_only"),
+               ("fisher","orientation"),("tangent","conditional"),("tangent","radial"),
+               ("tangent","phase_plane"),("tangent","tangent_moved"),("tangent_fisher","tangent"),
+               ("locked_fisher","locked_conditional"),("locked_fisher","locked_fisher_moved"),
+               ("locked_fisher","locked_scrambled"),("locked_tangent","locked_conditional"),
+               ("locked_tangent","locked_tangent_moved"),("locked_blend","locked_conditional"),
+               ("locked_fisher_union","locked_mean_other"),("locked_tangent_union","locked_mean_other"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -971,8 +1008,10 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION):
+        if run in (RELIABILITY,PRECISION,TANGENT):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
+            if run==TANGENT:
+                outcome["axis_changes"].extend(axis_changes(n,y,table,actual,arms,nominated))
             if run==PRECISION:
                 with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
                     assert f["names"].tolist()==names
@@ -981,7 +1020,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -991,5 +1030,6 @@ if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
-           ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION}
+           ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
+           ("r146",):TANGENT}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
