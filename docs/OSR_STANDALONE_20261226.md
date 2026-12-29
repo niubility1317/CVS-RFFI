@@ -2327,3 +2327,9 @@ rank_gate_verifier.Bank，版本 osr-rank-cap-f0-c8-v1。沿用 R204 的登记�
 [分类头与秩](../experiments/osr/initial_head_verifier.py) · [联测入口](../experiments/osr/aligned_initial_head.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r208/report.md)
 
 initial_head_verifier.Bank，版本 osr-original-head-c8-f0-crop24-v1。encode(reader, iq, device, batch) 在原有原生视图之外同一次提取 8×6 默认头输出。verify(observation, name, margin, space=capsule, method="consensus") 仅对初始六台额外取秩上限。传入的 margin 是 locked_clipped。四期状态共 6206004 字节，不更换默认。
+
+## R209　冻结头的列差投影
+
+[判别子空间](../experiments/osr/old_space_verifier.py) · [联测入口](../experiments/osr/aligned_old_space.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/report.md)
+
+old_space_verifier.Bank，版本 osr-old-head-subspace-f0-crop24-v1。encode 在 R208 同次原生观测上补充单位向量探针得到的类间差投影。verify(observation, name, margin, space=capsule, method="ratio") 仅对六个原始名字按判别分量与中心化剩余分量的长度比做低尾软修正。四期状态共 6585916 字节，不更换默认。

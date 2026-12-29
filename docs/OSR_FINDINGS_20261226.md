@@ -1729,3 +1729,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 原路冻结 PAMF 六类默认头八相一致性秩只约束六个原始名字。PAGR 相对 R204 在初期少误收 41 条固定未知和 74 条未来设备，但少接对 22/288。四期至少误收一次的固定未知由 324 降至 297，全程合格由 216 增至 224。软修正损失 4/288，至少误收一次仅少 3 条，全程合格增加 3 条。后续 20 台的逐名余量完全保留。
 
 主版 PAGR 四期 AUROC 为 79.43%、76.94%、74.48%、72.65%，DURA 为 77.18%、74.44%、71.91%、72.95%。主项初始额外正确损失超过 2 个百分点，P0、P1 未过。
+
+## R209　冻结分类头的差值可重建，长度的可分性有限
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/compare.html) · [几何核验](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/results/space_groups.csv) · [注册历程](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/results/chronology.csv)
+
+原始六类头输出去均值后，投影重建最大差 3.67×10⁻⁷。判别方向长度相对剩余方向的初始 AUROC 为 55.63%，用登记中心确定方向的对照为 67.17%。PAGR 主版相对 R204 初始只少收 1 条固定未知和 1 条未来设备，四期至少误收一次仍为 324 条，全程合格 216 条。后续应估计方向对登记观测噪声的敏感度。
+
+主版 PAGR 四期 AUROC 为 83.60%、79.18%、75.68%、73.43%，DURA 为 80.14%、75.35%、72.34%、73.34%。P0 和 P1 未过。
