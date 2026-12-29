@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+ASSIGNMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r162"
 ANCHORS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r161"
 PAGR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r160"
 FACTORIZED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r159"
@@ -1287,6 +1288,24 @@ def recovery_pairs(frames,arms,ids,y,day,scene):
     return stats
 
 
+def fixed_direct(y,n,linear,signal):
+    """Compare within narrow direct-score differences. Count equally across observed device pairs."""
+    pos,neg=y<n,y>=n
+    i,a=np.unique(y[pos],return_inverse=True)
+    j,b=np.unique(y[neg],return_inverse=True)
+    cell=(a[:,None]*len(j)+b[None]).ravel()
+    near=(abs(linear[pos,None]-linear[None,neg])<=.25).ravel()
+    count=np.bincount(cell[near],minlength=len(i)*len(j))
+    used=count>0
+    def compare(s):
+        delta=(s[pos,None]-s[None,neg]).ravel()
+        credit=(delta>0)+.5*(delta==0)
+        total=np.bincount(cell[near],weights=credit[near],minlength=len(count))
+        return float((total[used]/count[used]).mean()) if used.any() else None
+    return dict(pairs=int(near.sum()),total=len(near),devices=int(used.sum()),possible=len(count),
+                direct=compare(linear),residual=compare(signal),combined=compare(linear+signal))
+
+
 def insertion_pairs(frames,arms,y,day,scene,seed):
     """Jointly score two frontends, matching subjects and nominations within every contrast."""
     out=dict(admission=[],admission_auc=[])
@@ -1298,7 +1317,8 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
         old=0
         for n in SIZES:
             _,table,_,p=frames[n]
-            main=prefix+"birth_incumbent"
+            conditional="birth_conditional" in arms
+            main=prefix+("birth_conditional" if conditional else "birth_incumbent")
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1328,6 +1348,13 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                          (main,prefix+"always_incumbent"),(main,prefix+"birth_shifted")]
             stand=[(prefix+"incumbent",prefix+k) for k in
                    ("retained","shifted","all_rivals","direct","uncentered","cross_view","first_six")]
+            if conditional:
+                comparisons=[(main,prefix+k) for k in ("locked_clipped","birth_incumbent","birth_direct",
+                             "birth_cycle_cond","birth_cos_cond","always_conditional","old_conditional")]
+                stand=[(prefix+a,prefix+b) for a,b in (("joint_lr","six_lr"),("conditional","cycle_cond"),
+                       ("conditional","cos_cond"),("conditional","scalar_cond"),("dot","exchangeable"),
+                       ("paired_z","independent"),("paired_z","cyclic"),("incumbent","direct"),
+                       ("conditional","null_cond"),("six_lr","direct"))]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
             enrolled_hit=(p==y)&(y>=old)
@@ -1341,6 +1368,10 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                         continue
                     meta=dict(n=n,frontend=side,subset=tag,role=role,pos=int((group&(y<n)).sum()),
                               neg=int((group&(y>=n)).sum()))
+                    if conditional and role!="all":
+                        raw=table[group,arms.index(prefix+"six_lr")]
+                        extra=table[group,arms.index(prefix+"conditional")]
+                        out.setdefault("fixed_direct",[]).append(dict(**meta,**fixed_direct(y[group],n,raw,extra)))
                     def measure(name):
                         return panel_auc(y[group],n,table[group,arms.index(name)])
                     for arm,control in tests:
@@ -1386,6 +1417,8 @@ def main(run=RUN,*,flow=False):
     assert np.array_equal(np.bincount(y),np.full(36,48)) and len(set(day))==2
     if run==ANCHORS:
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),161)
+    if run==ASSIGNMENT:
+        return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==PAGR:
         return recovery_pairs(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
     if flow:
@@ -1779,7 +1812,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r161"]:
+    if sys.argv[1:]==["r162"]:
+        print(json.dumps(main(ASSIGNMENT),allow_nan=False))
+    elif sys.argv[1:]==["r161"]:
         print(json.dumps(main(ANCHORS),allow_nan=False))
     elif sys.argv[1:]==["r160"]:
         print(json.dumps(main(PAGR),allow_nan=False))
