@@ -2043,3 +2043,9 @@ N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当�
 [核心算法](../experiments/osr/complement_verifier.py) · [统一加载](../experiments/osr/aligned_complement.py) · [实验记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r165/report.md)
 
 模型类 complement_verifier.Bank，状态版本 osr-complement-v1，实验分支 birth_span_guard。register 使用每台五条的六路登记核，保存归一化精度向量及缩放后的法方程矩阵。verify 对单个当前包计算去列正则残差，缓解 R163 在新身份刚加入时的负项。两个前端的输入合同、对照和重建流程同 R161。使用 R165 的 osr/state-{n}.npz 配 R160 及 osr/dura-state-{n}.npz 配 R159/R127，每侧四期首尾候选共 64 次调用通过。末轮附加状态 78070 字节。原通用基线保持。
+
+## R166　三状态混合概率
+
+[核心判据](../experiments/osr/three_state_verifier.py) · [实验入口](../experiments/osr/aligned_three_state.py) · [配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r166/report.md)
+
+使用 three_state_verifier.Bank，版本 osr-three-state-v1，研究规则 birth_mixture。接口延续 R161，三种提名策略的三组均值与协方差从每个前缀的支持估计。只在全名预测冻结后绑定真实提名。独立模型采用已知、未知各半的比较先验，输出并非已验证的真实先验概率。核心 posterior 的最后一维依次为已知正确、已知错名、未知。首尾两名四规则和两种前端共 64 次单包验证通过。当前侧末轮附加状态 28212 字节。R166 目录下当前侧与历史侧各自加载对应的 state-{n}.npz 或 dura-state-{n}.npz，上游分别配 R160 或 R159/R127。默认通用工作点保持。

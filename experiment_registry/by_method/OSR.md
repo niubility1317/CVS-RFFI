@@ -177,3 +177,4 @@
 |R163 模拟提名选择与六路判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r163/report.md)|
 |R164 分开选择和复核库内备选身份 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r164/report.md)|
 |R165 去除提名后的解释量与响应分解 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r165/report.md)|
+|R166 正确提名、已知错名与未知的混合判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r166/report.md)|
