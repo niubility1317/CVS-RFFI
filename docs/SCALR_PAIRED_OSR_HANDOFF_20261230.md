@@ -151,3 +151,20 @@ result = roster_handoff(item, verifier_scores, classes=verifier_classes,
 | `roster_raw_paired` | R88 | R117、R114 的双路提名 |
 
 R116 共识首选在两条 R114 同名时用 R114，存在分歧时用同一物理包的 R107 提名。核验分只在当前包的候选中比较。每套验证器单独计算，保持该验证器的原门限。分类及拒识均不更新参数。
+
+## R122 双名通过后换名
+
+沿用 R117 的单包加载方式和 R119 的同名核验表。与 R119 比较分数大小的规则分开。只检查原提名和建议提名是否分别通过各自的零门限。
+
+```python
+from experiments.pamf_phase2_practical.scalr_verified_choice import confirmed_handoff
+
+result = confirmed_handoff(item, verifier_scores, classes=verifier_classes,
+                           split_id=sid, policy="hold_consensus")
+```
+
+- `hold_consensus` 保留 R88 的接收决定。若也通过 R116 共识提名的验证，就使用该名称，否则保留 R88。R116 共识为 R114 两路同名时取该名称，有分歧时采用 R107。
+- `hold_latest` 改为检验 R117 双路与直通的共识，分歧时同样采用 R107。`hold_paired` 和 `hold_direct` 分别直接提议 R117 双路或 R117 直通的首选。三者均沿用 R88 成员分数。
+- `hold_selective` 沿用 R116 分歧时加验 R88 的成员判定，允许换为核验通过的 R117 共识名称。
+
+每个方案固定原接收集合。只在两个名称都通过时换名。被拒包返回 `identity=None`。该接口的 `identity_score` 可以低于 `membership_score`，接收时两者都通过。多门限分析必须在每个门限重新决定换名。若门限为 h，原分和建议分分别为 s、t，接收条件为 s≥h，换名条件为 min(s,t)≥h。整条 OSCR 曲线由 s 处的原正确量和 min(s,t) 处的正确量差合并得到，分数相同的事件一起处理。

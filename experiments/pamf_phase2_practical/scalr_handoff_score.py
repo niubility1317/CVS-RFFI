@@ -2,9 +2,29 @@
 import numpy as np
 from .io import read,write,require
 from .scalr_shared_score import csv_file
-from .scalr_dual_score import os_metrics
+from .scalr_dual_score import os_metrics,weights
 from .scalr_transfer_score import open_bounds
-from .scalr_verified_choice import ROSTER_ANCHORS
+from .scalr_verified_choice import ROSTER_ANCHORS,CONDITIONAL
+
+
+def switching_curve(y,size,base,proposal,s,t):
+    """At threshold h, first accept s>=h. Switch only when min(s,t)>=h as well."""
+    known=y<size
+    k,u=weights(y,known),weights(y,~known)
+    a=(base==y).astype(float)
+    b=(proposal==y).astype(float)
+    # Observing the switch threshold changes correct mass, never membership.
+    events=np.r_[s,np.minimum(s,t)]
+    order=np.argsort(-events,kind='stable')
+    ends=np.r_[np.diff(events[order])!=0,True]
+    def curve(v,w):
+        return np.r_[0.,np.cumsum(np.r_[v,w][order])[ends]]
+    zero=np.zeros(len(s))
+    good=curve(k*a,k*(b-a))
+    far,accept=curve(u,zero),curve(k,zero)
+    area=100*float(np.diff(far)@(.5*(good[:-1]+good[1:])))
+    feasible=(accept>=.9-1.e-12)&(good>=k@b-.02-1.e-12)
+    return dict(OSCR=area,A_at10=100*max(good[far<=.1+1.e-12]),max_R=100*(1-min(far[feasible])))
 
 
 def score(cfg,root):
@@ -21,6 +41,8 @@ def score(cfg,root):
     if 'originals' in cfg['arms']:
         controls.extend(['originals','orig_direct','route_selective','route_strict','route_agreement',
                          'roster_prefix','roster_raw_direct'])
+    if 'hold_consensus' in cfg['arms']:
+        controls.extend(['latest_agreement','latest_selective','latest_strict','hold_consensus'])
     for tag in cfg['verifiers']:
         prior={}
         for n in cfg['sessions']:
@@ -42,7 +64,15 @@ def score(cfg,root):
                 take=s[key]>=0
                 hit=decision==y
                 good=take&hit
-                scores.append(dict(meta,**os_metrics(y,size,decision,s[key]),**open_bounds(y,size,decision,s[key])))
+                values=os_metrics(y,size,decision,s[key])
+                if key in CONDITIONAL:
+                    base,other=CONDITIONAL[key]
+                    require(np.array_equal(s[key],s[base]) and np.array_equal(decision,
+                            np.where((s[base]>=0)&(s[other]>=0),p[other],p[base])),'Bad switch')
+                    values.update(switching_curve(y,size,p[base],p[other],s[base],s[other]))
+                else:
+                    values.update(open_bounds(y,size,decision,s[key]))
+                scores.append(dict(meta,**values))
                 for label,mask in roles_by_mask.items():
                     if mask.any():
                         roles.append(dict(meta,group=label,count=int(mask.sum()),received=int(take[mask].sum()),

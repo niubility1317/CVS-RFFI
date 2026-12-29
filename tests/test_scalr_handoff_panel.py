@@ -138,3 +138,63 @@ def test_roster_replay_holds_membership_and_exact_single_packet():
         roster_handoff(obj,table[-1],classes=labels,split_id='mismatch')
     with pytest.raises(ValueError):
         roster_handoff(obj,table[-1],classes=labels[::-1],split_id='trial')
+
+
+def test_switching_curve_including_ties_matches_every_threshold():
+    from experiments.pamf_phase2_practical.scalr_handoff_score import switching_curve
+    from experiments.pamf_phase2_practical.scalr_dual_score import weights
+    y=np.array([0,0,1,1,1,2,2,3])
+    raw=np.array([1,0,1,0,1,0,1,0])
+    proposal=np.array([0,1,0,1,1,1,0,0])
+    s=np.array([2,1,3,2,2,2,1,-1.])
+    t=np.array([1,0,-1,2,1,0,2,-2.])
+    x=switching_curve(y,2,raw,proposal,s,t)
+    k,u=weights(y,y<2),weights(y,y>=2)
+    points=[]
+    for h in [np.inf,*sorted(set(s)|set(t),reverse=True)]:
+        allow=s>=h
+        winner=np.where(allow&(t>=h),proposal,raw)
+        points.append([u@allow,k@(allow&(winner==y)),k@allow])
+    far,good,accepted=np.asarray(points).T
+    actual=100*np.diff(far)@((good[:-1]+good[1:])/2)
+    assert x['OSCR']==pytest.approx(actual)
+    assert x['A_at10']==pytest.approx(100*max(good[far<=.1]))
+    assert x['max_R']==pytest.approx(100*(1-min(far[(accepted>=.9)&(good>=good[-1]-.02)])))
+
+
+def test_confirmed_handoff_exact_anchor_and_same_packet():
+    from experiments.pamf_phase2_practical.scalr_verified_choice import (
+        CONDITIONAL,confirmed_handoff,verified_routes)
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_confirmed_handoff_20261230.json').read_text())
+    panel.check(cfg)
+    for field in ('space','arm','run_id'):
+        changed=copy.deepcopy(cfg)
+        changed['verifiers']['R224'][field]='mismatch'
+        with pytest.raises(ValueError):
+            panel.check(changed)
+    rng=np.random.default_rng(119)
+    table=rng.normal(size=(24,11))
+    table[0]=1.
+    nominees={k:rng.integers(0,11,len(table)) for k in (*panel.NOMINATIONS,*panel.MORE,*panel.LATEST)}
+    nominees['orig_direct'][1::2]=nominees['originals'][1::2]
+    nominees['pe_direct'][::2]=nominees['prefix_evidence'][::2]
+    view=panel.policies(nominees,table,table,table)
+    view.update(verified_routes(nominees,table,view))
+    assert list(view)==cfg['arms']
+    titles=tuple('ABCDEFGHIJK')
+    for i,v in enumerate(table):
+        item=dict(classes=titles,coordinate_version='aligned/S0Q0/test/path/originals117')
+        for slot,arm in [('scores','originals'),('direct','orig_direct'),('raw','raw'),
+                         ('prefix_scores','prefix_evidence'),('prefix_direct','pe_direct'),
+                         ('guarded_scores','guarded')]:
+            item[slot]=np.eye(11)[nominees[arm][i]]
+        for arm,(origin,proposal) in CONDITIONAL.items():
+            a=confirmed_handoff(item,v,classes=titles,split_id='test',policy=arm)
+            prior,s=view[origin]
+            new,t=view[proposal]
+            assert a['reference']==titles[prior[i]] and a['proposed']==titles[new[i]]
+            assert a['membership_score']==s[i]
+            assert a['identity']==(None if s[i]<0 else titles[new[i] if t[i]>=0 else prior[i]])
+            assert a['candidate']==titles[view[arm][0][i]]
+            if a['accepted']:
+                assert a['identity_score']>=0

@@ -118,15 +118,13 @@ def roster_scores(named,table,routes):
             for k,base in ROSTER_ANCHORS.items()}
 
 
-def roster_handoff(decision,verified,*,classes,split_id,policy='roster_selective'):
-    """Frozen membership from R116 or R88 and per-name verification for R117."""
+def packet_inputs(decision,verified,classes,split_id):
     names=tuple(classes)
     values=np.asarray(verified,dtype=float)
     if (not names or names!=tuple(decision['classes']) or len(set(names))!=len(names)
             or values.shape!=(len(names),) or not np.isfinite(values).all()
             or not decision['coordinate_version'].startswith('aligned/S0Q0/'+split_id+'/')
-            or not decision['coordinate_version'].endswith('/originals117')
-            or policy not in ROSTER_ANCHORS):
+            or not decision['coordinate_version'].endswith('/originals117')):
         raise ValueError('Incompatible roster, policy, or verifier')
     def best(key):
         v=np.asarray(decision[key])
@@ -138,6 +136,15 @@ def roster_handoff(decision,verified,*,classes,split_id,policy='roster_selective
     named={k:best(v) for k,v in source.items()}
     table=values[None]
     routes=route_scores(named['prefix_evidence'],named['pe_direct'],named['guarded'],named['raw'],table)
+    return names,table,named,routes
+
+
+def roster_handoff(decision,verified,*,classes,split_id,policy='roster_selective'):
+    """Frozen membership from R116 or R88 and per-name verification for R117."""
+    if policy not in ROSTER_ANCHORS:
+        raise ValueError('Unknown roster handoff')
+    names,table,named,routes=packet_inputs(decision,verified,classes,split_id)
+    values=table[0]
     who,member=roster_scores(named,table,routes)[policy]
     anchor=ROSTER_ANCHORS[policy]
     ref=int(named['raw'][0] if anchor=='raw' else routes[anchor][0][0])
@@ -146,3 +153,45 @@ def roster_handoff(decision,verified,*,classes,split_id,policy='roster_selective
                 candidate=names[i],membership_score=float(member[0]),identity_score=float(values[i]),
                 reference=names[ref],policy=policy,member_policy=anchor,
                 switched=bool(member[0]>=0 and i!=ref))
+
+
+CONDITIONAL = {
+    'hold_consensus':('raw','route_agreement'), 'hold_latest':('raw','latest_agreement'),
+    'hold_paired':('raw','originals'), 'hold_direct':('raw','orig_direct'),
+    'hold_selective':('route_selective','latest_agreement'),
+}
+LATEST_ROUTES=('latest_agreement','latest_selective','latest_strict')
+
+
+def verified_routes(named, table, routes):
+    """Retain the anchor's acceptance score. Recompute the switch at each operating point."""
+    row=np.arange(len(table))
+    latest=route_scores(named['originals'],named['orig_direct'],named['guarded'],named['raw'],table)
+    out={key:latest[key.replace('latest_','route_')] for key in LATEST_ROUTES}
+    source={k:(named[k],table[row,named[k]]) for k in ('raw','originals','orig_direct')}
+    source.update(routes)
+    source.update(out)
+    for policy,(anchor,proposal) in CONDITIONAL.items():
+        base,s=source[anchor]
+        new,t=source[proposal]
+        pick=np.where((s>=0)&(t>=0),new,base)
+        out[policy]=(pick,s)
+    return out
+
+
+def confirmed_handoff(decision,verified,*,classes,split_id,policy='hold_consensus'):
+    """At threshold zero, a proposal replaces an accepted name if it too is verified."""
+    names,table,named,routes=packet_inputs(decision,verified,classes,split_id)
+    if policy not in CONDITIONAL:
+        raise ValueError('Expected a membership-preserving policy')
+    options=verified_routes(named,table,routes)
+    result,score=options[policy]
+    anchor,proposer=CONDITIONAL[policy]
+    i=int(result[0])
+    j=int(named['raw'][0] if anchor=='raw' else routes[anchor][0][0])
+    proposal=int(named[proposer][0] if proposer in named else
+                 (options if proposer in options else routes)[proposer][0][0])
+    return dict(accepted=bool(score[0]>=0),identity=names[i] if score[0]>=0 else None,
+                candidate=names[i],reference=names[j],proposed=names[proposal],policy=policy,
+                member_policy=anchor,membership_score=float(score[0]),identity_score=float(table[0,i]),
+                switched=bool(score[0]>=0 and j!=i))

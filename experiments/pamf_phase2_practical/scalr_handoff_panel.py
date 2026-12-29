@@ -10,7 +10,8 @@ from .io import read,write,require
 from . import scalr_corroborate_run as upstream, scalr_transfer_run as src, scalr_dual as dual
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
-from .scalr_verified_choice import choose,route_scores,roster_scores,ROSTER_ANCHORS
+from .scalr_verified_choice import (choose,route_scores,roster_scores,ROSTER_ANCHORS,
+                                    CONDITIONAL,LATEST_ROUTES,verified_routes)
 
 
 MODULE='experiments.pamf_phase2_practical.scalr_handoff_panel'
@@ -35,10 +36,24 @@ CURRENT='20261230-phase2-scalr-prefix-evidence-wisig-s2026092701-r114'
 
 LATEST=('orig_direct','originals')
 UPDATED='20261230-phase2-scalr-originals-wisig-s2026092701-r117'
+ADDITIONAL={
+    'R215':('locked_history_paired','aligned-joint-history-v1'),
+    'R216':('locked_entry_conditional','aligned-entry-cohort-v1'),
+    'R217':('locked_revision_stable','aligned-paired-revision-v1'),
+    'R218':('locked_sphere_mixture','aligned-spherical-identity-v1'),
+    'R219':('locked_tangent_tangent','aligned-tangent-identity-v1'),
+    'R220':('locked_history_paired','aligned-osr-shared-readout-v1'),
+    'R221':('locked_withinpair_residual','aligned-conditional-alignment-v1'),
+    'R222':('locked_radius_initial','aligned-orbit-radius-v1'),
+    'R223':('locked_setlog_set','aligned-set-logistic-v1'),
+    'R224':('locked_projectedset_direction','aligned-projected-roster-v1'),
+}
 VARIANTS={
     'handoff_panel':('background',SOURCE,POLICIES,'choose_either'),
     'route_agreement':('prefix_evidence',CURRENT,ROUTES,'route_agreement'),
     'verified_roster':('originals',UPDATED,(*ROUTES,*LATEST,*ROSTER_ANCHORS),'roster_selective'),
+    'confirmed_handoff':('originals',UPDATED,(*ROUTES,*LATEST,*ROSTER_ANCHORS,*LATEST_ROUTES,*CONDITIONAL),
+                         'hold_consensus'),
 }
 
 
@@ -55,10 +70,12 @@ def check(cfg):
                 'open_source','sessions','shots','alignment','reference','cached','prior','source_pair',
                 'prior_weight','calibration','memory_source','recipe')), 'Wrong paired matrix')
     rows=cfg['verifiers']
-    require(list(rows)==list(VERIFIERS),'Mismatched verifier roster')
-    for tag,(key,space) in VERIFIERS.items():
+    expected={**VERIFIERS,**ADDITIONAL} if cfg['solver']=='confirmed_handoff' else VERIFIERS
+    require(list(rows)==list(expected),'Mismatched verifier roster')
+    for tag,(key,space) in expected.items():
         row=rows[tag]
-        require(row['arm']==key and row['space']==space and row['run_id']==REFERENCES[tag],
+        run_id=REFERENCES.get(tag,'20261230-phase2-osr-aligned-wisig-s2026092701-'+tag.lower())
+        require(row['arm']==key and row['space']==space and row['run_id']==run_id,
                 'Wrong verifier or front end')
 
 
@@ -119,7 +136,7 @@ def predict(cfg,rt,root):
     newest=cfg['solver']!='handoff_panel'
     state_hint={'prefix_dir':leaf('source')} if newest else {'background_dir':leaf('source')}
     sources=(*NOMINATIONS,*MORE) if newest else NOMINATIONS
-    if cfg['solver']=='verified_roster':
+    if cfg['solver'] in ('verified_roster','confirmed_handoff'):
         state_hint={'originals_dir':leaf('source')}
         sources=(*sources,*LATEST)
     dest=root/'replay'
@@ -144,9 +161,23 @@ def predict(cfg,rt,root):
         for tag,row in cfg['verifiers'].items():
             key=row['arm']
             prior=home/row['run_id']/'osr'
+            if tag in ADDITIONAL:
+                detail=read(prior/'complete.json')
+                require(detail['module']==row['space'] and detail['model_seed']==cfg['seed']
+                        and detail['recovery_run']==cfg['aligned'] and not detail['query_fit']
+                        and not detail['truth_read'], 'Unmatched PAGR evidence')
             with np.load(prior/f'choices-{size}.npz',allow_pickle=False) as f:
                 table=matrix(f,names,ids,sid,key,row['space'])
             results=policies(named,a,b,table)
+            if cfg['solver']=='confirmed_handoff':
+                results.update(verified_routes(named,table,results))
+                for name,(anchor,proposal) in CONDITIONAL.items():
+                    who,score=results[name]
+                    base,s=results[anchor]
+                    proposed,t=results[proposal]
+                    require(np.array_equal(s,score) and np.array_equal(who,np.where((s>=0)&(t>=0),proposed,base))
+                            and np.all((s<0)|(table[np.arange(len(s)),who]>=0)), 'Invalid verified switch')
+                require(list(results)==cfg['arms'],'Incomplete confirmation policies')
             with np.load(prior/f'pred-{size}.npz',allow_pickle=False) as ref:
                 require(np.array_equal(ref['ids'],ids) and np.array_equal(ref['names'],names)
                         and str(ref['split'])==sid and np.array_equal(ref['y'],named['raw'])
@@ -162,18 +193,18 @@ def predict(cfg,rt,root):
                     scores=np.stack([v[1] for v in results.values()]))
             print('REPLAY',tag,size,len(ids),len(results),flush=True)
     write(dest/'complete.json',dict(truth_read=False,query_fit=False,capsule_id=u['capsule_id'],
-                                  rows=len(cfg['arms'])*4*len(VERIFIERS)))
+                                  rows=len(cfg['arms'])*4*len(cfg['verifiers'])))
 
 
 def verify(cfg,root):
     out=root/'replay'
     meta=read(out/'complete.json')
-    require(meta==dict(rows=len(cfg['arms'])*4*len(VERIFIERS),capsule_id=cfg['units'][0]['capsule_id'],
+    require(meta==dict(rows=len(cfg['arms'])*4*len(cfg['verifiers']),capsule_id=cfg['units'][0]['capsule_id'],
                        query_fit=False,truth_read=False),'Incomplete replay')
     ids=None
     for n,sid in zip(cfg['sessions'],cfg['units'][0]['splits'],strict=True):
         size=n+6
-        for tag in VERIFIERS:
+        for tag in cfg['verifiers']:
             with np.load(out/f'{tag}-{size}.npz',allow_pickle=False) as f:
                 if ids is None:
                     ids=f['ids']
