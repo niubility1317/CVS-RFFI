@@ -1,12 +1,19 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
     root=BASE/SIDE
     smoke=["smoke-"+SIDE+"-ALL"]
     yield "smoke",SIDE,"ALL",[],root/"smoke.json"
-    if CONSENSUS:
+    if PERIODIC:
+        arms=PERIODIC_ARMS
+        yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
+        for arm in arms[:3]:
+            yield "fit",SIDE,arm,smoke,root/arm/"frozen.json"
+        yield "validate",SIDE,"GATES",[f"fit-{SIDE}-{a}" for a in arms[:3]],root/"selected.json"
+        freeze="validate"
+    elif CONSENSUS:
         arms=CONSENSUS_ARMS
         yield "validate",SIDE,"GATES",smoke,root/"selected.json"
         freeze="validate"
@@ -33,7 +40,13 @@ def matrix():
 
 
 def execute(stage,arm):
-    if CONSENSUS and stage in ("smoke","validate"):
+    if PERIODIC and stage in ("smoke","fit","validate"):
+        from periodic_fit import smoke,fit,validate_all
+        if stage=="fit":
+            fit(arm)
+        else:
+            (smoke if stage=="smoke" else validate_all)()
+    elif CONSENSUS and stage in ("smoke","validate"):
         from consensus import smoke,validate_all
         (smoke if stage=="smoke" else validate_all)()
     elif MODAL and stage in ("smoke","fit","validate"):

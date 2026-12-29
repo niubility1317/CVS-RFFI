@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -80,7 +80,7 @@ def states(shared):
 
 
 def jobs():
-    if CONSENSUS or CHOICE or MODAL:
+    if PERIODIC or CONSENSUS or CHOICE or MODAL:
         from choice_jobs import matrix
         yield from matrix()
         return
@@ -114,7 +114,7 @@ def dispatch():
     def available(name,job):
         if job[1] not in SIDES or not set(job[3]).issubset(done):
             return False
-        if CONSENSUS or CHOICE or MODAL or job[0]!="fit":
+        if PERIODIC or CONSENSUS or CHOICE or MODAL or job[0]!="fit":
             return True
         old=read(PROJECT/"runs"/ORIGINAL/"state.json")
         # Failed dispatchers stop taking new tasks, but their healthy workers are allowed to finish.
@@ -133,12 +133,12 @@ def dispatch():
         key = bucket(stage,side,arm)
         if stage in ("score","cycle","merge"):
             return 0
-        if (CONSENSUS or CHOICE or MODAL) and stage!="smoke":
+        if (PERIODIC or CONSENSUS or CHOICE or MODAL) and stage!="smoke":
             return max(4800,int(read(BASE/side/"smoke.json")["peak_mib"]*1.25)+2400,peaks.get(key,0))
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
+            return 10500 if PERIODIC else 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
@@ -244,7 +244,7 @@ if __name__=="__main__":
         if stage=="cycle":
             from prior import next_cycle
             next_cycle()
-        elif (CONSENSUS or CHOICE or MODAL) and stage!="score":
+        elif (PERIODIC or CONSENSUS or CHOICE or MODAL) and stage!="score":
             from choice_jobs import execute
             execute(stage,arm)
         elif stage=="smoke":

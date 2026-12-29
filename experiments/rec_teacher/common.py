@@ -29,7 +29,12 @@ CONSENSUS_ARMS=("FPR","OPR","COH","CAG","REAL","SAFE")
 if CONSENSUS:
     PREVIOUS=f"20261229-phase1-pagr-carrier-{SIDE}-m6-r01"
     RUN=f"20261229-phase1-pagr-consensus-{SIDE}-m6-r01"
-CYCLE=7 if CONSENSUS else 6 if CARRIER else 5 if MODAL else 4 if CHOICE else 3
+PERIODIC=os.environ.get("REC_STAGE")=="periodic"
+PERIODIC_ARMS=("RPA","PEER","GAIN","CMX","CAG","SAFE")
+if PERIODIC:
+    PREVIOUS=f"20261229-phase1-pagr-carrier-{SIDE}-m6-r01"
+    RUN=f"20261229-phase1-pagr-periodic-{SIDE}-m6-r01"
+CYCLE=7 if CONSENSUS or PERIODIC else 6 if CARRIER else 5 if MODAL else 4 if CHOICE else 3
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"

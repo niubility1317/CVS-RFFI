@@ -3,8 +3,10 @@ import time
 import numpy as np
 import torch
 
-from common import CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-if CONSENSUS:
+from common import PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if PERIODIC:
+    from periodic import A, ARMS, ROOT, load, outputs as fixed_rows
+elif CONSENSUS:
     from consensus import A, ARMS, ROOT, load, outputs as fixed_rows
 elif MODAL:
     from modal import A, ARMS, ROOT, Portfolio, load_teacher, outputs as modal_rows
@@ -31,7 +33,7 @@ def benchmark(port,gates):
             tic=time.perf_counter()
             if arm=="PARENT":
                 port.base(probe)
-            elif MODAL or CONSENSUS:
+            elif MODAL or CONSENSUS or PERIODIC:
                 port.single(arm,probe)
             else:
                 waves,x,p=port(probe)
@@ -62,7 +64,7 @@ def predict(view):
     check(frozen["side"]==SIDE and set(frozen["results"])==set(ARMS) and frozen["query_reads"]==0,
           "source comparison incomplete")
     api=reader_api(SIDE)
-    if CONSENSUS:
+    if CONSENSUS or PERIODIC:
         port=load(api)
         gates=fixed_rows()
     elif MODAL:

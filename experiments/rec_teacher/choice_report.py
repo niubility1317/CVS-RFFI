@@ -27,7 +27,7 @@ def breakdown(data,side,folder):
                          raw=avg("raw"),parent=avg("matched"),acc=avg("acc"),gain_pp=avg("acc")-avg("matched"),
                          fixes=sum(int(v["matched_fix"]) for v in rows),harms=sum(int(v["matched_harm"]) for v in rows)))
         for view,v in r["validation"]["views"].items():
-            if v.get("consensus"):
+            if v.get("consensus") or v.get("periodic"):
                 continue
             if v.get("modal"):
                 own,swap,wrong,zero=v["swap"]

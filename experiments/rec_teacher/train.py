@@ -6,7 +6,7 @@ from collections import deque
 import numpy as np
 import torch
 
-from common import MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
+from common import PERIODIC, MODAL, PROJECT, BATCHES, N, K, RUN, check, source, validate_bank
 
 
 def tensor(a):
@@ -47,12 +47,26 @@ def batches(side, arm, visit, offset=0):
     return retrieve(bank,visit,offset)
 
 
+def pair_info(t):
+    extra=t["extra"].astype(np.int64).reshape(40)
+    which=t["parent"].astype(np.int64).reshape(40)
+    use=extra==0
+    check(np.all((which[use]>=0)&(which[use]<2)),"missing noise parent")
+    for name in ("channel","session","noise"):
+        a=t[name].reshape(40,3)[use]
+        match=a[:,2]==a[np.arange(len(a)),which[use]]
+        check(np.all(match==(name!="noise")),"incorrect paired "+name)
+    return [tensor(extra),tensor(which)]
+
+
 def stream(side, arm, visit, offset):
     iterator = batches(side,arm,visit,offset)
     def fetch(j):
         start = time.perf_counter()
         y,t = next(iterator)
         data = [a.pin_memory() for a in checked(side,y,t)]
+        if PERIODIC:
+            data.extend(pair_info(t))
         if MODAL:
             data.append(tensor(t["scene"][:,0,0].astype(np.int64)))
         return data, time.perf_counter()-start

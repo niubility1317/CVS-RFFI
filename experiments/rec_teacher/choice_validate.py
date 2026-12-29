@@ -4,9 +4,11 @@ import time
 import numpy as np
 import torch
 
-from common import CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
-if CONSENSUS:
+if PERIODIC:
+    from periodic import A,ARMS,ROOT
+elif CONSENSUS:
     from consensus import A,ARMS,ROOT
 elif MODAL:
     from modal import A,ARMS,ROOT
@@ -50,7 +52,7 @@ def validate(port,gates):
                 parts=[port.exact(t) for t in z.flatten(0,1).split(160 if SIDE=="wisig" else 64)]
                 logits,h=[torch.cat(t) for t in zip(*parts)]
                 check(torch.isfinite(logits).all() and torch.isfinite(h).all(),"invalid V")
-                if CARRIER or CONSENSUS:
+                if CARRIER or CONSENSUS or PERIODIC:
                     from carrier import reference_rotation
                     aligned=gold*reference_rotation(z[:,0],gold).conj()
                     ramp.append(distance(z.flatten(0,1),aligned.repeat_interleave(A,0)).view(-1,A))
@@ -75,9 +77,9 @@ def validate(port,gates):
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
                      parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
-                if CARRIER or CONSENSUS:
+                if CARRIER or CONSENSUS or PERIODIC:
                     aligned_err=torch.cat(ramp)
-                    stats[a][view].update(carrier=CARRIER,consensus=CONSENSUS,parent_ramp_error=float(aligned_err[:,0].mean()),
+                    stats[a][view].update(carrier=CARRIER,consensus=CONSENSUS,periodic=PERIODIC,parent_ramp_error=float(aligned_err[:,0].mean()),
                                           ramp_error=float(select(aligned_err,ix).mean()))
                 if MODAL:
                     c=port.heads[a].context(torch.cat(codes))
