@@ -66,7 +66,7 @@ def test_episodes_and_gradient(n):
             assert risk > mean
 
 
-@pytest.mark.parametrize("mode",model.ANCHORED)
+@pytest.mark.parametrize("mode",model.ANCHORED[:4])
 def test_preserve_fixed_feature_and_train_residual(mode):
     torch.manual_seed(99)
     net=model.Fingerprint(mode)
@@ -82,3 +82,22 @@ def test_preserve_fixed_feature_and_train_residual(mode):
     assert all(v.grad.isfinite().all() and v.grad.norm()>0 for v in net.parameters())
     fields=worker.unpack(x[0,0,:,:-160],x[0,0,:,-160:],net,True)
     np.testing.assert_allclose(fields["fp"],z[0,0].detach().numpy(),atol=1e-6)
+
+
+@pytest.mark.parametrize("mode",model.BOUNDED)
+def test_bounded_geometry(mode):
+    torch.manual_seed(117)
+    net=model.Fingerprint(mode)
+    x=torch.randn(2,4,5,sum(model.WIDTHS)+160)
+    z=torch.nn.functional.normalize(x[...,-160:],dim=-1)
+    out=net(x)
+    assert out.shape==z.shape
+    limit=1/1.01**.5 if mode.startswith("tangent") else 2*(.5**.5)/1.5
+    assert torch.all((out*z).sum(-1)>=limit-1e-6)
+    if mode.startswith("contract"):
+        altered=x.clone()
+        altered[...,:-160]=0
+        torch.testing.assert_close(net(altered),out)
+    loss,*_=model.objective(net,x,mode,(0,3))
+    loss.backward()
+    assert all(v.grad.isfinite().all() and v.grad.norm()>0 for v in net.parameters())

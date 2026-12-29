@@ -42,6 +42,9 @@ def main():
     run = project/'runs'/rid
     expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                 for m in ('metric','rank','tail','virtual')]
+    if Path(sys.argv[1]).name=='pamf_transfer_03.json':
+        expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
+                    for m in ('tangent','tangentv','contract','contractv')]
     if Path(sys.argv[1]).name=='pamf_transfer_02.json':
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]

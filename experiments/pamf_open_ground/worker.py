@@ -112,7 +112,7 @@ def run(row):
     restored.load_state_dict(torch.load(file,map_location='cuda:0',weights_only=True),strict=True)
     restored.eval().requires_grad_(False)
     require(torch.equal(net(smoke),restored(smoke)),'Frozen readout mismatch')
-    extra = mode in ('metric','time')
+    extra = mode in ('metric','time','tangent')
     thresholds = {k:threshold(v.reshape(15,n,70,-1)) for k,v in unpack(a,z,restored,extra).items()}
     train_s = perf_counter()-tic
     write(out/'freeze.json',dict(row=row,seed=SEED,mode=mode,held=held,trained=seen,
@@ -128,6 +128,8 @@ def run(row):
         iq = v[ids] if scene=='clean' else simulate(v,ids,rx,day,c['role_ids']['V'],scene)
         parts,original,logits = extract(reader,iq,True)
         fields = unpack(parts,original,restored,extra and scene=='clean')
+        if mode=='tangent' and scene!='clean':
+            fields['native']=array(original)
         with (out/(scene+'.npz')).open('xb') as f:
             np.savez(f,ids=np.asarray(c['role_ids']['V'])[ids],pred=array(logits.argmax(1)),**fields)
         records.append([scene,len(ids)])

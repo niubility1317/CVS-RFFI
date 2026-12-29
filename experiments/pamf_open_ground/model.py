@@ -6,18 +6,31 @@ from torch.nn import functional as F
 WIDTHS = (160,160,160,160,336)
 NAMES = ('time','spectrum','pa','reference','sig')
 MODES = ('metric','rank','tail','virtual')
-ANCHORED = ('time', 'timev', 'native', 'nativev')
+BOUNDED = ('tangent', 'tangentv', 'contract', 'contractv')
+ANCHORED = ('time', 'timev', 'native', 'nativev') + BOUNDED
 FOLDS = {'full':(), 'hold01':(0,1), 'hold23':(2,3), 'hold45':(4,5)}
 
 
 class Fingerprint(nn.Module):
     def __init__(self,mode="metric"):
-        self.mode = mode
         super().__init__()
+        self.mode = mode
+        if mode.startswith('contract'):
+            self.basis = nn.Parameter(torch.randn(160,16)/160**.5)
+            return
+        width = 160 if mode.startswith('tangent') else 64
         self.encoder = nn.Sequential(nn.Linear(sum(WIDTHS),128,bias=False),
-                                     nn.LayerNorm(128),nn.SiLU(),nn.Linear(128,64,bias=False))
+                                     nn.LayerNorm(128),nn.SiLU(),nn.Linear(128,width,bias=False))
 
     def forward(self, x):
+        if self.mode in BOUNDED:
+            z = F.normalize(x[..., -160:],dim=-1)
+            if self.mode.startswith('contract'):
+                q = torch.linalg.qr(self.basis,mode='reduced').Q
+                return F.normalize(z-.5*((z @ q) @ q.T),dim=-1)
+            v = self.encoder(x[..., :sum(WIDTHS)])
+            tangent = v-(v*z).sum(-1,keepdim=True)*z
+            return F.normalize(z+.10*tangent/tangent.norm(dim=-1,keepdim=True).clamp_min(1.),dim=-1)
         if self.mode not in ANCHORED:
             return F.normalize(self.encoder(x),dim=-1)
         # Normalized concatenation makes cosine exactly 75% fixed + 25% learned.
@@ -48,7 +61,7 @@ def capture(reader, x):
 def objective(net,views,mode,parents):
     if mode not in MODES+ANCHORED:
         raise ValueError("Unknown objective")
-    if mode in ('virtual','timev','nativev'):
+    if mode=='virtual' or mode.endswith('v'):
         # Same two real parents on both RX/day sides. The spherical midpoint at each layer
         # forms one additional episode identity, with five independent records per side.
         a,b = parents
