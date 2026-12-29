@@ -82,6 +82,7 @@ SPHERICAL_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r218"
 TANGENT_IDENTITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r219"
 CONDITIONAL_ALIGNMENT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r221"
 ORBIT_RADIUS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r222"
+SET_LOGISTIC = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r223"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5564,6 +5565,49 @@ def orbit_radius_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def set_logistic_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("setlog_"+k for k in ["paired","guarded","binary","plain","cold","peak","selected","veto","admit","current","initial"])
+    data,x,e=physical_evaluation(SET_LOGISTIC,frames,arms,y,day,scene,records,"locked_setlog_set",223,
+                "setlog_",rivals,tuple(map(tuple,[["setlog_raw","setlog_raw_binary"],["setlog_raw","setlog_raw_plain"],["setlog_raw","setlog_raw_selected"]])))
+    cols=["setlog_raw","setlog_raw_binary","setlog_raw_plain","setlog_raw_selected","locked_setlog_set","locked_setlog_paired","locked_setlog_guarded","locked_clipped","dura_locked_setlog_set","dura_locked_setlog_paired","dura_locked_setlog_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2231)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2232)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_setlog_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_setlog_","dura_locked_setlog_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["setlog_"+k for k in ["raw","raw_binary","raw_plain","raw_selected"]],"locked_setlog_paired")
+    prior,keys,ids=frozen_frames(JOINT_HISTORY)
+    with np.load(SET_LOGISTIC/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_setlog_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_history_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded"))
+        def col(k):
+            return t[:,:,arms.index("setlog_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        h=rec["calibration"]["objectives"]
+        assert h[:len(history)]==history
+        history=h
+        for mode,q in zip(("binary","set","plain","cold"),h[-1]["training"],strict=True):
+            w=np.asarray(q["weights"])
+            stats.append(dict(n=n,mode=mode,binary=q["loss"][0],set=q["loss"][1],
+                     penalty=q["objective"],iterations=q["iterations"],norm=q["scale"],bias=q["bias"],
+                     direction=float(np.linalg.norm(w[:8])),spread=float(np.linalg.norm(w[8:16])),
+                     frequency=float(np.linalg.norm(w[16:]))))
+    data.update(setlog_checks=checks,setlog_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5601,6 +5645,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SET_LOGISTIC:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return set_logistic_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ORBIT_RADIUS:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return orbit_radius_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6188,7 +6235,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r222"]:
+    if sys.argv[1:]==["r223"]:
+        print(json.dumps(main(SET_LOGISTIC),allow_nan=False))
+    elif sys.argv[1:]==["r222"]:
         print(json.dumps(main(ORBIT_RADIUS),allow_nan=False))
     elif sys.argv[1:]==["r221"]:
         print(json.dumps(main(CONDITIONAL_ALIGNMENT),allow_nan=False))
