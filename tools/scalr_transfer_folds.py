@@ -89,7 +89,7 @@ def replay(folder, seed, dest):
         print(name, (values.argmax(1)==np.arange(len(values))//5).sum(), len(values),flush=True)
 
 
-def evaluate(root, folds, seeds, *, steering=False):
+def evaluate(root, folds, seeds, *, steering=False, continuity=False):
     from experiments.pamf_phase2_practical.milkr import scalr_paired_metric as new
     for rx in ['1-1', '14-7']:
         features, ids, rule = load(root/rx)
@@ -111,7 +111,7 @@ def evaluate(root, folds, seeds, *, steering=False):
                     variants = dict(raw=r,pagr=p,mean=(r+p)/2,
                                     direct=new.revise(r,a,c,close),
                                     transfer=new.revise((r+p)/2,a,b,close))
-                    if steering:
+                    if steering or continuity:
                         from experiments.pamf_phase2_practical.milkr.scalr_pool_steer import Angular,add_evidence
                         model = Angular.fit(bank[0],y[s],y[s]<size)
                         old = Angular.fit(bank[0],y[s],y[s]<6)
@@ -121,6 +121,21 @@ def evaluate(root, folds, seeds, *, steering=False):
                                         ac_direct=add_evidence(variants['direct'],evidence),
                                         phase_raw=add_evidence(score,model.evidence(test[0],initial=True)),
                                         oldmap=add_evidence(score,old.evidence(test[0])))
+                    if continuity:
+                        from experiments.pamf_phase2_practical.milkr.scalr_continuity import contest
+                        cut = {6:0,11:6,16:11,26:16}[size]
+                        for side,ancestry,baseline,combined in [(2,p,'steer',b),(1,r,'ac_direct',c)]:
+                            train = new.similarity(bank[side],bank[side])
+                            cross = new.similarity(test[side],bank[side])
+                            cosine = new.Metric.fit(train,y[s],y[s]<size).evidence(cross)
+                            peak = cross.reshape(len(q),size,-1).max(2)
+                            args = variants[baseline],ancestry,close,cosine,peak,combined,cut
+                            first,second,third = contest(*args)
+                            if side==2:
+                                variants.update(recovered_metric=first,reclaim=second,continuity=third,
+                                    gentle=contest(*args,strength=.125)[2])
+                            else:
+                                variants['native'] = third
                     for key, val in variants.items():
                         rows.setdefault((size,key),np.full(5*size,-1))[q] = val.argmax(1)
             for (size,key), pred in rows.items():

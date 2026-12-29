@@ -33,7 +33,7 @@ def score(cfg,rt,root):
     out = root/'results'
     out.mkdir()
     tables = {k:[] for k in ('units','devices','slices','pairs','retained','errors','costs',
-                             'donors','osr','roles','osr_devices','osr_slices','osr_changes','replay')}
+                             'donors','osr','roles','osr_devices','osr_slices','osr_changes','replay','links','link_roles')}
     arms = cfg['arms']
     target = cfg.get('primary','transfer')
     for u in cfg['units']:
@@ -63,6 +63,7 @@ def score(cfg,rt,root):
                     new_only = {a:z['new_'+a] for a in arms}
                 if opened:
                     gates = {a:z['gate_'+a] for a in arms}
+                    link_data = {v:(z['choice_'+v],z['score_'+v]) for v in cfg.get('links',[])}
             with np.load(ref/f'pred-{n}.npz',allow_pickle=False) as old:
                 require(np.array_equal(old['ids'],ids) and old['names'].tolist()==names,'Unpaired reference')
                 for a in ('raw','pagr','dual','mean','rank'):
@@ -155,6 +156,23 @@ def score(cfg,rt,root):
                     p = np.where(y%2==0,pred[tag+'0'],pred[tag+'1'])
                     tables['donors'].append(dict(meta,arm=tag,old=macro(y,p,range(6)),
                         batch=np.mean([macro(y,pred[tag+str(i)],range(cut,size)) for i in (0,1)])))
+            if opened and cfg.get('links'):
+                # Identical reference acceptance and intersection are integration controls,
+                # never used to replace the native operating point or update classifier state.
+                for link,(j,s) in link_data.items():
+                    same = (s>=0)==(gates['raw']>=0)
+                    if link!='both_required':
+                        require(same.all(),'Unexpected change to reference acceptance')
+                    tables['links'].append(dict(meta,link=link,**os_metrics(y,size,j,s),
+                        **open_bounds(y,size,j,s),changed_accept=int((~same).sum()),
+                        changed_identity=int(((j!=pred['raw']) & (s>=0)).sum())))
+                    for group,mask in roles:
+                        if mask.any():
+                            w = weights(y,mask)
+                            tables['link_roles'].append(dict(meta,link=link,group=group,
+                                raw_hits=int(((pred['raw']==y)&(gates['raw']>=0)&mask).sum()),
+                                correct=int(((j==y)&(s>=0)&mask).sum()),count=int(mask.sum()),
+                                accept=100*(w@(s>=0)),correct_accept=100*(w@((j==y)&(s>=0)))))
             last_ids,last_y = ids,y
     tables['summary'] = []
     for n in cfg['sessions']:
