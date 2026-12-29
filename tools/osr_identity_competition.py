@@ -13,6 +13,7 @@ RUN = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r130"
 ATTRACTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r131"
 PROJECTIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r132"
 BANDS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r133"
+CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r134"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -171,6 +172,44 @@ def matched_counts(matrices,n,label,prior,rng):
     return row,diff
 
 
+def repeated_errors(n,y,days,p,scores,arms):
+    """Freeze baseline cross-day false-accept pairs. Condition on the same R88 names."""
+    ref=scores[:,arms.index("locked_contrast")]>=0
+    unknown=y>=n
+    both=[]
+    for ix in days:
+        events=ix[n:]
+        match=p[events][...,None]
+        both.append(((match==np.arange(n)) & ref[events][...,None]).any(1))
+    recurring=both[0]&both[1]
+    focal=np.zeros(len(y),dtype=bool)
+    focal[unknown]=recurring[y[unknown]-n,p[unknown]]
+    target=(y==p)&recurring.any(0)[p]
+    for j,arm in enumerate(arms):
+        score=scores[:,j]
+        accept=score>=0
+        count=lambda mask:int(mask.sum())
+        row=dict(n=n,arm=arm,repeat_pairs=count(recurring),claimants=count(recurring.any(0)),
+                 same_name_correct_trials=count(target),same_name_correct=count(target&accept),
+                 same_name_saved=count(target&accept&~ref),same_name_lost=count(target&~accept&ref))
+        for prefix,group in (("recurring",focal),("other",unknown&~focal)):
+            row[prefix+"_trials"]=count(group)
+            row[prefix+"_kept"]=count(group&accept&ref)
+            row[prefix+"_removed"]=count(group&~accept&ref)
+            row[prefix+"_new"]=count(group&accept&~ref)
+        assert (row["recurring_kept"]+row["recurring_new"]+row["other_kept"]+
+                row["other_new"]==count(accept&unknown))
+        ranking=[]
+        for u,c in zip(*np.nonzero(recurring)):
+            same=score[(y==c)&(p==c)]
+            other=score[(y==n+u)&(p==c)]
+            if len(same) and len(other):
+                delta=same[:,None]-other
+                ranking.append(float(((delta>0)+.5*(delta==0)).mean()))
+        yield dict(**row,ranked_pairs=len(ranking),
+                   matched_auc=float(np.mean(ranking)) if ranking else None)
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -218,6 +257,12 @@ def main(run=RUN):
                ("first_last","steady_last"),("first_last","first_steady"),
                ("locked_contrast","locked_plane"),("locked_contrast","locked_quiet"),
                ("locked_contrast","locked_shared_reference"),("locked_contrast","locked_joint"))
+    if run==CONDITIONAL:
+        outcome.update(persistence=[],concentration=[],repeated=[])
+        pairs=(("conditional","plain"),("conditional","mismatched"),
+               ("conditional","motion"),("conditional","background"),("conditional","opposite"),
+               ("locked_conditional","locked_contrast"),("locked_conditional","locked_plane"),
+               ("locked_conditional","locked_plain"),("locked_conditional","locked_mismatched"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -249,12 +294,14 @@ def main(run=RUN):
             for a,b in pairs:
                 outcome["paired"].append(dict(n=n,subset=str(label),arm=a,control=b,
                             **bootstrap(matrices[a]-matrices[b],rng)))
-        if run in (ATTRACTION,PROJECTIVE,BANDS):
+        if run==CONDITIONAL:
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
 
 
 if __name__=="__main__":
-    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS}
+    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,("r134",):CONDITIONAL}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
