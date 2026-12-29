@@ -1,14 +1,16 @@
-"""R130: post-score discrimination with membership, name and competitor set separated.
+"""R130/R131: post-score discrimination with name and competitor set separated.
 
 Runs on the scoring side, after all blind tables and actual decisions exist.
 Only anonymous aggregate counts and device-weighted summaries leave this process.
 """
 import json
+import sys
 from pathlib import Path
 import numpy as np
 
 ROOT = Path("runs")
 RUN = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r130"
+ATTRACTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r131"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -67,16 +69,63 @@ def crowding(table):
         yield size,p
 
 
-def main():
+def corr(a,b):
+    x,y=a.ravel()-a.mean(),b.ravel()-b.mean()
+    norm=np.linalg.norm(x)*np.linalg.norm(y)
+    return float((x@y)/norm) if norm>1.e-14 else None
+
+
+def risk(n,labels,table,nominated,arms,bias,effect):
+    from experiments.osr.aligned_attraction import decompose
+    plane=table[:,:,:,arms.index("plane_margin")]
+    _,_,test=decompose(plane[:n].mean(1))
+    off=~np.eye(n,dtype=bool)
+    u=plane[n:].reshape(-1,n)
+    ranks=(u==u.max(1,keepdims=True))
+    top=(ranks/ranks.sum(1,keepdims=True)).sum(0)
+    calls=nominated[n:].ravel()
+    count=np.bincount(calls,minlength=n)
+    accepted=u[np.arange(len(u)),calls]>=0
+    false=np.bincount(calls[accepted],minlength=n)
+    assert count.sum()==len(u) and np.isclose(top.sum(),len(u))
+    fields=dict(n=n,subset=labels,unknown_count=len(u),bias_mean=corr(bias,u.mean(0)),
+                bias_peak=corr(bias,top),bias_r88=corr(bias,count),bias_false=corr(bias,false),
+                direct=corr(effect[off],test[off]),reverse=corr(effect.T[off],test[off]),
+                symmetric=corr((effect+effect.T)[off],(test+test.T)[off]),
+                antisymmetric=corr((effect-effect.T)[off],(test-test.T)[off]),
+                support_reverse=corr(effect[off],effect.T[off]),
+                positive_pairs=int(accepted.sum()))
+    return fields
+
+
+def persistence(n,ix_a,ix_b,table,nominated,arms):
+    """A false accept must go to the same name on both days. Rejects never match."""
+    for arm in ("plane_margin","locked_plane","locked_column","locked_incoming","locked_reverse"):
+        flags=[]
+        for ix in (ix_a[n:],ix_b[n:]):
+            p=nominated[ix]
+            accepted=table[ix,p,arms.index(arm)]>=0
+            hits=accepted[:,:,None] & (p[:,:,None]==np.arange(n))
+            flags.append(hits.mean(1))
+        a,b=flags
+        overlap=a@b.T
+        same=float(np.diag(overlap).mean())
+        other=float(overlap[~np.eye(len(a),dtype=bool)].mean())
+        yield dict(n=n,arm=arm,unknown_devices=len(a),day_a=float(a.sum(1).mean()),
+                   day_b=float(b.sum(1).mean()),same_unknown=same,different_unknown=other,
+                   excess=same-other)
+
+
+def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
-    status=read(RUN/"summary/status.json")
+    status=read(run/"summary/status.json")
     assert status["complete"] and status["predictions"]==4 and status["queries"]==1728
     arms=status["arms"]
     frames={}
     ids=None
     for n in SIZES:
-        with np.load(RUN/f"osr/choices-{n}.npz",allow_pickle=False) as raw, \
-             np.load(RUN/f"osr/pred-{n}.npz",allow_pickle=False) as pred:
+        with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as raw, \
+             np.load(run/f"osr/pred-{n}.npz",allow_pickle=False) as pred:
             if ids is None:
                 ids=raw["ids"]
             assert all(np.array_equal(raw[k],pred[k]) for k in ("split","arms","ids","names"))
@@ -85,7 +134,7 @@ def main():
             assert scores.shape==(1728,n,len(arms)) and np.isfinite(scores).all()
             assert np.all((pred["y"]>=0)&(pred["y"]<n))
             assert np.array_equal(scores[np.arange(len(ids)),pred["y"]],pred["score"])
-            frames[n]=(scores,pred["score"],pred["names"].tolist())
+            frames[n]=(scores,pred["score"],pred["names"].tolist(),pred["y"])
     truth=read(TRUTH)
     keys={r["id"]:r for r in truth["queries"]}
     assert len(ids)==len(set(ids))==len(keys) and set(ids)==set(keys)
@@ -94,13 +143,29 @@ def main():
     assert np.array_equal(np.bincount(y),np.full(36,48)) and len(set(day))==2
     rng=np.random.default_rng(130)
     outcome={"identity":[],"competition":[],"paired":[]}
-    for n,(table,actual,names) in frames.items():
+    pairs=(("mutual","midpoint"),("mutual","rotated"),("projection","midpoint"),
+           ("locked_mutual","locked_mid"),("locked_mutual","locked_plane"),("dura","raw"))
+    if run==ATTRACTION:
+        outcome.update(risk=[],persistence=[])
+        pairs=(("column","plane_margin"),("pair_only","plane_margin"),("incoming","reverse"),
+               ("locked_incoming","locked_column"),("locked_incoming","locked_plane"),
+               ("locked_incoming","locked_reverse"))
+    for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
+        days=[]
+        if run==ATTRACTION:
+            with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as state:
+                assert state["names"].tolist()==names
+                bias,effect=state[f"bias_{n}"],state[f"residual_{n}"]
         for label in ["all",*sorted(set(day))]:
             selection=np.ones(len(y),bool) if label=="all" else day==label
             counts=np.bincount(y[selection])
             assert len(counts)==36 and np.min(counts)==np.max(counts)
             ix=np.stack([np.flatnonzero((y==j)&selection) for j in range(36)])
+            if run==ATTRACTION:
+                outcome["risk"].append(risk(n,str(label),table[ix],nominated[ix],arms,bias,effect))
+                if label!="all":
+                    days.append(ix)
             matrices={}
             for j,arm in enumerate(arms):
                 a=table[ix,: ,j]
@@ -110,13 +175,14 @@ def main():
                     for k,p in crowding(a):
                         outcome["competition"].append(dict(arm=arm,subset=str(label),
                             names=k,anchor_6_vs_permanent_auc=float(p.mean())))
-            for a,b in (("mutual","midpoint"),("mutual","rotated"),("projection","midpoint"),
-                        ("locked_mutual","locked_mid"),("locked_mutual","locked_plane"),
-                        ("dura","raw")):
+            for a,b in pairs:
                 outcome["paired"].append(dict(n=n,subset=str(label),arm=a,control=b,
                             **bootstrap(matrices[a]-matrices[b],rng)))
+        if run==ATTRACTION:
+            outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
     return outcome
 
 
 if __name__=="__main__":
-    print(json.dumps(main(),allow_nan=False))
+    assert sys.argv[1:] in ([],["r131"])
+    print(json.dumps(main(ATTRACTION if sys.argv[1:] else RUN),allow_nan=False))
