@@ -49,15 +49,18 @@ def main():
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
-    strict = comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
+    centered = Path(sys.argv[1]).name=='pamf_transfer_06.json'
+    strict = centered or comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
     if strict:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
-        require(cfg['epochs']==20 and cfg['held_rx']==8,'Incorrect scratch fold')
+        require(cfg['epochs']==(0 if centered else 20) and cfg['held_rx']==8,'Incorrect scratch fold')
     if comparison:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('phase','noise','both')]
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
+    if centered:
+        train_module = 'experiments.pamf_open_ground.centered'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(720 if strict else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')

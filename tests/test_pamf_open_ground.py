@@ -146,3 +146,23 @@ def test_augment_factorial_and_separate_seen_rx():
     np.testing.assert_allclose(row['S_by_rx'],1)
     with pytest.raises(ValueError):
         metrics.evaluate(z,.5,(0,1),held_rx=True)
+
+
+def test_centered_training_domain_and_no_batch_state():
+    from experiments.pamf_open_ground.centered import fit_stats,shifted,check_parent
+    z=torch.randn(3360,160)
+    with pytest.raises(ValueError):
+        fit_stats(z[:3000])
+    state=fit_stats(z)
+    q=state['basis']
+    torch.testing.assert_close(q@q.T,torch.eye(8))
+    rows=shifted(z[:8],state)
+    for key,first in shifted(z[:1],state).items():
+        torch.testing.assert_close(first,rows[key][:1],atol=1.e-6,rtol=1.e-6)
+    info=dict(row='ce_hold01',init='scratch',prior_checkpoint_reads=0,seed=source.SEED,
+              trained=[2,3,4,5],held=[0,1],rx_train=[1,3,4,6],rx_held=8,observations=3360,
+              epochs=20,updates=720,U_reads=0,target_reads=0)
+    check_parent(info,'ce_hold01',(0,1),[2,3,4,5])
+    for field,bad in [('held',[2,3]),('rx_train',[1,3,4,8]),('U_reads',1),('prior_checkpoint_reads',1)]:
+        with pytest.raises(ValueError):
+            check_parent(dict(info,**{field:bad}),'ce_hold01',(0,1),[2,3,4,5])
