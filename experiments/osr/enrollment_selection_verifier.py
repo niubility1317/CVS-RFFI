@@ -104,7 +104,7 @@ class Bank(shot.Bank):
         a,_,_,b=view.sel.observations(K,old)
         extra=view.forms(view.sel.population(a),view.sel.population(b),state[2:8,2],6./(6.+n))[0]
         cut=np.vstack((state,totals,offsets.reshape(2,3),np.r_[extra.ravel(),0.,0.].reshape(-1,3)))
-        require(cut.shape==self.shape and np.isfinite(cut).all(),"Invalid selection state")
+        require(cut.shape==Bank.shape and np.isfinite(cut).all(),"Invalid selection state")
         return cut,dict(**info,selection=report)
 
     def verify(self,name,frames,*,space,arm=PRIMARY,probe=None):
