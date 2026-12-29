@@ -63,7 +63,7 @@ def query_ids(cap,u,sid):
     return split_rows(cap,read(cap/'splits'/(sid+'.json')))
 
 
-def bind_osr(choice, ids, names, sid, preds, key):
+def bind_osr(choice, ids, names, sid, preds, key, *, arms=ALL):
     # Bind the same frozen verifier only after all SCALR decisions for this stage.
     require(str(choice['space'])=='aligned-prepared-v1' and str(choice['split'])==sid
             and np.array_equal(choice['ids'],ids) and np.array_equal(choice['names'],names)
@@ -71,7 +71,7 @@ def bind_osr(choice, ids, names, sid, preds, key):
             'Unpaired verification table')
     table = choice['scores'][:,:,list(choice['arms']).index(key)]
     require(table.shape==(len(ids),len(names)) and np.isfinite(table).all(),'OSR score mismatch')
-    return {'gate_'+a:table[np.arange(len(ids)),preds[a]] for a in ALL}
+    return {'gate_'+a:table[np.arange(len(ids)),preds[a]] for a in arms}
 
 
 def refit(cfg,rt,root,u,cap,source,out,rule):
@@ -203,7 +203,7 @@ def verify(cfg,rt,root):
             with np.load(out/f'pred-{n}.npz',allow_pickle=False) as z:
                 require(str(z['sid'])==sid==row['sid'] and np.array_equal(z['ids'],ids)
                         and len(z['names'])==6+n,'Unpaired output')
-                for arm in ALL:
+                for arm in cfg['arms']:
                     require(z[arm].shape==ids.shape and ((z[arm]>=0)&(z[arm]<6+n)).all()
                             and (z['old_'+arm]<6).all(),'Missing prediction')
                     if n:
