@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_forward':
+        from . import aligned_forward
+        return aligned_forward
     if c['verifier']=='aligned_ramp':
         from . import aligned_ramp
         return aligned_ramp
