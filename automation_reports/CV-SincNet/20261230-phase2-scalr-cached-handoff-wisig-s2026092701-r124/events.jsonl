@@ -1,0 +1,6 @@
+{"at": "2026-12-29T22:29:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:29:45+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:30:16+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1742945、实际预测进程 1743442，物理 GPU 2 核实时占 386 MiB。已核对 PID、目录、命令及日志增长，真实权重共享前端无查询检查和四期状态均通过，47 个字段最大差为 3.56×10⁻¹⁵ 以内。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:56:45+00:00", "status": "PREDICTIONS_COMPLETE", "note": "8 份单包预测冻结，核实 1,728 条、四阶段逐包读取，无查询拟合、无提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:56:45+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 56 组单包核验、6,912 次同包分类计时与 45 行类间分差、错认和排名统计。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:57:15+00:00", "status": "ANALYZED", "note": "VERIFIED。全部 6,912 次单包分类通过 47 个字段逐项比较，最大绝对差 2.84×10⁻¹⁴。相对冻结 R123，96,768 次交接的提名、接收与接收后名称均无变化，同名核验分的最大差为 0。四阶段分类中位耗时均下降。26 类时 1,728 次全部更快，分类 P50 从 90.73 ms 降", "evidence": ["report.md"], "row_id": null}
