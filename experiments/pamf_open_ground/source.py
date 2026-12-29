@@ -92,15 +92,18 @@ def source_rows(files,c,role):
 
 
 
-def frozen(rt,c,device,seed=SEED):
+def frozen(rt,c,device,seed=SEED,*,training_runtime=False):
     import experiments
     local=Path(__file__).resolve().parents[2]
     phase=Path(rt['phase1_release'])
     experiments.__path__=[str(local/'experiments'),str(phase/'experiments')]
     from experiments.pamf_repl_view_shuffle.runner import activate
     activate(rt)
-    experiments.__path__=[str(local/'experiments'),str(phase/'experiments')]+list(experiments.__path__)
-    sys.path[:0]=[str(local),str(local/'code')]
+    # activate() puts the original hooked BASE trainer before the unmodified
+    # fallback supplied in the inference release. Preserve this order for E50 tails.
+    if not training_runtime:
+        experiments.__path__=[str(local/'experiments'),str(phase/'experiments')]+list(experiments.__path__)
+        sys.path[:0]=[str(local),str(local/'code')]
     from experiments.pamf_repl_view_shuffle.source import load_reader
     folder=Path(rt['PAMF_sources'][str(seed)])
     cfg=validate_done(read(folder/'complete.json'),read(rt['PAMF_definition']),seed,c)

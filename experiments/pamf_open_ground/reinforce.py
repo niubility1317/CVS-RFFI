@@ -140,8 +140,26 @@ def fit(out,row,parent,reference,tau):
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
-    with extension(row,reference,tau,stats),installed(cfg,holder,True):
-        f_train.train(cfg)
+    from experiments.cvs_phase1_overlay.model import native_modules
+    native=native_modules()
+    print('TRAINER_PATH',row,native.__file__,flush=True)
+    detach=native._detach_log_mapping
+    def monitor(values):
+        result=detach(values)
+        if 'train/loss' in result:
+            model=holder['model']
+            require(model._cd_calls>0 and model._cd_U_seen>0 and
+                    holder['objective'].calls==model._cd_calls and
+                    (row=='repl' or len(stats)==model._cd_calls),'Missing actual REPL or L extension')
+            if model._cd_calls==1 or model._cd_calls%111==0:
+                print('REPL_UPDATE',row,model._cd_calls,model._cd_U_seen,model._cd_U_accepted,len(stats),flush=True)
+        return result
+    native._detach_log_mapping=monitor
+    try:
+        with extension(row,reference,tau,stats),installed(cfg,holder,True):
+            f_train.train(cfg)
+    finally:
+        native._detach_log_mapping=detach
     state=holder['objective'].state_dict()
     require(state['calls']==STEPS and state['seen']==56700*EPOCHS and state['student_views']==6*state['seen']
             and not state['EMA_updates'] and not state['U_truth_read'],'Incomplete REPL update')
@@ -177,7 +195,7 @@ def run(row):
     rt,contract,files=ground_context(project)
     parent=Path(rt['PAMF_sources'][str(SEED)])
     require(parent==project/'runs'/SOURCE_RUN/'F'/PARENT/'source','Wrong parent directory')
-    reader=frozen(rt,contract,'cuda:0')
+    reader=frozen(rt,contract,'cuda:0',training_runtime=True)
     torch.set_num_threads(1)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False

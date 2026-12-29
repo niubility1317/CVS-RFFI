@@ -813,8 +813,27 @@ def test_e50_training_source_and_two_target_populations_are_fixed():
     import json
     from pathlib import Path
     from experiments.pamf_open_ground import reinforce as tail
-    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_29.json').read_text())
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_30.json').read_text())
     tail.validate(cfg)
     for k,v in [('source_run','other'),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
         with pytest.raises(ValueError):
             tail.validate(dict(cfg,**{k:v}))
+
+
+def test_tail_keeps_activated_hooked_trainer_before_inference_fallback(monkeypatch,tmp_path):
+    import sys,types,experiments
+    def activate(rt):
+        experiments.__path__=['hooked_training_path',str(tmp_path/'experiments')]
+    def load_reader(*args):
+        assert experiments.__path__[0]=='hooked_training_path'
+        raise RuntimeError('training priority verified')
+    monkeypatch.setattr(experiments,'__path__',list(experiments.__path__))
+    monkeypatch.setitem(sys.modules,'experiments.pamf_repl_view_shuffle.runner',
+                        types.SimpleNamespace(activate=activate))
+    monkeypatch.setitem(sys.modules,'experiments.pamf_repl_view_shuffle.source',
+                        types.SimpleNamespace(load_reader=load_reader))
+    monkeypatch.setattr(source,'read',lambda p:{})
+    monkeypatch.setattr(source,'validate_done',lambda *a:{'code_commit':source.RECIPE})
+    with pytest.raises(RuntimeError,match='priority verified'):
+        source.frozen(dict(phase1_release=str(tmp_path),PAMF_sources={str(source.SEED):str(tmp_path)},
+                           PAMF_definition=str(tmp_path)),{},'cpu',training_runtime=True)
