@@ -67,6 +67,7 @@ WITHIN_CLOCK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r203"
 PROTECTED_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r204"
 BIRTH_WITNESS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r205"
 CONDITIONAL_BIRTH = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r206"
+RANK_GATE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r207"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4764,6 +4765,66 @@ def conditional_birth_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def rank_gate_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("qgate_"+k for k in ["guarded","ten","worst","equal","pa","mean","current","soft"])
+    data,_,_=physical_evaluation(RANK_GATE,frames,arms,y,day,scene,records,"locked_qgate_birth",207,
+                "qgate_",rivals,tuple(map(tuple,[["qgate_mean_ten","qgate_ten"]])))
+    cols=["qgate_birth","qgate_guarded","qgate_mean","qgate_equal","qgate_pa","locked_qgate_birth","locked_qgate_guarded","locked_qgate_ten","locked_clipped","dura_locked_qgate_birth","dura_locked_qgate_guarded","dura_locked_qgate_ten","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2071)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2072)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_qgate_")]+["locked_clipped"])
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(RANK_GATE/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    checks,groups,logs=[],[],[]
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        stages=rec["calibration"]["stages"]
+        assert stages[:-1]==logs
+        logs=stages
+        rank=table[:,:,arms.index("qgate_birth")]
+        fixed=float(abs(rank[:,:previous.shape[1]]-previous).max()) if previous is not None else 0.
+        bins=next(b for b in SIZES if b==n)
+        p2=np.exp(rank[:,-1])*.02
+        count=p2*(5*bins+1)-1
+        rounded=np.rint(count)
+        assert rounded.min()>=0 and rounded.max()<=5*n and abs(count-rounded).max()<1.e-8
+        mean=np.exp(table[:,-1,arms.index("qgate_mean")])*.02
+        controlled=[]
+        for pre in ("","dura_"):
+            ref=prior[n][0][:,:,keys.index(pre+"locked_protect_guarded")]
+            z=table[:,:,arms.index(pre+"locked_qgate_guarded")]
+            a=table[:,:,arms.index(pre+"locked_qgate_birth")]
+            controlled.append((float(abs(ref-z).max()),float(abs(np.minimum(ref,rank)-a).max())))
+        checks.append(dict(n=n,count=rank.size,original=max(v[0] for v in controlled),
+                          cap=max(v[1] for v in controlled),birth=fixed,
+                          pooled=float(abs(rounded-count).max()),
+                          mean=float(abs((rounded+5.)/(5*n+5.)-mean).max())))
+        old=0 if previous is None else previous.shape[1]
+        previous=rank
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use in (("known",y<n),("new",(y<n)&(y>=old)),("hit",y==p),("miss",(y<n)&(y!=p)),
+                             ("new_hit",(p>=old)&(p==y)),("unknown",y>=n),("new_unknown",(y>=n)&(p>=old))):
+                keep=use&mask
+                d,inv,c=np.unique(y[keep],return_inverse=True,return_counts=True)
+                if not len(d):
+                    continue
+                def avg(x):
+                    return float((np.bincount(inv,weights=x[keep])/c).mean())
+                applied=np.exp(s[:,arms.index("qgate_birth")])*.02
+                before=s[:,arms.index("locked_qgate_guarded")]>=0.
+                after=s[:,arms.index("locked_qgate_birth")]>=0.
+                groups.append(dict(n=n,subset=tag,role=role,devices=len(d),count=int(keep.sum()),
+                   mean=avg(p2),tail2=avg(p2<.02),tail10=avg(p2<.1),simple2=avg(mean<.02),
+                   actual2=avg(applied<.02),actual10=avg(applied<.1),
+                   base=int((before&keep).sum()),veto=int((before&~after&keep).sum())))
+    data.update(rank_calibration=groups,rank_checks=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4801,6 +4862,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==RANK_GATE:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return rank_gate_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==CONDITIONAL_BIRTH:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return conditional_birth_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5343,7 +5407,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r206"]:
+    if sys.argv[1:]==["r207"]:
+        print(json.dumps(main(RANK_GATE),allow_nan=False))
+    elif sys.argv[1:]==["r206"]:
         print(json.dumps(main(CONDITIONAL_BIRTH),allow_nan=False))
     elif sys.argv[1:]==["r205"]:
         print(json.dumps(main(BIRTH_WITNESS),allow_nan=False))
