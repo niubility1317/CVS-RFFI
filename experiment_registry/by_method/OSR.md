@@ -246,3 +246,4 @@
 |R232　先预报新设备再更新成员权重 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md)|
 |R233　分离同机噪声与设备均值的协方差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r233/report.md)|
 |R234　按单包噪声调整身份预测的精度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r234/report.md)|
+|R235　旧库总体下检验新增设备的条件证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/report.md)|

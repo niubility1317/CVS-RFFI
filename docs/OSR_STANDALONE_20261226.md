@@ -2523,3 +2523,9 @@ two_scatter_verifier.Bank，版本 osr-two-scatter-predictive-c8-v1。先按八�
 [实现](../experiments/osr/packet_precision_verifier.py) · [联测入口](../experiments/osr/aligned_packet_precision.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r234/report.md)
 
 packet_precision_verifier.Bank，版本 osr-packet-precision-c8-v1。在 R233 广义特征方向上积分同包 Gamma 精度。主规则 null 只用支持张成内公共噪声，ambient 将其余方向作为尺度观测。末轮附加文件 2683478 字节。
+
+## R235　新增设备在旧库外的特征能量与误匹配
+
+[实现](../experiments/osr/prior_arrival_verifier.py) · [联测入口](../experiments/osr/aligned_prior_arrival.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/report.md)
+
+prior_arrival_verifier.Bank，版本 osr-population-before-arrival-c8-v1。按前期的总体分布为新增支持推断设备均值。主规则 conditional 只为有前期的新增名字提供固定补充。末轮附加文件 2683514 字节。
