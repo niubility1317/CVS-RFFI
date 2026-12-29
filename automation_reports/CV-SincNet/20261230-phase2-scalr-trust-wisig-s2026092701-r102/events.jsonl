@@ -1,0 +1,7 @@
+{"at": "2026-12-29T19:16:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T19:17:15+00:00", "status": "LOCAL_VERIFIED", "note": "5 项定向检查和一次独立审查通过，等待 R101 冻结。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:05+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:34+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1540190，三行进程 1540296、1540893、1541704 均在 GPU 0，锁内可用余量 8362、5499、5641 MiB。工作目录、命令、真实模型检查及注册预测日志已核实，运行时显存读数为 388、388、316 MiB。最后一行退出过程中一次进程目录回读失败，已以任务日志及产物复核。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:55+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:55+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 264 行闭集身份与 88 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:51:40+00:00", "status": "ANALYZED", "note": "VERIFIED。R102 末轮 H 为 81.96%，较 R88 增加 1.11 个百分点，较 R101 下降 0.03 个百分点。较同法直通，旧类提高 1.23、累计新增降低 0.31、H 提高 0.36 个百分点。旧类损失 2.62 个百分点，最低历史保持率 89.75%，保留原规模。", "evidence": ["report.md"], "row_id": null}

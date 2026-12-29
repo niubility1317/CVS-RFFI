@@ -1,0 +1,8 @@
+{"at": "2026-12-29T19:01:34+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T19:01:35+00:00", "status": "LOCAL_VERIFIED", "note": "3 项定向测试及单次独立审查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:01:42+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:02:26+00:00", "status": "QUEUED", "note": "SCALR 控制器 PID 1471443 已就绪。共享队列中 OSR 优先，首次可用容量后自动派发。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:49:41+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1471443。三行进程 1538251、1538376、1538592 启动时均为物理 GPU 0，按锁内扣除预约后依次有 8394、6901、5507 MiB。工作目录与命令均匹配，实测每行 388 MiB，三份无查询检查、支持注册与预测日志增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:16+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:50:16+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 240 行闭集身份与 80 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T19:51:40+00:00", "status": "ANALYZED", "note": "VERIFIED。R101 双路的末轮 H 为 82.00%，比 R88 高 1.14 个百分点，净多认对 764 条。新增召回 77.72%，旧类 86.95%，旧类损失 2.52 个百分点。较 R99，H 低 0.25 个百分点。", "evidence": ["report.md"], "row_id": null}
