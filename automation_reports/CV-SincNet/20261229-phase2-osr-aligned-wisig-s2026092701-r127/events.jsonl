@@ -1,0 +1,7 @@
+{"at": "2026-12-29T03:06:56+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T03:07:04+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T03:07:16+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 628704，物理 0 的 OSR 进程 628723。CWD、模块、GPU UUID 及实际显存已核对，日志 275→731 字节，真实权重与双路无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T03:09:19+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。对齐观测四阶段独立评分 288 行，AUROC 80.08%、76.47%、72.57%、64.55%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T03:09:19+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。对齐观测四阶段独立评分 288 行，AUROC 80.08%、76.47%、72.57%、64.55%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T03:09:19+00:00", "status": "ANALYZED", "note": "VERIFIED。对齐观测四阶段独立评分 288 行，AUROC 80.08%、76.47%、72.57%、64.55%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T03:09:19+00:00", "status": "ANALYZED", "note": "VERIFIED。对齐观测四阶段独立评分 288 行，AUROC 80.08%、76.47%、72.57%、64.55%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
