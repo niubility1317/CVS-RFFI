@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:09:11+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:09:22+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:09:34+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 1648271 与 CPU 预测进程 1648338 的命令和独立工作目录已核对。前 3 个注册阶段的真实状态检查和冻结回放日志相继增长，启动时已清空本作业 CUDA_VISIBLE_DEVICES。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:09:49+00:00", "status": "PREDICTIONS_COMPLETE", "note": "16 份冻结回放通过，预测端无真值、无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:09:49+00:00", "status": "ARTIFACTS_COMPLETE", "note": "400 项同条件验证结果、错名与误收改判及阶段变化已回收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:10:44+00:00", "status": "ANALYZED", "note": "VERIFIED。R114 直通和双路提名分歧时回到 R107 并额外验证 R88，末轮相对各自的 R88 基线，在四个验证器上均多接对已知，未知误收总数均未增加。R214 已知正确接收由 689 增至 703，未知误收仍为 189 条。", "evidence": ["report.md"], "row_id": null}
