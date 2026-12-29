@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_difficulty':
+        from . import aligned_difficulty
+        return aligned_difficulty
     if c['verifier']=='aligned_aggregate':
         from . import aligned_aggregate
         return aligned_aggregate

@@ -22,7 +22,7 @@ ROOT = PROJECT/'runs'/RUN
 GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
 ALIGNED = CFG.get('verifier')=='aligned_fields'
-TRANSFER = CFG.get('verifier') in ('aligned_transfer','aligned_sequence','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout','aligned_alternate','aligned_aggregate')
+TRANSFER = CFG.get('verifier') in ('aligned_transfer','aligned_sequence','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout','aligned_alternate','aligned_aggregate','aligned_difficulty')
 COMPENSATED = 'aligned_run' in CFG
 if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'

@@ -56,7 +56,7 @@ def extend(x,directions):
     return np.concatenate((x,design(x)@directions.T),axis=-1)
 
 
-def calibrate(K,fields,features):
+def fit_trials(K,fields,features):
     n=len(fields)
     old,_=prev.calibrate(K,fields)
     control=old[:,[prev.MODES.index(a) for a in ("contrast","conditional")]]
@@ -83,7 +83,12 @@ def calibrate(K,fields,features):
     stats=dict(slope=float(beta),paired_trials=len(w),support_false=(w@(u>=cut)).tolist(),
                support_recovery=(w@(m>=cut)).tolist(),mean_shift=(w@(m-u)).tolist(),
                paired_win=(w@((m>u)+.5*(m==u))).tolist(),directions=directions.tolist())
-    return np.r_[control.ravel(),mu,beta,directions.ravel(),cut,scale],stats
+    return np.r_[control.ravel(),mu,beta,directions.ravel(),cut,scale],stats,x,p
+
+
+def calibrate(K,fields,features):
+    rule,stats,_,_=fit_trials(K,fields,features)
+    return rule,stats
 
 
 class Model(prev.Model):
