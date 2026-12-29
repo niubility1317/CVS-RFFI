@@ -138,7 +138,9 @@ def dispatch():
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 9300 if RXOUT else 10500 if PERIODIC else 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
+            if RXOUT:
+                return 6850 if side=="lora" else 4300
+            return 10500 if PERIODIC else 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):

@@ -39,7 +39,7 @@ if PERIODIC:
 CYCLE=7 if CONSENSUS or PERIODIC else 6 if CARRIER else 5 if MODAL else 4 if CHOICE else 3
 if RXOUT:
     PREVIOUS=f"20261229-phase1-pagr-periodic-{SIDE}-m6-r01"
-    RUN=f"20261230-phase1-pagr-rxout-{SIDE}-m10-r01"
+    RUN=f"20261230-phase1-pagr-rxout-{SIDE}-m10-r02"
     CYCLE=8
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
