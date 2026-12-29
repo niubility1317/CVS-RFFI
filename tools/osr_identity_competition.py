@@ -77,6 +77,7 @@ ARRIVAL_ERRORS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r213"
 MATCHED_SELECTION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r214"
 JOINT_HISTORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r215"
 ENTRY_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r216"
+PAIRED_REVISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r217"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5329,6 +5330,68 @@ def entry_cohort_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def paired_revision_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("revision_"+k for k in ["paired","now","uncertain","independent","unanimous","weakest","median","guard_variance","conditional_variance","direct"])
+    data,x,e=physical_evaluation(PAIRED_REVISION,frames,arms,y,day,scene,records,"locked_revision_stable",217,
+                "revision_",rivals,tuple(map(tuple,[["revision_gap","revision_released"],["revision_gap","revision_debt"]])))
+    cols=["revision_stable","revision_gap","revision_released","revision_debt","locked_revision_stable","locked_revision_paired","locked_revision_now","locked_clipped","dura_locked_revision_stable","dura_locked_revision_paired","dura_locked_revision_now","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2171)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2172)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_revision_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_revision_","dura_locked_revision_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["revision_"+k for k in ("stable","now","gap","released","debt")],"locked_revision_paired")
+    prior,keys,ids=frozen_frames(JOINT_HISTORY)
+    with np.load(PAIRED_REVISION/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    proof=[]
+    old=0
+    for n in SIZES:
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        def col(k):
+            return t[:,:,arms.index("revision_"+k)]
+        comparison=max(abs(t[:,:,arms.index(pre+"locked_revision_"+k)]-
+                       prior[n][0][:,:,keys.index(pre+"locked_history_"+k)]).max()
+                       for pre in ("","dura_") for k in ("paired","now","guarded","split"))
+        z=np.stack([col(k) for k in ["stable","paired","now","uncertain","independent","unanimous","weakest","median","guard_variance","conditional_variance","direct"]])
+        proof.append(dict(n=n,count=z.shape[1]*n,controls=float(comparison),
+                         lower=int((z<col("paired")-1.e-10).sum()),upper=int((z>col("now")+1.e-10).sum()),
+                         initial=float(abs(z[:,:,old:]-col("paired")[:,old:]).max()),
+                         residual=float(abs(col("gap")-col("released")-col("debt")).max())))
+        old=n
+    data["revision_checks"]=proof
+    cases=[]
+    for pre in ("","dura_"):
+        for variant in ["stable","paired","now","uncertain","independent","unanimous","weakest","median","guard_variance","conditional_variance","direct"]:
+            arm=pre+"locked_revision_"+variant
+            j=arms.index(arm)
+            k=arms.index(pre+"locked_revision_paired")
+            for step,n in enumerate(SIZES):
+                t,s,names,p=frames[n]
+                now=s[:,j]>=0
+                gain=now&(s[:,k]<0)
+                lost=~now&(s[:,k]>=0)
+                same=np.zeros_like(now)
+                same_unknown=np.zeros_like(now)
+                prior_veto=np.zeros_like(now)
+                for b in SIZES[:step]:
+                    _,old,_,previous=frames[b]
+                    confirmed=(previous==p)&(old[:,j]<0)
+                    same|=confirmed
+                    same_unknown|=confirmed&(y>=b)
+                    prior_veto|=(previous==p)&(old[:,k]<0)
+                for role,r in (("hit",y==p),("wrong",(y<n)&(y!=p)),("unknown",y>=n),("fixed",y>=26)):
+                    cases.append(dict(n=n,arm=arm,role=role,total=int(r.sum()),gained=int((r&gain).sum()),
+                                lost=int((r&lost).sum()),old_block=int((r&prior_veto).sum()),
+                                freed_block=int((r&prior_veto&gain).sum()),reopened=int((r&same&now).sum()),
+                                reopened_from_unknown=int((r&same_unknown&now).sum())))
+    data["revision_decisions"]=cases
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5366,6 +5429,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PAIRED_REVISION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return paired_revision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ENTRY_COHORT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return entry_cohort_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5938,7 +6004,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r216"]:
+    if sys.argv[1:]==["r217"]:
+        print(json.dumps(main(PAIRED_REVISION),allow_nan=False))
+    elif sys.argv[1:]==["r216"]:
         print(json.dumps(main(ENTRY_COHORT),allow_nan=False))
     elif sys.argv[1:]==["r215"]:
         print(json.dumps(main(JOINT_HISTORY),allow_nan=False))
