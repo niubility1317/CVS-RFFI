@@ -1802,3 +1802,24 @@ def verify_rank(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27206274 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R153　全库成员证据
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r153/report.md) · [实现](../experiments/osr/aligned_membership.py)。先对 R88 的同一候选验证从加入至当前的切向分数，再用最新前缀全部身份的排名混合证据判断是否补充接收。候选身份保持原样。该接口为事前主版 current_pool，等权历史对照的结果仅用于分析。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_membership import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r153" / "osr"
+
+def load_membership(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_membership(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27195730 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
