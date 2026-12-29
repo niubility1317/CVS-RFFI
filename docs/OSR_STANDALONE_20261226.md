@@ -2447,3 +2447,9 @@ orbit_radius_verifier.Bank，版本 osr-orbit-radius-c8-v1。通过本模块 enc
 [实现](../experiments/osr/set_logistic_verifier.py) · [联测](../experiments/osr/aligned_set_logistic.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/report.md)
 
 set_logistic_verifier.Bank，版本 osr-conditional-gallery-logit-c8-v1。复用 R200 单包观测，verify(observation, name, margin, space=space, method="set") 对每个名字按其登记期估计整库成员对数分，叠加 R215 同期证据。binary 用逐名训练后再合成。四期附加状态共 6092756 字节。尚未替换默认。
+
+## R224　整库分数方向与公共尺度
+
+[实现](../experiments/osr/projected_roster_verifier.py) · [联测入口](../experiments/osr/aligned_projected_roster.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r224/report.md)
+
+projected_roster_verifier.Bank，版本 osr-projected-roster-c8-v1。沿用 R200 原始路观测。verify(observation, name, margin, space=space, method="direction") 按名字登记期积分消去中心化分数的长度，R215 同期保护仍在。四期附加状态共 6092612 字节。未替换默认。
