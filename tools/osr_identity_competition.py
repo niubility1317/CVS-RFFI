@@ -55,6 +55,7 @@ HAAR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r191"
 ORBITCOV = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r192"
 MATCHED = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r193"
 TEMPORAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r194"
+PILOT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r195"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3994,6 +3995,71 @@ def temporal_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def pilot_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("pilot_"+k for k in ("isotropic","flat","projected","gain_fixed","diagonal","prior"))
+    data,x,e=physical_evaluation(PILOT,frames,arms,y,day,scene,records,"locked_pilot_conditional",195,
+             "pilot_",rivals,(("pilot_relative","pilot_conditional"),))
+    cols=["pilot_conditional","pilot_isotropic","pilot_flat","pilot_gain_fixed","pilot_projected",
+          "pilot_relative","locked_clipped","locked_pilot_conditional","dura_locked_clipped",
+          "dura_locked_pilot_conditional"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    h=x[:,:12]+1j*x[:,60:72]
+    ylong=x[:,12:60]+1j*x[:,72:]
+    tones=np.r_[-26:0,1:27]
+    mask=tones%4==0
+    fourier=np.exp(2j*np.pi/80*(np.arange(204,252)[:,None]-240)*tones)
+    direction=np.exp(-2j*np.pi/80*tones[:,None]*np.arange(-4,5))
+    A=direction[mask]
+    signs=np.array([1,1,-1,-1,1,1,-1,1,-1,1,1,1,1,1,1,-1,-1,1,1,-1,1,-1,1,1,1,1,
+                    1,-1,-1,1,1,-1,1,-1,1,-1,-1,-1,-1,-1,1,1,-1,-1,1,-1,1,-1,1,1,1,1])
+    B=(fourier*signs/np.sqrt(52.))@direction
+    geometry,predictions,levels,roles=[],[],[],[]
+    for lo,hi in ((200,256),(204,256),(204,252),(208,252),(210,250)):
+        F=np.exp(2j*np.pi/80*(np.arange(lo,hi)[:,None]-240)*tones)
+        Q=np.linalg.qr(F[:,~mask],mode="complete")[0][:,40:]
+        sv=np.linalg.svd(Q.conj().T@F[:,mask],compute_uv=False)
+        geometry.append(dict(start=lo,stop=hi,retained=len(sv),norm=float(sv[0] if len(sv) else 0.),
+                       ratio=float((sv[0] if len(sv) else 0.)/np.linalg.norm(F[:,mask],2))))
+    rng=np.random.default_rng(195)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        info=rec["calibration"]
+        np.testing.assert_allclose(info["retained"],geometry[2]["ratio"],atol=1.e-11)
+        power=np.array(info["power"])
+        assert len(power)==9 and (power>=0).all()
+        for model in info["models"]:
+            levels.append(dict(n=n,**model))
+        def measure(taps):
+            K=(A*taps)@A.conj().T
+            T=K+e[:,0,None,None]*(12./160.)*np.eye(12)
+            P=np.linalg.inv(T)
+            d=P.diagonal(axis1=1,axis2=2).real
+            r=(P@h[...,None])[:,:,0]/d
+            nll=(abs(r)**2*d-np.log(d)).mean(1)
+            mse=(abs(r)**2).mean(1)
+            channel=(taps[:,None]*A.conj().T)@P@h[...,None]
+            predicted=(B@channel)[:,:,0]
+            tail=(abs(ylong-predicted)**2).mean(1)
+            return mse,nll,tail
+        tuned=measure(power)
+        flat=measure(np.full_like(power,power.mean()))
+        for tag,subset in [("all",y>=0)]+[(str(v),q==v) for q in (day,scene) for v in np.unique(q)]:
+            d,j,c=np.unique(y[subset],return_inverse=True,return_counts=True)
+            weights=rng.multinomial(len(d),np.ones(len(d))/len(d),5000)/len(d)
+            for key,a,b in zip(("tone_mse","tone_nll","long_mse"),tuned,flat,strict=True):
+                u,v=[np.bincount(j,weights=s0[subset])/c for s0 in (a,b)]
+                lo,hi=np.quantile(weights@(u-v),[.025,.975])
+                predictions.append(dict(n=n,subset=tag,metric=key,estimated=float(u.mean()),uniform=float(v.mean()),
+                           delta=float((u-v).mean()),lo=float(lo),hi=float(hi),devices=len(d)))
+        for k in ("conditional","isotropic","flat","gain_fixed","projected"):
+            for role,use in (("hit",p==y),("miss",(p!=y)&(y<n)),("unknown",y>=n)):
+                v=s[use,arms.index("pilot_"+k)]
+                roles.append(dict(n=n,role=role,arm=k,count=len(v),positive=int((v>0).sum()),
+                        median=float(np.median(v)),low=float(np.quantile(v,.1)),high=float(np.quantile(v,.9))))
+    data.update(pilot_geometry=geometry,pilot_prediction=predictions,pilot_variance=levels,pilot_role=roles)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4031,6 +4097,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PILOT:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return pilot_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==TEMPORAL:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return temporal_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4537,7 +4606,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r194"]:
+    if sys.argv[1:]==["r195"]:
+        print(json.dumps(main(PILOT),allow_nan=False))
+    elif sys.argv[1:]==["r194"]:
         print(json.dumps(main(TEMPORAL),allow_nan=False))
     elif sys.argv[1:]==["r193"]:
         print(json.dumps(main(MATCHED),allow_nan=False))
