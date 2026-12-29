@@ -62,7 +62,8 @@ def main():
     calibrate = anchored or Path(sys.argv[1]).name=='pamf_transfer_19.json'
     drift = Path(sys.argv[1]).name=='pamf_transfer_24.json'
     odds = drift or Path(sys.argv[1]).name=='pamf_transfer_23.json'
-    dispersion = Path(sys.argv[1]).name=='pamf_transfer_26.json'
+    directional = Path(sys.argv[1]).name=='pamf_transfer_27.json'
+    dispersion = directional or Path(sys.argv[1]).name=='pamf_transfer_26.json'
     layers = dispersion or Path(sys.argv[1]).name=='pamf_transfer_25.json'
     head_test = layers or odds or Path(sys.argv[1]).name=='pamf_transfer_22.json'
     forked = head_test or Path(sys.argv[1]).name=='pamf_transfer_21.json'
@@ -104,8 +105,10 @@ def main():
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
         if forked:
             from . import prefix
-            modes=prefix.VARIANTS if dispersion else prefix.PAIRS if layers else prefix.DRIFT if drift else prefix.ODDS if odds else prefix.LOGITS if head_test else prefix.SEPARATED
+            modes=prefix.DIRECTIONS if directional else prefix.SCALAR if dispersion else prefix.PAIRS if layers else prefix.DRIFT if drift else prefix.ODDS if odds else prefix.LOGITS if head_test else prefix.SEPARATED
             expected=[m+'_'+f for m in modes for f in ('hold01','hold23','hold45')]
+            if directional:
+                require((cfg['directions'],cfg['ridge'])==(11,'mean_power'),'Wrong directional readout')
             if drift:
                 require(cfg['extrapolation']==1.,'Wrong source extrapolation factor')
             if odds:

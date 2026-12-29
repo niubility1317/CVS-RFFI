@@ -729,3 +729,34 @@ def test_variance_splits_total_only_using_allowed_labeled_grid():
     for k in relations.WEIGHTED:
         assert sum(state['weights'][k])==pytest.approx(1.)
         assert relations.encode(parts[:1],z[:1],state)[k].shape==(1,656)
+
+
+def test_direction_decomposition_recovers_original_ratio():
+    from experiments.pamf_open_ground import directions,relations
+    x=torch.randn(120,160,requires_grad=True)
+    common,specific,total=directions.components(x,96)
+    torch.testing.assert_close(common.expm1()+specific.expm1(),total.expm1())
+    torch.testing.assert_close(total,relations.relative_drift(x,96))
+    dx=torch.autograd.grad(total,x)[0]
+    assert dx[:96].norm()>0 and dx[96:].norm()==0
+    base=torch.eye(160)[:4][None,:,None,:].expand(2,4,12,160).clone()
+    base[0,:,:,66]=1.
+    base[1,:,:,66]=-1.
+    a,b,_=directions.components(torch.cat([base.reshape(-1,160),x[96:]]),96)
+    assert a>.01 and b<1e-8
+
+
+def test_soft_removal_excludes_training_tx_contrasts_before_normalization():
+    from experiments.pamf_open_ground import directions
+    torch.manual_seed(111)
+    x=torch.nn.functional.normalize(torch.randn(3360,160),dim=-1)
+    info=directions.fit_block(x)
+    tx=x.double().reshape(12,4,70,-1).mean((0,2))
+    q,gain=info['keep']
+    weighted=(tx-tx.mean(0))@q.double().T*gain.double()
+    assert weighted.abs().max()<1e-7 and gain.max()<=1
+    pred=directions.apply(x[:25],info,'keep')
+    torch.testing.assert_close(pred[:1],directions.apply(x[:1],info,'keep'))
+    torch.testing.assert_close(pred.norm(dim=-1),torch.ones(25))
+    with pytest.raises(ValueError):
+        directions.fit_block(x[:24])

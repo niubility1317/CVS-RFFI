@@ -9,7 +9,9 @@ ODDS=('oddsbase','oddsreal','oddsflat','oddspair','oddscap','oddsboth')
 LOGITS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
 DRIFT=('driftbase','driftflat','driftmean','driftmeanflat','drifttx','drifttxflat')
 PAIRS=('laybase','laysig','laypa','layboth','layproxy','laycross')
-VARIANTS=('varbase','varid','varsig','varpa','varside','varall')
+SCALAR=('varbase','varid','varsig','varpa','varside','varall')
+DIRECTIONS=('dirbase','dirpa','pacommon','paspecific','allcommon','allspecific')
+VARIANTS=SCALAR+DIRECTIONS
 LAYERS=PAIRS+VARIANTS
 HEADS=LOGITS+ODDS+DRIFT+LAYERS
 MODES=SEPARATED+HEADS
@@ -17,7 +19,10 @@ MODES=SEPARATED+HEADS
 
 def parent(row):
     m,f=row.split('_')
-    return ('varbase_' if m in VARIANTS else 'laybase_' if m in PAIRS else 'driftbase_' if m in DRIFT else 'oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
+    for group in (SEPARATED,LOGITS,ODDS,DRIFT,PAIRS,SCALAR,DIRECTIONS):
+        if m in group:
+            return group[0]+'_'+f
+    raise ValueError('Missing shared prefix family')
 
 
 def ready(run,row):

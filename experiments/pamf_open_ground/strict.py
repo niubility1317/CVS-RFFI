@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition, phasefix, calibration, prefix, head, relations
+from . import virtual, gap, competition, phasefix, calibration, prefix, head, relations, directions
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -115,7 +115,7 @@ def fit(reader,x,mode,row,out):
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
         anchor=history[9]['episode_tau'] if floor in calibration.FIXED+prefix.MODES and epoch>=10 else None
-        head_stats = torch.zeros(3 if floor in prefix.VARIANTS else 6 if floor in prefix.DRIFT else 4,device=x.device)
+        head_stats = torch.zeros(9 if floor in prefix.DIRECTIONS else 3 if floor in prefix.VARIANTS else 6 if floor in prefix.DRIFT else 4,device=x.device)
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -188,7 +188,8 @@ def fit(reader,x,mode,row,out):
                 loss=loss+.125*penalty
                 floor_stats += logs
             if floor in prefix.VARIANTS:
-                extra,logs=relations.dispersion(actual,sig,pa,len(y),floor)
+                fn=directions.penalty if floor in prefix.DIRECTIONS else relations.dispersion
+                extra,logs=fn(actual,sig,pa,len(y),floor)
                 if extra is not None and epoch>=10:
                     loss=loss+.125*extra
                 head_stats+=logs
@@ -237,6 +238,8 @@ def fit(reader,x,mode,row,out):
                 names=('sig_distance','pa_distance','proxy_distance','cross_distance')
             if floor in prefix.VARIANTS:
                 names=('drift_native','drift_sig','drift_pa')
+            if floor in prefix.DIRECTIONS:
+                names=[k+'_'+v for k in ('native','sig','pa') for v in ('shared','specific','total')]
             history[-1].update(dict(zip(names,(head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
@@ -340,6 +343,18 @@ def run(row):
         relation_state=relations.fit(parts,z,weighted=mode in prefix.VARIANTS)
         thresholds.update({k:threshold(v.reshape(12,4,70,-1))
                            for k,v in relations.encode(parts,z,relation_state).items()})
+    direction_state=None
+    if mode in prefix.DIRECTIONS:
+        direction_state=directions.fit(parts,z)
+        path=out/'directions.pt'
+        with path.open('xb') as f:
+            torch.save(direction_state,f)
+        direction_state=torch.load(path,map_location='cuda:0',weights_only=True)
+        relation_state['directions_bytes']=path.stat().st_size
+        relation_state['gains']=[{k:state[k][1].tolist() for k in ('rx','keep')} for state in direction_state]
+        weights=relation_state['weights']['within_mix']
+        features=directions.encode(parts,z,direction_state,weights)
+        thresholds.update({k:threshold(v.reshape(12,4,70,-1)) for k,v in features.items()})
     head_state=head.fit(array(training_logits).reshape(12,4,70,4)) if mode in prefix.HEADS else None
     write(out/'freeze.json',dict(row=row,seed=SEED,head_state=head_state,relation_state=relation_state,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
@@ -362,6 +377,8 @@ def run(row):
         fields = embeddings(maps,parts,z)
         if relation_state is not None:
             fields.update(relations.encode(parts,z,relation_state))
+        if direction_state is not None:
+            fields.update(directions.encode(parts,z,direction_state,weights))
         if mode in prefix.HEADS:
             fields['head_logits']=array(logits)
         with (out/(scene+'.npz')).open('xb') as f:

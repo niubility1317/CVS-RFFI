@@ -77,6 +77,9 @@ def run(row, comparison=None):
                 if 'variance' in model['relation_state']:
                     from .relations import WEIGHTED
                     keys+=WEIGHTED
+                if 'gains' in model['relation_state']:
+                    from .directions import FIELDS as directional_fields
+                    keys+=directional_fields
             for key in keys:
                 grid = f[key].reshape(15,6,n,-1)
                 measured = evaluate(grid,model['thresholds'][key],model['held'],held_rx=True)
