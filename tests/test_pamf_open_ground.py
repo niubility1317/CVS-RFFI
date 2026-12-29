@@ -1159,3 +1159,58 @@ def test_all_score_guard_arms_use_their_declared_packets():
         assert grad.isfinite().all() and grad[:48].norm()>0
     with pytest.raises(ValueError):
         r.validate(dict(cfg,reference_seed=r.HELD))
+
+
+def test_same_record_reference_indexes_stay_with_the_exact_labeled_packet():
+    from experiments.pamf_open_ground import boundary as b,clean_geometry as c
+    z=torch.arange(6300).reshape(6300,1).expand(-1,160).float()
+    clean=c.real_reference(z)
+    order=np.arange(6300).reshape(15,6,70)
+    synthetic=torch.tensor(np.stack([order[:,:,pos].reshape(15,6,2,5) for pos in b.slots()]))
+    for step in b.plan()[::37]:
+        torch.testing.assert_close(b.pack(clean,step)[:,0],b.pack(synthetic,step).float())
+    with pytest.raises(ValueError):
+        c.real_reference(z.requires_grad_())
+
+
+def test_clean_distillation_pairing_and_impostor_controls():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r,clean_geometry as c
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_40.json').read_text())
+    r.validate(cfg)
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,teacher='new_student'))
+    target=torch.randn(42,160)
+    assert c.imitate(target,target,True)[0].abs()<1.e-8
+    for m in ('tnear','tperm'):
+        moved=c.reorder(target,m)
+        torch.testing.assert_close(target[:30],moved[:30])
+        assert c.imitate(target,moved,True)[0]>0
+    for m,w in c.WEIGHTS.items():
+        n=48 if m=='treal' else 90
+        inp=torch.randn(n,160,requires_grad=True)
+        loss,stats=c.loss(inp,torch.randn_like(inp),m,.95)
+        torch.testing.assert_close(loss,torch.tensor([.005,.015]+w)@stats[3:9])
+        dz,=torch.autograd.grad(loss,inp)
+        assert dz.isfinite().all() and dz[:48].norm()>0
+        if n>48:
+            assert dz[78:].norm()>0
+
+
+def test_virtual_counterfactual_is_saved_before_channel_processing(monkeypatch):
+    from pathlib import Path
+    import sys
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1]/'code'))
+    from experiments.pamf_open_ground import synthetic as s
+    from leo_practical import channel,residual
+    monkeypatch.setattr(channel,'receiver_for_session',lambda *args:None)
+    monkeypatch.setattr(channel,'normalize_input',lambda z:(z,None))
+    class Mock:
+        def __init__(self,*args):pass
+        def process(self,z):return 1j*z,None
+    monkeypatch.setattr(residual,'ResidualChannel',Mock)
+    noisy,clean=s.synthesize(s.HELD,'blend',True,return_clean=True)
+    np.testing.assert_array_equal(noisy[:,:,:5],clean[:,:,:5])
+    np.testing.assert_array_equal(noisy[:,:,5:,0],-clean[:,:,5:,1])
+    np.testing.assert_array_equal(noisy[:,:,5:,1],clean[:,:,5:,0])

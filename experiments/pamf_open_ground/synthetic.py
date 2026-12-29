@@ -123,13 +123,14 @@ def hardware(rng,kind):
     return np.r_[base+diff,base-diff]
 
 
-def synthesize(seed,kind,practical,*,paired=False):
+def synthesize(seed,kind,practical,*,paired=False,return_clean=False):
     from leo_practical.channel import Config,receiver_for_session,stable_seed,normalize_input
     from leo_practical.residual import ResidualChannel
     require(not paired or seed==TRAIN,'Matched nuisances are training-only')
     rng=np.random.default_rng(seed)
     radios=X+hardware(rng,kind)@BASIS
     blocks=[]
+    clean=[]
     for j in range(6):
         env=environment(rng,N*11,rx(rng))
         if paired:
@@ -137,6 +138,8 @@ def synthesize(seed,kind,practical,*,paired=False):
             receiver,*draws=env
             env=(receiver,*(np.concatenate([x[:len(x)//2]]*2) for x in draws))
         z=equalize(channel(radios.repeat(11,axis=0),env)).reshape(N,11,256)
+        if return_clean:
+            clean.append(np.stack((z.real,z.imag),axis=2))
         # Five clean supports per radio. Six different query packets per receiver.
         if practical:
             for k,scene in enumerate(SCENES[1:]):
@@ -149,7 +152,7 @@ def synthesize(seed,kind,practical,*,paired=False):
         blocks.append(np.stack((z.real,z.imag),axis=2))
     a=np.array(blocks,dtype=np.float32)
     require(a.shape==(6,N,11,2,256) and np.isfinite(a).all(),'Invalid virtual IQ')
-    return a
+    return (a,np.array(clean,dtype=np.float32)) if return_clean else a
 
 
 def schedule(seed,blocks):

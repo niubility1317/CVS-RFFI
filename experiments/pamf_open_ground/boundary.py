@@ -29,13 +29,23 @@ def plan():
     return result
 
 
+def slots():
+    return np.random.default_rng(RADIO_SEED+1).permutation(70)[:60].reshape(6,10)
+
+
+def pack(bank,item):
+    s,a,b,g,h,p=item
+    support=bank[s,a,:,g].flatten(0,1)
+    query=bank[s,b,:,h][:,p.tolist()].flatten(0,1)
+    return torch.cat((support,query))
+
+
 def real_bank(x,order,rx,day,ids):
     require(order.shape==(15,6,70) and len(ids)==len(x)==6300,'Only the original labeled F0 pool')
-    rng=np.random.default_rng(RADIO_SEED+1)
-    slots=rng.permutation(70)[:60].reshape(6,10)
+    selection=slots()
     banks=[]
     for s,scene in enumerate(SCENES[1:]):
-        positions=order[:,:,slots[s]].ravel()
+        positions=order[:,:,selection[s]].ravel()
         iq=simulate(x,positions,rx,day,ids,scene,training_seed=RADIO_SEED)
         banks.append(iq.reshape(15,6,2,5,2,256))
     return np.stack(banks)
@@ -50,10 +60,7 @@ class BoundaryEpisodes:
             self.virtual=DifferenceEpisodes('dcrossflip' if mode=='bflip' else 'dcross')
 
     def batch(self,i):
-        s,a,b,g,h,p=self.plan[i]
-        support=self.real[s,a,:,g].reshape(30,2,256)
-        query=self.real[s,b,:,h][:,p.tolist()].reshape(18,2,256)
-        pieces=[support,query]
+        pieces=[pack(self.real,self.plan[i])]
         if self.virtual is not None:
             pieces.append(self.virtual.batch(i))
         return torch.cat(pieces)

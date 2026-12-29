@@ -1,0 +1,476 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-e50-open-protection-wisig-m8-r39",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 原版 E50 原版同包库外约束和已知接纳保护 r39",
+  "description": "从同种子完整 E50 权重独立微调至 E53，保留完整 REPL 与默认头，从理想前导合成虚拟设备进行开集强化，地面、独立仿真及原目标七景逐行评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "a7fa816f56d682157a54a2bcb40b0b5f7d15f879",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json plus VALIDATED_ONCE cross_rx and cross_both from original published predictor",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "F0 7/63/30 percent. Original E50 all 6300 L and hidden 56700 U. Continue full joint L and hidden U. V no update.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 source V for development. Frozen original seven-scene direct target recognition for reporting only. The six-class backbone has seen all devices; two temporarily masked in evaluation only."
+  },
+  "checkpoint": {
+    "initialization": "strict E50 joint student with newly initialized AdamW and 3 more epochs",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 original training, matched physical role IDs and labels, own 20+10+20, fixed source-only E50. No new TX or adaptation.",
+    "selection_rule": "E53/11766 fixed; calibration from L_s genuine fifth percentile. Source evidence only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity subject to shared lock, peak 8192 MiB plus 3072 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/source/final_ssdg.pth",
+    "<row>/source/repl_state.json",
+    "<row>/freeze.json",
+    "<row>/predictions/complete.json",
+    "<row>/scores/scores.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json",
+    "<row>/virtual_student_2026122937.npy",
+    "<row>/virtual_student_2026122938.npy",
+    "<row>/virtual_student_2026122939.npy",
+    "<row>/virtual_unseen.npy",
+    "<row>/virtual_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "held_virtual_auc",
+      "held_virtual_oscr",
+      "target_accuracy",
+      "target_macro_f1",
+      "U_accepted",
+      "U_exposure",
+      "parent_tau_diagnostic"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/<row>/<scene>.npz and /home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/<row>/predictions/<task>/predictions.npz",
+    "scorer_ref": "experiments.pamf_open_ground.reinforce.score"
+  },
+  "rows": [
+    {
+      "row_id": "cbase",
+      "method": "cbase",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cbase/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cbase",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cbase/source/final_ssdg.pth",
+        "cbase/source/repl_state.json",
+        "cbase/freeze.json",
+        "cbase/predicted.json",
+        "cbase/predictions/complete.json",
+        "cbase/scores/scores.json",
+        "cbase/complete.json",
+        "cbase/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cguard",
+      "method": "cguard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cguard/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cguard",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cguard/source/final_ssdg.pth",
+        "cguard/source/repl_state.json",
+        "cguard/freeze.json",
+        "cguard/predicted.json",
+        "cguard/predictions/complete.json",
+        "cguard/scores/scores.json",
+        "cguard/complete.json",
+        "cguard/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cflip",
+      "method": "cflip",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cflip/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cflip",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cflip/source/final_ssdg.pth",
+        "cflip/source/repl_state.json",
+        "cflip/freeze.json",
+        "cflip/predicted.json",
+        "cflip/predictions/complete.json",
+        "cflip/scores/scores.json",
+        "cflip/complete.json",
+        "cflip/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cfixed",
+      "method": "cfixed",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cfixed/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cfixed",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cfixed/source/final_ssdg.pth",
+        "cfixed/source/repl_state.json",
+        "cfixed/freeze.json",
+        "cfixed/predicted.json",
+        "cfixed/predictions/complete.json",
+        "cfixed/scores/scores.json",
+        "cfixed/complete.json",
+        "cfixed/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cnok",
+      "method": "cnok",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cnok/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cnok",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cnok/source/final_ssdg.pth",
+        "cnok/source/repl_state.json",
+        "cnok/freeze.json",
+        "cnok/predicted.json",
+        "cnok/predictions/complete.json",
+        "cnok/scores/scores.json",
+        "cnok/complete.json",
+        "cnok/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cnoe",
+      "method": "cnoe",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cnoe/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cnoe",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cnoe/source/final_ssdg.pth",
+        "cnoe/source/repl_state.json",
+        "cnoe/freeze.json",
+        "cnoe/predicted.json",
+        "cnoe/predictions/complete.json",
+        "cnoe/scores/scores.json",
+        "cnoe/complete.json",
+        "cnoe/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "cweak",
+      "method": "cweak",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cweak/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/cweak",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "cweak/source/final_ssdg.pth",
+        "cweak/source/repl_state.json",
+        "cweak/freeze.json",
+        "cweak/predicted.json",
+        "cweak/predictions/complete.json",
+        "cweak/scores/scores.json",
+        "cweak/complete.json",
+        "cweak/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "ctight",
+      "method": "ctight",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_39.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/ctight/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940 and independent virtual protection bank seed 2026122942.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, 72 ratio inputs unless cnoe and 42 independent paired guard inputs unless cbase",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/ctight",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=a7fa816f56d682157a54a2bcb40b0b5f7d15f879 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_39.json",
+      "expected_artifacts": [
+        "ctight/source/final_ssdg.pth",
+        "ctight/source/repl_state.json",
+        "ctight/freeze.json",
+        "ctight/predicted.json",
+        "ctight/predictions/complete.json",
+        "ctight/scores/scores.json",
+        "ctight/complete.json",
+        "ctight/virtual_scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Real training records only from authorized F0 L_s/U_s plus separate analytic preamble simulation, matched E50 seed, no U truth, fixed E53. Original target score comparison only after all frozen predictions; target does not guide research.",
+    "Simulation seeds 2026122937, 38 and 39 generated after training, now development. Reuse E50 from R37 eratio. Matched L training receiver and noise seed 2026122940."
+  ],
+  "registered_at": "2026-12-29T10:18:09+00:00"
+}

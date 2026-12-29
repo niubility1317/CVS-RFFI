@@ -17,7 +17,7 @@ from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_fea
 
 from .synthetic import DELTA_ROWS, DifferenceEpisodes, difference_loss
 from .synthetic import ENERGY_WEIGHTS, ENERGY_ROWS, FRESH, energy_loss
-from . import boundary, protection
+from . import boundary, protection, clean_geometry
 
 ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
 ROWS=list(ROW_SEEDS)
@@ -26,7 +26,7 @@ REAL=['weakpull',*VIRTUAL]
 DELTA_WEIGHT=.005
 SEEDS36=dict.fromkeys(DELTA_ROWS,SEED)
 ROW_SEEDS.update(SEEDS36)
-EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS
+EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS+clean_geometry.ROWS
 ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
 
@@ -48,8 +48,12 @@ SCALE=24.
 
 
 def validate(cfg):
-    if cfg['rows'] in (boundary.ROWS,protection.ROWS):
-        if cfg['rows']==protection.ROWS:
+    if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS):
+        if cfg['rows']==clean_geometry.ROWS:
+            require(cfg['imitation_weights']==clean_geometry.WEIGHTS and cfg['teacher']=='original_E50_before_practical'
+                    and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015],
+                    'Incorrect same-packet clean teacher')
+        elif cfg['rows']==protection.ROWS:
             require(cfg['protection_weights']==protection.WEIGHTS and cfg['margin']==protection.MARGIN
                     and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['real_weights']==[.005,.015],
                     'Incorrect parent protection')
@@ -152,9 +156,10 @@ def extension(mode,bank,tau,stats,episodes):
             reader=self.id_backbone.encoder
             reader.eval()
             try:
-                if mode in protection.ROWS:
+                if mode in protection.ROWS or mode in clean_geometry.ROWS:
                     iq,old=episodes.batch(len(stats))
-                    extra,summary=protection.loss(reader.features(iq),old,mode,tau)
+                    criterion=clean_geometry.loss if mode in clean_geometry.ROWS else protection.loss
+                    extra,summary=criterion(reader.features(iq),old,mode,tau)
                     stats.append(summary)
                     return value+extra,metrics
                 z=reader.features(episodes.batch(len(stats)))
@@ -216,7 +221,7 @@ def extension(mode,bank,tau,stats,episodes):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau,source=None,reader=None):
+def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -234,7 +239,12 @@ def fit(out,row,parent,reference,tau,source=None,reader=None):
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
                virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
-    if row in protection.ROWS:
+    if row in clean_geometry.ROWS:
+        cfg.update(imitation_weights=clean_geometry.WEIGHTS[row],extension_scale=boundary.SLOPE,
+                   extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if row=='treal' else STEPS)
+        episodes=clean_geometry.CleanEpisodes(row,source,reader,native_features,clean)
+    elif row in protection.ROWS:
         w=protection.WEIGHTS[row]
         cfg.update(protection_weights=w,extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,
                    virtual_weight=w[0],virtual_episodes=STEPS,real_seed=boundary.RADIO_SEED,
@@ -280,7 +290,11 @@ def fit(out,row,parent,reference,tau,source=None,reader=None):
     require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in protection.ROWS:
+    if row in clean_geometry.ROWS:
+        log=torch.stack(stats).reshape(EPOCHS,222,len(clean_geometry.COLUMNS)).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=clean_geometry.COLUMNS,real=True,
+              virtual=row!='treal',epochs=log))
+    elif row in protection.ROWS:
         log=torch.stack(stats).reshape(EPOCHS,222,len(protection.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=protection.COLUMNS,real=True,virtual=True,epochs=log))
     elif row in boundary.ROWS:
@@ -337,7 +351,7 @@ def run(row):
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,initial,(x,order,rx,day,contract['role_ids']['L_s']),reader)
+    weights,state=fit(out,row,parent,bank,initial,(x,order,rx,day,contract['role_ids']['L_s']),reader,z)
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
     if method(row)=='repl':
@@ -345,9 +359,17 @@ def run(row):
         with (out/'virtual_parent.npy').open('xb') as f:
             np.save(f,array(parent_z).reshape(6,N,11,160))
     fresh={}
+    clean_iq={}
     if row in EXTRA_ROWS:
         for sd in FRESH:
-            iq=synthesize(sd,'blend',True).reshape(-1,2,256)
+            if row in clean_geometry.ROWS:
+                x1,x0=synthesize(sd,'blend',True,return_clean=True)
+                iq=x1.reshape(-1,2,256)
+                clean_iq[sd]=x0.reshape(-1,2,256)
+                if row=='tpair':
+                    save_fresh(out,reader,clean_iq[sd],sd,'clean_parent')
+            else:
+                iq=synthesize(sd,'blend',True).reshape(-1,2,256)
             fresh[sd]=iq
             if row=='eratio':
                 save_fresh(out,reader,iq,sd,'parent')
@@ -372,6 +394,8 @@ def run(row):
         np.save(f,array(virtual_z).reshape(6,N,11,160))
     for sd,iq in fresh.items():
         save_fresh(out,reader,iq,sd,'student')
+        if row in clean_geometry.ROWS:
+            save_fresh(out,reader,clean_iq[sd],sd,'clean_student')
     predict(row,out,reader,contract,files,project,started)
 
 
@@ -473,6 +497,11 @@ def score(row):
                 z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                 tau=freeze['thresholds']['native'] if model=='student' else freeze['initial_tau']
                 group[model]=score_features(z,tau,sd)
+            if row in clean_geometry.ROWS:
+                for model in (['clean_student','clean_parent'] if row=='tpair' else ['clean_student']):
+                    z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
+                    tau=freeze['initial_tau'] if model=='clean_parent' else freeze['thresholds']['native']
+                    group[model]=score_features(z,tau,sd)
             diagnostic['fresh'][str(sd)]=group
     write(out/'virtual_scores.json',diagnostic)
     score_source(row)
