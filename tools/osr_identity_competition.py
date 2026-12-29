@@ -91,6 +91,7 @@ EDGE_COUPLING = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r227"
 NESTED_TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r229"
 ANGULAR_MEMBER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r231"
 PREQUENTIAL_MIX = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r232"
+TWO_SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r233"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5940,6 +5941,47 @@ def prequential_mix_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def two_scatter_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("twosc_"+k for k in ["paired","guarded","span","empirical","spherical","best","named","veto","admit","current","later"])
+    data,x,e=physical_evaluation(TWO_SCATTER,frames,arms,y,day,scene,records,"locked_twosc_full",233,
+                "twosc_",rivals,tuple(map(tuple,[["twosc_raw","twosc_raw_span"],["twosc_raw","twosc_raw_emp"],["twosc_raw","twosc_raw_iso"]])))
+    cols=["twosc_raw","twosc_raw_span","twosc_raw_emp","twosc_raw_iso","locked_twosc_full","locked_twosc_paired","locked_twosc_guarded","locked_clipped","dura_locked_twosc_full","dura_locked_twosc_paired","dura_locked_twosc_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2331)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2332)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_twosc_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_twosc_","dura_locked_twosc_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["twosc_"+k for k in ["raw","raw_span","raw_emp","raw_iso"]],"locked_twosc_paired")
+    prior,keys,ids=frozen_frames(JOINT_HISTORY)
+    with np.load(TWO_SCATTER/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_twosc_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_history_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded"))
+        def col(k):
+            return t[:,:,arms.index("twosc_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        rows=rec["calibration"]["scatter"]
+        assert rows[:len(history)]==history
+        history=rows
+        v=rows[-1]
+        for j,name in enumerate(("full","span","empirical","spherical","best")):
+            stats.append(dict(mode=name,**{k:q for k,q in v.items() if k not in ("known","foreign","slope")},
+                         known=v["known"][j],foreign=v["foreign"][j],slope=v["slope"][j]))
+    data.update(twosc_checks=checks,twosc_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5977,6 +6019,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==TWO_SCATTER:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return two_scatter_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PREQUENTIAL_MIX:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return prequential_mix_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6591,7 +6636,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r232"]:
+    if sys.argv[1:]==["r233"]:
+        print(json.dumps(main(TWO_SCATTER),allow_nan=False))
+    elif sys.argv[1:]==["r232"]:
         print(json.dumps(main(PREQUENTIAL_MIX),allow_nan=False))
     elif sys.argv[1:]==["r231"]:
         print(json.dumps(main(ANGULAR_MEMBER),allow_nan=False))
