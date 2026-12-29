@@ -102,6 +102,7 @@ class Model(prev.Model):
 
 
 class Bank(prev.Bank):
+    membership=parent.Membership
     verifier="aligned_offsets"
     space=SPACE
     arms=ARMS
@@ -125,7 +126,7 @@ class Bank(prev.Bank):
 
     @classmethod
     def load(cls,path,bank_file):
-        bank=parent.Membership.load(bank_file)
+        bank=cls.membership.load(bank_file)
         seq=cls()
         with np.load(path,allow_pickle=False) as f:
             fields=f["support"]

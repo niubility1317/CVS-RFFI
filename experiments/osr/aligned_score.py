@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_pagr':
+        from . import aligned_pagr
+        return aligned_pagr
     if c['verifier']=='aligned_factorized':
         from . import aligned_factorized
         return aligned_factorized
@@ -120,6 +123,9 @@ def bind(root,c):
                 [(n,s,1728) for n,s in zip(c['stages'],c['splits'])],'Missing prediction records')
         costs[path]=done
     require(costs['practical']['input_path']=='S0Q0','Wrong candidate path')
+    if c['verifier']=='aligned_pagr':
+        require(all(costs['osr'][k]==c[k] for k in ('recovery','recovery_run','scope')),
+                'Wrong PAGR diagnostic')
     ids=None
     results={}
     prefix=[]
