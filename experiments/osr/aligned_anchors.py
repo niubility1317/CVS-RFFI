@@ -32,14 +32,18 @@ def frames(reference,feature,fields,name):
 
 
 def load(file,ref,kind=core.Bank):
-    return kind.load(file,ref.names,ref.ids,[len(b.names) for b,_ in ref.stages],space=ref.space)
+    bank=kind.load(file,ref.names,ref.ids,[len(b.names) for b,_ in ref.stages],space=ref.space)
+    if hasattr(bank,"bind_support"):
+        bank.bind_support(ref)
+    return bank
 
 
 def verify(bank,ref,feature,fields,name,*,space,arm=PRIMARY):
     require((space,ref.space) in ((INPUT,current.SPACE),(parent.SPACE,historical.SPACE))
             and ref.names==bank.names and ref.ids==bank.ids
             and feature.shape==(parent.DEPTH,320),"Wrong paired observations")
-    return bank.verify(name,frames(ref,feature,fields,name),space=ref.space,arm=arm)
+    extra={"probe":feature[:16]} if hasattr(bank,"score_shots") else {}
+    return bank.verify(name,frames(ref,feature,fields,name),space=ref.space,arm=arm,**extra)
 
 
 def sources(c,root):
@@ -68,16 +72,28 @@ def blind(src,name,expected_space,ids,names,sid,arms=None):
         return table,f["predictive"] if "predictive" in f.files else None
 
 
-def step(bank,i,z,controls,prior,method=core):
+def step(bank,i,z,controls,prior,method=core,*,probe=None):
     n=bank.sizes[i]
     old=bank.sizes[i-1] if i else 0
     require(z.shape==(len(controls),6,n),"Wrong six-view fields")
+    if hasattr(bank,"score_shots"):
+        require(probe is not None,"Missing raw probe")
+        return bank.score_shots(i,z,controls,prior,probe)
     if hasattr(bank,"score_gallery"):
         return bank.score_gallery(i,z,controls,prior)
     values=np.concatenate([bank.evidence(z[j:j+64],bank.pi[i],old,bank.cuts[i]) for j in range(0,len(z),64)])
     if hasattr(bank,"update_gallery"):
         return bank.update_gallery(prior,controls,values,modes=method.MODES,cut=bank.cuts[i])
     return core.update(prior,controls,values,modes=method.MODES)
+
+
+def raw_inputs(file,ids,extract):
+    with np.load(file,allow_pickle=False) as f:
+        require(set(f.files)=={"iq","ids"} and f["iq"].shape==(len(ids),2,256)
+                and np.array_equal(f["ids"],ids),"Unpaired raw observations")
+        iq=f["iq"]
+        require(iq.dtype==np.float32 and np.isfinite(iq).all(),"Invalid raw input")
+    return extract(iq)
 
 
 def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
@@ -92,7 +108,8 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
     a,b,d=sources(c,root)
     dst=root/path
     dst.mkdir()
-    extract,probe=current.frontend(c,rt)
+    with_views=hasattr(method.Bank,"score_shots")
+    extract,probe,*adapters=current.frontend(c,rt,include_views=with_views)
     banks=[method.Bank(),method.Bank()]
     records=[]
     for n,sid in zip(c["stages"],c["splits"],strict=True):
@@ -106,6 +123,8 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
             bank=banks[i]
             require(ref.ids==bank.ids+tuple(ids) and ref.names==bank.names+tuple(tx),"Wrong support records")
             start=perf_counter()
+            if with_views:
+                bank.bind_support(ref)
             stats=bank.register(ref.stages[-1][0].gate.gram,ref.names,ref.ids,space=ref.space)
             fit=perf_counter()-start
             file=dst/(("dura-" if i else "")+state)
@@ -125,7 +144,8 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
                      b1_median_ms=float(np.median(times[1:])),b1_p95_ms=float(np.quantile(times[1:],.95)),
                      historical=info[1],**info[0]))
         print("ANCHORS_FROZEN",n,info[0]["fit_s"],info[1]["fit_s"],flush=True)
-    ids=first=second=None
+    ids=first=second=raw=None
+    extract_s=0.
     for i,r in enumerate(records):
         n,sid=r["classes"],r["split"]
         start=perf_counter()
@@ -135,13 +155,18 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
             with np.load(a/file,allow_pickle=False) as f:
                 ids=f["ids"]
             require(len(set(ids))==len(ids)==1728 and not set(ids).intersection(banks[0].ids),"Wrong IDs")
+            if with_views:
+                tic=perf_counter()
+                raw=raw_inputs(cap/"query.npz",ids,adapters[0])
+                extract_s=perf_counter()-tic
+                start+=extract_s
         u,z=blind(a,file,current.SPACE,ids,names,sid,current.ARMS)
         v,_=blind(b,file,historical.SPACE,ids,names,sid,historical.ARMS)
         _,w=blind(d,file,parent.SPACE,ids,names,sid)
         tic=perf_counter()
-        first=step(banks[0],i,z,u,first,method)
+        first=step(banks[0],i,z,u,first,method,probe=raw)
         mid=perf_counter()
-        second=step(banks[1],i,w,v,second,method)
+        second=step(banks[1],i,w,v,second,method,probe=raw)
         r.update(query_count=len(ids),decision_s=mid-tic,historical_decision_s=perf_counter()-mid,
                  source_read_s=tic-start)
         with (dst/file).open("xb") as f:
@@ -151,7 +176,7 @@ def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
     write(dst/"complete.json",dict(module=space,path=path,records=records,truth_read=False,query_fit=False,
           model_seed=c["seed"],parent=c["parent"],recovery=c["recovery"],scope=c["scope"],
           recovery_run=c["recovery_run"],pagr_ref=c["pagr_ref"],dura_ref=c["dura_ref"],
-          dura_plane=c["dura_plane"],query_features_s=0.,modes=method.MODES,
+          dura_plane=c["dura_plane"],query_features_s=extract_s,modes=method.MODES,
           gpu=os.environ["CUDA_VISIBLE_DEVICES"],peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
 
 

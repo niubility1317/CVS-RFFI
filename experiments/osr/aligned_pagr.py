@@ -136,7 +136,7 @@ def choices(seq,features,fields):
         yield n,history,z,perf_counter()-tic
 
 
-def frontend(c,rt):
+def frontend(c,rt,*,include_views=False):
     from experiments.pamf_phase2_practical.scalr_pilot import _freeze
     from experiments.pamf_phase2_practical.r42_suite_worker import head_columns
     reader,bridge,_=_freeze(c,rt)
@@ -154,6 +154,13 @@ def frontend(c,rt):
     feature,fields=extract(probe)
     require(np.isfinite(feature).all() and np.isfinite(fields).all(),"Invalid PAGR pair")
     print("PAGR_E_SMOKE_PASS",E_RUN,559019,flush=True)
+    if include_views:
+        from .gallery import views
+        def raw_views(iq):
+            mapped,native,_=encode(iq,False)
+            return views(mapped,native).astype(np.float32)
+        require(np.allclose(raw_views(probe),feature[:,:16],atol=1.e-6),"Raw coordinate mismatch")
+        return extract,probe[:1],raw_views
     return extract,probe[:1]
 
 
