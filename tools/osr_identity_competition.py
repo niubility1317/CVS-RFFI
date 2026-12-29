@@ -15,6 +15,7 @@ PROJECTIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r132"
 BANDS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r133"
 CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r134"
 ENVELOPE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r135"
+DIRECTIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r136"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -236,7 +237,11 @@ def dominance(n,y,p,frames,arms):
     known=y<n
     same=p[known,None]==p[~known][None,:]
     hit=p[known]==y[known]
-    for cols in [("conditional","absolute"),("conditional","absolute","plane_margin")]:
+    original=("conditional","absolute","plane_margin")
+    groups=[original[:2],original]
+    if "vmf_band" in arms:
+        groups.extend([original+("bands",),original+("vmf_band",),original+("bands","vmf_band")])
+    for cols in groups:
         all_edges=np.ones_like(same)
         history=same.copy()
         for k in SIZES:
@@ -358,6 +363,13 @@ def main(run=RUN):
                ("locked_upper","locked_conditional"),("locked_lower","locked_conditional"),
                ("locked_relative","locked_conditional"),("locked_recentered","locked_conditional"),
                ("locked_relative_recentered","locked_conditional"))
+    if run==DIRECTIONAL:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],dominance=[])
+        pairs=(("vmf_band","conditional"),("vmf_band","vmf_moved"),("vmf_band","vmf_global"),
+               ("vmf_band","vmf_linear"),("bands","interleaved"),("tones","conditional"),
+               ("locked_vmf_band","locked_conditional"),("locked_vmf_band","locked_plane"),
+               ("locked_vmf_band","locked_vmf_moved"),("locked_vmf_band","locked_vmf_global"),
+               ("locked_vmf_band","locked_vmf_linear"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -400,7 +412,11 @@ def main(run=RUN):
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE):
+        if run==DIRECTIONAL:
+            outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
+            outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
+            outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -408,5 +424,5 @@ def main(run=RUN):
 
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
-           ("r134",):CONDITIONAL,("r135",):ENVELOPE}
+           ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
