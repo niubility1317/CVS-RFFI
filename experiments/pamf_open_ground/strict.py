@@ -115,7 +115,7 @@ def fit(reader,x,mode,row,out):
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
         anchor=history[9]['episode_tau'] if floor in calibration.FIXED+prefix.MODES and epoch>=10 else None
-        head_stats = torch.zeros(4,device=x.device)
+        head_stats = torch.zeros(6 if floor in prefix.DRIFT else 4,device=x.device)
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -188,7 +188,10 @@ def fit(reader,x,mode,row,out):
             if floor in prefix.HEADS:
                 reader.eval()
                 try:
-                    extra,logs=head.penalty(reader.classify_features(actual),y,floor)
+                    if floor in prefix.DRIFT:
+                        extra,logs=head.shifted_penalty(reader.classify_features,actual,y,floor)
+                    else:
+                        extra,logs=head.penalty(reader.classify_features(actual),y,floor)
                 finally:
                     reader.train()
                 if extra is not None and epoch>=10:
@@ -216,6 +219,8 @@ def fit(reader,x,mode,row,out):
         if floor in prefix.HEADS:
             names=(('keep_cost','cap_cost','proxy_p95','known_correct_p95') if floor in prefix.ODDS else
                    ('uniform_gap','rank_cost','proxy_max_probability','real_true_logit'))
+            if floor in prefix.DRIFT:
+                names=('keep_cost','uniform_gap','known_correct_p95','moved_p95','moved_correct','drift_cost')
             history[-1].update(dict(zip(names,(head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)

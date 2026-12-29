@@ -479,7 +479,7 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
             b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
-            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead")+prefix.ODDS else grad.norm()>0)
+            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead")+prefix.ODDS+prefix.DRIFT else grad.norm()>0)
         assert floor_loss(x,n,'floorlate',9)[0].item()==0.
         assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
         with pytest.raises(ValueError):
@@ -634,3 +634,31 @@ def test_reject_at_95_keeps_score_ties_and_excludes_wrong_knowns():
     assert reject_at_95(known,unknown,hit)==.5
     assert reject_at_95(known,unknown,known>10.) is None
     assert reject_at_95(known[:20],unknown,hit[:20])==0.
+
+
+def test_feature_extrapolation_distinguishes_common_and_identity_shift():
+    from experiments.pamf_open_ground.head import moved
+    raw=torch.eye(160)[:4][None,:,None,:].expand(2,4,11,160).clone()
+    raw[1]=raw[1,[1,0,3,2]]
+    x=raw.reshape(-1,160).requires_grad_()
+    torch.testing.assert_close(moved(x,True),x)
+    z=moved(x,False)
+    expected=torch.nn.functional.normalize(2*raw-raw.flip(0),dim=-1)
+    torch.testing.assert_close(z,expected.reshape(-1,160))
+    dx=torch.autograd.grad(z[0,0],x)[0]
+    assert dx[0].norm()>0 and dx[1:].norm()==0
+    with pytest.raises(ValueError):
+        moved(x[:80],True)
+
+
+def test_extrapolated_known_and_uniform_proxy_losses_are_separate():
+    from experiments.pamf_open_ground.head import shifted_penalty
+    raw=torch.randn(120,160,requires_grad=True)
+    labels=torch.arange(4).repeat_interleave(12).repeat(2)
+    classifier=torch.nn.Linear(160,4,bias=False)
+    def loss(m):return shifted_penalty(classifier,raw,labels,m)[0]
+    assert loss('driftbase') is None
+    for m in ('driftmean','drifttx'):
+        torch.testing.assert_close(loss(m+'flat'),loss(m)+loss('driftflat'))
+        grad=torch.autograd.grad(loss(m),raw)[0]
+        assert grad[:96].norm()>0 and grad[96:].norm()==0

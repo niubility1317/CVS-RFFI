@@ -2,7 +2,7 @@
 import numpy as np
 
 from .metrics import ranking
-from .prefix import ODDS
+from .prefix import ODDS, DRIFT
 from .source import require
 
 
@@ -65,6 +65,41 @@ def log_odds(x,labels):
     own=x.gather(1,labels[:,None]).squeeze(1)
     mask=labels[:,None]==torch.arange(4,device=x.device)
     return own-x.masked_fill(mask,-torch.inf).logsumexp(1)
+
+
+def moved(features,shared):
+    """Both sides use intact training records; only the direction estimate is detached."""
+    from torch.nn import functional as F
+    require(features.shape in ((88,160),(96,160)),'Unexpected training domain layout')
+    x=F.normalize(features,dim=-1).reshape(2,4,-1,160)
+    centers=x.detach().mean(2,keepdim=True)
+    step=centers-centers.flip(0)
+    if shared:
+        step=step.mean(1,keepdim=True)
+    return F.normalize(x+step,dim=-1).reshape_as(features)
+
+
+def shifted_penalty(classify,x,y,mode):
+    import torch
+    from torch.nn import functional as F
+    require(mode in DRIFT and x.shape==(len(y)+24,160),'Wrong extrapolation task')
+    real=x[:len(y)]
+    original=classify(x)
+    virtual=original[len(y):]
+    shift=moved(real,mode in ('driftmean','driftmeanflat'))
+    if mode in ('driftbase','driftflat'):
+        shift=F.normalize(real,dim=-1)
+    changed=classify(shift)
+    keep=F.softplus(np.log(19.)-log_odds(changed,y)).mean()
+    uniform=-F.log_softmax(virtual,dim=-1).mean()-np.log(4.)
+    raw=None if mode=='driftbase' else uniform if mode=='driftflat' else keep
+    if mode in ('driftmeanflat','drifttxflat'):
+        raw=raw+uniform
+    def hit(s):
+        return (s.softmax(-1).gather(1,y[:,None])>=.95).float().mean()
+    logs=torch.stack((keep,uniform,hit(original[:len(y)]),hit(changed),
+                      (changed.argmax(-1)==y).float().mean(),1.-F.cosine_similarity(shift,real).mean()))
+    return raw,logs.detach()
 
 
 def penalty(logits,y,mode):

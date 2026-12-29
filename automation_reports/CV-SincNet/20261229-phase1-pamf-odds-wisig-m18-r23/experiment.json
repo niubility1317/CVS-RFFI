@@ -1,0 +1,855 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-odds-wisig-m18-r23",
+  "group_id": "phase1-pamf-strict-identity",
+  "display_name": "PAMF 从零留两台发射机及 RX8 的严格地面验证 r23",
+  "description": "四类从零训练，真实置信保护和代理置信上限的双因素对照，冻结后核对两种独立收缩特征与同一原生对照。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "664461a7d823c37c2cf4f5fc5dbf1feb5d6f3a78",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-odds-wisig-m18-r23-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "Outer F0 unchanged. Train only L_s 4 TX x 4 RX x 3 days x 70 = 3360. No U. RX8 and held transmitters only in frozen V evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Strict source-development holdout from initialization; no deployed model, target labels or target records."
+  },
+  "checkpoint": {
+    "initialization": "Three from scratch, five direct branches per fold at E10",
+    "sources": [],
+    "contract_check_ref": "report.md; strict.fold_ids and prefix.restore",
+    "provenance_verdict": "No inherited run. Each branch resumes before validation from oddsbase in this run on the identical source fold.",
+    "selection_rule": "E10 is the common fixed prefix, all rows frozen after cumulative E20. No validation in fitting."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0-7 by available memory and shared GPU reservations, worker peak estimate 6144 MiB + margin 3072 MiB; at most two of this matrix on one card.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-odds-wisig-m18-r23",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "status.json",
+    "<row>/source.pt",
+    "<row>/contract.pt",
+    "<row>/contractv.pt",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "top1_all",
+      "seen_S",
+      "seen_auc",
+      "virtual_accuracy",
+      "virtual_loss",
+      "S_any",
+      "S_majority",
+      "S_all",
+      "S_hist",
+      "known_fail",
+      "episode_tau",
+      "anchor",
+      "floor_penalty",
+      "guarded_loss",
+      "head_logit_auc",
+      "head_msp_auc",
+      "head_margin_auc",
+      "head_logit_oscr",
+      "unknown_p95",
+      "known_correct_p95",
+      "reject95"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/<row>/<scene>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.strict_score"
+  },
+  "rows": [
+    {
+      "row_id": "oddsbase_hold01",
+      "method": "oddsbase x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsbase_hold01/source.pt",
+        "oddsbase_hold01/contract.pt",
+        "oddsbase_hold01/contractv.pt",
+        "oddsbase_hold01/freeze.json",
+        "oddsbase_hold01/predicted.json",
+        "oddsbase_hold01/<scene>.npz",
+        "oddsbase_hold01/complete.json",
+        "oddsbase_hold01/warmup.pt"
+      ]
+    },
+    {
+      "row_id": "oddsbase_hold23",
+      "method": "oddsbase x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsbase_hold23/source.pt",
+        "oddsbase_hold23/contract.pt",
+        "oddsbase_hold23/contractv.pt",
+        "oddsbase_hold23/freeze.json",
+        "oddsbase_hold23/predicted.json",
+        "oddsbase_hold23/<scene>.npz",
+        "oddsbase_hold23/complete.json",
+        "oddsbase_hold23/warmup.pt"
+      ]
+    },
+    {
+      "row_id": "oddsbase_hold45",
+      "method": "oddsbase x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "720 backbone steps + each feature map 840 steps at lr .002, cross-RX/day",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsbase_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsbase_hold45/source.pt",
+        "oddsbase_hold45/contract.pt",
+        "oddsbase_hold45/contractv.pt",
+        "oddsbase_hold45/freeze.json",
+        "oddsbase_hold45/predicted.json",
+        "oddsbase_hold45/<scene>.npz",
+        "oddsbase_hold45/complete.json",
+        "oddsbase_hold45/warmup.pt"
+      ]
+    },
+    {
+      "row_id": "oddsreal_hold01",
+      "method": "oddsreal x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01",
+        "same_run_prefix": "oddsbase_hold01/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsreal_hold01/source.pt",
+        "oddsreal_hold01/contract.pt",
+        "oddsreal_hold01/contractv.pt",
+        "oddsreal_hold01/freeze.json",
+        "oddsreal_hold01/predicted.json",
+        "oddsreal_hold01/<scene>.npz",
+        "oddsreal_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsreal_hold23",
+      "method": "oddsreal x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23",
+        "same_run_prefix": "oddsbase_hold23/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsreal_hold23/source.pt",
+        "oddsreal_hold23/contract.pt",
+        "oddsreal_hold23/contractv.pt",
+        "oddsreal_hold23/freeze.json",
+        "oddsreal_hold23/predicted.json",
+        "oddsreal_hold23/<scene>.npz",
+        "oddsreal_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsreal_hold45",
+      "method": "oddsreal x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45",
+        "same_run_prefix": "oddsbase_hold45/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsreal_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsreal_hold45/source.pt",
+        "oddsreal_hold45/contract.pt",
+        "oddsreal_hold45/contractv.pt",
+        "oddsreal_hold45/freeze.json",
+        "oddsreal_hold45/predicted.json",
+        "oddsreal_hold45/<scene>.npz",
+        "oddsreal_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsflat_hold01",
+      "method": "oddsflat x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01",
+        "same_run_prefix": "oddsbase_hold01/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsflat_hold01/source.pt",
+        "oddsflat_hold01/contract.pt",
+        "oddsflat_hold01/contractv.pt",
+        "oddsflat_hold01/freeze.json",
+        "oddsflat_hold01/predicted.json",
+        "oddsflat_hold01/<scene>.npz",
+        "oddsflat_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsflat_hold23",
+      "method": "oddsflat x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23",
+        "same_run_prefix": "oddsbase_hold23/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsflat_hold23/source.pt",
+        "oddsflat_hold23/contract.pt",
+        "oddsflat_hold23/contractv.pt",
+        "oddsflat_hold23/freeze.json",
+        "oddsflat_hold23/predicted.json",
+        "oddsflat_hold23/<scene>.npz",
+        "oddsflat_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsflat_hold45",
+      "method": "oddsflat x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45",
+        "same_run_prefix": "oddsbase_hold45/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsflat_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsflat_hold45/source.pt",
+        "oddsflat_hold45/contract.pt",
+        "oddsflat_hold45/contractv.pt",
+        "oddsflat_hold45/freeze.json",
+        "oddsflat_hold45/predicted.json",
+        "oddsflat_hold45/<scene>.npz",
+        "oddsflat_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddspair_hold01",
+      "method": "oddspair x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01",
+        "same_run_prefix": "oddsbase_hold01/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddspair_hold01/source.pt",
+        "oddspair_hold01/contract.pt",
+        "oddspair_hold01/contractv.pt",
+        "oddspair_hold01/freeze.json",
+        "oddspair_hold01/predicted.json",
+        "oddspair_hold01/<scene>.npz",
+        "oddspair_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddspair_hold23",
+      "method": "oddspair x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23",
+        "same_run_prefix": "oddsbase_hold23/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddspair_hold23/source.pt",
+        "oddspair_hold23/contract.pt",
+        "oddspair_hold23/contractv.pt",
+        "oddspair_hold23/freeze.json",
+        "oddspair_hold23/predicted.json",
+        "oddspair_hold23/<scene>.npz",
+        "oddspair_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddspair_hold45",
+      "method": "oddspair x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45",
+        "same_run_prefix": "oddsbase_hold45/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddspair_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddspair_hold45/source.pt",
+        "oddspair_hold45/contract.pt",
+        "oddspair_hold45/contractv.pt",
+        "oddspair_hold45/freeze.json",
+        "oddspair_hold45/predicted.json",
+        "oddspair_hold45/<scene>.npz",
+        "oddspair_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddscap_hold01",
+      "method": "oddscap x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01",
+        "same_run_prefix": "oddsbase_hold01/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddscap_hold01/source.pt",
+        "oddscap_hold01/contract.pt",
+        "oddscap_hold01/contractv.pt",
+        "oddscap_hold01/freeze.json",
+        "oddscap_hold01/predicted.json",
+        "oddscap_hold01/<scene>.npz",
+        "oddscap_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddscap_hold23",
+      "method": "oddscap x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23",
+        "same_run_prefix": "oddsbase_hold23/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddscap_hold23/source.pt",
+        "oddscap_hold23/contract.pt",
+        "oddscap_hold23/contractv.pt",
+        "oddscap_hold23/freeze.json",
+        "oddscap_hold23/predicted.json",
+        "oddscap_hold23/<scene>.npz",
+        "oddscap_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddscap_hold45",
+      "method": "oddscap x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45",
+        "same_run_prefix": "oddsbase_hold45/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddscap_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddscap_hold45/source.pt",
+        "oddscap_hold45/contract.pt",
+        "oddscap_hold45/contractv.pt",
+        "oddscap_hold45/freeze.json",
+        "oddscap_hold45/predicted.json",
+        "oddscap_hold45/<scene>.npz",
+        "oddscap_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsboth_hold01",
+      "method": "oddsboth x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01",
+        "same_run_prefix": "oddsbase_hold01/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsboth_hold01/source.pt",
+        "oddsboth_hold01/contract.pt",
+        "oddsboth_hold01/contractv.pt",
+        "oddsboth_hold01/freeze.json",
+        "oddsboth_hold01/predicted.json",
+        "oddsboth_hold01/<scene>.npz",
+        "oddsboth_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsboth_hold23",
+      "method": "oddsboth x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23",
+        "same_run_prefix": "oddsbase_hold23/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsboth_hold23/source.pt",
+        "oddsboth_hold23/contract.pt",
+        "oddsboth_hold23/contractv.pt",
+        "oddsboth_hold23/freeze.json",
+        "oddsboth_hold23/predicted.json",
+        "oddsboth_hold23/<scene>.npz",
+        "oddsboth_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "oddsboth_hold45",
+      "method": "oddsboth x native,contract,contractv,three_old,three,mixed,mixed_cal,three_guard,mixed_guard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_23.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45",
+        "same_run_prefix": "oddsbase_hold45/warmup.pt"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "Scratch seed 2026092701, epoch permutations 2026092801+epoch0, map episodes 2026092702, V fixed first five, hardware 20261016423 and overlay 2026122901. Proxy response seed 2026122907, donor/identity permutation seed 2026122908.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "AdamW weight decay .0001 backbone, .001 maps, cosine",
+      "lr": 0.0003,
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "Resume at step 360, train 360 additional steps, 720 cumulative, 840 per map.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/oddsboth_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-odds-wisig-m18-r23/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_23.json",
+      "expected_artifacts": [
+        "oddsboth_hold45/source.pt",
+        "oddsboth_hold45/contract.pt",
+        "oddsboth_hold45/contractv.pt",
+        "oddsboth_hold45/freeze.json",
+        "oddsboth_hold45/predicted.json",
+        "oddsboth_hold45/<scene>.npz",
+        "oddsboth_hold45/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only the same run E10 prefix in the same fold. Proxy sampling order, optimizer, scheduler and CPU/GPU RNG resume together. V is entered after the E20 freeze."
+  ],
+  "registered_at": "2026-12-29T06:45:33+00:00"
+}

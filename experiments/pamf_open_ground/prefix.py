@@ -7,13 +7,14 @@ from .source import require, SEED
 SEPARATED=('samebase','samereal','oldneg','newneg','splitneg')
 ODDS=('oddsbase','oddsreal','oddsflat','oddspair','oddscap','oddsboth')
 LOGITS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
-HEADS=LOGITS+ODDS
+DRIFT=('driftbase','driftflat','driftmean','driftmeanflat','drifttx','drifttxflat')
+HEADS=LOGITS+ODDS+DRIFT
 MODES=SEPARATED+HEADS
 
 
 def parent(row):
     m,f=row.split('_')
-    return ('oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
+    return ('driftbase_' if m in DRIFT else 'oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
 
 
 def ready(run,row):
