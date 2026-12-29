@@ -21,6 +21,7 @@ BIVARIATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r138"
 SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r139"
 READOUT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r140"
 ALTERNATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r141"
+AGGREGATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r142"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -445,15 +446,62 @@ def proxy_diagnostics(n,days,table,arms,rule,y,p,proposal="proxy_pair"):
                        correct_center=float(hard[i,y[i]].mean()) if label!="unknown" else None)
 
 
+def aggregate_audit(n,y,days,frames,arms,rule,modes,out):
+    """Exact algebra and a decomposition of selection by transmitter and day."""
+    table,actual,_,p=frames[n]
+    cut,scale=rule[12:].reshape(2,-1)
+    def restore(key):
+        j=modes.index(key)
+        return table[:,:,arms.index(key)]*scale[j]+cut[j]
+    residual=restore("uniform")-restore("mean_other")-restore("dispersion")
+    assert np.max(abs(residual))<1.e-8
+    g=table[:,:,arms.index("log_background")]
+    w=table[:,:,arms.index("log_fit")]
+    total=g+w
+    expected=((total.sum(1,keepdims=True)-total)/(n-1)-rule[4])*rule[5]
+    assert np.max(abs(expected-restore("mean_other")))<1.e-8
+    before=table[:,:,arms.index("locked_conditional")]
+    for name in ("rank_mean","rank_uniform","rank_paired"):
+        a=table[:,:,arms.index(name)]
+        assert np.array_equal(a>=0,before>=0) and np.array_equal(a[a>=0],before[before>=0])
+        out["invariants"].append(dict(n=n,arm=name,decisions=a.size,accepted=int((a>=0).sum()),
+                changed=int((a!=before).sum()),flips=int(((a>=0)!=(before>=0)).sum()),
+                max_error=float(np.max(abs(residual))),mean_error=float(np.max(abs(expected-restore("mean_other"))))))
+    for label,ix in (("all",np.stack(days)),("first",np.stack(days[:1])),("second",np.stack(days[1:]))):
+        k=ix[:,:n]
+        u=ix[:,n:].ravel()
+        miss=y[k]!=p[k]
+        count=miss.sum(-1)
+        if not count.sum():
+            continue
+        for key in ("mean_other","uniform","median","trim_peak","dispersion","peak","within",
+                    "background","ratio_pool","paired","locked_conditional","locked_mean_other","rank_mean"):
+            s=actual[:,arms.index(key)]
+            neg=np.sort(s[u])
+            # Conditional AUC is a mean of per-query percentiles against the same unknowns.
+            ranks=(np.searchsorted(neg,s[k],"left")+np.searchsorted(neg,s[k],"right"))/(2.*len(neg))
+            overall=ranks.mean()
+            cell=(ranks.mean(-1)*count).sum()/count.sum()
+            observed=ranks[miss].mean()
+            out["composition"].append(dict(n=n,days=label,arm=key,count=int(count.sum()),
+                overall=float(overall),matched_cells=float(cell),observed=float(observed),
+                composition=float(cell-overall),within=float(observed-cell)))
+
+
 def alternative_audit(n,y,days,frames,arms,pairs,out):
     """Freeze nominations. Condition on mistakes without rebalancing TX after selection."""
     table,actual,_,p=frames[n]
     baseline=arms.index("locked_conditional")
     rng=np.random.default_rng(141+n)
-    for name in ("locked_confirmed","locked_uniform","locked_displaced","current_confirmed"):
+    aggregate="locked_mean_other" in arms
+    controls=(("locked_mean_other","locked_uniform","locked_trim_peak","current_mean",
+               "rank_mean","rank_uniform","rank_paired") if aggregate else
+              ("locked_confirmed","locked_uniform","locked_displaced","current_confirmed"))
+    for name in controls:
         arm=arms.index(name)
         s=table[:,:,arm]
-        assert np.all(s>=table[:,:,baseline])
+        if not name.startswith("rank_"):
+            assert np.all(s>=table[:,:,baseline])
         added=(actual[:,arm]>=0)&(actual[:,baseline]<0)
         k=SIZES.index(n)
         count=reopened=0
@@ -473,14 +521,16 @@ def alternative_audit(n,y,days,frames,arms,pairs,out):
         rows=enrolled[missed]
         if not len(rows):
             continue
-        for arm in ("conditional","raw_local","restored_local","joint_name"):
+        retrieval=("conditional","log_background","log_fit") if aggregate else (
+                   "conditional","raw_local","restored_local","joint_name")
+        for arm in retrieval:
             scores=table[rows,:,arms.index(arm)].copy()
             j=np.arange(len(scores))
             scores[j,p[rows]]=-np.inf
             truth=scores[j,y[rows]]
             top=scores==scores.max(1,keepdims=True)
             correct=top[j,y[rows]]/top.sum(1)
-            opened=(actual[rows,arms.index("locked_confirmed")]>=0)&(actual[rows,baseline]<0)
+            opened=(actual[rows,arms.index(controls[0])]>=0)&(actual[rows,baseline]<0)
             out["alternatives"].append(dict(n=n,days=key,arm=arm,misses=len(rows),
                  top=float(correct.mean()),rank=float(1+(scores>truth[:,None]).sum(1).mean()),
                  opened=int(opened.sum()),opened_correct=float(correct[opened].sum())))
@@ -510,7 +560,7 @@ def alternative_audit(n,y,days,frames,arms,pairs,out):
         d=s[y<n,None]-s[y>=n][None,:]
         return (d>0)+.5*(d==0)
     s=actual[:,baseline]
-    for key in ("locked_confirmed","locked_uniform","locked_displaced","current_confirmed"):
+    for key in controls:
         z=actual[:,arms.index(key)]
         diff=pairwise(z)-pairwise(s)
         added=(z>=0)&(s<0)
@@ -631,6 +681,16 @@ def main(run=RUN):
                ("locked_confirmed","locked_conditional"),("locked_uniform","locked_conditional"),
                ("locked_displaced","locked_conditional"),("locked_confirmed","locked_uniform"),
                ("locked_confirmed","locked_displaced"),("locked_confirmed","current_confirmed"))
+    if run==AGGREGATE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],changes=[],
+                       alternatives=[],miss_pairs=[],rank_shift=[],invariants=[],composition=[])
+        pairs=(("mean_other","uniform"),("mean_other","background"),("mean_other","within"),
+               ("mean_other","trim_peak"),("mean_other","peak"),("mean_other","dispersion"),
+               ("mean_other","paired"),("paired","unpaired"),("mean_other","ratio_pool"),
+               ("locked_mean_other","locked_conditional"),("locked_mean_other","locked_uniform"),
+               ("locked_mean_other","locked_trim_peak"),("locked_mean_other","current_mean"),
+               ("rank_mean","locked_conditional"),("rank_uniform","locked_conditional"),
+               ("locked_mean_other","rank_mean"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -679,8 +739,12 @@ def main(run=RUN):
                 modes=status["costs"]["osr"]["modes"]
                 outcome["fluctuations"].extend(fluctuations(n,days,table,arms,modes,f["rules"][-1]))
                 outcome["cofluctuation"].extend(cofluctuation(n,days,table,arms,modes,f["rules"][-1]))
-        if run in (DIRECTIONAL,COHORT,ALTERNATE):
-            if run==ALTERNATE:
+        if run in (DIRECTIONAL,COHORT,ALTERNATE,AGGREGATE):
+            if run==AGGREGATE:
+                with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
+                    assert f["names"].tolist()==names
+                    aggregate_audit(n,y,days,frames,arms,f["rules"][-1],status["costs"]["osr"]["modes"],outcome)
+            if run in (ALTERNATE,AGGREGATE):
                 alternative_audit(n,y,days,frames,arms,pairs,outcome)
             else:
                 outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
@@ -707,7 +771,7 @@ def main(run=RUN):
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,
                                         baseline=original_contrast(n,ids,names,nominated)))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -716,5 +780,6 @@ def main(run=RUN):
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
-           ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE}
+           ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
+           ("r142",):AGGREGATE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
