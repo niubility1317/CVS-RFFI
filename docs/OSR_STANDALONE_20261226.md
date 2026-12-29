@@ -2049,3 +2049,9 @@ N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当�
 [核心判据](../experiments/osr/three_state_verifier.py) · [实验入口](../experiments/osr/aligned_three_state.py) · [配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r166/report.md)
 
 使用 three_state_verifier.Bank，版本 osr-three-state-v1，研究规则 birth_mixture。接口延续 R161，三种提名策略的三组均值与协方差从每个前缀的支持估计。只在全名预测冻结后绑定真实提名。独立模型采用已知、未知各半的比较先验，输出并非已验证的真实先验概率。核心 posterior 的最后一维依次为已知正确、已知错名、未知。首尾两名四规则和两种前端共 64 次单包验证通过。当前侧末轮附加状态 28212 字节。R166 目录下当前侧与历史侧各自加载对应的 state-{n}.npz 或 dura-state-{n}.npz，上游分别配 R160 或 R159/R127。默认通用工作点保持。
+
+## R167　厚尾密度对照
+
+[通用判据](../experiments/osr/predictive_tail_verifier.py) · [实验入口](../experiments/osr/aligned_predictive_tail.py) · [配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r167/report.md)
+
+predictive_tail_verifier.Bank 的版本为 osr-predictive-tail-v1。研究规则 birth_student 使用五维登记统计、固定自由度 4、原协方差作尺度，注册和单条验证沿用 R161 接口。独立已知对数比为 student，已知条件下的命中对数比为 student_right。部署判决还依赖成员补充与之前各期约束，使用 verify 返回的 margin 和 accepted。按当前前端使用 R167 的 state-{n}.npz 配 R160，历史对照使用 dura-state-{n}.npz 配 R159/R127。换前端需重建对应状态。8 套登记统计与 R166 一致，64 次单包回放通过。当前末轮新增状态 28228 字节。通用默认保持 locked_clipped。
