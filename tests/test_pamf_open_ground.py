@@ -316,3 +316,23 @@ def test_counts_known_interference_only_after_beating_other_unseen():
     c=r['known_competitors']
     assert c['2']['counts']==[0,0,0,0,0,120] and sum(c['3']['counts'])==0
     assert c['2']['probes']==120 and r['known_fail']==.5 and r['rival_fail']==.5
+
+
+def test_input_phase_correction_is_packet_local_and_distinguishes_slope():
+    from experiments.pamf_open_ground.phasefix import Canonical
+    m=Canonical(torch.nn.Identity(),'bothfix')
+    n=torch.arange(256)
+    base=m.templates[[0,43,167]][:,n%20]
+    intercept=torch.tensor([[.49],[-1.1],[2.4]])
+    rate=torch.tensor([[.007],[-.057],[.012]])
+    def iq(z):
+        return torch.stack((z.real,z.imag),dim=1)
+    x=iq(base*torch.exp(1j*(rate*m.t+intercept)))
+    torch.testing.assert_close(m.correct(x),iq(base),atol=2.e-5,rtol=1.e-5)
+    torch.testing.assert_close(m.correct(x[:1]),m.correct(x)[:1])
+    torch.testing.assert_close(m.correct(x).square().sum(1),x.square().sum(1))
+    for mode,factor in [('phasefix',rate*m.t),('slopefix',intercept)]:
+        net=Canonical(torch.nn.Identity(),mode)
+        torch.testing.assert_close(net.correct(x),iq(base*torch.exp(1j*factor)),atol=2.e-5,rtol=1.e-5)
+    with pytest.raises(ValueError):
+        m.correct(torch.zeros(5,2,128))

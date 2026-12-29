@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition
+from . import virtual, gap, competition, phasefix
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -210,7 +210,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()
@@ -222,13 +222,15 @@ def run(row):
     train = tensor(x[ix])
     torch.manual_seed(SEED)
     reader = build_model(dict(base_release=rt['phase1_release'],frozen_sources=rt['frozen_sources']),SEED).cuda()
+    if mode in phasefix.MODES:
+        reader=phasefix.Canonical(reader,mode).cuda()
     torch.set_num_threads(1)
     sys.path.insert(0,str(root/'code'))
     reader.eval()
     with torch.no_grad():
         require(reader.classify_features(reader.features(train[0,0,:2])).shape==(2,4),'Scratch smoke')
     print('SCRATCH_SMOKE_PASS',row,os.getpid(),flush=True)
-    history = fit(reader,train,mode,row)
+    history = fit(reader,train,'kinrand' if mode in phasefix.MODES else mode,row)
     reader.eval().requires_grad_(False)
     file = out/'source.pt'
     with file.open('xb') as f:
@@ -240,7 +242,8 @@ def run(row):
     for variant in ('contract','contractv'):
         maps[variant],loss[variant] = fit_map(variant,parts,z,out)
     thresholds = {k:threshold(v.reshape(12,4,70,-1)) for k,v in embeddings(maps,parts,z).items()}
-    write(out/'freeze.json',dict(row=row,seed=SEED,trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
+    write(out/'freeze.json',dict(row=row,seed=SEED,phase_mode=mode if mode in phasefix.MODES else None,
+        trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
         init='scratch',prior_checkpoint_reads=0,observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
         map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,
         params=sum(p.numel() for p in reader.parameters()),weight_bytes=file.stat().st_size,
