@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+COMPONENTS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r148"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -786,6 +787,68 @@ def axis_flow(n,y,frames,arms,out):
 
 
 
+def rejection_shares(past,delta):
+    """Exact Shapley values of the indicator that the named margin crosses below zero."""
+    from math import comb
+    m=delta.shape[1]
+    keys=np.arange(2**m)
+    active=((keys[:,None]>>np.arange(m))&1)
+    reject=(past[:,None]+delta@active.T<0).astype(float)
+    result=[]
+    for i in range(m):
+        ids=keys[active[:,i]==0]
+        weights=np.array([1./(m*comb(m-1,int(q))) for q in active[ids].sum(1)])
+        result.append((reject[:,ids+(1<<i)]-reject[:,ids])@weights)
+    shares=np.column_stack(result)
+    assert np.allclose(shares.sum(1),reject[:,-1]-reject[:,0],atol=1.e-10)
+    return shares
+
+
+def components(n,y,frames,arms,out,parts,delta):
+    k=SIZES[SIZES.index(n)-1]
+    past=frames[k][0][:,:,arms.index("tangent_link")]
+    table,actual,_,p=frames[n]
+    current=table[:,:k,arms.index("tangent_link")]
+    assert delta.shape==(*past.shape,len(parts)) and np.allclose(current-past,delta.sum(-1),atol=1.e-8)
+    shares=rejection_shares(past.ravel(),delta.reshape(-1,len(parts))).reshape(delta.shape)
+    names=np.arange(k)[None,:]
+    tx=y[:,None]
+    chosen=p[:,None]==names
+    hit=chosen&(tx==names)
+    permanent=chosen&(tx>=26)
+    loss=(past>=0)&(current<0)
+    restored=(past<0)&(current>=0)
+    groups={"all_old_names":np.ones_like(chosen),"old_true":tx==names,"initial_true":(tx==names)&(tx<6),
+            "nominated":chosen,"nominated_hit":hit,"nominated_miss":chosen&(tx!=names)&(tx<n),
+            "nominated_unknown":chosen&(tx>=n),"nominated_permanent":permanent,
+            "hit_lost":hit&loss,"permanent_closed":permanent&loss,
+            "both_hit":hit&(frames[k][3][:,None]==names),"same_name":chosen&(frames[k][3][:,None]==names)}
+    for label,mask in groups.items():
+        if not mask.any():
+            continue
+        a,b=past[mask],current[mask]
+        closed=int(loss[mask].sum())
+        opened=int(restored[mask].sum())
+        assert np.isclose(shares[mask].sum(),closed-opened)
+        for i,part in enumerate(parts):
+            v=delta[mask,i]
+            out["components"].append(dict(n=n,previous=k,group=label,count=len(a),part=part,
+                average=float(v.mean()),median=float(np.median(v)),absolute=float(abs(v).mean()),
+                total_delta=float((b-a).mean()),closed=closed,opened=opened,
+                alone_closed=int(((a>=0)&(a+v<0)).sum()),alone_opened=int(((a<0)&(a+v>=0)).sum()),
+                recovered=int(((a>=0)&(b<0)&(b-v>=0)).sum()),
+                share=float(shares[mask,i].sum())))
+    for name in [arm for arm in arms if arm.startswith("locked_")]:
+        a=actual[:,arms.index(name)]>=0
+        b=actual[:,arms.index("locked_tangent")]>=0
+        for role,mask in (("hit",y==p),("miss",(y<n)&(y!=p)),("unknown",y>=n),("permanent",y>=26),
+                          ("old_hit",(y==p)&(p<k)),("new_hit",(y==p)&(p>=k)),
+                          ("old_permanent",(y>=26)&(p<k)),("new_permanent",(y>=26)&(p>=k))):
+            out["component_pairs"].append(dict(n=n,arm=name,control="locked_tangent",role=role,
+                count=int(mask.sum()),new=int((mask&a).sum()),old=int((mask&b).sum()),
+                gained=int((mask&a&~b).sum()),lost=int((mask&~a&b).sum())))
+
+
 def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
     table,actual,_,p=frames[n]
     cols=("raw_drift","raw_leak","raw_ratio","restored_drift","restored_leak","restored_ratio")
@@ -809,6 +872,10 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
         names=("conditional","tangent","birth","first","prior","stable","jackknife","prior_shared",
                "locked_conditional","locked_tangent","locked_birth","locked_first","locked_stable",
                "axis_update","stable_update","reverse_update","locked_tangent_union","union_update")
+    if "locked_smoothed" in arms:
+        names=("locked_tangent","locked_conditional","locked_mean_other","locked_tangent_union",
+               "axis_update","locked_smoothed","smoothed","locked_fixed_base","locked_smooth_base",
+               "locked_smooth_linear","locked_smooth_all","locked_birth_score","locked_smoothed_union")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -990,6 +1057,12 @@ def main(run=RUN):
                ("axis_update","stable_update"),("axis_update","relax_only"),("axis_update","tighten_only"),
                ("locked_tangent","locked_birth"),("locked_tangent","locked_first"),
                ("union_update","locked_tangent_union"),("locked_stable","locked_tangent"))
+    if run==COMPONENTS:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],components=[],component_pairs=[])
+        pairs=tuple(("locked_smoothed",k) for k in ("locked_tangent","axis_update","locked_mean_other",
+                    "locked_conditional","locked_birth_score","locked_smooth_base","locked_smooth_linear",
+                    "locked_smooth_all","smoothed"))+(("locked_smoothed_union","locked_tangent_union"),)
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1077,8 +1150,11 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
+            if run==COMPONENTS and n!=SIZES[0]:
+                with np.load(run/f"osr/choices-{n}.npz",allow_pickle=False) as f:
+                    components(n,y,frames,arms,outcome,f["parts"].tolist(),f["shifts"])
             if run==AXIS_UPDATE:
                 axis_flow(n,y,frames,arms,outcome)
             if run==TANGENT:
@@ -1091,7 +1167,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE,COMPONENTS):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1102,5 +1178,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT,("r147",):AXIS_UPDATE}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
