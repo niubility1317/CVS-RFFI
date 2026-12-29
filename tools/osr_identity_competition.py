@@ -31,6 +31,7 @@ THREE_STATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r166"
 PREDICTIVE_TAIL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r167"
 RENEWAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r168"
 COUPLED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r169"
+PROJECTED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r170"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1932,6 +1933,70 @@ def conditional_reversal(frames,arms,ids,y,day,scene):
     return dict(conditional_matches=summary,identity_share=roles)
 
 
+def projected_diagnostics(frames,arms,y,day,scene):
+    extras=("floor_radial","live_radial","identity_radial","other_radial","unpenalized_radial",
+            "either_plain","either_absolute","either_centered","either_fixed_radius","either_reverse")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="either_radial",seed=170,extra=extras)
+    paths,contrasts=[],[]
+    rng=np.random.default_rng(170)
+    for side,pre in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            _,s,_,p=frames[n]
+            meta=dict(frontend=side,n=n)
+            def col(key):
+                return s[:,arms.index(pre+key)]
+            np.testing.assert_allclose(col("floor_plain"),col("locked_clipped"),atol=1.e-11)
+            for key in ("radial","centered","fixed_radius","absolute","reverse","plain"):
+                for route in ("identity","other"):
+                    seq=[col(k+"_"+key) for k in ("floor",route,"either","live")]
+                    assert all((a<=b).all() for a,b in zip(seq,seq[1:]))
+            c,r=col("tangent_link"),col("clipped")
+            w=col("rest_radial")
+            m=col("live_radial")>=0
+            assert np.array_equal(m,(c>=0)|(r+w>=0))
+            denied=np.zeros(len(p),bool)
+            if old:
+                ix=np.flatnonzero(p<old)
+                denied[ix]=frames[old][0][ix,p[ix],arms.index(pre+"either_radial")]<0
+            hit=p==y
+            eligible=denied&m
+            identity=eligible&(c>=0)&(col("gallery_claim")>=np.log(n))
+            member=eligible&(r>=0)&(col("gallery_new")>=0)
+            reopen=identity|member
+            accept=col("either_radial")>=0
+            assert np.array_equal(accept,(m&~denied)|reopen)
+            for role,mask in (("hit",hit),("wrong",(y<n)&~hit),("foreign",y>=n)):
+                count=lambda e:int((e&mask).sum())
+                row=dict(**meta,role=role,count=int(mask.sum()),prior_denied=count(denied),
+                         eligible=count(eligible),positive_claim=count(eligible&(c>=0)),
+                         identity=count(identity),other=count(member),both=count(identity&member),
+                         reopened=count(reopen),above_floor=count(accept&(col("floor_radial")<0)),
+                         member_gain=count((c<0)&(r<0)&m),member_loss=count((c<0)&(r>=0)&~m),
+                         raw_member=count(r>=0),augmented_member=count(r+w>=0))
+                for key in ("rest_absolute","rest_centered","rest_radial","rest_fixed_radius","gallery_claim"):
+                    row[key]=float(np.median(col(key)[mask]))
+                paths.append(row)
+            for role,group,target,controls in (
+                    ("miss",~hit,"rest_radial",("rest_absolute","rest_centered","rest_fixed_radius",
+                                            "rest_reverse","clipped")),
+                    ("hit",hit|(y>=n),"gallery_claim",("identity_lr","tangent_link"))):
+                for tag,subset in [("all",y>=0)]+[(str(k),day==k) for k in np.unique(day)]:
+                    region=group&subset
+                    if not (region&(y<n)).any() or not (region&(y>=n)).any():
+                        continue
+                    def measure(k):
+                        return panel_auc(y[region],n,col(k)[region])
+                    a=measure(target)
+                    for key in controls:
+                        ref=measure(key)
+                        contrasts.append(dict(**meta,subset=tag,role=role,arm=target,control=key,
+                            auc=float(a.mean()),reference=float(ref.mean()),**bootstrap(a-ref,rng)))
+            old=n
+    data.update(projected_routes=paths,projected_auc=contrasts)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1969,6 +2034,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PROJECTED:
+        return projected_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==COUPLED:
         if flow:
             return conditional_reversal(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
@@ -2394,7 +2461,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r169","matches"]:
+    if sys.argv[1:]==["r170"]:
+        print(json.dumps(main(PROJECTED),allow_nan=False))
+    elif sys.argv[1:]==["r169","matches"]:
         print(json.dumps(main(COUPLED,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r169"]:
         print(json.dumps(main(COUPLED),allow_nan=False))
