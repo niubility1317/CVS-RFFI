@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:55:16+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:55:28+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:55:52+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1856621，工作进程 1856639、1856729、1856921 分别使用物理 GPU 2、3、4，各 388 MiB。已核对目录、进程命令和日志增长。三行通过真实模型无查询检查，完成 6 至 26 类支持登记并进入盲预测。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:56:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 3 个接收单元共 12 期状态与盲预测，双路与同法直通各自的原组判定逐包保持，均无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:56:56+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 288 行分类、96 行开集及四期整设备对照，60 次冻结基线复核无差异。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:57:38+00:00", "status": "ANALYZED", "note": "VERIFIED。R135 相比 R117，26 类 H 从 83.166% 提高到 83.249%，原六类提高 0.20 个百分点，累计新增下降 0.023 个百分点。两台 P0 均通过，累计新增没有达到预设 +0.15 个百分点。保留 R117，停止本候选的扩大复验。", "evidence": ["report.md"], "row_id": null}
