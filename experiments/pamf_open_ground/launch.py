@@ -48,10 +48,13 @@ def main():
     if Path(sys.argv[1]).name=='pamf_transfer_02.json':
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]
-    strict = Path(sys.argv[1]).name=='pamf_transfer_04.json'
+    comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
+    strict = comparison or Path(sys.argv[1]).name=='pamf_transfer_04.json'
     if strict:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','pair')]
         require(cfg['epochs']==20 and cfg['held_rx']==8,'Incorrect scratch fold')
+    if comparison:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('phase','noise','both')]
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
     require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(720 if strict else 840)
@@ -85,6 +88,11 @@ def main():
         publish()
         print('START',row,p.pid,gpu,flush=True)
     publish()
+    if comparison:
+        for fold in ('hold01','hold23','hold45'):
+            for m in ('ce','pair'):
+                subprocess.run([sys.executable,'-u','-m',score_module,m+'_'+fold,cfg['reuse_source_scores']],
+                               env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),check=True)
     live=set()
     while workers or scores or waiting:
         cards,apps = devices()

@@ -1,0 +1,21 @@
+{
+  "run_id": "20261229-phase1-pamf-scratch-wisig-m9-r05",
+  "rows": [
+    "phase_hold01",
+    "noise_hold01",
+    "both_hold01",
+    "phase_hold23",
+    "noise_hold23",
+    "both_hold23",
+    "phase_hold45",
+    "noise_hold45",
+    "both_hold45"
+  ],
+  "model_seed": 2026092701,
+  "epochs": 20,
+  "steps": 720,
+  "peak_mib": 6144,
+  "reserve_mib": 3072,
+  "held_rx": 8,
+  "reuse_source_scores": "20261229-phase1-pamf-scratch-wisig-m6-r04"
+}

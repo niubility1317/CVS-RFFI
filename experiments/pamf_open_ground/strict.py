@@ -37,7 +37,23 @@ def fold_ids(order,held):
     return train,ix
 
 
+def augment(x, mode, generator):
+    if mode in ('ce','pair'):
+        return x
+    # Common random numbers across the factorial arms.
+    angle = 2*torch.pi*torch.rand((len(x),1),device=x.device,generator=generator)
+    noise = torch.randn(x.shape,device=x.device,generator=generator)
+    if mode in ('phase','both'):
+        a,b = x.unbind(1)
+        x = torch.stack((a*angle.cos()-b*angle.sin(),a*angle.sin()+b*angle.cos()),1)
+    if mode in ('noise','both'):
+        rms = x.square().sum(1,keepdim=True).mean(2,keepdim=True).sqrt()
+        x = x+.05*rms*noise
+    return x
+
+
 def fit(reader,x,mode,row):
+    generator = torch.Generator(device=x.device).manual_seed(SEED+200)
     opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
     tx = torch.arange(4,device=x.device)
@@ -51,7 +67,7 @@ def fit(reader,x,mode,row):
             batch = torch.stack((a,b)).reshape(-1,2,256)
             y = tx.repeat_interleave(i.shape[-1]).repeat(2)
             opt.zero_grad(set_to_none=True)
-            z = reader.features(batch)
+            z = reader.features(augment(batch,mode,generator))
             logits = reader.classify_features(z)
             ce = F.cross_entropy(logits,y)
             ref,probe = F.normalize(z,dim=-1).reshape(2,4,-1,160)
@@ -112,7 +128,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair') and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both') and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()

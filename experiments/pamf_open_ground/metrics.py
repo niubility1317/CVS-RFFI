@@ -34,21 +34,21 @@ def ranking(k,u,hit):
 
 
 def evaluate(z,tau,held,*,held_rx=False):
-    if z.shape[:2] != (15,6) or not np.isfinite(tau):
+    if (z.shape[:2] != (15,6) and (held_rx or z.shape[:2] != (12,6))) or not np.isfinite(tau):
         raise ValueError("Expected six validation devices and frozen threshold")
     pairs = [tuple(held)] if held else list(combinations(range(6),2))
     if any(len(set(p)) != 2 or min(p)<0 or max(p)>5 for p in pairs):
         raise ValueError("Incorrect pair")
     tx = np.arange(6)
     by_pair = []
-    domain = np.zeros((15,6,4))
+    domain = np.zeros((len(z),6,4))
     for d,e,s in paired_scores(z,held_rx=held_rx):
         true = s[tx,:,tx]
         other = np.where(np.eye(6,dtype=bool)[:,None,:],-np.inf,s).max(-1)
         unique = (true>=tau) & (other<tau)
         gap = true-other
         domain[e] += np.stack((unique.mean(1),(true>=tau).mean(1),(other<tau).mean(1),
-                               (gap>0).mean(1)),axis=-1) / 8
+                               (gap>0).mean(1)),axis=-1) / (8 if len(z)==15 else 6)
         for i,p in enumerate(pairs):
             if len(by_pair) <= i:
                 by_pair.append([])
@@ -79,7 +79,7 @@ def evaluate(z,tau,held,*,held_rx=False):
     cov = v.T @ v / len(v)
     trace = float(np.trace(cov))
     return dict(**score, threshold=tau, n_per_domain=int(z.shape[2]), domains=len(by_pair[0]),
-                S_by_rx=rx.tolist(), S_by_day=domain[:,idx,0].reshape(-1,3,len(idx)).mean((0,2)).tolist(),
+                top1_all=float(domain[:,idx,3].mean()), S_by_rx=rx.tolist(), S_by_day=domain[:,idx,0].reshape(-1,3,len(idx)).mean((0,2)).tolist(),
                 S_by_tx={str(i):float(x) for i,x in zip(idx,tx_s)}, S_floor=float(min(tx_s)),
                 by_pair={'-'.join(map(str,p)):dict(zip(keys,r.tolist())) for p,r in zip(pairs,result)},
                 scatter=trace, effective_rank=trace**2/max(float((cov*cov).sum()),1e-20))

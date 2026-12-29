@@ -131,3 +131,18 @@ def test_strict_rx8_only_and_no_matching_day():
     row=metrics.evaluate(z,tau,(4,5),held_rx=True)
     assert row['S']==0 and row['domains']==24 and row['S_by_rx']==[0.]
     assert metrics.threshold(z[:12,:4])==tau
+
+
+def test_augment_factorial_and_separate_seen_rx():
+    from experiments.pamf_open_ground.strict import augment
+    iq=torch.randn(7,2,256)
+    def sample(mode):
+        return augment(iq,mode,torch.Generator().manual_seed(5))
+    torch.testing.assert_close(sample('phase').square().sum(1),iq.square().sum(1))
+    torch.testing.assert_close(sample('both')-sample('phase'),sample('noise')-iq)
+    z=np.broadcast_to(np.eye(6)[None,:,None,:],(12,6,16,6)).copy()
+    row=metrics.evaluate(z,.5,(0,1))
+    assert row['domains']==72 and row['S']==1
+    np.testing.assert_allclose(row['S_by_rx'],1)
+    with pytest.raises(ValueError):
+        metrics.evaluate(z,.5,(0,1),held_rx=True)
