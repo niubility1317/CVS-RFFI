@@ -26,6 +26,7 @@ DIFFICULTY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r143"
 RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
+AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -730,6 +731,61 @@ def axis_changes(n,y,table,actual,arms,p):
 
 
 
+def axis_flow(n,y,frames,arms,out):
+    """Separate axis-only changes from all other updates at the identical current claim."""
+    if n==SIZES[0]:
+        return
+    k=SIZES[SIZES.index(n)-1]
+    before=frames[k][0]
+    table,actual,_,p=frames[n]
+    def col(t,key):
+        return t[:,:k,arms.index(key)]
+    current=col(table,"tangent_link")
+    old_axis=col(table,"prior_shared_link")
+    past=col(before,"tangent_link")
+    prev=col(before,"axis_update")
+    updated=col(table,"axis_update")
+    fixed=col(table,"locked_tangent")
+    delta=current-old_axis
+    assert np.allclose(updated,np.minimum(current,prev+delta),atol=1.e-10)
+    assert np.all(updated<=current+1.e-10)
+    assert np.array_equal(table[:,k:,arms.index("axis_update")],table[:,k:,arms.index("tangent_link")])
+    assert np.all(fixed<=col(before,"locked_tangent"))
+    assert not ((prev<0)&(updated>=0)&(delta<=0)).any()
+    names=np.arange(k)[None,:]
+    tx=y[:,None]
+    chosen=p[:,None]==names
+    groups={"all_old_names":np.ones_like(chosen),"old_true":tx==names,
+            "initial_true":(tx==names)&(tx<6),"permanent_all":np.broadcast_to(tx>=26,chosen.shape),
+            "nominated":chosen,"nominated_hit":chosen&(tx==names),"nominated_miss":chosen&(tx!=names)&(tx<n),
+            "nominated_unknown":chosen&(tx>=n),"nominated_permanent":chosen&(tx>=26),
+            "unchanged_nomination":chosen&(frames[k][3][:,None]==names)}
+    for label,mask in groups.items():
+        if not mask.any():
+            continue
+        def count(a,b):
+            return int((mask&(a<0)&(b>=0)).sum())
+        def change(a,b):
+            return float(np.abs((a-b)[mask]).mean())
+        out["axis_flow"].append(dict(n=n,previous=k,group=label,count=int(mask.sum()),
+            axis_change=change(current,old_axis),rest_change=change(old_axis,past),
+            overall_change=change(current,past),axis_open=count(old_axis,current),
+            axis_close=count(current,old_axis),rest_open=count(past,old_axis),
+            rest_close=count(old_axis,past),all_open=count(past,current),all_close=count(current,past),
+            reopened=count(prev,updated),closed=count(updated,prev),added=count(fixed,updated),
+            removed=count(updated,fixed)))
+    for name in ("axis_update","reverse_update","relax_only","tighten_only","stable_update",
+                 "union_update","locked_birth","locked_first","locked_stable","locked_prior_shared"):
+        reference="locked_tangent_union" if name=="union_update" else "locked_tangent"
+        a=actual[:,arms.index(name)]>=0
+        b=actual[:,arms.index(reference)]>=0
+        for role,mask in (("hit",y==p),("miss",(y<n)&(y!=p)),("unknown",y>=n),("permanent",y>=26)):
+            out["axis_pairs"].append(dict(n=n,arm=name,control=reference,role=role,count=int(mask.sum()),
+                    new=int((mask&a).sum()),old=int((mask&b).sum()),gained=int((mask&a&~b).sum()),
+                    lost=int((mask&~a&b).sum())))
+
+
+
 def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
     table,actual,_,p=frames[n]
     cols=("raw_drift","raw_leak","raw_ratio","restored_drift","restored_leak","restored_ratio")
@@ -749,6 +805,10 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
                "uncorrected","trace_only","orientation","fisher_moved","scrambled","tangent_fisher",
                "radial_fisher","blend","locked_conditional","locked_fisher","locked_tangent",
                "locked_mean_other","locked_fisher_union","locked_tangent_union")
+    if "axis_update" in arms:
+        names=("conditional","tangent","birth","first","prior","stable","jackknife","prior_shared",
+               "locked_conditional","locked_tangent","locked_birth","locked_first","locked_stable",
+               "axis_update","stable_update","reverse_update","locked_tangent_union","union_update")
     a=actual[:,[arms.index(k) for k in names]]
     out["matched"].extend(quality_matches(n,y,p,day,scene,q[:,0]/scale,a,names))
     composition(n,y,days,arms,actual,p,names,out)
@@ -921,6 +981,15 @@ def main(run=RUN):
                ("locked_fisher","locked_scrambled"),("locked_tangent","locked_conditional"),
                ("locked_tangent","locked_tangent_moved"),("locked_blend","locked_conditional"),
                ("locked_fisher_union","locked_mean_other"),("locked_tangent_union","locked_mean_other"))
+    if run==AXIS_UPDATE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],miss_pairs=[],
+                       hit_pairs=[],composition=[],matched=[],axis_flow=[],axis_pairs=[])
+        pairs=(("tangent","first"),("tangent","birth"),("tangent","prior_shared"),("tangent","stable"),
+               ("tangent","jackknife"),("stable","constant_shrink"),("axis_update","locked_tangent"),
+               ("axis_update","reverse_update"),("axis_update","locked_conditional"),
+               ("axis_update","stable_update"),("axis_update","relax_only"),("axis_update","tighten_only"),
+               ("locked_tangent","locked_birth"),("locked_tangent","locked_first"),
+               ("union_update","locked_tangent_union"),("locked_stable","locked_tangent"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -1008,8 +1077,10 @@ def main(run=RUN):
                 difficulty_audit(n,y,days,frames,arms,f["rules"][-1],record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (RELIABILITY,PRECISION,TANGENT):
+        if run in (RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE):
             record=status["costs"]["osr"]["records"][SIZES.index(n)]
+            if run==AXIS_UPDATE:
+                axis_flow(n,y,frames,arms,outcome)
             if run==TANGENT:
                 outcome["axis_changes"].extend(axis_changes(n,y,table,actual,arms,nominated))
             if run==PRECISION:
@@ -1020,7 +1091,7 @@ def main(run=RUN):
             reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,outcome)
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_mean_other"))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE,AGGREGATE,DIFFICULTY,RELIABILITY,PRECISION,TANGENT,AXIS_UPDATE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -1031,5 +1102,5 @@ if __name__=="__main__":
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
-           ("r146",):TANGENT}
+           ("r146",):TANGENT,("r147",):AXIS_UPDATE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
