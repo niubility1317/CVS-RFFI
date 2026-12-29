@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:19:30+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:19:41+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:20:01+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1812570，三行 worker 1812588、1812678、1812804 对应物理 GPU 2、3、4。初查各 388 MiB，已核实运行目录、参数及日志增长。三行真实 PAMF、PGT2-E 无查询检查通过，6、11 类均已完成登记。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:39:05+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实三个接收机共十二期支持、预测和盲态完成标识，无查询拟合、无提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:39:05+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 240 行配对统计和 80 行开集核验、逐批保持、设备、场景和纠错结果，60 项参考列无变化。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:39:37+00:00", "status": "ANALYZED", "note": "VERIFIED。R130 对最新一批有正收益，抵消不了历史新增和原六类的代价。未通过扩验条件，主方法保留 R117。P01 两机的 26 类 H 从 83.166% 变为 83.079%，累计新增宏召回从 79.051% 变为 79.178%，旧损从 2.803 增至 3.111 个百分点。", "evidence": ["report.md"], "row_id": null}
