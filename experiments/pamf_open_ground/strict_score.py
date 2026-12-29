@@ -19,6 +19,10 @@ def run(row, comparison=None):
         out=out.parent.parent/comparison/row
         require(read(out.parent/'status.json')['complete'],'Missing original predictions')
     done, model = read(out/'predicted.json'),read(out/'freeze.json')
+    pairedphase = model.get('init')=='pairedphase'
+    if pairedphase:
+        from .pairedphase import PARENTS as SOURCES, FIELDS as COLUMNS, transitions
+        require(model['parents']==SOURCES and model['prior_checkpoint_reads']==2,'Wrong paired inputs')
     subspaces = model.get('init')=='strict_subspaces'
     if subspaces:
         from .subspaces import PARENTS, FIELDS
@@ -28,7 +32,7 @@ def run(row, comparison=None):
     if centered:
         require(model['source_run']=='20261229-phase1-pamf-scratch-wisig-m6-r04' and model['prior_checkpoint_reads']==1,
                 'Missing paired source')
-    require(done['row']==model['row']==row and len(done['views'])==7 and (subspaces or centered or (model['init']=='scratch'
+    require(done['row']==model['row']==row and len(done['views'])==7 and (pairedphase or subspaces or centered or (model['init']=='scratch'
             and model['prior_checkpoint_reads']==0)) and model['rx_held']==8,'Incomplete scratch predictions')
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
@@ -44,14 +48,21 @@ def run(row, comparison=None):
             keys = ('native','center','rx','center_rx','learned','learnedv') if centered else ('native','contract','contractv')
             if subspaces:
                 keys = FIELDS
+            if pairedphase:
+                keys=COLUMNS
             for key in keys:
                 grid = f[key].reshape(15,6,n,-1)
                 measured = evaluate(grid,model['thresholds'][key],model['held'],held_rx=True)
                 seen = evaluate(grid[:12],model['thresholds'][key],model['held'])
                 measured.update({'seen_'+k:v for k,v in seen.items() if isinstance(v,(float,int))})
+                if pairedphase:
+                    if key=='native':
+                        base,first_tau = grid,model['thresholds'][key]
+                    else:
+                        measured.update(transitions(base,first_tau,grid,model['thresholds'][key],model['held']))
                 result[scene][key] = measured
     write(dest,dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result))
-    print('SCORED',row,result['clean']['white_joint' if subspaces else 'learned' if centered else 'contract']['S'],flush=True)
+    print('SCORED',row,result['clean']['balanced' if pairedphase else 'white_joint' if subspaces else 'learned' if centered else 'contract']['S'],flush=True)
 
 
 if __name__=='__main__':

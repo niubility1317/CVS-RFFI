@@ -49,7 +49,8 @@ def main():
         expected = [m+'_'+f for f in ('full','hold01','hold23','hold45')
                     for m in ('time','timev','native','nativev')]
     comparison = Path(sys.argv[1]).name=='pamf_transfer_05.json'
-    subspaces = Path(sys.argv[1]).name=='pamf_transfer_11.json'
+    pairedphase = Path(sys.argv[1]).name=='pamf_transfer_15.json'
+    subspaces = pairedphase or Path(sys.argv[1]).name=='pamf_transfer_11.json'
     centered = subspaces or Path(sys.argv[1]).name=='pamf_transfer_06.json'
     dual = Path(sys.argv[1]).name=='pamf_transfer_10.json'
     compete = Path(sys.argv[1]).name=='pamf_transfer_13.json'
@@ -64,6 +65,8 @@ def main():
         require(cfg['epochs']==(0 if centered else 20) and cfg['held_rx']==8,'Incorrect scratch fold')
     if subspaces:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('ce','detce','bridge')]
+    if pairedphase:
+        expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('dualphase','dualslope','dualboth')]
     if comparison:
         expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('phase','noise','both')]
     if virtual:
@@ -94,6 +97,8 @@ def main():
     train_module = 'experiments.pamf_open_ground.'+('strict' if strict else 'worker')
     if centered:
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
+    if pairedphase:
+        train_module = 'experiments.pamf_open_ground.pairedphase'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
     require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(0 if subspaces else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')

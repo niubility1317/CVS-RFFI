@@ -336,3 +336,23 @@ def test_input_phase_correction_is_packet_local_and_distinguishes_slope():
         torch.testing.assert_close(net.correct(x),iq(base*torch.exp(1j*factor)),atol=2.e-5,rtol=1.e-5)
     with pytest.raises(ValueError):
         m.correct(torch.zeros(5,2,128))
+
+
+def test_paired_weight_is_per_packet_and_transitions_are_paired():
+    from experiments.pamf_open_ground.pairedphase import balance,mixture,transitions
+    w=balance(.8,.95)
+    assert w['balanced']==pytest.approx(.8)
+    rng=np.random.default_rng(21)
+    a,b=rng.normal(size=(2,100,160))
+    d=dict(mixture(a,b,w))
+    for key,weight in w.items():
+        v=d[key]
+        np.testing.assert_allclose(v@v.T,(1-weight)*metrics.unit(a)@metrics.unit(a).T+
+                                   weight*metrics.unit(b)@metrics.unit(b).T,atol=1.e-6)
+    z=np.broadcast_to(np.eye(6)[None,:,None,:],(15,6,10,6)).copy()
+    c=z.copy()
+    c[12:,2,5:]=np.eye(6)[4]
+    result=transitions(c,.9,z,.9,[2,3])
+    assert result=={'comparisons':240,'saved':120,'lost':0,'corrected_rank':120,'lost_rank':0}
+    with pytest.raises(ValueError):
+        list(mixture(a,b[:99],w))
