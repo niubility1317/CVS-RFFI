@@ -13,6 +13,7 @@ from .milkr.scalr_shared_budget import ARMS, SESSIONS, SharedBudget, subset
 from .r42_suite_worker import _decisions
 from .scalr_cross_pool import paired_features
 from .milkr.scalr_view_contrast import EXTRA,OneShot
+from .milkr.scalr_head_response import RESPONSE,HeadResponse
 from .scalr_shared_run import context
 from .scalr_transfer_run import fit_r42
 from . import scalr_dual as dual
@@ -27,8 +28,15 @@ PANELS = {
 }
 
 
+SINGLE={
+    'view_contrast':(OneShot,EXTRA,'view_metric','view_direct'),
+    'head_response':(HeadResponse,RESPONSE,'response','response_direct'),
+}
+
+
 def check(cfg):
-    if cfg.get('solver')=='view_contrast':
+    if cfg.get('solver') in SINGLE:
+        _,extra,key,_=SINGLE[cfg['solver']]
         parent=read(Path(__file__).parents[2]/'configs'/(
             'pamf_phase2_scalr_pooled_budget_20261230.json' if cfg['seed']==2026092701
             else 'pamf_phase2_scalr_cross_budget_20261230.json'))
@@ -36,8 +44,8 @@ def check(cfg):
         check(parent)
         units=[u for u in parent['units'] if u['k']==1]
         require(cfg['run_id']!=parent['run_id'] and cfg==dict(parent,run_id=cfg['run_id'],
-                units=units,solver='view_contrast',arms=list((*ARMS,*EXTRA)),
-                primary='view_metric',budget_parent=parent['run_id']),'Changed one-shot scope')
+                units=units,solver=cfg['solver'],arms=list((*ARMS,*extra)),
+                primary=key,budget_parent=parent['run_id']),'Changed one-shot scope')
         return
     require(cfg['seed'] in PANELS, 'Wrong frozen reader')
     prior, source = PANELS[cfg['seed']]
@@ -62,9 +70,9 @@ def leaf(root,u):
 
 
 def methods(k,cfg=None):
-    if cfg and cfg.get('solver')=='view_contrast':
+    if cfg and cfg.get('solver') in SINGLE:
         require(k==1,'One-shot contrast requires one observation')
-        return (*ARMS,*EXTRA,'R42')
+        return (*ARMS,*SINGLE[cfg['solver']][1],'R42')
     return (*ARMS,'R42','R13') if k==5 else (*ARMS,'R42')
 
 
@@ -156,12 +164,12 @@ def predict(cfg,rt,root,u):
     dest=leaf(root,u)
     dest.mkdir(parents=True,exist_ok=False)
     states=enroll(cfg,rt,u,cap,old,dest,device,rule)
-    single=cfg['solver']=='view_contrast'
+    single=cfg['solver'] in SINGLE
     if single:
         wrapped=[]
         for state,ref,spec,row in states:
             t=perf_counter()
-            fitted=OneShot.prepare(state)
+            fitted=SINGLE[cfg['solver']][0].prepare(state)
             row['view_fit_s']=perf_counter()-t
             wrapped.append((fitted,ref,spec,row))
         states=wrapped
@@ -195,7 +203,7 @@ def predict(cfg,rt,root,u):
                 t=perf_counter()
                 result=state.predict_one(*one)
                 row['one_s']=perf_counter()-t
-                match='view_direct' if single else 'pooled_direct'
+                match=SINGLE[cfg['solver']][3] if single else 'pooled_direct'
                 for key,arm in [('scores',cfg['primary']),('direct',match),('raw','raw'),('restored','pagr')]:
                     require(np.allclose(result[key],scores[arm][0],rtol=1.e-7,atol=1.e-7),
                             'Single-packet inference differs')
@@ -255,7 +263,7 @@ def main():
     check(cfg)
     if args.op=='launch':
         from .scalr_shared_dispatch import launch
-        launch(args.config,module=MODULE,verify_rows=verify,native_queue=cfg['solver']=='view_contrast')
+        launch(args.config,module=MODULE,verify_rows=verify,native_queue=cfg['solver'] in SINGLE)
     elif args.op=='predict':
         require(0<=args.index<len(cfg['units']) and args.path=='BUDGET','Unknown row')
         predict(cfg,rt,root,cfg['units'][args.index])

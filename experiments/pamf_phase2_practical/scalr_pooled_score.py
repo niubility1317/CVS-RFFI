@@ -7,7 +7,7 @@ import numpy as np
 from .episodic_score import metrics
 from .io import read, write, require
 from .milkr.scalr_shared_budget import SESSIONS
-from .scalr_pooled_run import leaf, methods
+from .scalr_pooled_run import SINGLE, leaf, methods
 from .scalr_shared_score import macro, transitions, csv_file
 from .scalr_transfer_score import compare
 
@@ -36,10 +36,9 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
-    single=cfg.get('solver')=='view_contrast'
+    single=cfg.get('solver') in SINGLE
     budgets=(1,) if single else (1,5,10,20)
-    target='view_metric' if single else 'pooled'
-    direct='view_direct' if single else 'pooled_direct'
+    target,direct=SINGLE[cfg['solver']][2:] if single else ('pooled','pooled_direct')
     out=root/'results'
     out.mkdir()
     tables={k:[] for k in ('units','devices','retained','pairs','slices','costs','coherence')}
