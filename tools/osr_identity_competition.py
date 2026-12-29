@@ -1183,7 +1183,68 @@ def reliability_audit(n,y,days,day,scene,frames,arms,record,pairs,out):
 
 
 
-def main(run=RUN):
+def registration_flow(frames,arms,y,day):
+    """Paired post-score counts. Never use the last packet's decision as state."""
+    out={"decision_flow":[],"permanent_switch":[],"registration_flow":[]}
+    rows=np.arange(len(y))
+    def count(group,**masks):
+        return {name:int((group&value).sum()) for name,value in masks.items()}
+    for key in ("clipped","joint","profile"):
+        past=None
+        old=0
+        for n,(table,actual,names,p) in frames.items():
+            direct=table[:,:,arms.index("tangent_link")].copy()
+            if key!="clipped":
+                direct+=np.tanh(.5*table[:,:,arms.index(key)])
+            backup=np.tanh(.5*table[:,:,arms.index("clipped")])
+            local=np.maximum(direct,backup)
+            if key!="clipped":
+                np.testing.assert_allclose(local,table[:,:,arms.index(key+"_link")],atol=1.e-8)
+            gate=local.copy()
+            if past is not None:
+                assert names[:old]==previous_names
+                gate[:,:old]=np.minimum(gate[:,:old],past)
+            locked=table[:,:,arms.index("locked_"+key)]
+            np.testing.assert_allclose(locked,gate,atol=1.e-8)
+            accept=gate[rows,p]>=0
+            a=direct[rows,p]>=0
+            b=backup[rows,p]>=0
+            local_ok=a|b
+            assert np.array_equal(accept,actual[:,arms.index("locked_"+key)]>=0)
+            for label,panel in [("all",y>=0)]+[(str(d),day==d) for d in np.unique(day)]:
+                meta=dict(arm="locked_"+key,n=n,subset=label)
+                for role,mask in (("hit",p==y),("miss",(y<n)&(y!=p)),("unknown",y>=n),
+                                  ("permanent",y>=26),("old_hit",(y<old)&(p==y)),
+                                  ("batch_hit",(y>=old)&(p==y))):
+                    group=panel&mask
+                    values=count(group,only_a=a&~b,only_b=b&~a,both=a&b,neither=~local_ok,
+                                 local=local_ok,veto=local_ok&~accept,accepted=accept,
+                                 accepted_a=a&~b&accept,accepted_b=b&~a&accept,accepted_both=a&b&accept)
+                    assert values["local"]-values["veto"]==values["accepted"]
+                    out["decision_flow"].append(dict(**meta,role=role,total=int(group.sum()),**values))
+                if not old:
+                    continue
+                for change,mask in (("same",p==prior_p),("other_old",(p!=prior_p)&(p<old)),
+                                    ("new",p>=old)):
+                    pop=panel&(y>=26)&mask
+                    values=count(pop,stayed=prior&accept,gained=~prior&accept,
+                                 cleared=prior&~accept,still_rejected=~prior&~accept)
+                    assert sum(values.values())==pop.sum()
+                    if change=="same":
+                        assert not values["gained"]
+                    out["permanent_switch"].append(dict(**meta,old=old,switch=change,**values))
+                pop=panel&(y>=old)&(y<n)
+                hit=p==y
+                values=count(pop,pre_reject=~prior,post_correct=hit&accept,
+                             success=~prior&hit&accept,pre_fa_post_correct=prior&hit&accept,
+                             pre_reject_miss=~prior&~hit,pre_reject_hit_denied=~prior&hit&~accept)
+                assert values["success"]+values["pre_reject_miss"]+values["pre_reject_hit_denied"]==values["pre_reject"]
+                out["registration_flow"].append(dict(**meta,old=old,total=int(pop.sum()),**values))
+            old,prior,prior_p,past,previous_names=n,accept,p,gate,names
+    return out
+
+
+def main(run=RUN,*,flow=False):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
     assert status["complete"] and status["predictions"]==4 and status["queries"]==1728
@@ -1208,6 +1269,8 @@ def main(run=RUN):
     y=np.array([keys[i]["y"] for i in ids])
     day=np.array([keys[i]["day"] for i in ids])
     assert np.array_equal(np.bincount(y),np.full(36,48)) and len(set(day))==2
+    if flow:
+        return registration_flow(frames,arms,y,day)
     rng=np.random.default_rng(130)
     outcome={"identity":[],"competition":[],"paired":[]}
     pairs=(("mutual","midpoint"),("mutual","rotated"),("projection","midpoint"),
@@ -1597,4 +1660,7 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
+    if sys.argv[1:]==["r159","flow"]:
+        print(json.dumps(main(FACTORIZED,flow=True),allow_nan=False))
+    else:
+        print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
