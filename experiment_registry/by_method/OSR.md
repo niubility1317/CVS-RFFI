@@ -221,3 +221,4 @@
 |R207　用嵌套登记秩限制新名字的接收区域 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r207/report.md)|
 |R208　最初六台的八相分类头一致性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r208/report.md)|
 |R209　冻结六类判别方向与正交残差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/report.md)|
+|R210　校正小样本登记均值的方向偏差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r210/report.md)|

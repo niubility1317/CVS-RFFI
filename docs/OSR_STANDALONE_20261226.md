@@ -2333,3 +2333,9 @@ initial_head_verifier.Bank，版本 osr-original-head-c8-f0-crop24-v1。encode(r
 [判别子空间](../experiments/osr/old_space_verifier.py) · [联测入口](../experiments/osr/aligned_old_space.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r209/report.md)
 
 old_space_verifier.Bank，版本 osr-old-head-subspace-f0-crop24-v1。encode 在 R208 同次原生观测上补充单位向量探针得到的类间差投影。verify(observation, name, margin, space=capsule, method="ratio") 仅对六个原始名字按判别分量与中心化剩余分量的长度比做低尾软修正。四期状态共 6585916 字节，不更换默认。
+
+## R210　同机波动修正的设备均值散布
+
+[均值噪声估计](../experiments/osr/support_span_verifier.py) · [联测入口](../experiments/osr/aligned_support_span.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r210/report.md)
+
+support_span_verifier.Bank，版本 osr-mean-scatter-old-f0-c8-v1。R200 的 encode 和 R204 的输入余量，verify(observation, name, margin, space=capsule, method="corrected") 只对最初六个名字按修正后散布的正方向做低尾软修正。四期状态共 6092660 字节，不更换默认。
