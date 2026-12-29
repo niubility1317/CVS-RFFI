@@ -44,7 +44,8 @@ class Pressure:
             for item in chain:
                 end = len(item.names)
                 ix = tr[(y[tr]>=start)&(y[tr]<end)]
-                sub = held.inner_step(held.subset(h.features,ix),y[ix],ids[ix],h.fixed,train)
+                sub = held.inner_step(held.subset(h.features,ix),y[ix],ids[ix],h.fixed,train,
+                                      shots=len(y)//len(h.names)-1)
                 train.append(sub)
                 start = end
             # R23 consumes only the current deleted models and the previous local scores.
