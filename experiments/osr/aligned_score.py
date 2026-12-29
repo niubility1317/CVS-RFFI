@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_influence':
+        from . import aligned_influence
+        return aligned_influence
     if c['verifier']=='aligned_monotone':
         from . import aligned_monotone
         return aligned_monotone
