@@ -13,8 +13,11 @@ def check_config(c):
     if c['verifier'] in ('aligned_pagr','aligned_anchors'):
         from .aligned_pagr import check_pagr
         check_pagr(c)
-        if c['verifier']=='aligned_anchors' and c.get('pagr_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r160':
-            raise ValueError('Expected frozen aligned PGT2-E enrollment')
+        if c['verifier']=='aligned_anchors' and (
+                c.get('pagr_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r160'
+                or c.get('dura_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r159'
+                or c.get('dura_plane')!='20261229-phase2-osr-aligned-wisig-s2026092701-r127'):
+            raise ValueError('Expected frozen paired enrollment')
     if c['verifier'] in ('aligned_ramp','aligned_forward','aligned_factorized') and c.get('ramp_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r156':
         raise ValueError('Expected aligned R156 support')
     if c['verifier'] in ('aligned_influence','aligned_ramp','aligned_forward','aligned_factorized') and c.get('member_ref')!='20261229-phase2-osr-aligned-wisig-s2026092701-r153':
