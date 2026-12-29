@@ -2529,3 +2529,9 @@ packet_precision_verifier.Bank，版本 osr-packet-precision-c8-v1。在 R233 �
 [实现](../experiments/osr/prior_arrival_verifier.py) · [联测入口](../experiments/osr/aligned_prior_arrival.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/report.md)
 
 prior_arrival_verifier.Bank，版本 osr-population-before-arrival-c8-v1。按前期的总体分布为新增支持推断设备均值。主规则 conditional 只为有前期的新增名字提供固定补充。末轮附加文件 2683514 字节。
+
+## R236　异机匹配更均匀，真实新名分离度下降
+
+[实现](../experiments/osr/balanced_gallery_verifier.py) · [联测入口](../experiments/osr/aligned_balanced_gallery.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r236/report.md)
+
+balanced_gallery_verifier.Bank，版本 osr-balanced-gallery-c8-v1。屏蔽真名后对行列迭代缩放，主规则 sink 把列偏置加入单包分数，再按首次登记的方向估计额外证据。末轮附加文件为 2683478 字节。

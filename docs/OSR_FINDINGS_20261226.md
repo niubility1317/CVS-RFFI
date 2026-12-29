@@ -1941,3 +1941,9 @@ R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R2
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/compare.html) · [新名分组](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r235/results/new_names.csv)
 
 主版 PAGR 四期 AUROC 为 83.56%、79.53%、76.14%、74.94%，历史 DURA 为 80.27%、76.29%、73.44%、74.77%。末轮新批中心在旧库外的能量占 44.74%，但只看 R88 提名新设备的记录，独立项 AUROC 为 42.47%。PAGR 最后一次前拒后认从 125 提高到 158 条，当批接对数却从 239 降到 231 条。
+
+## R236　异机匹配更均匀，真实新名分离度下降
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r236/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r236/compare.html) · [三次预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r236/results/bgal_training.csv)
+
+主版 PAGR 四期 AUROC 为 83.53%、79.12%、76.56%、74.10%，历史 DURA 为 80.45%、75.81%、74.14%、74.54%。三次预报的名字偏好 KL 均下降，末轮新提名组内独立项 AUROC 从 67.54% 降到 54.16%。按列平衡也会去掉有用的身份信息。
