@@ -1,6 +1,6 @@
 # 独立拒识模块与 R88 开集联测
 
-[R230 同包联测入口](#osr-r230) · [独立拒识接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
+[R237 单包加速](#osr-r237) · [R230 同包联测入口](#osr-r230) · [独立拒识接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
 
 **恢复器可替换。** 见 [通用判定接口](#osr-portable) 和 [同一算法的两种前端对照](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)。更换特征前端时按版本重新建立登记状态。
 
@@ -2535,3 +2535,20 @@ prior_arrival_verifier.Bank，版本 osr-population-before-arrival-c8-v1。按�
 [实现](../experiments/osr/balanced_gallery_verifier.py) · [联测入口](../experiments/osr/aligned_balanced_gallery.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r236/report.md)
 
 balanced_gallery_verifier.Bank，版本 osr-balanced-gallery-c8-v1。屏蔽真名后对行列迭代缩放，主规则 sink 把列偏置加入单包分数，再按首次登记的方向估计额外证据。末轮附加文件为 2683478 字节。
+
+<a id="osr-r237"></a>
+
+## R237　预热后的同形 CUDA Graph 入口
+
+[图重放实现](../experiments/osr/orbit_replay.py) · [联测入口](../experiments/osr/aligned_joint_endpoint.py) · [首次与预热后成本](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r237/report.md) · [输入与登记规则](#osr-r230)
+
+在 N607 的项目目录下，切换到 `releases/20261230-phase2-osr-aligned-wisig-s2026092701-r237-release`。环境和状态文件与 R230 相同，使用 CVS-RFFI、CUDA、`PYTHONPATH=.:code`。下面使用 26 台状态，输入仍为已经过 24 点补偿的单条 float32 数组 (2,256)。
+
+```python
+from experiments.osr.joint_endpoint_verifier import load
+
+model = load("configs/osr_aligned_237.json", 26)
+result = model.predict_one(received, method="paired")
+```
+
+保持 R88 原发布器、PAGR、PAMF 和拒识状态。每个实例按单调用者串行使用。每种形状初次运行会构图，使用期间保留该模型和静态 CUDA 缓冲。单包用 B1，离线联测另用 B64，均无跨包融合或登记回写。该运行路径要求相同 PAMF 分支尺寸和六类分类输出。换前端时仍按 R230 的接口与状态规则分别核对。R237 实测在 26 台预热后每路 8 次，原共享路径中位 634.92 ms，图重放 371.16 ms，峰值保留显存 296 MiB。原 R230 入口及不接 R88 的 R220 单独验证入口保留。
