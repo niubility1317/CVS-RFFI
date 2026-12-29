@@ -176,3 +176,4 @@
 |R162 条件置换与身份增量信息 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r162/report.md)|
 |R163 模拟提名选择与六路判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r163/report.md)|
 |R164 分开选择和复核库内备选身份 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r164/report.md)|
+|R165 去除提名后的解释量与响应分解 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r165/report.md)|

@@ -1,0 +1,7 @@
+{"at": "2026-12-29T09:48:22+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T09:48:25+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T09:52:19+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1013934/1013953，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:52:20+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。两侧末轮 AUROC 为 71.55%、72.78%，独立成员判据未通过，P0 未通过。仅作配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:52:20+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。两侧末轮 AUROC 为 71.55%、72.78%，独立成员判据未通过，P0 未通过。仅作配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T09:52:20+00:00", "status": "ANALYZED", "note": "VERIFIED。两侧末轮 AUROC 为 71.55%、72.78%，独立成员判据未通过，P0 未通过。仅作配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T09:52:20+00:00", "status": "ANALYZED", "note": "VERIFIED。两侧末轮 AUROC 为 71.55%、72.78%，独立成员判据未通过，P0 未通过。仅作配对开发诊断。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}

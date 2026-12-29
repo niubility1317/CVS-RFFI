@@ -2037,3 +2037,9 @@ N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当�
 [核心算法](../experiments/osr/alternative_verifier.py) · [加载与推理](../experiments/osr/aligned_alternative.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r164/report.md)
 
 沿用 R161 的公共接口，类 alternative_verifier.Bank，状态版本 osr-alternative-v1。birth_guard 为研究工作点，仅缓解 R163 的负项，实际身份不重排。原判据继续用 anchor_verifier.baseline。R164 在 N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r164/osr 保存各期 state-{n}.npz（当前 PAGR-E）和 dura-state-{n}.npz（历史对照），与 R160、R159/R127 各自配套。两侧均通过首尾两名、四前缀及四判据共 64 次单包验证。末轮附加状态 21236 字节，承接的六路响应各视图顺序固定。
+
+## R165　去提名后的解释量
+
+[核心算法](../experiments/osr/complement_verifier.py) · [统一加载](../experiments/osr/aligned_complement.py) · [实验记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r165/report.md)
+
+模型类 complement_verifier.Bank，状态版本 osr-complement-v1，实验分支 birth_span_guard。register 使用每台五条的六路登记核，保存归一化精度向量及缩放后的法方程矩阵。verify 对单个当前包计算去列正则残差，缓解 R163 在新身份刚加入时的负项。两个前端的输入合同、对照和重建流程同 R161。使用 R165 的 osr/state-{n}.npz 配 R160 及 osr/dura-state-{n}.npz 配 R159/R127，每侧四期首尾候选共 64 次调用通过。末轮附加状态 78070 字节。原通用基线保持。
