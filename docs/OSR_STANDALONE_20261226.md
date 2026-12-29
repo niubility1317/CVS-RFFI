@@ -1676,3 +1676,24 @@ def verify_tangent(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191462 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R147　按同一名字的公共轴变化更新边界
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r147/report.md) · [实现](../experiments/osr/aligned_axis_update.py)。每次换库只用当前和以前的登记支持重建轴。验证单条观测时，用共同门限和当期预测器比较新旧方向，先按旧轴和历史最低边界收紧，再加回换轴差。初次登记直接用当期分数。原 R134 与 R146 历史切向继续作参照。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_axis_update import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r147" / "osr"
+
+def load_axis_update(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_axis_update(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191472 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
