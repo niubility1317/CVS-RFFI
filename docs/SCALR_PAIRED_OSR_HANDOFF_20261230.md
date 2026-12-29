@@ -194,6 +194,19 @@ identity = decision["identity"]
 
 部署只读取上游登记和模型文件。独立验证驱动程序另在预测冻结之后比较历史批处理结果，对比表不参与 `Snapshot.predict_one`。
 
+## R124 注册时预计算
+
+在 R124 对应发布目录使用 `configs/pamf_phase2_scalr_cached_handoff_20261230.json`。原来的 R123 用法保持有效。要启用固定支持投影，按上面的 R123 方法装载同一套模型和核验器，再在装载阶段加上 `cached=True`。
+
+```python
+cfg, rt, root = context("configs/pamf_phase2_scalr_cached_handoff_20261230.json")
+frontend = Frontend.load(cfg, rt)
+state = Snapshot.load(frontend, cfg, root.parent, 20, cached=True)
+decision = state.predict_one(received, method="hold_consensus", gate="R220")
+```
+
+已有登记好的 R114 或 R117 分类器时，使用 `fast = api.prepare(model, cached=True)`。每次调用 `api.candidates(fast, raw, restored)` 只输入同一包的两种描述。该对象预计算子带、留一折和分类头核系数。仅在当前包内共用核向量、补偿角和历史前缀分数。改变接收机、登记名单、支持或坐标后，为新状态重新调用 prepare。当前投影数组的字节数可从 `fast.projections.nbytes` 读取。默认关闭缓存时仍使用 R123 计算路径。
+
 ## R120 多预算闭集注册
 
 在本轮预算发布目录中使用 `SharedBudget`。K1、K5、K10、K20 的支持互不混用。每个阶段只传新登记的类别、标签和物理记录，按 6→8→11→16→26 变化。初始 `previous=None`，后续 `labels` 在累计类表上从前期类数开始编号。同一物理包的两路都携带原始 `observed_iq`。
