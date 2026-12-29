@@ -271,3 +271,19 @@ def test_attribution_partitions_all_probes_including_ties():
         a=metrics.evaluate(n,.25,(2,3),held_rx=True)
         assert sum(a[k] for k in ('S','rival_fail','known_fail','below','overlap'))==pytest.approx(1.)
         assert a['top1_all']==pytest.approx(a['S']+a['below']+a['overlap'])
+
+
+def test_hardware_family_shared_deviation_is_paired_per_proxy():
+    from experiments.pamf_open_ground.virtual import Bank
+    x=torch.randn(12,4,70,2,256,generator=torch.Generator().manual_seed(17))
+    phys=Bank(x,'physics')
+    rand=Bank(x,'anonrand')
+    kp=Bank(x,'kinphys')
+    kr=Bank(x,'kinrand')
+    parent=torch.arange(24)%4
+    shared=.75*(phys.cells[:,parent]-phys.domain[:,None])
+    torch.testing.assert_close(kp.delta-phys.delta,shared)
+    torch.testing.assert_close(kr.delta-rand.delta,shared)
+    torch.testing.assert_close(rand.delta,Bank(x,'random').delta)
+    torch.testing.assert_close(kp.delta-kr.delta,phys.delta-rand.delta)
+    assert torch.equal(kr.residual,phys.residual)

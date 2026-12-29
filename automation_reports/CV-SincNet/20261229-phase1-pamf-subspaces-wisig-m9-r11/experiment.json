@@ -1,0 +1,469 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-subspaces-wisig-m9-r11",
+  "group_id": "phase1-pamf-strict-identity",
+  "display_name": "严格未见发射机的分支、分类子空间和错误归因",
+  "description": "固定 ce、detce、bridge，分离四分类头方向与残差，比较训练域内白化和联合 SIG。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261229-phase1-pamf-scratch-wisig-m6-r04",
+    "20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+    "20261229-phase1-pamf-dualgeom-wisig-m12-r10"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "d6fb773d000309983d79f09c981e36248adb586b",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-subspaces-wisig-m9-r11-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "Outer F0 unchanged. Train only L_s 4 TX x 4 RX x 3 days x 70 = 3360. No U. RX8 and held transmitters only in frozen V evaluation.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Strict source-development holdout from initialization; no deployed model, target labels or target records."
+  },
+  "checkpoint": {
+    "initialization": "matched strict parents R04 R09 R10",
+    "sources": [
+      "20261229-phase1-pamf-scratch-wisig-m6-r04",
+      "20261229-phase1-pamf-evalgeom-wisig-m12-r09",
+      "20261229-phase1-pamf-dualgeom-wisig-m12-r10"
+    ],
+    "contract_check_ref": "report.md; strict.fold_ids and scratch.build_model",
+    "provenance_verdict": "Exact R04 ce, R09 detce or R10 bridge partner on the same F0 strict TX and RX8 holdout, E20 from scratch with no U or target feedback.",
+    "selection_rule": "Fixed E20. No further gradient training. Fitted mean/covariance only on 3360 L records per fold."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0-7 by available memory and shared GPU reservations, worker peak estimate 6144 MiB + margin 3072 MiB",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-subspaces-wisig-m9-r11",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "status.json",
+    "<row>/statistics.pt",
+    "<row>/freeze.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "top1_all",
+      "seen_S",
+      "seen_auc",
+      "rival_fail",
+      "known_fail",
+      "below",
+      "overlap"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/<row>/<scene>.npz",
+    "scorer_ref": "experiments.pamf_open_ground.strict_score"
+  },
+  "rows": [
+    {
+      "row_id": "ce_hold01",
+      "method": "ce x 13 fixed representations",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "ce_hold01/statistics.pt",
+        "ce_hold01/freeze.json",
+        "ce_hold01/predicted.json",
+        "ce_hold01/<scene>.npz",
+        "ce_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold01",
+      "method": "detce x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "detce_hold01/statistics.pt",
+        "detce_hold01/freeze.json",
+        "detce_hold01/predicted.json",
+        "detce_hold01/<scene>.npz",
+        "detce_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "bridge_hold01",
+      "method": "bridge x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold01/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "bridge_hold01/statistics.pt",
+        "bridge_hold01/freeze.json",
+        "bridge_hold01/predicted.json",
+        "bridge_hold01/<scene>.npz",
+        "bridge_hold01/complete.json"
+      ]
+    },
+    {
+      "row_id": "ce_hold23",
+      "method": "ce x 13 fixed representations",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "ce_hold23/statistics.pt",
+        "ce_hold23/freeze.json",
+        "ce_hold23/predicted.json",
+        "ce_hold23/<scene>.npz",
+        "ce_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold23",
+      "method": "detce x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "detce_hold23/statistics.pt",
+        "detce_hold23/freeze.json",
+        "detce_hold23/predicted.json",
+        "detce_hold23/<scene>.npz",
+        "detce_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "bridge_hold23",
+      "method": "bridge x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold23/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold23"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold23",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "bridge_hold23/statistics.pt",
+        "bridge_hold23/freeze.json",
+        "bridge_hold23/predicted.json",
+        "bridge_hold23/<scene>.npz",
+        "bridge_hold23/complete.json"
+      ]
+    },
+    {
+      "row_id": "ce_hold45",
+      "method": "ce x 13 fixed representations",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/ce_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "ce_hold45/statistics.pt",
+        "ce_hold45/freeze.json",
+        "ce_hold45/predicted.json",
+        "ce_hold45/<scene>.npz",
+        "ce_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "detce_hold45",
+      "method": "detce x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/detce_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "detce_hold45/statistics.pt",
+        "detce_hold45/freeze.json",
+        "detce_hold45/predicted.json",
+        "detce_hold45/<scene>.npz",
+        "detce_hold45/complete.json"
+      ]
+    },
+    {
+      "row_id": "bridge_hold45",
+      "method": "bridge x 13 fixed representations",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_11.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold45/freeze.json",
+      "data_overrides": {
+        "branch_fold": "hold45"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026092801,
+        "augmentation": 2026122901,
+        "support": 2026092702,
+        "evaluation": null
+      },
+      "seed_notes": "No random fitting. Fold and scene IDs retained. Seeds in row describe original source training and simulation.",
+      "k": 5,
+      "scenario": "source V clean and 6 separate practical views",
+      "optimizer": "closed-form PCA and within-class whitening",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No gradient step. Same scratch E20 on current strict fold. No resume.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/bridge_hold45",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-subspaces-wisig-m9-r11/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_11.json",
+      "expected_artifacts": [
+        "bridge_hold45/statistics.pt",
+        "bridge_hold45/freeze.json",
+        "bridge_hold45/predicted.json",
+        "bridge_hold45/<scene>.npz",
+        "bridge_hold45/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Strict F0 same-fold frozen diagnostic. Real training-domain-only aggregate means and covariance matrices."
+  ],
+  "registered_at": "2026-12-29T05:28:48+00:00"
+}

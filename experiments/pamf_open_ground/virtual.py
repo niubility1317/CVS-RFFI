@@ -5,6 +5,7 @@ from torch.nn import functional as F
 
 SEED = 2026122907
 MODES = ('mix','random','physics')
+FAMILY = ('anonrand','kinphys','kinrand')
 
 # Reference coefficients and linear convolution from the project's analytic note
 # docs/analysis/PAMF_VIRTUAL_TX_20261228/verify_geometry.py.
@@ -75,7 +76,9 @@ class Bank:
         self.cells=x.mean(2)
         self.domain=self.cells.mean(1)
         self.residual=(x-self.cells[:,:,None]).reshape(12,280,256)
-        bins,shape=profiles(kind)
+        self.related=kind in ('kinphys','kinrand')
+        response = (('random' if kind.endswith('rand') else 'physics') if kind in FAMILY else kind)
+        bins,shape=profiles(response)
         k=torch.tensor(bins.tolist(),device=x.device)
         v=torch.tensor(shape.tolist(),device=x.device,dtype=x.dtype)
         phase=torch.arange(200,device=x.device)[:,None]*k[None,:]*(2*torch.pi/80.)
@@ -94,8 +97,16 @@ class Bank:
         if not torch.isfinite(scale) or float(scale)<=1.e-7 or (tones.abs().sum(1)<1.e-6).any():
             raise ValueError('Insufficient observed training response')
         self.delta=scale*normalize(perturb)
+        # The family component is the same fold's L-domain TX-centroid deviation,
+        # never an individual labeled packet with a second conflicting label.
+        if self.related:
+            parent = torch.arange(24,device=x.device)%4
+            shared = .75*(self.cells[:,parent]-self.domain[:,None,:])
+            self.delta = self.delta+shared
         self.stats=dict(relative_rms=float(scale),minimum_tone_energy=float(tones.abs().square().sum(1).min()),
-                        domains=12,records=3360,profiles=24,seed=SEED,kind=kind)
+                        domains=12,records=3360,profiles=24,seed=SEED,kind=kind,
+                        parent_fraction=.75 if self.related else 0.,
+                        final_rms=float(self.delta.abs().square().mean().sqrt()))
         self.draws=np.zeros(24,dtype=int)
         self.cycle=[]
 

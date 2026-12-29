@@ -66,13 +66,16 @@ def evaluation_features(reader,batch):
 
 
 def fit(reader,x,mode,row):
+    family = mode if mode in virtual.FAMILY else None
+    if family:
+        mode = 'detce'
     dual = mode if mode in gap.DUAL else None
     if dual:
         mode = 'detce'
     inference_geometry = mode in DETERMINISTIC
     mode = DETERMINISTIC.get(mode,mode)
     kind = 'physics' if mode in gap.MODES and mode!='realband' else mode
-    bank = virtual.Bank(x,kind) if kind in virtual.MODES else None
+    bank = virtual.Bank(x,family or kind) if kind in virtual.MODES else None
     generator = torch.Generator(device=x.device).manual_seed(SEED+200)
     opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
@@ -195,7 +198,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()
