@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiSig · SCALR 支持预算对照</title>
+<style>
+:root{--ink:#142c3b;--muted:#506b7a;--teal:#006d67;--blue:#3865a5;--rust:#ab4625;--line:#d6e2e5;--paper:#f5f8f8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1290px;margin:auto;padding:26px 32px 40px}header{border-top:5px solid var(--ink);padding:22px 0 16px}.tag{letter-spacing:.13em;font-weight:700;color:var(--teal);font-size:12px}h1{font-size:clamp(25px,3.2vw,39px);line-height:1.25;letter-spacing:-.02em;margin:8px 0}h2{font-size:19px;line-height:1.35;margin:0 0 10px}p{margin:6px 0}small,.note{color:var(--muted);font-size:13px}
+nav,.cards,.pair{display:grid;gap:12px}nav{grid-template-columns:1.15fr 1.4fr 1.4fr .72fr .8fr;padding:16px 18px;background:#e6efef;border-radius:10px}label{color:var(--muted);font-size:13px;font-weight:600}select{display:block;padding:9px 10px;width:100%;min-height:42px;color:var(--ink);border:1px solid #b4c9ce;border-radius:6px;background:white;font:inherit;font-size:14px;margin-top:4px}select:focus-visible{outline:3px solid #2c887f}.cards{grid-template-columns:repeat(4,1fr)}section,.card{background:white;border:1px solid var(--line);border-radius:10px;padding:19px 21px}.card{border-top:3px solid var(--teal);min-width:0}.card b{display:block;font-size:30px;letter-spacing:-.02em}.card small{display:block}.up{color:var(--teal)}.down{color:var(--rust)}.pair{grid-template-columns:1.2fr 1fr;margin-top:14px}section{margin-top:14px;min-width:0}.pair section{margin-top:0}#statement{padding:15px 1px;font-weight:600;min-height:52px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #e0e9eb}th{font-weight:600;color:#315568;background:#eff4f5}th:first-child,td:first-child{text-align:left}tr.sel{background:#e4f4ef;font-weight:700}tr.alt{background:#edf2fb}tr:last-child td{border-bottom:0}svg{display:block;width:100%;height:auto;font-family:inherit}#trend{padding-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 10px}.tabs{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}.methods{display:grid;grid-template-columns:1fr 1fr;gap:22px}.methods p{margin-top:0}footer{padding:18px 0;color:var(--muted);font-size:13px}a{color:var(--teal)}@media(max-width:850px){main{padding:13px}nav,.cards,.pair,.methods{grid-template-columns:repeat(2,1fr)}.pair,.methods{grid-template-columns:1fr}nav label:first-child{grid-column:1/-1}section,.card{padding:14px}.card b{font-size:25px}}@media print{nav,footer{display:none}.pair,section{break-inside:avoid}body{background:white}main{padding:0}.cards{gap:5px}table{font-size:11px}td,th{padding:4px}}
+</style></head><body><main>
+<header><div class="tag" id="badge"></div><h1>新类注册后，识别能力怎样变化？</h1>
+<p class="note">WiSig 星地闭集 · 6 个原始类别，分批新增 2、3、5、10 类 · PAGR 仅作用于第二路 PAMF，物理指纹取原始 IQ</p></header>
+<nav aria-label="筛选条件"><label>查询口径<select id="panel"><option value="natural">各档自然补集</option><option value="common">四档共有查询</option></select></label>
+<label>观察方法<select id="arm"></select></label><label>同预算对照<select id="ref"></select></label>
+<label>每类支持 K<select id="k"></select></label><label>累计新增 N<select id="n"></select></label></nav>
+<div id="statement" aria-live="polite"></div><div class="cards" id="cards"></div>
+<div class="pair"><section><div class="tabs"><h2>各阶段 H</h2><span class="legend note"><i style="background:#006d67"></i>观察方法<i style="background:#3865a5"></i>对照</span></div><div id="trend"></div><p class="note">H 为原六类和累计新增类宏召回的调和均值。各单元分别计算再等权平均。</p></section>
+<section><h2>原六类的召回与损失</h2><div class="scroll" id="loss"></div><p class="note" id="explain"></p></section></div>
+<section><div class="tabs"><h2>支持预算与新类数量</h2><small>格内为观察方法 H（%）和相对对照变化（百分点）</small></div><div class="scroll" id="grid"></div>
+<p class="note" id="sampling"></p></section>
+<section><h2>同预算的全部方法</h2><div class="scroll" id="methods"></div><p class="note">K1、K5 只有一个块。K5 同时给出 R13。颜色标记当前方法和对照。</p></section>
+<section><h2>各接收机的变化</h2><div class="scroll" id="units"></div><p class="note">接收机和物理池共同定义一个单元。差值均为观察方法减对照。旧类损失越低越好，负值表示注册后净改善。</p></section>
+<section><h2>相邻阶段稳定性与登记成本</h2><div class="scroll" id="costs"></div><p class="note">这里固定使用各档自然补集，取该方法五阶段间的最低正确保持率。计时为该预算整套实现，含配对对照。状态为累计支持快照。单包抽查不含特征前端。</p></section>
+<section class="methods"><div><h2>怎样读域信息增益</h2><p>选择“联合支持库双路”，对照“仅原六类估计末级域统计”。两边拥有相同分类标签，差异来自新增身份参与末级异类参照和子带白化。早期适应和分类依然使用全部在册支持。</p></div><div><h2>怎样读恢复支路增益</h2><p>“同法直通”关闭 PAGR 对候选分类的贡献。“R88 直通”同时没有后续增量改进。比较“分块双路”可检查跨块共享统计与统一复核的额外价值。</p></div></section>
+<footer><a href="report.md">本轮报告</a>　<a href="results/summary.csv">汇总</a>　<a href="results/units.csv">逐单元</a>　<a href="impacts.csv">配对差</a>　<a href="results/retained.csv">相邻保持</a></footer>
+</main><script>
+const data=__BUDGET__;
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>x==null?'—':Number(x).toFixed(n),count=x=>Number(x).toLocaleString('en-US');
+const delta=x=>(x>1e-8?'+':'')+fmt(Math.abs(x)<1.e-8?0:x),badge=(v,inv=false)=>'<span class="'+(Math.abs(v)<1.e-8?'':((v>0)!==inv?'up':'down'))+'">'+delta(v)+'</span>';
+function select(id,items,init){$(id).innerHTML=items.map(x=>'<option value="'+x+'">'+(data.names[x]||x)+'</option>').join('');$(id).value=init;$(id).addEventListener('change',render)}
+const arms=Object.keys(data.names).filter(x=>x!=='R13'),ks=[1,5,10,20],ns=[2,5,10,20];
+select('arm',arms,'pooled');select('ref',arms,'pooled_direct');select('k',ks,10);select('n',ns,20);$('panel').value='natural';$('panel').addEventListener('change',render);
+$('badge').textContent='SCALR  /  '+(data.count===2?'P01 · MIX03 · 2 台开发接收机':'P02 + P03 · MIX02 · 5 台接收机')+'  /  每档 '+data.count+' 个单元';
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([c,a])=>'<tr class="'+c+'">'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function plot(a,b,selected){
+const vals=[...a,...b],lo=Math.max(0,5*Math.floor((Math.min(...vals)-3)/5)),hi=Math.min(100,5*Math.ceil((Math.max(...vals)+3)/5)),xx=j=>75+j*137,yy=v=>208-(v-lo)*167/(hi-lo);
+let s='<svg viewBox="0 0 560 260" role="img" aria-label="四次登记后的 H 百分比"><rect x="'+(xx(ns.indexOf(selected))-29)+'" y="20" width="58" height="204" rx="6" fill="#edf7f4"/>';
+for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4;s+='<path d="M48 '+yy(v)+' H530" stroke="#dfe9eb"/><text x="40" y="'+(yy(v)+4)+'" font-size="12" text-anchor="end" fill="#4b6978">'+fmt(v,1)+'</text>'}
+ns.forEach((n,j)=>s+='<text x="'+xx(j)+'" y="245" text-anchor="middle" font-size="13" fill="#304f60">新增 '+n+'</text>');
+for(const [line,color,offset] of [[b,'#3865a5',17],[a,'#006d67',-11]]){
+s+='<polyline fill="none" stroke="'+color+'" stroke-width="2.6" points="'+line.map((v,j)=>xx(j)+','+yy(v)).join(' ')+'"/>';
+line.forEach((v,j)=>{const dir=(a[j]>=b[j]?1:-1)*offset;s+='<circle cx="'+xx(j)+'" cy="'+yy(v)+'" r="4.4" fill="'+color+'"/><text font-weight="600" font-size="13" text-anchor="middle" x="'+xx(j)+'" y="'+(yy(v)+dir+(dir<0?0:4))+'" fill="'+color+'">'+fmt(v)+'</text>'})}
+return s+'</svg>'}
+function render(){
+const panel=$('panel').value,arm=$('arm').value,ref=$('ref').value,k=+$('k').value,n=+$('n').value;
+const entry=(a=arm,t=k,q=n)=>data.summary.find(r=>r.panel===panel&&r.arm===a&&r.k===t&&r.classes===6+q),a=entry(),b=entry(ref),gain=a.correct-b.correct;
+$('statement').textContent='每类 '+k+' 条支持，当前 '+(6+n)+' 类。'+data.names[arm]+' 相对'+data.names[ref]+'，H 变化 '+delta(a.H-b.H)+' 个百分点，'+count(a.count)+' 条中'+(gain>0?'多认对 '+count(gain)+' 条。':gain<0?'少认对 '+count(-gain)+' 条。':'认对数量相同。');
+$('cards').innerHTML=[['原六类召回','old'],['累计新增召回','new'],['新旧类 H','H'],['原六类损失','loss']].map(([l,z])=>'<div class="card"><small>'+l+'</small><b>'+fmt(a[z])+(z==='loss'?' <small style="display:inline">百分点</small>':'%')+'</b><small>'+badge(a[z]-b[z],z==='loss')+' 个百分点</small></div>').join('');
+$('trend').innerHTML=plot(ns.map(q=>entry(arm,k,q).H),ns.map(q=>entry(ref,k,q).H),n);
+$('loss').innerHTML=table(['对象','观察方法','对照','变化'],[['初始召回 B','B'],['只在旧类中识别 R','old_only'],['全类竞争 C','old'],['内部损失 B−R','internal'],['跨组挤出 R−C','displacement'],['总损失 B−C','loss']].map(([label,z])=>[z==='loss'?'sel':'',[label,fmt(a[z]),fmt(b[z]),badge(a[z]-b[z],['internal','displacement','loss'].includes(z))]]));
+$('explain').textContent='原六类内部'+(a.internal<0?'改善 ':'损失 ')+fmt(Math.abs(a.internal))+' 个百分点，跨组挤出 '+fmt(a.displacement)+' 个百分点。';
+$('grid').innerHTML=table(['每类支持',...ns.map(s=>'新增 '+s+' 类')],ks.map(t=>[t===k?'sel':'',['K = '+t,...ns.map(q=>{let u=entry(arm,t,q),v=entry(ref,t,q);return fmt(u.H)+'　'+badge(u.H-v.H)})]]));
+$('sampling').textContent=panel==='common'?'同一阶段四档使用相同查询 ID，每档仅在自己的支持上注册。':'各档自然补集随 K 变化。要固定查询组成时，请切换到四档共有查询。';
+$('methods').innerHTML=table(['方法','旧类 %','新增 %','本批 %','历史 %','H %','宏 F1 %','旧损','正确数'],Object.keys(data.names).filter(t=>k===5||t!=='R13').map(t=>{let v=entry(t);return [t===arm?'sel':t===ref?'alt':'',[data.names[t],...['old','new','batch','history','H','f1','loss'].map(x=>fmt(v[x])),count(v.correct)]]}));
+const slots=data.units.filter(s=>s.classes===n+6&&s.k===k&&s.panel===panel);
+$('units').innerHTML=table(['单元','旧类 %','新增 %','H %','ΔH','Δ旧类','Δ新增','旧损','正确数变化'],slots.filter(r=>r.arm===arm).map(r=>{const t=slots.find(s=>s.pool===r.pool&&s.rx===r.rx&&s.arm===ref);return ['',[r.pool+' / '+r.rx,fmt(r.old),fmt(r.new),fmt(r.H),...['H','old','new'].map(k=>badge(r[k]-t[k])),fmt(r.loss),r.correct-t.correct]]}));
+$('costs').innerHTML=table(['K','初始最低 %','历史最低 %','旧损≤5','满足稳定条件','拟合 s','状态 MiB','单包 ms'],ks.map(t=>{const h=data.checks.filter(q=>q.k===t&&q.arm===arm),v=data.costs.filter(q=>q.k===t),end=v.filter(q=>q.classes===26),sum=(arr,z)=>arr.reduce((s,j)=>s+j[z],0)/data.count;return [t===k?'sel':'',[t,fmt(Math.min(...h.map(x=>x.initial_min))),fmt(Math.min(...h.map(x=>x.history_min))),h.filter(x=>x.under5).length+'/'+h.length,h.filter(x=>x.stable).length+'/'+h.length,fmt(sum(v,'fit_s')),fmt(sum(end,'state_bytes')/1048576),fmt(1000*sum(end,'one_s'),1)]]}));
+}render();
+</script></body></html>
