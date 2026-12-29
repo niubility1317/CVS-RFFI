@@ -20,7 +20,7 @@ def coordinates(scores):
     return np.stack((v,v-scores[:,:,prev.MODES.index("innovation")]),axis=-1)
 
 
-def episode(gram,y,n,h,f):
+def episode_table(gram,y,n,h,f):
     """Training removes identity h and position f. Evaluate all probes in this one bank."""
     ids=np.arange(5*n).reshape(n,5)
     enrolled=np.delete(np.arange(n),h)
@@ -30,8 +30,14 @@ def episode(gram,y,n,h,f):
     z=y[train]
     fit=conditional.Regressors(x,z,4)
     norm=prev.cohort(x,z,n-1,4)
-    values,costs=fit.score(gram[np.ix_(test,train)],y[test])
-    coords=coordinates(norm.score(values,costs[1]))
+    cross=gram[np.ix_(test,train)]
+    values,costs=fit.score(cross,y[test])
+    return norm.score(values,costs[1]),x,cross
+
+
+def episode(gram,y,n,h,f):
+    raw,_,_=episode_table(gram,y,n,h,f)
+    coords=coordinates(raw)
     j=np.arange(n-1)
     return np.stack((coords[j,j],coords[-1]))
 
@@ -69,6 +75,10 @@ def calibrate(gram,fields):
     old,stats=prev.calibrate(gram,fields)
     y=conditional.witness(fields.reshape(-1,*SHAPE))
     pairs=np.stack([episode(gram,y,n,h,f) for h in range(n) for f in range(5)])
+    return paired_rule(old,stats,pairs,n)
+
+
+def paired_rule(old,stats,pairs,n):
     mu,cov=moments(pairs,n)
     scores=ratios(pairs,mu,cov)
     true=scores[:,0].reshape(-1,scores.shape[-1])
