@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_coherence':
+        from . import aligned_coherence
+        return aligned_coherence
     if c['verifier']=='aligned_tilt':
         from . import aligned_tilt
         return aligned_tilt
@@ -198,7 +201,7 @@ def bind(root,c):
                 [(n,s,1728) for n,s in zip(c['stages'],c['splits'])],'Missing prediction records')
         costs[path]=done
     require(costs['practical']['input_path']=='S0Q0','Wrong candidate path')
-    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt'):
+    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt','aligned_coherence'):
         require(all(costs['osr'][k]==c[k] for k in ('recovery','recovery_run','scope')),
                 'Wrong PAGR diagnostic')
     ids=None
