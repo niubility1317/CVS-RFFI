@@ -186,3 +186,4 @@
 |R172 六视图对固定合成分的附加信息 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r172/report.md)|
 |R173 五条支持的组内方差比 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r173/report.md)|
 |R174 注册前提名修正选择偏差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r174/report.md)|
+|R175 登记前预测与逐包选择模型 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r175/report.md)|

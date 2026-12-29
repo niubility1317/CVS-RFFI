@@ -2097,3 +2097,11 @@ shot_spread_verifier.Bank 版本 osr-replicate-ratio-v1。研究规则 review_di
 [核心](../experiments/osr/enrollment_selection_verifier.py) · [登记前 R88 接口](../experiments/osr/r88_enrollment.py) · [联测入口](../experiments/osr/aligned_enrollment_selection.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r174/report.md)
 
 enrollment_selection_verifier.Bank 版本 osr-offline-enrollment-selection-v1。研究规则 review_direct_calibrated。前 6 台登记时 proposals=None，扩库时给 register 增加 proposals，输入为上一期分类器对本批每条合法支持的旧名索引，顺序与支持 ID 完全一致。分类器适配器只交接这一列。现有 R88 通过隔离 CPU 进程加载此前 R126 的旧库，原分类器不更新。先保存上期提名再绑定当前支持，顺序依照 R173 的 bind_support 和 register，校准统计保存在各期状态。加载及单包接口沿用 R173，当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。附加文件 22360 字节。更换上游须隔离版本重建，默认保持 locked_clipped。
+
+## R175　逐包条件选择校正
+
+[核心](../experiments/osr/choice_verifier.py) · [旧库提名](../experiments/osr/r88_enrollment.py) · [联测入口](../experiments/osr/aligned_choice.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r175/report.md)
+
+choice_verifier.Bank 版本 osr-selection-choice-v1，研究主版 review_direct_soft。登记接口沿用 R174。初始六台 proposals=None，后续扩库先让上一期冻结分类器为本批已获准登记的支持提名。按期执行 bind_support(ref) 后调用 register(K, names, ids, space=..., proposals=...)，仅传入顺序吻合的旧名索引。先计算更新前的预测误差，再更新参数和曲率。不得用只读查询更新，或用本期扩库后的新名替代登记前提名。
+
+按版本和注册期绑定相应的支持视图并调用 aligned_choice.load(file, ref)，再用 aligned_choice.verify(bank, ref, feature, fields, name, space=...) 核验冻结分类器提名，保持身份不变。当前侧 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。附加文件共 22888 字节。前端替换后按获准支持重建，禁止跨版本拼接。默认仍为 locked_clipped。
