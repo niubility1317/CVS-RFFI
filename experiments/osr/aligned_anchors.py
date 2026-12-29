@@ -31,8 +31,8 @@ def frames(reference,feature,fields,name):
         yield z[0,:6],b.table(s,z)[0,:,2]+np.tanh(.5*t[0]),rescue[0]
 
 
-def load(file,ref):
-    return core.Bank.load(file,ref.names,ref.ids,[len(b.names) for b,_ in ref.stages],space=ref.space)
+def load(file,ref,kind=core.Bank):
+    return kind.load(file,ref.names,ref.ids,[len(b.names) for b,_ in ref.stages],space=ref.space)
 
 
 def verify(bank,ref,feature,fields,name,*,space,arm=PRIMARY):
@@ -68,28 +68,28 @@ def blind(src,name,expected_space,ids,names,sid,arms=None):
         return table,f["predictive"] if "predictive" in f.files else None
 
 
-def step(bank,i,z,controls,prior):
+def step(bank,i,z,controls,prior,method=core):
     n=bank.sizes[i]
     old=bank.sizes[i-1] if i else 0
     require(z.shape==(len(controls),6,n),"Wrong six-view fields")
-    values=np.concatenate([core.scores(z[j:j+64],bank.pi[i],old) for j in range(0,len(z),64)])
-    cut=bank.cuts[i]
-    return core.update(prior,controls,(values-cut[0])/cut[1])
+    values=np.concatenate([bank.evidence(z[j:j+64],bank.pi[i],old,bank.cuts[i]) for j in range(0,len(z),64)])
+    return core.update(prior,controls,values,modes=method.MODES)
 
 
-def run(path,config):
+def run(path,config,*,method=core,verifier="aligned_anchors",space=SPACE):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .predict import check,take
     c,rt,root=runtime(config)
-    require(path=="osr" and c["verifier"]=="aligned_anchors","Wrong entry")
+    require(path=="osr" and c["verifier"]==verifier,"Wrong entry")
+    arms=method.ARMS+tuple("dura_"+k for k in method.ARMS)
     cap=root.parent/c["aligned_run"]/"open_capsule"
     check(read(cap/"manifest.json"),c)
     a,b,d=sources(c,root)
     dst=root/path
     dst.mkdir()
     extract,probe=current.frontend(c,rt)
-    banks=[core.Bank(),core.Bank()]
+    banks=[method.Bank(),method.Bank()]
     records=[]
     for n,sid in zip(c["stages"],c["splits"],strict=True):
         state=f"state-{n}.npz"
@@ -114,7 +114,7 @@ def run(path,config):
                 for _ in range(6):
                     start=perf_counter()
                     feature,fields=extract(probe)
-                    verify(bank,ref,feature[0],fields[0],bank.names[0],space=INPUT)
+                    verify(bank,ref,feature[0],fields[0],bank.names[0],space=INPUT,arm=method.PRIMARY)
                     torch.cuda.synchronize()
                     times.append((perf_counter()-start)*1000.)
         records.append(dict(classes=n,split=sid,added=len(ids),support_feature_s=0.,
@@ -135,25 +135,25 @@ def run(path,config):
         v,_=blind(b,file,historical.SPACE,ids,names,sid,historical.ARMS)
         _,w=blind(d,file,parent.SPACE,ids,names,sid)
         tic=perf_counter()
-        first=step(banks[0],i,z,u,first)
+        first=step(banks[0],i,z,u,first,method)
         mid=perf_counter()
-        second=step(banks[1],i,w,v,second)
+        second=step(banks[1],i,w,v,second,method)
         r.update(query_count=len(ids),decision_s=mid-tic,historical_decision_s=perf_counter()-mid,
                  source_read_s=tic-start)
         with (dst/file).open("xb") as f:
-            np.savez(f,ids=ids,names=names,split=sid,arms=ARMS,space=SPACE,
+            np.savez(f,ids=ids,names=names,split=sid,arms=arms,space=space,
                      scores=np.concatenate((first,second),axis=-1))
         print("ANCHORS_CHOICES",n,flush=True)
-    write(dst/"complete.json",dict(module=SPACE,path=path,records=records,truth_read=False,query_fit=False,
+    write(dst/"complete.json",dict(module=space,path=path,records=records,truth_read=False,query_fit=False,
           model_seed=c["seed"],parent=c["parent"],recovery=c["recovery"],scope=c["scope"],
           recovery_run=c["recovery_run"],pagr_ref=c["pagr_ref"],dura_ref=c["dura_ref"],
-          dura_plane=c["dura_plane"],query_features_s=0.,modes=core.MODES,
+          dura_plane=c["dura_plane"],query_features_s=0.,modes=method.MODES,
           gpu=os.environ["CUDA_VISIBLE_DEVICES"],peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
 def load_after_save(bank,file,ref):
     bank.save(file)
-    return load(file,ref)
+    return load(file,ref,type(bank))
 
 
 if __name__=="__main__":

@@ -75,7 +75,7 @@ def scores(response,pi,old):
                      (centered*abs(centered)).mean(1)),axis=-1)
 
 
-def calibrate(K,old):
+def trials(K,old,measure):
     """For each absent transmitter, compare its winning rival to genuine names on the same gallery."""
     n=K.shape[1]//5
     require(K.shape==(6,5*n,5*n) and (old==0 or 5<=old<n-1),"Wrong support blocks")
@@ -90,11 +90,15 @@ def calibrate(K,old):
             te=ix[:,f]
             models=band_span.fit(K[:,training][:,:,training],4)
             z=partial_identity.responses(models,K[:,te][:,:,training],K[:,te,te])
-            data=scores(z,precision(models),count)
+            data=measure(z,precision(models),count)
             positive.append(data[present,np.arange(n-1)])
             winning=z[absent].mean(0)
             negative.append(data[absent,winning==winning.max()].mean(0))
-    a,b=np.concatenate(positive),np.stack(negative)
+    return np.concatenate(positive),np.stack(negative)
+
+
+def calibrate(K,old):
+    a,b=trials(K,old,scores)
     cut=.5*(a.mean(0)+b.mean(0))
     scale=np.sqrt(.5*(a.var(0)+b.var(0))+1.e-10)
     return np.stack((cut,scale)),dict(true_mean=a.mean(0).tolist(),foreign_mean=b.mean(0).tolist(),
@@ -106,19 +110,20 @@ def policies(old,claim,rescue,extra):
     birth=(np.arange(n)>=old)&(old>0)
     masks=np.stack((birth,np.ones(n,dtype=bool),np.arange(n)<old),axis=-1)
     a=claim[:,:,None,None]+masks[:,:,None]*np.tanh(.5*extra[:,:,None,:])
-    return np.maximum(a,np.tanh(.5*rescue[:,:,None,None])).reshape(len(claim),n,len(RULES))
+    return np.maximum(a,np.tanh(.5*rescue[:,:,None,None])).reshape(len(claim),n,-1)
 
 
-def update(history,controls,extra):
+def update(history,controls,extra,*,modes=MODES):
     old=0 if history is None else history.shape[1]
+    count=len(modes)*len(POLICIES)
     require(controls.shape==(*extra.shape[:2],len(REFERENCE)) and
-            extra.shape[2]==len(MODES) and np.isfinite(extra).all() and np.isfinite(controls).all(),
+            extra.shape[2]==len(modes) and np.isfinite(extra).all() and np.isfinite(controls).all(),
             "Wrong blind evidence")
     gate=policies(old,controls[:,:,REFERENCE.index("tangent_link")],
                   controls[:,:,REFERENCE.index("clipped")],extra)
     if old:
-        require(history.shape==(len(gate),old,len(ARMS)) and old<gate.shape[1],"Wrong prefix")
-        gate[:,:old]=np.minimum(gate[:,:old],history[:,:,-len(RULES):])
+        require(history.shape==(len(gate),old,len(REFERENCE)+len(modes)+count) and old<gate.shape[1],"Wrong prefix")
+        gate[:,:old]=np.minimum(gate[:,:old],history[:,:,-count:])
     return np.concatenate((controls,extra,gate),axis=2)
 
 
@@ -141,6 +146,15 @@ def baseline(names,sizes,name,frames,*,registered_space,space):
 
 class Bank:
     """Per-frontend calibration. Every prefix receives the same map and no query data."""
+    version=SPACE
+    shape=(2,len(MODES))
+    rules=RULES
+    fit=staticmethod(calibrate)
+
+    @staticmethod
+    def evidence(z,p,old,cut):
+        return (scores(z,p,old)-cut[0])/cut[1]
+
     def __init__(self):
         self.ids=self.names=()
         self.sizes=[]
@@ -154,7 +168,7 @@ class Bank:
                 and tuple(ids[:5*old])==self.ids and old<n and len(set(names))==n
                 and len(set(ids))==len(ids)==5*n and K.shape==(6,5*n,5*n)
                 and np.isfinite(K).all(),"Unmatched kernel enrollment")
-        cut,info=calibrate(K,old)
+        cut,info=self.fit(K,old)
         pi=precision(band_span.fit(K,5))
         self.pi.append(pi)
         self.sizes.append(n)
@@ -165,7 +179,7 @@ class Bank:
 
     def save(self,file):
         with file.open("xb") as f:
-            np.savez(f,version=SPACE,space=self.space,names=self.names,ids=self.ids,
+            np.savez(f,version=self.version,space=self.space,names=self.names,ids=self.ids,
                      cuts=np.stack(self.cuts),sizes=self.sizes,
                      **{f"pi_{n}":p for n,p in zip(self.sizes,self.pi,strict=True)})
 
@@ -174,10 +188,10 @@ class Bank:
         out=cls()
         with np.load(file,allow_pickle=False) as f:
             cuts=f["cuts"]
-            require(str(f["version"])==SPACE and str(f["space"])==space
+            require(str(f["version"])==cls.version and str(f["space"])==space
                     and tuple(f["names"])==tuple(names) and tuple(f["ids"])==tuple(ids)
                     and list(f["sizes"])==list(sizes) and sizes[-1]==len(names)
-                    and cuts.shape==(len(sizes),2,len(MODES))
+                    and cuts.shape==(len(sizes),*cls.shape)
                     and (cuts[:,1]>0).all() and np.isfinite(cuts).all(),"Stale anchor rules")
             for n in sizes:
                 p=f[f"pi_{n}"]
@@ -191,7 +205,7 @@ class Bank:
         """One (six-field response, candidate evidence, membership evidence) per prefix."""
         if arm==BASELINE:
             return baseline(self.names,self.sizes,name,frames,registered_space=self.space,space=space)
-        require(space==self.space and arm in RULES,"Wrong frontend or anchor policy")
+        require(space==self.space and arm in self.rules,"Wrong frontend or anchor policy")
         j=self.names.index(name)
         old=0
         result=[]
@@ -199,9 +213,9 @@ class Bank:
             if j<n:
                 z,claim,rescue=frame
                 require(z.shape==(6,n) and claim.shape==rescue.shape==(n,),"Invalid nomination frame")
-                extra=(scores(z[None],p,old)-cut[0])/cut[1]
+                extra=self.evidence(z[None],p,old,cut)
                 local=policies(old,claim[None],rescue[None],extra)
-                result.append(float(local[0,j,RULES.index(arm)]))
+                result.append(float(local[0,j,self.rules.index(arm)]))
             old=n
         require(np.isfinite(result).all(),"Nonfinite anchor decision")
         value=min(result)
