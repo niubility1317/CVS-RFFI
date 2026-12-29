@@ -96,7 +96,7 @@ class Bank(prev_choice.Bank):
         n=K.shape[1]//5
         offset=center(self.raw[n],cut)
         state=np.vstack((cut,np.r_[offset,old]))
-        require(state.shape==self.shape and np.isfinite(state).all(),"Invalid held-out reference")
+        require(state.shape==Bank.shape and np.isfinite(state).all(),"Invalid held-out reference")
         return state,dict(**info,excluded=dict(center=offset.tolist(),old=old))
 
     def verify(self,name,frames,*,space,arm=PRIMARY,probe=None):
