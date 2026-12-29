@@ -1,0 +1,7 @@
+{"at": "2026-12-29T18:45:35+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T18:45:35+00:00", "status": "LOCAL_VERIFIED", "note": "10 项方法测试和暂停预约回归通过，R98 科学矩阵不变。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:45:47+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:46:18+00:00", "status": "RUNNING", "note": "VERIFIED。调度器 1450128 和三条 worker 的工作目录、模型配置、命令、GPU 映射及增长日志均已核实。按 2/3 优先及其他方向未体现的峰值增量核算，三行分时派至 GPU 1，PID 1450188、1450375、1450498。三行真实 PAMF 与 PGT2-E 无查询 smoke 已通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:53:58+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:53:58+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 192 行闭集身份与 64 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T18:55:20+00:00", "status": "ANALYZED", "note": "VERIFIED。26 类 H 为 82.25%，相对 R88 直通提高 1.39 个百分点，净多认对 750 条。相同校正下，加入 PAGR 较增强直通提高 H 0.27 个百分点，旧类提高 0.98 个百分点，新增降低 0.29 个百分点。", "evidence": ["report.md"], "row_id": null}
