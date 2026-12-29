@@ -2267,3 +2267,9 @@ field_gp_verifier.Bank，版本 osr-complex-field-gp-v1。输入同 R196。regis
 [时间协方差](../experiments/osr/matrix_gp_verifier.py) · [联测入口](../experiments/osr/aligned_matrix_gp.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r198/report.md)
 
 matrix_gp_verifier.Bank，版本 osr-matrix-gp-temporal-v1。按 R197 登记、加载，保留其行核并利用当前支持估算输出协方差。verify(iq, name, margin, space=capsule, method="student") 将候选与新设备的预测对数密度差加到基础分数。四期状态 369596 字节。未替换默认。
+
+## R199　候选对公共预测的有符号贡献
+
+[方向核验](../experiments/osr/innovation_verifier.py) · [联测入口](../experiments/osr/aligned_innovation.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r199/report.md)
+
+innovation_verifier.Bank，版本 osr-field-innovation-contrast-v1。按 R185 记录到达时的旧库提名，按 R198 估算时间协方差。verify(iq, name, margin, space=capsule, method="selected") 使用留一真名和登记前实际提名的等方差 t₄ 对数密度差。初始六台保持原判。四期状态 372076 字节。未替换默认。
