@@ -162,8 +162,15 @@ def main():
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
+    original_run=Path(sys.argv[1]).name=='pamf_transfer_28.json'
+    if original_run:
+        from .original import ROWS, REUSE, SOURCE_RUN
+        require(cfg['source_run']==SOURCE_RUN and cfg['reuse']==REUSE and cfg['epochs']==0,
+                'Only original six-class E50 checkpoints may be evaluated')
+        expected=ROWS
+        train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(0 if subspaces else 720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(0 if subspaces or original_run else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')

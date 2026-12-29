@@ -92,7 +92,7 @@ def source_rows(files,c,role):
 
 
 
-def frozen(rt,c,device):
+def frozen(rt,c,device,seed=SEED):
     import experiments
     local=Path(__file__).resolve().parents[2]
     phase=Path(rt['phase1_release'])
@@ -102,8 +102,8 @@ def frozen(rt,c,device):
     experiments.__path__=[str(local/'experiments'),str(phase/'experiments')]+list(experiments.__path__)
     sys.path[:0]=[str(local),str(local/'code')]
     from experiments.pamf_repl_view_shuffle.source import load_reader
-    folder=Path(rt['PAMF_sources'][str(SEED)])
-    cfg=validate_done(read(folder/'complete.json'),read(rt['PAMF_definition']),SEED,c)
+    folder=Path(rt['PAMF_sources'][str(seed)])
+    cfg=validate_done(read(folder/'complete.json'),read(rt['PAMF_definition']),seed,c)
     require(cfg['code_commit']==RECIPE,'Wrong E50 code')
     reader,_=load_reader(str(folder),c,device)
     require(sum(p.numel() for p in reader.parameters())==232993 and len(reader.sequence_pool.views)==3

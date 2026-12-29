@@ -760,3 +760,20 @@ def test_soft_removal_excludes_training_tx_contrasts_before_normalization():
     torch.testing.assert_close(pred.norm(dim=-1),torch.ones(25))
     with pytest.raises(ValueError):
         directions.fit_block(x[:24])
+
+
+def test_original_baseline_reuses_only_the_sixclass_unchanged_native_predictions():
+    from experiments.pamf_open_ground.original import check_reuse,ROWS,SCENES
+    a=dict(row='tangent_full',seed=source.SEED,base=source.SOURCE_RUN,trained=list(range(6)),held=[],
+           frozen_backbone_classes=6,base_updates=0,target_reads=0,thresholds=dict(native=.94))
+    b=dict(row='tangent_full',validation_updates=0,default_logit_max_change=0.,
+           views=[[s,27000 if s=='clean' else 1800] for s in SCENES])
+    assert len(set(ROWS))==8
+    check_reuse(a,b,.94)
+    for spec in (dict(held=[0,1]),dict(base_updates=1),dict(seed=source.SEED+1),dict(frozen_backbone_classes=4)):
+        with pytest.raises(ValueError):
+            check_reuse(dict(a,**spec),b,.94)
+    with pytest.raises(ValueError):
+        check_reuse(a,dict(b,default_logit_max_change=1.),.94)
+    with pytest.raises(ValueError):
+        check_reuse(a,b,.83)
