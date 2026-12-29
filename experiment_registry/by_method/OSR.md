@@ -233,3 +233,4 @@
 |R219　去公共轴后的切向发射机证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r219/report.md)|
 |R220　共享一次原生读出的独立拒识接口 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/report.md)|
 |R221　扣除时钟关联后的跨分支一致性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/report.md)|
+|R222　原生分支特征长度与相位变化 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r222/report.md)|

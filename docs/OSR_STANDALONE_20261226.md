@@ -2435,3 +2435,9 @@ received 为 float32 的 (2,256) 数组，两个通道按 I、Q 排列。输入�
 [实现](../experiments/osr/conditional_alignment_verifier.py) · [联测](../experiments/osr/aligned_conditional_alignment.py) · [全程分解](../tools/osr_trajectory_audit.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/report.md)
 
 conditional_alignment_verifier.Bank，版本 osr-conditional-alignment-c8-v1。沿用 R200 读出和 locked_clipped 基础余量，verify(observation, name, margin, space=space, method="residual") 对 R215 增加同名登记时固定的十对跨分支条件项。四期附加状态共 6092692 字节，不替换默认。分析程序 explain 模式只用于已固定四期预测的评分侧聚合。
+
+## R222　归一化前的分支长度
+
+[实现](../experiments/osr/orbit_radius_verifier.py) · [联测](../experiments/osr/aligned_orbit_radius.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r222/report.md)
+
+orbit_radius_verifier.Bank，版本 osr-orbit-radius-c8-v1。通过本模块 encode 在同一次 C8 计算中保留 35 项长度谱。verify(observation, name, margin, space=space, method="initial") 仅对前六个原始名字加入当初登记的预测证据。后续名字继续使用 R215。四期附加状态共 6175148 字节。未替换默认。
