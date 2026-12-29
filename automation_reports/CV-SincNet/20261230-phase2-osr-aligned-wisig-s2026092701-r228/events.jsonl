@@ -1,0 +1,4 @@
+{"at": "2026-12-29T22:01:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:05:35+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0 PID 1712980/1712990，真实权重无查询检查已通过。按日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T22:05:35+00:00", "status": "FAILED", "note": "FAILED。11 台支持期位移优化器异常退出，保留六台状态。未访问 query，AUROC 缺失。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T22:05:35+00:00", "status": "FAILED", "note": "FAILED。11 台支持期位移优化器异常退出，保留六台状态。未访问 query，AUROC 缺失。", "evidence": ["report.md"], "row_id": null}

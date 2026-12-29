@@ -239,3 +239,4 @@
 |R225　按其余名字校正非本人分布 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r225/report.md)|
 |R226　对全部已登记名字的响应方向 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r226/report.md)|
 |R227　短训练字段非导频的三阶相位关联 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/report.md)|
+|R228　严格整机留出下的密度比标定 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r228/report.md)|
