@@ -57,6 +57,7 @@ MATCHED = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r193"
 TEMPORAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r194"
 PILOT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r195"
 FINITE_FIELD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r196"
+FIELD_GP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r197"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4120,6 +4121,69 @@ def finite_field_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def field_gp_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("fieldgp_"+k for k in ("private","homogeneous","nonlinear","mixture","residual","fixed_prior","fit_error"))
+    data,x,e=physical_evaluation(FIELD_GP,frames,arms,y,day,scene,records,"locked_fieldgp_hierarchy",197,
+                     "fieldgp_",rivals,(("fieldgp_residual","fieldgp_fixed_prior"),))
+    cols=["fieldgp_hierarchy","fieldgp_private","fieldgp_homogeneous","fieldgp_mixture",
+          "fieldgp_residual","fieldgp_fit_error","fieldgp_variance","fieldgp_relative",
+          "locked_clipped","locked_fieldgp_hierarchy","dura_locked_clipped","dura_locked_fieldgp_hierarchy"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    q=x[:,:12]+1j*x[:,68:80]
+    Y=x[:,12:68]+1j*x[:,80:]
+    stats,summary,checks=[],[],[]
+    rng=np.random.default_rng(197)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(FIELD_GP/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z=f["values"].reshape(-1,136)
+            noise=f["errors"].ravel()
+        h=z[:,:12]+1j*z[:,68:80]
+        long=z[:,12:68]+1j*z[:,80:]
+        for model in rec["calibration"]["models"]:
+            assert model["after"]<=model["before"]+1.e-7
+            a,b,c,d,g=model["coefficients"]
+            stats.append(dict(n=n,scheme=model["mode"],shared=a,linear=b,cubic=c,
+                 floor=d,noise=g,median_noise=float(g*np.median(noise)),steps=model["iterations"]))
+        a,b,c,d,g=rec["calibration"]["models"][0]["coefficients"]
+        assert c==0. and rec["calibration"]["models"][0]["mode"]=="hierarchy"
+        L=h@h.conj().T/12.
+        ids=np.arange(n*5)//5
+        K=L*(a+b*(ids[:,None]==ids))+np.diag(d+g*noise)
+        k=q@h.conj().T/12.
+        var=(a+b)*(abs(q)**2).mean(1)+d+g*e[:,0]
+        def predict(j):
+            cross=k*(a+b*(ids==j))
+            gain=np.linalg.solve(K,cross.conj().T).conj().T
+            mu=gain@long
+            power=var-(gain*cross.conj()).sum(1).real
+            return (abs(Y-mu)**2).mean(1),power
+        u,w=predict(-1)
+        err,v=np.stack([predict(j) for j in range(n)],axis=-1)
+        expected=np.log(w[:,None]/v)+u[:,None]/w[:,None]-err/v
+        actual=table[:,:,arms.index("fieldgp_hierarchy")]
+        np.testing.assert_allclose(actual,expected,atol=1.e-8,rtol=1.e-8)
+        checks.append(dict(n=n,count=actual.size,max_abs=float(abs(expected-actual).max())))
+        for tag,region in [("all",y>=0)]+[(str(z0),day==z0) for z0 in np.unique(day)]:
+            for group,mask,claim in (("true",y<n,y),("known",y<n,p),("hit",p==y,p),("miss",(p!=y)&(y<n),p),
+                  ("unknown",y>=n,p),("permanent",y>=26,p)):
+                use=region&mask
+                if not use.any():
+                    continue
+                dev,ix,count=np.unique(y[use],return_inverse=True,return_counts=True)
+                avg=lambda a:np.bincount(ix,weights=a)/count
+                left,right=avg(err[use,claim[use]]),avg(u[use])
+                weight=rng.multinomial(len(dev),np.ones(len(dev))/len(dev),5000)/len(dev)
+                lo,hi=np.quantile(weight@(left-right),[.025,.975])
+                summary.append(dict(n=n,role=group,subset=tag,records=int(use.sum()),devices=len(dev),
+                   shared=float(right.mean()),named=float(left.mean()),delta=float((left-right).mean()),
+                   lo=float(lo),hi=float(hi),variance=float(avg(v[use,claim[use]]).mean()),
+                   null_variance=float(avg(w[use]).mean()),log_gain=float(avg(actual[use,claim[use]]).mean())))
+    data.update(gp_parameters=stats,gp_dense=checks,gp_response=summary)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4157,6 +4221,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==FIELD_GP:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return field_gp_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==FINITE_FIELD:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return finite_field_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4669,7 +4736,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r196"]:
+    if sys.argv[1:]==["r197"]:
+        print(json.dumps(main(FIELD_GP),allow_nan=False))
+    elif sys.argv[1:]==["r196"]:
         print(json.dumps(main(FINITE_FIELD),allow_nan=False))
     elif sys.argv[1:]==["r195"]:
         print(json.dumps(main(PILOT),allow_nan=False))
