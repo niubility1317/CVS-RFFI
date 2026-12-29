@@ -21,7 +21,7 @@ def check(m,cfg):
                     query_fit_access=False,query_decision_policy='per_sample_all_registered_classes')
     if cfg.get('paired_clean'):
         expected.update(single_leo_observation=False,input_view='paired_clean')
-    if cfg.get('verifier')=='aligned_fields':
+    if 'aligned_run' in cfg or cfg.get('verifier')=='aligned_fields':
         from .aligned_predict import check_config
         check_config(cfg)
         expected.update(alignment=dict(version='wisig-24-same-prefix-v2',common_delay=24,

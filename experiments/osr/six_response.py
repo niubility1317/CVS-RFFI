@@ -23,15 +23,16 @@ def encode(reader,iq,device,batch):
                          width=branch.WIDTH+3*WIDTH,reducer=reduce_views)
 
 
-def extract(raw,restored,encoder):
+def extract(raw,restored,encoder,*,aligned=False):
     spatial=[]
     phase=[]
     def split(iq,recovered):
         mapped,native,values=encoder(iq,recovered)
         a=values[:,branch.WIDTH:]
-        phase.append(anchor.anchored(iq,a[:,:2*WIDTH],recovered))
+        # Recovered and already-compensated raw both use the unshifted grid.
+        phase.append(anchor.anchored(iq,a[:,:2*WIDTH],recovered or aligned))
         grid=a[:,2*WIDTH:].reshape(len(iq),patch.CHANNELS,64)
-        spatial.append(patch.patches(grid,recovered).reshape(len(iq),patch.WIDTH))
+        spatial.append(patch.patches(grid,recovered or aligned).reshape(len(iq),patch.WIDTH))
         return mapped,native,values[:,:branch.WIDTH]
     core=band.extract(raw,restored,split)
     def pack(bank,module):

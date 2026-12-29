@@ -10,8 +10,12 @@ R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
 
 
 def check_config(c):
+    usable = c['verifier']=='aligned_fields' or (
+        c['verifier']=='device_predictive' and c.get('predictive_model')=='named_plane'
+        and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
+        and c.get('named_verification') and c.get('classifier')=='R88')
     if not (c['aligned_run']==R97 and c['reference_run']=='20261226-phase2-osr-continual-wisig-s2026092701-r02'
-            and c['verifier']=='aligned_fields' and not c.get('paired_clean')
+            and usable and not c.get('paired_clean')
             and c['paths']==['practical'] and c['input_path']=='S0Q0' and c['seed']==2026092701
             and c['receiver']=='1-20' and c['capsule']==R97+':RX1-20' and c['shots']==5
             and c['stages']==[6,11,16,26]

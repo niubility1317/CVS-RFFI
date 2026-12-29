@@ -728,6 +728,9 @@ def score(root,cfg):
                 for label,m in subsets.items():
                     prior = previous.get((label,arm))
                     out = metrics(y[m],n,p[m],s[m,j],truth['near'][str(n)],last,prior,cfg['stages'][-1])
+                    if 'aligned_run' in cfg and label=='all':
+                        from .aligned_score import low_far
+                        out['correct_at_far10']=low_far(y,n,hit,s[:,j])
                     rows.append(dict(path=path,n=n,arm=arm,subset=label,**out))
                     previous[label,arm] = a[m],hit[m]
                 for c,name in enumerate(truth['roster']):
@@ -1032,7 +1035,9 @@ def score(root,cfg):
     write(out/'status.json',dict(complete=True,development_only=True,primary=PRIMARY,joint_verifier=bool(overlap),
          candidate_conditioned=bool(cfg.get('named_verification')),
          P0_development=passed,P0_subsets=list(P0_SUBSETS),independent_confirmation=False,queries=len(ids),predictions=len(results),
-         costs=costs,classifier_ref=cfg.get('classifier_ref'),builder=read(data/'built.json')))
+         costs=costs,classifier_ref=cfg.get('classifier_ref'),
+         builder=read(root.parent/cfg['aligned_run']/'open_capsule/manifest.json')
+                 if 'aligned_run' in cfg else read(data/'built.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 
 

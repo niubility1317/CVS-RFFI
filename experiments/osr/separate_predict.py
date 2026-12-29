@@ -220,6 +220,8 @@ def run(path,config):
     require(np.isfinite(smoke if is_gate else smoke['teacher_probs']).all(),'Path smoke failed')
     print('PATH_SMOKE_PASS',path,flush=True)
     cap = root.parent/cfg['reference_run']/'capsule'
+    if 'aligned_run' in cfg:
+        cap = root.parent/cfg['aligned_run']/'open_capsule'
     check(read(cap/'manifest.json'),cfg)
     ids,names,records = [],[],[]
     qids = state = None

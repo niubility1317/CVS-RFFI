@@ -20,6 +20,11 @@ D=np.array([d for i,d in VIEWS],dtype=float)
 
 def resolve(cfg):
     version=cfg.get('predictive_model','spherical')
+    if 'aligned_run' in cfg:
+        from .aligned_predict import check_config
+        from . import aligned_plane
+        check_config(cfg)
+        return aligned_plane
     if version=='spherical':
         from . import device_predictive as module
     elif version=='named_contamination':

@@ -22,7 +22,8 @@ ROOT = PROJECT/'runs'/RUN
 GROUND_TASKS = {'named_ground':('pamf_metric','pamf_open'),
                 'named_spread':('pamf_spread','pamf_paired')}.get(CFG.get('predictive_model'),())
 ALIGNED = CFG.get('verifier')=='aligned_fields'
-if GROUND_TASKS or ALIGNED:
+COMPENSATED = 'aligned_run' in CFG
+if GROUND_TASKS or COMPENSATED:
     QUEUE = SHARED/f'OSR-{RUN}.json'
 PEAK = CFG.get('peak_mib',dict(raw=6144,dura=6144))
 JOBS = {}
@@ -56,7 +57,7 @@ def claim(path,preferred):
     while True:
         cards,_ = devices()
         order = [preferred,1-preferred]
-        if not ALIGNED:
+        if not COMPENSATED:
             order += sorted(range(2,8),key=lambda i:-cards[i][1])
         for gpu in order:
             if cards[gpu][1] < PEAK[path]+MARGIN:
@@ -65,7 +66,7 @@ def claim(path,preferred):
                 fcntl.flock(guard,fcntl.LOCK_EX)
                 cards,apps = devices()
                 uid,free = cards[gpu]
-                if (GROUND_TASKS or ALIGNED) and any(j.get('gpu')==gpu for j in list(JOBS.values())):
+                if (GROUND_TASKS or COMPENSATED) and any(j.get('gpu')==gpu for j in list(JOBS.values())):
                     continue
                 pending = 0
                 for f in SHARED.glob('*.json'):
