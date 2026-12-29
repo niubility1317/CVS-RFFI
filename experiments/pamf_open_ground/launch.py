@@ -211,12 +211,15 @@ def main():
         branch_audit.validate(cfg)
         expected=branch_audit.ROWS
         train_module='experiments.pamf_open_ground.branch_audit'
-    population=Path(sys.argv[1]).name=='pamf_transfer_48.json'
+    population=Path(sys.argv[1]).name in ('pamf_transfer_48.json','pamf_transfer_49.json')
     if population:
-        from . import new_population
-        new_population.validate(cfg)
-        expected=list(new_population.ROWS)
-        train_module='experiments.pamf_open_ground.new_population'
+        if Path(sys.argv[1]).name=='pamf_transfer_49.json':
+            from . import reference_audit as diagnostic
+        else:
+            from . import new_population as diagnostic
+        diagnostic.validate(cfg)
+        expected=list(diagnostic.ROWS)
+        train_module=diagnostic.__name__
     recovery_run=Path(sys.argv[1]).name=='pamf_transfer_33.json'
     if recovery_run:
         from . import pgt2

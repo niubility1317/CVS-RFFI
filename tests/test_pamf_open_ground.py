@@ -1478,3 +1478,40 @@ def test_population_pairs_are_new_and_seed_matched():
         pop.validate(dict(cfg,steps=5550))
     with pytest.raises(ValueError):
         pop.resolve('p60a',2026092704)
+
+
+def test_clean_reference_uses_identical_slots_and_noisy_queries():
+    from experiments.pamf_open_ground import reference_audit as audit
+    b=audit.boundary
+    order=np.arange(6300).reshape(15,6,70)
+    x=np.broadcast_to(np.arange(6300,dtype=np.float32)[:,None,None],(6300,2,256))
+    clean=torch.utils.dlpack.from_dlpack(audit.clean_bank(x,order))
+    shifted=clean+7000
+    plan=b.plan(audit.STEPS)
+    for i in (0,111,666,5549):
+        normal=b.pack(shifted,plan[i])
+        mixed=audit.clean_reference(shifted,clean,plan[i])
+        assert torch.equal(mixed[:30],normal[:30]-7000)
+        assert torch.equal(mixed[30:],normal[30:])
+    with pytest.raises(ValueError):
+        audit.clean_bank(x[:-1],order)
+
+
+def test_reference_audit_paired_summary_and_role():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reference_audit as audit
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_49.json').read_text())
+    audit.validate(cfg)
+    with pytest.raises(ValueError):
+        audit.validate(dict(cfg,role='V'))
+    with pytest.raises(ValueError):
+        audit.validate(dict(cfg,steps=5550))
+    plan=audit.boundary.plan(5550)
+    perfect=torch.eye(6).reshape(1,1,6,1,1,6).expand(6,15,6,2,5,6)
+    z=torch.stack((perfect,perfect.roll(1,dims=2)))
+    rows=list(audit.summarize(z,plan,.95))
+    assert len(rows)==12
+    for r in rows:
+        assert r['S']==r['first']==(1. if r['reference']=='same' else 0.)
+        assert r['episodes']==925
