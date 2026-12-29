@@ -2207,3 +2207,9 @@ envelope_memory_verifier.Bank，版本 osr-short-long-memory-v1。按 R183 接�
 [独立分支](../experiments/osr/integral_verifier.py) · [注册与单包核验](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r188/report.md) · [门限上限](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r188/limits.html)
 
 integral_verifier.Bank，版本 osr-memory-integral-v1。按 R183 接口从同一条原始受扰窗口登记和核验，在注册时只用已登记的测量矩阵及摘要拟合方差，四期状态共 463948 字节。verify(iq, name, margin, space=capsule, method="full") 以复数观测似然积分验证给定名字。主版 locked_integral_full 为研发对照，默认单包接口仍用 R182 的 Prepared 和 locked_clipped。tools/osr_rank_limits.py 仅供冻结后的独立评分，输出聚合计数与上限，不保存门限。
+
+## R189　载波条件下的提名选择模型
+
+[独立分支](../experiments/osr/conditional_pool_verifier.py) · [联测](../experiments/osr/aligned_conditional_pool.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r189/report.md)
+
+conditional_pool_verifier.Bank，版本 osr-frozen-selection-physics-v1。沿用 R185 的旧库提名顺序与登记接口。在初始六台缺少历史提名时，主版增量为零。登记后 verify(iq, name, margin, space=capsule, method="selected") 返回给定提名的条件判决，四期附加文件共 178540 字节。两端使用相同物理量及提名，locked_pool_selected 仅为研究对照。

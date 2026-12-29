@@ -200,3 +200,4 @@
 |R186　去除载波漂移后的公共相位波动 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r186/report.md)|
 |R187　两段标准激励下的包络记忆验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r187/report.md)|
 |R188　相关包络方向的复数观测似然积分 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r188/report.md)|
+|R189　真实登记前提名与物理证据联合验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r189/report.md)|
