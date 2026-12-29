@@ -30,6 +30,7 @@ AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
 THREE_STATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r166"
 PREDICTIVE_TAIL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r167"
 RENEWAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r168"
+COUPLED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r169"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1728,7 +1729,7 @@ def gate_limits(frames,arms,y,day,scene):
     return dict(gate_bounds=limits,gate_routes=paths)
 
 
-def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168):
+def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168,extra=()):
     """Evaluate changed nominations separately from boundary drift on the same name."""
     halves=len(arms)//2
     assert arms[halves:]==["dura_"+k for k in arms[:halves]]
@@ -1738,6 +1739,8 @@ def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168):
     controls=("locked_clipped","birth_uniform","floor_pooled","live_pooled","renew_legacy",
               "renew_max_paths","renew_no_kernel","renew_no_rest","renew_with_self","renew_nominee",
               "renew_alternative","renew_equal","renew_exchangeable","renew_bounded","renew_no_front")
+    if extra:
+        controls=controls[:2]+extra
     for side,pre in (("current",""),("historical","dura_")):
         old=0
         for n in SIZES:
@@ -1802,7 +1805,7 @@ def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168):
                 row=dict(**meta,role=role,count=count(mask))
                 for label,t in (("D",x),("W",w),("L",col("identity_lr")),("T",other),
                                 ("candidate",col("tangent_link")),("member",col("clipped")),
-                                ("live",col("live_pooled")),("renew",col(main))):
+                                ("live",col("live_pooled")),("renew",col("renew_pooled"))):
                     row[label+"_median"]=float(np.median(t[mask]))
                     row[label+"_positive"]=count(mask&(t>=0))
                 row["alternative_larger"]=count(mask&(w>x))
@@ -1812,6 +1815,53 @@ def renewal_diagnostics(frames,arms,y,day,scene,*,main="renew_pooled",seed=168):
             old=n
     report.update(admission_strata(frames,arms,y,(main,"locked_clipped")))
     return report
+
+
+def coupled_diagnostics(frames,arms,y,day,scene):
+    extras=("floor_matched","renew_matched","live_matched","relax_matched",
+            "select_unchanged","select_marginal","select_random","select_unscaled",
+            "select_peak","select_average","renew_pooled","delta_matched")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="select_matched",seed=169,extra=extras)
+    routes=[]
+    for side,pre in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            _,s,_,p=frames[n]
+            def col(key):
+                return s[:,arms.index(pre+key)]
+            d=col("delta_matched")
+            member=col("clipped")
+            e=col("new_enrichment")
+            local=col("live_matched")>=0
+            c=col("tangent_link")
+            np.testing.assert_allclose(np.maximum(c,np.tanh(.5*(member+d))),col("live_matched"))
+            np.testing.assert_allclose(col("floor_unchanged"),col("locked_clipped"))
+            for key in ("matched","unchanged","random","marginal","peak","average","unscaled"):
+                seq=[col(k+"_"+key) for k in ("floor","select","relax","live")]
+                assert all((a<=b).all() for a,b in zip(seq,seq[1:]))
+            eligible=p<old
+            denied=np.zeros(len(p),bool)
+            if old:
+                table=frames[old][0]
+                ix=np.flatnonzero(eligible)
+                denied[ix]=table[ix,p[ix],arms.index(pre+"select_matched")]<0
+            test=denied&local
+            gate=test&(member>=0)&(d>=0)
+            actual=col("select_matched")>=0
+            assert np.array_equal(actual,(local&~denied)|(gate&(e>=0)))
+            for role,mask in (("hit",p==y),("wrong",(p!=y)&(y<n)),("foreign",y>=n)):
+                count=lambda event:int((event&mask).sum())
+                routes.append(dict(frontend=side,n=n,role=role,count=int(mask.sum()),
+                    original=count(member>=0),member=count(member+d>=0),
+                    lost=count((member>=0)&(member+d<0)),gained=count((member<0)&(member+d>=0)),
+                    previous_W=count(col("live_alternative")>=0),delta=float(np.median(d[mask])),
+                    alone=count(local&(c<0)),prior_denied=count(denied),live_now=count(test),
+                    nonnegative_member=count(test&(member>=0)),nonnegative_delta=count(gate),
+                    reopened=count(gate&(e>=0)),above_floor=count(actual&(col("floor_matched")<0)),
+                    loose_only=count(~actual&(col("relax_matched")>=0))))
+            old=n
+    data["coupled_routes"]=routes
+    return data
 
 
 def frozen_frames(run):
@@ -1851,6 +1901,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==COUPLED:
+        return coupled_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==RENEWAL:
         return renewal_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==PREDICTIVE_TAIL:
@@ -2272,7 +2324,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r168"]:
+    if sys.argv[1:]==["r169"]:
+        print(json.dumps(main(COUPLED),allow_nan=False))
+    elif sys.argv[1:]==["r168"]:
         print(json.dumps(main(RENEWAL),allow_nan=False))
     elif sys.argv[1:]==["r167","bounds"]:
         print(json.dumps(main(PREDICTIVE_TAIL,flow=True),allow_nan=False))
