@@ -2137,3 +2137,11 @@ scatter_verifier.Bank 版本 osr-paired-scatter-v1。研究主版 review_direct_
 repeatability_verifier.Bank 版本 osr-rival-repeatability-v1，研究主版 review_direct_member。旧库先为本批支持提名，初始 proposals=None，按期 bind_support(ref) 和 register(K, names, ids, space=..., proposals=...)。拟合时仅用本期合法支持构造错名和留机模拟。单包验证对每个候选排除该设备全部支持，重新计算剩余设备的中心、组间及组内方差。原 R88 提名保持不变。
 
 调用 aligned_repeatability.load(file, ref) 和 aligned_repeatability.verify(bank, ref, feature, fields, name, space=...)。当前侧 state-{n}.npz 与 R160 同期文件配对，历史侧 dura-state-{n}.npz 配 R159/R127。切换版本需以登记支持重建，禁止拼接历史状态。PAGR 末轮附加文件 23572 字节，两侧四期附加文件合计 118536 字节。64 个单包核验通过。研究候选只作诊断，默认保持 locked_clipped。
+
+## R180　保留错名选择概率的标定
+
+[核心](../experiments/osr/error_selection_verifier.py) · [旧名提名](../experiments/osr/r88_enrollment.py) · [联测入口](../experiments/osr/aligned_error_selection.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r180/report.md)
+
+error_selection_verifier.Bank 版本 osr-error-selection-v1，研究主版 review_direct_selected。扩库前使用上一期冻结 R88 给本批支持提名，初始 proposals=None。按期调用 bind_support(ref) 和 register(K, names, ids, space=..., proposals=...)。注册支持内部按设备和记录留出，拟合代理选择逆温度，再按各包可见错名总概率加权，真名列只参与竞争和校准，不作为错名项。查询时没有错名分组或真名输入，仅根据候选逐条计算方差比。
+
+调用 aligned_error_selection.load(file, ref) 和 aligned_error_selection.verify(bank, ref, feature, fields, name, space=...)。PAGR 的 state-{n}.npz 配 R160 对应期次，历史侧 dura-state-{n}.npz 配 R159/R127。切换版本用合法支持重建。PAGR 末轮附加文件 25284 字节，两侧四期附加文件合计 127048 字节，64 次合成单包核对通过。仍为开发诊断，默认锁定 locked_clipped。

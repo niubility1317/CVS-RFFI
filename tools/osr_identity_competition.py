@@ -3068,6 +3068,50 @@ def error_selection_diagnostics(frames,arms,y,day,scene,records):
     return report
 
 
+def selection_history_effect(frames,arms,y,day):
+    """Contrast policy and evidence effects on the same nominations, no new decisions."""
+    rng=np.random.default_rng(1807)
+    rows,actions=[],[]
+    old=0
+    for n in SIZES:
+        _,s,_,p=frames[n]
+        foreign=y>=n
+        hit=y==p
+        for pre in ("","dura_"):
+            def column(mode,stat):
+                return s[:,arms.index(pre+mode+"_direct_"+stat)]
+            for stat in ("out","selected"):
+                floor,review,live=[column(mode,stat) for mode in ("floor","review","live")]
+                assert (floor<=review+1.e-12).all() and (review<=live+1.e-12).all()
+                assert np.array_equal(floor[p>=old],live[p>=old])
+                for role,mask in (("hit",hit),("wrong",~hit&~foreign),("unknown",foreign),
+                                  ("permanent",y>=26)):
+                    actions.append(dict(n=n,frontend=pre or "pagr",stat=stat,role=role,records=int(mask.sum()),
+                         live=int(((live>=0)&mask).sum()),floor=int(((floor>=0)&mask).sum()),
+                         review=int(((review>=0)&mask).sum()),
+                         reopened=int(((review>=0)&(floor<0)&mask).sum()),
+                         kept_out=int(((live>=0)&(review<0)&mask).sum())))
+            for subset,mask in [("all",y>=0)]+[(str(d),day==d) for d in np.unique(day)]:
+                for role,group in (("all",y>=0),("hit",hit|foreign),("miss",~hit)):
+                    region=group&mask
+                    if not np.any(region&~foreign):
+                        continue
+                    def get(mode,stat):
+                        return panel_auc(y[region],n,column(mode,stat)[region])
+                    a,b=get("live","out"),get("live","selected")
+                    for mode in ("live","review","floor"):
+                        c,d=(a,b) if mode=="live" else (get(mode,"out"),get(mode,"selected"))
+                        effect=d-c
+                        history=effect-(b-a)
+                        interaction=bootstrap(history,rng)
+                        rows.append(dict(n=n,frontend=pre or "pagr",subset=subset,role=role,mode=mode,
+                             baseline=float(c.mean()),current=float(d.mean()),**bootstrap(effect,rng),
+                             interaction=interaction["delta"],interaction_lo=interaction["lo"],
+                             interaction_hi=interaction["hi"]))
+        old=n
+    return dict(history_effect=rows,history_decisions=actions)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3106,6 +3150,8 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==ERROR_SELECTION:
+        if flow:
+            return selection_history_effect(frames,arms,y,day)
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return error_selection_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==REPEATABILITY:
@@ -3570,7 +3616,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r180"]:
+    if sys.argv[1:]==["r180","history"]:
+        print(json.dumps(main(ERROR_SELECTION,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r180"]:
         print(json.dumps(main(ERROR_SELECTION),allow_nan=False))
     elif sys.argv[1:]==["r179"]:
         print(json.dumps(main(REPEATABILITY),allow_nan=False))

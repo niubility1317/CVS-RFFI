@@ -191,3 +191,4 @@
 |R177 五条登记支持与最强竞争者的双胜比较 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r177/report.md)|
 |R178 同条支持的跨视图协方差与连续证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r178/report.md)|
 |R179 移除提名后的重复性与错名成员验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r179/report.md)|
+|R180 错名事件的选择概率与方差比分布 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r180/report.md)|
