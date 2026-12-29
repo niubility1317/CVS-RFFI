@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:36:11+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:36:25+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:37:09+00:00", "status": "RUNNING", "note": "VERIFIED。N607 的控制器 1602039 和十个预测进程的路径、命令、日志及显存均已核实。进程按登记次序为 1602118、1602194、1602294、1602426、1602501、1602641、1602732、1602807、1602882、1602958，对应物理 GPU 2、3、4、5、6、7、0、1、2、3，每进程 432 MiB。四期共 40 个新状态已保存。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:45:48+00:00", "status": "PREDICTIONS_COMPLETE", "note": "两池、五接收机、四种注册前缀的 40 组预测均已固定，核实所有单元无查询拟合和计分前真值读取。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:45:48+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 1520 行确认结果与逐接收机、设备、场景、分层及保持率输出。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:46:24+00:00", "status": "ANALYZED", "note": "VERIFIED。R109 双路的原六类、累计新增和 H 在 10 个单元均超过同算法直通。26 类 H 为 80.49%，较 R88 直通提高 2.10 个百分点，原六类损失 3.73 个百分点。9/10 单元在 5 点内，7/10 通过完整 P0。", "evidence": ["report.md"], "row_id": null}
