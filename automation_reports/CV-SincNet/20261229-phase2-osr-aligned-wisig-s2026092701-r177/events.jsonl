@@ -1,0 +1,6 @@
+{"at": "2026-12-29T12:44:47+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T15:59:56+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 1166982/1168460，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T15:59:56+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。15696 行。末轮主版 AUROC 72.88%、73.45%，相同单胜率下双胜方向反转，固定新增误收未减少。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T15:59:56+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。15696 行。末轮主版 AUROC 72.88%、73.45%，相同单胜率下双胜方向反转，固定新增误收未减少。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T15:59:56+00:00", "status": "ANALYZED", "note": "VERIFIED。15696 行。末轮主版 AUROC 72.88%、73.45%，相同单胜率下双胜方向反转，固定新增误收未减少。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T15:59:56+00:00", "status": "ANALYZED", "note": "VERIFIED。15696 行。末轮主版 AUROC 72.88%、73.45%，相同单胜率下双胜方向反转，固定新增误收未减少。P0 未通过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
