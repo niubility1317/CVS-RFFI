@@ -173,7 +173,7 @@ class Bank(prev.Bank):
         return dict(candidate=name,margin=score,accepted=score>=0,output=name if score>=0 else None)
 
 
-def read_ranks(history,plane,z,model,path,ids,sid,names):
+def read_ranks(history,plane,z,model,path,ids,sid,names,*,apply=combine):
     with np.load(path,allow_pickle=False) as a:
         require(str(a["space"])==parent.SPACE and str(a["split"])==sid and tuple(a["names"])==names
                 and np.array_equal(a["ids"],ids) and not {"y","truth"}.intersection(a.files),
@@ -183,7 +183,7 @@ def read_ranks(history,plane,z,model,path,ids,sid,names):
     sim=raw[:,:6].mean(1)
     w=model.fit_gate.params[f"plane_margin_{len(names)}"]
     margin=proxy(raw,z[:,:,INDEX],w)
-    return combine(history,plane,z,model,sim),dict(proxy=sim,proxy_margin=margin,proxy_name=raw[:,1].argmax(1))
+    return apply(history,plane,z,model,sim),dict(proxy=sim,proxy_margin=margin,proxy_name=raw[:,1].argmax(1))
 
 
 def replay(*args):

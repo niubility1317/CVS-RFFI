@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_monotone':
+        from . import aligned_monotone
+        return aligned_monotone
     if c['verifier']=='aligned_hard_pairs':
         from . import aligned_hard_pairs
         return aligned_hard_pairs
