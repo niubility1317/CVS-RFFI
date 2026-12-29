@@ -165,3 +165,4 @@
 |R151 逐设备留出与候选分数校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r151/report.md)|
 |R152 选择效应与冒名者的条件排名 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r152/report.md)|
 |R153 按真名排名积分的全库成员验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r153/report.md)|
+|R154 困难记录的同包换库验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r154/report.md)|
