@@ -116,6 +116,30 @@ def persistence(n,ix_a,ix_b,table,nominated,arms):
                    excess=same-other)
 
 
+def concentration(n,ix_a,ix_b,table,nominated,arms):
+    """Separate the chance of dual acceptance from the reuse of a specific name."""
+    for arm in arms:
+        counts=[]
+        for ix in (ix_a[n:],ix_b[n:]):
+            p=nominated[ix]
+            accepted=table[ix,p,arms.index(arm)]>=0
+            counts.append(((p[:,:,None]==np.arange(n)) & accepted[:,:,None]).sum(1))
+        a,b=counts
+        common=a@b.T
+        both=np.outer(a.sum(1),b.sum(1))
+        same=np.eye(len(a),dtype=bool)
+        total=int((a+b).sum())
+        r=dict(n=n,arm=arm,misaccepted=total,nonempty_pairs=int(np.count_nonzero(a+b)),
+               both_days_pairs=int(np.count_nonzero(a*b)),repeat_records=int((a+b)[a*b>0].sum()),
+               top1=int((a+b).max()),top3=int(np.sort((a+b).ravel())[-3:].sum()))
+        for label,mask in (("same",same),("different",~same)):
+            denominator=int(both[mask].sum())
+            r[label+"_both"]=denominator
+            r[label+"_shared"]=int(common[mask].sum())
+            r[label+"_conditional"]=r[label+"_shared"]/denominator if denominator else None
+        yield r
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -146,7 +170,7 @@ def main(run=RUN):
     pairs=(("mutual","midpoint"),("mutual","rotated"),("projection","midpoint"),
            ("locked_mutual","locked_mid"),("locked_mutual","locked_plane"),("dura","raw"))
     if run==ATTRACTION:
-        outcome.update(risk=[],persistence=[])
+        outcome.update(risk=[],persistence=[],concentration=[])
         pairs=(("column","plane_margin"),("pair_only","plane_margin"),("incoming","reverse"),
                ("locked_incoming","locked_column"),("locked_incoming","locked_plane"),
                ("locked_incoming","locked_reverse"))
@@ -180,6 +204,7 @@ def main(run=RUN):
                             **bootstrap(matrices[a]-matrices[b],rng)))
         if run==ATTRACTION:
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
+            outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
 
 
