@@ -56,6 +56,7 @@ ORBITCOV = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r192"
 MATCHED = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r193"
 TEMPORAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r194"
 PILOT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r195"
+FINITE_FIELD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r196"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4060,6 +4061,65 @@ def pilot_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def finite_field_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("finite_"+k for k in ("inner","narrow","previous","interior","isotropic","no_gain","diagonal"))
+    data,x,e=physical_evaluation(FINITE_FIELD,frames,arms,y,day,scene,records,"locked_finite_full",196,
+                 "finite_",rivals,(("finite_narrow","finite_previous"),("finite_inner","finite_previous")))
+    cols=["finite_full","finite_inner","finite_narrow","finite_previous","finite_interior","finite_relative",
+          "locked_clipped","locked_finite_full","dura_locked_clipped","dura_locked_finite_full"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    prev,keys,ids=frozen_frames(PILOT)
+    with np.load(FINITE_FIELD/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    h=x[:,:12]+1j*x[:,68:80]
+    q=x[:,12:68]+1j*x[:,80:]
+    time=np.arange(256)
+    tones=np.r_[-26:0,1:27]
+    mask=tones%4==0
+    J=np.exp(2j*np.pi/80*(time[:,None]-240)*tones)
+    a=np.array([1,-1,1,-1,-1,1,-1,-1,1,1,1,1])*(1.+1j)/np.sqrt(24.)
+    b=np.array([1,1,-1,-1,1,1,-1,1,-1,1,1,1,1,1,1,-1,-1,1,1,-1,1,-1,1,1,1,1,
+                1,-1,-1,1,1,-1,1,-1,1,-1,-1,-1,-1,-1,1,1,-1,-1,1,-1,1,-1,1,1,1,1])/np.sqrt(52.)
+    known=np.r_[J[:200,mask]@a,J[200:]@b,np.zeros(24)]
+    taps=np.arange(-9,11)
+    B=known[time[200:,None]-taps]
+    A=np.exp(-2j*np.pi/80*tones[mask,None]*taps)
+    summary,reference,effects=[],[],[]
+    rng=np.random.default_rng(196)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prev[n][2] and np.array_equal(prev[n][3],p)
+        diff=table[:,:,arms.index("finite_previous")]-prev[n][0][:,:,keys.index("pilot_conditional")]
+        reference.append(dict(n=n,count=diff.size,delta=float(abs(diff).max()),
+          flips=int(((prev[n][1][:,keys.index("locked_pilot_conditional")]>=0)!=(s[:,arms.index("locked_finite_previous")]>=0)).sum())))
+        info=rec["calibration"]
+        def forecast(power):
+            cov=(A*power)@A.conj().T
+            inv=np.linalg.inv(cov+e[:,0,None,None]*12./160.*np.eye(12))
+            taps=(power[:,None]*A.conj().T)@inv@h[...,None]
+            return np.abs(q-(B@taps)[:,:,0])**2
+        full,narrow=[forecast(np.array(info[k])) for k in ("power","narrow")]
+        for tag,mask0 in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            d,j,c=np.unique(y[mask0],return_inverse=True,return_counts=True)
+            w=rng.multinomial(len(d),np.ones(len(d))/len(d),5000)/len(d)
+            for name,lo,hi in (("total",0,56),("head",0,4),("inner",4,52),("tail",52,56),("interior",10,47)):
+                l,r=[np.bincount(j,weights=u[mask0,lo:hi].mean(1))/c for u in (full,narrow)]
+                low,high=np.quantile(w@(l-r),[.025,.975])
+                summary.append(dict(n=n,subset=tag,part=name,full=float(l.mean()),narrow=float(r.mean()),
+                                      delta=float((l-r).mean()),lo=float(low),hi=float(high)))
+        def score(label):
+            return s[:,arms.index("finite_"+label)]
+        for role,mask0 in (("hit",p==y),("miss",(p!=y)&(y<n)),("unknown",y>=n)):
+            entry=score("full")-score("inner")
+            spread=score("inner")-score("previous")
+            interaction=entry-(score("narrow")-score("previous"))
+            effects.append(dict(n=n,role=role,count=int(mask0.sum()),boundary=float(entry[mask0].mean()),
+                 response=float(spread[mask0].mean()),interaction=float(interaction[mask0].mean()),
+                 positive=int(((score("full")>0)&mask0).sum())))
+    data.update(finite_prediction=summary,finite_controls=reference,finite_effects=effects)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4097,6 +4157,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==FINITE_FIELD:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return finite_field_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PILOT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return pilot_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4606,7 +4669,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r195"]:
+    if sys.argv[1:]==["r196"]:
+        print(json.dumps(main(FINITE_FIELD),allow_nan=False))
+    elif sys.argv[1:]==["r195"]:
         print(json.dumps(main(PILOT),allow_nan=False))
     elif sys.argv[1:]==["r194"]:
         print(json.dumps(main(TEMPORAL),allow_nan=False))
