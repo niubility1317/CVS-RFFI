@@ -100,6 +100,7 @@ COMPONENT_TAIL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r239"
 COMPONENT_PEAK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r240"
 GROUP_RISK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r241"
 GROUP_TRANSPORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r242"
+DELAYED_GROUP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r243"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -6371,6 +6372,71 @@ def group_transport_diagnostics(frames,arms,y,day,scene,records):
     return dict(data,vote_checks=checks,vote_training=stats,vote_contrasts=pairs)
 
 
+def delayed_group_diagnostics(frames,arms,y,day,scene,records):
+    raw=["delay_new","delay_hold","delay_first","delay_unconditional"]
+    controls=["locked_clipped","locked_history_paired","locked_history_guarded"]
+    methods=[k for k in arms if k.startswith("locked_")]
+    both=methods+["dura_"+k for k in methods]
+    data=dict(new_names=new_name_evidence(frames,arms,y,day,raw+both,2382),
+              opposing=conditional_errors(frames,arms,y,day,raw,"locked_history_paired"),
+              chronology=chronological_errors(frames,arms,y,day,both),
+              boundary_changes=boundary_changes(frames,arms,y,methods))
+    baseline=ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r238"
+    prior,keys,ids=frozen_frames(baseline)
+    checks,stats,pairs=[],[],[]
+    rng=np.random.default_rng(2383)
+    previous=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        with np.load(DELAYED_GROUP/"osr"/f"choices-{n}.npz",allow_pickle=False) as f:
+            assert np.array_equal(ids,f["ids"])
+        err=max(np.max(abs(t[:,:,arms.index(pre+k)]-prior[n][0][:,:,keys.index(pre+k)]))
+                for pre in ("","dura_") for k in controls)
+        err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_dgroup_agreement")]-
+                       prior[n][0][:,:,keys.index(pre+"locked_vote_coupled")])) for pre in ("","dura_")))
+        src=np.load(ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r240"/"osr"/f"choices-{n}.npz",allow_pickle=False)
+        assert np.array_equal(src["ids"],ids) and tuple(src["names"])==tuple(names)
+        prev_cols=src["arms"].tolist()
+        f=src["scores"]
+        err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_dgroup_plain")]-
+                        f[:,:,prev_cols.index(pre+"locked_cpeak_raw")])) for pre in ("","dura_")))
+        src.close()
+        with np.load(ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r241"/"osr"/f"choices-{n}.npz",allow_pickle=False) as parent:
+            assert np.array_equal(parent["ids"],ids) and tuple(parent["names"])==tuple(names)
+            cols=parent["arms"].tolist()
+            s0=parent["scores"]
+            err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_dgroup_group")]-
+                            s0[:,:,cols.index(pre+"locked_grisk_group")])) for pre in ("","dura_")))
+        with np.load(ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r242"/"osr"/f"choices-{n}.npz",allow_pickle=False) as parent:
+            assert np.array_equal(parent["ids"],ids) and tuple(parent["names"])==tuple(names)
+            cols=parent["arms"].tolist()
+            s1=parent["scores"]
+            err=max(err,max(np.max(abs(t[:,:,arms.index(pre+"locked_dgroup_hold")]-
+                            s1[:,:,cols.index(pre+"locked_gscale_scaled")])) for pre in ("","dura_")))
+        a=t[:,:,arms.index("delay_new")]
+        if n==6:assert not np.any(a)
+        frozen={6:0,11:0,16:6,26:11}[n]
+        drift=np.max(abs(a[:,:frozen]-previous[:,:frozen])) if frozen else 0.
+        previous=a
+        reconstructed=max(np.max(abs(t[:,:,arms.index(pre+"locked_dgroup_delayed")]-
+                         (t[:,:,arms.index(pre+"locked_history_paired")]+np.tanh(.5*a)))) for pre in ("","dura_"))
+        checks.append(dict(n=n,count=a.size,controls=float(err),drift=float(drift),coupled=float(reconstructed)))
+        arrival=rec["arrival"]
+        if arrival:
+            stats.append(dict(n=n,**arrival))
+        for pre in ("","dura_"):
+            primary=pre+"locked_dgroup_delayed"
+            u=panel_auc(y,n,s[:,arms.index(primary)])
+            for k in methods:
+                if pre+k==primary:
+                    continue
+                v=panel_auc(y,n,s[:,arms.index(pre+k)])
+                pairs.append(dict(n=n,arm=primary,control=pre+k,auc=float(u.mean()),reference=float(v.mean()),
+                                  **bootstrap(u-v,rng)))
+    return dict(data,vote_checks=checks,vote_training=stats,vote_contrasts=pairs)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -6408,6 +6474,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==DELAYED_GROUP:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return delayed_group_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==GROUP_TRANSPORT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return group_transport_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -7049,7 +7118,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r242"]:
+    if sys.argv[1:]==["r243"]:
+        print(json.dumps(main(DELAYED_GROUP),allow_nan=False))
+    elif sys.argv[1:]==["r242"]:
         print(json.dumps(main(GROUP_TRANSPORT),allow_nan=False))
     elif sys.argv[1:]==["r241"]:
         print(json.dumps(main(GROUP_RISK),allow_nan=False))

@@ -1,11 +1,13 @@
 """Audit frozen open-set rankings by the age of the R88 nominee and correctness of known names."""
-from pathlib import Path
+import sys
 import json
 import numpy as np
 from osr_trajectory_audit import STAGES,TRUTH,load
 
 ARMS=["locked_clipped","locked_history_paired","locked_gscale_group","locked_gscale_scaled",
       "locked_gscale_agreement","locked_gscale_plain","locked_gscale_share","scaled_group"]
+DELAYED=["locked_clipped","locked_history_paired","locked_dgroup_delayed","locked_dgroup_hold",
+         "locked_dgroup_first","locked_dgroup_later","locked_dgroup_relax","delay_new"]
 
 
 def weights(y,mask):
@@ -62,8 +64,8 @@ def decompose(y,p,s,n,old):
     return pieces,immutable
 
 
-def main():
-    ids,p,methods=load({242:ARMS})
+def main(ver=242):
+    ids,p,methods=load({ver:{242:ARMS,243:DELAYED}[ver]})
     truth=json.loads(TRUTH.read_text("utf8"))["queries"]
     rows={x["id"]:x for x in truth}
     assert set(rows)==set(ids) and len(rows)==len(ids)==1728
@@ -80,4 +82,4 @@ def main():
 
 
 if __name__=="__main__":
-    print(json.dumps(main(),allow_nan=False))
+    print(json.dumps(main(int(sys.argv[1]) if len(sys.argv)>1 else 242),allow_nan=False))

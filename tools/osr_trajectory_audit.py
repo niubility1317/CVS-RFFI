@@ -35,7 +35,15 @@ EXTENDED={
       231:["locked_angmem_joint","locked_angmem_fixed","locked_angmem_label"],
       232:["locked_premix_balanced","locked_premix_uniform"],
       233:["locked_twosc_full","locked_twosc_span"],
-      234:["locked_ppr_null","locked_ppr_active","locked_ppr_ambient","locked_ppr_all"]}
+      234:["locked_ppr_null","locked_ppr_active","locked_ppr_ambient","locked_ppr_all"],
+      235:["locked_arrivalp_conditional","locked_arrivalp_span","locked_arrivalp_outer"],
+      236:["locked_bgal_sink","locked_bgal_column"],
+      238:["locked_vote_coupled","locked_vote_local","locked_vote_simplex","locked_vote_average"],
+      239:["locked_etail_student","locked_etail_mass","locked_etail_cosine"],
+      240:["locked_cpeak_common","locked_cpeak_raw","locked_cpeak_difference"],
+      241:["locked_grisk_group","locked_grisk_unadjusted","locked_grisk_selected"],
+      242:["locked_gscale_scaled","locked_gscale_share","locked_gscale_recent"],
+      243:["locked_dgroup_delayed","locked_dgroup_first","locked_dgroup_later","locked_dgroup_tight","locked_dgroup_relax","locked_dgroup_blend"]}
 ROWS.update(EXTENDED)
 
 
