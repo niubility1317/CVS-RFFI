@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiSig · SCALR 与 PAGR、OSR 联测</title>
+<style>
+:root{--blue:#17344c;--slate:#546b7b;--line:#d8e2e8;--sea:#006e63;--sand:#faeee7;--clay:#a54624;--pap:#f4f7f9;--mid:#386a93}
+*{box-sizing:border-box}body{background:var(--pap);color:var(--blue);margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;padding:20px 30px;margin:auto}header{padding:22px 28px 25px;background:#102f46;color:white;border-radius:12px}h1,h2,h3{margin:0;line-height:1.35}h1{font-size:clamp(26px,3.3vw,41px);margin:6px 0 10px}h2{font-size:22px}h3{font-size:17px;margin:13px 0 6px}.strap, .step{font-size:12px;font-weight:700;letter-spacing:.11em}.strap{color:#8bdacf}.step{color:var(--sea)}header p{margin:3px 0;color:#dcecf3;font-size:15px}nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:12px 2px}a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:3px}nav a{text-decoration:none;font-size:14px;font-weight:650}section,article{background:white;border:1px solid var(--line);border-radius:10px;padding:21px 23px;min-width:0}section{margin-bottom:15px}p{margin:7px 0 11px}small,.note{font-size:13px;color:var(--slate)}.split,.cards,.selectors{display:grid;gap:13px}.split{grid-template-columns:1.08fr 1fr}.cards{grid-template-columns:repeat(4,1fr)}.cards article{padding:12px 15px;border-top:3px solid var(--mid)}.cards b{display:block;font-size:27px;font-weight:650;line-height:1.38}.selectors{grid-template-columns:1.1fr 1.1fr 1fr;background:#eff5f7;padding:13px;border-radius:8px;margin:14px 0}.selectors label{font-size:13px;color:var(--slate);font-weight:600}select{display:block;background:white;color:var(--blue);width:100%;padding:8px 9px;border:1px solid #afc4d2;border-radius:6px;font:inherit;margin-top:4px;min-height:41px}select:focus-visible{outline:3px solid #298d87}.plus{color:var(--sea)}.minus{color:var(--clay)}.em{border-left:4px solid var(--sea);background:#eef8f5;padding:10px 14px;margin:13px 0;font-weight:600}.scroll{overflow-x:auto}.scroll,.split>div{min-width:0}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13.5px}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e2e9ed}th{font-weight:600;background:#edf3f6;color:#324f62}tr:last-child td{border:none}td:first-child,th:first-child{text-align:left}.selected{background:#e3f4ed;font-weight:650}.ref{background:#edf3fa}.rule{background:#f1f5f8;padding:13px 17px;border-radius:7px;font-size:14px}.barline{display:grid;grid-template-columns:95px minmax(85px,1fr) 61px;align-items:center;gap:7px;margin:8px 0;font-size:13px}.barline>span:last-child{text-align:right}.bar{height:10px;background:#e7eff4;border-radius:2px;position:relative}.bar i{display:block;position:absolute;height:100%;background:var(--sea);border-radius:2px}.bar:after{content:"";position:absolute;height:16px;top:-3px;left:50%;width:1px;background:#879da7}.tag{display:inline-block;background:#ebf5f2;padding:3px 9px;border-radius:5px;font-size:13px;color:var(--sea)}.tint{background:#fcf3eb;border:1px solid #f2dec9;padding:12px 15px;border-radius:6px}details{margin:12px 0 0}summary{cursor:pointer;font-weight:600}.mono{font-family:ui-monospace,monospace}footer{padding:3px 3px 24px}footer a{margin-right:16px}
+@media(max-width:840px){main{padding:10px}header,section{padding:17px}.cards{grid-template-columns:repeat(2,1fr)}.cards b{font-size:23px}.selectors,.split{grid-template-columns:1fr}h2{font-size:19px}nav{gap:12px}}
+@media print{header{color:#132e40;background:white;padding:6px}header p,.strap{color:#42606b}body{background:white}main{padding:0}section{break-inside:avoid}nav,.selectors,footer{display:none}table{font-size:11px}th,td{padding:4px}details{display:none}}
+</style></head>
+<body><main>
+<header><div class="strap">WISIG　/　PHASE 2　/　K = 5</div><h1>SCALR、PAGR 与拒识怎样配合</h1>
+<p>对齐后的同一条星地接收信号。原始 IQ 保留物理指纹，PAGR 增加第二路 PAMF 证据。所有阈值固定。</p></header>
+<nav><a href="#closed">01 闭集与增量</a><a href="#transfer">02 新类域信息</a><a href="#general">03 泛化检查</a><a href="#open">04 开集交接</a><a href="SCALR_PAGR_OSR_20261230.md">完整报告</a></nav>
+<section id="closed"><div class="step">01　闭集 · 两池五机</div><h2>新旧类识别与保持</h2>
+<p class="note">两个互斥物理池 P02、P03，MIX02，冻结模型种子 2026092702。对每台接收机和每个物理池分别计算旧类、新类宏召回及调和均值 H，再等权平均。</p>
+<div class="selectors"><label>方法<select id="method"></select></label><label>同包对照<select id="baseline"></select></label><label>在册类别<select id="stage"></select></label></div>
+<div class="cards" id="closedCards"></div><div id="closedLine" class="em" aria-live="polite"></div>
+<div class="split"><div><h3>各阶段变化</h3><div id="stages" class="scroll"></div>
+<h3>旧类损失从哪里来</h3><div id="old" class="scroll"></div><p class="note">原六类内部损失为 B−R，跨组挤出为 R−C。两者相加得到总损失。若 B 在不同方法间变化，同时看末轮 C。</p></div>
+<div><h3>各接收单元的 H 差值 <small>百分点</small></h3><div id="rx"></div><p class="note" id="ranges"></p></div></div>
+<details><summary>展开全部主要版本</summary><div class="scroll" id="family"></div></details></section>
+<section id="transfer"><div class="step">02　共享域信息 · 供体对照</div><h2>新类支持能帮助原六类吗？</h2>
+<p>固定分类标签预算，每次把三台旧设备排除在域统计估计之外。只用其余三台估计，再把已登记的新设备加入估计，比较被排除旧类和本批新增的召回变化。</p>
+<div id="donors" class="scroll"></div>
+<p class="note">表中数字均为百分点。每组只改变一个估计环节，各项的参照不同，应分开解释。旧类的分类支持保持不变。</p>
+<div class="rule" id="transferNote"></div></section>
+<section id="general"><div class="step">03　泛化检查 · 固定 26 类</div><h2>收益是否集中于特定发射机或条件？</h2>
+<div class="selectors"><label>R117 双路相对<select id="robust"></select></label><label>分层指标<select id="metric"><option value="H">新旧类 H</option><option value="old">原六类</option><option value="new">新增类</option></select></label><div class="note">以相同样本配对评分。图中数值为百分点，正值代表召回或 H 提高。</div></div>
+<div id="omit" class="em"></div>
+<div class="split"><div><h3>按接收日期</h3><div id="days"></div></div><div><h3>按干扰场景</h3><div id="scenes"></div></div></div>
+<p class="note">剔除单个发射机只改变汇总权重，所有 26 类仍参与原分类竞争。该检验衡量结果对某一类的敏感性，未评估 LoRa。</p></section>
+<section id="open"><div class="step">04　开集 · RX1-20</div><h2>已知接对和未知误收怎样取舍</h2>
+<p>单个接收机的 1,728 条固定观测。每个验证器只用自己的 PAGR 主列，门限为 0。分母与上面的闭集实验分开。</p>
+<div class="selectors"><label>交接策略<select id="route"></select></label><label>冻结验证器<select id="verifier"></select></label><label>当前在册数<select id="osN"></select></label></div>
+<div id="openCards" class="cards"></div><div class="em" id="switches" aria-live="polite"></div>
+<div class="scroll" id="policies"></div>
+<p class="note">R116 两路提名相同用 R114，分歧时用 R107。分歧加验只在有分歧时附加 R88 核验，严格双名每次都要求两个名称通过。R122 先沿用 R88 的接收决定，建议名也通过才改名。</p>
+<details open><summary>逐版本相对 R88 的变化</summary><div class="scroll" id="gates"></div></details>
+<p class="note">R220 是 R215 的共享读出实现。两者结果一致，汇总按 13 个不同版本计。所有版本都复用同一批物理包。条件换名的 OSCR 在每个门限重新决策。</p></section>
+<footer><a href="../automation_reports/CV-SincNet/__CROSS__/comparison.html">63 项闭集明细</a><a href="../automation_reports/CV-SincNet/__GATE__/comparison.html">44 项开集交接</a><a href="SCALR_PAIRED_OSR_HANDOFF_20261230.md">加载与调用</a><a href="SCALR_PAGR_OSR_20261230_omissions.csv">逐发射机剔除</a><a href="SCALR_PAGR_OSR_20261230_strata.csv">日期与场景</a></footer></main>
+<script>
+const d=__JOINT_DATA__;
+const $=id=>document.getElementById(id),f=(x,p=2)=>x==null?'—':(+x).toFixed(p),sign=(x,p=2)=>(x>1e-8?'+':'')+f(Math.abs(x)<1e-8?0:x,p),fmt=x=>(+x).toLocaleString('en-US');
+const text=(id,v)=>$(id).textContent=v,fill=(id,v)=>$(id).innerHTML=v;
+const label=(v,small=false,decimals=2)=>'<span class="'+(Math.abs(v)<1e-8?'':((v>0)!==small?'plus':'minus'))+'">'+sign(v,decimals)+'</span>';
+function options(id,items,defaultValue,fn){const a=$(id);a.innerHTML=items.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('');a.value=defaultValue;a.addEventListener('change',fn)}
+function table(top,body){return '<table><thead><tr>'+top.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(([c,r])=>'<tr class="'+c+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function bars(entries){const lim=Math.max(.01,...entries.map(q=>Math.abs(q[1])));return entries.map(([key,v])=>'<div class="barline"><span>'+key+'</span><div class="bar"><i style="width:'+Math.abs(v)/lim*48+'%;left:'+(v<0?50+v/lim*48:50)+'%;background:'+(v<0?'#ae4c28':'#006e63')+'"></i></div><span>'+label(v)+'</span></div>').join('')}
+const card=(title,value,detail)=>'<article><small>'+title+'</small><b>'+value+'</b><small>'+detail+'</small></article>';
+const closed=(name,n=26)=>d.summary.find(x=>x.arm===name&&x.classes===n),all=Object.keys(d.closed),phases=[6,11,16,26];
+function drawClosed(){
+const m=$('method').value,b=$('baseline').value,n=+$('stage').value,a=closed(m,n),r=closed(b,n);
+const z=d.units.filter(q=>q.arm===m&&q.classes===n),peers=d.units.filter(q=>q.arm===b&&q.classes===n);
+const diff=z.map(q=>[q.pool+' · '+q.rx,q.H-peers.find(v=>v.rx===q.rx&&q.pool===v.pool).H]);
+fill('closedCards',[['原六类召回','old'],['累计新增召回','new'],['新旧类 H','H'],['旧类损失','loss']].map(([q,t])=>card(q,f(a[t])+(t==='loss'?' <small>百分点</small>':'%'),label(a[t]-r[t],t==='loss')+' 个百分点')).join(''));
+const delta=a.correct-r.correct;
+text('closedLine',d.closed[m]+' 相对 '+d.closed[b]+'，'+diff.filter(v=>v[1]>1e-9).length+'/10 个单元 H 提高。在 '+fmt(z.reduce((s,x)=>s+x.count,0))+' 条中，正确数变化 '+sign(delta,0)+' 条。');
+fill('stages',table(['在册','原六类 %','新增 %','本批 %','H %','ΔH'],phases.map(j=>{const q=closed(m,j);return [n===j?'selected':'',[j,f(q.old),f(q.new),f(q.batch),f(q.H),j===6?'—':label(q.H-closed(b,j).H)]]})));
+fill('old',table(['指标','当前','对照','变化'],[['初始 B','B'],['只在旧类中识别 R','old_only'],['全类竞争 C','old'],['内部损失','internal'],['跨组挤出','displacement'],['总损失','loss']].map(([q,t],i)=>[i===5?'selected':'',[q,f(a[t]),f(r[t]),label(a[t]-r[t],i>2)]])));
+fill('rx',bars(diff));
+text('ranges','完整四阶段验收通过 '+d.checks[m]+'/10。仅看本阶段，原六类损失不超过 5 个百分点的单元有 '+z.filter(q=>q.loss<=5).length+' 个，最大损失 '+f(Math.max(...z.map(q=>q.loss)))+' 个百分点。');
+fill('family',table(['方法','原六类 %','累计新增 %','历史 %','本批 %','H %','宏 F1 %','旧损','正确数'],all.map(key=>{let q=closed(key,n);return [m===key?'selected':key===b?'ref':'',[d.closed[key],...['old','new','history','batch','H','f1','loss'].map(t=>f(q[t])),fmt(q.correct)]]})))}
+function drawRobust(){
+const ref=$('robust').value,m=$('metric').value,rows=d.omission.filter(v=>v.reference===ref&&v.removed!=='none').map(v=>v[m]),parts=d.slices.filter(v=>v.reference===ref);
+text('omit','每次从汇总中排除一个发射机，共 26 次。相对 '+d.closed[ref]+' 的变化范围为 '+sign(Math.min(...rows))+' 至 '+sign(Math.max(...rows))+' 个百分点，'+rows.filter(v=>v>0).length+' 次为正。');
+for(let [axis,id] of [['scene','scenes'],['day','days']])fill(id,bars(parts.filter(v=>v.axis===axis).map(v=>[v.label,v[m]])))}
+const gates=[...new Set(d.open.map(r=>r.verifier))],modes=Object.keys(d.osr),key=r=>[r.verifier,r.classes,r.arm].join('/');
+const os=new Map(d.open.map(r=>[key(r),r])),ch=new Map(d.changes.map(r=>[key(r),r]));
+function drawOS(){
+const m=$('route').value,g=$('verifier').value,n=+$('osN').value,get=(x=m,z=g)=>os.get([z,n,x].join('/')),a=get(),r=get('raw'),c=ch.get(key(a));
+fill('openCards',[card('已知接对',a.true_accept+' / '+a.known,label(a.true_accept-r.true_accept,false,0)+' 条'),card('误收未知',a.false_accept+' / '+a.unknown,label(a.false_accept-r.false_accept,true,0)+' 条'),card('未知拒识率 R',f(a.R)+'%',label(a.R-r.R)+' 个百分点'),card('OSCR',f(a.OSCR)+'%',label(a.OSCR-r.OSCR)+' 个百分点')].join(''));
+text('switches','相对 R88，已知纠正 '+c.gain+' 条、误伤 '+c.lost+' 条。未知新增误收 '+c.fa_added+' 条、纠回 '+c.fa_removed+' 条。'+(c.changed_known+c.changed_unknown===0?'接收集合逐条不变。':(c.changed_known+c.changed_unknown)+' 条记录改变接收决定。'));
+fill('policies',table(['策略','接对','错名接收','未知误收','A %','R %','AUROC %','OSCR %'],modes.map(v=>{let q=get(v);return [v===m?'selected':v==='raw'?'ref':'',[d.osr[v],q.true_accept,q.wrong_accept,q.false_accept,f(q.A),f(q.R),f(q.AUROC),f(q.OSCR)]]})));
+fill('gates',table(['验证器','接对','Δ接对','误收','Δ误收','OSCR %','ΔOSCR','接收改变'],gates.map(t=>{const q=get(m,t),v=get('raw',t),s=ch.get(key(q));return [g===t?'selected':'',[t+(t==='R220'?' · 同 R215':''),q.true_accept,label(q.true_accept-v.true_accept,false,0),q.false_accept,label(q.false_accept-v.false_accept,true,0),f(q.OSCR),label(q.OSCR-v.OSCR),s.changed_known+s.changed_unknown]]})))}
+options('method',Object.entries(d.closed),'originals',drawClosed);options('baseline',Object.entries(d.closed),'orig_direct',drawClosed);options('stage',phases.slice(1).map(n=>[n,n+' 类']),26,drawClosed);
+options('robust',['raw','orig_direct','prefix_evidence'].map(x=>[x,d.closed[x]]),'orig_direct',drawRobust);$('metric').value='H';$('metric').addEventListener('change',drawRobust);
+options('route',Object.entries(d.osr),'hold_consensus',drawOS);options('verifier',gates.map(v=>[v,v]),'R220',drawOS);options('osN',phases.map(n=>[n,n+' 类']),26,drawOS);
+fill('donors',table(['在册','R99 旧类','R99 本批','R109 旧类','R109 本批','R112 旧类','R112 本批'],d.transfer.map(r=>[r.classes===26?'selected':'',[r.classes,...['old','batch','bg_old','bg_batch','sd_old','sd_batch'].map(k=>label(r[k]))]])));
+text('transferNote','完整 R99 分类器只改域估计来源时，26 类 H 从 '+f(closed('anchor').H)+'% 提高到 '+f(closed('transfer').H)+'%，相差 '+f(closed('transfer').H-closed('anchor').H)+' 个百分点。留出旧类看迁移，H 同时计入新旧类竞争。');drawClosed();drawRobust();drawOS();
+</script></body></html>
