@@ -1424,3 +1424,24 @@ def verify_conditional(model, feature, raw, restored, name):
 ```
 
 复用 R132 的 add_fields 接口追加同名、同物理顺序的每台 5 条支持，按新路径保存两个文件。单条输入只取同一个物理记录。登记状态重载时由支持重建所有当前与历史回归斜率，verify_claim 对某个外部候选只检查其已经登记的前缀。26 台时两文件合计 27190806 字节，全前缀的双精度回归斜率另外占用 27878400 字节内存，未含前向网络与缓存。
+
+## R135　有残差尺度约束的独立验证器
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r135/report.md) · [实现](../experiments/osr/aligned_envelope.py)。沿用 R134 的两个预测模型，每次注册按当前支持重新计算总误差界。锁定版仅核验外部候选对应的历次状态。单条接口使用同一个已经对齐的接收记录及其恢复结果，不加载历史查询。R135 作为负结果保留，未替换 R134。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_envelope import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r135" / "osr"
+
+def load_envelope(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_envelope(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191062 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
