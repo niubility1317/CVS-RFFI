@@ -2387,3 +2387,9 @@ paired_revision_verifier.Bank，版本 osr-paired-revision-c8-v1。复用 R215 �
 [实现](../experiments/osr/spherical_identity_verifier.py) · [联测入口](../experiments/osr/aligned_spherical_identity.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/report.md)
 
 spherical_identity_verifier.Bank，版本 osr-spherical-identity-c8-v1。verify(observation, name, margin, space=space, method="mixture") 使用 R200 原始路 C8 观测和同包 locked_clipped 基础余量。上游 R88 提供名字，拒识器读取该名字首次登记时的库、条件浓度和一维校准，再加 R215 的联合保护。四期附加状态合计 6092644 字节。未更换默认。
+
+## R219　按各期登记集合重建切向空间
+
+[实现](../experiments/osr/tangent_identity_verifier.py) · [联测入口](../experiments/osr/aligned_tangent_identity.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r219/report.md)
+
+tangent_identity_verifier.Bank，版本 osr-tangent-prediction-c8-v1。verify(observation, name, margin, space=space, method="tangent") 保留 R215 同期保护，在各名首次登记时计算去除公共方向的球面预测。whitened 为对同机变动子空间收缩的对照。四期附加状态 6092644 字节，未替换默认。

@@ -230,3 +230,4 @@
 |R216　同包检验新增身份的解释增量 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r216/report.md)|
 |R217　支持变化下的同名边界修订 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r217/report.md)|
 |R218　潜在设备方向与球面预测似然 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r218/report.md)|
+|R219　去公共轴后的切向发射机证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r219/report.md)|
