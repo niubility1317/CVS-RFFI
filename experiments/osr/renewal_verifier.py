@@ -125,7 +125,7 @@ class Bank(base.Bank):
                     current=base.policies(previous,claim[None],rescue[None],v[:,:,:1])[0,j,CONTROLS.index(arm)]
                 else:
                     mode,key=arm.split("_",1)
-                    current=terms(claim[None],rescue[None],v,cut[-1,0])[0,j,TERMS.index(key)]
+                    current=terms(claim[None],rescue[None],v,cut[8,0])[0,j,TERMS.index(key)]
                 score=current if score is None else blend(mode,score,current,previous,n)
             previous=n
         require(score is not None and np.isfinite(score),"No finite renewal score")
