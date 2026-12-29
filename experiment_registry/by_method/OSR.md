@@ -135,3 +135,7 @@
 |周期相干度与频谱形状的双波形拒识|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-shared-waveform-s2026092701-r03/report.md)|
 |WiSig 全 clean 与 practical 配对 · R88 联测 R67|managed_run|[打开](../../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/report.md)|
 |地面 PAMF 浅层指纹训练与独立动态拒识 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r124/report.md)|
+|地面浅层指纹的特征分散与同包信道一致性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r125/report.md)|
+|R126 补偿窗四路特征与动态边界 · 固定 R88 提名|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r126/report.md)|
+|R127 补偿窗多视图逐身份验证 · 匹配 R88 提名|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r127/report.md)|
+|R128 同一探针的等规模换库校准 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r128/report.md)|
