@@ -2471,3 +2471,9 @@ roster_signature_verifier.Bank，版本 osr-roster-signature-c8-v1。复用 R200
 [实现](../experiments/osr/edge_coupling_verifier.py) · [联测入口](../experiments/osr/aligned_edge_coupling.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r227/report.md)
 
 edge_coupling_verifier.Bank，版本 osr-stf-edge-coupling-c8-v1。在原 C8 读出的同一条 IQ 上计算频偏补偿后的短训练字段，verify(observation, name, margin, space=space, method="cubic") 使用六个非导频的三阶耦合相位。四期附加状态共 6205908 字节。不读取额外带宽。未替换默认。
+
+## R229　完整整机留出与密度比校准
+
+[实现](../experiments/osr/nested_tilt_verifier.py) · [联测入口](../experiments/osr/aligned_nested_tilt.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/report.md)
+
+nested_tilt_verifier.Bank，版本 osr-nested-null-tilt-c8-v2。版本 v2 修复四条支持的内层求解。沿用 R200 读出。verify(observation, name, margin, space=space, method="tilted") 对名字首次登记时的完整响应分作经验密度比校准。四期附加状态共 6092612 字节。未替换默认。

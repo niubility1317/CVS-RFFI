@@ -1897,3 +1897,11 @@ PAGR 四期 AUROC 为 83.51%、77.76%、73.02%、71.43%，DURA 为 80.38%、74.3
 ## R228　嵌套留出数值停止
 
 [技术记录](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r228/report.md)。六台登记后，在 11 台内层方向位移的一维优化中止。未访问查询，四期 AUROC 均缺失。相同登记支持复现线搜索异常，区间求根使导数残差从 1.22×10⁻⁸ 降到 2.78×10⁻¹⁷。已保留原目录。
+
+## R229　完整整机留出与密度比校准
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/compare.html) · [外层标定和上一期预报](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/results/ntilt_training.csv)
+
+R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R226 分数完全复现。严格外层留出使 R226 的末轮未知拒识率从 24.38% 和 27.92% 回升到 59.17% 和 78.33%，同时正确接收下降 8.65 和 14.02 个百分点。末轮独立模板分 AUROC 从 62.40% 到 61.17%。
+
+主版 PAGR 四期 AUROC 为 83.68%、78.94%、76.05%、74.71%，DURA 为 80.40%、75.62%、73.25%、75.09%。P0、P1 未过。
