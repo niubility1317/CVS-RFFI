@@ -1,0 +1,205 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r178",
+  "group_id": "phase2-osr-continual-wisig",
+  "display_name": "R178 同条支持的跨视图协方差与连续证据 · R88 联测",
+  "description": "同一套拒识规则在 PAGR 和历史 DURA 上检验跨前端稳定性、正确提名证据及新增误收。",
+  "kind": "cvs",
+  "stage": "Phase2-OSR-development",
+  "aliases": [],
+  "tags": [
+    "OSR",
+    "WiSig",
+    "R88",
+    "PAGR",
+    "DURA",
+    "crop24",
+    "aligned_scatter"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+    "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+    "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r160",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r159",
+    "20261229-phase2-osr-aligned-wisig-s2026092701-r127"
+  ],
+  "replaces_run_id": null,
+  "authorization": "OSR 目标及当前线程。N607 GPU 0、1 各一个本线工作进程。",
+  "code": {
+    "commit": "01a8b545a8f6885f8ef64cb4f27bd2a2e4851f0d",
+    "checkout": "codex/osr-20261226",
+    "environment": "N607 CVS-RFFI Python 3.10.19, NumPy 2.2.5, FP32 TF32 off, analytic float64",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-osr-aligned-wisig-s2026092701-r178-release"
+  },
+  "data": {
+    "dataset": "Full WiSig",
+    "version": "Full WiSig eq1 crop24 p2_min_v1 VALIDATED_ONCE",
+    "representation": "one 25 MHz practical RX [24,280), float32 (2,256)",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md sections 4,5 + docs/goals/GOAL_OSR.md",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "label_map_ref": "Phase1 F0 source_contract.classes. Phase2 registered prefixes only.",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      "2021_03_08",
+      "2021_03_15",
+      "2021_03_23"
+    ],
+    "tx_sets_ref": "configs/osr_r01_builder.json",
+    "roles": {
+      "L_s": 0,
+      "U_s": 0,
+      "V": 0,
+      "support": 130,
+      "query": 1728
+    },
+    "train_ratio": "No ground records. 5 shots per registered device.",
+    "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+    "split_id": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26"
+    ],
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule/manifest.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open_capsule",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json"
+  },
+  "permissions": {
+    "regime": "Frozen checkpoints. Labeled current support only. Scores for all claims frozen before matching name, truth only after paired predictions.",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Retrospective paired development only. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION."
+  },
+  "checkpoint": {
+    "initialization": "frozen",
+    "sources": [
+      "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+      "20261228-phase1-wisig-crop24-cde-m3-r01",
+      "20261227-phase2-scalr-neighbor-mix03-s2026092701-r88",
+      "20261226-phase2-osr-continual-wisig-s2026092701-r47",
+      "20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r160",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r159",
+      "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+      "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69"
+    ],
+    "contract_check_ref": "report.md + scalr_pilot._freeze + trisig_source.validate_done",
+    "provenance_verdict": "PAGR PGT2-E inherited a development-panel-selected readout. CHECKPOINT_TARGET_CONTAMINATED for clean generalization. Descriptive paired diagnostic only.",
+    "selection_rule": "User specified PAGR. Fixed crop24 E of PGT2, published C0 4800 steps and 62400 observations, R97 aligned deployment. Frozen F0 E50 / C8 R42 / R47. R126 raw R88 neighbor query proposals and prior enrollment states on arriving supports only. R160 and R159/R127 support and blind controls. One new shared raw-path PAMF encoding of blind aligned R97 target IQ. Identical registration algorithm, no query refit or selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "OSR-01a2b13c",
+    "gpu_policy": "physical 0,1 one OSR worker per GPU, shared per-GPU lock 4096+3072 MiB",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178/run.log",
+    "local_artifact_root": "local_artifacts/20261230-phase2-osr-aligned-wisig-s2026092701-r178",
+    "launch_command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_aligned_178.json",
+    "stop_rule": "Wrong roles/IDs/versions/paths, output collision, unlaunchable, invalid predictions or scorer. No performance stops; never stop foreign workloads."
+  },
+  "expected_artifacts": [
+    "osr/complete.json",
+    "osr/state-*.npz",
+    "osr/dura-state-*.npz",
+    "osr/choices-*.npz",
+    "osr/pred-*.npz",
+    "summary/{metrics,devices,pairs,status,triage}.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B",
+      "C",
+      "A",
+      "W",
+      "FR",
+      "R",
+      "FAR",
+      "loss",
+      "H",
+      "auc",
+      "oscr",
+      "joint",
+      "fixed_delta",
+      "upper_R",
+      "near_to_batch",
+      "hit_auc",
+      "hit_necessary_auc",
+      "miss_auc",
+      "miss_necessary_auc",
+      "correct_at_far10"
+    ],
+    "dimensions": [
+      "path",
+      "arm",
+      "stage",
+      "receiver",
+      "TX",
+      "scene",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178/osr/pred-*.npz",
+    "scorer_ref": "experiments.osr.aligned_score"
+  },
+  "rows": [
+    {
+      "row_id": "OSR-osr",
+      "method": "430 arms. 215 per frontend. Conditional paired scatter, primary review_direct_pattern. Fixed R88 nominations.",
+      "purpose": "primary",
+      "config_ref": "configs/osr_aligned_178.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178/osr/complete.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed model 2026092701. Original r02 physical panel, support and observation seeds retained in aligned capsule. No random fitting.",
+      "k": 5,
+      "scenario": "six-way practical MIX",
+      "optimizer": "none",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "K=5 support calibration for four prefixes. Same support and IDs for every method.",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178/osr",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r178/run.log",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.osr.launch configs/osr_aligned_178.json",
+      "expected_artifacts": [
+        "osr/complete.json",
+        "osr/state-*.npz",
+        "osr/dura-state-*.npz",
+        "osr/choices-*.npz",
+        "osr/pred-*.npz",
+        "summary/{metrics,devices,pairs,status,triage}.json"
+      ]
+    }
+  ],
+  "notes": [],
+  "registered_at": "2026-12-29T16:07:14+00:00"
+}
