@@ -26,6 +26,9 @@ def scheme(c):
     if c['verifier']=='aligned_angular_member':
         from . import aligned_angular_member
         return aligned_angular_member
+    if c['verifier']=='aligned_component_peak':
+        from . import aligned_component_peak
+        return aligned_component_peak
     if c['verifier']=='aligned_component_tail':
         from . import aligned_component_tail
         return aligned_component_tail
@@ -344,7 +347,7 @@ def scheme(c):
 def bind(root,c):
     check_config(c)
     ARMS,SPACE=scheme(c).ARMS,scheme(c).SPACE
-    head=root.parent/c['classifier_ref'] if 'classifier_ref' in c and c['verifier'] not in ('aligned_joint_endpoint','aligned_component_agreement','aligned_component_tail') else root
+    head=root.parent/c['classifier_ref'] if 'classifier_ref' in c and c['verifier'] not in ('aligned_joint_endpoint','aligned_component_agreement','aligned_component_tail','aligned_component_peak') else root
     costs={}
     for path,mod in [('practical','R88/neighbor'),('osr',SPACE)]:
         done=read((head if path=='practical' else root)/path/'complete.json')
@@ -354,7 +357,7 @@ def bind(root,c):
                 [(n,s,1728) for n,s in zip(c['stages'],c['splits'])],'Missing prediction records')
         costs[path]=done
     require(costs['practical']['input_path']=='S0Q0','Wrong candidate path')
-    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt','aligned_coherence','aligned_envelope_memory','aligned_integral','aligned_conditional_pool','aligned_bispectrum','aligned_phase_integral','aligned_orbit_covariance','aligned_matched_trials','aligned_temporal_spd','aligned_pilot_ratio','aligned_finite_field','aligned_field_gp','aligned_matrix_gp','aligned_innovation','aligned_relation','aligned_prequential','aligned_association','aligned_within_clock','aligned_protected_cohort','aligned_birth_witness','aligned_conditional_birth','aligned_rank_gate','aligned_initial_head','aligned_old_space','aligned_support_span','aligned_cross_view','aligned_deletion_likelihood','aligned_arrival_errors','aligned_matched_selection','aligned_joint_history','aligned_entry_cohort','aligned_paired_revision','aligned_spherical_identity','aligned_tangent_identity','aligned_shared_readout','aligned_conditional_alignment','aligned_orbit_radius','aligned_set_logistic','aligned_projected_roster','aligned_impostor_precision','aligned_roster_signature','aligned_edge_coupling','aligned_nested_tilt','aligned_joint_endpoint','aligned_angular_member','aligned_prequential_mix','aligned_two_scatter','aligned_packet_precision','aligned_prior_arrival','aligned_balanced_gallery','aligned_component_agreement','aligned_component_tail'):
+    if c['verifier'] in ('aligned_pagr','aligned_anchors','aligned_assignment','aligned_nomination','aligned_alternative','aligned_complement','aligned_three_state','aligned_predictive_tail','aligned_renewal','aligned_coupled','aligned_projected','aligned_scale_prior','aligned_view_conditional','aligned_shot_spread','aligned_enrollment_selection','aligned_choice','aligned_excluded','aligned_disjoint','aligned_scatter','aligned_repeatability','aligned_error_selection','aligned_transient','aligned_prepared','aligned_oscillator','aligned_carrier','aligned_tilt','aligned_coherence','aligned_envelope_memory','aligned_integral','aligned_conditional_pool','aligned_bispectrum','aligned_phase_integral','aligned_orbit_covariance','aligned_matched_trials','aligned_temporal_spd','aligned_pilot_ratio','aligned_finite_field','aligned_field_gp','aligned_matrix_gp','aligned_innovation','aligned_relation','aligned_prequential','aligned_association','aligned_within_clock','aligned_protected_cohort','aligned_birth_witness','aligned_conditional_birth','aligned_rank_gate','aligned_initial_head','aligned_old_space','aligned_support_span','aligned_cross_view','aligned_deletion_likelihood','aligned_arrival_errors','aligned_matched_selection','aligned_joint_history','aligned_entry_cohort','aligned_paired_revision','aligned_spherical_identity','aligned_tangent_identity','aligned_shared_readout','aligned_conditional_alignment','aligned_orbit_radius','aligned_set_logistic','aligned_projected_roster','aligned_impostor_precision','aligned_roster_signature','aligned_edge_coupling','aligned_nested_tilt','aligned_joint_endpoint','aligned_angular_member','aligned_prequential_mix','aligned_two_scatter','aligned_packet_precision','aligned_prior_arrival','aligned_balanced_gallery','aligned_component_agreement','aligned_component_tail','aligned_component_peak'):
         require(all(costs['osr'][k]==c[k] for k in ('recovery','recovery_run','scope')),
                 'Wrong PAGR diagnostic')
     ids=None
@@ -441,7 +444,7 @@ def run(config):
           candidate_conditioned=True,joint_verifier=False,P0_development=passed,P0_subsets=P0_SUBSETS,
           independent_confirmation=False,queries=len(ids),predictions=len(results),costs=costs,
           capsule=c['capsule'],split_ids=c['splits'],arms=ARMS,
-          classifier_ref=c['run_id'] if c['verifier'] in ('aligned_joint_endpoint','aligned_component_agreement','aligned_component_tail') else c.get('classifier_ref',c['run_id']),
+          classifier_ref=c['run_id'] if c['verifier'] in ('aligned_joint_endpoint','aligned_component_agreement','aligned_component_tail','aligned_component_peak') else c.get('classifier_ref',c['run_id']),
           builder=read(root.parent/c['aligned_run']/'open_capsule/manifest.json')))
     print('SCORED',len(ids),len(rows),passed,flush=True)
 
