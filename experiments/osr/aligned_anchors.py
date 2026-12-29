@@ -72,6 +72,8 @@ def step(bank,i,z,controls,prior,method=core):
     n=bank.sizes[i]
     old=bank.sizes[i-1] if i else 0
     require(z.shape==(len(controls),6,n),"Wrong six-view fields")
+    if hasattr(bank,"score_gallery"):
+        return bank.score_gallery(i,z,controls,prior)
     values=np.concatenate([bank.evidence(z[j:j+64],bank.pi[i],old,bank.cuts[i]) for j in range(0,len(z),64)])
     if hasattr(bank,"update_gallery"):
         return bank.update_gallery(prior,controls,values,modes=method.MODES,cut=bank.cuts[i])
