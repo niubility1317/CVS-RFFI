@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_membership':
+        from . import aligned_membership
+        return aligned_membership
     if c['verifier']=='aligned_rank':
         from . import aligned_rank
         return aligned_rank

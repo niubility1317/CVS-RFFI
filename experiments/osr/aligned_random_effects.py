@@ -102,10 +102,7 @@ class Evidence:
     def inputs(self,cross,y,j):
         return coordinates(y)-coordinates((cross@self.fit.models[j][1]).reshape(y.shape))
 
-    def claim(self,cross,y,j):
-        full,plain,raw,dura,moved,sham,bias,diff=self.plans[j]
-        q=self.inputs(cross,y,j)
-        parts=full.parts(q)
+    def controls(self,cross,y,j):
         a,b,*_=self.fit.predictions(cross,j)
         def energy(v):
             e=y-v.reshape(y.shape)
@@ -116,7 +113,13 @@ class Evidence:
             tangent=(((z*z).sum(-1)*(1.+prior[:,None])-(z*axis).sum(-1)**2).sum(-1)
                      /(norm+prior)).sum(-1)
             return np.column_stack(((e*e).sum((1,2,3)),np.maximum(tangent,0.)))
-        controls=np.log(energy(b)+1.e-10)-np.log(energy(a)+1.e-10)
+        return np.log(energy(b)+1.e-10)-np.log(energy(a)+1.e-10)
+
+    def claim(self,cross,y,j):
+        full,plain,raw,dura,moved,sham,bias,diff=self.plans[j]
+        q=self.inputs(cross,y,j)
+        parts=full.parts(q)
+        controls=self.controls(cross,y,j)
         r,t=raw.score(q[...,:3]),dura.score(q[...,3:])
         return np.column_stack((controls,parts.sum(1),plain.score(coordinates(y)),r+t,r,t,moved.score(move(q)),
                                 sham.score(q),parts,full.parts(q,1).sum(1),bias.score(q),diff.score(difference(q))))
