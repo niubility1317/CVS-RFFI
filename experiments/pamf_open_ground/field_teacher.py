@@ -50,13 +50,13 @@ def field_scores(z,item,mode):
 
 
 class FieldEpisodes:
-    def __init__(self,mode,source):
+    def __init__(self,mode,source,steps=666):
         self.mode=mode
-        self.base=boundary.BoundaryEpisodes('brepel',source)
+        self.base=boundary.BoundaryEpisodes('brepel',source,steps)
         x,y=synthetic.synthesize(REFERENCE_SEED,'blend',True,return_clean=True)
         self.samples=torch.utils.dlpack.from_dlpack(y if mode=='sclean' else x).cuda()
         self.field=F.normalize(torch.utils.dlpack.from_dlpack(short_field(y)).cuda(),dim=-1)
-        self.plan=synthetic.schedule(REFERENCE_SEED,111)
+        self.plan=synthetic.schedule(REFERENCE_SEED,steps//6)
 
     def batch(self,i):
         ref=field_scores(self.field,self.plan[i],self.mode)

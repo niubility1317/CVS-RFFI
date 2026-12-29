@@ -31,8 +31,20 @@ EXTRA_ROWS=ENERGY_ROWS+boundary.ROWS+protection.ROWS+PAIRED_ROWS
 ROW_SEEDS.update(dict.fromkeys(EXTRA_ROWS,SEED))
 
 
+LONG_PLAN={'repl_e75': 'repl', 'brepel_e75': 'brepel', 'spool_e75': 'spool', 'r025_e75': 'r025', 'r100_e75': 'r100', 'rbare_e75': 'rbare', 'rnear_e75': 'rnear', 'rstrong_e75': 'rstrong'}
+LONG_ROWS=list(LONG_PLAN)
+ROW_SEEDS.update(dict.fromkeys(LONG_ROWS,SEED))
+LONG_EPOCHS=25
+
+
+def duration(row):
+    return LONG_EPOCHS if row in LONG_PLAN else EPOCHS
+
+
 def method(row):
     require(row in ROW_SEEDS,'Unregistered E50 continuation')
+    if row in LONG_PLAN:
+        return LONG_PLAN[row]
     return row if row in VIRTUAL or row in DELTA_ROWS or row in EXTRA_ROWS else row[:-2]
 
 
@@ -49,6 +61,22 @@ SCALE=24.
 
 
 def validate(cfg):
+    if cfg['rows']==LONG_ROWS:
+        refs={v:reference_open.PLANS[v] for v in LONG_PLAN.values() if v in reference_open.ROWS}
+        require(cfg['methods']==LONG_PLAN and cfg['reference_plans']==refs and
+                cfg['row_seeds']==dict.fromkeys(LONG_ROWS,SEED) and cfg['model_seed']==SEED and
+                cfg['source_run']==SOURCE_RUN and cfg['real_only']=='brepel' and
+                cfg['real_weights']==boundary.WEIGHTS['brepel'][:2] and cfg['teacher_weight']==field_teacher.WEIGHTS['spool']
+                and cfg['real_seed']==boundary.RADIO_SEED and cfg['scale']==boundary.SLOPE
+                and cfg['reference_seed']==protection.REFERENCE_SEED and cfg['teacher']=='clean_12bin_STF'
+                and cfg['fresh']==FRESH and cfg['virtual_test_seed']==HELD and cfg['virtual_devices']==N
+                and (cfg['epochs'],cfg['steps'],cfg['total_epochs'],cfg['total_updates'])==(LONG_EPOCHS,5550,75,16650)
+                and (cfg['epoch_offset'],cfg['step_offset'])==(50,11100)
+                and (cfg['lr'],cfg['min_lr'])==(LR,1.e-6) and cfg['readouts']==['raw']
+                and cfg['classification_output']=='native' and cfg['open_output']=='open'
+                and cfg['secondary']=='fixed_parent_tau' and cfg['target_counts']==[126000,42000],
+                'Expected original E50 followed by full 25-epoch paired extension')
+        return
     if cfg['rows'] in (boundary.ROWS,protection.ROWS,clean_geometry.ROWS,field_teacher.ROWS,reference_open.ROWS):
         if cfg['rows']==reference_open.ROWS:
             require(cfg['reference_plans']==reference_open.PLANS and cfg['teacher']=='clean_12bin_STF'
@@ -241,51 +269,60 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     previous=read(parent/'complete.json')
     old=previous['config']
     mode=method(row)
+    epochs=duration(row)
+    steps=222*epochs
     require(old['row_id']==parent_name(row) and old['model_seed']==ROW_SEEDS[row] and
              old['hard_pl_no_uas'] and old['ablation']=='F21' and
             old['source_rxs']==list(RXS) and old['source_days']==list(DAYS) and
             old['source_cache']==str(Path(old['source_contract']).parent),'Invalid source trajectory')
     cfg=dict(old,run_id=out.parent.name,row_id=row,output_root=str(out/'source'),parent_source=str(parent),
-             segment_epochs=EPOCHS,epoch_offset=50,step_offset=11100,open_extension=row,
-             extension_lr=LR,extension_steps=STEPS)
+             segment_epochs=epochs,epoch_offset=50,step_offset=11100,open_extension=row,
+             extension_lr=LR,extension_steps=steps)
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
-               epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
+               epochs=50+epochs,trajectory=[20,10,20,epochs],optimizer_updates=11100+steps,
                extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=ENERGY_WEIGHTS.get(row,DELTA_WEIGHT if row in DELTA_ROWS else VIRTUAL_WEIGHT if row in VIRTUAL else 0),virtual_seed=TRAIN,
-               virtual_episodes=STEPS if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
-    if row in reference_open.ROWS:
-        amount,teacher=reference_open.PLANS[row]
+               virtual_episodes=steps if row in VIRTUAL or row in DELTA_ROWS or row in ENERGY_ROWS else 0)
+    if mode in reference_open.ROWS:
+        amount,teacher=reference_open.PLANS[mode]
         cfg.update(reference_amount=amount,field_teacher=teacher,field_weight=field_teacher.WEIGHTS.get(teacher,0),
                    extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
-                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if teacher=='none' else STEPS)
-        episodes=reference_open.OpenEpisodes(row,source)
-    elif row in field_teacher.ROWS:
-        cfg.update(field_weight=field_teacher.WEIGHTS[row],extension_scale=boundary.SLOPE,
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if teacher=='none' else steps)
+        episodes=reference_open.OpenEpisodes(mode,source,steps)
+    elif mode in field_teacher.ROWS:
+        cfg.update(field_weight=field_teacher.WEIGHTS[mode],extension_scale=boundary.SLOPE,
                    extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
-                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=STEPS)
-        episodes=field_teacher.FieldEpisodes(row,source)
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=steps)
+        episodes=field_teacher.FieldEpisodes(mode,source,steps)
     elif row in clean_geometry.ROWS:
         cfg.update(imitation_weights=clean_geometry.WEIGHTS[row],extension_scale=boundary.SLOPE,
                    extension_weight=.005,repel_weight=.015,real_seed=boundary.RADIO_SEED,
-                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if row=='treal' else STEPS)
+                   virtual_seed=protection.REFERENCE_SEED,virtual_episodes=0 if row=='treal' else steps)
         episodes=clean_geometry.CleanEpisodes(row,source,reader,native_features,clean)
     elif row in protection.ROWS:
         w=protection.WEIGHTS[row]
         cfg.update(protection_weights=w,extension_scale=boundary.SLOPE,extension_weight=.005,repel_weight=.015,
-                   virtual_weight=w[0],virtual_episodes=STEPS,real_seed=boundary.RADIO_SEED,
+                   virtual_weight=w[0],virtual_episodes=steps,real_seed=boundary.RADIO_SEED,
                    reference_seed=protection.REFERENCE_SEED,margin=protection.MARGIN)
         episodes=protection.ProtectedEpisodes(row,source,reader,native_features)
-    elif row in boundary.ROWS:
-        w=boundary.WEIGHTS[row]
+    elif mode in boundary.ROWS:
+        w=boundary.WEIGHTS[mode]
         cfg.update(boundary_weights=w,extension_scale=boundary.SLOPE,extension_weight=w[0],
-                   virtual_weight=w[2],virtual_episodes=STEPS if any(w[2:]) else 0,real_seed=boundary.RADIO_SEED)
-        episodes=boundary.BoundaryEpisodes(mode,source)
+                   virtual_weight=w[2],virtual_episodes=steps if any(w[2:]) else 0,real_seed=boundary.RADIO_SEED)
+        episodes=boundary.BoundaryEpisodes(mode,source,steps)
     elif row in ENERGY_ROWS:
         episodes=DifferenceEpisodes({'efree':'dfree','eflip':'dcrossflip'}.get(row,'dcross'))
     elif row in DELTA_ROWS:
         episodes=DifferenceEpisodes(row)
     else:
         episodes=Episodes('vshuffle' if row.endswith('shuffle') else 'vblend') if row in VIRTUAL else None
+    if row in LONG_PLAN and episodes is not None:
+        if mode in reference_open.ROWS:
+            e=episodes.base
+        else:
+            e=episodes
+        require(len(e.plan)==steps and (not hasattr(e,'base') or len(e.base.plan)==steps),
+                'Short source or virtual schedule for E75')
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
@@ -300,7 +337,7 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
             require(model._cd_calls>0 and model._cd_U_seen>0 and
                     holder['objective'].calls==model._cd_calls and
                     (method(row)=='repl' or len(stats)==model._cd_calls),'Missing actual REPL or L extension')
-            if model._cd_calls==1 or model._cd_calls%111==0:
+            if model._cd_calls==1 or model._cd_calls%111==0 or model._cd_calls==667:
                 print('REPL_UPDATE',row,model._cd_calls,model._cd_U_seen,model._cd_U_accepted,len(stats),flush=True)
         return result
     native._detach_log_mapping=monitor
@@ -310,46 +347,46 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
     finally:
         native._detach_log_mapping=detach
     state=holder['objective'].state_dict()
-    require(state['calls']==STEPS and state['seen']==56700*EPOCHS and state['student_views']==6*state['seen']
+    require(state['calls']==steps and state['seen']==56700*epochs and state['student_views']==6*state['seen']
             and not state['EMA_updates'] and not state['U_truth_read'],'Incomplete REPL update')
-    require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
+    require(len(stats)==(0 if method(row)=='repl' else steps),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
-    if row in field_teacher.ROWS or row in reference_open.ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,len(field_teacher.COLUMNS)).mean(1).tolist()
-        write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=row!='rbare',epochs=log))
+    if mode in field_teacher.ROWS or mode in reference_open.ROWS:
+        log=torch.stack(stats).reshape(epochs,222,len(field_teacher.COLUMNS)).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=field_teacher.COLUMNS,real=True,virtual=mode!='rbare',epochs=log))
     elif row in clean_geometry.ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,len(clean_geometry.COLUMNS)).mean(1).tolist()
+        log=torch.stack(stats).reshape(epochs,222,len(clean_geometry.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=clean_geometry.COLUMNS,real=True,
               virtual=row!='treal',epochs=log))
     elif row in protection.ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,len(protection.COLUMNS)).mean(1).tolist()
+        log=torch.stack(stats).reshape(epochs,222,len(protection.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=protection.COLUMNS,real=True,virtual=True,epochs=log))
-    elif row in boundary.ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,len(boundary.COLUMNS)).mean(1).tolist()
+    elif mode in boundary.ROWS:
+        log=torch.stack(stats).reshape(epochs,222,len(boundary.COLUMNS)).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=boundary.COLUMNS,real=True,
-              virtual=any(boundary.WEIGHTS[row][2:]),epochs=log))
+              virtual=any(boundary.WEIGHTS[mode][2:]),epochs=log))
     elif row in ENERGY_ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,5).mean(1).tolist()
+        log=torch.stack(stats).reshape(epochs,222,5).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['drift_sq','separation_sq','cosine','energy_objective',
               'weighted_loss'],real=False,virtual=True,epochs=log))
     elif row in DELTA_ROWS:
-        log=torch.stack(stats).reshape(EPOCHS,222,6).mean(1).tolist()
+        log=torch.stack(stats).reshape(epochs,222,6).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['support_norm','query_norm','cosine','positive',
               'direction_loss','weighted_loss'],real=False,virtual=True,epochs=log))
     elif stats:
-        log=torch.stack(stats).reshape(EPOCHS,222,13).mean(1).tolist()
+        log=torch.stack(stats).reshape(epochs,222,13).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['as_g','as_b','as_unique','as_pull','as_repel',
             'virtual_g','virtual_b','virtual_u','known_rank','sibling_rank','wrong','outside','weighted_loss'],
             real=mode in REAL,virtual=row in VIRTUAL,epochs=log))
     done=read(folder/'complete.json')
     require(done['status']=='SOURCE_FROZEN' and done['ancestors']==[str(parent)] and
-            done['updates']==STEPS and not done['U_truth_read'] and not done['target_access'] and
+            done['updates']==steps and not done['U_truth_read'] and not done['target_access'] and
             done['head_fit_updates']==0,'Bad freeze')
     payload=torch.load(folder/'final_ssdg.pth',map_location='cpu',weights_only=False)
     require(payload['run_id']==out.parent.name and payload['candidate_id']==row and
             payload['args']['baseline_ckpt']==str(parent/'final_ssdg.pth') and
-            payload['args']['lr']==LR and payload['epoch']==EPOCHS,'Wrong frozen checkpoint')
+            payload['args']['lr']==LR and payload['epoch']==epochs,'Wrong frozen checkpoint')
     model=holder['model']
     model.load_state_dict(payload['model'],strict=True)
     structure=assert_structure(model,cfg)
@@ -359,6 +396,9 @@ def fit(out,row,parent,reference,tau,source=None,reader=None,clean=None):
 
 def run(row):
     require(row in ROW_SEEDS,'Unknown E50 tail')
+    mode=method(row)
+    epochs=duration(row)
+    steps=222*epochs
     root=Path.cwd()
     project=root.parents[1]
     out=project/'runs'/root.name.removesuffix('-release')/row
@@ -374,9 +414,9 @@ def run(row):
     torch.backends.cudnn.allow_tf32=False
     x,order,rx,day=source_rows(files,contract,'L_s')
     samples=x[order.ravel()]
-    mixing=row in reference_open.ROWS
+    mixing=mode in reference_open.ROWS
     if mixing:
-        z,other,original_logits=reference_open.extract(reader,samples,row,check=True)
+        z,other,original_logits=reference_open.extract(reader,samples,mode,check=True)
     else:
         z,original_logits=native_features(reader,samples)
     bank=centers(z)
@@ -392,9 +432,9 @@ def run(row):
             np.save(f,array(parent_z).reshape(6,N,11,160))
     fresh={}
     clean_iq={}
-    if row in EXTRA_ROWS:
+    if row in EXTRA_ROWS or row in LONG_PLAN:
         for sd in FRESH:
-            if row in PAIRED_ROWS:
+            if row in PAIRED_ROWS or row in LONG_PLAN:
                 x1,x0=synthesize(sd,'blend',True,return_clean=True)
                 iq=x1.reshape(-1,2,256)
                 clean_iq[sd]=x0.reshape(-1,2,256)
@@ -414,22 +454,22 @@ def run(row):
     reader.eval().requires_grad_(False)
     thresholds={}
     if mixing:
-        z,other,logits=reference_open.extract(reader,samples,row,check=True)
+        z,other,logits=reference_open.extract(reader,samples,mode,check=True)
         thresholds['open']=threshold(array(other).reshape(15,6,70,160))
     else:
         z,logits=native_features(reader,samples)
     thresholds['native']=threshold(array(z).reshape(15,6,70,160))
     write(out/'freeze.json',dict(row=row,seed=seed,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
-        held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+EPOCHS,
-        updates=11100+STEPS,extra_steps=STEPS,head_change=changed,initial_tau=initial,training_tau=training_tau,thresholds=thresholds,
+        held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+epochs,
+        updates=11100+steps,extra_steps=steps,head_change=changed,initial_tau=initial,training_tau=training_tau,thresholds=thresholds,
         training_seconds=perf_counter()-started,L_logit_change=float((logits-original_logits).abs().max()),
         target_reads=0,U_truth_read=False,seen=state['seen'],accepted=state['accepted']))
     print('FROZEN',row,round(perf_counter()-started,1),flush=True)
     if mixing:
-        reference_open.write_pair(out,row,reader,held,'unseen')
+        reference_open.write_pair(out,mode,reader,held,'unseen')
         for sd,iq in fresh.items():
-            reference_open.write_pair(out,row,reader,iq,f'student_{sd}')
-            reference_open.write_pair(out,row,reader,clean_iq[sd],f'clean_student_{sd}')
+            reference_open.write_pair(out,mode,reader,iq,f'student_{sd}')
+            reference_open.write_pair(out,mode,reader,clean_iq[sd],f'clean_student_{sd}')
         predict(row,out,reader,contract,files,project,started)
         return
     virtual_z,_=native_features(reader,held)
@@ -437,7 +477,7 @@ def run(row):
         np.save(f,array(virtual_z).reshape(6,N,11,160))
     for sd,iq in fresh.items():
         save_fresh(out,reader,iq,sd,'student')
-        if row in PAIRED_ROWS:
+        if row in PAIRED_ROWS or row in LONG_PLAN:
             save_fresh(out,reader,clean_iq[sd],sd,'clean_student')
     predict(row,out,reader,contract,files,project,started)
 
@@ -473,8 +513,8 @@ def predict(row,out,reader,contract,files,project,started):
         ids=order[:,:,:300 if scene=='clean' else 20].ravel()
         iq=v[ids] if scene=='clean' else simulate(v,ids,rx,day,contract['role_ids']['V'],scene)
         features={}
-        if row in reference_open.ROWS:
-            z,other,logits=reference_open.extract(reader,iq,row,check=True)
+        if method(row) in reference_open.ROWS:
+            z,other,logits=reference_open.extract(reader,iq,method(row),check=True)
             features['open']=array(other)
         else:
             z,logits=native_features(reader,iq)
@@ -523,8 +563,8 @@ def score(row):
     project=root.parents[1]
     out=project/'runs'/root.name.removesuffix('-release')/row
     freeze=read(out/'freeze.json')
-    require(row in ROW_SEEDS and freeze['row']==row and freeze['seed']==ROW_SEEDS[row] and freeze['epoch']==50+EPOCHS and
-            freeze['updates']==11100+STEPS and freeze['base']==SOURCE_RUN and
+    require(row in ROW_SEEDS and freeze['row']==row and freeze['seed']==ROW_SEEDS[row] and freeze['epoch']==50+duration(row) and
+            freeze['updates']==11100+222*duration(row) and freeze['base']==SOURCE_RUN and
             len(read(out/'predicted.json')['views'])==7,'Incomplete frozen outputs')
     rt,_,_=ground_context(project)
     import experiments
@@ -537,7 +577,7 @@ def score(row):
     if method(row)=='repl':
         parent=np.load(out/'virtual_parent.npy',allow_pickle=False)
         diagnostic['parent']=score_features(parent,freeze['initial_tau'])
-    if row in EXTRA_ROWS:
+    if row in EXTRA_ROWS or row in LONG_PLAN:
         diagnostic['fresh']={}
         for sd in FRESH:
             group={}
@@ -545,13 +585,13 @@ def score(row):
                 z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                 tau=freeze['thresholds']['native'] if model=='student' else freeze['initial_tau']
                 group[model]=score_features(z,tau,sd)
-            if row in PAIRED_ROWS:
+            if row in PAIRED_ROWS or row in LONG_PLAN:
                 for model in (['clean_student','clean_parent'] if row=='tpair' else ['clean_student']):
                     z=np.load(out/f'virtual_{model}_{sd}.npy',allow_pickle=False)
                     tau=freeze['initial_tau'] if model=='clean_parent' else freeze['thresholds']['native']
                     group[model]=score_features(z,tau,sd)
             diagnostic['fresh'][str(sd)]=group
-    if row in reference_open.ROWS:
+    if method(row) in reference_open.ROWS:
         diagnostic['open']=reference_open.score_pair(out,freeze)
     write(out/'virtual_scores.json',diagnostic)
     score_source(row)

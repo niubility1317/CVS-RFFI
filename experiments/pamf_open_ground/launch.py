@@ -162,14 +162,15 @@ def main():
         train_module = 'experiments.pamf_open_ground.subspaces' if subspaces else 'experiments.pamf_open_ground.centered'
     if pairedphase:
         train_module = 'experiments.pamf_open_ground.pairedphase'
-    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json')
+    continuation=Path(sys.argv[1]).name in ('pamf_transfer_35.json','pamf_transfer_36.json','pamf_transfer_37.json','pamf_transfer_38.json','pamf_transfer_39.json','pamf_transfer_40.json','pamf_transfer_41.json','pamf_transfer_43.json','pamf_transfer_44.json')
     if continuation:
         from . import reinforce
         reinforce.validate(cfg)
         expected={'pamf_transfer_35.json':reinforce.ROWS,'pamf_transfer_36.json':reinforce.DELTA_ROWS,
                   'pamf_transfer_37.json':reinforce.ENERGY_ROWS,'pamf_transfer_38.json':reinforce.boundary.ROWS,
                   'pamf_transfer_39.json':reinforce.protection.ROWS,'pamf_transfer_40.json':reinforce.clean_geometry.ROWS,
-                  'pamf_transfer_41.json':reinforce.field_teacher.ROWS,'pamf_transfer_43.json':reinforce.reference_open.ROWS}[Path(sys.argv[1]).name]
+                  'pamf_transfer_41.json':reinforce.field_teacher.ROWS,'pamf_transfer_43.json':reinforce.reference_open.ROWS,
+                  'pamf_transfer_44.json':reinforce.LONG_ROWS}[Path(sys.argv[1]).name]
         train_module='experiments.pamf_open_ground.reinforce'
     audit=Path(sys.argv[1]).name=='pamf_transfer_42.json'
     if audit:
@@ -191,7 +192,7 @@ def main():
         expected=ROWS
         train_module='experiments.pamf_open_ground.original'
     score_module = 'experiments.pamf_open_ground.'+('strict_score' if strict else 'score')
-    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(reinforce.STEPS if continuation else 0 if subspaces or original_run or recovery_run or audit else 720 if strict and not centered else 840)
+    require(Path.cwd().name==rid+'-release' and cfg['rows']==expected and cfg['steps']==(222*reinforce.duration(expected[0]) if continuation else 0 if subspaces or original_run or recovery_run or audit else 720 if strict and not centered else 840)
             and cfg['model_seed']==2026092701,'Incorrect matrix')
     shared = project/'runtime/phase2_gpu'
     queue = shared/('PAMF-'+rid+'.json')

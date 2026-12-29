@@ -1344,3 +1344,46 @@ def test_reference_plan_rejects_mixing_classifier_and_open_roles():
     for k in ['classification_output','open_output']:
         with pytest.raises(ValueError):
             r.validate(dict(cfg,**{k:'wrong'}))
+
+
+def test_e75_checkpoint_contract_and_per_row_method():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_44.json').read_text())
+    r.validate(cfg)
+    for row,m in cfg['methods'].items():
+        assert r.method(row)==m and r.duration(row)==25 and r.duration(row)*222==5550
+        assert r.parent_name(row)=='main_split-repl-shuffled_time-3view-s2026092701'
+    for key,value in [('steps',666),('epochs',3),('total_epochs',53),('step_offset',11766)]:
+        with pytest.raises(ValueError):
+            r.validate(dict(cfg,**{key:value}))
+
+
+def test_e75_long_episodes_are_balanced_and_reach_the_final_update():
+    from experiments.pamf_open_ground import boundary,synthetic,protection
+    real=boundary.plan(5550)
+    virtual=synthetic.schedule(protection.REFERENCE_SEED,925)
+    assert len(real)==len(virtual)==5550
+    np.testing.assert_array_equal(np.bincount([a[0] for a in real]),np.full(6,925))
+    np.testing.assert_array_equal(np.bincount([a[2] for a in virtual]),np.full(6,925))
+    assert all(s[1]//3!=s[2]//3 and s[1]%3!=s[2]%3 for s in real)
+    for left,right in zip(real,boundary.plan()):
+        assert left[:5]==right[:5] and np.array_equal(left[5],right[5])
+    assert real[666][:5]!=real[0][:5] and virtual[666][:3]!=virtual[0][:3]
+    for col in (3,4):
+        np.testing.assert_array_equal(np.bincount(np.concatenate([item[col] for item in virtual])),np.full(36,925))
+
+
+def test_e75_end_to_end_nested_sampler_plan(monkeypatch):
+    from experiments.pamf_open_ground import boundary as b,synthetic as s,field_teacher as f,reference_open as ro
+    monkeypatch.setattr(torch.Tensor,'cuda',lambda self:self)
+    monkeypatch.setattr(b,'real_bank',lambda:np.zeros((6,15,6,2,5,2,256),'f'))
+    q=np.ones((6,36,11,2,256),'f')
+    monkeypatch.setattr(s,'synthesize',lambda *args,**kwargs:(q,q))
+    monkeypatch.setattr(f,'short_field',lambda x:np.ones((6,36,11,24),'f'))
+    for row in ['r025','r100','rbare','rnear','rstrong']:
+        e=ro.OpenEpisodes(row,(),5550)
+        for i in (665,666,5549):
+            packet=e.base.batch(i)
+            assert packet.shape==(48,2,256) if row=='rbare' else packet[0].shape==(90,2,256)

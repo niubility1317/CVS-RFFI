@@ -16,16 +16,21 @@ ROWS=list(WEIGHTS)
 COLUMNS=['genuine','rival','unique','virtual_outside','pull','repel','energy','outside','weighted_loss']
 
 
-def plan():
+def plan(steps=666):
+    require(steps>0 and steps%6==0,'Expected balanced scene cycles')
     rng=np.random.default_rng(RADIO_SEED)
     pairs=[(i,j) for i in range(15) for j in range(15)
            if i//3!=j//3 and i%3!=j%3]
     result=[]
-    for s in range(6):
-        for ix in rng.permutation(len(pairs))[:111]:
-            a,b=pairs[ix]
-            result.append((s,a,b,int(rng.integers(2)),int(rng.integers(2)),rng.permutation(5)[:3]))
-    rng.shuffle(result)
+    while len(result)<steps:
+        count=min(111,(steps-len(result))//6)
+        cycle=[]
+        for s in range(6):
+            for ix in rng.permutation(len(pairs))[:count]:
+                a,b=pairs[ix]
+                cycle.append((s,a,b,int(rng.integers(2)),int(rng.integers(2)),rng.permutation(5)[:3]))
+        rng.shuffle(cycle)
+        result.extend(cycle)
     return result
 
 
@@ -52,8 +57,8 @@ def real_bank(x,order,rx,day,ids):
 
 
 class BoundaryEpisodes:
-    def __init__(self,mode,source):
-        self.plan=plan()
+    def __init__(self,mode,source,steps=666):
+        self.plan=plan(steps)
         self.real=torch.utils.dlpack.from_dlpack(real_bank(*source)).cuda()
         self.virtual=None
         if any(WEIGHTS[mode][2:]):

@@ -44,10 +44,10 @@ def capture(reader,iq,amount,q=None):
 
 
 class OpenEpisodes:
-    def __init__(self,row,source):
+    def __init__(self,row,source,steps=666):
         self.amount,self.teacher=PLANS[row]
-        self.base=(boundary.BoundaryEpisodes('brepel',source) if self.teacher=='none'
-                   else field_teacher.FieldEpisodes(self.teacher,source))
+        self.base=(boundary.BoundaryEpisodes('brepel',source,steps) if self.teacher=='none'
+                   else field_teacher.FieldEpisodes(self.teacher,source,steps))
 
     def step(self,reader,i,tau):
         if self.teacher=='none':
