@@ -93,6 +93,7 @@ ANGULAR_MEMBER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r231"
 PREQUENTIAL_MIX = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r232"
 TWO_SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r233"
 PACKET_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r234"
+PRIOR_ARRIVAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r235"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -6025,6 +6026,49 @@ def packet_precision_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def prior_arrival_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("arrivalp_"+k for k in ["paired","guarded","new","relative","span","outer","increment","positive","all","admit","combined"])
+    data,x,e=physical_evaluation(PRIOR_ARRIVAL,frames,arms,y,day,scene,records,"locked_arrivalp_conditional",235,
+                "arrivalp_",rivals,tuple(map(tuple,[["arrivalp_raw","arrivalp_raw_new"],["arrivalp_raw","arrivalp_raw_span"],["arrivalp_raw","arrivalp_raw_outer"]])))
+    cols=["arrivalp_raw","arrivalp_raw_new","arrivalp_raw_span","arrivalp_raw_outer","locked_arrivalp_conditional","locked_arrivalp_paired","locked_arrivalp_guarded","locked_clipped","dura_locked_arrivalp_conditional","dura_locked_arrivalp_paired","dura_locked_arrivalp_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2351)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2352)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_arrivalp_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_arrivalp_","dura_locked_arrivalp_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["arrivalp_"+k for k in ["raw","raw_new","raw_span","raw_outer"]],"locked_arrivalp_paired")
+    prior,keys,ids=frozen_frames(PACKET_PRECISION)
+    with np.load(PRIOR_ARRIVAL/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_arrivalp_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_ppr_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded","all"))
+        def col(k):
+            return t[:,:,arms.index("arrivalp_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        assert np.max(abs(a[:,:6]))==0.
+        rows=rec["calibration"]["population"]
+        assert rows[:len(history)]==history
+        history=rows
+        if rows:
+            v=rows[-1]
+            for j,name in enumerate(("conditional","new","relative","span","outer","increment","old")):
+                stats.append(dict(n=n,mode=name,old=v["old"],outside=v["outside"],fraction=v["fraction"],
+                             known=v["known"][j],foreign=v["foreign"][j],slope=v["slope"][j]))
+    data.update(arrivalp_checks=checks,arrivalp_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -6062,6 +6106,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PRIOR_ARRIVAL:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return prior_arrival_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PACKET_PRECISION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return packet_precision_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6682,7 +6729,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r234"]:
+    if sys.argv[1:]==["r235"]:
+        print(json.dumps(main(PRIOR_ARRIVAL),allow_nan=False))
+    elif sys.argv[1:]==["r234"]:
         print(json.dumps(main(PACKET_PRECISION),allow_nan=False))
     elif sys.argv[1:]==["r233"]:
         print(json.dumps(main(TWO_SCATTER),allow_nan=False))
