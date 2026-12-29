@@ -2061,3 +2061,9 @@ predictive_tail_verifier.Bank 的版本为 osr-predictive-tail-v1。研究规则
 [通用核心](../experiments/osr/renewal_verifier.py) · [联测入口](../experiments/osr/aligned_renewal.py) · [结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/report.md)
 
 renewal_verifier.Bank 使用版本 osr-gallery-renewal-v1，研究规则 renew_pooled。注册、加载和单条验证沿用 R161 接口。扩库后，当前提名在每个已有该名字的历史版本上都用同一个名字回放，按新增注册数合并。首次出现直接取当前值。当前侧 R168 的 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127，跨空间重建。当前侧末轮附加状态 19812 字节。单包回放 64 次通过。保持默认 locked_clipped。
+
+## R169　同名条件证据和历史重开
+
+[通用核心](../experiments/osr/coupled_verifier.py) · [联测入口](../experiments/osr/aligned_coupled.py) · [结果](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r169/report.md)
+
+coupled_verifier.Bank 的版本为 osr-coupled-nomination-v1，研究规则 select_matched。当前侧 R169 的 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。R161 注册与单包接口保持，换前端按新空间重建。重开要求当前原成员、条件增量、去提名的新增与旧库相对证据同时非负。首次出现直接使用当期边界。通过 64 次重载验证。末轮当前侧附加状态 20304 字节，保留默认 locked_clipped。
