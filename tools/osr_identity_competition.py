@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
 ASSIGNMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r162"
@@ -1325,6 +1326,8 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                 main=prefix+"birth_uniform"
             if "birth_guard" in arms:
                 main=prefix+"birth_guard"
+            if "birth_span_guard" in arms:
+                main=prefix+"birth_span_guard"
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1376,6 +1379,14 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                              "birth_constant","birth_opposite","birth_positive")]
                 stand=[(prefix+"split",prefix+k) for k in ("same","runner","reverse","residual","common","peak")]
                 stand+=comparisons[1:2]
+            if "birth_span_guard" in arms:
+                comparisons=[(main,prefix+k) for k in ("birth_uniform","birth_guard","locked_clipped",
+                             "birth_common_guard","birth_whole_guard","birth_opponent_guard",
+                             "birth_diagonal_guard","birth_constant","birth_positive")]
+                stand=[(prefix+"span",prefix+k) for k in
+                       ("split","common","whole","diagonal","trim","level","opponent")]
+                stand.extend((prefix+"common",prefix+k) for k in ("opponent","level","geometry","saturation"))
+                stand+=[(prefix+"opponent",prefix+"direct"),comparisons[1]]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
             enrolled_hit=(p==y)&(y>=old)
@@ -1480,7 +1491,11 @@ def alternative_rank(frames,arms,y,day):
                     count=np.bincount(code[selected],minlength=len(iy)*len(jy))
                     valid=count>0
                     total=np.bincount(code,minlength=len(count))
-                    for key in ("split","runner","common","same","birth_guard","birth_uniform"):
+                    checks=("split","runner","common","same","birth_guard","birth_uniform")
+                    if "birth_span_guard" in arms:
+                        checks=("split","span","whole","level","geometry","saturation",
+                                "opponent","common","birth_span_guard","birth_uniform")
+                    for key in checks:
                         x=actual[:,arms.index(pre+key)]
                         diff=(x[plus,None]-x[None,minus]).ravel()
                         credit=(diff>0)+.5*(diff==0)
@@ -1531,6 +1546,11 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==COMPLEMENT:
+        data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),165)
+        data.update(admission_strata(frames,arms,y,("birth_span_guard","birth_uniform")))
+        data["matched_claim"]=alternative_rank(frames,arms,y,day)["matched_claim"]
+        return data
     if run==ALTERNATIVE:
         if flow:
             return alternative_rank(frames,arms,y,day)
@@ -1932,7 +1952,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r164","ranks"]:
+    if sys.argv[1:]==["r165"]:
+        print(json.dumps(main(COMPLEMENT),allow_nan=False))
+    elif sys.argv[1:]==["r164","ranks"]:
         print(json.dumps(main(ALTERNATIVE,flow=True),allow_nan=False))
     elif sys.argv[1:]==["r164"]:
         print(json.dumps(main(ALTERNATIVE),allow_nan=False))
