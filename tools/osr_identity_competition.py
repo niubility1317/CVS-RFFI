@@ -1864,6 +1864,74 @@ def coupled_diagnostics(frames,arms,y,day,scene):
     return data
 
 
+def conditional_reversal(frames,arms,ids,y,day,scene):
+    """Matched discrimination and role of the true name, exclusively after frozen R169 scoring."""
+    summary,roles=[],[]
+    for side,pre,source in (("current","",PAGR),("historical","dura_",ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r127")):
+        for n in SIZES:
+            table,s,names,p=frames[n]
+            ix=np.arange(len(y))
+            with np.load(source/f"osr/choices-{n}.npz",allow_pickle=False) as raw:
+                assert np.array_equal(raw["ids"],ids) and raw["names"].tolist()==names
+                fields=raw["predictive"][:,:6]
+            winners=fields==fields.max(-1,keepdims=True)
+            support=winners/winners.sum(-1,keepdims=True)
+            votes=support[ix,:,p].sum(1)
+            def col(k):
+                return s[:,arms.index(pre+k)]
+            own=table[:,:,arms.index(pre+"identity_lr")].copy()
+            own[ix,p]=-np.inf
+            total=np.logaddexp.reduce(own,axis=1)
+            t=total-np.log(n-1.)
+            np.testing.assert_allclose(t,2.*col("live_alternative")-col("clipped"),atol=1.e-10)
+            meta=dict(n=n,frontend=side)
+            wrong=(y<n)&(p!=y)
+            unknown=y>=n
+            left,right=np.flatnonzero(wrong),np.flatnonzero(unknown)
+            # Replacing the true name's unnormalised weight by the mean of other
+            # non-nominated names gives the exact same-denominator displacement.
+            true=own[left,y[left]]
+            share=np.exp(true-total[left])
+            rest=own[left].copy()
+            rest[np.arange(len(left)),y[left]]=-np.inf
+            replacement=np.logaddexp.reduce(rest,axis=1)-np.log(n-2.)
+            change=t[left]-replacement
+            for group,region in (("hit",p==y),("wrong",wrong),("foreign",unknown)):
+                info=dict(**meta,group=group,count=int(region.sum()),zero=int((votes[region]==0).sum()),
+                          mean_votes=float(votes[region].mean()),mean_other=float(t[region].mean()),
+                          mean_claim=float(col("identity_lr")[region].mean()))
+                if group=="wrong":
+                    info.update(mean_share=float(share.mean()),median_share=float(np.median(share)),
+                                uniform_share=1./(n-1),stronger=int((change>0).sum()),
+                                effect=float(change.mean()),median_effect=float(np.median(change)),
+                                background=float(replacement.mean()))
+                roles.append(info)
+            def same(a):
+                return a[left,None]==a[None,right]
+            group=same(day)&same(p)
+            both=group&same(votes)
+            groups=(("all",same(p)|~same(p)),("day",same(day)),("day_scene",same(day)&same(scene)),
+                    ("nominee",same(p)),("day_nominee",group),("votes",same(votes)),
+                    ("day_nominee_votes",both),("day_scene_nominee_votes",both&same(scene)))
+            scores={"T":t,"direct":col("identity_lr"),"delta":col("delta_matched"),
+                    "member":col("clipped"),"baseline":col("locked_clipped"),"selected":col("select_matched")}
+            cells=y[left,None]*36+y[None,right]
+            for label,test in groups:
+                count=int(test.sum())
+                record=dict(**meta,match=label,pairs=count,possible=int(test.size),
+                            known_covered=int(test.any(1).sum()),unknown_covered=int(test.any(0).sum()),
+                            tx_pairs=int(len(np.unique(cells[test]))))
+                if count:
+                    _,group_id,num=np.unique(cells[test],return_inverse=True,return_counts=True)
+                    for key,v in scores.items():
+                        diff=(v[left,None]-v[None,right])[test]
+                        credit=(diff>0)+.5*(diff==0)
+                        record[key+"_pair"]=float(credit.mean())
+                        record[key+"_device"]=float((np.bincount(group_id,weights=credit)/num).mean())
+                summary.append(record)
+    return dict(conditional_matches=summary,identity_share=roles)
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -1902,6 +1970,8 @@ def main(run=RUN,*,flow=False):
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
     if run==COUPLED:
+        if flow:
+            return conditional_reversal(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
         return coupled_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==RENEWAL:
         return renewal_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
@@ -2324,7 +2394,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r169"]:
+    if sys.argv[1:]==["r169","matches"]:
+        print(json.dumps(main(COUPLED,flow=True),allow_nan=False))
+    elif sys.argv[1:]==["r169"]:
         print(json.dumps(main(COUPLED),allow_nan=False))
     elif sys.argv[1:]==["r168"]:
         print(json.dumps(main(RENEWAL),allow_nan=False))
