@@ -1837,3 +1837,11 @@ PAGR 四期 AUROC 为 83.56%、79.61%、75.98%、75.02%，DURA 为 80.27%、76.3
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/report.md) · [交互报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/compare.html) · [全量核对](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/results/shared_matches.csv) · [时延](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r220/results/shared_latency.csv)
 
 重建全部四期基础与动态状态。共用一次原始路 PAMF C8 后，509760 个分数最大差 3.51×10⁻¹⁴，零翻转，540 行评分一致。26 台单包中位耗时由 644.83 ms 降到 476.48 ms，减少 26.11%。包括 PAGR、PAMF 和 OSR，不含 R88。末轮每路 8 次配对计时。PAGR 四期 AUROC 为 83.56%、79.89%、76.30%、75.12%，DURA 历史匹配为 80.27%、76.80%、73.71%、75.95%。工程一致性通过，科学判据未变。
+
+## R221　扣除时钟相似度和全程合格数的来源
+
+[报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/report.md) · [逐方法比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/compare.html) · [登记前后分解](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/results/trajectory_decomposition.csv)
+
+在每台设备的 5 条支持上去掉与时钟相似度平行的分量，统计 10 对分支的一致性。主版 PAGR 四期 AUROC 为 83.24%、79.33%、75.97%、74.29%，DURA 为 80.17%、76.56%、73.56%、74.87%。固定未知累计新增误收比 R215 多 14、23 次，P0、P1 未过。
+
+960 条新增记录全程登记前拒、登记后接对从 R215 的 216、202 增至 248、229。只替换登记前决定为 248、225，单换登记后为 217、206。两种替换顺序平均，登记前贡献 31.5、23 条，登记后仅贡献 0.5、4 条。收益主要来自早期收紧，初始六台少接对 12、19 条。单一全程合格数会掩盖两部分的得失。

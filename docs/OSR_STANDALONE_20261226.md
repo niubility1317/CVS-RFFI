@@ -2429,3 +2429,9 @@ received 为 float32 的 (2,256) 数组，两个通道按 I、Q 排列。输入�
 ```
 
 26 台三文件共 30129922 字节，基础预计算另有 32714240 字节。体积不含上游网络、R88 和其余内存。地面原始 IQ 与地面逐条特征均无参与。测评对照、查询和真值表不属于部署输入。加载的两个状态空间均绑定前端版本。更换恢复器时用相应读出函数、同包三项输出和新空间重建基础与附加登记，构造 Endpoint，沿用同一验证规则。当前 load_pagr 专用于 PGT2-E。R220 仅在已曝光开发面板上做一致性复验。
+
+## R221　去除时钟线性成分的同机内关联
+
+[实现](../experiments/osr/conditional_alignment_verifier.py) · [联测](../experiments/osr/aligned_conditional_alignment.py) · [全程分解](../tools/osr_trajectory_audit.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r221/report.md)
+
+conditional_alignment_verifier.Bank，版本 osr-conditional-alignment-c8-v1。沿用 R200 读出和 locked_clipped 基础余量，verify(observation, name, margin, space=space, method="residual") 对 R215 增加同名登记时固定的十对跨分支条件项。四期附加状态共 6092692 字节，不替换默认。分析程序 explain 模式只用于已固定四期预测的评分侧聚合。
