@@ -63,6 +63,7 @@ INNOVATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r199"
 RELATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r200"
 PREQUENTIAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r201"
 ASSOCIATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r202"
+WITHIN_CLOCK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r203"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4494,6 +4495,77 @@ def association_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def wrong_name_panel(frames,arms,y,day,columns,seed):
+    """Macro AUROC conditional on an already missed known name versus all unknown probes."""
+    rng=np.random.default_rng(seed)
+    rows=[]
+    for n in SIZES:
+        _,s,_,p=frames[n]
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            take=mask&((y>=n)|((y<n)&(p!=y)))
+            if not (take&(y<n)).any() or not (take&(y>=n)).any():
+                continue
+            for k in columns:
+                pair=panel_auc(y[take],n,s[take,arms.index(k)])
+                interval=bootstrap(pair-.5,rng)
+                rows.append(dict(n=n,subset=tag,arm=k,auc=float(pair.mean()),
+                      lo=interval["lo"]+.5,hi=interval["hi"]+.5,
+                      devices=pair.shape[0],neg=pair.shape[1]))
+    return rows
+
+
+def within_clock_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("within_"+k for k in ("paired","between","frequency","precision","frequency_credit",
+                  "precision_credit","log_density","equal","sig","pa","time"))
+    data,_,_=physical_evaluation(WITHIN_CLOCK,frames,arms,y,day,scene,records,"locked_within_alignment",203,
+           "within_",rivals,(("within_raw_frequency","within_raw_precision"),("within_raw","within_raw_equal")))
+    cols=["within_alignment","within_frequency","within_precision","within_paired","within_between",
+          "within_raw","within_raw_frequency","within_raw_precision","within_raw_equal",
+          "locked_within_alignment","locked_clipped","dura_locked_within_alignment","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    prior,previous,ids=frozen_frames(ASSOCIATION)
+    with np.load(WITHIN_CLOCK/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    training,groups,checks=[],[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]
+        assert info["positive"]==5*n*(n-1) and info["negative"]==5*n
+        for i,k in enumerate(info["fields"]):
+            a,b,v,w=np.array(info["parameters"])[:,i]
+            training.append(dict(n=n,field=k,positive=a,negative=b,variance=v,weight=w,
+                   standardized=(a-b)/np.sqrt(max(v,1.e-10))))
+        raw,freq,precision=[s[:,arms.index("within_"+k)] for k in ("raw","raw_frequency","raw_precision")]
+        u=.5*(raw+freq-precision)
+        v=.5*(raw+precision-freq)
+        points=np.column_stack((raw,freq,precision,u,v))
+        a,b,var,w=np.array(info["parameters"])[:,:5]
+        expected=(points-.5*(a+b))*np.maximum(a-b,0.)/np.maximum(var,1.e-10)
+        diff=s[:,[arms.index("within_"+k) for k in info["fields"][:5]]]-expected
+        errors=[abs(table[:,:,arms.index("within_"+new)]-prior[n][0][:,:,previous.index("assoc_"+old)]).max()
+                for new,old in (("paired","paired"),("between","all"),("raw_between","raw_all"))]
+        assert abs(diff).max()<1.e-8
+        checks.append(dict(n=n,count=len(y)*n,formula=float(abs(diff).max()),credit=float(abs(u+v-raw).max()),
+                            paired=float(errors[0]),all_shots=float(errors[1]),all_raw=float(errors[2])))
+        for tag,mask in [("all",y>=0)]+[(str(t),day==t) for t in np.unique(day)]:
+            for role,use in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                keep=mask&use
+                d,inv,count=np.unique(y[keep],return_inverse=True,return_counts=True)
+                if not len(d):
+                    continue
+                def avg(q):
+                    return float((np.bincount(inv,weights=q[keep])/count).mean())
+                groups.append(dict(n=n,subset=tag,role=role,count=int(keep.sum()),devices=len(d),
+                     t=avg(raw),variance=avg((raw-avg(raw))**2),freq=avg(freq),precision=avg(precision),
+                     frequency_credit=avg(u),precision_credit=avg(v),interaction=avg(raw-freq-precision),
+                     before=avg(s[:,arms.index("within_raw_between")]),
+                     after=avg(s[:,arms.index("within_raw_paired")]),positive=avg(raw>0.)))
+    data.update(within_training=training,within_roles=groups,within_checks=checks)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2031)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4531,6 +4603,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==WITHIN_CLOCK:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return within_clock_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ASSOCIATION:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return association_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5061,7 +5136,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r202"]:
+    if sys.argv[1:]==["r203"]:
+        print(json.dumps(main(WITHIN_CLOCK),allow_nan=False))
+    elif sys.argv[1:]==["r202"]:
         print(json.dumps(main(ASSOCIATION),allow_nan=False))
     elif sys.argv[1:]==["r201"]:
         print(json.dumps(main(PREQUENTIAL),allow_nan=False))
