@@ -47,6 +47,7 @@ OSCILLATOR = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r183"
 CARRIER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r184"
 TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r185"
 COHERENCE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r186"
+ENVELOPE_MEMORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r187"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3504,6 +3505,97 @@ def coherence_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def physical_evaluation(run,frames,arms,y,day,scene,records,main,seed,prefix,opponents,contrasts):
+    """Compare fixed physical evidence under unchanged proposals, including previously rejected pairs."""
+    stem=main.removeprefix("locked_")
+    raw=tuple(k for k in arms if k.startswith(prefix))
+    extra=tuple("locked_"+k for k in raw if k!=stem)
+    chosen=("locked_clipped","birth_uniform",main,"locked_"+opponents[0],"locked_"+opponents[1])
+    pairs=[(stem,k) for k in opponents]+list(contrasts)
+    for pre in ("","dura_"):
+        pairs.extend((pre+main,pre+"locked_"+k) for k in opponents)
+        pairs.extend((pre+name+stem,pre+base) for name,base in
+                     (("review_","review_direct_out"),("transient_","review_direct_snapshot_selected")))
+    data=paired_evidence(frames,arms,y,day,scene,main,seed,extra,chosen,raw,pairs)
+    rng=np.random.default_rng(seed)
+    auc,changes=[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert rec["classes"]==n and rec["query_count"]==len(y)
+        mask=(p==y)|(y>=n)
+        for k in raw:
+            assert np.array_equal(table[:,:,arms.index(k)],table[:,:,arms.index("dura_"+k)])
+        cohorts={"all":y>=0,"hit":mask}
+        for pre,side in (("","current"),("dura_","historical")):
+            after=s[:,arms.index(pre+main)]>=0
+            before=s[:,arms.index(pre+"locked_clipped")]>=0
+            cohorts[side+"_rejected"]=mask&~before
+            for role,use in (("hit",p==y),("miss",(y<n)&(p!=y)),("unknown",y>=n)):
+                changes.append(dict(n=n,role=role,arm=pre+main,gained=int((use&after&~before).sum()),
+                                lost=int((use&~after&before).sum()),unchanged=int((use&(after==before)).sum())))
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use in cohorts.items():
+                keep=use&region
+                if not (keep&(y<n)).any() or not (keep&(y>=n)).any():
+                    continue
+                for k in raw:
+                    a=panel_auc(y[keep],n,s[keep,arms.index(k)])
+                    sep=bootstrap(a-.5,rng)
+                    auc.append(dict(n=n,subset=tag,role=role,arm=k,auc=float(a.mean()),
+                        positive_devices=a.shape[0],negative_devices=a.shape[1],
+                        lower=sep["lo"]+.5,upper=sep["hi"]+.5))
+    data.update(physical_auc=auc,physical_events=changes)
+    folder=run/"osr"
+    with np.load(folder/"observations.npz",allow_pickle=False) as f,np.load(folder/"choices-26.npz",allow_pickle=False) as ref:
+        assert np.array_equal(f["ids"],ref["ids"])
+        return data,f["x"],f["error"]
+
+
+def envelope_memory_diagnostics(frames,arms,y,day,scene,records):
+    opponents=tuple("gmp_"+k for k in ("lead","static","image","marginal","equal_lag"))
+    data,x,e=physical_evaluation(ENVELOPE_MEMORY,frames,arms,y,day,scene,records,"locked_gmp_lag",187,
+                    "gmp_",opponents,(("gmp_static","gmp_image"),("gmp_all","gmp_lag")))
+    rng=np.random.default_rng(187)
+    stability,levels=[],[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        with np.load(ENVELOPE_MEMORY/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z,r=f["values"],f["errors"]
+        # Compute real and imaginary contributions independently.
+        a=np.array(rec["calibration"]["floor"])
+        b=np.array(rec["calibration"]["between"])
+        weights=1./(a+r)
+        v=1./weights.sum(1)
+        g=b/(b+v)
+        u=a+e[:,None,:]+g*v
+        q=a+e+b
+        den=num=0.
+        for i in (0,11):
+            centers=np.einsum("nkd,nkd->nd",z[:,:,i:i+11],weights)*v
+            mu=centers.mean(0)
+            den=den+(x[:,i:i+11]-mu)**2/q
+            num=num+(x[:,None,i:i+11]-(mu+g*(centers-mu)))**2/u
+        l=np.log(q[:,None,:]/u)+3.*(np.log1p(den[:,None,:])-np.log1p(num))
+        for key,i,j in (("lag",2,5),("lead",5,8),("static",1,2),("image",0,1),("marginal",8,11)):
+            np.testing.assert_allclose(l[:,:,i:j].mean(2),table[:,:,arms.index("gmp_"+key)],atol=1.e-9)
+        for i,label in enumerate(("image","static","lag1","lag2","lag4","lead1","lead2","lead4",
+                                  "marginal1","marginal2","marginal4")):
+            stats=rec["calibration"]
+            levels.append(dict(n=n,component=label,within=stats["within"][i],
+                between=b[i],pooled_between=stats["pooled_between"][i],floor=a[i],
+                enrollment_error=stats["measurement_median"][i],query_error=float(np.median(e[:,i])),
+                posterior_weight=float(g[:,i].mean()),positive=bool(b[i]>0)))
+        for tag,region in [("all",y>=0)]+[(str(vv),day==vv) for vv in np.unique(day)]:
+            w=np.vstack((np.ones(n),rng.multinomial(n,np.ones(n)/n,5000)))/n
+            panel=np.array([x[(y==j)&region].mean(0) for j in range(n)])
+            for key,i,j in (("lag",2,5),("lead",5,8),("static",1,2),("image",0,1),("marginal",8,11)):
+                ix=np.r_[i:j,i+11:j+11]
+                stability.append(dict(n=n,subset=tag,group=key,**device_alignment(z[:,:,ix],panel[:,ix],w)))
+    data.update(memory_stability=stability,memory_variance=levels)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3541,6 +3633,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ENVELOPE_MEMORY:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return envelope_memory_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==COHERENCE:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return coherence_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4023,7 +4118,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r186"]:
+    if sys.argv[1:]==["r187"]:
+        print(json.dumps(main(ENVELOPE_MEMORY),allow_nan=False))
+    elif sys.argv[1:]==["r186"]:
         print(json.dumps(main(COHERENCE),allow_nan=False))
     elif sys.argv[1:]==["r185"]:
         print(json.dumps(main(TILT),allow_nan=False))
