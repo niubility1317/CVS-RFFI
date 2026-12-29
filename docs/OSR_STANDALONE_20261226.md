@@ -2339,3 +2339,9 @@ old_space_verifier.Bank，版本 osr-old-head-subspace-f0-crop24-v1。encode 在
 [均值噪声估计](../experiments/osr/support_span_verifier.py) · [联测入口](../experiments/osr/aligned_support_span.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r210/report.md)
 
 support_span_verifier.Bank，版本 osr-mean-scatter-old-f0-c8-v1。R200 的 encode 和 R204 的输入余量，verify(observation, name, margin, space=capsule, method="corrected") 只对最初六个名字按修正后散布的正方向做低尾软修正。四期状态共 6092660 字节，不更换默认。
+
+## R211　视图之间的交叉预测
+
+[跨视图核验](../experiments/osr/cross_view_verifier.py) · [联测入口](../experiments/osr/aligned_cross_view.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r211/report.md)
+
+cross_view_verifier.Bank，版本 osr-initial-view-transfer-f0-c8-v1。沿用 R200 的 encode 和 R204 基础。verify(observation, name, margin, space=capsule, method="transfer") 用五组视图在其余组上的身份概率互相验证。仅修正原始名字，新增名字完整保留 R204，四期状态合计 6092740 字节。不更换默认。

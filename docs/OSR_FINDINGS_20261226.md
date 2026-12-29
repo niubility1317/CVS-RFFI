@@ -1745,3 +1745,11 @@ PAGR 下 R204 四期 AUROC 为 83.56%、79.27%、75.70%、73.46%，DURA 为 80.2
 最初六台的中心散布扣掉同机估计噪声后，单路与八路的方向重合度为 93.36%、97.01%，初始独立 AUROC 改变 +0.07 和 +0.69 个百分点，设备区间均含零。PAGR 主版固定至少误收一次从 324 减至 322，全程合格 216 增至 220，初始多损失 12 条正确。DURA 初始额外损失 9 条。
 
 主版 PAGR 四期 AUROC 为 82.58%、78.88%、75.38%、73.20%，DURA 为 80.03%、75.13%、72.01%、72.99%。P0、P1 未过。下一步从各视图的方向能量转到它们是否支持同一台登记设备。
+
+## R211　视图间交叉预测与单路集中程度
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r211/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r211/compare.html) · [初始分组](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r211/results/view_groups.csv) · [完整轨迹](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r211/results/chronology.csv)
+
+用冻结五组观测的其余四组预测留出视图的身份概率，初始独立 AUROC 为 63.64%，最高后验对照为 69.98%。PAGR 最高后验对照较 R204 初始少接对 2 条、少误收固定未知 14 条和未来设备 35 条，全程合格 216 增至 226。DURA 初始少接对 1 条，新增全程合格 196 增至 211。主版全程合格保持不变，未依照对照选择版本。
+
+主版 PAGR 四期 AUROC 为 83.35%、79.31%、75.80%、73.57%，DURA 为 80.08%、75.55%、72.56%、73.53%。P0、P1 未过。下一步区分最高后验与绝对匹配度，研究注册规模影响。
