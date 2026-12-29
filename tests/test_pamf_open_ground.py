@@ -810,7 +810,7 @@ def test_e50_training_source_and_two_target_populations_are_fixed():
     import json
     from pathlib import Path
     from experiments.pamf_open_ground import reinforce as tail
-    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_34.json').read_text())
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_35.json').read_text())
     tail.validate(cfg)
     for k,v in [('source_run','other'),('virtual_seed',2026122935),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
         with pytest.raises(ValueError):
@@ -903,12 +903,12 @@ def test_virtual_open_gradient_competes_with_unknown_and_incorrect_registered():
     assert false_accept>ok and wrong>ok
     mixed=torch.randn(42,160,requires_grad=True)
     v,_=episodic(mixed)
-    loss=objective('vblend',None,v)
+    loss=objective('vsmall',v,v)
     dz,=torch.autograd.grad(loss,mixed)
     assert all(a.norm()>0 for a in (dz[:30],dz[30:36],dz[36:]))
-    torch.testing.assert_close(objective('vjoint',v,v),loss+objective('weakpull',v,None))
+    torch.testing.assert_close(loss,.0025*v+objective('weakpull',v,None))
     with pytest.raises(ValueError):
-        objective('vjoint',None,v)
+        objective('vratio',None,v)
 
 
 def test_virtual_bank_holdout_eval_and_shuffled_pairing():
@@ -925,3 +925,36 @@ def test_virtual_bank_holdout_eval_and_shuffled_pairing():
     probe=np.broadcast_to(np.eye(160)[None,:36,None,:],(6,36,11,160))
     scores=score_features(probe,.95)
     assert scores['episodes']==180 and scores['auc']==scores['R']==scores['A']==scores['oscr']==1.
+
+
+def test_ratio_does_not_reward_common_contraction():
+    from experiments.pamf_open_ground.synthetic import competition
+    g=torch.tensor([.78,.91],dtype=torch.float64,requires_grad=True)
+    b=torch.tensor([.85,.95],dtype=torch.float64,requires_grad=True)
+    cost=competition(g,b,True)
+    torch.testing.assert_close(cost,competition(1-.06*(1-g),1-.06*(1-b),True))
+    assert competition(1-.06*(1-g),1-.06*(1-b),False)<competition(g,b,False)
+    x,y=torch.autograd.grad(cost,(g,b))
+    assert (x<0).all() and (y>0).all()
+    assert torch.isfinite(competition(torch.ones(1),torch.ones(1),True))
+
+
+def test_paired_rows_keep_seed_through_prediction_and_scoring(monkeypatch,tmp_path):
+    from experiments.pamf_open_ground import reinforce as tail
+    result=[]
+    def fake_read(path):
+        key=path.stem.split('__')[-1]
+        result.append(key)
+        return dict(run_id=tail.SOURCE_RUN,row_id=key,model_seed=int(key[-10:]),
+                    view_comparison=dict(view_count=3),readouts=['raw'],classes=list(tail.OLD),
+                    tests={'cross_rx':{},'cross_both':{}})
+    monkeypatch.setattr(tail,'read',fake_read)
+    for row in tail.ROWS:
+        seed=2026092701 if row.startswith('v') else 2026092700+int(row[-2:])
+        for stage in ['predict','score']:
+            actual=tail.config(tmp_path,tmp_path/row,row,stage)
+            assert actual['model_seed']==seed and actual['row_id']==row
+            assert result[-1]==f'main_split-repl-shuffled_time-3view-s{seed}'
+    assert tail.method('repl02')=='repl' and tail.method('weakpull03')=='weakpull'
+    with pytest.raises(ValueError):
+        tail.method('repl01')

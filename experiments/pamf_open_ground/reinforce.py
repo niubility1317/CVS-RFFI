@@ -15,20 +15,32 @@ from .worker import SCENES, array
 
 from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_features
 
-ROWS=['repl', 'weakpull', 'vclean', 'vshuffle', 'vmirror', 'vblend', 'vjoint']
-VIRTUAL=ROWS[2:]
-REAL=['weakpull','vjoint']
-PARENT=f'main_split-repl-shuffled_time-3view-s{SEED}'
+ROW_SEEDS={'repl02': 2026092702, 'weakpull02': 2026092702, 'repl03': 2026092703, 'weakpull03': 2026092703, 'vsmall': 2026092701, 'vsmallshuffle': 2026092701, 'vratio': 2026092701, 'vratioshuffle': 2026092701}
+ROWS=list(ROW_SEEDS)
+VIRTUAL=ROWS[4:]
+REAL=['weakpull',*VIRTUAL]
+
+
+def method(row):
+    require(row in ROW_SEEDS,'Unregistered E50 continuation')
+    return row if row in VIRTUAL else row[:-2]
+
+
+def parent_name(row):
+    return f'main_split-repl-shuffled_time-3view-s{ROW_SEEDS[row]}'
+
+
 EPOCHS=3
 STEPS=222*EPOCHS
 LR=2.e-5
 WEIGHT=.00625
-VIRTUAL_WEIGHT=.05
+VIRTUAL_WEIGHT=.0025
 SCALE=24.
 
 
 def validate(cfg):
     require(cfg['source_run']==SOURCE_RUN and cfg['rows']==ROWS and cfg['model_seed']==SEED and
+            cfg['row_seeds']==ROW_SEEDS and cfg['distance_floor']==1.e-5 and
             (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
             and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
             (cfg['virtual_weight'],cfg['virtual_seed'],cfg['virtual_test_seed'],cfg['virtual_devices'])==
@@ -81,9 +93,9 @@ def match(z,y,refs,tau):
 
 
 def objective(mode,real,synthetic):
-    require(mode in ROWS[1:] and (real is not None)==(mode in REAL)
+    require(mode in REAL and real is not None
             and (synthetic is not None)==(mode in VIRTUAL),'Wrong open supervision')
-    return ((WEIGHT*real if real is not None else 0)+
+    return (WEIGHT*real+
             (VIRTUAL_WEIGHT*synthetic if synthetic is not None else 0))
 
 
@@ -134,7 +146,7 @@ def extension(mode,bank,tau,stats,episodes):
                 real,_,real_stats=match(reader.features(calls[0][1]),y[use],refs,tau)
             if mode in VIRTUAL:
                 z=reader.features(episodes.batch(len(stats)))
-                aux,virtual_stats=episodic(z)
+                aux,virtual_stats=episodic(z,ratio=mode.startswith("vratio"))
         finally:
             reader.train()
         extra=objective(mode,real,aux)
@@ -156,7 +168,9 @@ def fit(out,row,parent,reference,tau):
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
     old=previous['config']
-    require(old['row_id']==PARENT and old['hard_pl_no_uas'] and old['ablation']=='F21' and
+    mode=method(row)
+    require(old['row_id']==parent_name(row) and old['model_seed']==ROW_SEEDS[row] and
+             old['hard_pl_no_uas'] and old['ablation']=='F21' and
             old['source_rxs']==list(RXS) and old['source_days']==list(DAYS) and
             old['source_cache']==str(Path(old['source_contract']).parent),'Invalid source trajectory')
     cfg=dict(old,run_id=out.parent.name,row_id=row,output_root=str(out/'source'),parent_source=str(parent),
@@ -164,10 +178,10 @@ def fit(out,row,parent,reference,tau):
              extension_lr=LR,extension_steps=STEPS)
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
                epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
-               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if row in REAL else 0,
+               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if mode in REAL else 0,
                virtual_weight=VIRTUAL_WEIGHT if row in VIRTUAL else 0,virtual_seed=TRAIN,
                virtual_episodes=STEPS if row in VIRTUAL else 0)
-    episodes=Episodes(row) if row in VIRTUAL else None
+    episodes=Episodes('vshuffle' if row.endswith('shuffle') else 'vblend') if row in VIRTUAL else None
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
@@ -181,27 +195,27 @@ def fit(out,row,parent,reference,tau):
             model=holder['model']
             require(model._cd_calls>0 and model._cd_U_seen>0 and
                     holder['objective'].calls==model._cd_calls and
-                    (row=='repl' or len(stats)==model._cd_calls),'Missing actual REPL or L extension')
+                    (method(row)=='repl' or len(stats)==model._cd_calls),'Missing actual REPL or L extension')
             if model._cd_calls==1 or model._cd_calls%111==0:
                 print('REPL_UPDATE',row,model._cd_calls,model._cd_U_seen,model._cd_U_accepted,len(stats),flush=True)
         return result
     native._detach_log_mapping=monitor
     try:
-        with extension(row,reference,tau,stats,episodes),installed(cfg,holder,True):
+        with extension(mode,reference,tau,stats,episodes),installed(cfg,holder,True):
             f_train.train(cfg)
     finally:
         native._detach_log_mapping=detach
     state=holder['objective'].state_dict()
     require(state['calls']==STEPS and state['seen']==56700*EPOCHS and state['student_views']==6*state['seen']
             and not state['EMA_updates'] and not state['U_truth_read'],'Incomplete REPL update')
-    require(len(stats)==(0 if row=='repl' else STEPS),'Missing ground auxiliary updates')
+    require(len(stats)==(0 if method(row)=='repl' else STEPS),'Missing ground auxiliary updates')
     folder=out/'source'
     write(folder/'repl_state.json',state)
     if stats:
         log=torch.stack(stats).reshape(EPOCHS,222,13).mean(1).tolist()
         write(folder/'auxiliary.json',dict(columns=['as_g','as_b','as_unique','as_pull','as_repel',
             'virtual_g','virtual_b','virtual_u','known_rank','sibling_rank','wrong','outside','weighted_loss'],
-            real=row in REAL,virtual=row in VIRTUAL,epochs=log))
+            real=mode in REAL,virtual=row in VIRTUAL,epochs=log))
     done=read(folder/'complete.json')
     require(done['status']=='SOURCE_FROZEN' and done['ancestors']==[str(parent)] and
             done['updates']==STEPS and not done['U_truth_read'] and not done['target_access'] and
@@ -225,9 +239,10 @@ def run(row):
     out.mkdir()
     started=perf_counter()
     rt,contract,files=ground_context(project)
-    parent=Path(rt['PAMF_sources'][str(SEED)])
-    require(parent==project/'runs'/SOURCE_RUN/'F'/PARENT/'source','Wrong parent directory')
-    reader=frozen(rt,contract,'cuda:0',training_runtime=True)
+    seed=ROW_SEEDS[row]
+    parent=project/'runs'/SOURCE_RUN/'F'/parent_name(row)/'source'
+    rt['PAMF_sources']={str(seed):str(parent)}
+    reader=frozen(rt,contract,'cuda:0',seed=seed,training_runtime=True)
     torch.set_num_threads(1)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
@@ -241,7 +256,7 @@ def run(row):
     weights,state=fit(out,row,parent,bank,initial)
     # No synthetic evaluation radio was available during training.
     held=synthesize(HELD,'blend',True).reshape(-1,2,256)
-    if row=='repl':
+    if method(row)=='repl':
         parent_z,_=native_features(reader,held)
         with (out/'virtual_parent.npy').open('xb') as f:
             np.save(f,array(parent_z).reshape(6,N,11,160))
@@ -255,7 +270,7 @@ def run(row):
     with torch.no_grad():
         z,logits=native_features(reader,samples)
     tau=threshold(array(z).reshape(15,6,70,160))
-    write(out/'freeze.json',dict(row=row,seed=SEED,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
+    write(out/'freeze.json',dict(row=row,seed=seed,base=SOURCE_RUN,source=SOURCE_RUN,trained=list(range(6)),
         held=[],parent_source=str(parent),params=232993,base_epochs=50,base_steps=11100,epoch=50+EPOCHS,
         updates=11100+STEPS,extra_steps=STEPS,head_change=changed,initial_tau=initial,thresholds=dict(native=tau),
         training_seconds=perf_counter()-started,L_logit_change=float((logits-original_logits).abs().max()),
@@ -268,9 +283,9 @@ def run(row):
 
 
 def config(project,out,row,action):
-    path=project/'runs'/SOURCE_RUN/'configs'/(action+'__'+PARENT+'.json')
+    path=project/'runs'/SOURCE_RUN/'configs'/(action+'__'+parent_name(row)+'.json')
     c=read(path)
-    require(c['run_id']==SOURCE_RUN and c['row_id']==PARENT and c['model_seed']==SEED and
+    require(c['run_id']==SOURCE_RUN and c['row_id']==parent_name(row) and c['model_seed']==ROW_SEEDS[row] and
             c['view_comparison']['view_count']==3 and c['readouts']==['raw'] and
             tuple(c['classes'])==OLD and set(c['tests'])=={'cross_rx','cross_both'},
             'Original target matrix required')
@@ -337,7 +352,7 @@ def score(row):
     project=root.parents[1]
     out=project/'runs'/root.name.removesuffix('-release')/row
     freeze=read(out/'freeze.json')
-    require(row in ROWS and freeze['row']==row and freeze['epoch']==50+EPOCHS and
+    require(row in ROWS and freeze['row']==row and freeze['seed']==ROW_SEEDS[row] and freeze['epoch']==50+EPOCHS and
             freeze['updates']==11100+STEPS and freeze['base']==SOURCE_RUN and
             len(read(out/'predicted.json')['views'])==7,'Incomplete frozen outputs')
     rt,_,_=ground_context(project)
@@ -348,7 +363,7 @@ def score(row):
     require(read(out/'scores/complete.json')['status']=='SCORED_COMPLETE','Missing independent target score')
     held=np.load(out/'virtual_unseen.npy',allow_pickle=False)
     diagnostic=dict(seed=HELD,student=score_features(held,freeze['thresholds']['native']))
-    if row=='repl':
+    if method(row)=='repl':
         parent=np.load(out/'virtual_parent.npy',allow_pickle=False)
         diagnostic['parent']=score_features(parent,freeze['initial_tau'])
     write(out/'virtual_scores.json',diagnostic)

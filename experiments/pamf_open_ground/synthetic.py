@@ -184,7 +184,16 @@ class Episodes:
         return torch.cat([support,query])
 
 
-def episodic(z):
+def competition(genuine,negative,ratio):
+    if not ratio:
+        return F.softplus(32*(negative-genuine)).mean()
+    # A common contraction of both distances cannot reduce this loss above the floor.
+    log_g=(1.-genuine).clamp_min(1.e-5).log()
+    log_n=(1.-negative).clamp_min(1.e-5).log()
+    return F.softplus(log_g-log_n).mean()
+
+
+def episodic(z,*,ratio=False):
     require(z.shape==(42,160),'Expected 6 x 5 supports, six members and six outside')
     z=F.normalize(z,dim=-1)
     prototypes=F.normalize(z[:30].reshape(6,5,160).mean(1),dim=-1)
@@ -193,8 +202,8 @@ def episodic(z):
     rival=known.masked_fill(torch.eye(6,dtype=torch.bool,device=z.device),-torch.inf).amax(1)
     intruder=unknown.amax(1)
     # Each intruder's sibling is registered. All six prototypes compete.
-    wrong=F.softplus(32*(rival-genuine)).mean()
-    outside=F.softplus(32*(intruder-genuine)).mean()
+    wrong=competition(genuine,rival,ratio)
+    outside=competition(genuine,intruder,ratio)
     aux=.5*(wrong+outside)
     stats=torch.stack([genuine.mean(),rival.mean(),intruder.mean(),(genuine>rival).float().mean(),
                        (genuine>intruder).float().mean(),wrong,outside])
