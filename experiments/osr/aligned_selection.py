@@ -123,7 +123,7 @@ def budget(score,w):
 
 
 def meanscale(s,w):
-    z=s.reshape(-1,len(EXTRA))
+    z=s.reshape(-1,s.shape[-1])
     def moments(mass):
         q=mass.ravel()/mass.sum()
         mu=q@z
@@ -134,7 +134,7 @@ def meanscale(s,w):
 
 
 
-def calibrate(gram,fields):
+def fit_episodes(gram,fields):
     n=len(fields)
     old,stats=cohort.calibrate(gram,fields)
     y=conditional.witness(fields.reshape(-1,*SHAPE))
@@ -163,7 +163,12 @@ def calibrate(gram,fields):
                 proxy_centers=rules[0,1:10].reshape(3,3).tolist(),limits=limits.tolist(),
                 support_budgets=[[(w[i]*(a<cutoff)).sum().item() for i in range(3)]
                                  for a,cutoff in zip(values,limits)])
-    return np.r_[previous,rules.ravel(),cut,scale,limits],info
+    return np.r_[previous,rules.ravel(),cut,scale,limits],info,x,p
+
+
+def calibrate(gram,fields):
+    rule,info,_,_=fit_episodes(gram,fields)
+    return rule,info
 
 
 class Model(prev.Model):
@@ -190,7 +195,9 @@ class Model(prev.Model):
         return cross,raw,evidence3,ratios(evidence3,self.rules)
 
     def margins(self,x,z):
-        cross,raw,q,s=self.compute(x,z)
+        return self.assemble(*self.compute(x,z))
+
+    def assemble(self,cross,raw,q,s):
         controls=raw[:,:,[cohort.MODES.index(a) for a in prev.CONTROL]]
         old=np.concatenate((controls,prev.ratios(q[:,:,:2],self.mu,self.cov)),axis=2)
         original=((old-self.cut)/self.scale)[:,:,[prev.MODES.index(a) for a in CONTROL]]

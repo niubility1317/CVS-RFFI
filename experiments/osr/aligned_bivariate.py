@@ -20,12 +20,15 @@ def coordinates(scores):
     return np.stack((v,v-scores[:,:,prev.MODES.index("innovation")]),axis=-1)
 
 
-def episode_table(gram,y,n,h,f):
-    """Training removes identity h and position f. Evaluate all probes in this one bank."""
+def episode_indices(n,h,f):
     ids=np.arange(5*n).reshape(n,5)
     enrolled=np.delete(np.arange(n),h)
-    train=np.delete(ids[enrolled],f,axis=1).ravel()
-    test=ids[np.r_[enrolled,h],f]
+    return np.delete(ids[enrolled],f,axis=1).ravel(),ids[np.r_[enrolled,h],f]
+
+
+def episode_table(gram,y,n,h,f):
+    """Training removes identity h and position f. Evaluate all probes in this one bank."""
+    train,test=episode_indices(n,h,f)
     x=gram[np.ix_(train,train)]
     z=y[train]
     fit=conditional.Regressors(x,z,4)
