@@ -14,31 +14,39 @@ NATIVE={**BASE,'native_direct':'R125 同法直通','native_six':'仅原六类估
 ORDER={**BASE,'rotate_1':'循环一组','rotate_2':'循环两组','rotate_3':'循环三组',
        'rotate_half':'原序与半周均值','order_median':'逐名中位数','order_within':'保持两组峰值',
        'order_direct':'R130 同法直通','order_mean':'R130 顺序均值'}
+RESIDUAL={**BASE,'res_direct':'R135 同法直通','res_plain':'双路均值，无差分回归',
+          'res_anchor':'原六类估计差分和散布','res_free':'允许跨组变化','res_new':'仅校正新增组',
+          'metric_plain':'单独度量，双路均值','metric_res':'单独度量，差分校正',
+          'before0':'供体为奇数位旧类','after0':'奇数位旧类和新增供体',
+          'before1':'供体为偶数位旧类','after1':'偶数位旧类和新增供体','res_paired':'R135 组内差分校正'}
+MOVEMENT={'gap':'标准化首选分差','movement':'校正幅度的负值','gate_res_paired':'R182 逐名核验分'}
 TERMS={'gap':'标准化首选分差','vote_share':'同意首选的分支比例',
        'winner_std':'首选分数标准差的负值','gate_order_mean':'R182 逐名核验分'}
 
 
 def audit(root,primary,names):
     cyclic=primary=='order_mean'
-    direct='order_direct' if cyclic else 'native_direct'
+    residual=primary=='res_paired'
+    direct='res_direct' if residual else 'order_direct' if cyclic else 'native_direct'
     read=lambda name:paired.load(root,name)
     status=json.loads((root/'results/verdict.json').read_text(encoding='utf8'))
-    if (status['status']!='SCORED' or status['rows']!=240 or status['open_rows']!=80
+    if (status['status']!='SCORED' or status['rows']!=12*len(names) or status['open_rows']!=4*len(names)
             or status['candidate']!=primary or status['changes'] or status['paired_checks']!=60):
         raise ValueError('Incomplete native comparison')
     closed=paired.select(read('units'),scope='closed')
     data=dict(method=primary,names=names,
-              title='R130　登记顺序对新旧类竞争的影响' if cyclic else 'R125　新类之间的排序与误判',
+              title='R135　同包恢复差分与跨身份校正' if residual else 'R130　登记顺序对新旧类竞争的影响' if cyclic else 'R125　新类之间的排序与误判',
               summary=read('summary'),units=closed,osr=read('osr'),
               pairs=paired.select(read('pairs'),scope='closed'),
               slices=paired.select(read('slices'),scope='closed',axis='scene'))
-    assert len(closed)==160 and len(data['summary'])==len(data['osr'])==80
-    if cyclic:
-        data['uncertainty']=read('order_uncertainty')
-        data['terms']=TERMS
+    assert len(closed)==8*len(names) and len(data['summary'])==len(data['osr'])==4*len(names)
+    if cyclic or residual:
+        data['uncertainty']=read('residual_uncertainty' if residual else 'order_uncertainty')
+        terms=MOVEMENT if residual else TERMS
+        data['terms']=terms
         if ({(int(r['classes']),r['measure']) for r in data['uncertainty']}
-               !={(n,k) for n in (6,11,16,26) for k in TERMS} or len(data['uncertainty'])!=16):
-            raise ValueError('Incomplete open-set order measurements')
+               !={(n,k) for n in (6,11,16,26) for k in terms} or len(data['uncertainty'])!=4*len(terms)):
+            raise ValueError('Incomplete open-set measurements')
     events=[]
     for rx in ('1-1','14-7'):
         for n in (6,11,16,26):
@@ -53,7 +61,7 @@ def audit(root,primary,names):
                 old=paired.one(rows,group='old')
                 arrivals=paired.one(rows,group='new') if n>6 else dict(wins=0,losses=0,net=0)
                 assert int(old['net'])+int(arrivals['net'])==int(t['correct'])-int(ref['correct'])
-                if arm=='originals' and (not cyclic or n<=11) and (int(old['wins']) or int(old['losses']) or t['old']!=ref['old']):
+                if arm=='originals' and not residual and (not cyclic or n<=11) and (int(old['wins']) or int(old['losses']) or t['old']!=ref['old']):
                     raise ValueError('Original decisions changed')
                 if n==6:
                     continue
@@ -62,7 +70,7 @@ def audit(root,primary,names):
                 events.append(dict(rx=rx,classes=n,control=arm,old=delta('old'),new=delta('new'),
                     H=delta('H'),batch=delta('batch'),history=delta('history') if n>11 else None,
                     wins=int(arrivals['wins']),losses=int(arrivals['losses']),net=int(arrivals['net'])))
-                if cyclic:
+                if cyclic or residual:
                     events[-1].update(old_wins=int(old['wins']),old_losses=int(old['losses']),old_net=int(old['net']))
     final=paired.select(data['summary'],classes=26)
     def diff(k,arm):
@@ -79,8 +87,9 @@ def audit(root,primary,names):
 def build(root):
     primary=json.loads((root/'results/verdict.json').read_text(encoding='utf8'))['candidate']
     cyclic=primary=='order_mean'
-    names={'order_mean':ORDER,'native_refresh':NATIVE}[primary]
-    prefix='order' if cyclic else 'native'
+    residual=primary=='res_paired'
+    names={'res_paired':RESIDUAL,'order_mean':ORDER,'native_refresh':NATIVE}[primary]
+    prefix='residual' if residual else 'order' if cyclic else 'native'
     paired.main(root,extra_names=names)
     data,events,decision=audit(root,primary,names)
     paired.save(root/f'{prefix}_pairs.csv',events)
@@ -88,16 +97,31 @@ def build(root):
     template=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     if cyclic:
         template=template.replace('同一注册顺序','同一登记名单').replace('native_pairs.csv','order_pairs.csv')
+    if residual:
+        template=template.replace('native_pairs.csv','residual_pairs.csv')
+        template=template.replace('跨顺序分歧与未知设备','同包校正幅度与未知设备').replace('最初两期只有一个登记顺序，','')
     with (root/'comparison.html').open('x',encoding='utf8') as f:
         f.write(template.replace('__PANEL__',payload))
     with (root/f'{prefix}_decision.json').open('x',encoding='utf8') as f:
         json.dump(decision,f,ensure_ascii=False,indent=2)
         f.write('\n')
-    print('\n### R130 相对 R117 对新增类的改判\n' if cyclic else '\n### R125 相对 R117 的新增组内改判\n')
+    print('\n### '+primary+' 相对 R117 的新增类改判\n')
     print(paired.table(['接收机','在册数','新增变化','本批变化','历史变化','H 变化','纠正','误伤','净增'],
         [[r['rx'],r['classes'],*[paired.fmt(r[k],True) for k in ('new','batch','history','H')],
           r['wins'],r['losses'],r['net']] for r in events if r['control']=='originals']))
-    if cyclic:
+    if residual:
+        cost=paired.load(root,'costs')
+        print('\n### 同包回归的强度与开销\n')
+        print(paired.table(['接收机','类别','系数 α','支持残差下降 %','平均校正幅度','拟合秒数','单包毫秒','首选改变'],
+          [[r['rx'],r['classes'],paired.fmt(r['gain']),paired.fmt(100*float(r['reduction'])),
+            paired.fmt(r['movement']),paired.fmt(r['fit_s']),paired.fmt(1000*float(r['one_s'])),r['changed']] for r in cost]))
+        print('\n登记支持用于估计 α，残差下降反映拟合程度。计时只含缓存 R117 读出后的附加计算，单包按首条实测。')
+        print('\n### 单包校正幅度能否区分未知设备\n')
+        print(paired.table(['在册','指标','已知对未知 AUROC %','已知正确对错误 AUROC %','接收中已知对未知 AUROC %'],
+          [[r['classes'],MOVEMENT[r['measure']],*[paired.fmt(r[k]) if r[k] else '—' for k in
+            ('known_auc','correct_auc','accepted_auc')]] for r in data['uncertainty']]))
+        print('\n各指标只用于固定预测后的诊断。接收中一列仅统计 R135 提名通过 R182 的包。')
+    elif cyclic:
         print('\n变化单位为百分点。纠正和误伤只计累计新增，包含跨组改判。')
         print('\n### 轮换顺序的实际开销与判名变化\n')
         cost=paired.load(root,'costs')

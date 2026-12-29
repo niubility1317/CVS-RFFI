@@ -40,10 +40,16 @@ const avg=(rows,k)=>rows.reduce((v,x)=>v+ +x[k],0)/rows.length;
 function table(titles,rows){return '<table><thead><tr>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([k,...v])=>'<tr class="'+(method===k?'me':k===el('control').value?'ref':'')+'">'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function change(j){n=j;render()}
 function render(){const base=el('control').value;
-const cycle=method==='order_mean';
+const cycle=method==='order_mean',residual=method==='res_paired';
 if(cycle){
  el('explain').textContent='原六类位置固定，将已经登记的新设备每 5 类分为一组，依次轮换。每个分支重建同一 R117，按名称还原列序后，平均本包各分支的标准化分数。';
  el('methodNote').textContent='6、11、16、26 类分别有 1、1、2、4 个顺序。轮换数超出分支数时按实际顺序数取余。各项均不使用下一批设备。';
+}
+if(residual){
+ el('explain').textContent='先计算同包恢复前后的 PAMF 差分，在每个设备内去均值，拟合它与特征扰动的关系。用逐台留出的预测调整校正强度。分类时保持原六类与累计新增两组的最高分，只在组内竞争。';
+ el('methodNote').textContent='双路均值对照去掉差分回归。供体对照只改变参与域估计的设备，分类标签预算保持一致。';
+}
+if(cycle||residual){
  el('uncertSection').hidden=false;
  el('uncert').innerHTML=table(['指标','已知对未知 AUROC %','已知正确对错误 AUROC %','接收中已知对未知 AUROC %'],data.uncertainty.filter(r=>+r.classes===n).map(r=>['',data.terms[r.measure],...['known_auc','correct_auc','accepted_auc'].map(k=>r[k]?fmt(+r[k]):'—')]));
 }
@@ -51,7 +57,7 @@ el('stages').innerHTML=[6,11,16,26].map(m=>'<button class="'+(n===m?'active':'')
 const v=el('rx').value==='all'?data.summary:view(data.units),t=at(v,method),r=at(v,base),s=at(data.osr,method),b=at(data.osr,base);
 el('cards').innerHTML=[['旧类召回',t.old,r.old],['新增召回',t.new,r.new],['闭集 H',t.H,r.H],['开集正确接收',s.A,b.A]].map(([k,x,y])=>'<div class="item"><span>'+k+'</span><div class="big">'+fmt(x)+(x?'%':'')+'</div><span class="'+(x-y>=0?'good':'bad')+'">'+diff(x,y)+(x?' 个百分点':'')+'</span></div>').join('');
 el('closed').innerHTML=table(['方法','旧类','新增','本批','历史新增','H','宏 F1','旧损','最弱类','认对条数'],arms.map(a=>{let z=at(v,a);return [a,names[a],...['old','new','batch','history','H','f1','loss','floor'].map(k=>fmt(z[k])),z.correct]}));
-el('replacement').innerHTML=table(['步骤','累计新增 %','本批 %','历史新增 %','相对 R117 多认对','H %'],(cycle?['originals','rotate_1','rotate_2','rotate_3','rotate_half','order_median','order_within','order_direct','order_mean']:['originals','native_add','native_minus','native_six','native_raw','native_refresh','native_direct']).map(a=>{let z=at(v,a);return [a,names[a],fmt(z.new),fmt(z.batch),fmt(z.history),z.correct-at(v,'originals').correct,fmt(z.H)]}));
+el('replacement').innerHTML=table(['步骤','累计新增 %','本批 %','历史新增 %','相对 R117 多认对','H %'],(residual?['originals','res_direct','res_plain','res_anchor','res_free','res_new','res_paired']:cycle?['originals','rotate_1','rotate_2','rotate_3','rotate_half','order_median','order_within','order_direct','order_mean']:['originals','native_add','native_minus','native_six','native_raw','native_refresh','native_direct']).map(a=>{let z=at(v,a);return [a,names[a],fmt(z.new),fmt(z.batch),fmt(z.history),z.correct-at(v,'originals').correct,fmt(z.H)]}));
 const scenes=view(data.slices),tags=['高仰角郊区','中仰角郊区','低仰角郊区','高仰角城区','中仰角城区','低仰角城区'];
 el('scenes').innerHTML=tags.map((tag,i)=>{let val=a=>avg(scenes.filter(x=>x.arm===a&&+x.value===i),n===6?'old':'H'),y=val(base),z=val(method);return '<div>'+tag+'</div><div class="bars"><span style="width:'+y+'%"></span><span style="width:'+z+'%"></span></div><span>'+fmt(z)+' ('+diff(z,y)+')</span>'}).join('');
 el('insight').textContent='相对 '+names[base]+'，正确识别数变化 '+(t.correct-r.correct)+' 条。原六类被新增挤出 '+fmt(t.displacement)+' 个百分点。';
