@@ -214,8 +214,9 @@ def fit(reader,x,mode,row,out):
             history[-1].update(dict(zip(('episode_tau','real_penalty','proxy_penalty','unique_real',
                                          'unique_proxy','floor_penalty'),(floor_stats/36).tolist())))
         if floor in prefix.HEADS:
-            history[-1].update(dict(zip(('uniform_gap','rank_cost','proxy_max_probability','real_true_logit'),
-                                         (head_stats/36).tolist())))
+            names=(('keep_cost','cap_cost','proxy_p95','known_correct_p95') if floor in prefix.ODDS else
+                   ('uniform_gap','rank_cost','proxy_max_probability','real_true_logit'))
+            history[-1].update(dict(zip(names,(head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
         if paired:
@@ -230,7 +231,7 @@ def fit(reader,x,mode,row,out):
         if bank is not None:
             history[-1].update(virtual_loss=float(aux[0]/36),virtual_accuracy=float(aux[1]/36),
                                virtual_records=864)
-        if floor in ('samebase','headbase') and epoch==9:
+        if floor in prefix.MODES and row==prefix.parent(row) and epoch==9:
             prefix.save(out,reader,opt,sched,bank,history)
         print('STRICT_EPOCH',row,epoch+1,round(ce_mean,5),round(correct/seen,5),flush=True)
     if bank is not None:

@@ -2,6 +2,7 @@
 import numpy as np
 
 from .metrics import ranking
+from .prefix import ODDS
 from .source import require
 
 
@@ -23,6 +24,14 @@ def fit(x):
                                   for k,s in score_fields(x).items()})
 
 
+def reject_at_95(known,unknown,hit):
+    # A diagnostic ROC ordinate, never exported as a calibration threshold.
+    correct=np.sort(known[hit])
+    if not len(correct):
+        return None
+    return float((unknown<correct[len(correct)//20]).mean())
+
+
 def evaluate(x,trained,held,state):
     require(x.shape[:2]==(15,6) and x.shape[2] in (20,300)
             and sorted(trained+held)==list(range(6)) and len(held)==2,'Wrong source head evaluation')
@@ -37,7 +46,9 @@ def evaluate(x,trained,held,state):
             unseen=field[sel][:,held]
             tau=state['cutoffs'][key]
             auc,oscr,ccr=np.mean([ranking(a,b,c) for a,b,c in zip(known,unseen,ok)],axis=0)
-            part[key]=dict(auc=float(auc),oscr=float(oscr),ccr10=float(ccr),tau=tau,
+            rates=[reject_at_95(a,b,c) for a,b,c in zip(known,unseen,ok)]
+            r95=None if None in rates else float(np.mean(rates))
+            part[key]=dict(reject95=r95,auc=float(auc),oscr=float(oscr),ccr10=float(ccr),tau=tau,
                            C=float((known>=tau).mean()),R=float((unseen<tau).mean()),
                            A=float(((known>=tau)&ok).mean()),loss=float(((known<tau)&ok).mean()),
                            known_mean=float(known.mean()),unknown_mean=float(unseen.mean()))
@@ -49,6 +60,13 @@ def evaluate(x,trained,held,state):
     return output
 
 
+def log_odds(x,labels):
+    import torch
+    own=x.gather(1,labels[:,None]).squeeze(1)
+    mask=labels[:,None]==torch.arange(4,device=x.device)
+    return own-x.masked_fill(mask,-torch.inf).logsumexp(1)
+
+
 def penalty(logits,y,mode):
     import torch
     from torch.nn import functional as F
@@ -57,6 +75,14 @@ def penalty(logits,y,mode):
     truth=logits[:len(y)].gather(1,y[:,None])
     uniform=-F.log_softmax(virtual,dim=-1).mean()-np.log(4.)
     rank=F.softplus(1.+virtual.amax(-1)[None,:]-truth).mean()
+    if mode in ODDS:
+        edge=np.log(19.)
+        keep=F.softplus(edge-log_odds(logits[:len(y)],y)).mean()
+        cap=F.softplus(log_odds(virtual,virtual.argmax(1))-edge).mean()
+        raw={'oddsbase':None,'oddsreal':keep,'oddsflat':uniform,
+             'oddspair':keep+uniform,'oddscap':cap,'oddsboth':keep+cap}[mode]
+        return raw,torch.stack((keep,cap,(virtual.softmax(-1).amax(-1)>=.95).float().mean(),
+                                (logits[:len(y)].softmax(-1).gather(1,y[:,None])>=.95).float().mean())).detach()
     raw={'flathead':uniform,'flatjoint':uniform,'peakhead':rank,'peakjoint':rank,
          'headbase':None,'headneg':None}[mode]
     return raw,torch.stack((uniform,rank,virtual.softmax(-1).amax(-1).mean(),truth.mean())).detach()

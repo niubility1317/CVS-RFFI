@@ -5,13 +5,15 @@ import torch
 from .source import require, SEED
 
 SEPARATED=('samebase','samereal','oldneg','newneg','splitneg')
-HEADS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
+ODDS=('oddsbase','oddsreal','oddsflat','oddspair','oddscap','oddsboth')
+LOGITS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
+HEADS=LOGITS+ODDS
 MODES=SEPARATED+HEADS
 
 
 def parent(row):
     m,f=row.split('_')
-    return ('headbase_' if m in HEADS else 'samebase_')+f
+    return ('oddsbase_' if m in ODDS else 'headbase_' if m in LOGITS else 'samebase_')+f
 
 
 def ready(run,row):

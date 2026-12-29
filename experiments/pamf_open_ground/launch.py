@@ -60,7 +60,8 @@ def main():
     multirx = Path(sys.argv[1]).name=='pamf_transfer_18.json'
     anchored = Path(sys.argv[1]).name=='pamf_transfer_20.json'
     calibrate = anchored or Path(sys.argv[1]).name=='pamf_transfer_19.json'
-    head_test = Path(sys.argv[1]).name=='pamf_transfer_22.json'
+    odds = Path(sys.argv[1]).name=='pamf_transfer_23.json'
+    head_test = odds or Path(sys.argv[1]).name=='pamf_transfer_22.json'
     forked = head_test or Path(sys.argv[1]).name=='pamf_transfer_21.json'
     kin = forked or calibrate or multirx or grouped or pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
@@ -100,9 +101,12 @@ def main():
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
         if forked:
             from . import prefix
-            modes=prefix.HEADS if head_test else prefix.SEPARATED
+            modes=prefix.ODDS if odds else prefix.LOGITS if head_test else prefix.SEPARATED
             expected=[m+'_'+f for m in modes for f in ('hold01','hold23','hold45')]
-            if head_test:
+            if odds:
+                require((cfg['logit_weight'],cfg['confidence'],cfg['known_retention'])==(.025,.95,.95),
+                        'Wrong odds design')
+            elif head_test:
                 require((cfg['logit_weight'],cfg['rank_gap'],cfg['confidence'])==(.025,1.,.95),
                         'Wrong joint classifier design')
             require(cfg['proxy']=='kinrand' and cfg['ref_budget']==5 and

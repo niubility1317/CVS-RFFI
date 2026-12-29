@@ -479,7 +479,7 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
             b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
-            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead") else grad.norm()>0)
+            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead")+prefix.ODDS else grad.norm()>0)
         assert floor_loss(x,n,'floorlate',9)[0].item()==0.
         assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
         with pytest.raises(ValueError):
@@ -606,3 +606,31 @@ def test_proxy_logits_priors_and_teacher_free_gradients():
     assert (direct[:96].gather(1,y[:,None])<0).all() and (direct[96:]>0).all()
     assert head.penalty(logits,y,'headbase')[0] is None
     assert head.penalty(logits,y,'headneg')[0] is None
+
+
+def test_odds_protection_preserves_correct_label_and_caps_only_proxy():
+    from experiments.pamf_open_ground import head
+    torch.manual_seed(33)
+    z=torch.randn(120,4,requires_grad=True)
+    y=torch.arange(4).repeat(24)
+    torch.testing.assert_close(head.log_odds(z[:96],y).sigmoid(),
+                               z[:96].softmax(-1).gather(1,y[:,None]).ravel())
+    def loss(mode):
+        return head.penalty(z,y,mode)[0]
+    torch.testing.assert_close(loss('oddsflat'),loss('flathead'))
+    torch.testing.assert_close(loss('oddspair'),loss('oddsreal')+loss('oddsflat'))
+    torch.testing.assert_close(loss('oddsboth'),loss('oddsreal')+loss('oddscap'))
+    keep=torch.autograd.grad(loss('oddsreal'),z)[0]
+    cap=torch.autograd.grad(loss('oddscap'),z)[0]
+    assert keep[96:].norm()==0 and (keep[:96].gather(1,y[:,None])<0).all()
+    assert cap[:96].norm()==0 and (cap[96:].gather(1,z[96:].argmax(1)[:,None])>0).all()
+
+
+def test_reject_at_95_keeps_score_ties_and_excludes_wrong_knowns():
+    from experiments.pamf_open_ground.head import reject_at_95
+    known=np.array([-4.,0.,1.,1.]+[2.]*17)
+    hit=known>=0.
+    unknown=np.array([0.,.99,1.,1.2])
+    assert reject_at_95(known,unknown,hit)==.5
+    assert reject_at_95(known,unknown,known>10.) is None
+    assert reject_at_95(known[:20],unknown,hit[:20])==0.
