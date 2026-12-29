@@ -2576,3 +2576,9 @@ component_peak_verifier.Bank，版本 osr-concentrated-name-v1。主规则 commo
 [实现](../experiments/osr/group_risk_verifier.py) · [联测入口](../experiments/osr/aligned_group_risk.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md)
 
 group_risk_verifier.Bank，版本 osr-proposed-group-risk-v1。调用旧库 R88 对新获准支持提名，保存选中名与其他名的分组统计。主规则 group 在首次登记期用同批平均密度比校正 R215 余量。四期附加状态共 51512 字节。
+
+## R242　按库规模换算偏置与全库判别的硬约束
+
+[实现](../experiments/osr/group_transport_verifier.py) · [联测入口](../experiments/osr/aligned_group_transport.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/report.md)
+
+group_transport_verifier.Bank，版本 osr-transported-group-risk-v1。主规则 scaled 按原库规模和当前库规模保持选中名的份额与全库平均。附加文件合计 53040 字节。
