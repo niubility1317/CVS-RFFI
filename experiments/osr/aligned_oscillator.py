@@ -36,7 +36,8 @@ def fuse(control,raw):
     return np.concatenate((control,raw,*terms),axis=2)
 
 
-def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS,enrollment=None,adapter=None):
+def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS,enrollment=None,adapter=None,
+        fusion=fuse):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .aligned_predict import check_config
@@ -116,7 +117,7 @@ def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms
         start=perf_counter()
         raw=method.scores(current.model,x,err)
         mid=perf_counter()
-        result=np.concatenate((fuse(left,raw),fuse(right,raw)),axis=2)
+        result=np.concatenate((fusion(left,raw),fusion(right,raw)),axis=2)
         row.update(query_count=len(qid),source_read_s=start-tic,decision_s=perf_counter()-start,shared_s=mid-start)
         require(np.isfinite(result).all(),"Invalid blind evidence")
         with (dst/label).open("xb") as f:
