@@ -5,6 +5,7 @@ Only anonymous aggregate counts and device-weighted summaries leave this process
 """
 import json
 import sys
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 
@@ -136,11 +137,27 @@ def summarize(table, actual):
                 nominated_auc=float(actual_pair.mean()), retrieval=hit),actual_pair
 
 
+PAIRED_DRAWS=False
+
+
+@lru_cache(maxsize=72)
+def resampling_weights(size,side):
+    """One fixed 5,000-draw device sample per side and size, shared across contrasts."""
+    rng=np.random.default_rng([2026092701,size,side])
+    sample=rng.multinomial(size,np.ones(size)/size,5000)/size
+    sample.flags.writeable=False
+    return sample
+
+
 def bootstrap(diff,rng):
     """Resample identities separately on each side. Reuse paired scores for the contrast."""
     m,n=diff.shape
-    a=rng.multinomial(m,np.ones(m)/m,5000)/m
-    b=rng.multinomial(n,np.ones(n)/n,5000)/n
+    if PAIRED_DRAWS:
+        a=resampling_weights(m,0)
+        b=resampling_weights(n,1)
+    else:
+        a=rng.multinomial(m,np.ones(m)/m,5000)/m
+        b=rng.multinomial(n,np.ones(n)/n,5000)/n
     lo,hi=np.quantile(((a@diff)*b).sum(1),[.025,.975])
     return dict(delta=float(diff.mean()),lo=float(lo),hi=float(hi))
 
@@ -1314,6 +1331,16 @@ def panel_auc(y,n,s):
     i,a=np.unique(y[pos],return_inverse=True)
     j,b=np.unique(y[neg],return_inverse=True)
     assert len(i) and len(j)
+    if PAIRED_DRAWS:
+        # Count wins and ties against each negative device without allocating the full pair grid.
+        x,z=s[pos],s[neg]
+        counts=np.bincount(a)
+        values=np.empty((len(i),len(j)))
+        for k in range(len(j)):
+            other=np.sort(z[b==k])
+            twice=np.searchsorted(other,x)+np.searchsorted(other,x,side="right")
+            values[:,k]=np.bincount(a,weights=twice)/(2.*len(other)*counts)
+        return values
     cell=(a[:,None]*len(j)+b[None]).ravel()
     diff=s[pos,None]-s[None,neg]
     credit=(diff>0)+.5*(diff==0)
@@ -6321,6 +6348,9 @@ def main(run=RUN,*,flow=False):
 
 
 if __name__=="__main__":
+    if sys.argv[-1:]==["--paired-draws"]:
+        PAIRED_DRAWS=True
+        sys.argv.pop()
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
