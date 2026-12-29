@@ -30,6 +30,75 @@ def read(path):
                 for r in csv.DictReader(f)]
 
 
+def live_report(folder,html,table,readout,gates,labels,changes):
+    """Verify live timing and compare every paired endpoint with the frozen batch baseline."""
+    done=json.loads((folder/'complete.json').read_text(encoding='utf8'))
+    times=json.loads((folder/'timing.json').read_text(encoding='utf8'))
+    batch=read(folder/'results/batch_check.csv')
+    if done['status']!='BLIND' or not done['b1'] or done['packets']!=1728 or done['truth_read'] or done['query_fit']:
+        raise ValueError('Wrong single-packet evaluation')
+    if len(batch)!=len(readout) or {(r['verifier'],r['classes'],r['arm']) for r in batch}!=set(readout):
+        raise ValueError('Incomplete comparison')
+    for r in batch:
+        if not (r['count']==1728 and 0<=r['accepted_name_changes']<=r['name_changes']<=1728
+                and 0<=r['accept_changes']<=1728 and r['same_name_max_difference']>=0):
+            raise ValueError('Bad offline comparison')
+    latency=[]
+    sample=[]
+    for n in ORDER:
+        t=times[str(n)]
+        if t['paired_count']!=55 or t['fields']!=47 or min(t['early'],t['history'],t['reviewed'])<0:
+            raise ValueError('Unexpected single-packet timing sample')
+        if abs(sum(t[v]['mean_ms'] for v in ('frontend','classify','verify'))-t['total']['mean_ms'])>1.e-6:
+            raise ValueError('Timing means do not sum')
+        latency.append([n,*[f"{t[k]['p50_ms']:.2f}" for k in ('frontend','classify','verify','total')],
+                        f"{t['total']['p95_ms']:.2f}",f"{t['total']['mean_ms']:.2f}"])
+        a,b=(t[k]['p50_ms'] for k in ('legacy','paired_fast'))
+        sample.append([n,t['paired_count'],f"{a:.2f}",f"{b:.2f}",f"{a/b:.2f}",f"{t['max_error']:.3g}"])
+    def block(title,header,rows,note):
+        from html import escape
+        def row(cells,tag='td'):
+            return '<tr>'+''.join(f'<{tag}>{escape(str(x))}</{tag}>' for x in cells)+'</tr>'
+        element=('<section style="margin-top:14px"><h2>'+title+'</h2><div class="scroll"><table><thead>'+
+                 row(header,'th')+'</thead><tbody>'+''.join(map(row,rows))+'</tbody></table></div>'+
+                 '<p class="note">'+note+'</p></section>')
+        return element,'\n\n'.join(['### '+title,table(header,rows),note])
+    matched=[]
+    for tag in gates:
+        for n in ORDER:
+            items=[r for r in batch if r['verifier']==tag and r['classes']==n]
+            values=[int(sum(r[k] for r in items)) for k in ('name_changes','accept_changes','accepted_name_changes')]
+            maximum=max(r['same_name_max_difference'] for r in items)
+            matched.append([tag,n,f'{len(items)*1728:,}',*values,f'{maximum:.3g}'])
+    blocks=[
+        block('单包实测时延（ms）',['类别','前端 P50','分类 P50','核验 P50','合计 P50','合计 P95','合计均值'],latency,
+          'N607 同期有其他任务。每期 1,728 条，各包先加总前端、分类和核验，再取分位数。包含两种核验和七种交接，共用原始与恢复表示。未计入状态加载、磁盘读写、参考对比或评分。'),
+        block('相同输入的分类耗时对照',['类别','抽查数','原版 P50（ms）','共享计算 P50（ms）','中位数之比','最大数值差'],sample,
+          '每 32 条的第一条及末条各一次，核对全部 47 个输出字段。原版和共享计算使用相同的前端特征，只计分类。'),
+        block('逐条与 R122 批处理比较',['核验器','类别','决策次数','提名不同','接收不同','都接收且异名','同名分数最大差'],matched,
+          '每个核验器、每个阶段有 7 个方案，共用 1,728 条录波。提名不同包括最后被拒的结果。次数跨方案重复计算，不代表独立样本数。')]
+    page=html.replace('SCALR R111','SCALR R123 · 单包实测').replace("gates,'R214'","gates,'R220'")
+    page=page.replace('每期 1,728 条同包观测，按原阈值 0 逐名核验。各版本均使用 PAGR 主项。',
+                      '每条从同一段 256 点 IQ 开始，经过 PAGR、PAMF、SCALR 和拒识。切换核验器与提名方案，比较已知和未知。')
+    page=page.replace('<footer>',''.join(b[0] for b in blocks)+'<footer>').replace(
+        '<div class="foot">','<div class="foot"><a href="timing.json">计时</a><a href="results/batch_check.csv">批处理对照</a>')
+    parts=['## 单包联测','每阶段重复使用相同的 1,728 条、每身份 48 条。末轮已知 1,248 条、未知 480 条。双名通过换名按每个门限的实际提名计算 OSCR。所有方案在门限 0 决定是否接收。',
+           table(['核验器','26 类方案','已知接对','错名接收','未知误收','接对率 %','拒识率 %','OSCR %','净接对','增误收','减误收'],
+                 [[g,labels[k],*[int(r[f]) for f in ('true_accept','wrong_accept','false_accept')],
+                   *[f'{r[f]:.2f}' for f in ('A','R','OSCR')],int(d['gain']-d['lost']),int(d['fa_added']),int(d['fa_removed'])]
+                  for g in gates for k in labels for r,d in [(readout[g,26,k],changes[g,26,k,'raw'])]]),
+           '后三列相对相同核验器下的 R88 直通提名。严格核验要求共识名与原提名同时通过，选择加验只在 R114 两路分歧时要求同时通过。',
+           '### 保留 R88 接收时逐期换名的收益',
+           table(['核验器','类别','已知接对','纠正','误伤','净接对','未知误收','成员变化'],
+                 [[g,n,int(r['true_accept']),int(d['gain']),int(d['lost']),int(d['gain']-d['lost']),
+                   int(r['false_accept']),int(d['changed_known']+d['changed_unknown'])]
+                  for g in gates for n in ORDER for r,d in [(readout[g,n,'hold_consensus'],changes[g,n,'hold_consensus','raw'])]]),
+           *[b[1] for b in blocks]]
+    with (folder/'comparison.html').open('x',encoding='utf8') as f:
+        f.write(page)
+    return '\n\n'.join(parts)
+
+
 def build(folder):
     root=folder/'results'
     status=json.loads((root/'verdict.json').read_text(encoding='utf8'))
@@ -53,6 +122,13 @@ def build(folder):
                       hold_direct='保留 R88，双名通过用 R117 直通',hold_selective='保留 R116 选择加验，复核 R117 共识')
         controls.extend(['latest_agreement','latest_selective','latest_strict','hold_consensus'])
         anchors.update({"hold_consensus":"raw","hold_latest":"raw","hold_paired":"raw","hold_direct":"raw","hold_selective":"route_selective"})
+    live=status['policies']==7
+    if live:
+        gates=('R182','R220')
+        controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
+        labels={k:{**LABELS,**NEW,**ROSTER}[k] for k in controls}
+        labels['hold_consensus']='保留 R88，双名通过用 R116 共识'
+        anchors={'hold_consensus':'raw'}
     if status['status']!='SCORED' or status['rows']!=len(labels)*4*len(gates) or status['queries']!=1728:
         raise ValueError('Incomplete replay')
     data={k:read(root/(k+'.csv')) for k in ('summary','changes','trace','roles')}
@@ -93,11 +169,13 @@ def build(folder):
                     raise ValueError('Fixed unknown set changed')
     html=Path(__file__).with_suffix('.html').read_text(encoding='utf8')
     packed=json.dumps(dict(labels=labels,controls=controls,gates=gates,**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
-    with (folder/'comparison.html').open('x',encoding='utf8') as f:
-        f.write(html.replace('SCALR R111','SCALR R122' if extended else 'SCALR R119' if newest else 'SCALR R116' if later else 'SCALR R111').replace('__DATA__',packed))
     def table(headers,rows):
         return '\n'.join('| '+' | '.join(str(v) for v in r)+' |' for r in
                            [headers,['---']+['---:']*(len(headers)-1),*rows])
+    if live:
+        return live_report(folder,html.replace('__DATA__',packed),table,result,gates,labels,changes)
+    with (folder/'comparison.html').open('x',encoding='utf8') as f:
+        f.write(html.replace('SCALR R111','SCALR R122' if extended else 'SCALR R119' if newest else 'SCALR R116' if later else 'SCALR R111').replace('__DATA__',packed))
     parts=['## 四套验证器的配对结果','',
            '每期使用同一批物理包，每个身份 48 条。末轮已知 1,248 条，永久未知 480 条。表中正确接收和错名只统计已知。A 为被正确识别且接收的已知比例，R 为未知被拒比例。各验证器均使用自己的 PAGR 主列与原有零门限。','',
            table(['验证器','26 类提名与验证','已知接对','已知错名接收','误收未知','A（%）','R（%）','AUROC（%）','OSCR（%）','A@10（%）'],
