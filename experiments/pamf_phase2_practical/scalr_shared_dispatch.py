@@ -65,13 +65,13 @@ def capacity(shared, gpu, own, *, own_file='SCALR.json'):
     return free-reserve
 
 
-def launch(config, *, module=MODULE, verify_rows=verify, live_queue=False):
+def launch(config, *, module=MODULE, verify_rows=verify, live_queue=False, native_queue=False):
     import fcntl
     cfg, rt, root = context(config)
     root.mkdir(exist_ok=False)
     shared = Path(rt['project'])/'runtime'/'phase2_gpu'
     shared.mkdir(parents=True, exist_ok=True)
-    queue = shared/('SCALR-live.json' if live_queue else 'SCALR.json')
+    queue = shared/('SCALR-native.json' if native_queue else 'SCALR-live.json' if live_queue else 'SCALR.json')
     if queue.exists():
         old = read(queue)
         require(not old['reservations'] and not old['ready'], 'Outstanding SCALR queue')
