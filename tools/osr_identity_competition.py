@@ -20,6 +20,7 @@ COHORT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r137"
 BIVARIATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r138"
 SELECTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r139"
 READOUT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r140"
+ALTERNATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r141"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -444,6 +445,85 @@ def proxy_diagnostics(n,days,table,arms,rule,y,p,proposal="proxy_pair"):
                        correct_center=float(hard[i,y[i]].mean()) if label!="unknown" else None)
 
 
+def alternative_audit(n,y,days,frames,arms,pairs,out):
+    """Freeze nominations. Condition on mistakes without rebalancing TX after selection."""
+    table,actual,_,p=frames[n]
+    baseline=arms.index("locked_conditional")
+    rng=np.random.default_rng(141+n)
+    for name in ("locked_confirmed","locked_uniform","locked_displaced","current_confirmed"):
+        arm=arms.index(name)
+        s=table[:,:,arm]
+        assert np.all(s>=table[:,:,baseline])
+        added=(actual[:,arm]>=0)&(actual[:,baseline]<0)
+        k=SIZES.index(n)
+        count=reopened=0
+        if k:
+            before=frames[SIZES[k-1]][0][:,:,arm]
+            now=s[:,:before.shape[1]]
+            count=now.size
+            reopened=int(((before<0)&(now>=0)).sum())
+            if name.startswith("locked_"):
+                assert np.all(now<=before)
+        out["changes"].append(dict(n=n,arm=name,added_hit=int((added&(y==p)).sum()),
+              added_miss=int((added&(y<n)&(y!=p)).sum()),added_unknown=int((added&(y>=n)).sum()),
+              retained=int((actual[:,baseline]>=0).sum()),checked=count,reopened=reopened))
+    for key,ix in (("all",np.concatenate(days,axis=1)),("first",days[0]),("second",days[1])):
+        enrolled=ix[:n]
+        missed=p[enrolled]!=y[enrolled]
+        rows=enrolled[missed]
+        if not len(rows):
+            continue
+        for arm in ("conditional","raw_local","restored_local","joint_name"):
+            scores=table[rows,:,arms.index(arm)].copy()
+            j=np.arange(len(scores))
+            scores[j,p[rows]]=-np.inf
+            truth=scores[j,y[rows]]
+            top=scores==scores.max(1,keepdims=True)
+            correct=top[j,y[rows]]/top.sum(1)
+            opened=(actual[rows,arms.index("locked_confirmed")]>=0)&(actual[rows,baseline]<0)
+            out["alternatives"].append(dict(n=n,days=key,arm=arm,misses=len(rows),
+                 top=float(correct.mean()),rank=float(1+(scores>truth[:,None]).sum(1).mean()),
+                 opened=int(opened.sum()),opened_correct=float(correct[opened].sum())))
+        # Each TX keeps its number of misses, including zero, during paired resampling.
+        counts=missed.sum(1)
+        a=rng.multinomial(n,np.full(n,1./n),5000)
+        b=rng.multinomial(36-n,np.full(36-n,1./(36-n)),5000)/(36-n)
+        mass=a@counts
+        def matrix(name):
+            s=actual[:,arms.index(name)]
+            diff=s[rows,None,None]-s[ix[n:]][None,:,:]
+            ranks=((diff>0)+.5*(diff==0)).mean(2)
+            accum=np.zeros((n,36-n))
+            np.add.at(accum,y[rows],ranks)
+            return accum
+        matrices={k:matrix(k) for pair in pairs for k in pair}
+        for left,right in pairs:
+            v,w=matrices[left],matrices[right]
+            delta=((a@(v-w))*b).sum(1)
+            lo,hi=np.quantile(delta[mass>0]/mass[mass>0],[.025,.975])
+            to_auc=lambda g:float(g.sum(0).mean()/len(rows))
+            out["miss_pairs"].append(dict(n=n,days=key,arm=left,control=right,misses=len(rows),
+                   auc=to_auc(v),reference=to_auc(w),delta=to_auc(v-w),lo=float(lo),hi=float(hi),
+                   draws=int((mass>0).sum())))
+    # Attribute changes in tie-aware ordering to pairs with and without new admissions.
+    def pairwise(s):
+        d=s[y<n,None]-s[y>=n][None,:]
+        return (d>0)+.5*(d==0)
+    s=actual[:,baseline]
+    for key in ("locked_confirmed","locked_uniform","locked_displaced","current_confirmed"):
+        z=actual[:,arms.index(key)]
+        diff=pairwise(z)-pairwise(s)
+        added=(z>=0)&(s<0)
+        for kind,mask in (("hit",p[y<n]==y[y<n]),("miss",p[y<n]!=y[y<n])):
+            for left in (False,True):
+                for right in (False,True):
+                    use=np.ix_(mask&(added[y<n]==left),added[y>=n]==right)
+                    changes=diff[use]
+                    out["rank_shift"].append(dict(n=n,arm=key,kind=kind,added_known=left,
+                       added_unknown=right,comparisons=int(changes.size),net=float(changes.sum()),
+                       contribution=float(changes.sum()/diff.size)))
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -543,6 +623,14 @@ def main(run=RUN):
                ("locked_linear","locked_conditional"),("locked_linear","locked_utility"),
                ("locked_linear","locked_linear_pair"),("locked_linear","locked_linear_three"),
                ("locked_linear","locked_linear_restored"),("locked_readout_qda","locked_utility"))
+    if run==ALTERNATE:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],changes=[],
+                       alternatives=[],miss_pairs=[],rank_shift=[])
+        pairs=(("confirmed","uniform"),("confirmed","displaced"),("confirmed","raw_select"),
+               ("confirmed","restored_select"),("confirmed","peak"),("confirmed","joint"),
+               ("locked_confirmed","locked_conditional"),("locked_uniform","locked_conditional"),
+               ("locked_displaced","locked_conditional"),("locked_confirmed","locked_uniform"),
+               ("locked_confirmed","locked_displaced"),("locked_confirmed","current_confirmed"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -591,8 +679,11 @@ def main(run=RUN):
                 modes=status["costs"]["osr"]["modes"]
                 outcome["fluctuations"].extend(fluctuations(n,days,table,arms,modes,f["rules"][-1]))
                 outcome["cofluctuation"].extend(cofluctuation(n,days,table,arms,modes,f["rules"][-1]))
-        if run in (DIRECTIONAL,COHORT):
-            outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
+        if run in (DIRECTIONAL,COHORT,ALTERNATE):
+            if run==ALTERNATE:
+                alternative_audit(n,y,days,frames,arms,pairs,outcome)
+            else:
+                outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
         if run==BIVARIATE:
@@ -616,7 +707,7 @@ def main(run=RUN):
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms,
                                         baseline=original_contrast(n,ids,names,nominated)))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT,BIVARIATE,SELECTION,READOUT,ALTERNATE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -625,5 +716,5 @@ def main(run=RUN):
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
            ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT,
-           ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT}
+           ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
