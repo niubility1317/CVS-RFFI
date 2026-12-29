@@ -1,12 +1,15 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
     root=BASE/SIDE
     smoke=["smoke-"+SIDE+"-ALL"]
     yield "smoke",SIDE,"ALL",[],root/"smoke.json"
-    if PERIODIC:
+    if RXSCORE:
+        arms=RX_ARMS
+        freeze="smoke"
+    elif PERIODIC:
         arms=RX_ARMS if RXOUT else PERIODIC_ARMS
         fits=arms[:6] if RXOUT else arms[:3]
         yield "cycle",SIDE,"NEXT",smoke,BASE/f"cycle{CYCLE+1}"/SIDE/"complete.json"
@@ -34,14 +37,18 @@ def matrix():
             yield "fit",SIDE,"GATES",deps,root/"selected.json"
             freeze="fit"
     for v in VIEWS:
-        yield "predict",SIDE,v,[freeze+"-"+SIDE+"-GATES"],root/(v+".json")
+        deps=smoke if RXSCORE else [freeze+"-"+SIDE+"-GATES"]
+        yield "predict",SIDE,v,deps,root/(v+".json")
     yield "merge",SIDE,"ALL",["predict-"+SIDE+"-"+v for v in VIEWS],root/"merged.json"
     for a in arms:
         yield "score",SIDE,a,["merge-"+SIDE+"-ALL"],root/a/"scored.json"
 
 
 def execute(stage,arm):
-    if PERIODIC and stage in ("smoke","fit","validate"):
+    if RXSCORE and stage=="smoke":
+        from receiver_inference import smoke
+        smoke()
+    elif PERIODIC and stage in ("smoke","fit","validate"):
         if RXOUT:
             from receiver_fit import smoke,fit,validate_all
         else:

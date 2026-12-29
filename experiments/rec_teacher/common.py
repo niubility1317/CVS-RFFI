@@ -29,7 +29,8 @@ CONSENSUS_ARMS=("FPR","OPR","COH","CAG","REAL","SAFE")
 if CONSENSUS:
     PREVIOUS=f"20261229-phase1-pagr-carrier-{SIDE}-m6-r01"
     RUN=f"20261229-phase1-pagr-consensus-{SIDE}-m6-r01"
-RXOUT=os.environ.get("REC_STAGE")=="rxout"
+RXSCORE=os.environ.get("REC_STAGE")=="rxscore"
+RXOUT=RXSCORE or os.environ.get("REC_STAGE")=="rxout"
 RX_ARMS=("FULL","XA","XB","XC","XD","XE","MEAN","GLOBAL","LOCAL","GAIN")
 PERIODIC=RXOUT or os.environ.get("REC_STAGE")=="periodic"
 PERIODIC_ARMS=("RPA","PEER","GAIN","CMX","CAG","SAFE")
@@ -41,6 +42,13 @@ if RXOUT:
     PREVIOUS=f"20261229-phase1-pagr-periodic-{SIDE}-m6-r01"
     RUN=f"20261230-phase1-pagr-rxout-{SIDE}-m10-r02"
     CYCLE=8
+    RX_SOURCE=RUN
+    if RXSCORE:
+        if SIDE!="lora":
+            raise ValueError("wrong continuation side")
+        RUN="20261230-phase1-pagr-rxout-lora-m10-r03"
+else:
+    RX_SOURCE=None
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"

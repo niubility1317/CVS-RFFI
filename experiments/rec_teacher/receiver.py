@@ -2,7 +2,7 @@
 import torch
 from torch.nn import functional as F
 
-from common import (BASE, BATCHES, CYCLE, N, RUN, RXOUT, RX_ARMS, SIDE, VIEWS, check,
+from common import (BASE, BATCHES, CYCLE, N, RUN, RXOUT, RX_SOURCE, RX_ARMS, SIDE, VIEWS, check,
                     read, reader_api, save)
 from inherited import PARENTS, foundation, rms
 from periodic import Field, real_gain, stages
@@ -71,7 +71,7 @@ class Portfolio:
 
 def check_state(d,arm):
     check(RXOUT and (d["run"],d["side"],d["cycle"],d["parent"],d["arm"],d["step"])==
-          (RUN,SIDE,CYCLE,str(PARENTS[SIDE]/"final.pt"),arm,6*BATCHES[SIDE]),"invalid field source")
+          (RX_SOURCE,SIDE,CYCLE,str(PARENTS[SIDE]/"final.pt"),arm,6*BATCHES[SIDE]),"invalid field source")
     check(tuple(d["fields"])==members(arm),"wrong ensemble members")
     for k in members(arm):
         skipped=omitted(k)
