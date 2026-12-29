@@ -16,6 +16,12 @@ MODULE='experiments.pamf_phase2_practical.scalr_live_run'
 
 
 def check(cfg):
+    if cfg['solver']=='phase_handoff':
+        cached=read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cached_handoff_20261230.json')
+        require(cached['solver']=='cached_handoff' and cfg['run_id']!=cached['run_id'] and
+                cfg==dict(cached,run_id=cfg['run_id'],solver='phase_handoff',backcheck=cached['run_id']),
+                'Different phase-batch input or policy')
+        return check(cached)
     if cfg['solver']=='cached_handoff':
         live=read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_live_handoff_20261230.json')
         require(live['solver']=='live_handoff' and cfg['run_id']!=live['run_id']
@@ -60,22 +66,34 @@ def predict(cfg,rt,root):
     require(plan['capsule']==u['capsule_id'] and plan['recovery_run']==cfg['aligned']
             and plan['aligned_run']==cfg['reference'] and plan['seed']==cfg['seed'] and
             plan['classifier']=='R88' and plan['recipe']==cfg['recipe'],'Mismatched verifier inputs')
-    front=Frontend.load(cfg,rt)
+    packed=cfg['solver']=='phase_handoff'
+    if packed:
+        from .scalr_packed_pair import PhaseFrontend
+        front=PhaseFrontend.load(cfg,rt)
+    else:
+        front=Frontend.load(cfg,rt)
     probe=np.random.default_rng(712).normal(size=(2,256)).astype('float32')
-    payload=front.extract(probe)
+    if packed:
+        payload,diff=front.timed(probe,reference=True)
+        require(max(diff['mapped'],diff['verifier'])<.001,'Different feature space after packing')
+        print('PACKED_PROBE_PASS',diff['mapped'],diff['verifier'],flush=True)
+    else:
+        payload=front.extract(probe)
+    tolerance=.0005 if packed else 1.e-6
     baseline=dual.mapped(front.reader,front.bridge,front.net,front.columns,probe[None],1)
     for orig,new in zip(baseline,payload[0],strict=True):
-        require(set(orig)==set(new) and all(np.allclose(orig[k],new[k],atol=1.e-6,rtol=1.e-6) for k in orig),
+        require(set(orig)==set(new) and all(np.allclose(orig[k],new[k],atol=tolerance,rtol=tolerance) for k in orig),
                 'PAMF features changed in shared extraction')
     print('SHARED_PAMF_SMOKE_PASS',flush=True)
     states={}
     times={}
     cached=cfg['solver']=='cached_handoff'
+    front_times=[]
     references={}
     logits={n:[] for n in cfg['sessions']}
     for n in cfg['sessions']:
         start=perf_counter()
-        snapshot=Snapshot.load(front,cfg,home,n,cached=cached)
+        snapshot=Snapshot.load(front,cfg,home,n,cached=cached or packed)
         elapsed=perf_counter()-start
         result,item,table,_,_=snapshot.evaluate(payload)
         error=compare_outputs(candidates(snapshot.classifier.registration,*payload[0]),item)
@@ -108,9 +126,14 @@ def predict(cfg,rt,root):
     out.mkdir()
     rows={(g,n):[] for n in states for g in cfg['verifiers']}
     for i,iq in enumerate(records):
-        tick=perf_counter()
-        payload=front.extract(iq)
-        extraction=perf_counter()-tick
+        if packed:
+            payload,profile=front.timed(iq,reference=True,serial_first=i%2==0)
+            extraction=profile['recovery']+profile['packed']
+            front_times.append(profile)
+        else:
+            tick=perf_counter()
+            payload=front.extract(iq)
+            extraction=perf_counter()-tick
         for n,state in states.items():
             # Alternate execution order. Reference and cached classifier use the same packet and features.
             if cached and i%2==0:
@@ -126,7 +149,7 @@ def predict(cfg,rt,root):
             t['early']+=int(item['initial_vote']>=0)
             t['history']+=int(item['prior_vote']>=0)
             t['reviewed']+=int(item['replayed'])
-            if cached:
+            if cached or packed:
                 logits[n].append([item[k] for k in ('raw','direct','scores')])
             if cached or i%32==0 or i==len(records)-1:
                 if not cached or i%2:
@@ -146,7 +169,7 @@ def predict(cfg,rt,root):
     for (tag,n),trace in rows.items():
         data=np.asarray(trace)
         state=states[n]
-        extra={'class_scores':np.asarray(logits[n]).transpose(1,0,2)} if cached and tag=='R220' else {}
+        extra={'class_scores':np.asarray(logits[n]).transpose(1,0,2)} if (cached or packed) and tag=='R220' else {}
         with (out/f'{tag}-{n+6}.npz').open('xb') as f:
             np.savez_compressed(f,ids=ids,sid=state.sid,names=state.verifier.names,policies=POLICIES,
                                 winners=data[:,:,0].T.astype(np.int64),scores=data[:,:,1].T,**extra)
@@ -156,6 +179,17 @@ def predict(cfg,rt,root):
     for t in times.values():
         t['total']=np.sum([t[k] for k in ('frontend','classify','verify')],axis=0)
         t['paired_count']=len(t['legacy'])
+        if packed:
+            require(len(front_times)==len(ids),'Missing paired front-end measurements')
+            serial=np.asarray([profile['serial'] for profile in front_times])
+            combined=np.asarray([profile['packed'] for profile in front_times])
+            recovery=np.asarray([profile['recovery'] for profile in front_times])
+            t['phase_batch']=dict(count=len(serial),recovery=quantiles(recovery),
+                    serial=quantiles(serial),packed=quantiles(combined),serial_front=quantiles(serial+recovery),
+                    serial_total=quantiles(serial+recovery+t['classify']+t['verify']),
+                    faster_packets=int((combined<serial).sum()),
+                    max_scatter=max(p['mapped'] for p in front_times),
+                    max_verifier=max(p['verifier'] for p in front_times))
         if cached:
             require(t['paired_count']==len(ids),'Every packet must be compared')
             t['reference_total']=quantiles(np.sum([t[k] for k in ('frontend','legacy','verify')],axis=0))
@@ -184,7 +218,7 @@ def verify(cfg,rt,root):
                         and list(f['policies'])==cfg['arms'] and p.shape==s.shape==(len(POLICIES),len(ids))
                         and ((p>=0)&(p<n+6)).all() and np.isfinite(s).all(),'Invalid joint result')
                 require(np.array_equal(s[0],s[-1]),'Changed original membership score')
-                if cfg['solver']=='cached_handoff' and gate=='R220':
+                if cfg['solver'] in ('cached_handoff','phase_handoff') and gate=='R220':
                     z=f['class_scores']
                     require(z.shape==(3,len(ids),n+6) and np.isfinite(z).all(),'Missing classification geometry')
 

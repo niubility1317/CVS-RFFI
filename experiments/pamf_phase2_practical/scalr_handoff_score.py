@@ -76,7 +76,7 @@ def score(cfg,root):
     out.mkdir()
     scores,roles,deltas,trace,slices=[],[],[],[],[]
     geometry=[]
-    if cfg['solver'] in ('live_handoff','cached_handoff'):
+    if cfg['solver'] in ('live_handoff','cached_handoff','phase_handoff'):
         controls=['raw','orig_direct','originals','route_agreement','route_strict','route_selective']
     else:
         controls=['raw','guarded','background','bg_direct']
@@ -98,7 +98,7 @@ def score(cfg,root):
                 rows=[refs[i] for i in f['ids']]
                 y=np.array([r['y'] for r in rows])
                 p,s=dict(zip(f['policies'],f['winners'],strict=True)),dict(zip(f['policies'],f['scores'],strict=True))
-                if cfg['solver']=='cached_handoff' and tag=='R220':
+                if cfg['solver'] in ('cached_handoff','phase_handoff') and tag=='R220':
                     record=dict(zip(('raw','orig_direct','originals'),f['class_scores'],strict=True))
                     geometry.extend(separation_scores(y,f['names'],record,p))
             known=y<size
@@ -156,7 +156,7 @@ def score(cfg,root):
     for key,records in [('summary',scores),('roles',roles),('changes',deltas),('trace',trace),('slices',slices)]:
         csv_file(out,key+'.csv',records)
     require(len(scores)==len(cfg['arms'])*len(cfg['sessions'])*len(cfg['verifiers']),'Wrong panel size')
-    if cfg['solver']=='cached_handoff':
+    if cfg['solver'] in ('cached_handoff','phase_handoff'):
         require(len(geometry)==45,'Incomplete registered class separation report')
         csv_file(out,'separation.csv',geometry)
     write(out/'verdict.json',dict(status='SCORED',rows=len(scores),stages=len(cfg['sessions']),

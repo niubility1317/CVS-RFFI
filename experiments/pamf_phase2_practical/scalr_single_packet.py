@@ -39,17 +39,24 @@ class Frontend:
         return cls(reader,bridge,net,cols)
 
     def extract(self,received):
-        from experiments.osr import aligned_pagr as gate
-        from experiments.osr.gallery import views
         require(received.shape==(2,256) and received.dtype==np.float32 and np.isfinite(received).all(),
                 'Expected one aligned WiSig packet')
         iq=received[None]
         rec=restore(self.net,iq,1)
+        return self.project_pair(iq,rec)
+
+    def project_pair(self,iq,rec,prepared=None):
+        from experiments.osr import aligned_pagr as gate
+        from experiments.osr.gallery import views
         branches={}
         native=[]
         def encode(x,restored):
             require(restored not in branches,'Repeated PAMF branch')
-            f,extra=gate.parent.encode(self.reader,x,'cuda:0',1)
+            if prepared is None:
+                f,extra=gate.parent.encode(self.reader,x,'cuda:0',1)
+            else:
+                require(np.array_equal(x,rec if restored else iq),'Incorrect phase/readout association')
+                f,extra=prepared[int(restored)]
             # SCALR uses the source reference mapping on both PAMF paths.
             mapped=self.bridge.transform(f,restored=False,old_columns=self.columns)
             branches[restored]=dict(mapped,observed_iq=iq)

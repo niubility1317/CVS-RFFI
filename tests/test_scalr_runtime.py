@@ -129,3 +129,54 @@ def test_cache_keeps_the_exact_reference_and_uses_lexical_ties_in_separation():
     assert table['known']['top1']==1 and table['unknown']['top1'] is None
     with pytest.raises(ValueError):
         list(separation_scores(y,names,{'raw':z},{'raw':z.argmax(1)}))
+
+
+def test_phase_batch_rejects_extra_packets_and_mixed_sources(monkeypatch):
+    from types import SimpleNamespace
+    import sys
+    from experiments.pamf_phase2_practical import scalr_packed_pair as packed
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_phase_batch_20261230.json').read_text())
+    job.check(cfg)
+    for key in ('aligned','recipe','backcheck','source','units','verifiers','gate'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{key:'other'}))
+    monkeypatch.setitem(sys.modules,'experiments.osr',SimpleNamespace(six_response=None))
+    iq=np.ones((1,2,256),dtype=np.float32)
+    with pytest.raises(ValueError,match='single paired'):
+        packed.paired_readout(None,np.repeat(iq,2,axis=0),iq)
+    with pytest.raises(ValueError,match='single paired'):
+        packed.paired_readout(None,iq,iq.astype(float))
+    probe=packed.PhaseFrontend(None,None,None,None)
+    with pytest.raises(ValueError,match='one aligned'):
+        probe.extract(iq)
+
+
+def test_packed_views_preserve_route_order_and_four_phase_logits(monkeypatch):
+    from types import SimpleNamespace
+    import sys
+    import torch
+    from experiments.pamf_phase2_practical import scalr_packed_pair as packed
+    x=torch.nn.Identity()
+    y=torch.nn.Identity()
+    reader=SimpleNamespace(core=SimpleNamespace(id_backbone=SimpleNamespace(t1=x,pa_b2=y)))
+    calls=[]
+    def capture(_,v):
+        calls.append(tuple(v.shape))
+        signal=x(v[:,0,:1])
+        recovered=y(v[:,1,:1])
+        return {'test':signal},torch.cat((signal,recovered),dim=1)
+    hooks=SimpleNamespace(patch=SimpleNamespace(combined=lambda a,b:torch.cat((a,b,a,b),dim=1)),
+                          reduce_views=lambda v:v.mean(0),branch=SimpleNamespace(WIDTH=1),WIDTH=1)
+    monkeypatch.setitem(sys.modules,'experiments.osr',SimpleNamespace(six_response=hooks))
+    monkeypatch.setattr(packed.phase_orbit,'capture',capture)
+    monkeypatch.setattr(packed.phase_orbit,'ensemble_moments',
+                        lambda f:dict(test=np.stack([g['test'] for g in f],axis=1)))
+    iq=np.random.default_rng(52).normal(size=(2,2,256)).astype('f')
+    out=packed.paired_readout(reader,iq[:1],iq[1:],'cpu')
+    assert calls==[(16,2,256)]
+    assert not x._forward_hooks and not y._forward_hooks
+    for j,(view,extra) in enumerate(out):
+        phases=np.stack([packed.phase_orbit.rotate_eighth(iq[j:j+1],k) for k in range(8)],axis=1)
+        np.testing.assert_array_equal(view['test'],phases[:,:,0,:1])
+        np.testing.assert_array_equal(view['teacher_phase_logits'],phases[:,::2,:,0])
+        assert extra.shape==(1,4)
