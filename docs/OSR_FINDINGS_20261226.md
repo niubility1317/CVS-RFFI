@@ -1,5 +1,7 @@
 # 开放注册中的身份验证和动态边界
 
+[12 月 30 日阶段交接](OSR_HANDOFF_20261230.md) · [提名分组与 AUROC](osr_flow/coverage.html) · [四期轨迹与工作点](osr_flow/trajectory.html)
+
 [开集拒识流程图和交互演示](osr_flow/index.html) · [矢量流程图](osr_flow/flow.svg)
 
 本阶段定位 **26 类下“已知但提名错误”与“未注册”的混淆**，并检验在同条查询上限制注册后新增误收的办法。当前 [独立拒识器](OSR_STANDALONE_20261226.md) 保留无提名判定，从 r89 起另提供按设备名验证的入口，先独立冻结每台设备的分数，再按提名选择。域适应与注册现用 SCALR R88。[R88 配对联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)单列。此前的 R17B、R42 与 R20 均保留原始版本。结论来自已曝光的单接收机开发面板。P0 仍未通过。
@@ -1976,7 +1978,7 @@ PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%
 
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/compare.html) · [实际旧库提名](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/results/vote_training.csv) · [条件比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/results/new_names.csv)
 
-PAGR 四期 AUROC 为 83.56%、79.22%、75.76%、74.68%，历史 DURA 为 80.27%、75.91%、73.33%、73.91%。第三批新设备在登记前被旧库提名的名字和其余名字平均方向密度比分别为 22.98、0.42。同批校正减少部分误收，末轮新提名组独立 AUROC 为 88.18%，全库未知拒识仍只有 50.63%。
+PAGR 四期 AUROC 为 83.56%、79.22%、75.75%、74.68%，历史 DURA 为 80.27%、75.91%、73.33%、73.91%。第三批新设备在登记前被旧库提名的名字和其余名字平均方向密度比分别为 22.98、0.42。同批校正减少部分误收，末轮新提名组独立 AUROC 为 88.18%，全库未知拒识仍只有 50.63%。
 
 ## R242　按库规模换算偏置与全库判别的硬约束
 

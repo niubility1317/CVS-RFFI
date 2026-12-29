@@ -1,6 +1,6 @@
 # 独立拒识模块与 R88 开集联测
 
-[R237 单包加速](#osr-r237) · [R230 同包联测入口](#osr-r230) · [独立拒识接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
+[R243 精简状态](#osr-compact-revision) · [R237 单包加速](#osr-r237) · [R230 同包联测入口](#osr-r230) · [独立拒识接口与登记状态](#osr-r220) · [同名约束及 95% 上限](osr_flow/temporal.html)
 
 **恢复器可替换。** 见 [通用判定接口](#osr-portable) 和 [同一算法的两种前端对照](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r161/report.md)。更换特征前端时按版本重新建立登记状态。
 
@@ -2588,3 +2588,67 @@ group_transport_verifier.Bank，版本 osr-transported-group-risk-v1。主规则
 [实现](../experiments/osr/delayed_group_verifier.py) · [联测入口](../experiments/osr/aligned_delayed_group.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md)
 
 delayed_group_verifier.Bank，版本 osr-delayed-cohort-v1。首次登记时使用 R242，下一批批准后，用旧模型对新增设备的匹配情况修订一次。单包 verify_one 读取出生期的同包测量向量与当前已授权历史表。首次和单次修订之后均对照整表重建。四期附加状态 55680 字节。
+
+<a id="osr-compact-revision"></a>
+
+## R243　仅保留主规则的增量校准状态
+
+[精简实现](../experiments/osr/compact_revision.py) · [合成与登记回放测试](../tests/test_osr_compact_revision.py) · [CPU 核验工具](../tools/osr_check_compact_revision.py) · [原始规则](../experiments/osr/delayed_group_verifier.py) · [实测报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md) · [大小与误差](osr_flow/compact_verification.json)
+
+这是 R243 主规则的等价精简实现，代码提交 `a02e1d95e1`。请在包含该提交的工作树中使用。先加载 R215 的当前登记余量和 R88 的有序名字表。OSR 接收当前 R88 的提名，选取这个名字首次入库时的前缀。同一个接收包在该前缀上的 `raw_scores` 是附加判据需要的唯一打分向量。提名仍然是当前 R88 给出的名字。用户若更换恢复器，仅依赖 R88 原始路的部分无需按恢复器名字改变公式。基础余量与读出空间要按版本对应建立。
+
+### 读取原始快照
+
+```python
+from pathlib import Path
+import json
+from experiments.osr.compact_revision import Snapshot
+
+cfg = json.loads(Path("configs/osr_aligned_243.json").read_text("utf-8"))
+space = cfg["capsule"] + "|" + cfg["classifier_ref"] + "|" + cfg["r88_commit"]
+n = len(names)
+snapshot = Snapshot.from_full(
+    project / "runs" / cfg["run_id"] / "osr" / f"state-{n}.npz",
+    names, support_ids, space=space, split=cfg["splits"][cfg["stages"].index(n)]
+)
+```
+
+`project` 是 N607 项目根目录的 Path。默认路径为 `/home/szu2070436088/2510044040/CV-SincNet`。这里的 names 和 support_ids 来自该期已核对的 R88 与 R215 登记状态，按登记顺序给出。读取快照时不打开查询、真值或地面逐条特征。原始 R243 发布目录保留旧代码及状态，新增实现放在当前 Git 分支。核验时将这段新增代码经标准输入装入 N607 的 CPU 进程，在原 R243 工作目录使用既有依赖，未写入或覆盖原发布目录。
+
+### 星上追加和单包验证
+
+```python
+snapshot = Snapshot.initial(first_six, first_support_ids, space=space)
+snapshot = snapshot.append(
+    added_names, added_support_ids, previous_raw_scores,
+    previous_winner_indices, space=space
+)
+snapshot.save(new_path)
+snapshot = Snapshot.load(new_path, snapshot.names, snapshot.ids, space=space)
+```
+
+`append` 为一次完整的新增批次，按 5、5、10 台追加。每台五条获批支持按设备顺序排列。用更新前的 R88 计算每条新支持的 raw_scores 和实际提名下标，输入矩阵形状为 (5m,n)，下标向量为 (5m,)，m 是新增台数，n 是旧台数。必须使用旧库完整 R88 提名下标，拼接前 raw_scores 的最大位置可能与它不同。更新返回新快照，旧快照保持。原类和新增类都要求版本一致，新文件独占创建。
+
+```python
+roster = snapshot.roster_for(current_name)
+birth_readout = r88_prefixes[len(roster)].predict_one(mapped_packet)
+decision = snapshot.verify(
+    current_r215_margin, current_name, birth_readout["raw_scores"],
+    roster=birth_readout["classes"], space=space
+)
+```
+
+`mapped_packet` 是该包原始路的映射和同包 observed_iq。当前前缀与所需前缀相同即可复用当前 R88 的公开读出。当前 R215 余量由 [独立拒识入口](#osr-r220) 的 paired 规则在同一个名字上给出。decision 的 output 是被接收的原名或 None。示例中的调用参数均需来自同一条观测、相同的登记前缀和同一空间版本。诊断规则及各类消融仍使用完整研究状态。
+
+### 精简原理与范围
+
+令 n 为新增设备实际到达前的旧库大小，s 为真实提名对应的方向密度比，o 为其余名字的平均密度比。累计 A=Σs/n 和 B=Σo(1−1/n)。扩至 N 台，新批 m 台，总计观测过 5(N−6) 条新增支持，当前参考值为 [NA+(m−1)B/(1−1/N)]/[5(N−6)m]。上一批的单次校准值由当前到达支持直接计算，之后不再改写。因此只需两个累计数和每批一个对数参考值。初始六台只有一批，首次追加前该值不启用。
+
+| 台数 | 完整校准数组 B | 精简数值 B | 原文件 B | 精简文件 B | 单包验证数 |
+|---|---:|---:|---:|---:|---:|
+| 6 | 0 | 24 | 5692 | 5964 | 24 |
+| 11 | 1400 | 32 | 10396 | 9272 | 48 |
+| 16 | 2800 | 40 | 15096 | 12580 | 72 |
+| 26 | 5600 | 48 | 24496 | 19188 | 96 |
+
+完整文件和精简文件均计入名字与支持 ID，格式的元数据开销不同。六台时精简文件略大。切勿把 48 字节当作整个拒识系统的存储量。N607 原四期快照配合 240 条合成得分向量，覆盖所有可用前缀组合，最大余量差 5.56×10⁻¹⁶ 以内，接收或拒绝无变化。该检查只验证功能。R243 正式 AUROC 和外推约束均沿用原联测，未用精简实现重跑正式查询。
