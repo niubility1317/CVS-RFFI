@@ -4,9 +4,11 @@ import time
 import numpy as np
 import torch
 
-from common import PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
-if PERIODIC:
+if RXOUT:
+    from receiver import A,ARMS,ROOT,RECEIVERS,choose_receiver
+elif PERIODIC:
     from periodic import A,ARMS,ROOT
 elif CONSENSUS:
     from consensus import A,ARMS,ROOT
@@ -37,6 +39,8 @@ def validate(port,gates):
     step=48 if SIDE=="wisig" else 16
     with np.load(src/"panel.npz",allow_pickle=False) as data:
         tx,rx=data["tx"],data["rx"]
+        if RXOUT:
+            check(tuple(np.unique(rx).tolist())==RECEIVERS,"wrong V receiver order")
         labels=torch.tensor(tx.tolist(),device="cuda")
         groups=torch.tensor(np.searchsorted(np.unique(rx),rx).tolist(),device="cuda")
         check(len(np.unique(rx))==5 and len(tx)==cfg["n"],"source receivers")
@@ -68,8 +72,9 @@ def validate(port,gates):
                 ix=idx[:,j]
                 good=select(hit,ix)
                 diff=good.long()-hit[:,0].long()
+                counts=[int(diff[groups==k].sum()) for k in range(5)]
                 if view!="clean":
-                    by_rx[a].append([int(diff[groups==k].sum()) for k in range(5)])
+                    by_rx[a].append(counts)
                 def ordered(values):
                     return torch.cat((values[:,[1,3,2,0,4]],select(values,ix)[:,None]),1).float().mean(0).tolist()
                 stats[a][view]=dict(n=len(tx),step_accuracy=ordered(hit),phase_aligned_error=ordered(e),
@@ -77,6 +82,8 @@ def validate(port,gates):
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
                      parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
+                if RXOUT:
+                    stats[a][view].update(rxout=True,by_rx=counts)
                 if CARRIER or CONSENSUS or PERIODIC:
                     aligned_err=torch.cat(ramp)
                     stats[a][view].update(carrier=CARRIER,consensus=CONSENSUS,periodic=PERIODIC,parent_ramp_error=float(aligned_err[:,0].mean()),
@@ -101,5 +108,6 @@ def validate(port,gates):
              parent_clean_delta=change[0],parent_six_delta=change[1:].mean(),seconds=time.perf_counter()-tic,
              peak_mib=torch.cuda.max_memory_reserved()//2**20,
              **(dict(swap_self_correct_wrong_zero=port.probes[arm][2]) if MODAL else {})))
-    save(ROOT/"selected.json",dict(side=SIDE,results=results,selected=choose(results),query_reads=0,
+    selected=choose_receiver(results,stats) if RXOUT else choose(results)
+    save(ROOT/"selected.json",dict(side=SIDE,results=results,selected=selected,query_reads=0,
          peak_mib=torch.cuda.max_memory_reserved()//2**20))

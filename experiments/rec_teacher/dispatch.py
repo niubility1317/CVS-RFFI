@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from common import PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
+from common import RXOUT, RX_ARMS, PERIODIC, CONSENSUS, CHOICE, MODAL, PROJECT, ORIGINAL, SIDE, SIDES, save, read, BASE, RUN, ARMS, check
 
 ORDER = (4,5,6,7,2,3,0,1)
 MARGIN = 1536
@@ -138,7 +138,7 @@ def dispatch():
         if stage=="predict":
             return 6400  # matched frozen PAGR and three readers plus refinement workspace
         if stage=="smoke":
-            return 10500 if PERIODIC else 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
+            return 9300 if RXOUT else 10500 if PERIODIC else 7900 if MODAL or CONSENSUS else 6500 if CHOICE else 4600
         if key in peaks:
             return peaks[key]
         if any(row["bucket"]==key for proc,row,_ in live.values()):
@@ -231,7 +231,7 @@ def dispatch():
         time.sleep(12)
     if failed or wait:
         raise RuntimeError(failed)
-    save(BASE/"finished.json",dict(run=RUN,rows=len(ARMS),tasks=len(done)))
+    save(BASE/"finished.json",dict(run=RUN,rows=len(RX_ARMS if RXOUT else ARMS),tasks=len(done)))
 
 
 if __name__=="__main__":

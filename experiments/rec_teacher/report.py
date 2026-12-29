@@ -36,7 +36,7 @@ def summary(side, data, dest):
         resources.append(dict(arm=arm,parameters=cost["params"],bytes=obj["state_bytes"],steps=cost["step"],
             start_step=start,segment_steps=cost["step"]-start,fit_run=obj.get("fit_run"),trainable=obj.get("trainable"),
             train_s=cost["seconds"],train_peak_mib=cost["peak_mib"],
-            observations_s=(cost["step"]-start)*120/cost["seconds"] if cost["step"] else None,validation_s=obj["validation"]["seconds"],
+            observations_s=cost.get("observations",(cost["step"]-start)*120)/cost["seconds"] if cost["step"] else None,validation_s=obj["validation"]["seconds"],
             predict_s=pr["seconds"],predict_peak_mib=pr["peak_mib"],packets_s=pr["packets"]/pr["seconds"],
             b1_median_ms=pr["b1_median_ms"],b1_p95_ms=pr["b1_p95_ms"],
             **dict(zip(("decode_s","wait_s","h2d_s","gpu_train_s"),cost["decode_wait_h2d_train_s"]))))
@@ -45,7 +45,7 @@ def summary(side, data, dest):
             vals={k:v for k,v in r.items() if not isinstance(v,list)}
             stages = ("raw","observation","TC1","parent","real_gain","final") if "parent_fix" in r else ("raw","initial","filter","local","full","final")
             if "available" in r:
-                stages=("raw","unit","TC1","parent","RPA" if r.get("periodic") else "FPR" if r.get("consensus") else "CONST" if r.get("carrier") else "IQ" if r.get("modal") else "ALL","final")
+                stages=("raw","unit","TC1","parent","FULL" if r.get("rxout") else "RPA" if r.get("periodic") else "FPR" if r.get("consensus") else "CONST" if r.get("carrier") else "IQ" if r.get("modal") else "ALL","final")
             for name,array in (("accuracy",r["step_accuracy"]),("error",r["phase_aligned_error"])):
                 vals.update({f"{name}_{k}":v for k,v in zip(stages,array)})
             if "swap_self_correct_wrong_zero" in src:
