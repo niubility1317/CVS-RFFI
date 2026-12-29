@@ -1,4 +1,4 @@
-"""Original six-class E50 continuation. The additional signal is labeled source IQ only."""
+"""Original six-class E50 continuation. Synthetic open episodes and labeled source anchors."""
 from contextlib import contextmanager
 from pathlib import Path
 import os
@@ -13,13 +13,17 @@ from .metrics import threshold
 from .source import SEED, SOURCE_RUN, ORDER, RXS, DAYS, OLD, frozen, ground_context, read, require, simulate, source_rows, write
 from .worker import SCENES, array
 
-ROWS=['repl', 'pullhalf', 'pullquarter', 'jointhalf', 'anchorpull', 'anchorjoint']
+from .synthetic import TRAIN, HELD, N, Episodes, episodic, synthesize, score_features
+
+ROWS=['repl', 'weakpull', 'vclean', 'vshuffle', 'vmirror', 'vblend', 'vjoint']
+VIRTUAL=ROWS[2:]
+REAL=['weakpull','vjoint']
 PARENT=f'main_split-repl-shuffled_time-3view-s{SEED}'
 EPOCHS=3
 STEPS=222*EPOCHS
 LR=2.e-5
-WEIGHT=.025
-ANCHOR=2.
+WEIGHT=.00625
+VIRTUAL_WEIGHT=.05
 SCALE=24.
 
 
@@ -27,7 +31,8 @@ def validate(cfg):
     require(cfg['source_run']==SOURCE_RUN and cfg['rows']==ROWS and cfg['model_seed']==SEED and
             (cfg['epoch_offset'],cfg['step_offset'],cfg['epochs'],cfg['steps'])==(50,11100,EPOCHS,STEPS)
             and (cfg['lr'],cfg['min_lr'],cfg['weight'],cfg['scale'])==(LR,1.e-6,WEIGHT,SCALE) and
-            cfg['anchor_weight']==ANCHOR and cfg['secondary']=='fixed_parent_tau' and
+            (cfg['virtual_weight'],cfg['virtual_seed'],cfg['virtual_test_seed'],cfg['virtual_devices'])==
+            (VIRTUAL_WEIGHT,TRAIN,HELD,N) and cfg['secondary']=='fixed_parent_tau' and
             cfg['readouts']==['raw'] and cfg['target_counts']==[126000,42000],'Invalid E50 extension')
 
 
@@ -75,24 +80,15 @@ def match(z,y,refs,tau):
     return pull,repel,torch.stack([genuine.mean(),wrong.mean(),unique,pull,repel]).detach()
 
 
-def objective(mode,distorted,raw,parent):
-    pull,repel=distorted[:2]
-    require(mode in ROWS[1:],'Unknown supervised objective')
-    extra=WEIGHT*(pull+repel if mode in ('jointhalf','anchorjoint') else pull)
-    if mode=='pullquarter':
-        extra=.5*extra
-    if mode in ('anchorpull','anchorjoint'):
-        require(parent is not None and raw.shape==parent.shape and not parent.requires_grad,
-                'Missing frozen same-record E50 features')
-        drift=(1.-F.cosine_similarity(raw,parent,dim=-1)).mean()
-        extra=extra+ANCHOR*drift
-    else:
-        drift=raw.new_zeros(())
-    return extra,drift.detach()
+def objective(mode,real,synthetic):
+    require(mode in ROWS[1:] and (real is not None)==(mode in REAL)
+            and (synthetic is not None)==(mode in VIRTUAL),'Wrong open supervision')
+    return ((WEIGHT*real if real is not None else 0)+
+            (VIRTUAL_WEIGHT*synthetic if synthetic is not None else 0))
 
 
 @contextmanager
-def extension(mode,bank,tau,stats,teacher):
+def extension(mode,bank,tau,stats,episodes):
     from experiments.cric_dura_comparison import f_train,t1_model
     old_args,old_hook=f_train.arguments,t1_model.hook
 
@@ -125,24 +121,24 @@ def extension(mode,bank,tau,stats,teacher):
         raw=kw['labeled_inputs'].detach()[use]
         require(len(calls)==1 and torch.equal(raw,calls[0][0]) and raw.shape==(64,2,256),
                 'Extra U views or mispaired supervised As records')
-        meta=kw['extra'][1]
-        ix=reference_indices(meta['rx_i'].to(y.device)[use],meta['day_i'].to(y.device)[use])
-        refs=bank[(step-1)%14,ix]
         reader=self.id_backbone.encoder
         reader.eval()
+        real=aux=None
+        real_stats=raw.new_zeros(5)
+        virtual_stats=raw.new_zeros(7)
         try:
-            zr,za=reader.features(torch.cat((raw,calls[0][1]))).chunk(2)
+            if mode in REAL:
+                meta=kw['extra'][1]
+                ix=reference_indices(meta['rx_i'].to(y.device)[use],meta['day_i'].to(y.device)[use])
+                refs=bank[(step-1)%14,ix]
+                real,_,real_stats=match(reader.features(calls[0][1]),y[use],refs,tau)
+            if mode in VIRTUAL:
+                z=reader.features(episodes.batch(len(stats)))
+                aux,virtual_stats=episodic(z)
         finally:
             reader.train()
-        clean=match(zr,y[use],refs,tau)
-        noisy=match(za,y[use],refs,tau)
-        target=None
-        if mode in ('anchorpull','anchorjoint'):
-            require(not teacher.training and teacher is not reader,'Expected a separate frozen E50')
-            with torch.no_grad():
-                target=teacher.features(raw)
-        extra,drift=objective(mode,noisy,zr,target)
-        stats.append(torch.cat([clean[2],noisy[2],drift.reshape(1),extra.detach().reshape(1)]))
+        extra=objective(mode,real,aux)
+        stats.append(torch.cat([real_stats,virtual_stats,extra.detach().reshape(1)]))
         return value+extra,metrics
 
     hook._accepts_labeled_inputs=True
@@ -155,7 +151,7 @@ def extension(mode,bank,tau,stats,teacher):
         f_train.arguments,t1_model.hook=old_args,old_hook
 
 
-def fit(out,row,parent,reference,tau,teacher):
+def fit(out,row,parent,reference,tau):
     from experiments.cric_dura_comparison import f_train
     from experiments.pamf_repl_view_shuffle.source import installed,assert_structure
     previous=read(parent/'complete.json')
@@ -168,8 +164,10 @@ def fit(out,row,parent,reference,tau,teacher):
              extension_lr=LR,extension_steps=STEPS)
     cfg.update(code_commit=os.environ['PAMF_EXTENSION_COMMIT'],parent_code_commit=old['code_commit'],
                epochs=50+EPOCHS,trajectory=[20,10,20,EPOCHS],optimizer_updates=11100+STEPS,
-               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT*(.5 if row=="pullquarter" else 0 if row=="repl" else 1),
-               anchor_weight=ANCHOR if row in ("anchorpull","anchorjoint") else 0)
+               extension_optimizer='fresh AdamW CENTER_UNITS',extension_scale=SCALE,extension_weight=WEIGHT if row in REAL else 0,
+               virtual_weight=VIRTUAL_WEIGHT if row in VIRTUAL else 0,virtual_seed=TRAIN,
+               virtual_episodes=STEPS if row in VIRTUAL else 0)
+    episodes=Episodes(row) if row in VIRTUAL else None
     # The original installed() wraps our labeled objective with the unchanged REPL U guard.
     holder={}
     stats=[]
@@ -189,7 +187,7 @@ def fit(out,row,parent,reference,tau,teacher):
         return result
     native._detach_log_mapping=monitor
     try:
-        with extension(row,reference,tau,stats,teacher),installed(cfg,holder,True):
+        with extension(row,reference,tau,stats,episodes),installed(cfg,holder,True):
             f_train.train(cfg)
     finally:
         native._detach_log_mapping=detach
@@ -200,9 +198,10 @@ def fit(out,row,parent,reference,tau,teacher):
     folder=out/'source'
     write(folder/'repl_state.json',state)
     if stats:
-        log=torch.stack(stats).reshape(EPOCHS,222,12).mean(1).tolist()
-        write(folder/'auxiliary.json',dict(columns=[p+'_'+k for p in ('raw','as') for k in
-            ('g','b','unique','pull','repel')]+['anchor_drift','weighted_loss'],epochs=log))
+        log=torch.stack(stats).reshape(EPOCHS,222,13).mean(1).tolist()
+        write(folder/'auxiliary.json',dict(columns=['as_g','as_b','as_unique','as_pull','as_repel',
+            'virtual_g','virtual_b','virtual_u','known_rank','sibling_rank','wrong','outside','weighted_loss'],
+            real=row in REAL,virtual=row in VIRTUAL,epochs=log))
     done=read(folder/'complete.json')
     require(done['status']=='SOURCE_FROZEN' and done['ancestors']==[str(parent)] and
             done['updates']==STEPS and not done['U_truth_read'] and not done['target_access'] and
@@ -239,7 +238,13 @@ def run(row):
     bank=centers(z)
     initial=threshold(array(z).reshape(15,6,70,160))
     print('CHECKPOINT_SMOKE_PASS',row,os.getpid(),initial,flush=True)
-    weights,state=fit(out,row,parent,bank,initial,reader)
+    weights,state=fit(out,row,parent,bank,initial)
+    # No synthetic evaluation radio was available during training.
+    held=synthesize(HELD,'blend',True).reshape(-1,2,256)
+    if row=='repl':
+        parent_z,_=native_features(reader,held)
+        with (out/'virtual_parent.npy').open('xb') as f:
+            np.save(f,array(parent_z).reshape(6,N,11,160))
     prefix='id_backbone.encoder.'
     student={k[len(prefix):]:v for k,v in weights.items() if k.startswith(prefix)}
     head='core.id_backbone.cls_head.weight'
@@ -256,6 +261,9 @@ def run(row):
         training_seconds=perf_counter()-started,L_logit_change=float((logits-original_logits).abs().max()),
         target_reads=0,U_truth_read=False,seen=state['seen'],accepted=state['accepted']))
     print('FROZEN',row,round(perf_counter()-started,1),flush=True)
+    virtual_z,_=native_features(reader,held)
+    with (out/'virtual_unseen.npy').open('xb') as f:
+        np.save(f,array(virtual_z).reshape(6,N,11,160))
     predict(row,out,reader,contract,files,project,started)
 
 
@@ -338,6 +346,12 @@ def score(row):
     from experiments.pamf_repl_view_shuffle.evaluation import score as score_targets
     score_targets(config(project,out,row,'score'))
     require(read(out/'scores/complete.json')['status']=='SCORED_COMPLETE','Missing independent target score')
+    held=np.load(out/'virtual_unseen.npy',allow_pickle=False)
+    diagnostic=dict(seed=HELD,student=score_features(held,freeze['thresholds']['native']))
+    if row=='repl':
+        parent=np.load(out/'virtual_parent.npy',allow_pickle=False)
+        diagnostic['parent']=score_features(parent,freeze['initial_tau'])
+    write(out/'virtual_scores.json',diagnostic)
     score_source(row)
 
 

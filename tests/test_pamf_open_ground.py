@@ -800,16 +800,8 @@ def test_e50_objective_has_detached_six_class_support_and_separate_gradients():
     a=tail.match(clean,y,refs,.95)
     b=tail.match(moved,y,refs,.95)
     assert a[2][2]==1. and a[2][1]==0.
-    teacher=clean.detach().roll(1,dims=1)
-    f=lambda m:tail.objective(m,b,clean,teacher)[0]
-    torch.testing.assert_close(2*f('pullquarter'),f('pullhalf'))
-    torch.testing.assert_close(f('jointhalf')-f('pullhalf'),.025*b[1])
-    torch.testing.assert_close(f('anchorpull')-f('pullhalf'),torch.tensor(2.))
-    torch.testing.assert_close(f('anchorjoint')-f('anchorpull'),.025*b[1])
-    with pytest.raises(ValueError):
-        tail.objective('anchorpull',b,clean,clean)
-    grad,raw=torch.autograd.grad(f('anchorjoint'),(moved,clean))
-    assert grad.isfinite().all() and grad.norm()>0 and raw.norm()>0
+    grad=torch.autograd.grad(b[0],moved)[0]
+    assert grad.isfinite().all() and grad.norm()>0
     with pytest.raises(ValueError):
         tail.match(moved,y,refs.requires_grad_(),.95)
 
@@ -818,9 +810,9 @@ def test_e50_training_source_and_two_target_populations_are_fixed():
     import json
     from pathlib import Path
     from experiments.pamf_open_ground import reinforce as tail
-    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_32.json').read_text())
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_34.json').read_text())
     tail.validate(cfg)
-    for k,v in [('source_run','other'),('anchor_weight',0),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
+    for k,v in [('source_run','other'),('virtual_seed',2026122935),('epoch_offset',0),('steps',0),('target_counts',[42000]),('model_seed',2026092708)]:
         with pytest.raises(ValueError):
             tail.validate(dict(cfg,**{k:v}))
 
@@ -883,3 +875,53 @@ def test_pgt2_packet_conversion_keeps_native_phase_and_amplitude():
     for network in (lambda z:z[:,:255],lambda z:z*float('nan'),lambda z:z.real):
         with pytest.raises(ValueError):
             recover(network,x)
+
+
+def test_virtual_devices_reenter_the_library_on_another_receiver():
+    from experiments.pamf_open_ground.synthetic import TRAIN,HELD,schedule,hardware,BASIS,X,rms
+    plan=schedule(TRAIN,111)
+    assert len(plan)==666 and set(s for _,_,s,_,_ in plan)==set(range(6))
+    for a,b,_,k,u in plan:
+        assert a!=b and len(set(k)|set(u))==12
+        np.testing.assert_array_equal(abs(k-u),np.full(6,18))
+    for j in (3,4):
+        np.testing.assert_array_equal(np.bincount(np.concatenate([r[j] for r in plan])),np.full(36,111))
+    for axis in ('mirror','blend'):
+        c=hardware(np.random.default_rng(TRAIN),axis)
+        np.testing.assert_allclose(rms((c[:18]-c[18:])@BASIS)/rms(X),.04)
+        assert not np.any(np.all(c==hardware(np.random.default_rng(HELD),axis),axis=1))
+
+
+def test_virtual_open_gradient_competes_with_unknown_and_incorrect_registered():
+    from experiments.pamf_open_ground.synthetic import episodic
+    from experiments.pamf_open_ground.reinforce import objective
+    x=torch.eye(160)
+    z=torch.cat((x[:6].repeat_interleave(5,0),x[:6],x[6:12])).requires_grad_()
+    ok,_=episodic(z)
+    false_accept,_=episodic(torch.cat((z[:36],x[:6])))
+    wrong,_=episodic(torch.cat((z[:30],z[30:36].roll(1,0),z[36:])))
+    assert false_accept>ok and wrong>ok
+    mixed=torch.randn(42,160,requires_grad=True)
+    v,_=episodic(mixed)
+    loss=objective('vblend',None,v)
+    dz,=torch.autograd.grad(loss,mixed)
+    assert all(a.norm()>0 for a in (dz[:30],dz[30:36],dz[36:]))
+    torch.testing.assert_close(objective('vjoint',v,v),loss+objective('weakpull',v,None))
+    with pytest.raises(ValueError):
+        objective('vjoint',None,v)
+
+
+def test_virtual_bank_holdout_eval_and_shuffled_pairing():
+    from experiments.pamf_open_ground.synthetic import Episodes,score_features
+    bank=Episodes.__new__(Episodes)
+    bank.plan=[(3,1,5,np.arange(6),np.arange(18,24))]
+    bank.samples=torch.arange(6*36*11).reshape(6,36,11,1,1).expand(6,36,11,2,256)
+    bank.shuffle=None
+    before=bank.batch(0)
+    bank.shuffle=np.arange(11,-1,-1)[None]
+    after=bank.batch(0)
+    torch.testing.assert_close(before[:30],after[:30])
+    torch.testing.assert_close(before[30:],after[30:].flip(0))
+    probe=np.broadcast_to(np.eye(160)[None,:36,None,:],(6,36,11,160))
+    scores=score_features(probe,.95)
+    assert scores['episodes']==180 and scores['auc']==scores['R']==scores['A']==scores['oscr']==1.
