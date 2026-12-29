@@ -147,6 +147,12 @@ def scores(model,x,error):
 
 
 class Bank:
+    version=VERSION
+    methods=METHODS
+    factor_shape=(2,2)
+    estimator=staticmethod(calibrate)
+    predict=staticmethod(scores)
+
     def __init__(self):
         self.names=self.ids=()
         self.space=None
@@ -173,7 +179,7 @@ class Bank:
         x,e=measure(iq)
         values=np.concatenate((self.values,x.reshape(-1,5,WIDTH)))
         errors=np.concatenate((self.errors,e.reshape(-1,5,AUX)))
-        model,info=calibrate(values,errors,picks)
+        model,info=self.estimator(values,errors,picks)
         self.values,self.errors,self.picks=values,errors,picks
         self.model,self.space=model,space
         self.names+=names
@@ -182,7 +188,7 @@ class Bank:
 
     def save(self,file):
         with file.open("xb") as stream:
-            np.savez(stream,version=VERSION,space=self.space,names=self.names,ids=self.ids,
+            np.savez(stream,version=self.version,space=self.space,names=self.names,ids=self.ids,
                      values=self.values,errors=self.errors,picks=self.picks,temperatures=self.model[-1])
 
     @classmethod
@@ -191,22 +197,22 @@ class Bank:
         with np.load(file,allow_pickle=False) as z:
             x,e,p=z["values"],z["errors"],z["picks"]
             temp=z["temperatures"]
-            require(str(z["version"])==VERSION and space and space==str(z["space"]) and
+            require(str(z["version"])==cls.version and space and space==str(z["space"]) and
                     tuple(names)==tuple(z["names"]) and tuple(ids)==tuple(z["ids"]) and
                     len(set(names))==n and len(set(ids))==len(ids)==5*n and
                     x.shape==(n,5,WIDTH) and e.shape==(n,5,AUX) and np.isfinite(x).all()
                     and np.isfinite(e).all(),"Stale nomination evidence")
         obj=cls()
         validate(p,n)
-        require(temp.shape==(2,2) and np.isfinite(temp).all(),"Missing calibrated choice factors")
+        require(temp.shape==cls.factor_shape and np.isfinite(temp).all(),"Missing calibrated choice factors")
         obj.model=(fit(x)[0],temp)
         obj.values,obj.errors,obj.picks=x,e,p
         obj.names,obj.ids,obj.space=tuple(names),tuple(ids),space
         return obj
 
     def verify(self,iq,name,margin,*,space,method=PRIMARY):
-        require(space and space==self.space and name in self.names and method in METHODS
+        require(space and space==self.space and name in self.names and method in self.methods
                 and iq.shape==INPUT and np.isfinite(margin),"Wrong observation, rule or name")
-        r=scores(self.model,*measure(iq[None]))[0,self.names.index(name),METHODS.index(method)]
+        r=self.predict(self.model,*measure(iq[None]))[0,self.names.index(name),self.methods.index(method)]
         result=float(combine(margin,r))
         return dict(candidate=name,accepted=result>=0,output=name if result>=0 else None,margin=result)
