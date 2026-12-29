@@ -1,0 +1,310 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119",
+  "group_id": "phase2-scalr-transfer",
+  "display_name": "SCALR R119　固定接收集合，按验证证据复核身份",
+  "description": "保持 R116 或 R88 的成员分数不动，在同包 R114 和 R117 的双路、直通首选中，只有验证分严格更高才允许换名。",
+  "kind": "cvs",
+  "stage": "Phase2-B-C",
+  "aliases": [],
+  "tags": [
+    "SCALR",
+    "PAGR",
+    "OSR",
+    "aligned",
+    "K5",
+    "roster_selective"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99",
+    "20261230-phase2-scalr-steer-wisig-s2026092701-r100",
+    "20261230-phase2-scalr-continuity-wisig-s2026092701-r101",
+    "20261230-phase2-scalr-trust-wisig-s2026092701-r102",
+    "20261230-phase2-scalr-stack-wisig-s2026092701-r103",
+    "20261230-phase2-scalr-memory-wisig-s2026092701-r104",
+    "20261230-phase2-scalr-corroborate-wisig-s2026092701-r106",
+    "20261230-phase2-scalr-guarded-wisig-s2026092701-r107",
+    "20261230-phase2-scalr-background-wisig-s2026092701-r109",
+    "20261230-phase2-scalr-handoff-panel-wisig-s2026092701-r111",
+    "20261230-phase2-scalr-spectral-domain-wisig-s2026092701-r112",
+    "20261230-phase2-scalr-prefix-evidence-wisig-s2026092701-r114",
+    "20261230-phase2-osr-aligned-wisig-s2026092701-r182",
+    "20261230-phase2-osr-aligned-wisig-s2026092701-r204",
+    "20261230-phase2-osr-aligned-wisig-s2026092701-r213",
+    "20261230-phase2-osr-aligned-wisig-s2026092701-r214",
+    "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+    "20261101-phase2-r42-mix16-mgpu-m4-r07",
+    "20261228-phase1-wisig-crop24-cde-m3-r01",
+    "20261230-phase2-scalr-route-agreement-wisig-s2026092701-r116",
+    "20261230-phase2-scalr-originals-wisig-s2026092701-r117"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested SCALR domain adaptation from new support and improved registration, PAGR vs direct paired comparison and OSR cooperation. Only the SCALR owner launches. No DURA. No query feedback. OSR takes scheduling priority.",
+  "code": {
+    "commit": "af39708d88dffd76ff5aa9e0fab7160f745ada59",
+    "checkout": "E:/type10-7/code/worktrees/scalr_20261226",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119-release"
+  },
+  "data": {
+    "dataset": "/home/szu2070436088/2510044040/CV-SincNet/data/raw_full_wisig_eq_20261029",
+    "version": "FullWiSig-eq-4dates-8767867records-local-full-validation-20261029",
+    "representation": "WiSig eq1 post-sync residual 25 MHz [24,280) aligned, same physical support and query ID per path.",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/builder_only/partition/*/partition.npz",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-threepool-episodes-s2026102901-r01/score_only/label_map.json",
+    "source_receivers": [
+      "1-19",
+      "18-2",
+      "19-2",
+      "2-19",
+      "3-19"
+    ],
+    "target_receivers": [
+      "1-20"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "configs/pamf_phase2_threepool_episodes_r10_20261029.json",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": null,
+    "capsule_id": [
+      "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20"
+    ],
+    "split_id": {
+      "1-20": [
+        "osr-crop24-r97-k5-c6",
+        "osr-crop24-r97-k5-c11",
+        "osr-crop24-r97-k5-c16",
+        "osr-crop24-r97-k5-c26"
+      ]
+    },
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261029-phase2-milkr-threepool-m4-r01/data_audit.json",
+    "support_query_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119-release/configs/pamf_phase2_scalr_verified_roster_20261230.json",
+    "leo_config_ref": "configs/pamf_phase2_practical_mixture_20261028.json",
+    "source_target_overlap_policy": "same source physical roles;target opens only B/C current support;query never fit",
+    "matrix": {
+      "arms": [
+        "raw",
+        "mem_direct",
+        "memory",
+        "guard_direct",
+        "guarded",
+        "bg_direct",
+        "background",
+        "raw_guarded",
+        "raw_background",
+        "guarded_background",
+        "choose_score",
+        "choose_both",
+        "choose_either",
+        "strict_choice",
+        "sd_direct",
+        "spectral_domain",
+        "pe_direct",
+        "prefix_evidence",
+        "raw_spectral",
+        "raw_prefix",
+        "match_prefix",
+        "route_agreement",
+        "route_strict",
+        "route_selective",
+        "route_held",
+        "orig_direct",
+        "originals",
+        "roster_selective",
+        "roster_strict",
+        "roster_agreement",
+        "roster_prefix",
+        "roster_latest",
+        "roster_inside",
+        "roster_raw",
+        "roster_raw_direct",
+        "roster_raw_paired"
+      ],
+      "verifiers": {
+        "R182": {
+          "arm": "locked_clipped",
+          "space": "aligned-prepared-v1",
+          "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r182"
+        },
+        "R204": {
+          "arm": "locked_protect_guarded",
+          "space": "aligned-protected-cohort-v1",
+          "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r204"
+        },
+        "R213": {
+          "arm": "locked_exposure_robust",
+          "space": "aligned-arrival-errors-v1",
+          "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r213"
+        },
+        "R214": {
+          "arm": "locked_matchedsel_conditioned",
+          "space": "aligned-matched-selection-v1",
+          "run_id": "20261230-phase2-osr-aligned-wisig-s2026092701-r214"
+        }
+      },
+      "K": [
+        5
+      ],
+      "N": [
+        0,
+        5,
+        10,
+        20
+      ],
+      "query": "One aligned RX1-20 panel, 1728 repeated physical records, same roster per stage."
+    }
+  },
+  "permissions": {
+    "regime": "fixed_source_complete_Tri_SIG_TIME_SSL_then_current_labeled_support_only",
+    "query_use": "per_sample_test_only",
+    "external_method_exception": null,
+    "claim_scope": "Matched diagnostic panel. Preselected R88 and PGT2 lineages. PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION. No formal promotion or retuning."
+  },
+  "checkpoint": {
+    "initialization": "Original F0 PAMF seed 2026092701, native source projection, R97 aligned paired support states, PGT2-E and matched locked PAGR verifier only.",
+    "sources": [
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261027-phase1-pamf-repl-shuffled-views-m16-r02/F/main_split-repl-shuffled_time-3view-s2026092701/source",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261101-phase2-r42-mix16-mgpu-m4-r07/sources/s2026092701/source_orbit_cca.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97/open/aligned",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r182/osr/choices-<classes>.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-steer-wisig-s2026092701-r100/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-continuity-wisig-s2026092701-r101/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-trust-wisig-s2026092701-r102/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-stack-wisig-s2026092701-r103/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-memory-wisig-s2026092701-r104/<scope>/aligned/<rx>",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-originals-wisig-s2026092701-r117/open/aligned/1-20",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r204/osr/choices-<classes>.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r213/osr/choices-<classes>.npz",
+      "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-osr-aligned-wisig-s2026092701-r214/osr/choices-<classes>.npz"
+    ],
+    "contract_check_ref": "existing validated Group1 source contract + trisig_source.validate_done rechecks complete original source recipe",
+    "provenance_verdict": "PGT2 CHECKPOINT_TARGET_CONTAMINATED for formal generalization due to historical development-panel readout selection. Fixed retrospective diagnostics only.",
+    "selection_rule": "Original source freeze, PGT2-E fixed 4800 steps / 62400 observations, no U labels. Each identity/classifier/support-only rule immutable before inference. Frozen R97, R117 and explicitly listed PAGR verifier paths, all input states indexed by physical packet and prefix."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119",
+    "gpu_policy": "N607 CPU only, CUDA_VISIBLE_DEVICES empty. No GPU requested or shared queue entry.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119",
+    "launch_command": "env CUDA_VISIBLE_DEVICES= CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_handoff_panel launch --config configs/pamf_phase2_scalr_verified_roster_20261230.json",
+    "stop_rule": "Any protocol/binding, finite-solve, output or execution error stops the affected worker, healthy workers finish, no score before all predicted. No automatic retry or target-driven changes."
+  },
+  "expected_artifacts": [
+    "predictions_complete.json",
+    "replay/complete.json",
+    "results/verdict.json",
+    "results/summary.csv",
+    "results/trace.csv",
+    "results/changes.csv",
+    "results/roles.csv",
+    "results/slices.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "old",
+      "new",
+      "H",
+      "loss",
+      "floor",
+      "macro F1",
+      "AUROC",
+      "OSCR",
+      "correct acceptance",
+      "unknown rejection",
+      "paired changes",
+      "timing"
+    ],
+    "dimensions": [
+      "pool",
+      "RX",
+      "K",
+      "N",
+      "arm",
+      "day",
+      "scene",
+      "class"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119/replay/<verifier>-<classes>.npz",
+    "scorer_ref": "experiments/pamf_phase2_practical/scalr_handoff_score.py",
+    "primary": "roster_selective vs guarded and raw on each of four fixed PAGR verifiers, no cross-verifier pooling.",
+    "secondary": "Matched false accepts and known-correct, fixed unknowns and newly enrolled records, per day/scene, AUROC/OSCR/A/C/R.",
+    "success": "Check exact membership including unknown rows, compare correct accepts, enrollment and known errors vs selective R116, R88 and raw/pair-only on four fixed verifiers."
+  },
+  "rows": [
+    {
+      "row_id": "aligned-RX1-20",
+      "method": "SCALR-verified-roster-R119",
+      "purpose": "primary",
+      "config_ref": "configs/pamf_phase2_scalr_verified_roster_20261230.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119-release/configs/pamf_phase2_scalr_verified_roster_20261230.json",
+      "data_overrides": {
+        "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+        "split_ids": {
+          "5": [
+            "osr-crop24-r97-k5-c6",
+            "osr-crop24-r97-k5-c11",
+            "osr-crop24-r97-k5-c16",
+            "osr-crop24-r97-k5-c26"
+          ]
+        },
+        "window": [
+          24,
+          280
+        ],
+        "pagr_run": "20261228-phase1-wisig-crop24-cde-m3-r01",
+        "physical": "received"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 2026122601,
+        "data": 2026122602,
+        "augmentation": 2026122604,
+        "support": 2026122602,
+        "evaluation": null
+      },
+      "seed_notes": "Split fixed by existing IDs. No new augmentation or randomized evaluation. Original episode builder data seed retained.",
+      "k": [
+        5
+      ],
+      "scenario": "aligned-open",
+      "optimizer": "CPU-only replay of aligned per-name verification scores and frozen R117 decisions. Identity choice within current nominees, preserving every membership score.",
+      "lr": null,
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "6 + 5/5/10 new, K5, same individual observations on both paths",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119/replay",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261230-phase2-scalr-verified-roster-wisig-s2026092701-r119-release/controller.log",
+      "command": "env CUDA_VISIBLE_DEVICES= CUDA_DEVICE_ORDER=PCI_BUS_ID OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_phase2_practical.scalr_handoff_panel predict --config configs/pamf_phase2_scalr_verified_roster_20261230.json",
+      "expected_artifacts": [
+        "complete.json",
+        "R182-26.npz",
+        "R214-26.npz"
+      ]
+    }
+  ],
+  "notes": [
+    "Frozen R117 and same-record R114 candidate scores. Each of four PAGR verifiers stays frozen. No threshold fitting, no cross-gate vote, no feedback to training.",
+    "No release of IQ/individual features. Native R97 bridge, no other receivers in each fit. OSR only replays frozen PAGR verification evidence without altering any OSR code or queue."
+  ],
+  "registered_at": "2026-12-29T21:29:06+00:00"
+}

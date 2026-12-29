@@ -1,0 +1,6 @@
+{"at": "2026-12-29T21:29:06+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T21:29:18+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:29:33+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1673165 和预测进程 1673297 的代码目录、参数和 CPU 环境相符。CUDA_VISIBLE_DEVICES 为空，无 GPU 占用。已通过 REAL_STATE_PASS，核对每列 1,728 条且各有 36 个方案的增长日志。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:30:01+00:00", "status": "PREDICTIONS_COMPLETE", "note": "16 份冻结回放通过，预测端无真值、无查询拟合。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:30:01+00:00", "status": "ARTIFACTS_COMPLETE", "note": "576 项同条件验证结果、错名与误收改判及阶段变化已回收。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T21:30:36+00:00", "status": "ANALYZED", "note": "VERIFIED。保留 R116 选择加验的接收集合时，R119 的末轮接对数在 R182、R204、R213、R214 依次改变 −1、−2、+1、−3 条，所有记录的成员分数均保持。各门的核验分对同包候选的排序尚未呈现稳定的额外身份增益。", "evidence": ["report.md"], "row_id": null}
