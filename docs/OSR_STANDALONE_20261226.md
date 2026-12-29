@@ -2441,3 +2441,9 @@ conditional_alignment_verifier.Bank，版本 osr-conditional-alignment-c8-v1。�
 [实现](../experiments/osr/orbit_radius_verifier.py) · [联测](../experiments/osr/aligned_orbit_radius.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r222/report.md)
 
 orbit_radius_verifier.Bank，版本 osr-orbit-radius-c8-v1。通过本模块 encode 在同一次 C8 计算中保留 35 项长度谱。verify(observation, name, margin, space=space, method="initial") 仅对前六个原始名字加入当初登记的预测证据。后续名字继续使用 R215。四期附加状态共 6175148 字节。未替换默认。
+
+## R223　支持内的等大子库逻辑判别
+
+[实现](../experiments/osr/set_logistic_verifier.py) · [联测](../experiments/osr/aligned_set_logistic.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/report.md)
+
+set_logistic_verifier.Bank，版本 osr-conditional-gallery-logit-c8-v1。复用 R200 单包观测，verify(observation, name, margin, space=space, method="set") 对每个名字按其登记期估计整库成员对数分，叠加 R215 同期证据。binary 用逐名训练后再合成。四期附加状态共 6092756 字节。尚未替换默认。

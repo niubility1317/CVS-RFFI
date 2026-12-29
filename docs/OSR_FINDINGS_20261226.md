@@ -1853,3 +1853,11 @@ PAGR 四期 AUROC 为 83.56%、79.61%、75.98%、75.02%，DURA 为 80.27%、76.3
 在冻结 PAMF 的原始路 C8 相位变化中，记录七组分支长度的对数均值和四级谐波模长。主版只修正原六台名字。原六台接对保持 236 条、由 223 到 224 条，但过早接收的未来注册设备从 507、478 增至 516、490 条。单名直接验证减少提前接收，PAGR 初始少接对 10 条。
 
 主版 PAGR 四期 AUROC 为 83.57%、79.91%、76.33%、75.13%，DURA 为 80.28%、76.83%、73.75%、75.98%。全程合格数比 R215 少 2、6 条。P0、P1 未过。
+
+## R223　直接训练整库成员判断
+
+[报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/compare.html) · [训练损失](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/results/setlog_training.csv) · [原本判反的两组](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r223/results/opposing.csv)
+
+同一包在去真名与去其他名字后的两个等大子库中分别为库外、库内。对每条支持按正负各半拟合。主版四期的成员交叉熵均小于逐名逻辑判别，末轮从 0.6850 到 0.6749，但跨日独立证据 AUROC 由逐名的 62.88% 变为整库的 61.03%。只用方向的对照为 51.54%。
+
+主版 PAGR 四期 AUROC 为 82.58%、80.77%、76.43%、75.02%，DURA 为 80.58%、78.59%、73.92%、75.63%。相对 R215，末轮多接对 26、53 条，同时多误收 25、18 条未知。P0、P1 未过。
