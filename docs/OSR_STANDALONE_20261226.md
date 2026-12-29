@@ -1781,3 +1781,24 @@ def verify_offsets(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27203406 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R152　冒名者条件排名
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r152/report.md) · [实现](../experiments/osr/aligned_rank.py)。每次扩库重算各候选的偏差与名次校正。单条验证按同一包六路相似度排名扣除偏移，平面分数和方向证据相加，按候选从加入起取历史最小值。部署只用同一前缀的两个文件。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_rank import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r152" / "osr"
+
+def load_rank(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_rank(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27206274 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
