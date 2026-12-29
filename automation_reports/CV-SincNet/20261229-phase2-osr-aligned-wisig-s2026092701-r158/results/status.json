@@ -1,0 +1,565 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "locked_joint",
+  "candidate_conditioned": true,
+  "joint_verifier": false,
+  "P0_development": false,
+  "P0_subsets": [
+    "all",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 4,
+  "costs": {
+    "practical": {
+      "path": "practical",
+      "module": "R88/neighbor",
+      "input_path": "S0Q0",
+      "release": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-mix03-s2026092701-r88-release",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "registration_s": 0.5534821134060621,
+          "query_count": 1728,
+          "decision_s": 0.5093052852898836
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "registration_s": 2.2100623389706016,
+          "query_count": 1728,
+          "decision_s": 1.3057524235919118
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "registration_s": 3.7329991050064564,
+          "query_count": 1728,
+          "decision_s": 2.8033652994781733
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "registration_s": 6.375234505161643,
+          "query_count": 1728,
+          "decision_s": 4.860304465517402
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-a2d039ff-1792-4222-2b47-140429e10f94"
+    },
+    "osr": {
+      "module": "pamf-f0-2701-r69-stf-time-pa-correlation-v1-band-patch-anchor-v1-crop24-v2-field-projector-v1-conditional-v1-alternate-v1-aggregate-v1-tangent-v1-random-effects-v1-angular-v1-offsets-v1-ranks-v1-membership-v1-influence-v1-ramp-v1-forward-v1",
+      "path": "osr",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.5290772952139378,
+          "fit_s": 0.1290857382118702,
+          "state_bytes": 6339854,
+          "incremental_state_bytes": 140550,
+          "b1_median_ms": 358.10755752027035,
+          "b1_p95_ms": 379.72557842731476,
+          "quality_scale": [
+            1.0241930549272413,
+            1.063631833467528,
+            0.7576100540766607,
+            0.8088276096747308,
+            0.6098602865671714,
+            0.6610573320755633
+          ],
+          "top": [
+            0.6666666666666666,
+            0.6,
+            0.5333333333333333,
+            0.6666666666666666,
+            0.36666666666666664,
+            0.4666666666666667,
+            0.6666666666666666,
+            0.5666666666666667,
+            0.5666666666666667,
+            0.6666666666666666,
+            0.6666666666666666,
+            0.23333333333333334,
+            0.6666666666666666,
+            0.6333333333333333,
+            0.5666666666666667,
+            0.3333333333333333,
+            0.6333333333333333,
+            0.5,
+            0.7666666666666667
+          ],
+          "support_gap": [
+            0.5727850342391871,
+            0.6630193952753987,
+            0.39936764489134846,
+            0.5744521724034976,
+            -0.19301456306960016,
+            -0.2750698413636897,
+            0.6463333830906907,
+            0.650976313446377,
+            0.031469143969018995,
+            0.5909990309879035,
+            0.5850516779684978,
+            -0.18364531930753478,
+            0.6066843934403691,
+            0.21151116213357052,
+            0.6400289472727628,
+            -0.5725208174927132,
+            0.15808315059162006,
+            0.0,
+            0.42613249994529084
+          ],
+          "onset_variance": [
+            0.1326201993177473,
+            0.03163619139132577
+          ],
+          "onset_noise": [
+            0.9815093561297397,
+            1.209140467545896
+          ],
+          "steady_variance": [
+            0.0070476477851784975,
+            0.01175377230497742
+          ],
+          "steady_noise": [
+            0.7914012102431417,
+            0.8357682802726619
+          ],
+          "sham_variance": [
+            0.0,
+            0.0
+          ],
+          "sham_noise": [
+            1.2274163870112693,
+            1.3089421802637007
+          ],
+          "query_count": 1728,
+          "decision_s": 3.358889712020755
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.4167717592790723,
+          "fit_s": 0.23579010739922523,
+          "state_bytes": 11617128,
+          "incremental_state_bytes": 255808,
+          "b1_median_ms": 314.21692576259375,
+          "b1_p95_ms": 476.03694666177034,
+          "quality_scale": [
+            0.963923779823998,
+            1.0317270275261239,
+            0.7234578243728879,
+            0.6875560020323206,
+            0.6057404509687104,
+            0.5434713570669167
+          ],
+          "top": [
+            0.509090909090909,
+            0.509090909090909,
+            0.43636363636363634,
+            0.4909090909090909,
+            0.32727272727272727,
+            0.2727272727272727,
+            0.5454545454545454,
+            0.5272727272727272,
+            0.43636363636363634,
+            0.5454545454545454,
+            0.5454545454545454,
+            0.09090909090909091,
+            0.5454545454545454,
+            0.4909090909090909,
+            0.45454545454545453,
+            0.38181818181818183,
+            0.5636363636363636,
+            0.5,
+            0.5636363636363636
+          ],
+          "support_gap": [
+            0.17128293356967006,
+            0.2413520448646467,
+            -0.039092674761740324,
+            0.1645935418731736,
+            -0.2906524892408102,
+            -0.6339452195938092,
+            0.4535997493306497,
+            0.566751474289334,
+            -0.007598143557861818,
+            0.351607107450273,
+            0.4594570189325879,
+            -0.26478855606457424,
+            0.40257582333117276,
+            0.24562247235799445,
+            0.31420677652457574,
+            -0.18637788503401742,
+            0.16108125645968197,
+            0.0,
+            0.26244005880762833
+          ],
+          "onset_variance": [
+            0.1466427204315463,
+            0.04547528810473861
+          ],
+          "onset_noise": [
+            0.8794718284740979,
+            0.9933094113645081
+          ],
+          "steady_variance": [
+            0.02700414974059604,
+            0.02051208074014302
+          ],
+          "steady_noise": [
+            0.7773086919183226,
+            0.7210518607482086
+          ],
+          "sham_variance": [
+            0.0,
+            0.0
+          ],
+          "sham_noise": [
+            1.169749167100471,
+            1.131932467057163
+          ],
+          "query_count": 1728,
+          "decision_s": 5.3950092028826475
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.062047497369349,
+          "fit_s": 0.4646830419078469,
+          "state_bytes": 16895722,
+          "incremental_state_bytes": 371186,
+          "b1_median_ms": 579.9211412668228,
+          "b1_p95_ms": 583.594262227416,
+          "quality_scale": [
+            0.9660300464756203,
+            0.999759630993027,
+            0.6827142592426956,
+            0.6715093085437428,
+            0.5581078147691197,
+            0.49988572006532245
+          ],
+          "top": [
+            0.4375,
+            0.45,
+            0.4,
+            0.425,
+            0.3,
+            0.225,
+            0.4375,
+            0.4375,
+            0.3625,
+            0.4375,
+            0.45,
+            0.0625,
+            0.4375,
+            0.3625,
+            0.3625,
+            0.3875,
+            0.475,
+            0.5,
+            0.475
+          ],
+          "support_gap": [
+            -0.007748019070211283,
+            -0.005723327814457183,
+            -0.16090019358564217,
+            -0.04800656794521708,
+            -0.2501558641312171,
+            -0.8596720224202775,
+            0.35573253818199424,
+            0.4451341842929053,
+            -0.03518180057028111,
+            0.2592478293047338,
+            0.3948023682138339,
+            -0.5295590149052855,
+            0.310090668426688,
+            0.13931570282519848,
+            0.15123784316643576,
+            0.032722967686961896,
+            0.12269622893463973,
+            0.0,
+            0.15030579026930457
+          ],
+          "onset_variance": [
+            0.12082801851359797,
+            0.04971684306161062
+          ],
+          "onset_noise": [
+            0.8217535303018307,
+            0.8431341180228982
+          ],
+          "steady_variance": [
+            0.039179296178289455,
+            0.027343190980582483
+          ],
+          "steady_noise": [
+            0.7505341151159336,
+            0.6421650536881692
+          ],
+          "sham_variance": [
+            0.0,
+            0.0
+          ],
+          "sham_noise": [
+            1.0896876158903293,
+            1.001380471460801
+          ],
+          "query_count": 1728,
+          "decision_s": 7.58331217803061
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.633533745072782,
+          "fit_s": 1.0437619360163808,
+          "state_bytes": 27447156,
+          "incremental_state_bytes": 600504,
+          "b1_median_ms": 1101.3034349307418,
+          "b1_p95_ms": 1274.5843725278974,
+          "quality_scale": [
+            1.0332925516607192,
+            1.0324543619475464,
+            0.7266502979655892,
+            0.7405400000387091,
+            0.6205004491730297,
+            0.5114892478348041
+          ],
+          "top": [
+            0.36153846153846153,
+            0.33076923076923076,
+            0.3230769230769231,
+            0.33076923076923076,
+            0.23076923076923078,
+            0.15384615384615385,
+            0.34615384615384615,
+            0.35384615384615387,
+            0.3076923076923077,
+            0.34615384615384615,
+            0.3769230769230769,
+            0.038461538461538464,
+            0.34615384615384615,
+            0.2846153846153846,
+            0.3230769230769231,
+            0.3076923076923077,
+            0.3923076923076923,
+            0.5,
+            0.4076923076923077
+          ],
+          "support_gap": [
+            -0.22165835118678348,
+            -0.2789687708564974,
+            -0.3689516157040681,
+            -0.23669742651209877,
+            -0.4090149186589132,
+            -1.0311901948569564,
+            0.04930085114517433,
+            0.12920126055954365,
+            -0.26889913251560293,
+            0.03654401054246283,
+            0.07990509466037322,
+            -0.5825676400874298,
+            0.0057664747769762695,
+            -0.15545005225195813,
+            -0.10603301403835574,
+            -0.20713659562787184,
+            -0.022922391744667765,
+            0.0,
+            -0.08581081190987841
+          ],
+          "onset_variance": [
+            0.09631359469462769,
+            0.04490369685789549
+          ],
+          "onset_noise": [
+            0.7521168983066264,
+            0.7915783326480998
+          ],
+          "steady_variance": [
+            0.03272159159993894,
+            0.023031596824700636
+          ],
+          "steady_noise": [
+            0.7521168983066264,
+            0.6617956120929844
+          ],
+          "sham_variance": [
+            0.0,
+            0.0
+          ],
+          "sham_noise": [
+            0.9556809153513167,
+            0.9303066332554127
+          ],
+          "query_count": 1728,
+          "decision_s": 12.198967549949884
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "support_and_blind_inputs": "20261229-phase2-osr-aligned-wisig-s2026092701-r127",
+      "field_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r150",
+      "ramp_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r156",
+      "modes": [
+        "ramp",
+        "raw_ramp",
+        "restored_ramp",
+        "matched",
+        "steady",
+        "filter",
+        "joint",
+        "raw_joint",
+        "restored_joint",
+        "relative",
+        "point",
+        "volume",
+        "diagonal",
+        "leading",
+        "trailing",
+        "stable_joint",
+        "fixed_prior",
+        "sham",
+        "joint_center"
+      ],
+      "query_features_s": 2.203017435967922,
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "peak_cuda_mib": 1510.0
+    }
+  },
+  "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+  "split_ids": [
+    "osr-crop24-r97-k5-c6",
+    "osr-crop24-r97-k5-c11",
+    "osr-crop24-r97-k5-c16",
+    "osr-crop24-r97-k5-c26"
+  ],
+  "arms": [
+    "plane_margin",
+    "locked_plane",
+    "tangent",
+    "conditional",
+    "tangent_link",
+    "clipped",
+    "locked_tangent",
+    "locked_tangent_union",
+    "locked_flat",
+    "locked_clipped",
+    "locked_nonleading",
+    "locked_all_views",
+    "locked_drop_tangent",
+    "raw_drift",
+    "raw_leak",
+    "raw_ratio",
+    "restored_drift",
+    "restored_leak",
+    "restored_ratio",
+    "ramp",
+    "raw_ramp",
+    "restored_ramp",
+    "matched",
+    "steady",
+    "filter",
+    "joint",
+    "raw_joint",
+    "restored_joint",
+    "relative",
+    "point",
+    "volume",
+    "diagonal",
+    "leading",
+    "trailing",
+    "stable_joint",
+    "fixed_prior",
+    "sham",
+    "joint_center",
+    "ramp_link",
+    "raw_ramp_link",
+    "restored_ramp_link",
+    "matched_link",
+    "steady_link",
+    "filter_link",
+    "joint_link",
+    "raw_joint_link",
+    "restored_joint_link",
+    "relative_link",
+    "point_link",
+    "volume_link",
+    "diagonal_link",
+    "leading_link",
+    "trailing_link",
+    "stable_joint_link",
+    "fixed_prior_link",
+    "sham_link",
+    "joint_center_link",
+    "locked_ramp",
+    "locked_raw_ramp",
+    "locked_restored_ramp",
+    "locked_matched",
+    "locked_steady",
+    "locked_filter",
+    "locked_joint",
+    "locked_raw_joint",
+    "locked_restored_joint",
+    "locked_relative",
+    "locked_point",
+    "locked_volume",
+    "locked_diagonal",
+    "locked_leading",
+    "locked_trailing",
+    "locked_stable_joint",
+    "locked_fixed_prior",
+    "locked_sham",
+    "locked_joint_center"
+  ],
+  "classifier_ref": "20261229-phase2-osr-aligned-wisig-s2026092701-r126",
+  "builder": {
+    "protocol_schema": "p2_min_v1",
+    "phase2_data_status": "VALIDATED_ONCE",
+    "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+    "split_ids": [
+      "osr-crop24-r97-k5-c6",
+      "osr-crop24-r97-k5-c11",
+      "osr-crop24-r97-k5-c16",
+      "osr-crop24-r97-k5-c26"
+    ],
+    "receiver": "1-20",
+    "k": 5,
+    "single_leo_observation": true,
+    "clean_source_runtime_access": false,
+    "query_fit_access": false,
+    "query_decision_policy": "per_sample_all_registered_classes",
+    "alignment": {
+      "version": "wisig-24-same-prefix-v2",
+      "common_delay": 24,
+      "upstream_removed": 0,
+      "window": [
+        24,
+        280
+      ],
+      "fs_hz": 25000000
+    }
+  }
+}
