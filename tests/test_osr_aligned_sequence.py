@@ -53,6 +53,7 @@ def test_fit_and_claim_permutation():
 
 
 def test_two_prefix_live_matches_archive(tmp_path):
+    from experiments.osr.sequence_snapshot import load_snapshot
     p=seq.parent
     rng=np.random.default_rng(108)
     x=rng.normal(size=(11,5,p.DEPTH,320)).astype('f')*.02
@@ -76,8 +77,13 @@ def test_two_prefix_live_matches_archive(tmp_path):
     f=tmp_path/"verification.npz"
     original.save(f)
     state=seq.Sequence.load(f,tmp_path)
+    compact=load_snapshot(f,tmp_path/"state-11.npz")
+    with pytest.raises(ValueError):
+        load_snapshot(f,tmp_path/"state-6.npz")
+    assert np.shares_memory(compact.stages[0][0].gate.x,compact.stages[1][0].gate.x)
     for i in [0,10]:
         obs=state.verify_claim(x[-1,0],bank.names[i],space=p.SPACE)
+        assert obs==compact.verify_claim(x[-1,0],bank.names[i],space=p.SPACE)
         assert obs["margin"]==pytest.approx(table[0,i,seq.ARMS.index(seq.PRIMARY)])
     with pytest.raises(ValueError):
         state.verify_claim(x[0,0],"a",space="legacy")
