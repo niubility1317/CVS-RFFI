@@ -194,7 +194,7 @@ def render(src,clean,out):
                 table(['设备数','方法','AUROC','闭集','已知接收','正确接收','错认','未知拒识','H','OSCR','损失','转换成功'],
                       [[r['n'],r['arm']]+[pct(r.get(k)) for k in ['auc','B','C','A','W','R','H','oscr','loss','joint']]
                        for r in sorted(main,key=lambda r:(r['n'],r['arm'])) if r['group']==group and r['path']==view]),'']
-    (folder/'tables.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    (folder/'tables.md').write_text('\n'.join(lines).rstrip()+'\n',encoding='utf-8')
     print('VERIFIED',len(tests),'ground summaries',len(rows),'P2 summaries',len(pairs),'paired checks')
 
 
