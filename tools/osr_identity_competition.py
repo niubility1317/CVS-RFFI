@@ -68,6 +68,7 @@ PROTECTED_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r204"
 BIRTH_WITNESS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r205"
 CONDITIONAL_BIRTH = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r206"
 RANK_GATE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r207"
+INITIAL_HEAD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r208"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4825,6 +4826,81 @@ def rank_gate_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def chronological_errors(frames,arms,y,day,methods):
+    rows=[]
+    p=np.stack([frames[n][3] for n in SIZES],axis=1)
+    target=y[:,None]
+    birth=np.searchsorted(SIZES,y,side="right")
+    before=birth[:,None]>np.arange(len(SIZES))
+    old=y<6
+    foreign=y>=26
+    later=(~old)&(~foreign)
+    hit=p==target
+    for key in methods:
+        yes=np.stack([frames[n][1][:,arms.index(key)]>=0 for n in SIZES],axis=1)
+        good=yes&hit
+        past=(yes&before).any(1)
+        success=(good|before).all(1)
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            def count(q):
+                return int((mask&q).sum())
+            rows.append(dict(arm=key,subset=tag,old=count(old),fixed=count(foreign),new=count(later),
+                 initial_known=count(old&yes[:,0]),initial_correct=count(old&good[:,0]),
+                 initial_unknown=count(foreign&yes[:,0]),initial_early=count(later&yes[:,0]),
+                 ever=count(foreign&yes.any(1)),persistent=count(foreign&yes.all(1)),final=count(foreign&yes[:,-1]),
+                 never_before=count(later&~past),stable=count(later&success),
+                 eligible=count(later&~past&(hit|before).all(1)),clean=count(later&~past&success),
+                 original_late=count(old&good[:,-1]),old_stable=count(old&good.all(1))))
+    return rows
+
+
+def initial_head_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("firsthead_"+k for k in ["guarded","energy","centered","peak","gap","posterior","entropy","agreement","worst","single","soft","veto"])
+    data,x,_=physical_evaluation(INITIAL_HEAD,frames,arms,y,day,scene,records,"locked_firsthead_consensus",208,
+                "firsthead_",rivals,tuple(map(tuple,[["firsthead_peak","firsthead_energy"]])))
+    cols=["firsthead_consensus","firsthead_posterior","firsthead_energy","firsthead_agreement","locked_firsthead_consensus","locked_firsthead_guarded","locked_firsthead_energy","locked_clipped","dura_locked_firsthead_consensus","dura_locked_firsthead_guarded","dura_locked_firsthead_energy","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2081)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2082)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_firsthead_")]+["locked_clipped"])
+    from scipy.special import logsumexp
+    methods=[a for a in arms if a.startswith(("locked_firsthead_","dura_locked_firsthead_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(INITIAL_HEAD/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    def confidence(z):
+        z=z[:,-48:].reshape(-1,8,6)
+        return (z-logsumexp(z,axis=2,keepdims=True)).mean(1).max(1)
+    with np.load(INITIAL_HEAD/"osr/state-6.npz",allow_pickle=False) as f:
+        ref=confidence(f["values"].reshape(30,-1))
+    value=confidence(x)
+    prob=(1.+(ref[None,:]<=value[:,None]).sum(1))/31.
+    checks,groups=[],[]
+    for n in SIZES:
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        h=t[:,:,arms.index("firsthead_consensus")]
+        assert (h==h[:,:1]).all()
+        for pre in ("","dura_"):
+            control=prior[n][0][:,:,keys.index(pre+"locked_protect_guarded")]
+            normal=t[:,:,arms.index(pre+"locked_firsthead_guarded")]
+            main=t[:,:,arms.index(pre+"locked_firsthead_consensus")]
+            alt=t[:,:,arms.index(pre+"locked_firsthead_veto")]
+            checks.append(dict(n=n,front=pre or "pagr",size=main.size,
+                   unchanged=float(abs(main[:,6:]-control[:,6:]).max(initial=0.)),
+                   base=float(abs(normal-control).max()),old=float(abs(main[:,:6]-np.minimum(control[:,:6],h[:,:6])).max()),
+                   veto=int(((main>=0)!=(alt>=0)).sum()),rank=float(abs(h[:,0]-np.log(prob/.1)).max())))
+    for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+        for role,use in (("original",y<6),("later",(y>=6)&(y<26)),("permanent",y>=26)):
+            ix=mask&use
+            groups.append(dict(subset=tag,role=role,count=int(ix.sum()),average=float(value[ix].mean()),
+                 q10=float(np.quantile(value[ix],.1)),median=float(np.median(value[ix])),
+                 low=int((prob[ix]<.1).sum()),mean_rank=float(prob[ix].mean())))
+    data.update(head_checks=checks,head_groups=groups)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4862,6 +4938,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==INITIAL_HEAD:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return initial_head_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==RANK_GATE:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return rank_gate_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5407,7 +5486,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r207"]:
+    if sys.argv[1:]==["r208"]:
+        print(json.dumps(main(INITIAL_HEAD),allow_nan=False))
+    elif sys.argv[1:]==["r207"]:
         print(json.dumps(main(RANK_GATE),allow_nan=False))
     elif sys.argv[1:]==["r206"]:
         print(json.dumps(main(CONDITIONAL_BIRTH),allow_nan=False))
