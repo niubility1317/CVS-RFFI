@@ -1,0 +1,109 @@
+{
+  "status": "VERIFIED",
+  "date": "2026-12-29",
+  "server": "N607",
+  "project_relative_to_home": "2510044040/CV-SincNet",
+  "inventory_time": "2026-12-29 17:22:06 +0800",
+  "survey": {
+    "run_directories": 7909,
+    "files_at_run_root": 847,
+    "other_locations": 29,
+    "files_in_scanned_trees": 4356194,
+    "release_entries": 8376,
+    "undated_empty": [
+      " logs",
+      "classifiability_ladder_r010",
+      "cvs_rffi_sat_aug_compare"
+    ],
+    "reference_files": 94516,
+    "reference_io_errors": 0,
+    "scan_errors": 0
+  },
+  "start": "2026-12-29 17:41:29 +0800",
+  "verified": "2026-12-29 17:47:18 +0800",
+  "files_removed": 30105,
+  "bytes_allocated": 336212758528,
+  "home_free_before": 2573567315968,
+  "home_free_after": 2909708390400,
+  "percent_before": "78%",
+  "percent_after": "75%",
+  "kept_checked": 24062,
+  "failures": 0,
+  "changed_records": 0,
+  "skipped_before_apply": {
+    "enrolled FileNotFoundError": 1
+  },
+  "first_batch_files": 27689,
+  "comparison_batch_files": 2416,
+  "primary_comparison_weights": 36,
+  "protected_model_files": 46,
+  "status_at_last_read": "2026-12-29 17:50:05 +0800",
+  "remaining_candidates": {
+    "decision": "KEEP_ALL_NO_MORE_DELETIONS",
+    "files": 819,
+    "bytes_allocated": 7800573952
+  },
+  "categories": {
+    "adapter_cache": {
+      "files": 2898,
+      "allocated_bytes": 29042192384
+    },
+    "diagnostic": {
+      "files": 532,
+      "allocated_bytes": 32892678144
+    },
+    "enrolled": {
+      "files": 1904,
+      "allocated_bytes": 17918717952
+    },
+    "eval_cache": {
+      "files": 19748,
+      "allocated_bytes": 30355673088
+    },
+    "iq_model": {
+      "files": 938,
+      "allocated_bytes": 122041380864
+    },
+    "iq_shard": {
+      "files": 56,
+      "allocated_bytes": 31190126592
+    },
+    "old_aux": {
+      "files": 484,
+      "allocated_bytes": 3302866944
+    },
+    "phase1_old_baseline": {
+      "files": 1099,
+      "allocated_bytes": 19790299136
+    },
+    "phase1_previous": {
+      "files": 1069,
+      "allocated_bytes": 8607604736
+    },
+    "phase1_trial": {
+      "files": 248,
+      "allocated_bytes": 3635277824
+    },
+    "restore_recovery": {
+      "files": 60,
+      "allocated_bytes": 1604206592
+    },
+    "simulation": {
+      "files": 2,
+      "allocated_bytes": 6920617984
+    },
+    "smoke": {
+      "files": 857,
+      "allocated_bytes": 3074117632
+    },
+    "train_arrays": {
+      "files": 110,
+      "allocated_bytes": 14481047552
+    },
+    "train_blocks": {
+      "files": 100,
+      "allocated_bytes": 11355951104
+    }
+  },
+  "previous": "../20261229_n607/cleanup_manifest.json"
+}

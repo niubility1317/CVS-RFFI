@@ -58,3 +58,5 @@
 2026-12-18 N607 10 月和 11 月历史实验、旧发布副本及 STAR-RFFI 记录压缩见[清理与恢复说明](docs/project_governance/20261218_deep_r03/REPORT.md)。
 
 2026 年 12 月 29 日 N607 近期实验的训练缓存、断点和探索权重清理见[处理范围与逐文件记录](docs/project_governance/20261229_n607/REPORT.md)。
+
+2026 年 12 月 29 日 N607 年度排查、指定对比版本及 819 个保留候选见[处理明细](docs/project_governance/20261229_year/REPORT.md)。

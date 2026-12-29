@@ -93,3 +93,5 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 2026-12-18 N607 旧版 MoPC、已用完的旧缓存和发布副本见[旧版本专项清理](20261218_deep_r02/REPORT.md)。
 
 2026 年 12 月 29 日 N607 近期实验的训练缓存、断点和探索权重清理见[处理范围与逐文件记录](20261229_n607/REPORT.md)。
+
+2026 年 12 月 29 日 N607 年度排查、指定对比版本及 819 个保留候选见[处理明细](20261229_year/REPORT.md)。
