@@ -1,0 +1,7 @@
+{"at": "2026-12-29T03:00:51+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T03:01:06+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T03:01:21+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 625053，GPU 0 的 OSR 625081、GPU 1 的 R88 625084，实查发布 CWD、argv、UUID 和显存。日志 160→625→1359 字节，双路真实权重无查询检查通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T03:04:13+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。R126 四轮各 1728 条，独立评分 468 行，已释放预约。主版 AUROC 72.82%、65.86%、61.91%、59.52%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T03:04:13+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。R126 四轮各 1728 条，独立评分 468 行，已释放预约。主版 AUROC 72.82%、65.86%、61.91%、59.52%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T03:04:13+00:00", "status": "ANALYZED", "note": "VERIFIED。R126 四轮各 1728 条，独立评分 468 行，已释放预约。主版 AUROC 72.82%、65.86%、61.91%、59.52%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T03:04:13+00:00", "status": "ANALYZED", "note": "VERIFIED。R126 四轮各 1728 条，独立评分 468 行，已释放预约。主版 AUROC 72.82%、65.86%、61.91%、59.52%，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}

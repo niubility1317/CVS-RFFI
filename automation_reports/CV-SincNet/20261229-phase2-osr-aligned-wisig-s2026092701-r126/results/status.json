@@ -1,0 +1,150 @@
+{
+  "complete": true,
+  "development_only": true,
+  "primary": "within_local",
+  "candidate_conditioned": true,
+  "joint_verifier": false,
+  "P0_development": false,
+  "P0_subsets": [
+    "all",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "independent_confirmation": false,
+  "queries": 1728,
+  "predictions": 4,
+  "costs": {
+    "practical": {
+      "path": "practical",
+      "module": "R88/neighbor",
+      "input_path": "S0Q0",
+      "release": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261227-phase2-scalr-neighbor-mix03-s2026092701-r88-release",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "registration_s": 0.5534821134060621,
+          "query_count": 1728,
+          "decision_s": 0.5093052852898836
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "registration_s": 2.2100623389706016,
+          "query_count": 1728,
+          "decision_s": 1.3057524235919118
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "registration_s": 3.7329991050064564,
+          "query_count": 1728,
+          "decision_s": 2.8033652994781733
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "registration_s": 6.375234505161643,
+          "query_count": 1728,
+          "decision_s": 4.860304465517402
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "gpu": "GPU-a2d039ff-1792-4222-2b47-140429e10f94"
+    },
+    "osr": {
+      "module": "pamf-trisig-e50-c8-raw-dura-crop24-fields-v1",
+      "path": "osr",
+      "records": [
+        {
+          "classes": 6,
+          "split": "osr-crop24-r97-k5-c6",
+          "added": 30,
+          "support_feature_s": 0.5308767221868038,
+          "fit_s": 0.037265341728925705,
+          "state_bytes": 1092496,
+          "b1_median_ms": 138.6764468625188,
+          "b1_p95_ms": 142.38679111003876,
+          "decision_s": 0.0974866459146142,
+          "query_count": 1728
+        },
+        {
+          "classes": 11,
+          "split": "osr-crop24-r97-k5-c11",
+          "added": 25,
+          "support_feature_s": 0.4980528289452195,
+          "fit_s": 0.036382317543029785,
+          "state_bytes": 2001436,
+          "b1_median_ms": 142.57255289703608,
+          "b1_p95_ms": 142.77978129684925,
+          "decision_s": 0.11967636551707983,
+          "query_count": 1728
+        },
+        {
+          "classes": 16,
+          "split": "osr-crop24-r97-k5-c16",
+          "added": 25,
+          "support_feature_s": 0.16635096818208694,
+          "fit_s": 0.04812461696565151,
+          "state_bytes": 2910376,
+          "b1_median_ms": 145.35470120608807,
+          "b1_p95_ms": 149.14175644516945,
+          "decision_s": 0.13938265573233366,
+          "query_count": 1728
+        },
+        {
+          "classes": 26,
+          "split": "osr-crop24-r97-k5-c26",
+          "added": 50,
+          "support_feature_s": 0.6047558505088091,
+          "fit_s": 0.0863835085183382,
+          "state_bytes": 4728256,
+          "b1_median_ms": 153.7449834868312,
+          "b1_p95_ms": 158.018384501338,
+          "decision_s": 0.18992470670491457,
+          "query_count": 1728
+        }
+      ],
+      "truth_read": false,
+      "query_fit": false,
+      "model_seed": 2026092701,
+      "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+      "query_features_s": 5.264058232307434,
+      "gpu": "GPU-56adac86-77cd-36c9-8770-dbf002650461",
+      "peak_cuda_mib": 1558.0
+    }
+  },
+  "capsule": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+  "split_ids": [
+    "osr-crop24-r97-k5-c6",
+    "osr-crop24-r97-k5-c11",
+    "osr-crop24-r97-k5-c16",
+    "osr-crop24-r97-k5-c26"
+  ],
+  "arms": [
+    "raw_id",
+    "dura_id",
+    "time_freq",
+    "pa",
+    "reference",
+    "sig",
+    "raw_fields",
+    "restored_fields",
+    "paired_cos",
+    "within_fixed",
+    "within_global",
+    "within_local",
+    "local_member"
+  ]
+}
