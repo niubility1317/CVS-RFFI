@@ -40,6 +40,7 @@ CONDITIONAL_CHOICE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r175"
 EXCLUDED_CLAIM = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r176"
 DISJOINT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r177"
 SCATTER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r178"
+REPEATABILITY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r179"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -2927,6 +2928,79 @@ def scatter_diagnostics(frames,arms,y,day,scene,records):
     return report
 
 
+def repeatability_diagnostics(frames,arms,y,day,scene,records):
+    main="review_direct_member"
+    extras=("review_direct_out","review_direct_arrival","review_direct_other","review_direct_dual",
+            "review_direct_positive","review_direct_complete","review_direct_pooled","review_direct_location",
+            "review_direct_strong","review_difference_member","review_difference_out",
+            "live_direct_member","floor_direct_member")
+    chosen=("locked_clipped","birth_uniform","review_direct_out",main,"review_direct_arrival",
+            "review_direct_dual","review_difference_member")
+    raw=("shot_other","shot_pooled","shot_location","shot_variance","shot_strong","shot_uniform",
+         "shot_mapped","shot_native","shot_out","shot_member","peer_ratio","peer_between","peer_within","gallery_ratio")
+    pairs=[("shot_other","shot_"+k) for k in ("pooled","location","variance","strong","uniform","mapped","native","out")]
+    pairs.extend([("shot_member","shot_out"),("shot_dual","shot_out")])
+    for pre in ("","dura_"):
+        pairs.extend((pre+a,pre+b) for a,b in ((main,"review_direct_out"),(main,"locked_clipped"),
+                    ("review_direct_arrival","review_direct_out"),("review_difference_member","review_difference_out"),
+                    ("review_direct_dual","review_direct_out"),("review_direct_complete",main)))
+    report=paired_evidence(frames,arms,y,day,scene,main,179,extras,chosen,raw,pairs)
+    groups,drop=[],[]
+    rng=np.random.default_rng(179)
+    old=0
+    for n,rec in zip(SIZES,records,strict=True):
+        info=rec["repeatability"]
+        assert rec["classes"]==n and info==rec["historical"]["repeatability"]
+        full,s,_,p=frames[n]
+        def col(k):
+            return s[:,arms.index(k)]
+        for k in raw:
+            assert np.array_equal(full[:,:,arms.index(k)],full[:,:,arms.index("dura_"+k)])
+        for i,(name,k) in enumerate((("peer_ratio",2),("gallery_ratio",3),("proxy_level",4),("peer_within",1))):
+            score=(col(name)-info["center"][k])*info["slopes"][k]
+            np.testing.assert_allclose(score,col(("shot_other","shot_pooled","shot_location","shot_variance")[i]),atol=1.e-9)
+        np.testing.assert_allclose(col("peer_ratio"),col("peer_between")-col("peer_within"),atol=1.e-9)
+        np.testing.assert_allclose(col("shot_member"),col("shot_out")+col("shot_other"),atol=1.e-9)
+        hit,foreign=p==y,y>=n
+        for role,mask in (("hit",hit),("wrong",~hit&~foreign),("foreign",foreign),
+                          ("new_hit",hit&(p>=old)&(old>0)),("new_fixed",(y>=26)&(p>=old)&(old>0))):
+            if not mask.any():
+                continue
+            for k in raw:
+                x=col(k)[mask]
+                groups.append(dict(n=n,role=role,arm=k,count=len(x),mean=float(x.mean()),sd=float(x.std()),
+                                   median=float(np.median(x)),positive=int((x>=0).sum())))
+        for tag,region in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            mask=region&(hit|foreign)
+            for role,mask in (("hit",mask),("miss",region&~hit)):
+                if not (mask&~foreign).any():
+                    continue
+                auc=panel_auc(y[mask],n,col("shot_other")[mask])
+                report["evidence_auc"].append(dict(n=n,role=role,subset=tag,arm="shot_other",
+                    control="chance",auc=float(auc.mean()),reference=.5,**bootstrap(auc-.5,rng)))
+            # Score-only omission diagnostic. Do not reveal a true identity to the verifier.
+            ix=np.where(region&~foreign&~hit)[0]
+            if not len(ix):
+                continue
+            eligible=np.arange(n)!=p[ix,None]
+            rival=eligible&(np.arange(n)!=y[ix,None])
+            ids,inv,mass=np.unique(y[ix],return_inverse=True,return_counts=True)
+            weights=rng.multinomial(len(ids),np.ones(len(ids))/len(ids),5000)/len(ids)
+            for key in ("peer_between","peer_within","peer_ratio","shot_other"):
+                table=full[ix,:,arms.index(key)]
+                gap=table-table[np.arange(len(ix)),y[ix],None]
+                win=(gap>0)+.5*(gap==0)
+                def avg(v):
+                    return np.bincount(inv,weights=(rival*v).sum(1)/(n-2))/mass
+                rates=avg(win)
+                lo,hi=np.quantile(weights@rates,[.025,.975])
+                drop.append(dict(n=n,subset=tag,arm=key,records=len(ix),devices=len(ids),
+                    mean_gap=float(avg(gap).mean()),win=float(rates.mean()),lo=float(lo),hi=float(hi)))
+        old=n
+    report.update(evidence_groups=groups,omission=drop)
+    return report
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2964,6 +3038,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==REPEATABILITY:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return repeatability_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==SCATTER:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return scatter_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -3423,7 +3500,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r178"]:
+    if sys.argv[1:]==["r179"]:
+        print(json.dumps(main(REPEATABILITY),allow_nan=False))
+    elif sys.argv[1:]==["r178"]:
         print(json.dumps(main(SCATTER),allow_nan=False))
     elif sys.argv[1:]==["r177"]:
         print(json.dumps(main(DISJOINT),allow_nan=False))
