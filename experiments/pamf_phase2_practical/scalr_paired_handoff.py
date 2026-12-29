@@ -9,10 +9,10 @@ from .milkr.scalr_continuity import Continuity
 from .milkr.scalr_trust import Trust
 from .milkr.scalr_stacking import Stacking
 from .milkr.scalr_memory import Memory
-from .milkr.scalr_corroboration import Corroboration
+from .milkr.scalr_corroboration import Corroboration, Guarded
 
 
-def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None):
+def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None, memory_dir=None, witness_dir=None, guarded_dir=None):
     """Directories are the receiver leaves, e.g. run/open/aligned/1-20. No query I/O."""
     if n not in (0, 5, 10, 20) or (continuity_dir is not None and steering_dir is None):
         raise ValueError("Incomplete registration prefix")
@@ -22,7 +22,9 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         raise ValueError('Missing trust prefix')
     if memory_dir is not None and stack_dir is None:
         raise ValueError('Missing stack prefix')
-    if witness_dir is not None and memory_dir is None:
+    if witness_dir is not None and guarded_dir is not None:
+        raise ValueError('Select one matching policy')
+    if (witness_dir is not None or guarded_dir is not None) and memory_dir is None:
         raise ValueError('Missing historical prefix')
     pair = Dual.load(Path(dual_dir), n)
     names, _, _ = labels(pair)
@@ -43,6 +45,8 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         model = Memory.load(Path(memory_dir)/f'memory-{n}.npz', model)
     if witness_dir is not None:
         model = Corroboration.load(Path(witness_dir)/f'corroborate-{n}.npz', model)
+    if guarded_dir is not None:
+        model = Guarded.load(Path(guarded_dir)/f'guarded-{n}.npz', model)
     return model
 
 
@@ -92,12 +96,14 @@ def observed_candidates(model, iq, *, reader, bridge, net, source_classes):
     return candidates(model, *mapped(reader, bridge, net, columns, iq[None], 1))
 
 
-def verified_nomination(decision, scores, *, classes, split_id, retain_membership=False):
+def verified_nomination(decision, scores, *, classes, split_id, retain_membership=False, both_required=False):
     """Consume one packet's frozen R182 locked_clipped scores, aligned by class name.
 
     This is a downstream handoff. The caller owns the verifier. No update or
-    selection on ground truth is possible here. Both modes use the same zero threshold.
+    selection on ground truth is possible here. All modes use the same zero threshold.
     """
+    if retain_membership and both_required:
+        raise ValueError('Select one verification policy')
     names = tuple(classes)
     v = np.asarray(scores,dtype=float)
     if (names!=tuple(decision['classes']) or v.shape!=(len(names),) or not np.isfinite(v).all()
@@ -108,9 +114,9 @@ def verified_nomination(decision, scores, *, classes, split_id, retain_membershi
     nominated = proposed
     if retain_membership and not (a>=0 and b>=0):
         nominated = reference
-    score = a if retain_membership else b
+    score = min(a,b) if both_required else (a if retain_membership else b)
     return dict(identity=nominated if score>=0 else None,accepted=score>=0,
                 identity_score=float(v[names.index(nominated)]),membership_score=score,
                 reference=reference,proposed=proposed,
                 switched=bool(score>=0 and reference!=nominated),
-                policy='verified_switch' if retain_membership else 'native')
+                policy='both_required' if both_required else ('verified_switch' if retain_membership else 'native'))

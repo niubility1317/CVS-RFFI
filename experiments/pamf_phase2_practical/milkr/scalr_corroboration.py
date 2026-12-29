@@ -46,6 +46,7 @@ def witnesses(bank, y, a,b):
 
 @dataclass(frozen=True)
 class Corroboration:
+    primary, direct_key, policy = 'corroborate','cor_direct','corroborate106'
     previous: object
     support: tuple
 
@@ -70,11 +71,11 @@ class Corroboration:
     def predict_one(self,a,b):
         parent = self.previous.predict_one(a,b)
         scores,m = self.evaluate(a,b,parent['scores'][None],parent['direct'][None])
-        s = scores['corroborate'][0]
+        s = scores[self.primary][0]
         prob = softmax(s)
         v = np.sort(s)
-        return dict(parent,scores=s,direct=scores['cor_direct'][0],
-                    parent_scores=parent['scores'],coordinate_version=parent['coordinate_version']+'/corroborate106',
+        return dict(parent,scores=s,direct=scores[self.direct_key][0],
+                    parent_scores=parent['scores'],coordinate_version=parent['coordinate_version']+'/'+self.policy,
                     margin=float(v[-1]-v[-2]),entropy=float(-prob@np.log(prob.clip(1e-30))),
                     group_margin=float(s[:6].max()-s[6:].max()) if len(s)>6 else None,
                     **{k:v[0] for k,v in m.items()})
@@ -82,7 +83,7 @@ class Corroboration:
     def save(self,path):
         names,ids,y = labels(self.previous.pair)
         with path.open('xb') as f:
-            np.savez_compressed(f,names=names,ids=ids,y=y,policy='corroborate106',
+            np.savez_compressed(f,names=names,ids=ids,y=y,policy=self.policy,
                                 version=self.previous.pair.raw.methods[-1].version)
 
     @classmethod
@@ -90,7 +91,37 @@ class Corroboration:
         names,ids,y = labels(previous.pair)
         with np.load(path,allow_pickle=False) as d:
             if (not np.array_equal(d['names'],names) or not np.array_equal(d['ids'],ids)
-                    or not np.array_equal(d['y'],y) or str(d['policy'])!='corroborate106'
+                    or not np.array_equal(d['y'],y) or str(d['policy'])!=cls.policy
                     or str(d['version'])!=previous.pair.raw.methods[-1].version):
                 raise ValueError('Incompatible witness state')
         return cls.fit(previous)
+
+
+def preserve(scores, adjusted, cut):
+    """A witness may refine an incumbent, but cannot move it into the newest cohort."""
+    if cut in (0,6):
+        return adjusted
+    if not 6<cut<scores.shape[1] or scores.shape!=adjusted.shape:
+        raise ValueError('Invalid chronological boundary')
+    # Include cross-cohort ties in both checks so label tie order is immaterial.
+    held = scores[:,6:cut].max(1)>=scores[:,cut:].max(1)
+    moved = adjusted[:,6:cut].max(1)<=adjusted[:,cut:].max(1)
+    return np.where((held&moved)[:,None],scores,adjusted)
+
+
+def guarded(scores, local, joint, cut, *, scale=.5):
+    return preserve(scores,rerank(scores,local,joint,scale=scale),cut)
+
+
+class Guarded(Corroboration):
+    primary, direct_key, policy = 'guarded','guard_direct','guarded107'
+
+    def evaluate(self,a,b,full,native):
+        scores,details = super().evaluate(a,b,full,native)
+        local,joint,raw = [details[k] for k in ('subband_peak','paired_match','direct_match')]
+        cut = self.previous.cut
+        free = rerank(full,local,joint,scale=.5)
+        scores.update(guarded=preserve(full,free,cut),guard_direct=guarded(native,local,raw,cut),
+                      guard_low=preserve(full,scores['corroborate'],cut),
+                      guard_high=preserve(full,scores['cor_strong'],cut),guard_free=free)
+        return scores,details

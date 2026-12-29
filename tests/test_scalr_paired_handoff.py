@@ -65,6 +65,11 @@ def test_single_verified_nomination_matches_frozen_table():
         b = api.verified_nomination(result,v,**keys)
         assert b['accepted']==(v[1]>=0)
         assert b['identity']==('A' if v[1]>=0 else None)
+        joint = api.verified_nomination(result,v,**keys,both_required=True)
+        assert joint['membership_score']==min(v[:2]) and joint['policy']=='both_required'
+        assert joint['identity']==('A' if min(v[:2])>=0 else None)
+    with pytest.raises(ValueError):
+        api.verified_nomination(result,scores[0],**keys,retain_membership=True,both_required=True)
     for bad in [dict(keys,classes=('A','B','C')),dict(keys,split_id='train')]:
         with pytest.raises(ValueError):
             api.verified_nomination(result,scores[0],**bad)

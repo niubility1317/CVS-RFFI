@@ -6,7 +6,7 @@ import numpy as np
 
 from . import scalr_memory_run as source, scalr_continuity_run as flow, scalr_transfer_run as src
 from .io import read, write, require
-from .milkr.scalr_corroboration import Corroboration
+from .milkr.scalr_corroboration import Corroboration, Guarded
 from .scalr_dual import folder,inputs
 from .scalr_shared_run import context
 from .scalr_paired_handoff import load
@@ -19,7 +19,22 @@ BASE = source.ALL
 ALL = (*BASE,'cor_strong','cor_local','cor_blind','cor_cohort','cor_direct','corroborate')
 
 
+GUARDED = (*ALL,'guard_low','guard_high','guard_free','guard_direct','guarded')
+
+
+def variant(cfg):
+    return Guarded if cfg['solver']=='scalr_guarded' else Corroboration
+
+
 def check(cfg):
+    if variant(cfg) is Guarded:
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_corroborate_20261230.json')
+        check(prev)
+        require(cfg['paths']==['GUARDED'] and cfg['arms']==list(GUARDED) and cfg['primary']=='guarded' and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','arms','primary','paths')),
+                'Mismatched guarded prefix')
+        return
+    require(cfg['solver']=='scalr_corroborate','Unknown witness method')
     ref = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_memory_20261230.json')
     source.check(ref)
     require(cfg['memory_source']==PARENT==ref['run_id'] and cfg['paths']==['CORROBORATE']
@@ -41,11 +56,11 @@ def build(cfg,rt,cap,u,dirs,out,rule):
         prev = load(d0,d1,n=n,split_id=sid,steering_dir=d2,continuity_dir=d3,trust_dir=d4,stack_dir=d5,memory_dir=d6)
         load_s = perf_counter()-start
         start = perf_counter()
-        obj = Corroboration.fit(prev)
+        obj = variant(cfg).fit(prev)
         elapsed = perf_counter()-start
-        path = out/f'corroborate-{n}.npz'
+        path = out/f'{obj.primary}-{n}.npz'
         obj.save(path)
-        obj = Corroboration.load(path,prev)
+        obj = variant(cfg).load(path,prev)
         require(prev.cut==({0:0,5:6,10:11,20:16}[n]), 'Incorrect previous roster')
         row = dict(sid=sid,n=n,load_s=load_s,fit_s=elapsed,state_bytes=path.stat().st_size)
         states.append((row,obj))
@@ -104,14 +119,19 @@ def forward(cfg,rt,root,u):
             arr[key],arr['old_'+key] = _decisions(v,names)
             if n:
                 arr['new_'+key] = _decisions(v[:,6:],names[6:])[0]+6
-            baseline = 'mem_direct' if key=='cor_direct' else 'memory'
+            baseline = 'mem_direct' if key in ('cor_direct','guard_direct') else 'memory'
             require(np.array_equal(arr['old_'+key],arr['old_'+baseline]) and
                     np.array_equal(arr[key]<6,arr[baseline]<6),'Witness changed group decision')
-            if key in ('corroborate','cor_direct'):
+            if key in (model.primary,model.direct_key):
                 arr['s_'+key] = v
         arr.update({k:np.concatenate([t[k] for t in evidence_rows]) for k in evidence_rows[0]})
         row['decision_s'] = perf_counter()-start
-        changed = np.flatnonzero(arr['corroborate']!=arr['memory'])
+        if model.primary=='guarded' and model.previous.cut>6:
+            cut = model.previous.cut
+            for base,alternate in [('memory','guarded'),('mem_direct','guard_direct')]:
+                protected = (arr[base]>=6)&(arr[base]<cut)
+                require((arr[alternate][protected]<cut).all(),'Newest cohort overrides incumbent')
+        changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
         row['switches'] = len(changed)
         # A fixed replay check on the first changed row when there is one. No label is opened.
         pick = int(changed[0]) if len(changed) else 0
@@ -120,12 +140,12 @@ def forward(cfg,rt,root,u):
         begin = perf_counter()
         single = model.predict_one(*sample)
         row['one_s'] = perf_counter()-begin
-        require(np.allclose(single['scores'],arr['s_corroborate'][pick],rtol=1e-7,atol=1e-7)
-                and np.allclose(single['direct'],arr['s_cor_direct'][pick],rtol=1e-7,atol=1e-7)
+        require(np.allclose(single['scores'],arr['s_'+model.primary][pick],rtol=1e-7,atol=1e-7)
+                and np.allclose(single['direct'],arr['s_'+model.direct_key][pick],rtol=1e-7,atol=1e-7)
                 and np.allclose(single['paired_match'],arr['paired_match'][pick],rtol=1e-7,atol=1e-7),
                 'Reconstructed single-packet discrepancy')
         if u['scope']=='open':
-            flow.add_verifier(cfg,root,n,ids,names,sid,arr,ALL)
+            flow.add_verifier(cfg,root,n,ids,names,sid,arr,cfg['arms'])
         with (out/f'pred-{n}.npz').open('xb') as dest:
             np.savez(dest,ids=ids,names=names,sid=sid,**arr)
         rows.append(row)
@@ -148,7 +168,7 @@ def main():
         from .scalr_shared_dispatch import launch
         launch(args.config,module=MODULE,verify_rows=src.verify)
     elif args.op=='predict':
-        require(args.path=='CORROBORATE' and 0<=args.index<len(cfg['units']),'Wrong dispatch')
+        require(args.path==cfg['paths'][0] and 0<=args.index<len(cfg['units']),'Wrong dispatch')
         forward(cfg,rt,root,cfg['units'][args.index])
     else:
         from .scalr_transfer_score import score

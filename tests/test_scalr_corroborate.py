@@ -42,7 +42,8 @@ def test_no_cross_record_product(monkeypatch):
     np.testing.assert_allclose(t,j)
 
 
-def test_same_in_batch_and_single_and_direct_independent(tmp_path):
+@pytest.mark.parametrize('kind',[c.Corroboration,c.Guarded])
+def test_same_in_batch_and_single_and_direct_independent(tmp_path,kind):
     rng = np.random.default_rng(806)
     iq = rng.normal(size=(55,2,256))
     y = np.arange(55)//5
@@ -59,19 +60,22 @@ def test_same_in_batch_and_single_and_direct_independent(tmp_path):
     parent = api.Transfer.fit(api.Dual.fit(*sides,False),False)
     early = api.Trust.fit(api.Continuity.fit(api.Steering.fit(parent)))
     model = api.Memory(api.Stacking(early,np.array([.01,-.1]),np.array([.08])))
-    net = c.Corroboration.fit(model)
+    net = kind.fit(model)
     dst = tmp_path/'match.npz'
     net.save(dst)
-    net = c.Corroboration.load(dst,model)
+    net = kind.load(dst,model)
+    other_kind = c.Guarded if kind==c.Corroboration else c.Corroboration
+    with pytest.raises(ValueError):
+        other_kind.load(dst,model)
     qi = rng.normal(size=(3,2,256))
     a,b,b2 = [dict(example(i,3),observed_iq=qi) for i in (56,63,78)]
     x = [model.predict_one(subset(a,[j]),subset(b,[j])) for j in range(3)]
     s,t = (np.stack([one[k] for one in x]) for k in ('scores','direct'))
     batch,aux = net.evaluate(a,b,s,t)
     other,_ = net.evaluate(a,b2,s,t)
-    np.testing.assert_allclose(other['cor_direct'],batch['cor_direct'])
+    np.testing.assert_allclose(other[net.direct_key],batch[net.direct_key])
     single = api.candidates(net,subset(a,[1]),subset(b,[1]))
-    np.testing.assert_allclose(single['scores'],batch['corroborate'][1],atol=1.e-7)
+    np.testing.assert_allclose(single['scores'],batch[net.primary][1],atol=1.e-7)
     np.testing.assert_allclose(single['paired_match'],aux['paired_match'][1],atol=1.e-7)
     with pytest.raises(ValueError):
         net.predict_one(a,b)
@@ -83,3 +87,26 @@ def test_matching_source_is_required():
     for k in ('calibration','memory_source','units','gate','alignment','recipe'):
         with pytest.raises(ValueError):
             run.check(dict(cfg,**{k:'other'}))
+
+
+def test_guard_is_asymmetric_and_covers_ties():
+    s = np.zeros((5,16))
+    s[:,7] = 3.
+    s[1,13] = 4.
+    s[3,13] = 3.
+    s[4,3] = 8.
+    after = s.copy()
+    after[[0,3,4],13] = 5.
+    after[1,8] = 5.
+    after[2,10] = 5.
+    out = c.preserve(s,after,11)
+    assert list(out.argmax(1))==[7,8,10,7,3]
+    np.testing.assert_array_equal(out[:,:6],s[:,:6])
+    np.testing.assert_array_equal(c.preserve(s,after,6),after)
+    with pytest.raises(ValueError):
+        c.preserve(s,after,16)
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_guarded_20261230.json').read_text())
+    run.check(cfg)
+    for key in ('units','memory_source','gate','solver'):
+        with pytest.raises(ValueError):
+            run.check(dict(cfg,**{key:'other'}))

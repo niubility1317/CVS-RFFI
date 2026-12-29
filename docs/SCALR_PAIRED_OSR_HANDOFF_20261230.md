@@ -16,10 +16,13 @@ N607 的运行目录以 `runs/<run_id>/<scope>/aligned/<rx>` 为准。开发闭�
 | R101 | `continuity_dir` | 独立恢复特征度量和相邻批次竞争 |
 | R102 | `trust_dir` | 每个接收机按支持留一预测校准的双路权重 |
 | R103 | `stack_dir` | 早期两路分数对最终提名的交叉拟合校准 |
+| R104 | `memory_dir` | 临近批次竞争时复核前一注册前缀 |
+| R106 | `witness_dir` | 从 R104 直接加载，按原始子带和同一条支持的 PAMF 证据重排全部新类 |
+| R107 | `guarded_dir` | 从 R104 直接加载，保护历史新增类免受重排引起的本批挤出 |
 
 ## 预测与更新
 
-在原发布的环境中构造模型。以下是 R101 的例子，`runs` 为 N607 项目的运行目录，`config` 是 R101 的已解析配置。其余版本可按上表增减状态目录。
+在原发布的环境中构造模型。以下是 R107 的例子，`runs` 为 N607 项目的运行目录，`config` 是 R101 的已解析配置。其余版本可按上表增减状态目录。
 
 ```python
 from experiments.pamf_phase2_practical import scalr_paired_handoff as api
@@ -32,10 +35,14 @@ def leaf(key):
     return runs / config[key] / u["scope"] / "aligned" / u["rx"]
 
 state = api.load(leaf("reference"), leaf("cached"), n=n, split_id=sid,
-                 steering_dir=leaf("prior"), continuity_dir=leaf("run_id"))
+                 steering_dir=leaf("prior"), continuity_dir=leaf("source_pair"),
+                 trust_dir=leaf("prior_weight"), stack_dir=leaf("calibration"),
+                 memory_dir=leaf("memory_source"), guarded_dir=leaf("run_id"))
 item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
                                source_classes=source_classes)
 ```
+
+复现 R106 时使用该轮配置，把最后的 `guarded_dir` 改成 `witness_dir`。这两项互斥。R104 和更早版本按相应前缀结束，例如 R101 将 `continuity_dir` 指向自身的运行目录。
 
 `iq` 是 (2,256) 的 float32 数组。`reader`、`bridge`、`net` 和源类表必须与对应发布的无查询检查一致。若已有同包映射，直接调用 `api.candidates(state, raw, restored)`。两路都保留同一份 `observed_iq`。支持和查询不得交换，查询统计不参与拟合。接口只接收单包。相同分数按设备名升序打破平局。
 
@@ -50,6 +57,7 @@ item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
 | `margin`、`group_gap`、`arrival_gap` | 前两名差，原六类最高分减全部新增最高分，以及此前注册组最高分减本批最高分 |
 | `entropy`、`agree` | 当前分数经 softmax 后的熵，以及两路早期首选是否相同。熵仅用于相对诊断 |
 | `paired_weight`、`early_weights` | R102 及后续版本的双路权重，R103 的两个共享校准系数 |
+| `subband_peak`、`paired_match`、`direct_match` | R106 和 R107 的原始子带相似度、同条支持的联合乘积分数及直通对照 |
 
 ## 固定拒识器
 
@@ -59,8 +67,11 @@ item = api.observed_candidates(state, iq, reader=reader, bridge=bridge, net=net,
 native = api.verified_nomination(item, verifier_scores, classes=verifier_classes, split_id=sid)
 fixed = api.verified_nomination(item, verifier_scores, classes=verifier_classes, split_id=sid,
                                  retain_membership=True)
+joint = api.verified_nomination(item, verifier_scores, classes=verifier_classes, split_id=sid,
+                                 both_required=True)
 ```
 
 - 默认方式由闭集首选的核验结果决定接收或拒绝，适用于测量真实提名变化对误收的影响。
 - 保留成员判定时，原始 R88 的首选通过才允许接收。若新旧名称都通过，输出新的闭集首选。若仅原名称通过，保留它。此时接收的物理包集合逐条不变，成员分数和 AUROC 也保持原值。正确接收的变化只来自已接收包内的换名。
+- 双名核验时取 R88 首选和当前首选的较小验证分数。两项都通过才接收，身份采用当前首选。两者同名时只需验证该名称一次。此方式和保留成员判定互斥。
 - 被拒时 `identity` 为 `None`。`membership_score` 是成员判定分数，`identity_score` 是实际提名对应的分数。两者在保留成员判定的模式中可能不同。改变门限时应重新执行提名交接，固定门限下的换名结果仅描述该工作点。
