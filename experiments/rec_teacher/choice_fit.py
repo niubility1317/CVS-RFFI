@@ -4,8 +4,10 @@ import time
 import numpy as np
 import torch
 
-from common import (MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
+from common import (STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
 from choice import (A,ACTIONS,ARMS,D,Gate,PARENTS,Portfolio,READER,ROOT,UPDATE,load_gate,targets)
+if STACK:
+    from stacked import (A,ACTIONS,ARMS,D,Gate,Portfolio,ROOT,UPDATE,load_gate,encode as stack_encode)
 from train import batches,checked,stream
 
 MICRO=160 if SIDE=="wisig" else 40
@@ -67,10 +69,11 @@ def smoke():
     from choice import select
     cpu=checked(SIDE,*next(batches(SIDE,"ALL",0)))
     api=reader_api(SIDE)
-    port=Portfolio(api)
+    port=Portfolio(api,source=True) if STACK else Portfolio(api)
     gates=init()
-    features,_=encode(port,cpu)
-    check(features[0].shape==(160,A,D) and all(torch.isfinite(t).all() for t in features),"source features")
+    features,_=(stack_encode if STACK else encode)(port,cpu)
+    expected=(160,2,A,D) if STACK else (160,A,D)
+    check(features[0].shape==expected and all(torch.isfinite(t).all() for t in features),"source features")
     data=[t.cuda().repeat((STRIDE,)+(1,)*(t.ndim-1)) for t in features]
     loss=optimize(gates,optimizer(gates),data)
     check(torch.isfinite(loss).all(),"gate loss")
@@ -97,7 +100,10 @@ def cache(visit):
     folder=ROOT/f"v{visit}"
     folder.mkdir()
     batches(SIDE,"ALL",visit)
-    if MODAL:
+    if STACK:
+        port=Portfolio(reader_api(SIDE),source=True)
+        extract=stack_encode
+    elif MODAL:
         from modal_fit import build,encode as extract
         port=build(reader_api(SIDE))
     else:
@@ -138,7 +144,8 @@ def fit():
         info.append(cfg)
         for off in range(0,COUNT,BLOCK):
             data=torch.load(folder/f"{off}.pt",map_location="cpu",weights_only=True)
-            check(data[0].shape==(BLOCK,160,A,D),"wrong source block")
+            expected=(BLOCK,160,2,A,D) if STACK else (BLOCK,160,A,D)
+            check(data[0].shape==expected,"wrong source block")
             for i in range(0,BLOCK,STRIDE):
                 group=[z[i:i+STRIDE].flatten(0,1).cuda() for z in data]
                 opt.param_groups[0]["lr"]=.001*min(1.,(step+STRIDE)/200)*(.55+.45*math.cos(math.pi*step/total))
@@ -158,7 +165,7 @@ def fit():
     check(step==total,"missing exposure")
     # One shared source pass and one vector of independent losses. No repeated waveform fits.
     api=reader_api(SIDE)
-    portfolio=Portfolio(api)
+    portfolio=Portfolio(api,source=True) if STACK else Portfolio(api)
     for arm,gate in gates.items():
         folder=ROOT/arm
         folder.mkdir()
@@ -175,4 +182,7 @@ def fit():
              params=params+(0 if gate.wave else portfolio.guide.params),reader_params=0 if gate.wave else portfolio.guide.params,source=cfg,fit_s=fit_s,shared=True,
              seconds=fit_s+sum(r["seconds"] for r in info),peak_mib=max(peak(),*(r["peak_mib"] for r in info)),
              decode_wait_h2d_train_s=stats.tolist()))
-    validate(portfolio,{a:load_gate(a) for a in ARMS})
+    frozen={a:load_gate(a) for a in ARMS}
+    if STACK:
+        validate(portfolio,frozen,excluded=True)
+    validate(portfolio,frozen)

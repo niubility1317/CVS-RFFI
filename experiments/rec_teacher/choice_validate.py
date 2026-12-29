@@ -4,9 +4,11 @@ import time
 import numpy as np
 import torch
 
-from common import RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
+from common import RUN,STACK,RXOUT,PERIODIC,CONSENSUS,CARRIER,MODAL,DATA,N,SIDE,VIEWS,check,read,save
 from choice import select
-if RXOUT:
+if STACK:
+    from stacked import A,ARMS,ROOT,RADIOS,choose_transfer
+elif RXOUT:
     from receiver import A,ARMS,ROOT,RECEIVERS,choose_receiver
 elif PERIODIC:
     from periodic import A,ARMS,ROOT
@@ -28,7 +30,7 @@ def choose(results):
 
 
 @torch.no_grad()
-def validate(port,gates):
+def validate(port,gates,excluded=False):
     tic=time.perf_counter()
     src=DATA/"validation"/SIDE
     cfg=read(src/"complete.json")
@@ -39,6 +41,8 @@ def validate(port,gates):
     step=48 if SIDE=="wisig" else 16
     with np.load(src/"panel.npz",allow_pickle=False) as data:
         tx,rx=data["tx"],data["rx"]
+        if STACK:
+            check(tuple(np.unique(rx).tolist())==RADIOS,"wrong fold order")
         if RXOUT:
             check(tuple(np.unique(rx).tolist())==RECEIVERS,"wrong V receiver order")
         labels=torch.tensor(tx.tolist(),device="cuda")
@@ -48,7 +52,8 @@ def validate(port,gates):
         for view,raw in zip(VIEWS,[clean,*data["y"].transpose(1,0,2)]):
             pred,feats,err,take,codes,ramp=[],[],[],[],[],[]
             for i in range(0,len(tx),step):
-                z,x,p=port(tensor(raw[i:i+step]).cuda())
+                y=tensor(raw[i:i+step]).cuda()
+                z,x,p=port.heldout(y,groups[i:i+step].cpu()) if excluded else port(y)
                 if MODAL:
                     codes.append(x[:,128:])
                 gold=tensor(clean[i:i+step]).cuda()
@@ -82,6 +87,8 @@ def validate(port,gates):
                      parent_fix=int((diff==1).sum()),parent_harm=int((diff==-1).sum()),
                      available=int((hit.any(1)&~hit[:,0]).sum()),actions=ix.bincount(minlength=A).tolist(),
                      parent_open_margin=baseline,**episodes(select(h,ix),tx,rx))
+                if STACK:
+                    stats[a][view].update(stacked=True,excluded=excluded,by_rx=counts)
                 if RXOUT:
                     stats[a][view].update(rxout=True,by_rx=counts)
                 if CARRIER or CONSENSUS or PERIODIC:
@@ -104,10 +111,19 @@ def validate(port,gates):
         rx_delta=np.sum(by_rx[arm],0)/(6*np.unique(rx,return_counts=True)[1])
         results[arm]=dict(six=change[1:].mean(),clean=change[0],open=opened,
                           worst_rx=rx_delta.min(),per_rx=rx_delta.tolist())
-        save(ROOT/arm/"validation.json",dict(side=SIDE,arm=arm,views=rows,clean_delta=raw[0],six_delta=raw[1:].mean(),
+        filename="excluded.json" if excluded else "validation.json"
+        save(ROOT/arm/filename,dict(side=SIDE,arm=arm,views=rows,clean_delta=raw[0],six_delta=raw[1:].mean(),
              parent_clean_delta=change[0],parent_six_delta=change[1:].mean(),seconds=time.perf_counter()-tic,
              peak_mib=torch.cuda.max_memory_reserved()//2**20,
              **(dict(swap_self_correct_wrong_zero=port.probes[arm][2]) if MODAL else {})))
-    selected=choose_receiver(results,stats) if RXOUT else choose(results)
+    if excluded:
+        save(ROOT/"excluded.json",dict(run=RUN,side=SIDE,results=results,query_reads=0))
+        return
+    if STACK:
+        checks=read(ROOT/"excluded.json")
+        check(checks["run"]==RUN and checks["side"]==SIDE and checks["query_reads"]==0,"different fold")
+        selected=choose_transfer(results,checks["results"])
+    else:
+        selected=choose_receiver(results,stats) if RXOUT else choose(results)
     save(ROOT/"selected.json",dict(side=SIDE,results=results,selected=selected,query_reads=0,
          peak_mib=torch.cuda.max_memory_reserved()//2**20))

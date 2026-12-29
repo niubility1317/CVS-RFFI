@@ -3,8 +3,10 @@ import time
 import numpy as np
 import torch
 
-from common import RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-if RXOUT:
+from common import STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if STACK:
+    from stacked import A, ARMS, ROOT, Portfolio, load_gate, select
+elif RXOUT:
     from receiver import A, ARMS, ROOT, load, outputs as fixed_rows
 elif PERIODIC:
     from periodic import A, ARMS, ROOT, load, outputs as fixed_rows

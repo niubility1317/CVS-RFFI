@@ -1,5 +1,5 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
@@ -33,7 +33,7 @@ def matrix():
             yield "validate",SIDE,"GATES",[f"fit-{SIDE}-{a}" for a in arms],root/"selected.json"
             freeze="validate"
         else:
-            arms=("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
+            arms=STACK_ARMS if STACK else ("WAVE","SOFT","PAIR","GUARD","DRO","FOLD")
             yield "fit",SIDE,"GATES",deps,root/"selected.json"
             freeze="fit"
     for v in VIEWS:
