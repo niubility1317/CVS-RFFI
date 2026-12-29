@@ -2171,3 +2171,9 @@ decision = gate.verify(feature, fields, name, space=front.INPUT)
 ```
 
 研究规则 fast.OUT 与 fast.TRANSIENT 另需同时期的 R181 规则状态文件，用 aligned_prepared.load(file, ref, space=front.INPUT, arm=fast.TRANSIENT) 构造。当前状态默认从获准登记支持重建，禁止把实验的查询表、历史真值或评测标签当成部署依赖。更换恢复器时重新形成与当前特征坐标匹配的 ref 和规则状态，保持算法一致。缓存仅含登记变换，不保存查询记录。26 台默认专用数组 32714240 字节，研究版 38309440 字节，未计其他对象。
+
+## R183　单包时钟补充分数
+
+[独立分支](../experiments/osr/oscillator_verifier.py) · [联测](../experiments/osr/aligned_oscillator.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r183/report.md)
+
+oscillator_verifier.Bank，版本 osr-clock-posterior-v1。使用同一记录的原始受扰路径，按期 register(iq, names, ids, space=capsule) 登记本批每台五条支持。按保存的设备名和支持顺序用 Bank.load(file, names, ids, space=capsule) 重载。单包 verify(iq, name, margin, space=capsule, method="extra") 接收独立的 2×256 观测、R88 名字和基础拒识余量。该物理分支按命名候选计算条件对数比，保持提名不变。两端共用观察与物理状态，基础判决分别按上游版本加载。研究主版 locked_clock_extra 仅作已曝光诊断，不替换默认规则。四期状态文件总计 60388 字节。
