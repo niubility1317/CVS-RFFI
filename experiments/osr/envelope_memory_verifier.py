@@ -46,7 +46,7 @@ def perpendicular(A,Z):
     return Z-A@(np.linalg.pinv(A,rcond=1.e-9)@Z)
 
 
-def decompose(y):
+def residual_design(y):
     h=y@CHANNEL.T
     relative=h@X.T
     relative[:,:20]=0.
@@ -54,7 +54,10 @@ def decompose(y):
     residual=(y@PROJECT.T)[:,:,None]
     D=np.einsum("bqk,ik->iqb",TEMPLATES,h,optimize=True)
     Z=perpendicular(nuisance,np.concatenate((residual,D),axis=2))
-    r,D=Z[:,:,:1],Z[:,:,1:]
+    return Z[:,:,:1],Z[:,:,1:]
+
+
+def coefficients(r,D):
     B=np.linalg.pinv(D,rcond=1.e-9)
     v=B@r
     noise=(abs(r-D@v)**2).sum((1,2))/(len(X)-len(LAGS)-1-D.shape[2])
@@ -68,14 +71,22 @@ def decompose(y):
     c=np.column_stack((v[:,:,0],simple))
     e=np.column_stack((variance,1./den))*np.maximum(noise,1.e-12)[:,None]
     require(np.isfinite(c).all() and np.isfinite(e).all(),"Nonfinite memory coefficients")
-    return np.column_stack((c.real,c.imag)),e
+    return np.column_stack((c.real,c.imag)),e,np.maximum(noise,1.e-12)
 
 
-def measure(iq):
+def decompose(y):
+    return coefficients(*residual_design(y))[:2]
+
+
+def observations(iq):
     require(iq.ndim==3 and iq.shape[1:]==(2,256) and np.isfinite(iq).all(),"Expected one aligned WiSig packet")
     wave,_=align(iq)
     short=wave[:,20:180].reshape(-1,8,20).mean(1)
-    return decompose(np.column_stack((short,wave[:,TAIL]))*WEIGHT)
+    return np.column_stack((short,wave[:,TAIL]))*WEIGHT
+
+
+def measure(iq):
+    return decompose(observations(iq))
 
 
 def complex_coefficients(x):
