@@ -1306,3 +1306,25 @@ def register_batch(model, names, ids, features, new_bank, new_rules):
 ```
 
 当前实验第一批使用已核实 R127 状态。更换特征空间时要按相应输入重新登记，避免混用旧参数。26 台两个文件共 26865864 字节，仅计拒识器状态。加载后支持共享内存，前缀核计算仍存在。
+
+## R130　恢复前后双路的逐包不确定性
+
+[完整报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r130/report.md)提供 15 臂的开发结果。沿用 R129 条目的相同 R127 注册状态与原生 161×320 特征，新增[低秩匹配模块](../experiments/osr/aligned_uncertainty.py)。主版未达到 P0，保留为研究对照。每轮只读该时点的两个状态文件。以下代码在包含 R130 实现的工作树导入，状态路径为 N607 现有目录。
+
+```python
+from pathlib import Path
+from experiments.osr import aligned_plane
+from experiments.osr.aligned_uncertainty import Bank
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+bank_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rule_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r130" / "osr"
+
+def load_stage(n):
+    return Bank.load(rule_dir / f"state-{n}.npz", bank_dir / f"state-{n}.npz")
+
+def verify(model, feature, candidate):
+    return model.verify_claim(feature, candidate, space=aligned_plane.SPACE)
+```
+
+更新沿用上述 register_batch，向已有 Bank 追加完整的下一轮登记库，再分别保存登记库和规则。Bank.register 返回当前支持的留包检索和残差有效维数，供登记诊断。只读取场景已补偿的双路 PAMF 坐标。每条查询独立计算，不使用真实标签、日期、信道标识或其他查询。末轮两文件共 26866516 字节，不含前向权重或分类器。全名决策锁定仅约束同一名字从注册以来的最低分，换名后会引入新的放行机会。

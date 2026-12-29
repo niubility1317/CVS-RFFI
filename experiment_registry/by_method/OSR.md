@@ -141,3 +141,4 @@
 |R128 同一探针的等规模换库校准 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r128/report.md)|
 |虚拟发射机等能量成对干预与 WiSig 前导均衡观测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-diagnostic-osr-virtual-wisig-s20261229-r01/report.md)|
 |R129 旧身份接受域非扩张与新名独有证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/report.md)|
+|R130 在 PAMF 双路特征上按单条恢复差估计不确定性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r130/report.md)|
