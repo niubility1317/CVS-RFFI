@@ -82,3 +82,15 @@ def test_prefix_reload_and_one_at_a_time(tmp_path):
         loaded.verify(iq[-1],names[0],0.,space="b")
     with pytest.raises(ValueError):
         loaded.verify(iq[-1],"unknown",0.,space="s")
+
+
+def test_bracket_returns_boundary_or_interior_stationary_point():
+    c=np.linspace(.25,.92,40)
+    ok=np.ones(40,dtype=bool)
+    assert m.bracket_shift(-c,ok,9,10)==0.
+    alpha=m.bracket_shift(c,ok,9,10)
+    radius,lw=m.direction.radial(9)
+    term=radius*c[:,None]
+    derivative=alpha/10.-np.mean((m.softmax(lw+alpha*term,axis=1)*term).sum(1)-alpha)
+    assert alpha>0 and abs(derivative)<1.e-10
+    assert alpha==pytest.approx(m.pattern.conditional_shift(c,ok,9,10),abs=1.e-6)

@@ -41,7 +41,7 @@ def conditional_shift(c,valid,d,n):
     return float(result.x[0])
 
 
-def fit(z,y):
+def fit(z,y,*,solver=conditional_shift):
     mu,cov=background.impostor(z,y)
     P,_=background.precision(cov)
     n=len(mu)
@@ -62,7 +62,7 @@ def fit(z,y):
             c,valid=cross.diagonal(),good.diagonal()
         else:
             c,valid=full[ix],available[ix]
-        shift=conditional_shift(c,valid,d,n)
+        shift=solver(c,valid,d,n)
         heads.append((precision,template,d,shift))
         logs.append(dict(shift=shift,complete=float(full[ix].mean()),deleted=float(c.mean()),
                          active=int(valid.sum())))

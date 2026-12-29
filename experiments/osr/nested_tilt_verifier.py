@@ -1,6 +1,6 @@
 """Cross-fit the null for the complete response pattern with an outer device and packet deletion."""
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize,brentq
 from scipy.special import logsumexp,softmax
 from experiments.pamf_phase2_practical.io import require
 from . import roster_signature_verifier as pattern, projected_roster_verifier as direction
@@ -8,11 +8,23 @@ from . import set_logistic_verifier as trial,joint_history_verifier as history
 from .association_verifier import WIDTH,AUX,INPUT,encode,measure,combine
 from .frozen_registration import RegisteredBank,STAGES
 
-VERSION="osr-nested-null-tilt-c8-v1"
+VERSION="osr-nested-null-tilt-c8-v2"
 METHODS=("tilted","paired","guarded","original","recenter","linear","sparse","isotropic",
          "veto","admit","latest","initial","raw","raw_original","raw_sparse","raw_iso")
 PRIMARY="tilted"
 FIELDS=("pattern","sparse","isotropic")
+
+
+def bracket_shift(c,valid,d,n):
+    """The derivative is nonnegative above the largest quadrature radius (including the ridge)."""
+    radius,lw=direction.radial(d)
+    term=radius*c[:,None]
+    def derivative(delta):
+        expected=(softmax(lw+delta*term,axis=1)*term).sum(1)
+        return delta/n-np.mean(valid*(expected-delta))
+    if derivative(0.)>=0.:
+        return 0.
+    return float(brentq(derivative,0.,float(radius[-1]),xtol=1.e-12))
 
 
 def inner(values,error):
@@ -37,7 +49,9 @@ def inner(values,error):
         require(fit.success and np.isfinite(fit.x).all(),"Failed inner gallery model")
         w=fit.x
     z=v@w
-    return trial.reference(values,error),(mu,sd,w),pattern.fit(z,y)[0],direction.estimate(z,y)
+    c,valid=direction.positions(z)
+    delta=bracket_shift(c[np.arange(len(y)),y],valid[:,0],n-1,n)
+    return trial.reference(values,error),(mu,sd,w),pattern.fit(z,y,solver=bracket_shift)[0],delta
 
 
 def readout(state,x,e):
