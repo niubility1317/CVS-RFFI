@@ -1,0 +1,88 @@
+"""Offline paired comparisons from public aggregate CSV files, no model or IQ access."""
+import csv
+import json
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+RUNS=["20261229-phase1-pamf-e50-open-extension-wisig-m6-r31","20261229-phase1-pamf-e50-open-retention-wisig-m6-r32","20261229-phase1-pamf-pgt2-paired-wisig-m3-r33","20261229-phase1-pamf-e50-virtual-open-wisig-m7-r34"]
+BASE=ROOT/'automation_reports/CV-SincNet'
+
+
+def load(run,name):
+    with (BASE/run/'results'/(name+'.csv')).open(encoding='utf-8-sig') as f:
+        return list(csv.DictReader(f))
+
+
+def build():
+    values={}
+    for index,run in enumerate(RUNS,31):
+        values[index]=load(run,'metrics')
+    values['sim']=load(RUNS[-1],'virtual')
+    values['published']=load(RUNS[2],'published_target')
+    values['links']=RUNS
+    return HTML.replace('__DATA__',json.dumps(values,ensure_ascii=False,separators=(',',':')))
+
+
+HTML=r'''<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAMF 原版续训与 PAGR 配对结果</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:35px 4%;color:#142e3b;background:#f4f6f5;font:15px/1.65 "Microsoft YaHei",sans-serif}h1{font-size:clamp(25px,4vw,38px);margin:.25em 0;letter-spacing:-1px}h2{font-size:19px;margin:28px 0 8px}p{margin:6px 0 15px}small,.sub{color:#506572}strong,.teal{color:#02665b}header{border-top:4px solid #13695f;padding-top:19px}.over{font-size:12px;font-weight:700;letter-spacing:2px;color:#256558}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:19px 0}select,button{font:inherit;padding:7px 13px;background:white;color:#143641;border:1px solid #b9cbcb;border-radius:6px}button{cursor:pointer}button[aria-pressed=true]{background:#163e4a;color:white;border-color:#163e4a}.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}.box{background:white;border:1px solid #dce5e2;border-radius:8px;padding:13px 16px}.num{font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.6px}.wide{overflow:auto;background:white;border-radius:8px;border:1px solid #dce5e2}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}td,th{padding:9px 13px;text-align:right;border-bottom:1px solid #e8edeb}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:inherit;font-weight:600}thead tr{background:#e4edeb}tbody tr{background:#fff}tbody tr:hover{background:#f1f7f6}tr.focus{background:#e5f4ee;color:#10584b}tr:last-child td{border-bottom:none}.minus{color:#99412a}.plus{color:#00675a}.foot{font-size:13px;color:#526774}.track{display:inline-block;vertical-align:middle;position:relative;width:110px;height:7px;border-radius:5px;background:#e2eae9;margin-right:8px}.track i{display:block;height:7px;background:#1d887a;border-radius:5px}.track em{position:absolute;top:-3px;height:13px;width:2px;background:#102e48}a{color:#06655e;margin-right:14px}summary{cursor:pointer;font-weight:bold}details{margin:24px 0}#note{padding:14px 16px;border-left:4px solid #ab6c35;background:#faf1e2}label{display:inline-flex;align-items:center;gap:6px}
+</style>
+<header><div class="over">WISIG &nbsp; / &nbsp; PHASE 1 &nbsp; / &nbsp; MAIN SPLIT</div><h1>PAMF 开集增强与星地恢复对照</h1>
+<p>地面代理测量身份表征，原目标域测试衡量六类直接识别。两者分开计分。原始 E50 全程只读。</p></header>
+<div class="bar" id="tabs"><button data-m="33">PAGR 前后</button><button data-m="34">虚拟身份续训</button><button data-m="32">特征保持</button><button data-m="31">拉近与排斥</button></div>
+<div id="note"></div>
+<div class="bar"><label>场景 <select id="scene"></select></label><label id="seedbox">原版种子 <select id="seed"><option value="mean">三个种子均值</option><option>2026092701</option><option>2026092702</option><option>2026092703</option></select></label><label>对照版本 <select id="variant"></select></label></div>
+<div id="boxes" class="boxes"></div>
+<h2>地面开集代理与原目标准确率</h2><div id="table" class="wide"></div>
+<p class="foot">单位为 %。损失为已知设备原型分类正确率减正确接收率，单位为百分点。S 的绿色条表示当前值，深色线为原版。阈值取自各自的 L。fixed 只切换到原版阈值。</p>
+<h2>逐景变化</h2><div id="scenes" class="wide"></div>
+<p class="foot">变化均相对同种子原版，以百分点计。六景等权平均，不含 clean。每景原目标由跨接收机 126000 条和跨接收机且跨日 42000 条组成。</p>
+<div id="sims"></div>
+<h2>原目标域分组</h2><div id="groups" class="wide"></div>
+<p class="foot">分组 F1 为各自 Macro-F1，百分数。R33 引用已发布的逐种子两组原始计数与评分，未重新接触目标样本。R31、R32、R34 的 E53 每行先固定所有预测再独立评分。</p>
+<details open><summary>指标和数据边界</summary><p>地面 V 含 6 台原版见过的设备。在跨接收机且跨日的 120 个方向上，每台用 5 条记录建中心。S 要求本机达阈值且其他五台都在阈值下。AUROC 与 OSCR 使用 15 种临时遮蔽两台的组合。R 衡量库外拒识，A 衡量已知且正确接收。独立虚拟设备仅用于仿真检验。真实新增设备仍需与 OSR 联测。</p></details>
+<div id="links"></div>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id);
+const names=['clean','高郊区','中郊区','低郊区','高城区','中城区','低城区','六景均值'];
+const scenes=[...new Set(D[33].map(r=>r.scene))], metrics=['S','auc','oscr','R','A','loss','target'];
+const notes={33:'冻结前端诊断。PGT2 曾在 20% 开发面板上选版。此处单列它在原版 E50 上的作用，不计入 PAMF 续训增益。',34:'同一份 E50 独立续训 3 轮。仅 weakpull 通过真实地面双基线条件。虚拟主版本 vblend 在未见模拟设备上的 OSCR 低于打乱配对的 vshuffle。',32:'减小真实设备拉近权重，或保持同包的 E50 特征。所有改造版仍超出已知损失上限。',31:'相同 E50 续训预算。拉近提高部分排序指标，也增加已知错拒。本批未通过地面条件。'};
+let tab='33';
+const fmt=x=>(+x).toFixed(2), mul=x=>Number(x)>0?'+':'', diff=x=>'<span class="'+(x<0?'minus':'plus')+'">'+mul(x)+fmt(x)+'</span>';
+function tbl(head,rows){return '<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[0]===$('variant').value?'focus':'')+'">'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function filtered(){return D[tab].filter(r=>tab!=='33'||r.seed===$('seed').value).map(r=>({...r,v:r.version||r.mode,target:r.target||r.target_acc}))}
+function fill(id,choices,choice){$(id).innerHTML=choices.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('');$(id).value=choice}
+function select(t){
+ tab=t;$('note').textContent=notes[t];$('seedbox').style.display=t==='33'?'inline-flex':'none';
+ const m=[...new Set(filtered().map(r=>r.v))];fill('variant',m.slice(1).map(v=>[v,v]),({31:'joint',32:'anchorpull',33:'PGT2',34:'vblend'})[t]);
+ for (const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(t===b.dataset.m));
+ paint()
+}
+function group(r,pop){
+ const col=pop==='cross_rx'?'target_rx':'target_both';
+ if(tab!=='33')return [fmt(r[col]),fmt(r[col+'_f1'])];
+ const a=D.published.filter(q=>q.population===pop&&q.output===(r.mode==='Raw'?'Raw':'PGT2')&&(r.seed==='mean'||r.seed===q.seed)&&(r.scene==='six'?q.view!=='clean':r.scene===q.view));
+ return ['acc','macro_f1'].map(k=>fmt(a.reduce((s,v)=>s+Number(v[k]),0)/a.length))
+}
+function paint(){
+ const data=filtered(), key=$('variant').value, s=$('scene').value, a=data.filter(r=>s===r.scene), b=a[0], r=a.find(t=>t.v===key);
+ $('boxes').innerHTML=[['S','唯一通过率 S'],['oscr','OSCR'],['R','临时库外拒识率'],['target','原目标准确率']].map(([k,n])=>'<div class="box"><small>'+n+' · '+key+'</small><div class="num">'+fmt(r[k])+'%</div>'+diff(r[k]-b[k])+' 个百分点</div>').join('');
+ $('table').innerHTML=tbl(['版本','S','AUROC','OSCR','R','A','损失','阈值','原目标'],a.map(u=>[u.v,'<span class="track"><i style="width:'+u.S+'%"></i><em style="left:'+b.S+'%"></em></span>'+fmt(u.S),...metrics.slice(1,-1).map(k=>fmt(u[k])),(+u.threshold).toFixed(4),fmt(u.target)]));
+ $('scenes').innerHTML=tbl(['场景','原版 S',key+' S','Δ S','Δ AUROC','Δ OSCR','Δ R','Δ A','原目标','配对目标','Δ 目标'],scenes.map((name,i)=>{
+  const p=data.filter(r=>r.scene===name),v=p.find(x=>x.v===key);
+  return [names[i],fmt(p[0].S),fmt(v.S),...metrics.slice(0,5).map(k=>diff(v[k]-p[0][k])),fmt(p[0].target),fmt(v.target),diff(v.target-p[0].target)]}));
+ $('groups').innerHTML=tbl(['版本','跨接收机','跨接收机 F1','跨接收机且跨日','跨接收机且跨日 F1'],a.filter(t=>t.v!=='fixed').map(t=>[t.v,...group(t,'cross_rx'),...group(t,'cross_both')]));
+ $('sims').innerHTML=tab==='34'?'<h2>独立虚拟设备 · 六景合计</h2><p>36 台新生成设备，180 次任务，每次 6 台入库和 6 台近邻库外。每次任务有 6 个未知探针，CCR@10% 实际允许零误收。</p><div class="wide">'+tbl(['版本','成员 AUROC','OSCR','CCR@10%','已知六选一','R','A','同族排序'],D.sim.map(t=>[t.version,...['auc','oscr','ccr10','closed6','R','A','sibling_rank'].map(k=>fmt(t[k]))]))+'</div>':'';
+}
+fill('scene',scenes.map((v,i)=>[v,names[i]]),'six');
+$('links').innerHTML=D.links.map((run,i)=>'<a href="../automation_reports/CV-SincNet/'+run+'/report.md">R'+(31+i)+' 报告</a>').join('')+'<a href="PAMF_ORIGINAL_E50_20261229.html">原版 8 种子</a>';
+for(const id of ['seed','scene','variant'])$(id).onchange=paint;
+for(const b of document.querySelectorAll('button'))b.onclick=()=>select(b.dataset.m);
+select(tab);
+</script></html>'''
+
+
+if __name__=='__main__':
+    (ROOT/'docs/PAMF_E50_OPEN_COMPARISON_20261229.html').write_text(build(),encoding='utf8')

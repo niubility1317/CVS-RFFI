@@ -21,9 +21,9 @@
 
 ## 发布前方案
 
-用户要求检验接入 PAGR 后的开集变化。冻结 [PGT2](../../../docs/PAGR_NET_PGT2.md) 与原始 WiSig Main 三份三视图 E50，按 [R28](../20261229-phase1-pamf-original-e50-wisig-m8-r28/report.md) 对相同物理记录比较，零模型更新。只作独立描述诊断。PGT2 的固定 20% 开发面板曾用于选版，标注 CHECKPOINT_TARGET_CONTAMINATED 和 PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION，结果和派生物均排除在正式泛化、训练、阈值选择及晋级之外。PAMF 训练及正式分支不导入恢复器。
+用户要求检验接入 PAGR 后的开集变化。冻结 [PGT2](E:/type10-7/docs/PAGR_NET_PGT2.md) 与原始 WiSig Main 三份三视图 E50，按 [R28](../20261229-phase1-pamf-original-e50-wisig-m8-r28/report.md) 对相同物理记录比较，零模型更新。只作独立描述诊断。PGT2 的固定 20% 开发面板曾用于选版，标注 CHECKPOINT_TARGET_CONTAMINATED 和 PROTOCOL_INVALID_FOR_CLEAN_GENERALIZATION，结果和派生物均排除在正式泛化、训练、阈值选择及晋级之外。PAMF 训练及正式分支不导入恢复器。
 
-原识别器固定 20261027-phase1-pamf-repl-shuffled-views-m16-r02 的前三个已配对种子 2026092701 至 03。严格核实原分段 20+10+20、相同 F0 物理合同、默认头和零目标训练。恢复器为 20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/wisig/PGT2/final.pt，采用[原发布配对基准](../20261223-phase1-pgt2-paper-wisig-lora-m20-r01/report.md)核实的同侧 WiSig 来源，LCF1、C0、PGD0、PGT2，4800 个源 U 包、62400 条源观测、4800 步、未读 U 标签和目标训练输入。559019 参数，PGD0 读出 1、1.04、1、2.25，混合 0.25。每条 IQ 保留原始 256 点窗口，以 complex64 整包恢复，实虚部还原为原识别器两通道输入。使用原始 Phase1，沿用历史时延，未采用 Phase2 补偿或对齐窗 E。
+原识别器固定 20261027-phase1-pamf-repl-shuffled-views-m16-r02 的前三个已配对种子 2026092701 至 03。严格核实原分段 20+10+20、相同 F0 物理合同、默认头和零目标训练。恢复器为 20261223-phase1-pagr-lcf-gains-wisig-lora-m96-r01/wisig/PGT2/final.pt，采用[原发布配对基准](E:/type10-7/automation_reports/CV-SincNet/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/report.md)核实的同侧 WiSig 来源，LCF1、C0、PGD0、PGT2，4800 个源 U 包、62400 条源观测、4800 步、未读 U 标签和目标训练输入。559019 参数，PGD0 读出 1、1.04、1、2.25，混合 0.25。每条 IQ 保留原始 256 点窗口，以 complex64 整包恢复，实虚部还原为原识别器两通道输入。使用原始 Phase1，沿用历史时延，未采用 Phase2 补偿或对齐窗 E。
 
 WiSig Main split，源接收机 1/3/4/6/8，日期 1/2/3。原训练 L 6300、U 56700，单一 V 27000。每个冻结学生用自身 L 的跨域本机分数第 5 百分位作固定标定。模型仅以原生特征及原始分类结果进入评分。阶段一原始接收窗口，clean 每单元每台 300 条，六种 practical 各 20 条。每单元每台前五条形成评分用临时中心，其他记录作探针，要求不同接收机、不同日期，总计 120 个有序域对。六台中轮流临时遮蔽两台，枚举全部 15 对。原主干已见六台，因此 S、AUROC、OSCR、CCR@10% 及接收、排除是代理指标。S 用全部六台，四对二统计使用四台可见中心。详情见[指标定义](../../../docs/PAMF_PHASE1_OPEN_METRICS_20261229.md)。
 
@@ -70,7 +70,7 @@ Raw 为 R28 原始输入。PGT2 对参考与探针逐包恢复，用恢复后的
 
 ### 同景对照
 
-表中为 3 个种子的等权均值，按每个种子先计算每景指标。原目标对同种子的 126000 条 cross_rx 与 42000 条 cross_both 原始计数相加后计算准确率。与 R28 的 Raw 配对已在两个分组各 21 行核对。分组 Macro-F1、纠回、误伤来自[已发表的全量配对表](../20261223-phase1-pgt2-paper-wisig-lora-m20-r01/wisig/main/per_seed.csv)，本轮没有再访问目标记录。
+表中为 3 个种子的等权均值，按每个种子先计算每景指标。原目标对同种子的 126000 条 cross_rx 与 42000 条 cross_both 原始计数相加后计算准确率。与 R28 的 Raw 配对已在两个分组各 21 行核对。分组 Macro-F1、纠回、误伤来自[已发表的全量配对表](E:/type10-7/automation_reports/CV-SincNet/20261223-phase1-pgt2-paper-wisig-lora-m20-r01/wisig/main/per_seed.csv)，本轮没有再访问目标记录。
 
 | 场景 | 直接 S | 恢复 S | 直接 AUROC | 恢复 AUROC | 直接 OSCR | 恢复 OSCR | 直接目标 | 恢复目标 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

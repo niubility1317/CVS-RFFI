@@ -36,3 +36,9 @@
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r25|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-relations-wisig-m18-r25/report.md)|
 |PAMF 从零留两台发射机及 RX8 的严格地面验证 r27|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-direction-wisig-m18-r27/report.md)|
 |PAMF 原版 E50 八种子地面代理开集与目标域基线 r28|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-original-e50-wisig-m8-r28/report.md)|
+|PAMF 原版 E50 续训三轮与六种开集强化对照 r29|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-extension-wisig-m6-r29/report.md)|
+|PAMF 原版 E50 续训三轮与六种开集强化对照 r30|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-extension-wisig-m6-r30/report.md)|
+|PAMF 原版 E50 续训三轮与六种开集强化对照 r31|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-extension-wisig-m6-r31/report.md)|
+|PAMF 原版 E50 续训三轮的拉近强度与特征保持对照 r32|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-retention-wisig-m6-r32/report.md)|
+|PAMF 原版 E50 虚拟身份开集强化与星地六景对照 r34|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-virtual-open-wisig-m7-r34/report.md)|
+|PAMF 原版 E50 接入 PGT2 地面代理开集配对诊断 r33|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-pgt2-paired-wisig-m3-r33/report.md)|
