@@ -16,6 +16,7 @@ BANDS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r133"
 CONDITIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r134"
 ENVELOPE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r135"
 DIRECTIONAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r136"
+COHORT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r137"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -241,6 +242,9 @@ def dominance(n,y,p,frames,arms):
     groups=[original[:2],original]
     if "vmf_band" in arms:
         groups.extend([original+("bands",),original+("vmf_band",),original+("bands","vmf_band")])
+    if "innovation" in arms:
+        groups.extend([original+("innovation",),original+("strongest",),
+                       original+("innovation","strongest"),original+("innovation","strongest","other_profile")])
     for cols in groups:
         all_edges=np.ones_like(same)
         history=same.copy()
@@ -301,6 +305,27 @@ def activation(n,y,p,frames,arms,modes,rules):
                        median_g=float(np.median(g[mask])) if mask.any() else None,
                        **{key:count(accepted(key)) for key in
                           ("upper","lower","dual","relative","recentered","relative_recentered")})
+
+
+def fluctuations(n,days,table,arms,modes,rule):
+    """Restore raw scales only for same-packet adjustments with candidate coefficient one."""
+    cut,scale=rule
+    assert len(modes)==len(cut)
+    for mode in ("conditional","centered","mean","strongest","innovation","rotated","opposite","between"):
+        j=modes.index(mode)
+        x=table[:,:,arms.index(mode)]*scale[j]+cut[j]
+        byday=np.stack([x[d] for d in days])  # day, transmitter, packet, name
+        true=byday[:,:n].diagonal(axis1=1,axis2=3).transpose(0,2,1)
+        for group,start in (("all_unknown",n),("permanent",26)):
+            foreign=byday[:,start:]
+            own=true.mean(2)
+            unknown=foreign.mean(2)
+            yield dict(n=n,arm=mode,group=group,
+                       true_var=float(true.var(2,ddof=1).mean()),
+                       unknown_var=float(foreign.var(2,ddof=1).mean()),
+                       true_shift=float(np.abs(own[0]-own[1]).mean()),
+                       unknown_shift=float(np.abs(unknown[0]-unknown[1]).mean()),
+                       gap=float(own.mean()-unknown.mean()))
 
 
 def main(run=RUN):
@@ -370,6 +395,14 @@ def main(run=RUN):
                ("locked_vmf_band","locked_conditional"),("locked_vmf_band","locked_plane"),
                ("locked_vmf_band","locked_vmf_moved"),("locked_vmf_band","locked_vmf_global"),
                ("locked_vmf_band","locked_vmf_linear"))
+    if run==COHORT:
+        outcome.update(persistence=[],concentration=[],repeated=[],previous=[],dominance=[],fluctuations=[])
+        pairs=(("innovation","conditional"),("innovation","centered"),("innovation","rotated"),
+               ("innovation","opposite"),("innovation","mean"),("innovation","between"),
+               ("strongest","conditional"),("profile","other_profile"),
+               ("locked_innovation","locked_conditional"),("locked_innovation","locked_plane"),
+               ("locked_innovation","locked_mean"),("locked_innovation","locked_rotated"),
+               ("locked_innovation","locked_opposite"),("locked_innovation","locked_centered"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -412,11 +445,16 @@ def main(run=RUN):
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run==DIRECTIONAL:
+        if run==COHORT:
+            with np.load(run/f"osr/state-{n}.npz",allow_pickle=False) as f:
+                assert f["names"].tolist()==names
+                modes=status["costs"]["osr"]["modes"]
+                outcome["fluctuations"].extend(fluctuations(n,days,table,arms,modes,f["rules"][-1]))
+        if run in (DIRECTIONAL,COHORT):
             outcome["dominance"].extend(dominance(n,y,nominated,frames,arms))
             outcome["repeated"].extend(repeated_errors(n,y,days,nominated,actual,arms,"locked_conditional"))
             outcome["previous"].extend(repeated_errors(n,y,days,nominated,actual,arms))
-        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL):
+        if run in (ATTRACTION,PROJECTIVE,BANDS,CONDITIONAL,ENVELOPE,DIRECTIONAL,COHORT):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
@@ -424,5 +462,5 @@ def main(run=RUN):
 
 if __name__=="__main__":
     paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS,
-           ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL}
+           ("r134",):CONDITIONAL,("r135",):ENVELOPE,("r136",):DIRECTIONAL,("r137",):COHORT}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
