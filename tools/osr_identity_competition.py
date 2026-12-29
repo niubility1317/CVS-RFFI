@@ -1,4 +1,4 @@
-"""R130/R131: post-score discrimination with name and competitor set separated.
+"""Post-score discrimination with name and competitor set separated.
 
 Runs on the scoring side, after all blind tables and actual decisions exist.
 Only anonymous aggregate counts and device-weighted summaries leave this process.
@@ -11,6 +11,7 @@ import numpy as np
 ROOT = Path("runs")
 RUN = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r130"
 ATTRACTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r131"
+PROJECTIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r132"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -100,7 +101,7 @@ def risk(n,labels,table,nominated,arms,bias,effect):
 
 def persistence(n,ix_a,ix_b,table,nominated,arms):
     """A false accept must go to the same name on both days. Rejects never match."""
-    for arm in ("plane_margin","locked_plane","locked_column","locked_incoming","locked_reverse"):
+    for arm in arms:
         flags=[]
         for ix in (ix_a[n:],ix_b[n:]):
             p=nominated[ix]
@@ -174,6 +175,11 @@ def main(run=RUN):
         pairs=(("column","plane_margin"),("pair_only","plane_margin"),("incoming","reverse"),
                ("locked_incoming","locked_column"),("locked_incoming","locked_plane"),
                ("locked_incoming","locked_reverse"))
+    if run==PROJECTIVE:
+        outcome.update(persistence=[],concentration=[])
+        pairs=(("joint","power"),("joint","displaced"),("joint","late"),("quiet","active"),
+               ("joint","flat"),("locked_joint","locked_power"),("locked_joint","locked_plane"),
+               ("locked_joint","locked_late"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -188,8 +194,8 @@ def main(run=RUN):
             ix=np.stack([np.flatnonzero((y==j)&selection) for j in range(36)])
             if run==ATTRACTION:
                 outcome["risk"].append(risk(n,str(label),table[ix],nominated[ix],arms,bias,effect))
-                if label!="all":
-                    days.append(ix)
+            if label!="all":
+                days.append(ix)
             matrices={}
             for j,arm in enumerate(arms):
                 a=table[ix,: ,j]
@@ -202,12 +208,12 @@ def main(run=RUN):
             for a,b in pairs:
                 outcome["paired"].append(dict(n=n,subset=str(label),arm=a,control=b,
                             **bootstrap(matrices[a]-matrices[b],rng)))
-        if run==ATTRACTION:
+        if run in (ATTRACTION,PROJECTIVE):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
 
 
 if __name__=="__main__":
-    assert sys.argv[1:] in ([],["r131"])
-    print(json.dumps(main(ATTRACTION if sys.argv[1:] else RUN),allow_nan=False))
+    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE}
+    print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
