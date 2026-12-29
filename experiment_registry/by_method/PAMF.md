@@ -49,3 +49,6 @@
 |PAMF 原版 E50 同景异域真实设备和虚拟库外联合约束 r38|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/report.md)|
 |PAMF 原版 E50 原版同包库外约束和已知接纳保护 r39|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-open-protection-wisig-m8-r39/report.md)|
 |PAMF 原版 E50 干净短前导物理响应与多接收机训练 r41|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-shortfield-wisig-m8-r41/report.md)|
+|PAMF 原版 E50 分支与分类子空间对照 r42|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-branch-audit-wisig-m3-r42/report.md)|
+|PAMF 原版 E50 六类正交参考响应与原生特征配对 r43|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-reference-open-wisig-m8-r43/report.md)|
+|PAMF 原版 E50 追加 25 轮至 E75 的八版长训对照 r44|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e75-long-open-wisig-m8-r44/report.md)|
