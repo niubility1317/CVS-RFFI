@@ -39,9 +39,9 @@ class Regressors:
     def __init__(self,K,Y,k):
         size=len(K)
         n=size//k
-        require(n>=3 and k in (4,5) and size==n*k and K.shape==(size,size)
+        require(n>=3 and k in (3,4,5) and size==n*k and K.shape==(size,size)
                 and len(Y)==size and np.isfinite(K).all() and np.isfinite(Y).all(),
-                "Expected complete four- or five-shot support blocks")
+                "Expected complete three- to five-shot support blocks")
         self.k=k
         self.n=n
         self.cos=base.fit(Y,n,k,True)
