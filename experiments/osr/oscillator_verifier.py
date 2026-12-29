@@ -117,6 +117,11 @@ def combine(margin,evidence):
 
 class Bank:
     """Physical clock branch. Stores estimates from registered supports, never from queries."""
+    version=VERSION
+    methods=METHODS
+    fit=staticmethod(calibrate)
+    predictions=staticmethod(scores)
+
     def __init__(self):
         self.names=self.ids=()
         self.values=np.empty((0,5,2))
@@ -132,7 +137,7 @@ class Bank:
         x,v=measure(iq)
         values=np.concatenate((self.values,x.reshape(-1,5,2)))
         errors=np.concatenate((self.errors,v.reshape(-1,5,2,2)))
-        model,stats=calibrate(values,errors)
+        model,stats=self.fit(values,errors)
         self.values,self.errors,self.space=values,errors,space
         self.model=model
         self.ids+=ids
@@ -141,7 +146,7 @@ class Bank:
 
     def save(self,file):
         with file.open("xb") as stream:
-            np.savez(stream,version=VERSION,space=self.space,names=self.names,ids=self.ids,
+            np.savez(stream,version=self.version,space=self.space,names=self.names,ids=self.ids,
                      values=self.values,errors=self.errors)
 
     @classmethod
@@ -150,19 +155,19 @@ class Bank:
         n=len(names)
         with np.load(file,allow_pickle=False) as a:
             x,v=a["values"],a["errors"]
-            require(str(a["version"])==VERSION and str(a["space"])==space and space and n>=3
+            require(str(a["version"])==cls.version and str(a["space"])==space and space and n>=3
                     and tuple(a["names"])==tuple(names) and tuple(a["ids"])==tuple(ids)
                     and len(set(names))==n and len(set(ids))==len(ids)==5*n
                     and x.shape==(n,5,2) and v.shape==(n,5,2,2)
                     and np.isfinite(x).all() and np.isfinite(v).all(),"Stale clock model")
         out.names,out.ids,out.space=tuple(names),tuple(ids),space
         out.values,out.errors=x,v
-        out.model=calibrate(x,v)[0]
+        out.model=cls.fit(x,v)[0]
         return out
 
     def verify(self,iq,name,margin,*,space,method=PRIMARY):
         require(self.space==space and space and name in self.names and np.isfinite(margin)
-                and method in METHODS and iq.shape==(2,256),"Wrong clock input or rule")
-        evidence=scores(self.model,*measure(iq[None]))[0,self.names.index(name),METHODS.index(method)]
+                and method in self.methods and iq.shape==(2,256),"Wrong clock input or rule")
+        evidence=self.predictions(self.model,*measure(iq[None]))[0,self.names.index(name),self.methods.index(method)]
         result=float(combine(margin,evidence))
         return dict(candidate=name,accepted=result>=0,output=name if result>=0 else None,margin=result)

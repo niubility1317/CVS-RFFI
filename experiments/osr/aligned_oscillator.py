@@ -36,14 +36,14 @@ def fuse(control,raw):
     return np.concatenate((control,raw,*terms),axis=2)
 
 
-def run(path,config):
+def run(path,config,*,method=core,verifier="aligned_oscillator",space=SPACE,arms=ARMS):
     import torch
     from experiments.pamf_phase2_practical.scalr_pilot import runtime
     from .aligned_predict import check_config
     from .predict import check,take
     c,rt,root=runtime(config)
     check_config(c)
-    require(c["verifier"]=="aligned_oscillator" and path=="osr" and c["score_ref"]==SOURCE,
+    require(c["verifier"]==verifier and path=="osr" and c["score_ref"]==SOURCE,
             "Wrong experiment")
     cap=root.parent/c["aligned_run"]/"open_capsule"
     check(read(cap/"manifest.json"),c)
@@ -58,7 +58,7 @@ def run(path,config):
     dst.mkdir()
     extract,probe=paired.current.frontend(c,rt)
     rows=[]
-    bank=core.Bank()
+    bank=method.Bank()
     for n,sid in zip(c["stages"],c["splits"],strict=True):
         with np.load(cap/(sid+".npz"),allow_pickle=False) as z:
             ids,tx,iq=take(z,c,sid,len(bank.names),n,bank.ids)
@@ -69,7 +69,7 @@ def run(path,config):
         file=dst/state
         bank.save(file)
         tic=perf_counter()
-        bank=core.Bank.load(file,bank.names,bank.ids,space=c["capsule"])
+        bank=method.Bank.load(file,bank.names,bank.ids,space=c["capsule"])
         load_s=perf_counter()-tic
         ref=paired.current.Bank.load(a/state,a/f"plane-{n}.npz")
         require(bank.ids==ref.ids and bank.names==ref.names,"Unmatched support")
@@ -96,30 +96,30 @@ def run(path,config):
         qid=data["ids"]
         require(len(set(qid))==len(qid)==1728 and not set(qid).intersection(bank.ids),"Wrong query IDs")
         tic=perf_counter()
-        x,err=core.measure(data["iq"])
+        x,err=method.measure(data["iq"])
         extract_s=perf_counter()-tic
     for row in rows:
         n=row["classes"]
         tic=perf_counter()
-        current=core.Bank.load(dst/f"state-{n}.npz",bank.names[:n],bank.ids[:5*n],space=c["capsule"])
+        current=method.Bank.load(dst/f"state-{n}.npz",bank.names[:n],bank.ids[:5*n],space=c["capsule"])
         label=f"choices-{n}.npz"
         left,right=unbound(src/label,qid,current.names,row["split"])
         start=perf_counter()
-        raw=core.scores(current.model,x,err)
+        raw=method.scores(current.model,x,err)
         mid=perf_counter()
         result=np.concatenate((fuse(left,raw),fuse(right,raw)),axis=2)
         row.update(query_count=len(qid),source_read_s=start-tic,decision_s=perf_counter()-start,shared_s=mid-start)
         require(np.isfinite(result).all(),"Invalid blind evidence")
         with (dst/label).open("xb") as f:
-            np.savez(f,ids=qid,names=current.names,split=row["split"],arms=ARMS,space=SPACE,scores=result)
+            np.savez(f,ids=qid,names=current.names,split=row["split"],arms=arms,space=space,scores=result)
         print("CLOCK_CHOICES",n,row["decision_s"],flush=True)
     # Aggregate measurement diagnostics are calculated separately, after binding and scoring.
     with (dst/"observations.npz").open("xb") as f:
         np.savez(f,ids=qid,x=x,error=err)
-    write(dst/"complete.json",dict(module=SPACE,path=path,records=rows,truth_read=False,query_fit=False,
+    write(dst/"complete.json",dict(module=space,path=path,records=rows,truth_read=False,query_fit=False,
           model_seed=c["seed"],parent=c["parent"],recovery=c["recovery"],scope=c["scope"],
           recovery_run=c["recovery_run"],pagr_ref=c["pagr_ref"],dura_ref=c["dura_ref"],dura_plane=c["dura_plane"],
-          score_ref=SOURCE,query_features_s=extract_s,modes=core.METHODS,clock_version=core.VERSION,
+          score_ref=SOURCE,query_features_s=extract_s,modes=method.METHODS,clock_version=method.VERSION,
           gpu=os.environ["CUDA_VISIBLE_DEVICES"],peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
