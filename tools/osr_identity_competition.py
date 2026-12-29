@@ -28,6 +28,7 @@ PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
 THREE_STATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r166"
+PREDICTIVE_TAIL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r167"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1332,6 +1333,9 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
             three="birth_mixture" in arms
             if three:
                 main=prefix+"birth_mixture"
+            tail="birth_student" in arms
+            if tail:
+                main=prefix+"birth_student"
             reference=prefix+"locked_clipped"
             baseline=table[:,arms.index(reference)]>=0
             for key in arms[:width]:
@@ -1396,6 +1400,13 @@ def insertion_pairs(frames,arms,y,day,scene,seed):
                              "birth_hit_only","birth_miss_guard","birth_top","birth_flat","birth_linear")]
                 stand=[(prefix+"mixture",prefix+k) for k in ("merged","hit_only","miss_only","linear",
                        "diagonal","top","flat","score_only","cohort_only","direct","uniform")]
+                comparisons+=stand[:1]
+            if tail:
+                comparisons=[(main,prefix+k) for k in ("birth_mixture","birth_uniform","locked_clipped",
+                             "birth_same_cov","birth_wide","birth_temperature","birth_shared",
+                             "birth_flat_t","birth_flat","birth_open_background")]
+                stand=[(prefix+"student",prefix+k) for k in ("mixture","same_cov","wide","temperature",
+                       "shared","open_background","foreign_t","known_t","top_t","flat_t","by_count")]
                 comparisons+=stand[:1]
             if not old:
                 assert np.array_equal(table[:,arms.index(main)],table[:,arms.index(reference)])
@@ -1519,7 +1530,7 @@ def alternative_rank(frames,arms,y,day):
     return dict(alternative_rank=rank,matched_claim=matched)
 
 
-def state_probabilities(frames,arms,y,day):
+def state_probabilities(frames,arms,y,day,keys=("mixture","right_given_known","merged")):
     """Reconstruct three-state beliefs from two frozen odds, never writing trial-level values."""
     out=[]
     for side,pre in (("current",""),("historical","dura_")):
@@ -1530,9 +1541,7 @@ def state_probabilities(frames,arms,y,day):
                 return -np.logaddexp(0.,-x)
             def belief(a,b):
                 return np.stack((logprob(a)+logprob(b),logprob(a)+logprob(-b),logprob(-a)),axis=-1)
-            L=column("mixture")
-            C=column("right_given_known")
-            merged=column("merged")
+            L,C,merged=map(column,keys)
             logp=belief(L,C)
             post=np.exp(logp)
             assert np.allclose(post.sum(1),1.) and np.isfinite(logp).all()
@@ -1561,6 +1570,64 @@ def state_probabilities(frames,arms,y,day):
                                     high_conf_errors=int((bad&group).sum()),
                                     **{k:float(w@v) for k,v in losses.items()}))
     return out
+
+
+def tail_audit(frames,arms,y,day):
+    """Balanced proper scores and paired TX intervals, separate from fused decisions."""
+    rng=np.random.default_rng(167)
+    rows,pairs=[],[]
+    modes=("mixture","student","same_cov","wide","temperature","shared","open_background",
+           "by_count","known_t","foreign_t","top_t","top","flat_t","flat")
+    contrasts=[("student",k) for k in modes if k!="student"]
+    contrasts.extend((k,"mixture") for k in ("wide","temperature","same_cov","shared","by_count"))
+    for n,(_,table,_,p) in frames.items():
+        for tag,mask in [("all",y>=0)]+[(str(k),day==k) for k in np.unique(day)]:
+            ids,inv,num=np.unique(y[mask],return_inverse=True,return_counts=True)
+            known=y[mask]<n
+            weights=np.zeros((5000,len(ids)))
+            base=np.zeros(len(ids))
+            for group in (ids<n,ids>=n):
+                size=int(group.sum())
+                base[group]=.5/size
+                weights[:,group]=rng.multinomial(size,np.full(size,1./size),len(weights))*(.5/size)
+            for side,pre in (("current",""),("historical","dura_")):
+                meta=dict(n=n,frontend=side,subset=tag)
+                def col(k):
+                    return table[mask,arms.index(pre+k)]
+                g=col("mixture")
+                assert np.allclose(g*.5,col("temperature"),atol=1e-10)
+                high=lambda s:np.where(known,-s,s)>=np.log(9.)
+                bad=high(g)
+                old=col("birth_mixture")>=0
+                risk={}
+                for key in modes:
+                    s=col(key)
+                    prob=np.exp(-np.logaddexp(0.,-s))
+                    errors=high(s)
+                    accept=col("birth_"+key)>=0
+                    loss=((prob-known)**2,np.logaddexp(0.,np.where(known,-s,s)))
+                    risk[key]=np.stack([np.bincount(inv,weights=a)/num for a in loss],axis=1)
+                    brier,nll=base@risk[key]
+                    row=dict(**meta,model=key,brier=float(brier),logloss=float(nll),
+                             high=int(errors.sum()),sign_changes=int(((g>=0)!=(s>=0)).sum()))
+                    for label,role,wrong in (("foreign",~known,accept),("known",known,~accept)):
+                        for statistic,event in (("high",errors),("removed",bad&~errors),
+                                                ("added",~bad&errors),("passed_error",errors&wrong)):
+                            row[label+"_"+statistic]=int((role&event).sum())
+                    row.update(foreign_rescued=int((bad&~known&old&~accept).sum()),
+                               foreign_new=int((bad&~known&~old&accept).sum()),
+                               correct_gained=int(((p[mask]==y[mask])&~old&accept).sum()),
+                               correct_lost=int(((p[mask]==y[mask])&old&~accept).sum()),
+                               fa_gained=int((~known&~old&accept).sum()),fa_cleared=int((~known&old&~accept).sum()))
+                    rows.append(row)
+                for model,control in contrasts:
+                    diff=risk[model]-risk[control]
+                    row=dict(**meta,model=model,control=control)
+                    for key,value,(lo,hi) in zip(("brier","logloss"),base@diff,
+                                                np.quantile(weights@diff,[.025,.975],axis=0).T):
+                        row.update({key:float(value),key+"_lo":float(lo),key+"_hi":float(hi)})
+                    pairs.append(row)
+    return dict(tail_calibration=rows,tail_contrasts=pairs)
 
 
 def frozen_frames(run):
@@ -1600,6 +1667,12 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==PREDICTIVE_TAIL:
+        data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),167)
+        data.update(admission_strata(frames,arms,y,("birth_student","birth_mixture")))
+        data["state_probabilities"]=state_probabilities(frames,arms,y,day,("student","student_right","merged"))
+        data.update(tail_audit(frames,arms,y,day))
+        return data
     if run==THREE_STATE:
         data=insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),166)
         data.update(admission_strata(frames,arms,y,("birth_mixture","birth_uniform")))
@@ -2011,7 +2084,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r166"]:
+    if sys.argv[1:]==["r167"]:
+        print(json.dumps(main(PREDICTIVE_TAIL),allow_nan=False))
+    elif sys.argv[1:]==["r166"]:
         print(json.dumps(main(THREE_STATE),allow_nan=False))
     elif sys.argv[1:]==["r165"]:
         print(json.dumps(main(COMPLEMENT),allow_nan=False))
