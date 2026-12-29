@@ -356,3 +356,20 @@ def test_paired_weight_is_per_packet_and_transitions_are_paired():
     assert result=={'comparisons':240,'saved':120,'lost':0,'corrected_rank':120,'lost_rank':0}
     with pytest.raises(ValueError):
         list(mixture(a,b[:99],w))
+
+
+def test_train_only_joint_geometry_preserves_single_input_scale():
+    from experiments.pamf_open_ground import phasefix,gap
+    torch.manual_seed(197)
+    raw=torch.randn(112,160,requires_grad=True)
+    corrected=torch.randn(112,160,requires_grad=True)
+    expected=gap.penalty(raw[:88],raw[88:],'crossce')[0]
+    for mode in phasefix.TRAIN_ONLY:
+        value,_,_=phasefix.relation(raw,raw,88,mode)
+        torch.testing.assert_close(value,expected)
+        loss,_,_=phasefix.relation(raw,corrected,88,mode)
+        torch.testing.assert_close(loss,phasefix.relation(corrected,raw,88,mode)[0])
+        a,b=torch.autograd.grad(loss,(raw,corrected))
+        assert all(g.norm()>0 and g.isfinite().all() for g in (a,b))
+    with pytest.raises(ValueError):
+        phasefix.relation(raw,corrected[:88],88,'matched')

@@ -55,7 +55,8 @@ def main():
     dual = Path(sys.argv[1]).name=='pamf_transfer_10.json'
     compete = Path(sys.argv[1]).name=='pamf_transfer_13.json'
     phasefix = Path(sys.argv[1]).name=='pamf_transfer_14.json'
-    kin = phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
+    pairs = Path(sys.argv[1]).name=='pamf_transfer_16.json'
+    kin = pairs or phasefix or compete or Path(sys.argv[1]).name=='pamf_transfer_12.json'
     det = kin or dual or Path(sys.argv[1]).name=='pamf_transfer_09.json'
     gap = det or Path(sys.argv[1]).name=='pamf_transfer_08.json'
     virtual = gap or Path(sys.argv[1]).name=='pamf_transfer_07.json'
@@ -91,6 +92,11 @@ def main():
             expected = [m+'_'+f for f in ('hold01','hold23','hold45')
                         for m in ('phasefix','slopefix','bothfix')]
             require((cfg['phase_origin'],cfg['proxy'])==(119.5,'kinrand'),'Wrong phase reference')
+        if pairs:
+            expected = [m+'_'+f for f in ('hold01','hold23','hold45')
+                        for m in ('views','matched','invariant','relational')]
+            require((cfg['correction'],cfg['extra_weight'],cfg['proxy'])==('training_only',.125,'kinrand'),
+                    'Wrong paired correction')
         if dual:
             expected = [m+'_'+f for f in ('hold01','hold23','hold45') for m in ('blend','late','early','bridge')]
         require(cfg['geometry_forward']==('paired_train_eval' if dual else 'eval_with_grad'),'Wrong geometry route')

@@ -56,3 +56,31 @@ class Canonical(nn.Module):
 
     def classify_features(self,z):
         return self.reader.classify_features(z)
+
+
+TRAIN_ONLY=('views','matched','invariant','relational')
+
+
+def relation(raw,corrected,n,mode):
+    """Same-step raw and deterministic canonical views, one model and one native inference."""
+    from . import gap
+    from torch.nn import functional as F
+    if mode not in TRAIN_ONLY or raw.shape!=corrected.shape or n not in (88,96):
+        raise ValueError('Unmatched phase views')
+    direct,log=gap.combine(raw,corrected,n,'blend',0)
+    a,b=F.normalize(raw,dim=1),F.normalize(corrected,dim=1)
+    dist=.5*(a-b).square().sum(1).mean()
+    # Compare off-diagonal cosine geometry only, with identical packet order.
+    g=a@a.T-b@b.T
+    difference=(g.square().sum()-g.diagonal().square().sum())/(len(g)*(len(g)-1))
+    if mode=='matched':
+        cross,log_cross=gap.combine(raw,corrected,n,'bridge',0)
+        loss=.5*(direct+cross)
+        log=.5*(log+log_cross)
+    elif mode=='invariant':
+        loss=direct+.125*dist
+    elif mode=='relational':
+        loss=direct+.125*difference
+    else:
+        loss=direct
+    return loss,log,torch.stack((dist,difference,direct)).detach()

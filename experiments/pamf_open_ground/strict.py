@@ -67,7 +67,8 @@ def evaluation_features(reader,batch):
 
 def fit(reader,x,mode,row):
     compete = mode if mode in competition.MODES else None
-    family = 'kinrand' if compete else mode if mode in virtual.FAMILY else None
+    paired = mode if mode in phasefix.TRAIN_ONLY else None
+    family = 'kinrand' if compete or paired else mode if mode in virtual.FAMILY else None
     if family:
         mode = 'detce'
     dual = mode if mode in gap.DUAL else None
@@ -77,6 +78,8 @@ def fit(reader,x,mode,row):
     mode = DETERMINISTIC.get(mode,mode)
     kind = 'physics' if mode in gap.MODES and mode!='realband' else mode
     bank = virtual.Bank(x,family or kind) if kind in virtual.MODES else None
+    if paired:
+        aligner=phasefix.Canonical(torch.nn.Identity(),'bothfix').to(x.device)
     generator = torch.Generator(device=x.device).manual_seed(SEED+200)
     opt = torch.optim.AdamW(reader.parameters(),lr=.0003,weight_decay=.0001)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,EPOCHS*36)
@@ -87,6 +90,7 @@ def fit(reader,x,mode,row):
         seen,correct = 0,0
         aux = torch.zeros(2,device=x.device)
         alignment = torch.zeros(4,device=x.device)
+        view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -127,7 +131,13 @@ def fit(reader,x,mode,row):
                 return F.cross_entropy(12*scores.flatten(0,1),tx.repeat_interleave(q.shape[1]))
             pair = .5*(match(ref,probe)+match(probe,ref))
             loss = ce+.5*pair if mode=='pair' else ce
-            if dual:
+            if paired:
+                corrected=evaluation_features(reader,aligner.correct(inputs))
+                extra,summary,details=phasefix.relation(actual,corrected,len(batch),paired)
+                loss = loss+extra
+                alignment += summary
+                view_stats += details
+            elif dual:
                 extra,summary = gap.combine(training_batch,actual,len(batch),dual,epoch)
                 loss = loss+extra
                 alignment += summary
@@ -156,6 +166,9 @@ def fit(reader,x,mode,row):
                                          (paired_stats/36).tolist())))
             history[-1].update(extra=None,genuine=None,impostor=None,unique=None,
                                virtual_records=0,virtual_accuracy=None,virtual_loss=None)
+        if paired:
+            history[-1].update(dict(zip(('view_distance','pair_distance','match_loss'),
+                                         (view_stats/36).tolist())))
         if compete:
             history[-1].update(dict(zip(('ratio_native','ratio_sig','wins_native','wins_sig'),
                                         (competition_stats/36).tolist())))
@@ -210,7 +223,7 @@ def embeddings(maps,parts,z):
 
 def run(row):
     mode,fold = row.split('_')
-    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES and fold!='full','Invalid training scope')
+    require(mode in ('ce','pair','phase','noise','both')+virtual.MODES+gap.MODES+tuple(DETERMINISTIC)+gap.DUAL+virtual.FAMILY+competition.MODES+phasefix.MODES+phasefix.TRAIN_ONLY and fold!='full','Invalid training scope')
     root = Path.cwd()
     out = root.parents[1]/'runs'/root.name.removesuffix('-release')/row
     out.mkdir()
