@@ -9,7 +9,7 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from experiments.pamf_open_ground.synthetic import FRESH, ENERGY_ROWS, score_features
+from experiments.pamf_open_ground.synthetic import FRESH, score_features
 from pamf_virtual_bank_diagnostic import distances
 
 
@@ -43,8 +43,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('folder',type=Path)
     p.add_argument('output',type=Path)
+    p.add_argument('--baseline',type=Path,help='R37 directory containing the paired E50 results')
     args=p.parse_args()
-    rows=[evaluate(args.folder,seed,method) for method in ['E50']+ENERGY_ROWS for seed in FRESH]
+    baseline=args.baseline or args.folder
+    methods=sorted(read(args.folder/'status.json')['scored'])
+    rows=[evaluate(baseline if m=='E50' else args.folder,sd,m) for m in ['E50']+methods for sd in FRESH]
     with args.output.open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
         writer.writeheader()

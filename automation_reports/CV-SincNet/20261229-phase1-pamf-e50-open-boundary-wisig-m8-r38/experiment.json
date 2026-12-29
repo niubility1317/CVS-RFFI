@@ -1,0 +1,476 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38",
+  "group_id": "phase1-pamf-open-transfer",
+  "display_name": "PAMF 原版 E50 同景异域真实设备和虚拟库外联合约束 r38",
+  "description": "从同种子完整 E50 权重独立微调至 E53，保留完整 REPL 与默认头，从理想前导合成虚拟设备进行开集强化，地面、独立仿真及原目标七景逐行评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "WiSig",
+    "Phase1",
+    "source-only",
+    "transfer"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "01a2c002-8ff0-7632-9626-b8e7c7b6f823 Phase1 multi-version ground training; all N607 GPUs subject to memory availability.",
+  "code": {
+    "commit": "2313544e44468f01cd83de86e1001dad1f442011",
+    "checkout": "codex/pamf-open-20261229",
+    "environment": "N607 CVS-RFFI FP32 TF32 off. NumPy DLPack and PyTorch. Single CPU thread per worker.",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split F0 eq1",
+    "representation": "25 MSps center 256, 2x256 FP32",
+    "contract_ref": "docs/PROJECT_PROTOCOL.md section 4",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json plus VALIDATED_ONCE cross_rx and cross_both from original published predictor",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "14-10,14-7,20-15,20-19,6-15,8-20",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 27000
+    },
+    "train_ratio": "F0 7/63/30 percent. Original E50 all 6300 L and hidden 56700 U. Continue full joint L and hidden U. V no update.",
+    "capsule_id": null,
+    "split_id": "F0",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261021-phase1-CRIC-DURA-comparison-m153-r02/data/F0/source_contract.json role_ids.V",
+    "support_query_ref": null,
+    "leo_config_ref": "experiments/pamf_open_ground/source.py simulate"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 source V for development. Frozen original seven-scene direct target recognition for reporting only. The six-class backbone has seen all devices; two temporarily masked in evaluation only."
+  },
+  "checkpoint": {
+    "initialization": "strict E50 joint student with newly initialized AdamW and 3 more epochs",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+    ],
+    "contract_check_ref": "report.md and experiments/pamf_open_ground/source.py",
+    "provenance_verdict": "F0 original training, matched physical role IDs and labels, own 20+10+20, fixed source-only E50. No new TX or adaptation.",
+    "selection_rule": "E53/11766 fixed; calibration from L_s genuine fifth percentile. Source evidence only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "PAMF-01a2c002",
+    "gpu_policy": "0..7 free capacity subject to shared lock, peak 8192 MiB plus 3072 MiB and outstanding claims",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+    "local_artifact_root": "local_artifacts/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38",
+    "launch_command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+    "stop_rule": "Wrong roles/ancestry, collision, nonfinite, failed worker, incomplete or unscorable predictions: stop new dispatch; preserve running work. No stops on scientific metrics."
+  },
+  "expected_artifacts": [
+    "started.json",
+    "status.json",
+    "<row>/source/final_ssdg.pth",
+    "<row>/source/repl_state.json",
+    "<row>/freeze.json",
+    "<row>/predictions/complete.json",
+    "<row>/scores/scores.json",
+    "<row>/predicted.json",
+    "<row>/<scene>.npz",
+    "<row>/complete.json",
+    "<row>/virtual_student_2026122937.npy",
+    "<row>/virtual_student_2026122938.npy",
+    "<row>/virtual_student_2026122939.npy",
+    "<row>/virtual_unseen.npy",
+    "<row>/virtual_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "S",
+      "own95",
+      "reject5",
+      "pair_id",
+      "gap10",
+      "auc",
+      "oscr",
+      "ccr10",
+      "closed4",
+      "C",
+      "R",
+      "A",
+      "loss",
+      "S_floor",
+      "scatter",
+      "effective_rank",
+      "closed",
+      "held_virtual_auc",
+      "held_virtual_oscr",
+      "target_accuracy",
+      "target_macro_f1",
+      "U_accepted",
+      "U_exposure",
+      "parent_tau_diagnostic"
+    ],
+    "dimensions": [
+      "mode",
+      "fold",
+      "pair",
+      "tx",
+      "rx",
+      "day",
+      "scene"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/<row>/<scene>.npz and /home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/<row>/predictions/<task>/predictions.npz",
+    "scorer_ref": "experiments.pamf_open_ground.reinforce.score"
+  },
+  "rows": [
+    {
+      "row_id": "bmatch",
+      "method": "bmatch",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bmatch/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bmatch",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bmatch/source/final_ssdg.pth",
+        "bmatch/source/repl_state.json",
+        "bmatch/freeze.json",
+        "bmatch/predicted.json",
+        "bmatch/predictions/complete.json",
+        "bmatch/scores/scores.json",
+        "bmatch/complete.json",
+        "bmatch/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "brepel",
+      "method": "brepel",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/brepel/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/brepel",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "brepel/source/final_ssdg.pth",
+        "brepel/source/repl_state.json",
+        "brepel/freeze.json",
+        "brepel/predicted.json",
+        "brepel/predictions/complete.json",
+        "brepel/scores/scores.json",
+        "brepel/complete.json",
+        "brepel/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "benergy",
+      "method": "benergy",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/benergy/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/benergy",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "benergy/source/final_ssdg.pth",
+        "benergy/source/repl_state.json",
+        "benergy/freeze.json",
+        "benergy/predicted.json",
+        "benergy/predictions/complete.json",
+        "benergy/scores/scores.json",
+        "benergy/complete.json",
+        "benergy/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "bguard",
+      "method": "bguard",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bguard/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bguard",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bguard/source/final_ssdg.pth",
+        "bguard/source/repl_state.json",
+        "bguard/freeze.json",
+        "bguard/predicted.json",
+        "bguard/predictions/complete.json",
+        "bguard/scores/scores.json",
+        "bguard/complete.json",
+        "bguard/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "bflip",
+      "method": "bflip",
+      "purpose": "control",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bflip/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bflip",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bflip/source/final_ssdg.pth",
+        "bflip/source/repl_state.json",
+        "bflip/freeze.json",
+        "bflip/predicted.json",
+        "bflip/predictions/complete.json",
+        "bflip/scores/scores.json",
+        "bflip/complete.json",
+        "bflip/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "bwide",
+      "method": "bwide",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bwide/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bwide",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bwide/source/final_ssdg.pth",
+        "bwide/source/repl_state.json",
+        "bwide/freeze.json",
+        "bwide/predicted.json",
+        "bwide/predictions/complete.json",
+        "bwide/scores/scores.json",
+        "bwide/complete.json",
+        "bwide/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "bonly",
+      "method": "bonly",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bonly/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bonly",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bonly/source/final_ssdg.pth",
+        "bonly/source/repl_state.json",
+        "bonly/freeze.json",
+        "bonly/predicted.json",
+        "bonly/predictions/complete.json",
+        "bonly/scores/scores.json",
+        "bonly/complete.json",
+        "bonly/virtual_scores.json"
+      ]
+    },
+    {
+      "row_id": "bstrong",
+      "method": "bstrong",
+      "purpose": "candidate",
+      "config_ref": "configs/pamf_transfer_38.json",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bstrong/freeze.json",
+      "data_overrides": {
+        "published_student": "main_split-repl-shuffled_time-3view-s2026092701"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026122901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed F0 physical IDs; matched E50 seed; As generation from step 11101; source validation supports first five, receiver 20261016423, simulation 2026122901. Synthetic training 2026122934 if used; separate analytical evaluation 2026122935 for all rows. Additional real L training seed 2026122940.",
+      "k": 5,
+      "scenario": "Source V and official raw cross_rx 126000 + cross_both 42000 x seven views",
+      "optimizer": "AdamW, CENTER_UNITS, WD .0001, cosine to .000001",
+      "lr": 2e-05,
+      "epochs": 3,
+      "fl_rounds": null,
+      "budget_ref": "666 more steps, 11766 total; 15 masked pairs x 120 domain pairs, five references per class; 48 additional real L observations per step, plus 72 synthetic observations except bmatch/brepel",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/bstrong",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261229-phase1-pamf-e50-open-boundary-wisig-m8-r38/run.log",
+      "command": "env PAMF_EXTENSION_COMMIT=2313544e44468f01cd83de86e1001dad1f442011 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=.:code /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_open_ground.launch configs/pamf_transfer_38.json",
+      "expected_artifacts": [
+        "bstrong/source/final_ssdg.pth",
+        "bstrong/source/repl_state.json",
+        "bstrong/freeze.json",
+        "bstrong/predicted.json",
+        "bstrong/predictions/complete.json",
+        "bstrong/scores/scores.json",
+        "bstrong/complete.json",
+        "bstrong/virtual_scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Real training records only from authorized F0 L_s/U_s plus separate analytic preamble simulation, matched E50 seed, no U truth, fixed E53. Original target score comparison only after all frozen predictions; target does not guide research.",
+    "Simulation seeds 2026122937, 38 and 39 generated after training, now development. Reuse E50 from R37 eratio. Matched L training receiver and noise seed 2026122940."
+  ],
+  "registered_at": "2026-12-29T09:54:37+00:00"
+}

@@ -1109,3 +1109,53 @@ def test_boundary_training_never_borrows_validation_rng_or_queries():
     for key,value in [('real_seed',2026122901),('scale',1.),('target_counts',[126000])]:
         with pytest.raises(ValueError):
             r.validate(dict(cfg,**{key:value}))
+
+
+def test_frozen_guard_only_protects_previously_correct_accepts():
+    from experiments.pamf_open_ground import protection as p
+    eye=torch.eye(160)
+    base=torch.cat([eye[:6].repeat_interleave(5,0),eye[:12]])
+    score=p.guard(base,base,.95)
+    assert score[0]==score[1]==0 and score[3]==1.
+    moved=base.clone()
+    moved[30:36]=eye[6:12]
+    moved[36:]=eye[:6]
+    h=p.guard(moved,base,.95)
+    assert h[0]>0 and h[1]>0 and h[4]==1.
+    assert p.guard(moved,moved,.95)[1]==0
+    with pytest.raises(ValueError):
+        p.guard(moved,base.requires_grad_(),.95)
+
+
+def test_teacher_and_student_see_the_same_episode_order_after_swapping_roles():
+    from experiments.pamf_open_ground import protection as p
+    episodes=p.ProtectedEpisodes.__new__(p.ProtectedEpisodes)
+    episodes.plan=p.schedule(p.REFERENCE_SEED,1)
+    source=torch.arange(6*36*11).reshape(6,36,11,1)
+    episodes.swaps=None
+    a=episodes.pack(source,0)
+    episodes.swaps=[np.array([0,2,4])]
+    b=episodes.pack(source,0)
+    c=episodes.pack(source.expand(6,36,11,2),0)
+    assert a.shape==b.shape==(42,1)
+    torch.testing.assert_close(b,c[:,:1])
+    torch.testing.assert_close(a[:30],b[:30])
+    assert (a!=b).sum()==6
+
+
+def test_all_score_guard_arms_use_their_declared_packets():
+    import json
+    from pathlib import Path
+    from experiments.pamf_open_ground import reinforce as r,protection as p
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_transfer_39.json').read_text())
+    r.validate(cfg)
+    assert p.REFERENCE_SEED not in [r.TRAIN,r.HELD,*r.FRESH]
+    for m,(we,wo,wk) in p.WEIGHTS.items():
+        assert r.method(m)==m
+        z=torch.randn(48+72*int(we>0)+42*int(wo>0),160,requires_grad=True)
+        extra,stats=p.loss(z,torch.randn(42,160) if wo else None,m,.95)
+        torch.testing.assert_close(extra,torch.tensor([.005,.015,we,wo,wk])@stats[6:11])
+        grad,=torch.autograd.grad(extra,z)
+        assert grad.isfinite().all() and grad[:48].norm()>0
+    with pytest.raises(ValueError):
+        r.validate(dict(cfg,reference_seed=r.HELD))
