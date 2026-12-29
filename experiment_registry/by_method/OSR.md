@@ -182,3 +182,4 @@
 |R168 全库双路与可修正的历史边界 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r168/report.md)|
 |R169 同名换库条件校准与选择性更新 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r169/report.md)|
 |R170 单包背景消除及两路独立重开 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r170/report.md)|
+|R171 按登记支持正则化单包尺度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r171/report.md)|

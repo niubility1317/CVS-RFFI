@@ -2073,3 +2073,9 @@ coupled_verifier.Bank 的版本为 osr-coupled-nomination-v1，研究规则 sele
 [核心](../experiments/osr/projected_verifier.py) · [实验入口](../experiments/osr/aligned_projected.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r170/report.md)
 
 projected_verifier.Bank 使用 osr-projected-gallery-v1，研究规则 either_radial。当前侧 R170 文件 state-{n}.npz 配 R160，历史对照使用 dura-state-{n}.npz 配 R159/R127。注册与单包接口和 R161 相同，换前端重建。以完整库的提名方向和去提名后新增设备的方向分别判断重开。单包重载 64 次通过。末轮附加文件 19916 字节。默认仍为 locked_clipped。
+
+## R171　支持参考尺度和候选重开
+
+[通用核心](../experiments/osr/scale_prior_verifier.py) · [联测入口](../experiments/osr/aligned_scale_prior.py) · [完整报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r171/report.md)
+
+scale_prior_verifier.Bank 版本 osr-scale-prior-v1，研究规则 review_add_conjugate。沿用 R161 注册与单包接口，同一包对全库分数用于估计位置和尺度。当前侧 R171 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。前端变化需重建状态。附加文件末轮 19892 字节。两侧 64 次重载单包验证通过。当前通用默认仍为 locked_clipped。
