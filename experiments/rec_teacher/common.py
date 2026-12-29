@@ -10,8 +10,10 @@ ORIGINAL = {"wisig":"20261228-phase1-pagr-inherit-wisig-m6-r01",
             "lora":"20261228-phase1-pagr-inherit-lora-m6-r01"}[SIDE]
 RUN = ORIGINAL.removesuffix("-r01")+"-r02"
 INHERITED_RUN = RUN
-STACK=os.environ.get("REC_STAGE")=="stack"
-STACK_ARMS=("INSIDE","OUT","LABEL","PAIR","GUARD","WAVE")
+RANKING=os.environ.get("REC_STAGE")=="rank"
+STACK=RANKING or os.environ.get("REC_STAGE")=="stack"
+STACK_ARMS=(("BCE","RANK","TIE","FEATURE","HYBRID","WAVE") if RANKING else
+            ("INSIDE","OUT","LABEL","PAIR","GUARD","WAVE"))
 CHOICE = STACK or os.environ.get("REC_STAGE")=="choice"
 if CHOICE:
     PREVIOUS=ORIGINAL
@@ -55,6 +57,11 @@ if STACK:
     PREVIOUS=f"20261230-phase1-pagr-rxout-{SIDE}-m10-r02"
     RUN=f"20261230-phase1-pagr-stack-{SIDE}-m6-r01"
     CYCLE=9
+FIELD_RUN=PREVIOUS
+if RANKING:
+    PREVIOUS=RUN
+    RUN=f"20261230-phase1-pagr-rank-{SIDE}-m6-r01"
+    CYCLE=10
 PROJECT = Path(__file__).resolve().parents[4]
 BASE = PROJECT/"runs"/RUN
 BANK = "20261228-phase1-pagr-teacher-pairs-wisig-lora-s2026122809-r02"

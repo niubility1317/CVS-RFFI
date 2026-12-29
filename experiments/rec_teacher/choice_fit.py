@@ -4,10 +4,12 @@ import time
 import numpy as np
 import torch
 
-from common import (STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
+from common import (RANKING,STACK,MODAL,BASE,BATCHES,CYCLE,N,RUN,SEED,SIDE,check,read,reader_api,save,source)
 from choice import (A,ACTIONS,ARMS,D,Gate,PARENTS,Portfolio,READER,ROOT,UPDATE,load_gate,targets)
 if STACK:
     from stacked import (A,ACTIONS,ARMS,D,Gate,Portfolio,ROOT,UPDATE,load_gate,encode as stack_encode)
+if RANKING:
+    from feature_ranking import encode as stack_encode
 from train import batches,checked,stream
 
 MICRO=160 if SIDE=="wisig" else 40
@@ -72,7 +74,7 @@ def smoke():
     port=Portfolio(api,source=True) if STACK else Portfolio(api)
     gates=init()
     features,_=(stack_encode if STACK else encode)(port,cpu)
-    expected=(160,2,A,D) if STACK else (160,A,D)
+    expected=(160,2,A,D) if STACK and not RANKING else (160,A,D)
     check(features[0].shape==expected and all(torch.isfinite(t).all() for t in features),"source features")
     data=[t.cuda().repeat((STRIDE,)+(1,)*(t.ndim-1)) for t in features]
     loss=optimize(gates,optimizer(gates),data)
@@ -144,7 +146,7 @@ def fit():
         info.append(cfg)
         for off in range(0,COUNT,BLOCK):
             data=torch.load(folder/f"{off}.pt",map_location="cpu",weights_only=True)
-            expected=(BLOCK,160,2,A,D) if STACK else (BLOCK,160,A,D)
+            expected=(BLOCK,160,2,A,D) if STACK and not RANKING else (BLOCK,160,A,D)
             check(data[0].shape==expected,"wrong source block")
             for i in range(0,BLOCK,STRIDE):
                 group=[z[i:i+STRIDE].flatten(0,1).cuda() for z in data]

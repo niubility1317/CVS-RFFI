@@ -3,7 +3,7 @@
 RX indices route source examples only. The deployed operator always uses FULL.
 """
 import torch
-from common import (BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,PREVIOUS,PROJECT,check,read)
+from common import (BASE,BATCHES,N,K,RUN,SIDE,STACK,STACK_ARMS,FIELD_RUN,RANKING,CYCLE,PROJECT,check,read)
 from inherited import PARENTS,foundation
 from periodic import Field,real_gain
 from choice import (A,D,READER,Gate as BaseGate,wave_features,readout_features,select,targets)
@@ -12,7 +12,7 @@ from train import guidance
 ARMS=STACK_ARMS
 FOLDS=("XA","XB","XC","XD","XE")
 ACTIONS=("PGT2","raw","half","real","PEER")
-UPDATE=PROJECT/"runs"/PREVIOUS/SIDE
+UPDATE=PROJECT/"runs"/FIELD_RUN/SIDE
 ROOT=BASE/SIDE
 RADIOS=(1,3,4,6,8) if SIDE=="wisig" else (0,1,2,3,4)
 
@@ -23,11 +23,11 @@ def check_field(key,cfg,d):
     counts=[0 if i==excluded else BATCHES[SIDE]*48 for i in range(5)]
     check(STACK and key in ("FULL",*FOLDS) and
           (d["run"],d["side"],d["cycle"],d["arm"],d["parent"],d["step"])==
-          (PREVIOUS,SIDE,8,key,str(PARENTS[SIDE]/"final.pt"),BATCHES[SIDE]*6)
+          (FIELD_RUN,SIDE,8,key,str(PARENTS[SIDE]/"final.pt"),BATCHES[SIDE]*6)
           and tuple(d["fields"])==(key,) and d["physical_counts"][key]==counts
           and cfg["physical_counts"]==counts and tuple(c["receiver_order"])==RADIOS
           and c["excluded_rx"]==(None if excluded is None else RADIOS[excluded])
-          and (c["run"],c["side"],c["arm"],c["reader"])==(PREVIOUS,SIDE,key,READER)
+          and (c["run"],c["side"],c["arm"],c["reader"])==(FIELD_RUN,SIDE,key,READER)
           and cfg["query_reads"]==c["query_reads"]==c["u_tx_reads"]==0,"wrong field lineage")
 
 
@@ -74,14 +74,16 @@ class Portfolio:
         obs=tc-v[:,1]
         return (y,obs-v[:,0],obs,tc,full,self.api.render(packet,self.base.adjust,self.base.recipe)),q
 
-    def features(self,parts,q,delta):
+    def features(self,parts,q,delta,return_embedding=False):
         z=views(parts,delta)
         feat=wave_features(z,q)
         if self.guide is None:
             return z,feat,None
         logits,h=self.guide(z.flatten(0,1))
         p=logits.softmax(-1).reshape(len(z),A,K[SIDE])
-        return z,torch.cat((feat,readout_features(p,h.reshape(len(z),A,-1))),-1),p
+        embedding=h.reshape(len(z),A,-1)
+        result=(z,torch.cat((feat,readout_features(p,embedding)),-1),p)
+        return (*result,embedding) if return_embedding else result
 
     @torch.no_grad()
     def __call__(self,y):
@@ -122,10 +124,20 @@ def encode(port,cpu):
 class Gate(BaseGate):
     def __init__(self,arm):
         check(arm in ARMS,"unknown stacked selector")
-        super().__init__({"INSIDE":"SOFT","OUT":"SOFT","LABEL":"SOFT"}.get(arm,arm))
+        if RANKING:
+            super().__init__("WAVE" if arm=="WAVE" else "SOFT")
+        else:
+            super().__init__({"INSIDE":"SOFT","OUT":"SOFT","LABEL":"SOFT"}.get(arm,arm))
         self.variant=arm
 
     def loss(self,x,aux,weights,rx):
+        if RANKING:
+            from feature_ranking import pair_loss
+            scores=self.logits(x)[0,:,:,0]
+            if self.variant=="BCE":
+                error=torch.nn.functional.binary_cross_entropy_with_logits(scores,aux[:,:,0],reduction="none")
+                return (error.mean(1)*weights).sum()/weights.sum()
+            return pair_loss(self.variant,scores,aux,weights)
         i=0 if self.variant=="INSIDE" else 1
         w=weights[:,i]
         if self.variant=="LABEL":
@@ -137,7 +149,7 @@ def load_gate(arm):
     d=torch.load(ROOT/arm/"teacher.pt",map_location="cpu",weights_only=True)
     f=read(ROOT/arm/"frozen.json")
     check(STACK and (d["run"],d["side"],d["arm"],tuple(d["actions"]),d["update"])==
-          (RUN,SIDE,arm,ACTIONS,str(UPDATE)) and f["query_reads"]==0 and f["cycle"]==9
+          (RUN,SIDE,arm,ACTIONS,str(UPDATE)) and f["query_reads"]==0 and f["cycle"]==CYCLE
           and f["step"]==6*BATCHES[SIDE],"invalid gate or source")
     net=Gate(arm)
     net.load_state_dict(d["gate"],strict=True)
