@@ -89,8 +89,9 @@ def replay(folder, seed, dest):
         print(name, (values.argmax(1)==np.arange(len(values))//5).sum(), len(values),flush=True)
 
 
-def evaluate(root, folds, seeds, *, steering=False, continuity=False, trust=False):
+def evaluate(root, folds, seeds, *, steering=False, continuity=False, trust=False, stacking=False):
     from experiments.pamf_phase2_practical.milkr import scalr_paired_metric as new
+    trust = trust or stacking
     continuity = continuity or trust
     for rx in ['1-1', '14-7']:
         features, ids, rule = load(root/rx)
@@ -142,6 +143,17 @@ def evaluate(root, folds, seeds, *, steering=False, continuity=False, trust=Fals
                         for key,donor in [('trust', y[s]<size), ('trust_old', y[s]<6)]:
                             model = Trust.calibrate(None,bank[1:],y[s],donor)
                             variants[key] = combine(variants['native'],variants['continuity'],model.weight)
+                    if stacking:
+                        from experiments.pamf_phase2_practical.milkr.scalr_stacking import held_views, solve, apply
+                        seq = tuple(c for c in (6,11,16,26) if c<=size)
+                        train_views = [fold.subset(feat,ix[s]) for feat in features]
+                        mix,dn,dr,dp = held_views(train_views,y[s],ids[ix[s]],rule,seq)
+                        coef = solve(y[s],mix,dr,dp)
+                        if size==6:
+                            anchor = coef
+                        variants.update(stack=apply(variants['trust'],coef,r,p),
+                                        stack_old=apply(variants['trust'],anchor,r,p),
+                                        stack_direct=apply(variants['native'],solve(y[s],dn,dr),r))
                     for key, val in variants.items():
                         rows.setdefault((size,key),np.full(5*size,-1))[q] = val.argmax(1)
             for (size,key), pred in rows.items():

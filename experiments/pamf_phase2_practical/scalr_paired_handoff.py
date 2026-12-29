@@ -7,14 +7,17 @@ from .milkr.scalr_paired_metric import Transfer, labels
 from .milkr.scalr_pool_steer import Steering
 from .milkr.scalr_continuity import Continuity
 from .milkr.scalr_trust import Trust
+from .milkr.scalr_stacking import Stacking
 
 
-def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None):
+def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir=None, trust_dir=None, stack_dir=None):
     """Directories are the receiver leaves, e.g. run/open/aligned/1-20. No query I/O."""
     if n not in (0, 5, 10, 20) or (continuity_dir is not None and steering_dir is None):
         raise ValueError("Incomplete registration prefix")
     if trust_dir is not None and continuity_dir is None:
         raise ValueError("Missing continuity prefix")
+    if stack_dir is not None and trust_dir is None:
+        raise ValueError('Missing trust prefix')
     pair = Dual.load(Path(dual_dir), n)
     names, _, _ = labels(pair)
     for bank, kind in ((pair.raw, 'S0Q0'), (pair.restored, 'PGT2_F')):
@@ -28,10 +31,14 @@ def load(dual_dir, metric_dir, *, n, split_id, steering_dir=None, continuity_dir
         model = Continuity.load(Path(continuity_dir)/f'continuity-{n}.npz', model)
     if trust_dir is not None:
         model = Trust.load(Path(trust_dir)/f'trust-{n}.npz', model)
+    if stack_dir is not None:
+        model = Stacking.load(Path(stack_dir)/f'stack-{n}.npz',model)
     return model
 
 
 def _transfer(model):
+    if isinstance(model, Stacking):
+        model = model.previous
     if isinstance(model, Trust):
         model = model.previous
     tr = model.previous if isinstance(model, Continuity) else model
