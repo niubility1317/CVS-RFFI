@@ -89,6 +89,7 @@ IMPOSTOR_PRECISION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r225"
 ROSTER_SIGNATURE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r226"
 EDGE_COUPLING = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r227"
 NESTED_TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r229"
+ANGULAR_MEMBER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r231"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -5850,6 +5851,45 @@ def nested_tilt_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def angular_member_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("angmem_"+k for k in ["paired","guarded","fixed","label","direction","named","peak","current","veto","admit","initial"])
+    data,x,e=physical_evaluation(ANGULAR_MEMBER,frames,arms,y,day,scene,records,"locked_angmem_joint",231,
+                "angmem_",rivals,tuple(map(tuple,[["angmem_raw","angmem_raw_fixed"],["angmem_raw","angmem_raw_label"],["angmem_raw","angmem_raw_old"]])))
+    cols=["angmem_raw","angmem_raw_fixed","angmem_raw_label","angmem_raw_old","locked_angmem_joint","locked_angmem_paired","locked_angmem_guarded","locked_clipped","dura_locked_angmem_joint","dura_locked_angmem_paired","dura_locked_angmem_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2311)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2312)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_angmem_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_angmem_","dura_locked_angmem_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    data["opposing"]=conditional_errors(frames,arms,y,day,
+          ["angmem_"+k for k in ["raw","raw_fixed","raw_label","raw_old"]],"locked_angmem_paired")
+    prior,keys,ids=frozen_frames(PROJECTED_ROSTER)
+    with np.load(ANGULAR_MEMBER/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(ids,f["ids"])
+    checks,history,stats=[],[],[]
+    past=None
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        error=max(abs(t[:,:,arms.index(pre+"locked_angmem_"+k)]-
+                        prior[n][0][:,:,keys.index(pre+"locked_projectedset_"+k)]).max()
+                  for pre in ("","dura_") for k in ("paired","guarded","direction"))
+        def col(k):
+            return t[:,:,arms.index("angmem_"+k)]
+        a=col("raw")
+        drift=abs(a[:,:past.shape[1]]-past).max() if past is not None else 0.
+        checks.append(dict(n=n,count=a.size,controls=float(error),fixed=float(drift)))
+        past=a
+        rows=rec["calibration"]["angular"]
+        assert rows[:len(history)]==history
+        history=rows
+        for k,item in zip(("member","fixed","label"),rows[-1]["training"],strict=True):
+            stats.append(dict(n=n,mode=k,**item))
+    data.update(angmem_checks=checks,angmem_training=stats)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5887,6 +5927,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==ANGULAR_MEMBER:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return angular_member_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==NESTED_TILT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return nested_tilt_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -6495,7 +6538,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r229"]:
+    if sys.argv[1:]==["r231"]:
+        print(json.dumps(main(ANGULAR_MEMBER),allow_nan=False))
+    elif sys.argv[1:]==["r229"]:
         print(json.dumps(main(NESTED_TILT),allow_nan=False))
     elif sys.argv[1:]==["r227"]:
         print(json.dumps(main(EDGE_COUPLING),allow_nan=False))
