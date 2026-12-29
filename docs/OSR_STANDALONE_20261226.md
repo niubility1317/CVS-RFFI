@@ -1403,3 +1403,24 @@ def verify_contrast(model, feature, raw, restored, name):
 ```
 
 使用与 R132 相同的 add_fields 入口追加每台 5 条合法支持。单包部署只执行当前候选从登记时起各次已冻结的正交差分验证，20 组等数邻频仅为并行实验对照。末轮拒识状态共 27192202 字节。上游模型发生改变时，按新特征空间重新登记和独立验证。
+
+## R134　同包条件回归验证
+
+[实验报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r134/report.md) · [核回归实现](../experiments/osr/aligned_conditional.py)。采用 R127 已发布六核及同一条观测的双路 3×52 复数频谱。当前候选只提供自己的中心，两个回归斜率来自其余登记设备。每轮以实际登记支持拟合，不使用查询来更新核、均值、背景或门限。此为已曝光开发面板研究版本。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_conditional import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rule_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r134" / "osr"
+
+def load_conditional(n):
+    return Bank.load(rule_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_conditional(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+复用 R132 的 add_fields 接口追加同名、同物理顺序的每台 5 条支持，按新路径保存两个文件。单条输入只取同一个物理记录。登记状态重载时由支持重建所有当前与历史回归斜率，verify_claim 对某个外部候选只检查其已经登记的前缀。26 台时两文件合计 27190806 字节，全前缀的双精度回归斜率另外占用 27878400 字节内存，未含前向网络与缓存。

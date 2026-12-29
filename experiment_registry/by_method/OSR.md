@@ -145,3 +145,4 @@
 |R131 模板普遍偏差与设备对有向混淆 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r131/report.md)|
 |R132 单条观测三段频谱复投影 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r132/report.md)|
 |R133 拒识器等数邻频对照与正交时间差分 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r133/report.md)|
+|R134 利用设备内变化和设备间差异预测同包频谱 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r134/report.md)|

@@ -1,0 +1,7 @@
+{"at": "2026-12-29T04:33:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T04:33:46+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T04:37:27+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 690211/690230，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T04:37:28+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。四轮各 1728 条，972 行、3888 台次，180 行对照复现。324 项提名 AUROC 与 108 组误收总数核验通过，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T04:37:28+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。四轮各 1728 条，972 行、3888 台次，180 行对照复现。324 项提名 AUROC 与 108 组误收总数核验通过，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T04:37:28+00:00", "status": "ANALYZED", "note": "VERIFIED。四轮各 1728 条，972 行、3888 台次，180 行对照复现。324 项提名 AUROC 与 108 组误收总数核验通过，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T04:37:28+00:00", "status": "ANALYZED", "note": "VERIFIED。四轮各 1728 条，972 行、3888 台次，180 行对照复现。324 项提名 AUROC 与 108 组误收总数核验通过，P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
