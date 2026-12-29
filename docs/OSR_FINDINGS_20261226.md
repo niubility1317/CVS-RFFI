@@ -1953,3 +1953,9 @@ R228 的内层一维线搜索异常以导数求根修复，五条支持下的 R2
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r237/report.md) · [配对计时](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r237/results/shared_latency.csv) · [首次构图](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r237/results/graph_probes.csv) · [使用方法](OSR_STANDALONE_20261226.md#osr-r237)
 
 在同次交替对照中，26 台单包端到端中位耗时由 634.92 降至 371.16 ms，减少 41.54%。四次独立合成输入最大特征差为零，6912 个 R88 提名、509760 个分数和 540 行指标完全一致。PAGR 四期 AUROC 维持 83.56%、79.89%、76.30%、75.12%，历史 DURA 为 80.27%、76.80%、73.71%、75.95%。单包预热后受益，首次构图有额外开销，整批吞吐尚无配对加速证据。
+
+## R238　利用 R88 拼接前得分与原生距离的匹配关系
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/compare.html) · [新增提名内的表现](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/results/new_names.csv) · [登记校准](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/results/vote_training.csv)
+
+PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%、75.99%、72.02%、74.39%。末轮真名被提对的 308 条记录与同样提到新批的 97 条未知之间，独立证据 AUROC 82.12%，全库没有达到这个水平。两端末轮多接对 31、65 条，也多误收 9、14 条。

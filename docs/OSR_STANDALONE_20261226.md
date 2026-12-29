@@ -2552,3 +2552,9 @@ result = model.predict_one(received, method="paired")
 ```
 
 保持 R88 原发布器、PAGR、PAMF 和拒识状态。每个实例按单调用者串行使用。每种形状初次运行会构图，使用期间保留该模型和静态 CUDA 缓冲。单包用 B1，离线联测另用 B64，均无跨包融合或登记回写。该运行路径要求相同 PAMF 分支尺寸和六类分类输出。换前端时仍按 R230 的接口与状态规则分别核对。R237 实测在 26 台预热后每路 8 次，原共享路径中位 634.92 ms，图重放 371.16 ms，峰值保留显存 296 MiB。原 R230 入口及不接 R88 的 R220 单独验证入口保留。
+
+## R238　利用 R88 拼接前得分与原生距离的匹配关系
+
+[实现](../experiments/osr/component_agreement_verifier.py) · [联测入口](../experiments/osr/aligned_component_agreement.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r238/report.md)
+
+component_agreement_verifier.Bank，版本 osr-prefix-agreement-v1。拒识器接收按名字对齐、越大越匹配的六列证据，适配器 single 将 R88 公开的原始分数及五种距离转换成所需方向。verify_one 接收当前 R215 基础余量、该名字登记期的同包证据、该期偏置和名字表。初始附加项为零。四期附加文件合计 46232 字节，未计原登记状态与前缀读出。
