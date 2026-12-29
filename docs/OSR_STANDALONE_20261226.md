@@ -2231,3 +2231,9 @@ phase_integral_verifier.Bank，版本 osr-c8-orbit-marginal-f0-2701-v1。由 enc
 [白化与选择模型](../experiments/osr/orbit_covariance_verifier.py) · [联测入口](../experiments/osr/aligned_orbit_covariance.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r192/report.md)
 
 orbit_covariance_verifier.Bank，版本 osr-c8-equivariant-whitening-2701-v1。输入与 R191 相同。新增设备按 R185 的约定先用前一版 R88 获取本批支持的 proposals，注册时传入该整数向量，初期传 None。重载时按保存的版本、支持顺序和选择系数重建原轨道与白化模型。verify(observation, name, margin, space=capsule, method="selected") 保持候选名固定。四期附加状态共 20782572 字节。该分支仍为研究对照。
+
+## R193　匹配旧库与支持条数的校准
+
+[匹配试验](../experiments/osr/matched_trials_verifier.py) · [联测入口](../experiments/osr/aligned_matched_trials.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r193/report.md)
+
+matched_trials_verifier.Bank，版本 osr-c8-matched-trials-v1，登记与加载按 R192 接口。实际 R88 在旧库五条状态上提供新支持的提名，拒识匹配暂留四条，部署恢复为五条。verify(observation, name, margin, space=capsule, method="balanced") 校正既有提名。四期状态 20782700 字节，含 7×2 校准系数。主版仅作研究对照。
