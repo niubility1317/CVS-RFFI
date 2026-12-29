@@ -71,6 +71,7 @@ RANK_GATE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r207"
 INITIAL_HEAD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r208"
 OLD_SPACE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r209"
 SUPPORT_SPAN = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r210"
+CROSS_VIEW = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r211"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4992,6 +4993,51 @@ def support_span_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def cross_view_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("crossview_"+k for k in ["guarded","confidence","self","product","mixture","gain","pair","full","conditional","permuted","normal"])
+    data,x,e=physical_evaluation(CROSS_VIEW,frames,arms,y,day,scene,records,"locked_crossview_transfer",211,
+                "crossview_",rivals,tuple(map(tuple,[["crossview_gain","crossview_self"]])))
+    cols=["crossview_transfer","crossview_self","crossview_confidence","crossview_pair","locked_crossview_transfer","locked_crossview_guarded","locked_crossview_confidence","locked_clipped","dura_locked_crossview_transfer","dura_locked_crossview_guarded","dura_locked_crossview_confidence","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2111)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2112)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_crossview_")]+["locked_clipped"])
+    methods=[a for a in arms if a.startswith(("locked_crossview_","dura_locked_crossview_"))]
+    data["chronology"]=chronological_errors(frames,arms,y,day,methods)
+    prior,keys,ids=frozen_frames(SUPPORT_SPAN)
+    with np.load(CROSS_VIEW/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    checks=[]
+    for n,rec in zip(SIZES,records,strict=True):
+        t,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        for pre in ("","dura_"):
+            a=t[:,:,arms.index(pre+"locked_crossview_transfer")]
+            g=t[:,:,arms.index(pre+"locked_crossview_guarded")]
+            r=t[:,:,arms.index("crossview_transfer")]
+            checks.append(dict(n=n,front=pre or "pagr",size=a.size,
+                unchanged=float(abs(a[:,6:]-g[:,6:]).max(initial=0.)),upper=float((a-g).max()),
+                baseline=float(abs(g-prior[n][0][:,:,keys.index(pre+"locked_sspan_guarded")]).max()),
+                rank=float(abs(r[:,:6]-frames[6][0][:,:,arms.index("crossview_transfer")]).max())))
+    data["initial_checks"]=checks
+    geometry,groups=[],[]
+    base=records[0]["calibration"]
+    for rec in records:
+        assert rec["calibration"]["folds"]==base["folds"]
+    for j,k in enumerate(("embedding","fft","time","frequency","pa","sig")):
+        geometry.append(dict(field=k,dimension=float(np.mean([t["dim"][j] for t in base["folds"]])),
+                     scale=float(np.mean([t["scale"][j] for t in base["folds"]]))))
+    for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+        for name,role in (("original",y<6),("later",(y>=6)&(y<26)),("permanent",y>=26)):
+            keep=mask&role
+            for k in ("transfer","product","confidence","self","gain","conditional","permuted"):
+                a=frames[6][1][keep,arms.index("crossview_"+k)]
+                groups.append(dict(subset=tag,role=name,field=k,count=len(a),low=int((a<0).sum()),
+                    rank=float(np.exp(a).mean()*.1)))
+    data.update(view_geometry=geometry,view_groups=groups)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -5029,6 +5075,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==CROSS_VIEW:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return cross_view_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==SUPPORT_SPAN:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return support_span_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5583,7 +5632,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r210"]:
+    if sys.argv[1:]==["r211"]:
+        print(json.dumps(main(CROSS_VIEW),allow_nan=False))
+    elif sys.argv[1:]==["r210"]:
         print(json.dumps(main(SUPPORT_SPAN),allow_nan=False))
     elif sys.argv[1:]==["r209"]:
         print(json.dumps(main(OLD_SPACE),allow_nan=False))
