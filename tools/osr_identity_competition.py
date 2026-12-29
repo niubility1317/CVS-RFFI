@@ -27,6 +27,7 @@ RELIABILITY = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r144"
 PRECISION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r145"
 TANGENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r146"
 AXIS_UPDATE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r147"
+PAGR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r160"
 FACTORIZED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r159"
 FORWARD = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r158"
 RAMP = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r157"
@@ -1244,7 +1245,48 @@ def registration_flow(frames,arms,y,day):
     return out
 
 
-def main(run=RUN,*,flow=False):
+def panel_auc(y,n,s):
+    """All records per device have equal weight within the selected scene or day."""
+    pos,neg=y<n,y>=n
+    i,a=np.unique(y[pos],return_inverse=True)
+    j,b=np.unique(y[neg],return_inverse=True)
+    assert len(i) and len(j)
+    cell=(a[:,None]*len(j)+b[None]).ravel()
+    diff=s[pos,None]-s[None,neg]
+    credit=(diff>0)+.5*(diff==0)
+    return (np.bincount(cell,weights=credit.ravel())/np.bincount(cell)).reshape(len(i),len(j))
+
+
+def recovery_pairs(frames,arms,ids,y,day,scene):
+    """Only aggregated changes leave the independent scoring side."""
+    prior,controls,prev_ids=frozen_frames(FACTORIZED)
+    assert controls==arms and np.array_equal(ids,prev_ids)
+    stats=registration_flow(frames,arms,y,day)
+    values=stats["recovery_pairs"]=[]
+    rng=np.random.default_rng(160)
+    panels=[("all",y>=0)]+[(str(k),a==k) for a in (day,scene) for k in np.unique(a)]
+    for n in SIZES:
+        _,observed,names,p=frames[n]
+        _,previous,old_names,q=prior[n]
+        assert names==old_names and np.array_equal(p,q)
+        for arm in ("locked_clipped","locked_joint","locked_profile","locked_tangent","locked_plane"):
+            j=arms.index(arm)
+            old,new=previous[:,j],observed[:,j]
+            hit,miss,unknown=p==y,(p!=y)&(y<n),y>=n
+            plus,minus=(old<0)&(new>=0),(old>=0)&(new<0)
+            for tag,mask in panels:
+                left=panel_auc(y[mask],n,old[mask])
+                right=panel_auc(y[mask],n,new[mask])
+                changes={}
+                for k,flag in (("correct",hit),("wrong",miss),("unknown",unknown)):
+                    changes[k+"_added"]=int((mask&flag&plus).sum())
+                    changes[k+"_removed"]=int((mask&flag&minus).sum())
+                values.append(dict(n=n,arm=arm,subset=tag,dura=float(left.mean()),pagr=float(right.mean()),
+                                   **bootstrap(right-left,rng),**changes))
+    return stats
+
+
+def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
     assert status["complete"] and status["predictions"]==4 and status["queries"]==1728
@@ -1263,12 +1305,20 @@ def main(run=RUN,*,flow=False):
             assert np.all((pred["y"]>=0)&(pred["y"]<n))
             assert np.array_equal(scores[np.arange(len(ids)),pred["y"]],pred["score"])
             frames[n]=(scores,pred["score"],pred["names"].tolist(),pred["y"])
+    return frames,arms,ids
+
+
+def main(run=RUN,*,flow=False):
+    read=lambda p: json.loads(p.read_text(encoding="utf8"))
+    frames,arms,ids=frozen_frames(run)
     truth=read(TRUTH)
     keys={r["id"]:r for r in truth["queries"]}
     assert len(ids)==len(set(ids))==len(keys) and set(ids)==set(keys)
     y=np.array([keys[i]["y"] for i in ids])
     day=np.array([keys[i]["day"] for i in ids])
     assert np.array_equal(np.bincount(y),np.full(36,48)) and len(set(day))==2
+    if run==PAGR:
+        return recovery_pairs(frames,arms,ids,y,day,np.array([keys[i]["scene"] for i in ids]))
     if flow:
         return registration_flow(frames,arms,y,day)
     rng=np.random.default_rng(130)
@@ -1660,7 +1710,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r159","flow"]:
+    if sys.argv[1:]==["r160"]:
+        print(json.dumps(main(PAGR),allow_nan=False))
+    elif sys.argv[1:]==["r159","flow"]:
         print(json.dumps(main(FACTORIZED,flow=True),allow_nan=False))
     else:
         print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
