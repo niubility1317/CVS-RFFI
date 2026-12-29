@@ -159,3 +159,4 @@
 |R145 逐包逐频点的方向可靠度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r145/report.md)|
 |R146 公共方向与设备间散度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r146/report.md)|
 |R147 扩库时公共方向的变化与动态边界 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r147/report.md)|
+|R148 注册更新的八项分解与校准平滑 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r148/report.md)|

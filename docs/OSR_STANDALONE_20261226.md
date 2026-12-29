@@ -1697,3 +1697,24 @@ def verify_axis_update(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191472 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R148　按已登记设备数平滑分数更新
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r148/report.md) · [实现](../experiments/osr/aligned_components.py)。对当前包沿各次登记状态计算固定名字的分数变化。直接采用自身、竞争者、回归与方向变化，按登记量平滑基础分、权重、截距和频谱标定。返回各次平滑结果中的最小值，零为接收点。离线回放使用 R127 和 R147 冻结盲表，部署仅用两个当前状态文件及本条输入。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_components import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r148" / "osr"
+
+def load_components(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_components(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27191482 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
