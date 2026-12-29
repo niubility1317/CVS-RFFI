@@ -1971,3 +1971,9 @@ PAGR 四期 AUROC 为 83.56%、79.29%、75.21%、75.20%，历史 DURA 为 80.27%
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/compare.html) · [新批次条件对照](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/results/new_names.csv)
 
 主版 PAGR 四期 AUROC 为 83.56%、79.54%、74.60%、73.85%，历史 DURA 为 80.27%、76.23%、71.41%、72.24%。仅用 R88 拼接前分数作为附加方向，末轮新名提对与未知间的条件 AUROC 达 87.82%，全库为 75.02%。两端全程合格提高到 271、267 条，固定累计新增误收也升至 132、111 次。
+
+## R241　当前候选由 R88 选中时的零点差异
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/compare.html) · [实际旧库提名](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/results/vote_training.csv) · [条件比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/results/new_names.csv)
+
+PAGR 四期 AUROC 为 83.56%、79.22%、75.76%、74.68%，历史 DURA 为 80.27%、75.91%、73.33%、73.91%。第三批新设备在登记前被旧库提名的名字和其余名字平均方向密度比分别为 22.98、0.42。同批校正减少部分误收，末轮新提名组独立 AUROC 为 88.18%，全库未知拒识仍只有 50.63%。

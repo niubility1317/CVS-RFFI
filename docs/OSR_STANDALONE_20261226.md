@@ -2570,3 +2570,9 @@ component_tail_verifier.Bank，版本 osr-empirical-agreement-tail-v1。主规�
 [实现](../experiments/osr/component_peak_verifier.py) · [联测入口](../experiments/osr/aligned_component_peak.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md)
 
 component_peak_verifier.Bank，版本 osr-concentrated-name-v1。主规则 common 在两种匹配向量分别中心化和标准化后，估计和方向的同名证据。每个增量批次用当时真实的旧库到达支持估计平均密度比。四期附加文件共 55744 字节。
+
+## R241　当前候选由 R88 选中时的零点差异
+
+[实现](../experiments/osr/group_risk_verifier.py) · [联测入口](../experiments/osr/aligned_group_risk.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md)
+
+group_risk_verifier.Bank，版本 osr-proposed-group-risk-v1。调用旧库 R88 对新获准支持提名，保存选中名与其他名的分组统计。主规则 group 在首次登记期用同批平均密度比校正 R215 余量。四期附加状态共 51512 字节。
