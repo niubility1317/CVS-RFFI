@@ -8,6 +8,9 @@ from .score import metrics, triage, unknown_changes, development_p0, P0_SUBSETS,
 
 
 def scheme(c):
+    if c['verifier']=='aligned_bivariate':
+        from . import aligned_bivariate
+        return aligned_bivariate
     if c['verifier']=='aligned_cohort':
         from . import aligned_cohort
         return aligned_cohort
