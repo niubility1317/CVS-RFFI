@@ -2291,3 +2291,9 @@ association_verifier.Bank，版本 osr-assignment-u-c8-f0-crop24-v1，与 R200 �
 [证据分解](../experiments/osr/within_clock_verifier.py) · [登记状态](../experiments/osr/frozen_registration.py) · [联测入口](../experiments/osr/aligned_within_clock.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r203/report.md)
 
 within_clock_verifier.Bank，版本 osr-packet-clock-components-c8-v1。保持 R200 的 encode 接口和 R202 的登记测量，独立版本注册与加载。verify(observation, name, margin, space=capsule, method="alignment") 计算每台发射机内部的共变关系并按重排方差标定。四期状态合计 6092724 字节。未替换默认。
+
+## R204　按首次登记保护附加余量
+
+[逐名前缀保护](../experiments/osr/protected_cohort_verifier.py) · [联测入口](../experiments/osr/aligned_protected_cohort.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r204/report.md)
+
+protected_cohort_verifier.Bank，版本 osr-protected-cohort-c8-v1。沿用 R202 登记及观察接口。verify(observation, name, margin, space=capsule, method="guarded") 要求基础 margin 为同版本单调的 locked_clipped。按名字首次出现到当前的各期分别计算注册证据，使用最小值附加到基础余量。换用允许扩张的基础规则时只保证附加项不增。各期状态只存当时获准的目标支持测量，合计 6092612 字节。加载后按历史前缀重建，无需保留查询。不更换默认。
