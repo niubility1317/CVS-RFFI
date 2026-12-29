@@ -24,6 +24,19 @@ ROWS={200:["locked_clipped","locked_relation_member"],201:["locked_episode_match
       218:["locked_sphere_mixture"],
       219:["locked_tangent_tangent","locked_tangent_whitened"],
       221:["locked_withinpair_residual","locked_withinpair_protected","locked_withinpair_veto","locked_withinpair_unadjusted","locked_withinpair_marginal"]}
+EXTENDED={
+      222:["locked_radius_initial"],
+      223:["locked_setlog_set","locked_setlog_binary"],
+      224:["locked_projectedset_direction"],
+      225:["locked_ipr_conditional"],
+      226:["locked_pattern_pattern"],
+      227:["locked_spur_cubic"],
+      229:["locked_ntilt_tilted"],
+      231:["locked_angmem_joint","locked_angmem_fixed","locked_angmem_label"],
+      232:["locked_premix_balanced","locked_premix_uniform"],
+      233:["locked_twosc_full","locked_twosc_span"],
+      234:["locked_ppr_null","locked_ppr_active","locked_ppr_ambient","locked_ppr_all"]}
+ROWS.update(EXTENDED)
 
 
 def load(rows=ROWS):
@@ -190,6 +203,7 @@ def explain():
           219:["locked_tangent_tangent","locked_tangent_whitened"],
           221:["locked_withinpair_residual","locked_withinpair_protected","locked_withinpair_veto",
                "locked_withinpair_unadjusted","locked_withinpair_marginal"]}
+    rows.update(EXTENDED)
     ids,p,methods=load(rows)
     truth=json.loads(TRUTH.read_text("utf8"))["queries"]
     records={v["id"]:v for v in truth}
