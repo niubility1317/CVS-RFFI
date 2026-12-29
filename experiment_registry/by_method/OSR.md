@@ -171,3 +171,4 @@
 |R157 前导起始包络与同机鉴别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/report.md)|
 |R158 起始响应的多包联合预测 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r158/report.md)|
 |R159 复数证据分解与共享增益 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/report.md)|
+|R160 PAGR-Net PGT2-E 替换 DURA · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md)|

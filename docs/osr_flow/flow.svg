@@ -6,7 +6,7 @@
 <rect x="0" y="0" width="1440" height="9" rx="0" fill="#006a69" stroke="none" stroke-width="2"/>
 <text x="44" y="77" fill="#112d42" font-size="44" font-weight="700" text-anchor="start">一条信号如何通过开集拒识？</text>
 <text x="1396" y="47" fill="#006a69" font-size="21" font-weight="700" text-anchor="end">WiSig   /   Phase 2   /   5-shot</text>
-<text x="1396" y="82" fill="#425c6c" font-size="21" font-weight="400" text-anchor="end">R156 流程  ·  含 R157 实验分支</text>
+<text x="1396" y="82" fill="#425c6c" font-size="21" font-weight="400" text-anchor="end">R160 联测  ·  PAGR-Net PGT2-E</text>
 <rect x="44" y="114" width="50" height="38" rx="9" fill="#112d42" stroke="none" stroke-width="2"/>
 <text x="69" y="143" fill="white" font-size="23" font-weight="700" text-anchor="middle">01</text>
 <text x="110" y="143" fill="#112d42" font-size="28" font-weight="700" text-anchor="start">注册设备</text>
@@ -36,11 +36,11 @@
 <path d="M720 486 H1074 V513" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
 <rect x="44" y="520" width="644" height="146" rx="18" fill="#eaf1fc" stroke="#acc6eb" stroke-width="2"/>
 <text x="75" y="563" fill="#20549c" font-size="29" font-weight="700" text-anchor="start">R88 选出一个候选名字 j</text>
-<text x="75" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">未经过 DURA 恢复的观测 → PAMF → SCALR</text>
+<text x="75" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">未经恢复的单包观测 → PAMF → SCALR</text>
 <text x="75" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">即使设备从未登记，也会选出最像的名字。</text>
 <rect x="752" y="520" width="644" height="146" rx="18" fill="#e7f5f2" stroke="#a0d2c8" stroke-width="2"/>
 <text x="783" y="563" fill="#006a69" font-size="29" font-weight="700" text-anchor="start">OSR 提取验证证据</text>
-<text x="783" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">同一包的未恢复视图和 DURA 恢复视图</text>
+<text x="783" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">同一包的原始视图与 PAGR-E 恢复视图</text>
 <text x="783" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">比较冻结 PAMF 特征与前导频谱。</text>
 <path d="M366 666 V691 H569 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
 <path d="M1074 666 V691 H871 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
@@ -54,7 +54,7 @@
 <text x="131" y="886" fill="#20549c" font-size="27" font-weight="700" text-anchor="start">候选验证  ·  它像 j 吗？</text>
 <text x="74" y="932" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">比较 j 与竞争者，再加入切向频谱证据。</text>
 <rect x="68" y="947" width="584" height="35" rx="8" fill="#fcf1df" stroke="none" stroke-width="2"/>
-<text x="80" y="973" fill="#895314" font-size="21" font-weight="700" text-anchor="start">仅 R157 额外加入前 40 点的幅相变化。</text>
+<text x="80" y="973" fill="#895314" font-size="21" font-weight="700" text-anchor="start">可选对照还检查前 40 点的幅相变化。</text>
 <rect x="752" y="836" width="644" height="159" rx="18" fill="#ffffff" stroke="#9dccc4" stroke-width="2"/>
 <rect x="772" y="854" width="49" height="45" rx="10" fill="#006a69" stroke="none" stroke-width="2"/>
 <text x="796.5" y="886" fill="white" font-size="27" font-weight="700" text-anchor="middle">B</text>

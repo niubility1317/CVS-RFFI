@@ -64,7 +64,7 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <rect x="0" y="0" width="1440" height="9" rx="0" fill="#006a69" stroke="none" stroke-width="2"/>
 <text x="44" y="77" fill="#112d42" font-size="44" font-weight="700" text-anchor="start">一条信号如何通过开集拒识？</text>
 <text x="1396" y="47" fill="#006a69" font-size="21" font-weight="700" text-anchor="end">WiSig   /   Phase 2   /   5-shot</text>
-<text x="1396" y="82" fill="#425c6c" font-size="21" font-weight="400" text-anchor="end">R156 流程  ·  含 R157 实验分支</text>
+<text x="1396" y="82" fill="#425c6c" font-size="21" font-weight="400" text-anchor="end">R160 联测  ·  PAGR-Net PGT2-E</text>
 <rect x="44" y="114" width="50" height="38" rx="9" fill="#112d42" stroke="none" stroke-width="2"/>
 <text x="69" y="143" fill="white" font-size="23" font-weight="700" text-anchor="middle">01</text>
 <text x="110" y="143" fill="#112d42" font-size="28" font-weight="700" text-anchor="start">注册设备</text>
@@ -94,11 +94,11 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <path d="M720 486 H1074 V513" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
 <rect x="44" y="520" width="644" height="146" rx="18" fill="#eaf1fc" stroke="#acc6eb" stroke-width="2"/>
 <text x="75" y="563" fill="#20549c" font-size="29" font-weight="700" text-anchor="start">R88 选出一个候选名字 j</text>
-<text x="75" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">未经过 DURA 恢复的观测 → PAMF → SCALR</text>
+<text x="75" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">未经恢复的单包观测 → PAMF → SCALR</text>
 <text x="75" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">即使设备从未登记，也会选出最像的名字。</text>
 <rect x="752" y="520" width="644" height="146" rx="18" fill="#e7f5f2" stroke="#a0d2c8" stroke-width="2"/>
 <text x="783" y="563" fill="#006a69" font-size="29" font-weight="700" text-anchor="start">OSR 提取验证证据</text>
-<text x="783" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">同一包的未恢复视图和 DURA 恢复视图</text>
+<text x="783" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">同一包的原始视图与 PAGR-E 恢复视图</text>
 <text x="783" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">比较冻结 PAMF 特征与前导频谱。</text>
 <path d="M366 666 V691 H569 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
 <path d="M1074 666 V691 H871 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
@@ -112,7 +112,7 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <text x="131" y="886" fill="#20549c" font-size="27" font-weight="700" text-anchor="start">候选验证  ·  它像 j 吗？</text>
 <text x="74" y="932" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">比较 j 与竞争者，再加入切向频谱证据。</text>
 <rect x="68" y="947" width="584" height="35" rx="8" fill="#fcf1df" stroke="none" stroke-width="2"/>
-<text x="80" y="973" fill="#895314" font-size="21" font-weight="700" text-anchor="start">仅 R157 额外加入前 40 点的幅相变化。</text>
+<text x="80" y="973" fill="#895314" font-size="21" font-weight="700" text-anchor="start">可选对照还检查前 40 点的幅相变化。</text>
 <rect x="752" y="836" width="644" height="159" rx="18" fill="#ffffff" stroke="#9dccc4" stroke-width="2"/>
 <rect x="772" y="854" width="49" height="45" rx="10" fill="#006a69" stroke="none" stroke-width="2"/>
 <text x="796.5" y="886" fill="white" font-size="27" font-weight="700" text-anchor="middle">B</text>
@@ -145,7 +145,7 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <h1>假设 R88 提名了设备 J</h1>
 <p class="deck">J 在名单从 6 台扩到 11 台时才加入。今天收到一条新信号，当前库有 26 台。OSR 固定候选 J，用<strong>今天的同一个包</strong>分别对照 11、16、26 台时的登记状态。6 台时还没有 J，跳过那一轮。</p>
 <div class="grid">
-<div class="card"><h3>A　这个包像 J 吗？</h3><p>把它与 J 的登记样本及最相似的其他设备比较。R156 还会看前导频谱中能区分身份的变化。R157 还检查起始段幅相。</p></div>
+<div class="card"><h3>A　这个包像 J 吗？</h3><p>把它与 J 的登记样本及最相似的其他设备比较。R156 还会看前导频谱中能区分身份的变化。R158 和 R159 还检查起始段幅相。</p></div>
 <div class="card"><h3>B　这个包像某台已登记设备吗？</h3><p>先对所有设备的频谱证据做一次汇总，再忽略六路相似度排名第一的设备重算一次，取较小值。B 通过只能放行 J，不能改名。</p></div>
 </div>
 <h2>轮内取较大值，跨轮取最小值</h2>
@@ -163,38 +163,36 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <h2>这条规则会如何影响持续注册？</h2>
 <p>对同一包和同一旧名字，再加一轮检查只会保持或收紧边界。实际扩库后，R88 可能改提另一个名字。若改提本轮刚登记的设备，它只需通过本轮，原来被拒的包就可能被接收。</p>
 <div class="callout"><b>部署和联测执行同一条判定规则。</b> 部署时可以只验证 R88 提名的名字。联测时先把每个候选的分数全部固定，再按 R88 的候选取对应列。所有预测冻结后，独立评分程序才核对真实身份。</div>
-<footer>R88 使用 S0Q0 未恢复路径。OSR 使用同一包的未恢复与 DURA 恢复视图。R42 只提供冻结的特征映射，域适应及增量注册采用 SCALR R88。</footer>
+<footer>R88 使用 S0Q0 未恢复路径。OSR 使用同一包的未恢复与 PAGR-E 恢复视图。R42 只提供冻结的特征映射，域适应及增量注册采用 SCALR R88。</footer>
 </section><section class="page" id="evidence">
-<div class="eyebrow"><span>研发复盘　/　WiSig RX1-20　·　单种子开发面板</span><span>03　实验结果</span></div>
-<h1>放行和认对，差了多少？</h1>
-<p class="deck">以 R156 的 26 台阶段为例。每台设备有 48 条查询，已登记设备共 1,248 条，另有 10 台未登记设备的 480 条。分类和拒识都已结束，才用真实身份做下列统计。</p>
+<div class="eyebrow"><span>WiSig RX1-20　/　同一接收包、同一 R88 提名</span><span>03　PAGR 联测</span></div>
+<h1>换成 PAGR 后，多放行了哪些信号？</h1>
+<p class="deck">以 R160 的 26 台阶段为例。沿用 R156 的拒识规则和 5 条支持，恢复器换成 PAGR-Net PGT2-E，重新建立全部登记状态。只有评分时才使用真实身份。</p>
 <h2>1,248 条来自已登记设备的信号</h2>
-<div class="counts"><span class="ok" style="flex:507">507 条接收且认对</span><span class="err" style="flex:132">132 条接收但错名</span><span class="miss" style="flex:609">609 条误拒</span></div>
-<p class="caption">R88 原本认对 842 条，OSR 误拒了其中 335 条。已知接收率是 639 / 1,248 = 51.20%，正确接收率是 507 / 1,248 = 40.625%。</p>
+<div class="counts"><span class="ok" style="flex:659">659 条接收且认对</span><span class="err" style="flex:235">235 条接收但错名</span><span class="miss" style="flex:354">354 条误拒</span></div>
+<p class="caption">R88 原本认对 842 条，OSR 误拒其中 183 条。已知接收率 71.63%，正确接收率 52.80%，正确接收损失 14.66 个百分点。</p>
 <h2>480 条来自未登记设备的信号</h2>
-<div class="counts"><span class="ok" style="flex:373">373 条正确拒绝</span><span class="err" style="flex:107">107 条误收</span></div>
-<p class="caption">未知拒识率为 373 / 480 = 77.71%。未知设备在注册前也会获得一个 R88 提名，只有 OSR 能在输出前拦下它。</p>
-<h2>增加起始幅相证据后的变化</h2>
+<div class="counts"><span class="ok" style="flex:264">264 条正确拒绝</span><span class="err" style="flex:216">216 条误收</span></div>
+<p class="caption">未知拒识率为 264 / 480 = 55.00%。DURA 误收 107 条，PAGR 纠正其中 24 条，同时新增 133 条。</p>
+<h2>相同拒识规则下的配对比较</h2>
 <div class="tableBox"><table>
-<thead><tr><th>版本</th><th>6 台 AUROC</th><th>11 台</th><th>16 台</th><th>26 台</th><th>末轮接对</th><th>末轮未知误收</th></tr></thead>
-<tbody><tr class="alternate"><td>R156 参照</td><td>81.02%</td><td>77.97%</td><td>75.54%</td><td>72.61%</td><td>507</td><td>107</td></tr>
-<tr><td>R157 实验</td><td>80.13%</td><td>76.75%</td><td>73.72%</td><td>70.90%</td><td>471</td><td>90</td></tr></tbody>
-</table></div>
-<p class="caption">R157 在同一批查询中少误收 17 条未知，同时少接对 36 条已知。末轮未知拒识率提高到 81.25%，正确接收率降至 37.74%。暂不替换 R156。</p>
+<thead><tr><th>恢复器</th><th>6 台 AUROC</th><th>11 台</th><th>16 台</th><th>26 台</th><th>末轮接对</th><th>末轮误收未知</th></tr></thead>
+<tbody><tr><td>DURA</td><td>81.02%</td><td>77.97%</td><td>75.54%</td><td>72.61%</td><td>507</td><td>107</td></tr>
+<tr class="alternate"><td>PAGR-E</td><td>83.20%</td><td>80.11%</td><td>76.46%</td><td>71.79%</td><td>659</td><td>216</td></tr></tbody></table></div>
+<p class="caption">26 台时 AUROC 差为 −0.83 个百分点，95% 设备配对区间为 [−7.63, +5.30]。少数设备的差异会影响结论。</p>
 <h2>三条研发教训</h2>
-<div class="lesson"><span class="num">01</span><p><b>区分接错和误收。</b> B 可以补回已知设备，却无法纠正错名。新增放行要分别报告接对、错名和未知误收。R153 相对 R146 分别增加了 61、47、91 条。</p></div>
-<div class="lesson"><span class="num">02</span><p><b>重点检验原先被拒的那批信号。</b> 对 R156 漏掉的正确提名和正确拒掉的未知，R157 起始段证据的 AUROC 仅 51.51%，几乎没有区分力。</p></div>
-<div class="lesson"><span class="num">03</span><p><b>目前只改阈值无法达标。</b> 正确接收损失最多 2 个百分点，末轮至少要接对 818 条。R156 在未知误收率不超过 10% 的所有分数切点上最多接对 418 条，还差 400 条。</p></div>
-<footer>验收要求为各阶段和主要场景同时满足已知接收率 ≥90%、未知拒识率 ≥90%、正确接收损失 ≤2 个百分点。当前未通过。<br>
-<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r153/report.md">R153 记录</a>　·　
-<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r156/compare.html">R156 交互结果</a>　·　
-<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/compare.html">R157 交互结果</a>　·　
-<a href="../OSR_STANDALONE_20261226.md">单包接口</a></footer></section><section id="live" class="page">
+<div class="lesson"><span class="num">01</span><p><b>区分放行与认对。</b> 多放行的已知记录中，净多接对 152 条，也多接错了 103 条。R88 的闭集正确率仍是 67.47%。</p></div>
+<div class="lesson"><span class="num">02</span><p><b>先看候选检查。</b> 末轮通过 A 的未知由 115 条增到 225 条，只靠 B 通过的由 57 条降到 10 条。历史检查又少拦了 46 条。</p></div>
+<div class="lesson"><span class="num">03</span><p><b>跟踪注册前后同一批设备。</b> 本批接对从 172 条增到 205 条，但注册前被拒、注册后接对的从 145 条降到 127 条。</p></div>
+<footer>单接收机、单种子的配对开发诊断。PGT2-E 继承了曾按开发面板选择的读出设置。两版均未通过 P0。<br>
+<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md">R160 报告</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/compare.html">全部方法</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/results/recovery_pairs.csv">逐阶段配对</a>　·　<a href="../OSR_STANDALONE_20261226.md">单包接口</a></footer>
+</section><section id="live" class="page">
 <div class="eyebrow"><span>真实记录　/　四阶段冻结后独立评分</span><span>04　动态边界</span></div>
 <h1>扩库后，哪些信号改变了去向？</h1>
 <p>所有方法使用相同的 1,728 条 WiSig 接收记录，固定 R88 提名。切换方法或扩库阶段，可以看到每一步有多少条记录通过。下方的真实身份分组仅供事后分析。</p>
 <div class="flowselect">
-<label>拒识方法 <select id="methodPick"><option value="156">R156　候选与成员双路</option><option value="158">R158　加起始段联合预测</option><option value="159">R159　加共享增益</option></select></label>
+<label>恢复器 <select id="recoveryPick"><option value="p">PAGR-E</option><option value="d">DURA</option></select></label>
+<label>拒识方法 <select id="methodPick"><option value="156">R156　双路验证</option><option value="158">R158　起始段联合预测</option><option value="159">R159　加共享增益</option></select></label>
 <label>注册阶段 <select id="stagePick"><option value="11">6 → 11 台</option><option value="16">11 → 16 台</option><option value="26" selected>16 → 26 台</option></select></label>
 <b id="liveauc"></b></div>
 <div aria-live="polite">
@@ -204,14 +202,14 @@ section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radiu
 <h2>②　当前库里，拒识发生在哪一步？</h2>
 <div class="tableBox"><table><thead><tr><th>R88 提名结果</th><th>总数</th><th>仅 A 过</th><th>仅 B 过</th><th>两路都过</th><th>两路都拒</th><th>历史再拒</th><th>最终放行</th></tr></thead>
 <tbody id="realRows"></tbody></table></div>
-<p class="note">每行前四种情况互斥。前三列通过数相加，再减去“历史再拒”，即为最终放行。若提名为本批新设备，该名字没有历史检查。未知组包含后续将注册和全程未注册的设备。</p>
+<p class="note">“仅 A 过”到“两路都拒”互斥。前三种通过数相加，再减去“历史再拒”，即为最终放行。若提名为本批新设备，该名字没有历史检查。未知组包含后续将注册和全程未注册的设备。</p>
 <p id="vetoWhy" class="callout"></p>
 <h2>③　只看始终未注册的 10 台设备</h2>
 <div class="route"><div><small>上一轮误收</small><strong id="pastFA"></strong></div><span>−</span><div><small>本轮转为拒绝</small><strong id="cleared"></strong></div><span>＋</span><div><small>本轮新增误收</small><strong id="gained"></strong></div><span>＝</span><div class="redEnd"><small>当前误收</small><strong id="thisFA"></strong></div></div>
 <p id="switchWhy" class="caption"></p>
 </div>
-<footer>WiSig RX1-20，5 条登记支持，单种子，跨日期 practical。A 检查候选身份，B 检查库内成员资格。R158 与 R159 只改变 A 的起始段证据。三版均未通过 P0。<br>
-<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/results/registration_flow.csv">新设备注册去向</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/results/decision_flow.csv">双路与历史判决</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/results/permanent_switch.csv">固定未知改名统计</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r159/report.md">联测报告</a></footer></section></main>
+<footer>WiSig RX1-20，5 条登记支持，单种子，跨日期 practical。A 检查候选身份，B 检查库内成员资格。R158 与 R159 只改变 A 的起始段证据。三版均未通过 P0。下列链接为 PAGR 对照。<br>
+<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/results/registration_flow.csv">新设备注册去向</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/results/decision_flow.csv">双路与历史判决</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/results/permanent_switch.csv">固定未知改名统计</a>　·　<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md">联测报告</a></footer></section></main>
 <script>
 const el=k=>document.getElementById(k);
 const signed=v=>(v>=0?'+':'−')+(Math.abs(v)/100).toFixed(2);
@@ -226,9 +224,9 @@ function choose(x){el('slider').value=x;paint()}
 function resetView(){choose(8)}
 window.addEventListener('beforeprint',resetView);paint();
 
-const experimentFlow={"156-11":{"hit":[389,263,4,2,120,0,269],"miss":[139,18,9,4,108,5,26],"unknown":[1200,183,28,17,972,7,221],"reg":[6,240,129,31,26,72],"permanent":[96,4,150,230],"new":4,"auroc":"77.97"},"156-16":{"hit":[567,340,4,6,217,4,346],"miss":[201,32,14,4,151,11,39],"unknown":[960,141,29,14,776,15,169],"reg":[11,240,197,31,84,82],"permanent":[73,29,27,351],"new":29,"auroc":"75.54"},"156-26":{"hit":[842,478,62,35,267,68,507],"miss":[406,54,105,44,203,71,132],"unknown":[480,96,57,19,308,65,107],"reg":[16,480,413,136,132,145],"permanent":[91,16,11,362],"new":16,"auroc":"72.61"},"158-11":{"hit":[389,250,4,2,133,1,255],"miss":[139,10,9,4,116,6,17],"unknown":[1200,112,32,13,1043,12,145],"reg":[6,240,145,47,30,68],"permanent":[63,5,142,270],"new":5,"auroc":"77.89"},"158-16":{"hit":[567,327,6,4,230,3,334],"miss":[201,19,15,3,164,11,26],"unknown":[960,111,35,8,806,15,139],"reg":[11,240,214,37,89,88],"permanent":[47,30,21,382],"new":30,"auroc":"74.85"},"158-26":{"hit":[842,438,76,21,307,55,480],"miss":[406,39,126,23,218,77,111],"unknown":[480,66,68,8,338,61,81],"reg":[16,480,418,138,142,138],"permanent":[66,15,11,388],"new":15,"auroc":"72.86"},"159-11":{"hit":[389,247,4,2,136,1,252],"miss":[139,11,9,4,115,6,18],"unknown":[1200,114,32,13,1041,11,148],"reg":[6,240,147,44,32,71],"permanent":[65,3,136,276],"new":3,"auroc":"78.18"},"159-16":{"hit":[567,322,6,4,235,8,324],"miss":[201,13,15,3,170,11,20],"unknown":[960,102,34,9,815,16,129],"reg":[11,240,213,35,95,83],"permanent":[46,27,22,385],"new":27,"auroc":"74.61"},"159-26":{"hit":[842,428,74,23,317,59,466],"miss":[406,41,124,25,216,80,110],"unknown":[480,63,66,10,341,63,76],"reg":[16,480,424,140,150,134],"permanent":[60,16,13,391],"new":16,"auroc":"72.71"}};
+const experimentFlow={"d":{"156-11":{"hit":[389,263,4,2,120,0,269],"miss":[139,18,9,4,108,5,26],"unknown":[1200,183,28,17,972,7,221],"reg":[6,240,129,31,26,72],"permanent":[96,4,150,230],"new":4,"auroc":"77.97"},"156-16":{"hit":[567,340,4,6,217,4,346],"miss":[201,32,14,4,151,11,39],"unknown":[960,141,29,14,776,15,169],"reg":[11,240,197,31,84,82],"permanent":[73,29,27,351],"new":29,"auroc":"75.54"},"156-26":{"hit":[842,478,62,35,267,68,507],"miss":[406,54,105,44,203,71,132],"unknown":[480,96,57,19,308,65,107],"reg":[16,480,413,136,132,145],"permanent":[91,16,11,362],"new":16,"auroc":"72.61"},"158-11":{"hit":[389,250,4,2,133,1,255],"miss":[139,10,9,4,116,6,17],"unknown":[1200,112,32,13,1043,12,145],"reg":[6,240,145,47,30,68],"permanent":[63,5,142,270],"new":5,"auroc":"77.89"},"158-16":{"hit":[567,327,6,4,230,3,334],"miss":[201,19,15,3,164,11,26],"unknown":[960,111,35,8,806,15,139],"reg":[11,240,214,37,89,88],"permanent":[47,30,21,382],"new":30,"auroc":"74.85"},"158-26":{"hit":[842,438,76,21,307,55,480],"miss":[406,39,126,23,218,77,111],"unknown":[480,66,68,8,338,61,81],"reg":[16,480,418,138,142,138],"permanent":[66,15,11,388],"new":15,"auroc":"72.86"},"159-11":{"hit":[389,247,4,2,136,1,252],"miss":[139,11,9,4,115,6,18],"unknown":[1200,114,32,13,1041,11,148],"reg":[6,240,147,44,32,71],"permanent":[65,3,136,276],"new":3,"auroc":"78.18"},"159-16":{"hit":[567,322,6,4,235,8,324],"miss":[201,13,15,3,170,11,20],"unknown":[960,102,34,9,815,16,129],"reg":[11,240,213,35,95,83],"permanent":[46,27,22,385],"new":27,"auroc":"74.61"},"159-26":{"hit":[842,428,74,23,317,59,466],"miss":[406,41,124,25,216,80,110],"unknown":[480,63,66,10,341,63,76],"reg":[16,480,424,140,150,134],"permanent":[60,16,13,391],"new":16,"auroc":"72.71"}},"p":{"156-11":{"hit":[389,356,0,2,31,3,355],"miss":[139,67,3,7,62,1,76],"unknown":[1200,489,8,12,691,14,495],"reg":[6,240,114,28,7,79],"permanent":[166,56,75,183],"new":56,"auroc":"80.11"},"156-16":{"hit":[567,482,0,6,79,1,487],"miss":[201,97,5,6,93,4,104],"unknown":[960,410,7,8,535,9,416],"reg":[11,240,141,12,36,93],"permanent":[190,37,32,221],"new":37,"auroc":"76.46"},"156-26":{"hit":[842,647,5,25,165,18,659],"miss":[406,192,13,42,159,12,235],"unknown":[480,205,10,20,245,19,216],"reg":[16,480,291,64,100,127],"permanent":[202,14,25,239],"new":14,"auroc":"71.79"},"158-11":{"hit":[389,337,0,2,50,3,336],"miss":[139,51,3,7,78,1,60],"unknown":[1200,405,11,9,775,11,414],"reg":[6,240,126,40,15,71],"permanent":[130,54,85,211],"new":54,"auroc":"79.30"},"158-16":{"hit":[567,462,1,5,99,3,465],"miss":[201,81,6,5,109,2,90],"unknown":[960,328,9,6,617,10,333],"reg":[11,240,151,15,37,99],"permanent":[136,39,48,257],"new":39,"auroc":"76.36"},"158-26":{"hit":[842,590,8,22,222,15,605],"miss":[406,149,22,33,202,12,192],"unknown":[480,157,14,16,293,14,173],"reg":[16,480,322,83,121,118],"permanent":[156,17,19,288],"new":16,"auroc":"71.45"},"159-11":{"hit":[389,341,0,2,46,1,342],"miss":[139,52,3,7,77,1,61],"unknown":[1200,396,10,10,784,9,407],"reg":[6,240,129,40,11,78],"permanent":[126,49,88,217],"new":49,"auroc":"79.74"},"159-16":{"hit":[567,455,1,5,106,3,458],"miss":[201,80,7,4,110,5,86],"unknown":[960,325,9,6,620,13,327],"reg":[11,240,150,15,43,92],"permanent":[131,41,44,264],"new":41,"auroc":"76.32"},"159-26":{"hit":[842,602,7,23,210,22,610],"miss":[406,156,22,33,195,13,198],"unknown":[480,165,11,19,285,24,171],"reg":[16,480,325,81,115,129],"permanent":[157,14,15,294],"new":14,"auroc":"71.91"}}};
 function drawReal(){
- const v=experimentFlow[el('methodPick').value+'-'+el('stagePick').value];
+ const v=experimentFlow[el('recoveryPick').value][el('methodPick').value+'-'+el('stagePick').value];
  const [prev,batch,pre,miss,denied,success]=v.reg;
  const [kept,gain,clear]=v.permanent;
  const put=(k,s)=>el(k).textContent=s;
@@ -237,7 +235,7 @@ function drawReal(){
  put('regWhy','注册前有 '+(batch-pre)+' 条已被误收。其余 '+pre+' 条中，注册后有 '+miss+' 条被 R88 提错名字，另有 '+denied+' 条提名正确却被 OSR 拒绝。前拒后认占本批全部记录的 '+(success/batch*100).toFixed(2)+'%。');
  el('realRows').innerHTML=[['已知，提名正确',v.hit],['已知，提名错误',v.miss],['实际未知',v.unknown]].map(([name,counts])=>'<tr><td>'+name+'</td>'+counts.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
  put('vetoWhy','历史检查又挡住 '+v.unknown[5]+' 条未知和 '+v.miss[5]+' 条错名已知，同时误拒了 '+v.hit[5]+' 条本来能接对的记录。');
- put('switchWhy',gain+' 条新增误收中，有 '+v.new+' 条被 R88 提名为本批新设备。其余 '+kept+' 条持续误收。单看净增减会漏掉这些变化。');
+ put('switchWhy','新增误收 '+gain+' 条，其中 '+v.new+' 条换到新设备，'+(gain-v.new)+' 条换到其他旧设备。另有 '+kept+' 条持续误收。');
 }
-el('methodPick').onchange=drawReal;el('stagePick').onchange=drawReal;drawReal();
+el('recoveryPick').onchange=drawReal;el('methodPick').onchange=drawReal;el('stagePick').onchange=drawReal;drawReal();
 </script></body></html>

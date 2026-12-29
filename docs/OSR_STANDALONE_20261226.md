@@ -1,5 +1,7 @@
 # 独立拒识模块与 R88 开集联测
 
+**当前恢复器为 PAGR-Net PGT2-E。** 见 [R160 加载与增量接口](#r160pagr-net-pgt2-e-独立拒识入口)和[当前配对诊断](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md)。旧版 DURA 配置保留历史身份。
+
 [开集拒识流程图和交互演示](osr_flow/index.html) · [矢量流程图](osr_flow/flow.svg)
 
 **域适应与增量注册从本次起使用 SCALR R88，拒识器单独注册和判断。** [R88 联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/report.md)与[交互结果](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)采用相同的 5-shot 6→11→16→26 序列。仅用 WiSig。日常联测全部使用 practical 观测，用户指定的全 clean 是单独的配对诊断。
@@ -1960,3 +1962,32 @@ def add_factorized(model, r127_bank, new_raw, new_restored, added_ids):
 ```
 
 增量时先用每台新增设备的 5 条支持更新 R127，在相同 ID 顺序下调用上面的 add_factorized，并分别保存新一轮两个状态文件。R159 的 paired 含新增观测量，须使用本版入口。末轮合计 27447212 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R160　PAGR-Net PGT2-E 独立拒识入口
+
+[本次联测](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r160/report.md) · [恢复器与注册实现](../experiments/osr/aligned_pagr.py) · [当前配置](../configs/osr_aligned_160.json)
+
+同一份接收记录的原始路和 PGT2-E 恢复路进入 OSR。R88 继续走原始路。复用原 PAMF E50、R42 的两套 C8 投影和 R47 聚合表。不得向本接口传入旧 DURA 支持、特征或判据。PGT2-E 的读出设置有历史开发面板选择记录，只用于当前已曝光的配对诊断。运行环境为 N607 的 CVS-RFFI，工作目录为发布目录 `releases/20261229-phase2-osr-aligned-wisig-s2026092701-r160-release`，设置 `PYTHONPATH=.:code`。下例在四阶段冻结后接收单个 S0Q0 提名。
+
+```python
+from experiments.osr.aligned_pagr import Bank, INPUT, frontend
+from experiments.pamf_phase2_practical.scalr_pilot import runtime
+
+cfg, rt, root = runtime("configs/osr_aligned_160.json")
+extract, _ = frontend(cfg, rt)
+folder = root / "osr"
+
+def load_pagr(n):
+    return Bank.load(folder / f"state-{n}.npz", folder / f"plane-{n}.npz")
+
+def verify_pagr(model, received, candidate):
+    feature, fields = extract(received)
+    return model.verify_claim(feature[0], fields[0], candidate, space=INPUT)
+
+def extend_pagr(model, received, names, ids, state_path, plane_path):
+    feature, fields = extract(received)
+    model.register(feature, fields, names, ids, space=INPUT)
+    model.save_pair(state_path, plane_path)
+```
+
+输入为已对齐的 float32 数组。单包形状是 (1,2,256)。增量时每个新名字连续 5 条，补充实际物理 ID，两个输出均用新文件。自空库开始时用 Bank() 和本版 basis(root,cfg) 作为首次 register 的 params 参数。恢复器文件为 `runs/20261228-phase1-wisig-crop24-cde-m3-r01/wisig/PGT2/final.pt`。主规则 locked_clipped，固定起始段对照 locked_joint 与 locked_profile。末轮两个状态文件合计 27446252 字节。逐期首尾两名四规则共 32 次单包验证通过。
