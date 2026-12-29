@@ -1,0 +1,6 @@
+{"at": "2026-12-29T20:51:29+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T20:51:39+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:52:01+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1623829 位于独立发布目录，三条预测进程 1623961、1624062、1624269 分别在物理 GPU 2、3、6 运行。命令和工作目录对应，注册初期各 388 MiB。三个 PGT2_SMOKE_PASS 后支持登记日志持续增长。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:53:08+00:00", "status": "PREDICTIONS_COMPLETE", "note": "全部 12 组预测已固定，独立评分前未读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:53:08+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收并核实 696 行闭集身份与 232 行固定 OSR 联测结果，60 行旧对照逐条一致。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T20:53:48+00:00", "status": "ANALYZED", "note": "VERIFIED。R112 的 26 类旧、新召回为 86.80%、79.26%，H 为 82.81%，旧类平均损失 2.75 个百分点。两台接收机通过 P0，达到预设的跨池确认条件。", "evidence": ["report.md"], "row_id": null}
