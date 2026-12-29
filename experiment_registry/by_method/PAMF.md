@@ -54,3 +54,4 @@
 |PAMF 原版 E50 追加 25 轮至 E75 的八版长训对照 r44|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e75-long-open-wisig-m8-r44/report.md)|
 |PAMF E50 至 E75 虚拟身份拒识与正确接收保护 R45|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-unknown-guard-wisig-m8-r45/report.md)|
 |PAMF E50 至 E75 星地真实设备保护与虚拟设备拒识 R46|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-real-protection-wisig-m8-r46/report.md)|
+|PAMF E75 真实设备保护与未知拒识的跨种子复验 R47|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-paired-seeds-wisig-m8-r47/report.md)|
