@@ -65,6 +65,7 @@ PREQUENTIAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r201"
 ASSOCIATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r202"
 WITHIN_CLOCK = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r203"
 PROTECTED_COHORT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r204"
+BIRTH_WITNESS = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r205"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4646,6 +4647,77 @@ def protected_cohort_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def new_name_evidence(frames,arms,y,day,columns,seed):
+    """Keep a constant macro weight for each observable device within the given group."""
+    rng=np.random.default_rng(seed)
+    rows=[]
+    for old,n in zip(SIZES,SIZES[1:]):
+        _,s,_,p=frames[n]
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for name,unknown in (("unknown",y>=n),("permanent",y>=26)):
+                take=mask&(p>=old)&((p==y)|unknown)
+                if not (take&(y==p)).any() or not (take&unknown).any():
+                    continue
+                a,b=np.flatnonzero(take&(p==y)),np.flatnonzero(take&unknown)
+                w=np.reciprocal(np.bincount(y[take],minlength=36).clip(1).astype(float))
+                W=w[y[a],None]*w[y[b]][None,:]*(p[a,None]==p[b][None,:])
+                for k in columns:
+                    z=s[:,arms.index(k)]
+                    auc=panel_auc(y[take],n,z[take])
+                    bounds=bootstrap(auc-.5,rng)
+                    dif=z[a,None]-z[b][None,:]
+                    same=float((W*((dif>0)+.5*(dif==0))).sum()/W.sum()) if W.sum() else None
+                    rows.append(dict(n=n,subset=tag,group=name,arm=k,known=len(a),unknown=len(b),
+                         correct=int((z[a]>=0).sum()),false=int((z[b]>=0).sum()),
+                         devices=auc.shape[0],negative=auc.shape[1],auc=float(auc.mean()),lower=bounds["lo"]+.5,
+                         upper=bounds["hi"]+.5,pairs=int((W>0).sum()),same=same))
+    return rows
+
+
+def birth_witness_diagnostics(frames,arms,y,day,scene,records):
+    rivals=tuple("birthx_"+k for k in ("guarded","local","impact","share","random","latest",
+                  "admit","veto","intersection"))
+    data,_,_=physical_evaluation(BIRTH_WITNESS,frames,arms,y,day,scene,records,"locked_birthx_conditional",205,
+                "birthx_",rivals,(("birthx_residual","birthx_local_only"),("birthx_residual","birthx_share_only")))
+    cols=["birthx_conditional","birthx_guarded","birthx_residual","birthx_local_only",
+          "birthx_impact_only","birthx_share_only","locked_birthx_conditional","locked_birthx_guarded",
+          "locked_clipped","dura_locked_birthx_conditional","dura_locked_birthx_guarded","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    data["wrong_names"]=wrong_name_panel(frames,arms,y,day,cols,2051)
+    data["new_names"]=new_name_evidence(frames,arms,y,day,cols,2052)
+    data["boundary_changes"]=boundary_changes(frames,arms,y,[a for a in arms if a.startswith("locked_birthx_")]+["locked_clipped"])
+    prior,keys,ids=frozen_frames(PROTECTED_COHORT)
+    with np.load(BIRTH_WITNESS/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    training,checks=[],[]
+    logs=[]
+    last=None
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]
+        assert info["history"][:len(logs)]==logs
+        logs=info["history"]
+        if logs:
+            t=logs[-1]
+            assert t["n"]==n and t["negative_count"]==5*(n-6)
+            for i,key in enumerate(info["fields"]):
+                pos,neg,all_names=[np.array(t[f])[i] for f in ("positive","negative","all_names")]
+                training.append(dict(n=n,field=key,old=t["old"],positive=t["positive_count"],
+                   negative=t["negative_count"],separation=t["separation"][i],norm=t["weight_norm"][i],
+                   true_selected=float(np.linalg.norm(pos-neg)),true_all=float(np.linalg.norm(pos-all_names))))
+        reference=table[:,:,arms.index("birthx_guarded")]
+        control=prior[n][0][:,:,keys.index("protect_guarded")]
+        extra=table[:,:,arms.index("birthx_residual")]
+        error=table[:,:,arms.index("birthx_conditional")]-reference-extra
+        fixed=abs(extra[:,:last.shape[1]]-last).max() if last is not None else abs(extra).max()
+        checks.append(dict(n=n,count=extra.size,replay=float(abs(reference-control).max()),birth=float(fixed),
+                       initial=float(abs(extra[:,:6]).max()),sum_error=float(abs(error).max())))
+        last=extra
+    data.update(birth_training=training,birth_checks=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4683,6 +4755,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==BIRTH_WITNESS:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return birth_witness_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==PROTECTED_COHORT:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return protected_cohort_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -5219,7 +5294,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r204"]:
+    if sys.argv[1:]==["r205"]:
+        print(json.dumps(main(BIRTH_WITNESS),allow_nan=False))
+    elif sys.argv[1:]==["r204"]:
         print(json.dumps(main(PROTECTED_COHORT),allow_nan=False))
     elif sys.argv[1:]==["r203"]:
         print(json.dumps(main(WITHIN_CLOCK),allow_nan=False))
