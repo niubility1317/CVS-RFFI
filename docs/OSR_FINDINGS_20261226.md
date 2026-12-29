@@ -1041,3 +1041,11 @@ R117 至 R119 均固定 R88，只用 WiSig practical。三版末轮 AUROC 为 76
 ### R128 固定群体的配对分解
 
 [固定初始六台与十台永久未知](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r128/results/fixed_cohort.csv)。16→26 的永久未知误收 120→141→152，依次为原判定、在新拒识状态下保留旧提名、切换为新提名。前一步净增 21 条，后一步净增 11 条。直接看 6→26 则为 158→53→152。只看起点和末轮会漏掉最后一次旧名放行增多的风险。固定群体的主版 AUROC 为 74.18%、71.77%、68.01%、67.63%。这是对既有完成行的有序分解，未产生新候选或独立验证。
+
+## R129　逐名接受域只收紧与正向残差验证
+
+[实验](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/report.md) · [交互比较](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/compare.html) · [首次拦截阶段](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/results/fixed_cohort.csv) · [状态复用](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/results/snapshot.csv)
+
+主版 AUROC 为 79.84%、75.78%、71.85%、64.90%。相同候选跨阶段的 96768 次比较中无一次旧拒绝变成放行，固定未知误收为 254、114、112、109 条，当前单面板满足三次净增均≤2 个百分点。每轮仍分别有 20、30、6 条新增误收，需区分新增与净变化。近邻拒识末轮 75.00%。末轮 C 44.23%、A 38.30%、R 77.29%、B−A 29.17 个百分点、H 51.22%，P0 与 P1 整体均未过，未扩矩阵。
+
+仅加历史最小值时，末轮相对 local_gain 少误收 33 条，少接对 28 条。早期曾误拒的真名会被永久保留，锁定方向边界而不加新特征的消融 AUROC 66.44%，超过主版。下一步需要能跨环境重复的身份证据，单纯继续收紧阈值会扩大损失。保留逐名复开、改提后放行、前拒后认三项分解。用当前状态重建历史视图使 26 台所需文件从 60951024 降至 26865864 字节。

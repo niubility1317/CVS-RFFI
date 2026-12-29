@@ -1267,3 +1267,42 @@ print(model.verify_one(model.gate.x[0,0], space=SPACE)["arm"])
 ```
 
 示例以登记特征核对加载。冻结后的同掩码、真实未知与分组比较只用于评分。[第 69 轮报告](../automation_reports/CV-SincNet/20261226-phase2-osr-continual-wisig-s2026092701-r69/report.md)。
+
+## R129　补偿窗逐名判定与两文件加载
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r129/report.md)。R129 是独立试验版，尚未通过 P0。此入口只配对同一 F0、同一窗口和同一注册顺序的 R127 登记库。接收和恢复共用单条已对齐的 practical 观测。R88 保持 S0Q0 独立提名。部署只使用登记状态，从当前登记文件恢复较早的规则。源样本、源特征、查询缓存和 R128 对照参数均不需要。
+
+在本分支提交 `6b1334acc8` 或含此实现的后续工作树中导入 [加载器](../experiments/osr/sequence_snapshot.py) 与 [注册验证接口](../experiments/osr/aligned_sequence.py)。示例在 N607 项目根下使用。两文件必须对应同一轮。改成 6、11、16 时，读取该阶段的实际文件。
+
+```python
+from pathlib import Path
+from experiments.osr import aligned_plane
+from experiments.osr.sequence_snapshot import load_snapshot
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r129" / "osr"
+n = 26
+model = load_snapshot(rules / f"state-{n}.npz", parent / f"state-{n}.npz")
+
+def reject_or_accept(feature, r88_name):
+    return model.verify_claim(feature, r88_name, space=aligned_plane.SPACE)
+```
+
+这里的 feature 是一条 R127 对齐前端的 161×320 特征。原始接收和 DURA 分支只取同一物理记录，按 R127 的 extract 调用生成特征，不重复移动窗口。r88_name 必须取自当前已登记名单。返回 candidate、margin、accepted、output，分数低于零时 output 为空。各身份从自己的登记阶段起核验历史，始终保留同名最低分。提名切换时该保证不延伸到新名称。
+
+**登记更新。** 既有库先通过上文方式加载。仅用本批合法支持建新前缀。每台恰好 5 个物理 ID，新增特征按新增设备顺序组织为 (新增数, 5, 161, 320)。旧状态和新输出都保留，输出文件名应为未使用路径。下面的函数不读取查询。
+
+```python
+def register_batch(model, names, ids, features, new_bank, new_rules):
+    old = model.stages[-1][0]
+    bank = aligned_plane.Membership.register(
+        names, ids, features, previous=old, space=aligned_plane.SPACE
+    )
+    model.register(bank)
+    bank.save(new_bank)
+    model.save(new_rules)
+    return model
+```
+
+当前实验第一批使用已核实 R127 状态。更换特征空间时要按相应输入重新登记，避免混用旧参数。26 台两个文件共 26865864 字节，仅计拒识器状态。加载后支持共享内存，前缀核计算仍存在。
