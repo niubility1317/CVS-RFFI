@@ -1,12 +1,16 @@
 """One side, one controller. Sharing is restricted to fixed candidates on that side."""
-from common import STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
+from common import COMMITTEE, STACK, STACK_ARMS, RXSCORE, RXOUT, RX_ARMS, PERIODIC, PERIODIC_ARMS, CONSENSUS, CONSENSUS_ARMS, MODAL, MODAL_ARMS, SIDE, BASE, CYCLE, VIEWS
 
 
 def matrix():
     root=BASE/SIDE
     smoke=["smoke-"+SIDE+"-ALL"]
     yield "smoke",SIDE,"ALL",[],root/"smoke.json"
-    if RXSCORE:
+    if COMMITTEE:
+        arms=STACK_ARMS
+        yield "validate",SIDE,"GATES",smoke,root/"selected.json"
+        freeze="validate"
+    elif RXSCORE:
         arms=RX_ARMS
         freeze="smoke"
     elif PERIODIC:
@@ -45,7 +49,10 @@ def matrix():
 
 
 def execute(stage,arm):
-    if RXSCORE and stage=="smoke":
+    if COMMITTEE and stage in ("smoke","validate"):
+        from committee import smoke,validate_all
+        (smoke if stage=="smoke" else validate_all)()
+    elif RXSCORE and stage=="smoke":
         from receiver_inference import smoke
         smoke()
     elif PERIODIC and stage in ("smoke","fit","validate"):

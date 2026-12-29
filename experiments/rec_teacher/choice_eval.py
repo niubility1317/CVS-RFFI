@@ -3,8 +3,10 @@ import time
 import numpy as np
 import torch
 
-from common import STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
-if STACK:
+from common import COMMITTEE, STACK, RXOUT, PERIODIC, CONSENSUS, MODAL, CROP, N, RUN, SIDE, SEEDS, VIEWS, check, read, reader_api, save
+if COMMITTEE:
+    from committee import A, ARMS, ROOT, load, outputs as fixed_rows
+elif STACK:
     from stacked import A, ARMS, ROOT, Portfolio, load_gate, select
 elif RXOUT:
     from receiver import A, ARMS, ROOT, load, outputs as fixed_rows
@@ -37,7 +39,7 @@ def benchmark(port,gates):
             tic=time.perf_counter()
             if arm=="PARENT":
                 port.base(probe)
-            elif MODAL or CONSENSUS or PERIODIC:
+            elif COMMITTEE or MODAL or CONSENSUS or PERIODIC:
                 port.single(arm,probe)
             else:
                 waves,x,p=port(probe)
@@ -68,7 +70,7 @@ def predict(view):
     check(frozen["side"]==SIDE and set(frozen["results"])==set(ARMS) and frozen["query_reads"]==0,
           "source comparison incomplete")
     api=reader_api(SIDE)
-    if CONSENSUS or PERIODIC:
+    if COMMITTEE or CONSENSUS or PERIODIC:
         port=load(api)
         gates=fixed_rows()
     elif MODAL:

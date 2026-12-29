@@ -38,8 +38,10 @@ def breakdown(data,side,folder):
                 continue
             for name,counts,n in (("source_V",v["actions"],v["n"]),
                                   ("test_all",r["predicted"]["actions"][view],168000 if side=="wisig" else 30000)):
-                assert len(counts)==5 and sum(counts)==n
                 labels=("PGT2","raw","half","real","PEER") if v.get("stacked") else ("PGT2","raw","TC1","unit","ALL")
+                if v.get("committee"):
+                    labels=(*labels,"mix","shrink")
+                assert len(counts)==len(labels) and sum(counts)==n
                 actions.append(dict(arm=arm,pop=name,view=view,n=n,
                     **dict(zip(labels,counts)),
                     source_available=v["available"] if name=="source_V" else "",
