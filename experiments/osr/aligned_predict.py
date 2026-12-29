@@ -11,7 +11,7 @@ R97 = '20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97'
 
 def check_config(c):
     usable = (c['verifier']=='aligned_fields' and 'classifier_ref' not in c) or (
-        (c['verifier'] in ('aligned_transfer','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout') or (c['verifier']=='aligned_sequence'
+        (c['verifier'] in ('aligned_transfer','aligned_uncertainty','aligned_attraction','aligned_projective','aligned_bands','aligned_conditional','aligned_envelope','aligned_directional','aligned_cohort','aligned_bivariate','aligned_selection','aligned_readout','aligned_alternate') or (c['verifier']=='aligned_sequence'
          and c.get('paired_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r128'))
         and c.get('classifier_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r126'
         and c.get('evidence_ref')=='20261229-phase2-osr-aligned-wisig-s2026092701-r127') or (
