@@ -89,8 +89,9 @@ def replay(folder, seed, dest):
         print(name, (values.argmax(1)==np.arange(len(values))//5).sum(), len(values),flush=True)
 
 
-def evaluate(root, folds, seeds, *, steering=False, continuity=False):
+def evaluate(root, folds, seeds, *, steering=False, continuity=False, trust=False):
     from experiments.pamf_phase2_practical.milkr import scalr_paired_metric as new
+    continuity = continuity or trust
     for rx in ['1-1', '14-7']:
         features, ids, rule = load(root/rx)
         for seed in seeds:
@@ -136,6 +137,11 @@ def evaluate(root, folds, seeds, *, steering=False, continuity=False):
                                     gentle=contest(*args,strength=.125)[2])
                             else:
                                 variants['native'] = third
+                    if trust:
+                        from experiments.pamf_phase2_practical.milkr.scalr_trust import Trust, combine
+                        for key,donor in [('trust', y[s]<size), ('trust_old', y[s]<6)]:
+                            model = Trust.calibrate(None,bank[1:],y[s],donor)
+                            variants[key] = combine(variants['native'],variants['continuity'],model.weight)
                     for key, val in variants.items():
                         rows.setdefault((size,key),np.full(5*size,-1))[q] = val.argmax(1)
             for (size,key), pred in rows.items():

@@ -1,0 +1,137 @@
+{
+  "run_id": "20261230-phase2-scalr-trust-wisig-s2026092701-r102",
+  "parent": "20261101-phase2-r42-mix16-mgpu-m4-r07",
+  "parent_commit": "706635d22019774a5076966d31eb83a6cc6fc614",
+  "seed": 2026092701,
+  "solver": "scalr_trust",
+  "paths": [
+    "TRUST"
+  ],
+  "source_data": "20261029-phase2-threepool-episodes-s2026102901-r01",
+  "aligned": "20261228-phase1-wisig-crop24-cde-m3-r01",
+  "open_source": "20261226-phase2-osr-continual-wisig-s2026092701-r02",
+  "recipe": [
+    "PGD0",
+    1.04,
+    1,
+    2.25,
+    0.25
+  ],
+  "shots": 5,
+  "sessions": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "alignment": {
+    "version": "wisig-24-same-prefix-v2",
+    "common_delay": 24,
+    "upstream_removed": 0,
+    "window": [
+      24,
+      280
+    ],
+    "fs_hz": 25000000
+  },
+  "expected_peak_mib": [
+    1450
+  ],
+  "reserve_mib": 3072,
+  "units": [
+    {
+      "rx": "1-1",
+      "pool": "P01",
+      "episode": "MIX03",
+      "parent_splits": [
+        "85e91a92bc39c955c8e97af7",
+        "ae958c57ddf45b54179d01d6",
+        "d4ebbc55735b8377b524f1ca",
+        "f209760dd2f1682710aab8f0"
+      ],
+      "splits": [
+        "9cbd4dd09b456d259fdffdc8",
+        "304daa26771ce879789ae8b6",
+        "2899d4b72661916bdd7ed55c",
+        "df74c68dfb09ca29501d42ed"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:1-1"
+    },
+    {
+      "rx": "14-7",
+      "pool": "P01",
+      "episode": "MIX03",
+      "parent_splits": [
+        "9a484ee9ed166f6d63f03743",
+        "c52ad9b3a0b2ed5301161c0c",
+        "cb47296a527b3030d933ec2b",
+        "81b498ebb33d20819ffec2e0"
+      ],
+      "splits": [
+        "4719778b3c94af941c0b80dc",
+        "037e26b1b67d398f10ccd2f1",
+        "79e498e887f33b4a58ba1acd",
+        "2a18807c64f2d92a29ab04db"
+      ],
+      "mode": "aligned",
+      "scope": "closed",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:P01:MIX03:14-7"
+    },
+    {
+      "rx": "1-20",
+      "mode": "aligned",
+      "scope": "open",
+      "capsule_id": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97:RX1-20",
+      "splits": [
+        "osr-crop24-r97-k5-c6",
+        "osr-crop24-r97-k5-c11",
+        "osr-crop24-r97-k5-c16",
+        "osr-crop24-r97-k5-c26"
+      ],
+      "parent_splits": [
+        "osr-dev-20261226-k5-c6",
+        "osr-dev-20261226-k5-c11",
+        "osr-dev-20261226-k5-c16",
+        "osr-dev-20261226-k5-c26"
+      ]
+    }
+  ],
+  "reference": "20261228-phase2-scalr-r88-pagr-dual-wisig-s2026092701-r97",
+  "osr": "20261230-phase2-osr-aligned-wisig-s2026092701-r182",
+  "gate": "locked_clipped",
+  "arms": [
+    "R42",
+    "R13",
+    "raw",
+    "pagr",
+    "mean",
+    "rank",
+    "dual",
+    "transfer",
+    "direct",
+    "ac_direct",
+    "steer",
+    "recovered_metric",
+    "reclaim",
+    "native",
+    "gentle",
+    "continuity",
+    "trust_old",
+    "trust",
+    "before0",
+    "after0",
+    "before1",
+    "after1"
+  ],
+  "cached": "20261230-phase2-scalr-transfer-fix-wisig-s2026092701-r99",
+  "primary": "trust",
+  "prior": "20261230-phase2-scalr-steer-wisig-s2026092701-r100",
+  "links": [
+    "reference_membership",
+    "verified_switch",
+    "both_required"
+  ],
+  "source_pair": "20261230-phase2-scalr-continuity-wisig-s2026092701-r101"
+}
