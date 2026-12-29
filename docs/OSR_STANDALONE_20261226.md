@@ -2183,3 +2183,9 @@ oscillator_verifier.Bank，版本 osr-clock-posterior-v1。使用同一记录的
 [独立分支](../experiments/osr/carrier_verifier.py) · [联测](../experiments/osr/aligned_carrier.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r184/report.md)
 
 carrier_verifier.Bank，版本 osr-carrier-competition-v1。登记、保存、按版本与支持顺序加载同 R183。单包 verify(iq, name, margin, space=capsule, method="bounded") 保留载波冲突，按当前库相对权重缩小载波的正向确认。主版 locked_frequency_bounded 仅作已曝光开发诊断。状态保存已登记观测的时钟估计与协方差，四期文件共 60452 字节。扩库后用当前支持重估噪声和竞争关系。原始受扰分支两端共用，基础余量与上游版本匹配。
+
+## R185　登记前的候选选择校正
+
+[独立分支](../experiments/osr/tilt_verifier.py) · [旧库提名](../experiments/osr/r88_enrollment.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r185/report.md)
+
+tilt_verifier.Bank，版本 osr-carrier-nomination-v1。初始六台 register(iq, names, ids, space=capsule, proposals=None)，后续三期在新设备加入前得到上一版 R88 对本批支持的提名索引，按登记顺序分别传入长度 25、25、50 的整数向量 proposals。保存与加载均绑定已注册支持顺序及版本。单包 verify(iq, name, margin, space=capsule, method="conditional") 只校正给定名字。四期状态共 62804 字节。研究版 locked_tilt_conditional 仅用于已曝光开发诊断。

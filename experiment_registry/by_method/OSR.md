@@ -196,3 +196,4 @@
 |R182 单包拒识预计算与全名等价性 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r182/report.md)|
 |R183 表观采样时钟与载波条件验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r183/report.md)|
 |R184 载波拥挤与冲突证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r184/report.md)|
+|R185　旧库提名中的载波选择偏差 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r185/report.md)|
