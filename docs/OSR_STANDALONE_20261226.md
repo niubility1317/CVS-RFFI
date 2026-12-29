@@ -2213,3 +2213,9 @@ integral_verifier.Bank，版本 osr-memory-integral-v1。按 R183 接口从同�
 [独立分支](../experiments/osr/conditional_pool_verifier.py) · [联测](../experiments/osr/aligned_conditional_pool.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r189/report.md)
 
 conditional_pool_verifier.Bank，版本 osr-frozen-selection-physics-v1。沿用 R185 的旧库提名顺序与登记接口。在初始六台缺少历史提名时，主版增量为零。登记后 verify(iq, name, margin, space=capsule, method="selected") 返回给定提名的条件判决，四期附加文件共 178540 字节。两端使用相同物理量及提名，locked_pool_selected 仅为研究对照。
+
+## R190　冻结时域与功放响应双谱
+
+[附加读出](../experiments/osr/bispectrum_verifier.py) · [联测入口](../experiments/osr/aligned_bispectrum.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r190/report.md)
+
+bispectrum_verifier.Bank，版本 osr-c8-bispectrum-pamf-f0-2701-crop24-v1。用 encode(reader, iq, device, batch) 只读同一包冻结 PAMF 两个内部层，得到每条 9×136×4×2 的统计量。用该张量代替 R183 接口里的原始 IQ。按设备名、支持顺序和 capsule 加载。单条 verify(observation, name, margin, space=capsule, method="coupled") 保持原始 R88 候选。四期附加状态共 23176876 字节，含研究对照读数。冻结识别器或读出变化时重建。默认仍为 R182。
