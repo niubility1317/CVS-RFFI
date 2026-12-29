@@ -1,0 +1,6 @@
+{"at": "2026-12-29T23:24:57+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T23:29:46+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:30:17+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1825797，worker 1826165、1826544 分别使用物理 GPU 2、3，核实期间各 432 MiB。已核对 PID、目录、参数、日志增长、两个实际 PGT2-E 无查询检查及十期支持状态。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:36:42+00:00", "status": "PREDICTIONS_COMPLETE", "note": "核实 10 份单样本支持状态和同包预测均已冻结，无查询拟合和提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:36:42+00:00", "status": "ARTIFACTS_COMPLETE", "note": "已回收 17 个单样本方案共 170 项及按类、场景、保持、配对和成本汇总。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T23:37:09+00:00", "status": "ANALYZED", "note": "VERIFIED。主方法相对 R120 单支持双路在 26 类时提高新增宏召回 0.80 个百分点，原六类下降 1.21，H 仅高 0.0024 个百分点，未达到扩验条件。保留 R120，所有控制项按原定报告。", "evidence": ["report.md"], "row_id": null}
