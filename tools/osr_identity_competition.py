@@ -48,6 +48,7 @@ CARRIER = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r184"
 TILT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r185"
 COHERENCE = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r186"
 ENVELOPE_MEMORY = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r187"
+INTEGRAL = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r188"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -3596,6 +3597,76 @@ def envelope_memory_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def integral_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.linalg import block_diag
+    opponents=tuple("integral_"+k for k in ("diagonal","legacy_all","legacy","marginal","fixed",
+                                  "static","no_within"))
+    data,x,e=physical_evaluation(INTEGRAL,frames,arms,y,day,scene,records,"locked_integral_full",188,
+                  "integral_",opponents,(("integral_past","integral_future"),))
+    models,conditioning,checks=[],[],[]
+    old,keys,ids=frozen_frames(ENVELOPE_MEMORY)
+    with np.load(INTEGRAL/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        prior=old[n]
+        assert prior[2]==names and np.array_equal(prior[3],p)
+        for k,j in (("legacy","lag"),("marginal","marginal"),("image","image"),("legacy_all","all")):
+            np.testing.assert_allclose(table[:,:,arms.index("integral_"+k)],prior[0][:,:,keys.index("gmp_"+j)],atol=1.e-9)
+        with np.load(INTEGRAL/f"osr/state-{n}.npz",allow_pickle=False) as f:
+            assert f["names"].tolist()==names
+            z,r=f["values"],f["errors"]
+        info=rec["calibration"]
+        for item in info["models"]:
+            assert item["after"]<=item["before"]+1.e-6
+            models.append(dict(n=n,**item))
+        w,b=[info["models"][0][k] for k in ("within","between")]
+        scale=np.array(info["scale"])
+        def sufficient(a,errors):
+            H=(errors[:,:64]+1j*errors[:,64:128]).reshape(-1,8,8)*np.outer(scale,scale)
+            return (H+H.swapaxes(1,2).conj())/2.,(a[:,:8]+1j*a[:,8:16])*scale
+        def observation(H,h):
+            # Equivalent whitened observations via the eigensystem, not an information-form score.
+            u,V=np.linalg.eigh(H)
+            D=np.sqrt(np.maximum(u,0.))[...,None]*V.conj().swapaxes(1,2)
+            obs=(np.linalg.pinv(D.conj().swapaxes(1,2),rcond=1.e-10)@h[...,None])[...,0]
+            return D,obs
+        hs,fs=sufficient(z.reshape(-1,z.shape[2]),r.reshape(-1,r.shape[2]))
+        hq,fq=sufficient(x,e)
+        for role,H in (("support",hs),("query",hq)):
+            d=H.diagonal(axis1=-2,axis2=-1).real**.5
+            co=abs(H/(d[:,None,:]*d[:,:,None])-np.eye(8)).max((1,2))
+            lam=np.linalg.eigvalsh(H)
+            cond=np.sqrt(lam[:,-1]/np.maximum(lam[:,0],1.e-16))
+            conditioning.append(dict(n=n,role=role,count=len(H),median_corr=float(np.median(co)),
+                p90_corr=float(np.quantile(co,.9)),median_cond=float(np.median(cond)),p90_cond=float(np.quantile(cond,.9))))
+        D,Y=observation(hs,fs)
+        P,Q=[],[]
+        for a,t in zip(D.reshape(n,5,8,8),Y.reshape(n,40),strict=True):
+            design=np.vstack(a)
+            noise=block_diag(*[np.eye(8)+w*k@k.conj().T for k in a])
+            weight=design.conj().T@np.linalg.inv(noise+b*design@design.conj().T)
+            P.append(weight@design)
+            Q.append(weight@t)
+        mu=np.linalg.solve(np.sum(P,axis=0),np.sum(Q,axis=0))
+        mean=mu+b*(np.array(Q)-(np.array(P)@mu))
+        post=b*np.eye(8)-b**2*np.array(P)
+        choose=np.arange(0,len(x),54)
+        D,Y=observation(hq[choose],fq[choose])
+        def likelihood(mean,cov):
+            DD=D[:,None]
+            C=np.eye(8)+DD@(w*np.eye(8)+cov)@DD.swapaxes(-1,-2).conj()
+            delta=Y[:,None,:,None]-DD@mean[...,None]
+            q=np.linalg.solve(C,delta)
+            return -np.linalg.slogdet(C)[1]-(q*delta.conj()).sum((-2,-1)).real
+        expected=(likelihood(mean,post)-likelihood(mu,b*np.eye(8)))/8
+        got=table[choose,:,arms.index("integral_full")]
+        np.testing.assert_allclose(expected,got,rtol=2.e-7,atol=2.e-7)
+        checks.append(dict(n=n,queries=len(choose),count=got.size,max_abs=float(abs(expected-got).max())))
+    data.update(integral_models=models,integral_condition=conditioning,integral_dense=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -3633,6 +3704,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==INTEGRAL:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return integral_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==ENVELOPE_MEMORY:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return envelope_memory_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4118,7 +4192,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r187"]:
+    if sys.argv[1:]==["r188"]:
+        print(json.dumps(main(INTEGRAL),allow_nan=False))
+    elif sys.argv[1:]==["r187"]:
         print(json.dumps(main(ENVELOPE_MEMORY),allow_nan=False))
     elif sys.argv[1:]==["r186"]:
         print(json.dumps(main(COHERENCE),allow_nan=False))
