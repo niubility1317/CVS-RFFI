@@ -1,0 +1,6 @@
+{"at": "2026-12-29T22:02:19+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T22:02:35+00:00", "status": "LANDED", "note": "N607 VERIFIED。独立发布目录、归档传输一致，远端编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:03:05+00:00", "status": "RUNNING", "note": "VERIFIED。N607 控制器 1713654，预测进程 1714084 在物理 GPU 2，检查时 390 MiB。已核对命令、目录与日志增长。共享 PAMF 特征无查询检查，以及 6、11、16、26 类四份实际状态与原接口核对全部通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:29:10+00:00", "status": "PREDICTIONS_COMPLETE", "note": "8 份单包预测冻结，核实 1,728 条、四阶段逐包读取，无查询拟合、无提前读取真值。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:29:10+00:00", "status": "ARTIFACTS_COMPLETE", "note": "回收 56 组核验统计、逐包交接比较、实际时延与参考接口检查汇总。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T22:29:28+00:00", "status": "ANALYZED", "note": "VERIFIED。R220 末轮保留原接收集合后，已知接对 685→695，未知误收仍为原来的 180 条。严格核验接对 693 条，误收降到 171 条，减少的 9 条均为原来误收的记录。", "evidence": ["report.md"], "row_id": null}
