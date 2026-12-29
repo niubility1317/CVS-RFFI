@@ -36,9 +36,17 @@ def totals(records):
 def score(cfg,rt,root):
     require(read(root/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
             'Only frozen prediction panels may be scored')
-    single=cfg.get('solver') in SINGLE
-    budgets=(1,) if single else (1,5,10,20)
-    target,direct=SINGLE[cfg['solver']][2:] if single else ('pooled','pooled_direct')
+    if cfg.get('solver')=='arrival_only':
+        from .milkr.scalr_arrival_only import ARMS,STAGES
+        budgets,stages,options=(5,),STAGES,{5:ARMS}
+        target,direct='cold_paired','cold_direct'
+    else:
+        one=cfg.get('solver') in SINGLE
+        budgets=(1,) if one else (1,5,10,20)
+        stages=SESSIONS
+        options={k:methods(k,cfg) for k in budgets}
+        target,direct=SINGLE[cfg['solver']][2:] if one else ('pooled','pooled_direct')
+    single=len(budgets)==1
     out=root/'results'
     out.mkdir()
     tables={k:[] for k in ('units','devices','retained','pairs','slices','costs','coherence')}
@@ -50,7 +58,7 @@ def score(cfg,rt,root):
         with np.load(Path(rt['data_root'])/'score_only'/pool/episode/(rx+'.npz'),allow_pickle=False) as z:
             labels,days,scenes=[z[k] for k in ('labels','days','scene_indices')]
         common={}
-        for n in (() if single else SESSIONS):
+        for n in (() if single else stages):
             for k,u in bank.items():
                 with np.load(leaf(root,u)/f'pred-{n}.npz',allow_pickle=False) as z:
                     ids=z['ids']
@@ -61,15 +69,15 @@ def score(cfg,rt,root):
             done=read(folder/'complete.json')
             starting,past={},{}
             cut=0
-            for i,(row,n) in enumerate(zip(done['rows'],SESSIONS,strict=True)):
+            for i,(row,n) in enumerate(zip(done['rows'],stages,strict=True)):
                 size=n+6
                 meta=dict(pool=pool,episode=episode,rx=rx,k=k,classes=size)
                 tables['costs'].append(dict(meta,**row,peak_mib=done['peak_mib'],query_s=done['query_s']))
                 with np.load(folder/f'pred-{n}.npz',allow_pickle=False) as z:
                     ids,names,rho=z['ids'],z['names'],z['coherence']
-                    pred={arm:z[arm] for arm in methods(k,cfg)}
-                    old={arm:z['old_'+arm] for arm in methods(k,cfg)}
-                    new={arm:z['new_'+arm] for arm in methods(k,cfg)} if n else {}
+                    pred={arm:z[arm] for arm in options[k]}
+                    old={arm:z['old_'+arm] for arm in options[k]}
+                    new={arm:z['new_'+arm] for arm in options[k]} if n else {}
                 y=labels[ids]
                 require(np.array_equal(np.unique(y),np.arange(size)),'Unregistered class or missing queries')
                 if n:
@@ -124,10 +132,10 @@ def score(cfg,rt,root):
                             **compare(y,pred[direct],pred[target],mask&inside)))
                 cut,last,past=size,ids,pred
     tables['summary']=list(totals(tables['units']))
-    expected=len(groups)*sum(len(methods(k,cfg)) for k in budgets)*len(SESSIONS)
-    require(len(tables['units'])==(1 if single else 2)*expected and len(tables['costs'])==len(cfg['units'])*len(SESSIONS),
+    expected=len(groups)*sum(len(options[k]) for k in budgets)*len(stages)
+    require(len(tables['units'])==(1 if single else 2)*expected and len(tables['costs'])==len(cfg['units'])*len(stages),
             'Incomplete results')
     for name,records in tables.items():
         csv_file(out,name+'.csv',records)
     write(out/'verdict.json',dict(status='SCORED',rows=expected,common_rows=0 if single else expected,
-          panels=len(groups),budgets=len(budgets),stages=len(SESSIONS),candidate=cfg['primary'],gate=cfg['gate']))
+          panels=len(groups),budgets=len(budgets),stages=len(stages),candidate=cfg['primary'],gate=cfg['gate']))
