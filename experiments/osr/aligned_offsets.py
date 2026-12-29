@@ -51,7 +51,7 @@ def effects(values):
                      pair_noise=np.sqrt(err).tolist())
 
 
-def enrollment(bank,fields,rule):
+def cohort(bank,fields,rule):
     """A held device contributes no observations to its simulated gallery."""
     n=len(fields)
     indices=np.arange(n*5).reshape(n,5)
@@ -65,6 +65,11 @@ def enrollment(bank,fields,rule):
         model=prev.Evidence(gram[np.ix_(tr,tr)],y[tr],5)
         data=model.score(gram[np.ix_(te,tr)],y[te])[:,:,IX]
         values[i][:,other]=(data-cut)/scale
+    return values
+
+
+def enrollment(bank,fields,rule):
+    values=cohort(bank,fields,rule)
     coeff,stats=effects(values)
     return np.r_[rule,coeff.ravel()],stats
 
@@ -83,6 +88,8 @@ def combine(history,plane,z,c):
 
 
 class Model(prev.Model):
+    modes=MODES
+
     def __init__(self,bank,fields,rule):
         n=len(bank.names)
         require(rule.shape==(prev.SIZE+n*np.prod(PARAMS),) and np.isfinite(rule).all(),"Wrong offset rule")
@@ -131,7 +138,7 @@ class Bank(prev.Bank):
         return seq
 
 
-def replay(c,root,cap,evidence,dst,extract,probe):
+def replay(c,root,cap,evidence,dst,extract,probe,*,bank_type=Bank,fit_support=enrollment,ranked=None):
     import torch
     from .predict import take
     src=root.parent/c["field_ref"]/"osr"
@@ -140,7 +147,7 @@ def replay(c,root,cap,evidence,dst,extract,probe):
             and meta["model_seed"]==c["seed"] and meta["parent"]==c["parent"]
             and meta["support_and_blind_inputs"]==c["evidence_ref"],"Wrong angular OSR inputs")
     records=[]
-    seq=Bank()
+    seq=bank_type()
     for n,sid,row in zip(c["stages"],c["splits"],meta["records"],strict=True):
         f=evidence/f"state-{n}.npz"
         tic=perf_counter()
@@ -151,12 +158,12 @@ def replay(c,root,cap,evidence,dst,extract,probe):
                 and seq.ids+tuple(added)==frozen.ids,"Mismatched support")
         bank,model=frozen.stages[-1]
         start=perf_counter()
-        rule,stats=enrollment(bank,frozen.fields,model.rule)
+        rule,stats=fit_support(bank,frozen.fields,model.rule)
         fit=perf_counter()-start
         seq._append(bank,frozen.fields,rule)
         file=dst/f.name
         seq.save(file)
-        seq=Bank.load(file,f)
+        seq=bank_type.load(file,f)
         elapsed=perf_counter()-tic
         times=[]
         for _ in range(6):
@@ -186,14 +193,19 @@ def replay(c,root,cap,evidence,dst,extract,probe):
             table=a["scores"]
         z=table[:,:,[prev.ARMS.index(k) for k in prev.MODES]]
         plane=table[:,:,prev.ARMS.index("plane_margin")]
-        history=combine(history,plane,z,model.offsets)
+        extra={}
+        if ranked is None:
+            history=combine(history,plane,z,model.offsets)
+        else:
+            history,extra=ranked(history,plane,z,model,evidence/file,ids,row["split"],bank.names)
         with (dst/file).open("xb") as f:
-            np.savez(f,ids=ids,names=bank.names,split=row["split"],arms=ARMS,space=SPACE,scores=history)
+            np.savez(f,ids=ids,names=bank.names,split=row["split"],arms=bank_type.arms,
+                     space=bank_type.space,scores=history,**extra)
         row.update(query_count=len(ids),decision_s=perf_counter()-tic)
         print("OFFSETS_CHOICES",n,len(ids),flush=True)
-    write(dst/"complete.json",dict(module=SPACE,path="osr",records=records,truth_read=False,query_fit=False,
+    write(dst/"complete.json",dict(module=bank_type.space,path="osr",records=records,truth_read=False,query_fit=False,
           model_seed=c["seed"],parent=c["parent"],support_and_blind_inputs=c["evidence_ref"],
-          field_ref=c["field_ref"],modes=MODES,query_features_s=0.,
+          field_ref=c["field_ref"],modes=bank_type.model_type.modes,query_features_s=0.,
           gpu=os.environ["CUDA_VISIBLE_DEVICES"],peak_cuda_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
