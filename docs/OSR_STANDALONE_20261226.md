@@ -2085,3 +2085,9 @@ scale_prior_verifier.Bank 版本 osr-scale-prior-v1，研究规则 review_add_co
 [核心](../experiments/osr/view_conditional_verifier.py) · [实验入口](../experiments/osr/aligned_view_conditional.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r172/report.md)
 
 view_conditional_verifier.Bank 版本 osr-view-conditional-v1，研究规则 review_direct_conditional。沿用 R161 注册与单包接口，批量与单条均使用六路响应和支持拟合的条件二次型。当前侧 R172 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。新空间须重建。末轮附加文件 34024 字节。通过 64 次单包重载回放。仍保留原通用工作点。
+
+## R173　支持匹配的方差比
+
+[核心](../experiments/osr/shot_spread_verifier.py) · [联测入口](../experiments/osr/aligned_shot_spread.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r173/report.md)
+
+shot_spread_verifier.Bank 版本 osr-replicate-ratio-v1。研究规则 review_direct_paired。先用 bind_support(ref) 绑定同一空间、同一阶段的合法支持，再按 R161 接口注册。用 aligned_shot_spread.load(file,ref) 重载时自动绑定。当前侧 R173 state-{n}.npz 配 R160，历史侧 dura-state-{n}.npz 配 R159/R127。单包使用 aligned_shot_spread.verify，在原有完整特征中取原始接收路径前 16 个视图，与原成员证据及历史共同判决。独立 score_shots 需要同一条或同一批记录的这 16 个视图，顺序和冻结控制表一致。末轮附加文件 20388 字节。换前端须按新版本绑定并重建状态。64 次重载单包回放通过。默认保留 locked_clipped。
