@@ -101,6 +101,14 @@ def layout(primary):
             'pe_direct','spectral_domain','background','guarded','raw','pe_initial','pe_history',
             'pe_no_prior','pe_narrow','pe_wide','R42','R13')]
         return names,comparisons,2240
+    if primary=='originals':
+        labels,comparisons,_=layout('prefix_evidence')
+        names=dict(labels,orig_direct='R117 直通',orig_inside='仅旧类重排',orig_only='仅窄幅纠回',
+                   orig_wide='较宽纠回',orig_single='单证据判名',orig_band='只用子带',originals='R117 双路')
+        comparisons = comparisons + [('originals',control) for control in (
+            'orig_direct','prefix_evidence','spectral_domain','background','guarded','raw',
+            'orig_inside','orig_only','orig_wide','orig_single','orig_band','R42','R13')]
+        return names,comparisons,2520
     raise ValueError('Unknown confirmation panel')
 
 
@@ -171,14 +179,16 @@ def summarize(folder):
                     net=sum(int(unit(p,rx,arm)['correct'])-int(unit(p,rx,control)['correct']) for p,rx in selected)))
     by_band = []
     paired = [v for v in comparisons[:7] if v[0]!='steer']
-    if status['candidate'] in ('guarded','background','spectral_domain','prefix_evidence'):
+    if status['candidate'] in ('guarded','background','spectral_domain','prefix_evidence','originals'):
         paired.append(('guarded','guard_direct'))
-    if status['candidate'] in ('background','spectral_domain','prefix_evidence'):
+    if status['candidate'] in ('background','spectral_domain','prefix_evidence','originals'):
         paired.append(('background','bg_direct'))
-    if status['candidate'] in ('spectral_domain','prefix_evidence'):
+    if status['candidate'] in ('spectral_domain','prefix_evidence','originals'):
         paired.append(('spectral_domain','sd_direct'))
-    if status['candidate']=='prefix_evidence':
+    if status['candidate'] in ('prefix_evidence','originals'):
         paired.append(('prefix_evidence','pe_direct'))
+    if status['candidate']=='originals':
+        paired.append(('originals','orig_direct'))
     for (a,b),n in itertools.product(paired,ROSTER):
         rows = [r for r in coh if r['arm']==a and r['baseline']==b and r['classes']==str(n)]
         if not rows:
@@ -204,10 +214,10 @@ def summarize(folder):
     for (p,rx),n in itertools.product(pairs,ROSTER[1:]):
         before,after = (lookup[p,rx,a,str(n)] for a in ('before','after'))
         row = dict(pool=p,rx=rx,classes=n,**{k:float(after[k])-float(before[k]) for k in ('old','batch')})
-        if status['candidate'] in ('background','spectral_domain','prefix_evidence'):
+        if status['candidate'] in ('background','spectral_domain','prefix_evidence','originals'):
             a,b=(lookup[p,rx,t,str(n)] for t in ('bg_before','bg_after'))
             row.update({'bg_'+k:float(b[k])-float(a[k]) for k in ('old','batch')})
-        if status['candidate'] in ('spectral_domain','prefix_evidence'):
+        if status['candidate'] in ('spectral_domain','prefix_evidence','originals'):
             a,b=(lookup[p,rx,t,str(n)] for t in ('sd_before','sd_after'))
             row.update({'sd_'+k:float(b[k])-float(a[k]) for k in ('old','batch')})
         transfer.append(row)
@@ -255,12 +265,12 @@ def describe(folder,data):
            table(['注册数','背景校准留出旧类变化','本批变化','本批改善单元'],
               [[n,fmt(mean(r['bg_old'] for r in rows)),fmt(mean(r['bg_batch'] for r in rows)),
                f"{sum(r['bg_batch']>0 for r in rows)}/10"] for n in ROSTER[1:]
-                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),''] if primary in ('background','spectral_domain','prefix_evidence') else []),
+                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),''] if primary in ('background','spectral_domain','prefix_evidence','originals') else []),
         *(['R112 单独改变各子带复数二阶矩和可靠性权重的估计名单。同一组排除规则下，下游分类和异类参照保持原名单。','',
            table(['注册数','局部白化留出旧类变化','本批变化','本批改善单元'],
               [[n,fmt(mean(r['sd_old'] for r in rows)),fmt(mean(r['sd_batch'] for r in rows)),
                f"{sum(r['sd_batch']>0 for r in rows)}/10"] for n in ROSTER[1:]
-                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),''] if primary in ('spectral_domain','prefix_evidence') else []),
+                 for rows in [[r for r in data['donors'] if r['classes']==n]]]),''] if primary in ('spectral_domain','prefix_evidence','originals') else []),
         f'ρ 为原始与恢复波形的归一化复相关幅值。ρ 越低，两波形变化越大。分层只用于诊断。表中以相同物理记录上的 {version} 双路和 {version} 直通作比较，正确净增率的分母为相应分层的物理记录总数。','',
         table(['类别组','ρ 区间','记录数','直通正确','双路正确','纠正','误伤','净增','净增率'],
             [[dict(all='全部',old='原六类',new='累计新增')[r['role']],r['band'],
@@ -270,11 +280,16 @@ def describe(folder,data):
         '### 证据与开销','',
         '[设备](results/devices.csv) · [日期和场景](results/slices.csv) · [逐组净改判](results/pairs.csv) · [相邻保持](results/retained.csv) · [实测成本](results/costs.csv) · [完整单元](results/units.csv) · [分层明细](results/coherence.csv) · [评分结果](results/verdict.json)','']
     costs = [r for r in read(folder/'results/costs.csv') if r['classes']=='26']
-    if primary in ('guarded','background','spectral_domain','prefix_evidence'):
+    if primary in ('guarded','background','spectral_domain','prefix_evidence','originals'):
         v = {k:mean(float(r[k]) for r in costs) for k in
              ('load_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
         used,switched,total = [sum(int(r[k]) for r in costs) for k in ('rescored','switches','count')]
-        if primary=='prefix_evidence':
+        if primary=='originals':
+            renamed,returned = [sum(int(r[k]) for r in costs) for k in ('renamed_original','restored_original')]
+            if renamed+returned!=switched:
+                raise ValueError('Unmatched original changes')
+            text.append(f"末轮 {total:,} 条，重算同条支持的联合证据 {used:,} 条。相对 R114，共改判 {switched:,} 条。其中 {renamed:,} 条属于原六类内部改判，{returned:,} 条从新增返回原六类。按最终全类首选统计，各项均包括纠正、误伤与错名转移。")
+        elif primary=='prefix_evidence':
             first,prior,changed=[sum(int(r[k]) for r in costs) for k in ('review_old','review_history','switched_prior')]
             text.append(f"末轮 {total:,} 条记录中，{used:,} 条需要重新提取前缀特征（{100*used/total:.2f}%），包括同法直通和宽范围对照。原六类复核 {first:,} 次，历史新增复核 {prior:,} 次，可能重叠。R114 相对 R112 共换名 {changed:,} 条。")
         elif primary in ('background','spectral_domain'):
@@ -303,7 +318,7 @@ def main(folder):
     for key,rows in data.items():
         save(folder/(key+'.csv'),rows)
     template = Path(__file__).with_suffix('.html').read_text(encoding='utf8')
-    payload = json.dumps(dict(names=names,primary=primary,baseline=dict((a,b) for a,b in comparisons if b in ('mem_direct','guard_direct','bg_direct','sd_direct','pe_direct'))[primary],**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    payload = json.dumps(dict(names=names,primary=primary,baseline=dict((a,b) for a,b in comparisons if b in ('mem_direct','guard_direct','bg_direct','sd_direct','pe_direct','orig_direct'))[primary],**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
     with (folder/'comparison.html').open('x',encoding='utf8') as f:
         f.write(template.replace('__DATA__',payload))
     print(describe(folder,data))
