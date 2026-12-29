@@ -4,11 +4,14 @@ import torch
 
 from .source import require, SEED
 
-MODES=('samebase','samereal','oldneg','newneg','splitneg')
+SEPARATED=('samebase','samereal','oldneg','newneg','splitneg')
+HEADS=('headbase','headneg','flathead','peakhead','flatjoint','peakjoint')
+MODES=SEPARATED+HEADS
 
 
 def parent(row):
-    return 'samebase_'+row.split('_')[1]
+    m,f=row.split('_')
+    return ('headbase_' if m in HEADS else 'samebase_')+f
 
 
 def ready(run,row):

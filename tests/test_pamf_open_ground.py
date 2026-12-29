@@ -479,7 +479,7 @@ def test_floor_uses_real_scores_only_and_symmetric_directions():
             b,_=floor_loss(swapped,n,mode,10,anchor)
             torch.testing.assert_close(a,b)
             grad=torch.autograd.grad(a,x)[0]
-            assert grad.isfinite().all() and (grad.norm()==0 if mode=="samebase" else grad.norm()>0)
+            assert grad.isfinite().all() and (grad.norm()==0 if mode in ("samebase","headbase","flathead","peakhead") else grad.norm()>0)
         assert floor_loss(x,n,'floorlate',9)[0].item()==0.
         assert floor_loss(torch.cat([x[:n],torch.randn_like(x[n:])]),n,'floorall',5)[1][0]==logs[0]
         with pytest.raises(ValueError):
@@ -572,3 +572,37 @@ def test_known_or_virtual_negative_selection():
     assert loss('samebase')==0 and loss('samereal')>=loss('splitneg')
     assert torch.autograd.grad(loss('oldneg'),x)[0][96:].norm()==0
     assert torch.autograd.grad(loss('newneg'),x)[0][96:].norm()>0
+
+
+def test_unenrolled_head_known_correct_only_without_reference_packets():
+    from experiments.pamf_open_ground import head
+    train=np.broadcast_to(np.eye(4)[None,:,None,:]*6,(12,4,70,4)).copy()
+    train[0,0,:,:]=[-1,100,0,0]
+    t=head.fit(train)
+    assert t['correct']==3290 and t['cutoffs']['logit']==6.
+    x=np.zeros((15,6,20,4))
+    x[:,[0,1,4,5]]=np.eye(4)[None,:,None,:]*6
+    m=head.evaluate(x,[0,1,4,5],[2,3],t)['rx8']
+    assert m['n_known']==240 and m['n_unseen']==120
+    assert m['closed']==1 and m['unknown_p95']==0 and m['known_correct_p95']==1
+    for info in m['scores'].values():
+        assert info['A']==info['R']==info['auc']==info['oscr']==1.
+    x[12:,2,:,3]=10.
+    m=head.evaluate(x,[0,1,4,5],[2,3],t)['rx8']
+    assert m['unknown_p95']==.5 and m['scores']['logit']['auc']==.5
+    assert m['unknown_p95_by_tx']=={'2':1.,'3':0.}
+    with pytest.raises(ValueError):
+        head.fit(x)
+
+
+def test_proxy_logits_priors_and_teacher_free_gradients():
+    from experiments.pamf_open_ground import head
+    y=torch.arange(4).repeat(24)
+    logits=torch.zeros(120,4,requires_grad=True)
+    flat,_=head.penalty(logits,y,'flathead')
+    assert abs(flat.item())<1e-6
+    peak,_=head.penalty(logits,y,'peakjoint')
+    direct=torch.autograd.grad(peak,logits)[0]
+    assert (direct[:96].gather(1,y[:,None])<0).all() and (direct[96:]>0).all()
+    assert head.penalty(logits,y,'headbase')[0] is None
+    assert head.penalty(logits,y,'headneg')[0] is None

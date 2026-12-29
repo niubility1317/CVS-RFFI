@@ -23,7 +23,7 @@ def run(row, comparison=None):
     continued=model.get('init')=='same_run_e10'
     if continued:
         from . import prefix
-        require(row.split('_')[0] in prefix.MODES[1:] and model['prefix_row']==prefix.parent(row)
+        require(row.split('_')[0] in prefix.MODES and row!=prefix.parent(row) and model['prefix_row']==prefix.parent(row)
                 and model['prior_checkpoint_reads']==1 and model['updates']==720 and
                 model['own_updates']==360,'Incorrect R21 fold')
     replay=model.get('init')=='calibration_only'
@@ -51,6 +51,7 @@ def run(row, comparison=None):
     _,c,files = ground_context(root.parents[1])
     _,order,_,_ = source_rows(files,c,'V')
     result = {}
+    head_results = {}
     for scene,size in done['views']:
         n = size//90
         expected = order[:,:,:n].ravel()
@@ -59,6 +60,12 @@ def run(row, comparison=None):
                     'Wrong source validation IDs')
             ok = (f['pred'].reshape(5,3,6,n)==np.arange(6)[None,None,:,None])[:,:,model['trained']]
             result[scene] = dict(closed_seen=float(ok[:4].mean()),closed_rx8=float(ok[4].mean()))
+            if model.get('head_state') is not None:
+                from . import head
+                logits=f['head_logits'].reshape(15,6,n,4)
+                require(np.array_equal(np.asarray(model['trained'])[logits.argmax(-1)].ravel(),f['pred']),
+                        'Default classifier predictions differ from saved logits')
+                head_results[scene]=head.evaluate(logits,model['trained'],model['held'],model['head_state'])
             keys = ('native','center','rx','center_rx','learned','learnedv') if centered else ('native','contract','contractv')
             if subspaces:
                 keys = FIELDS
@@ -89,7 +96,7 @@ def run(row, comparison=None):
                                       row.split('_')[0] in ('realrx','proxyrx','jointrx','laterx')):
                     result[scene]['mixed']=evaluate(grid,model['thresholds'][key],model['held'],
                                                      held_rx=True,mixed=True)
-    write(dest,dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result))
+    write(dest,dict(row=row,source_only=True,seconds=perf_counter()-start,metrics=result,head=head_results))
     print('SCORED',row,result['clean']['balanced' if pairedphase else 'white_joint' if subspaces else 'learned' if centered else 'contract']['S'],flush=True)
 
 

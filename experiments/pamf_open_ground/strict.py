@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import virtual, gap, competition, phasefix, calibration, prefix
+from . import virtual, gap, competition, phasefix, calibration, prefix, head
 from .metrics import threshold
 from .model import FOLDS, Fingerprint, objective
 from .scratch import build_model
@@ -115,6 +115,7 @@ def fit(reader,x,mode,row,out):
         view_stats = torch.zeros(3,device=x.device)
         paired_stats = torch.zeros(6,device=x.device)
         anchor=history[9]['episode_tau'] if floor in calibration.FIXED+prefix.MODES and epoch>=10 else None
+        head_stats = torch.zeros(4,device=x.device)
         floor_stats = torch.zeros(6,device=x.device)
         competition_stats = torch.zeros(4,device=x.device)
         sums = torch.zeros(3,device=x.device)
@@ -184,6 +185,15 @@ def fit(reader,x,mode,row,out):
                 penalty,logs=calibration.floor_loss(actual,len(batch),floor,epoch,anchor)
                 loss=loss+.125*penalty
                 floor_stats += logs
+            if floor in prefix.HEADS:
+                reader.eval()
+                try:
+                    extra,logs=head.penalty(reader.classify_features(actual),y,floor)
+                finally:
+                    reader.train()
+                if extra is not None and epoch>=10:
+                    loss=loss+.025*extra
+                head_stats+=logs
             loss.backward()
             torch.nn.utils.clip_grad_norm_(reader.parameters(),5.,error_if_nonfinite=True)
             opt.step()
@@ -203,6 +213,9 @@ def fit(reader,x,mode,row,out):
             history[-1].update(anchor=anchor)
             history[-1].update(dict(zip(('episode_tau','real_penalty','proxy_penalty','unique_real',
                                          'unique_proxy','floor_penalty'),(floor_stats/36).tolist())))
+        if floor in prefix.HEADS:
+            history[-1].update(dict(zip(('uniform_gap','rank_cost','proxy_max_probability','real_true_logit'),
+                                         (head_stats/36).tolist())))
         if multi:
             history[-1].update(mix_real=mix_real,mix_proxy=mix_proxy)
         if paired:
@@ -217,7 +230,7 @@ def fit(reader,x,mode,row,out):
         if bank is not None:
             history[-1].update(virtual_loss=float(aux[0]/36),virtual_accuracy=float(aux[1]/36),
                                virtual_records=864)
-        if floor=='samebase' and epoch==9:
+        if floor in ('samebase','headbase') and epoch==9:
             prefix.save(out,reader,opt,sched,bank,history)
         print('STRICT_EPOCH',row,epoch+1,round(ce_mean,5),round(correct/seen,5),flush=True)
     if bank is not None:
@@ -290,7 +303,7 @@ def run(row):
     with file.open('xb') as f:
         torch.save(reader.state_dict(),f)
     reader.load_state_dict(torch.load(file,weights_only=True,map_location='cuda:0'),strict=True)
-    parts,z,_ = extract(reader,x[ix.ravel()],True)
+    parts,z,training_logits = extract(reader,x[ix.ravel()],True)
     print('CHECKPOINT_SMOKE_PASS',row,round(perf_counter()-start,2),flush=True)
     maps,loss = {},{}
     for variant in ('contract','contractv'):
@@ -300,12 +313,13 @@ def run(row):
     if mode in calibration.MODES:
         extra,calibration_stats=calibration.training_thresholds(array(z).reshape(12,4,70,160),thresholds['native'])
         thresholds.update(extra)
-    write(out/'freeze.json',dict(row=row,seed=SEED,phase_mode=mode if mode in phasefix.MODES else None,
+    head_state=head.fit(array(training_logits).reshape(12,4,70,4)) if mode in prefix.HEADS else None
+    write(out/'freeze.json',dict(row=row,seed=SEED,head_state=head_state,phase_mode=mode if mode in phasefix.MODES else None,
         trained=seen,held=held,rx_train=[1,3,4,6],rx_held=8,
-        init='same_run_e10' if mode in prefix.MODES and mode!='samebase' else 'scratch',
+        init='same_run_e10' if mode in prefix.MODES and row!=prefix.parent(row) else 'scratch',
         prefix_row=prefix.parent(row) if mode in prefix.MODES else None,
-        prior_checkpoint_reads=int(mode in prefix.MODES and mode!='samebase'),
-        own_updates=360 if mode in prefix.MODES and mode!='samebase' else 720,
+        prior_checkpoint_reads=int(mode in prefix.MODES and row!=prefix.parent(row)),
+        own_updates=360 if mode in prefix.MODES and row!=prefix.parent(row) else 720,
         observations=3360,epochs=EPOCHS,updates=EPOCHS*36,
         map_updates=STEPS,map_loss=loss,history=history,thresholds=thresholds,calibration_stats=calibration_stats,
         params=sum(p.numel() for p in reader.parameters()),weight_bytes=file.stat().st_size,
@@ -319,6 +333,8 @@ def run(row):
         iq = v[ids] if scene=='clean' else simulate(v,ids,rx,day,c['role_ids']['V'],scene)
         parts,z,logits = extract(reader,iq,True)
         fields = embeddings(maps,parts,z)
+        if mode in prefix.HEADS:
+            fields['head_logits']=array(logits)
         with (out/(scene+'.npz')).open('xb') as f:
             np.savez(f,ids=np.asarray(c['role_ids']['V'])[ids],
                      pred=np.asarray(seen)[array(logits.argmax(1))],**fields)

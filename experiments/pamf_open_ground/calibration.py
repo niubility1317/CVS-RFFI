@@ -81,6 +81,8 @@ def floor_loss(x,n,mode,epoch,anchor=None):
     def penalty(g,other):
         return .5*(F.softplus(12*(t-g))+F.softplus(12*(other-t))).mean()
     r,p=penalty(a,b),penalty(c,d)
+    if mode in prefix.HEADS:
+        mode='newneg' if mode in ('headneg','flatjoint','peakjoint') else 'samebase'
     if mode in prefix.MODES:
         old=penalty(a,real_others[:,:,:4].amax(-1))
         new=penalty(a,real_others[:,:,4:].amax(-1))
