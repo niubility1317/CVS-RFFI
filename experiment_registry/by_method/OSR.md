@@ -150,3 +150,4 @@
 |R136 逐频段球面预测与动态注册 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r136/report.md)|
 |R137 同一包的异名响应校正 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r137/report.md)|
 |R138 整机留出的双变量身份验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r138/report.md)|
+|R139 选择候选后的三类证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r139/report.md)|
