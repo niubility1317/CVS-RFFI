@@ -2023,3 +2023,11 @@ N607 数据目录 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r161/osr，
 沿用 R161 的登记核与 frames 格式，使用 assignment_verifier.Bank 注册和保存。规则版本 osr-assignment-v1，与旧标定状态分开加载。默认实验分支 birth_conditional 仅在新增名字注册时增加条件证据。实际基线仍用 anchor_verifier.baseline。R162 文件位于 N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r162/osr，当前和历史路径分别为 state-{n}.npz 及 dura-state-{n}.npz。当前侧另需 R160 对应状态，历史侧配 R159 和 R127。两种真实前端首尾两名、四期、四规则共 64 次加载判定通过。
 
 条件分计算只依赖合法支持的核矩阵和当前包的六路响应。两侧各自的支持估计不同，算法和常量完全相同。条件分输入有序，未来更换前端时，支持核与当前响应的六个视图、设备顺序及特征空间版本须一致。
+
+## R163　全候选负例估计与原基线配对
+
+[独立核心](../experiments/osr/nomination_verifier.py) · [前端适配](../experiments/osr/aligned_nomination.py) · [报告](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r163/report.md)
+
+接口沿用 R161 的六路矩阵和版本检查，模型类 nomination_verifier.Bank。将所有未注册模拟负例与其候选逐一配对估计方向，保留最强候选校准工作点。研究分支 birth_uniform 使用同一组参数公式和控制项，实际基线仍是 anchor_verifier.baseline。申明前端版本后，用各自的合法支持重建判据。该方法无需保存每个前缀的精度矩阵，R163 与 R161、R162 状态文件相互隔离。R163 两侧真实前缀单包验证共 64 次通过。
+
+N607 的 runs/20261229-phase2-osr-aligned-wisig-s2026092701-r163/osr 下，当前侧加载 state-{n}.npz 和 R160 的登记状态。历史侧加载 dura-state-{n}.npz 并配 R159、R127。每个恢复器独立生成对应的核与输入。新规则仅存线性参数、名称、登记 ID 和前缀元数据，末轮附加状态 22512 字节。该接口要求六路证据的含义与登记阶段一致，任意新结构的效果需要实测。
