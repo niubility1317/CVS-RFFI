@@ -53,3 +53,4 @@
 |PAMF 原版 E50 六类正交参考响应与原生特征配对 r43|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e50-reference-open-wisig-m8-r43/report.md)|
 |PAMF 原版 E50 追加 25 轮至 E75 的八版长训对照 r44|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase1-pamf-e75-long-open-wisig-m8-r44/report.md)|
 |PAMF E50 至 E75 虚拟身份拒识与正确接收保护 R45|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-unknown-guard-wisig-m8-r45/report.md)|
+|PAMF E50 至 E75 星地真实设备保护与虚拟设备拒识 R46|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase1-pamf-e75-real-protection-wisig-m8-r46/report.md)|
