@@ -155,3 +155,4 @@
 |R141 备选身份的同包配对验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r141/report.md)|
 |R142 备选分数的均值与离散度 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r142/report.md)|
 |R143 单包质量和成员证据 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r143/report.md)|
+|R144 同包交互校准与质量配对验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r144/report.md)|

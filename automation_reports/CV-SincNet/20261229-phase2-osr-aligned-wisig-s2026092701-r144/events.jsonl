@@ -1,0 +1,7 @@
+{"at": "2026-12-29T06:01:25+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-29T06:01:27+00:00", "status": "LANDED", "note": "VERIFIED。归档、传输、目录及编译通过。", "evidence": ["report.md"], "row_id": null}
+{"at": "2026-12-29T06:05:48+00:00", "status": "RUNNING", "note": "VERIFIED。N607 GPU 0，PID 772037/772056，CWD、命令与日志增长已核对，真实权重烟测通过。事后根据日志登记。", "evidence": ["report.md"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T06:05:49+00:00", "status": "PREDICTIONS_COMPLETE", "note": "VERIFIED。64 臂 2304 行。末轮 AUROC 66.16%，R 82.29%，比 R134 少接对 20 条、少误收 11 条。最严格质量匹配覆盖 1231/1248 条已知。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T06:05:49+00:00", "status": "ARTIFACTS_COMPLETE", "note": "VERIFIED。64 臂 2304 行。末轮 AUROC 66.16%，R 82.29%，比 R134 少接对 20 条、少误收 11 条。最严格质量匹配覆盖 1231/1248 条已知。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
+{"at": "2026-12-29T06:05:49+00:00", "status": "ANALYZED", "note": "VERIFIED。64 臂 2304 行。末轮 AUROC 66.16%，R 82.29%，比 R134 少接对 20 条、少误收 11 条。最严格质量匹配覆盖 1231/1248 条已知。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": "OSR-osr"}
+{"at": "2026-12-29T06:05:49+00:00", "status": "ANALYZED", "note": "VERIFIED。64 臂 2304 行。末轮 AUROC 66.16%，R 82.29%，比 R134 少接对 20 条、少误收 11 条。最严格质量匹配覆盖 1231/1248 条已知。P0 未过。", "evidence": ["results/metrics.csv", "results/status.json", "compare.html"], "row_id": null}
