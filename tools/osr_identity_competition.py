@@ -59,6 +59,7 @@ PILOT = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r195"
 FINITE_FIELD = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r196"
 FIELD_GP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r197"
 MATRIXGP = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r198"
+INNOVATION = ROOT/"20261230-phase2-osr-aligned-wisig-s2026092701-r199"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -4255,6 +4256,62 @@ def matrix_gp_diagnostics(frames,arms,y,day,scene,records):
     return data
 
 
+def innovation_diagnostics(frames,arms,y,day,scene,records):
+    from scipy.stats import t
+    rivals=tuple("innov_"+k for k in ("ordinary","classic","plain","free","absolute","signed","variance","common"))
+    data,_,_=physical_evaluation(INNOVATION,frames,arms,y,day,scene,records,"locked_innov_selected",199,
+                 "innov_",rivals,(("innov_signed","innov_classic"),("innov_energy","innov_variance")))
+    cols=["innov_selected","innov_signed","innov_classic","innov_ordinary","innov_plain","innov_free",
+          "innov_common","locked_innov_selected","locked_clipped","dura_locked_innov_selected","dura_locked_clipped"]
+    data["selected_ranking"]=selected_ranking(frames,arms,y,day,cols)
+    prior,keys,ids=frozen_frames(FIELD_GP)
+    with np.load(INNOVATION/"osr/observations.npz",allow_pickle=False) as f:
+        assert np.array_equal(f["ids"],ids)
+    stats,forecasts,checks=[],[],[]
+    history=[]
+    for n,rec in zip(SIZES,records,strict=True):
+        table,s,names,p=frames[n]
+        assert names==prior[n][2] and np.array_equal(p,prior[n][3])
+        info=rec["calibration"]
+        assert info["history"][:len(history)]==history
+        history=info["history"]
+        if n>6:
+            assert history[-1]["n"]==n
+        for i,k in enumerate(info["fields"]):
+            a,b,v=np.array(info["selected"])[:,i]
+            stats.append(dict(n=n,field=k,true=a,selected=b,random=info["ordinary"][1][i],variance=v,
+                       latest=history[-1]["selected"][i] if history else None,
+                       unrestricted=history[-1]["average"][i] if history else None))
+        T=table[:,:,arms.index("innov_signed")]
+        expected=None
+        for name,ctrl in (("selected","selected"),("ordinary","ordinary")):
+            a,b,v=np.array(info[name])[:,0]
+            left=t.logpdf(T,4,loc=a,scale=np.sqrt(v/2.))
+            right=t.logpdf(T,4,loc=b,scale=np.sqrt(v/2.))
+            delta=table[:,:,arms.index("innov_"+ctrl)]-(left-right)
+            np.testing.assert_allclose(delta,0.,atol=1.e-9)
+            if name=="selected":
+                expected=abs(delta).max()
+        base=table[:,:,arms.index("innov_classic")]-prior[n][0][:,:,keys.index("fieldgp_hierarchy")]
+        checks.append(dict(n=n,count=T.size,posterior=float(expected),previous=float(abs(base).max())))
+        for tag,mask in [("all",y>=0)]+[(str(v),day==v) for v in np.unique(day)]:
+            for role,use,j in (("true",y<n,y),("hit",p==y,p),("miss",(y<n)&(p!=y),p),("unknown",y>=n,p)):
+                keep=mask&use
+                if not keep.any():
+                    continue
+                d,ix,count=np.unique(y[keep],return_inverse=True,return_counts=True)
+                def avg(z):
+                    return float((np.bincount(ix,weights=z)/count).mean())
+                u=T[keep,j[keep]]
+                tail=t.ppf(.95,111)
+                forecasts.append(dict(n=n,subset=tag,role=role,count=len(u),devices=len(d),
+                    t=avg(u),random_t=avg(T[keep].mean(1)),positive=avg(u>0),tail=avg(u>tail),
+                    any_tail=avg((T[keep]>tail).mean(1)),gain=avg(s[keep,arms.index("innov_selected")])
+                    if role!="true" else avg(table[keep,y[keep],arms.index("innov_selected")])))
+    data.update(innovation_factors=stats,innovation_groups=forecasts,innovation_checks=checks)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -4292,6 +4349,9 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==INNOVATION:
+        records=read(run/"summary/status.json")["costs"]["osr"]["records"]
+        return innovation_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
     if run==MATRIXGP:
         records=read(run/"summary/status.json")["costs"]["osr"]["records"]
         return matrix_gp_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),records)
@@ -4810,7 +4870,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r198"]:
+    if sys.argv[1:]==["r199"]:
+        print(json.dumps(main(INNOVATION),allow_nan=False))
+    elif sys.argv[1:]==["r198"]:
         print(json.dumps(main(MATRIXGP),allow_nan=False))
     elif sys.argv[1:]==["r197"]:
         print(json.dumps(main(FIELD_GP),allow_nan=False))
