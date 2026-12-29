@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星上开集拒识｜流程、判定示例和研发复盘</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#112d42;--ink:#203c4f;--body:#425c6c;--teal:#006a69;--blue:#20549c;--brick:#a44023;--line:#c8d7df;--green:#e7f5f2;--grey:#eff4f7}
+body{margin:0 auto;background:#e9f0f3;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:19px;line-height:1.6}
+nav{display:flex;align-items:center;gap:.2em;background:var(--navy);color:white;padding:.62em 1.2em;border-radius:12px;margin:16px auto;max-width:1100px;flex-wrap:wrap}
+nav b{margin-right:auto}nav a,nav button{border:0;color:#fff;font:inherit;font-size:.84em;text-decoration:none;background:transparent;padding:.5em .8em;cursor:pointer;border-radius:8px}
+nav a:hover,nav button:hover{background:#395964}
+main{width:min(100%,1100px);margin:auto}section{margin:0 auto 1em;background:#fbfcfd;box-shadow:0 4px 24px #1234;border-radius:10px;overflow:hidden}
+svg{display:block;width:100%;height:auto}.page{padding:2.2em 2.5em;border-top:8px solid var(--teal)}
+h1,h2,h3,p{margin:0}h1{color:var(--navy);font-size:1.93em;line-height:1.3;letter-spacing:-.02em;margin:.28em 0}
+h2{font-size:1.23em;color:var(--navy);padding:.78em 0 .35em}h3{font-size:1.05em;line-height:1.5;margin-bottom:.18em}p{color:var(--body)}b,strong{color:var(--navy)}
+nav b{color:white}.eyebrow{color:var(--teal);font-weight:bold;letter-spacing:.05em;font-size:.82em;display:flex;justify-content:space-between}
+.deck{font-size:1.02em}small,.note{color:#4b6274;font-size:.82em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.85em;margin:.82em 0 .1em}
+.card{border:1px solid var(--line);border-radius:12px;background:white;padding:.85em 1em}
+.card p{font-size:.9em}.card h3{color:var(--teal)}.card:first-child h3{color:var(--blue)}
+.callout{margin-top:1em;padding:.78em 1em;border-radius:10px;background:var(--green);border-left:5px solid var(--teal)}
+.tableBox{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;margin:.4em 0 .3em;font-size:.93em}
+th,td{padding:.45em .65em;border-bottom:1px solid var(--line)}
+th{color:white;font-weight:600;background:var(--navy)}
+td:first-child,th:first-child{text-align:left}tr.alternate{background:var(--green)}tr.skip{color:#708393;background:var(--grey)}
+.pass{font-weight:bold;color:var(--teal)}.fail{font-weight:bold;color:var(--brick)}
+#control{display:flex;align-items:center;gap:.9em;padding:.7em 0;flex-wrap:wrap;font-size:.9em}
+input{accent-color:var(--teal);width:13em;cursor:pointer}button.swap{border:1px solid var(--teal);background:white;padding:.35em .7em;border-radius:7px;color:var(--teal);cursor:pointer;font:inherit}
+#decision{font-size:1.12em;padding:.67em .9em;border-radius:9px;background:var(--green);font-weight:bold;color:var(--teal)}
+#decision.fail{background:#fbe9e3;color:var(--brick)}
+.formula{font-size:1.05em;text-align:center;padding:.6em;background:var(--grey);border-radius:9px;font-family:Cambria,"Microsoft YaHei",sans-serif;font-weight:600;margin:.6em auto}
+.caption{font-size:.88em;line-height:1.6;margin-top:.5em}
+.counts{display:flex;gap:.25em;margin-top:.6em;align-items:stretch;font-size:.92em;font-variant-numeric:tabular-nums}
+.counts span,.legend span{border-radius:6px}
+.counts span{text-align:center;padding:.65em .5em;font-weight:600;white-space:nowrap}
+.ok{color:#006459;background:#d6eee8}.err{color:#8a3a21;background:#fae7df}.miss{color:#334f62;background:#e6eff4}
+.lesson{position:relative;padding:.54em 0 .65em 2.4em;border-bottom:1px solid var(--line)}
+.lesson .num{position:absolute;top:.53em;left:0;color:var(--teal);font-size:1em;font-weight:bold}
+.lesson p{font-size:.92em}
+footer{margin-top:1em;padding-top:.55em;border-top:1px solid var(--line);font-size:.75em;color:var(--body)}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.22em}
+.printOnly{display:none}
+@media screen and (max-width:780px){body{font-size:16px}.page{padding:1.2em}.grid{grid-template-columns:1fr}nav,section{border-radius:0}nav{margin-top:0}nav b{width:100%}.counts{font-size:.8em;flex-wrap:wrap}.counts span{flex:1;white-space:normal}h1{font-size:1.54em}.eyebrow{font-size:.76em}th,td{padding:.4em}#flow{overflow:auto}#flow svg{min-width:820px}}
+@page{size:1440px 1380px;margin:0}
+@media print{html,body,main{margin:0;width:1440px;background:white;max-width:none}body{font-size:22px;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,#control,.screenOnly{display:none!important}.printOnly{display:block}
+section{box-shadow:none;break-after:page;width:1440px;height:1380px;border-radius:0;margin:0;overflow:hidden}section:last-child{break-after:auto}.page{padding:44px 65px}.tableBox{overflow:visible}footer{margin-top:.7em}#control+div{margin-top:.6em}.caption{margin-top:.45em}}
+</style></head>
+<body>
+<nav><b>WiSig　开集拒识</b><a href="#flow">流程图</a><a href="#example">逐轮演示</a><a href="#evidence">实验复盘</a><button onclick="resetView();window.print()">打印 / 存为 PDF</button></nav>
+<main><section id="flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1380" width="1440" height="1380" role="img" aria-labelledby="ft fd"><title id="ft">星上开集拒识流程</title><desc id="fd">注册阶段为每台设备提供五条支持。判定阶段由 R88 给出候选名，OSR 在每个有效登记轮次检验候选和成员证据。轮内任选一路通过，跨轮必须全部通过。</desc><defs>
+<marker id="std" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#466678"/></marker>
+<marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#006a69"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a44023"/></marker>
+</defs><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"><rect width="1440" height="1380" fill="#fbfcfd"/>
+<rect x="0" y="0" width="1440" height="9" rx="0" fill="#006a69" stroke="none" stroke-width="2"/>
+<text x="44" y="77" fill="#112d42" font-size="44" font-weight="700" text-anchor="start">一条信号如何通过开集拒识？</text>
+<text x="1396" y="47" fill="#006a69" font-size="21" font-weight="700" text-anchor="end">WiSig   /   Phase 2   /   5-shot</text>
+<text x="1396" y="82" fill="#425c6c" font-size="21" font-weight="400" text-anchor="end">R156 流程  ·  含 R157 实验分支</text>
+<rect x="44" y="114" width="50" height="38" rx="9" fill="#112d42" stroke="none" stroke-width="2"/>
+<text x="69" y="143" fill="white" font-size="23" font-weight="700" text-anchor="middle">01</text>
+<text x="110" y="143" fill="#112d42" font-size="28" font-weight="700" text-anchor="start">注册设备</text>
+<text x="256" y="142" fill="#425c6c" font-size="21" font-weight="400" text-anchor="start">只有获得身份标签的登记样本可以更新库</text>
+<rect x="44" y="171" width="377" height="130" rx="18" fill="#eef3f7" stroke="#c9d7df" stroke-width="2"/>
+<text x="70" y="211" fill="#112d42" font-size="26" font-weight="700" text-anchor="start">地面下发已有知识</text>
+<text x="70" y="250" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">冻结模型、参数与汇总统计</text>
+<text x="70" y="282" fill="#425c6c" font-size="21" font-weight="400" text-anchor="start">原始 IQ 和逐条特征留在地面</text>
+<rect x="488" y="171" width="384" height="130" rx="18" fill="#eef3f7" stroke="#c9d7df" stroke-width="2"/>
+<text x="514" y="211" fill="#112d42" font-size="26" font-weight="700" text-anchor="start">星上取得登记样本</text>
+<text x="514" y="250" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">每台 5 条带身份的接收信号</text>
+<text x="514" y="282" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">设备数  6 → 11 → 16 → 26</text>
+<rect x="942" y="171" width="454" height="130" rx="18" fill="#e4f3f0" stroke="#9ecfc5" stroke-width="2"/>
+<text x="968" y="211" fill="#006a69" font-size="26" font-weight="700" text-anchor="start">两套状态分别更新</text>
+<text x="968" y="250" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">R88 更新名单和分类参数</text>
+<text x="968" y="282" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">OSR 更新模板和各轮接收边界</text>
+<text x="454" y="248" fill="#466678" font-size="34" font-weight="700" text-anchor="middle">＋</text>
+<path d="M876 236 H934" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<rect x="44" y="331" width="50" height="38" rx="9" fill="#112d42" stroke="none" stroke-width="2"/>
+<text x="69" y="360" fill="white" font-size="23" font-weight="700" text-anchor="middle">02</text>
+<text x="110" y="360" fill="#112d42" font-size="28" font-weight="700" text-anchor="start">判定一条新信号</text>
+<text x="343" y="359" fill="#425c6c" font-size="21" font-weight="400" text-anchor="start">只读当前包和登记状态，不用真实身份</text>
+<rect x="316" y="385" width="808" height="79" rx="18" fill="#112d42" stroke="none" stroke-width="2"/>
+<text x="720" y="420" fill="white" font-size="27" font-weight="700" text-anchor="middle">同一条已对齐的接收信号</text>
+<text x="720" y="449" fill="#dcecf1" font-size="19" font-weight="400" text-anchor="middle">practical 信道  ·  已补偿 24 点公共时延  ·  256 个复采样点</text>
+<path d="M720 464 V486 H366 V513" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<path d="M720 486 H1074 V513" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<rect x="44" y="520" width="644" height="146" rx="18" fill="#eaf1fc" stroke="#acc6eb" stroke-width="2"/>
+<text x="75" y="563" fill="#20549c" font-size="29" font-weight="700" text-anchor="start">R88 选出一个候选名字 j</text>
+<text x="75" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">未经过 DURA 恢复的观测 → PAMF → SCALR</text>
+<text x="75" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">即使设备从未登记，也会选出最像的名字。</text>
+<rect x="752" y="520" width="644" height="146" rx="18" fill="#e7f5f2" stroke="#a0d2c8" stroke-width="2"/>
+<text x="783" y="563" fill="#006a69" font-size="29" font-weight="700" text-anchor="start">OSR 提取验证证据</text>
+<text x="783" y="607" fill="#203c4f" font-size="23" font-weight="400" text-anchor="start">同一包的未恢复视图和 DURA 恢复视图</text>
+<text x="783" y="644" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">比较冻结 PAMF 特征与前导频谱。</text>
+<path d="M366 666 V691 H569 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<path d="M1074 666 V691 H871 V710" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<rect x="218" y="717" width="1004" height="67" rx="15" fill="#e6edf2" stroke="#b4c7d2" stroke-width="2"/>
+<text x="720" y="760" fill="#112d42" font-size="27" font-weight="700" text-anchor="middle">固定当前候选 j，用同一包重算从 j 注册起的每一轮</text>
+<path d="M720 784 V805 H366 V829" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<path d="M720 805 H1074 V829" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<rect x="44" y="836" width="644" height="159" rx="18" fill="#ffffff" stroke="#a9c5e8" stroke-width="2"/>
+<rect x="64" y="854" width="49" height="45" rx="10" fill="#20549c" stroke="none" stroke-width="2"/>
+<text x="88.5" y="886" fill="white" font-size="27" font-weight="700" text-anchor="middle">A</text>
+<text x="131" y="886" fill="#20549c" font-size="27" font-weight="700" text-anchor="start">候选验证  ·  它像 j 吗？</text>
+<text x="74" y="932" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">比较 j 与竞争者，再加入切向频谱证据。</text>
+<rect x="68" y="947" width="584" height="35" rx="8" fill="#fcf1df" stroke="none" stroke-width="2"/>
+<text x="80" y="973" fill="#895314" font-size="21" font-weight="700" text-anchor="start">仅 R157 额外加入前 40 点的幅相变化。</text>
+<rect x="752" y="836" width="644" height="159" rx="18" fill="#ffffff" stroke="#9dccc4" stroke-width="2"/>
+<rect x="772" y="854" width="49" height="45" rx="10" fill="#006a69" stroke="none" stroke-width="2"/>
+<text x="796.5" y="886" fill="white" font-size="27" font-weight="700" text-anchor="middle">B</text>
+<text x="839" y="886" fill="#006a69" font-size="27" font-weight="700" text-anchor="start">成员验证  ·  它像库内设备吗？</text>
+<text x="782" y="932" fill="#203c4f" font-size="22" font-weight="400" text-anchor="start">汇总全部名字，再去掉六路相似度首名。</text>
+<text x="782" y="971" fill="#425c6c" font-size="22" font-weight="400" text-anchor="start">两次都要通过。这个首名可能与 j 不同。</text>
+<path d="M366 995 V1017 H566 V1030" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<path d="M1074 995 V1017 H874 V1030" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<rect x="285" y="1037" width="870" height="72" rx="15" fill="#e7f5f2" stroke="#97c9bd" stroke-width="2"/>
+<text x="720" y="1083" fill="#006a69" font-size="27" font-weight="700" text-anchor="middle">每一轮内，A 或 B 至少一个通过（分数 ≥ 0）</text>
+<path d="M720 1109 V1130" fill="none" stroke="#466678" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#std)"/>
+<path d="M720 1135 L971 1214 L720 1293 L469 1214 Z" fill="#f3f6f8" stroke="#597889" stroke-width="2.5"/>
+<text x="720" y="1206" fill="#112d42" font-size="23" font-weight="700" text-anchor="middle">从 j 注册起</text>
+<text x="720" y="1240" fill="#112d42" font-size="26" font-weight="700" text-anchor="middle">每轮都通过？</text>
+<path d="M468 1214 H387" fill="none" stroke="#006a69" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#green)"/>
+<text x="426" y="1197" fill="#006a69" font-size="22" font-weight="700" text-anchor="middle">是</text>
+<path d="M972 1214 H1053" fill="none" stroke="#a44023" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1" marker-end="url(#red)"/>
+<text x="1012" y="1197" fill="#a44023" font-size="22" font-weight="700" text-anchor="middle">否</text>
+<rect x="44" y="1153" width="336" height="122" rx="16" fill="#e0f3ec" stroke="#89c5b1" stroke-width="2"/>
+<text x="212" y="1204" fill="#075e46" font-size="30" font-weight="700" text-anchor="middle">接收，输出 j</text>
+<text x="212" y="1244" fill="#285b4e" font-size="21" font-weight="400" text-anchor="middle">保留 R88 给出的名字</text>
+<rect x="1060" y="1153" width="336" height="122" rx="16" fill="#fcf0eb" stroke="#dfb29e" stroke-width="2"/>
+<text x="1228" y="1204" fill="#a44023" font-size="29" font-weight="700" text-anchor="middle">拒绝，输出未知</text>
+<text x="1228" y="1244" fill="#784534" font-size="21" font-weight="400" text-anchor="middle">本次查询不自动注册</text>
+<rect x="44" y="1314" width="1352" height="49" rx="10" fill="#eef3f7" stroke="none" stroke-width="2"/>
+<text x="720" y="1347" fill="#425c6c" font-size="22" font-weight="500" text-anchor="middle">仅在联测评分时，冻结全部预测后才接入真值，区分接对、错名、误拒和未知误收。</text>
+</g></svg></section>
+<section class="page" id="example">
+<div class="eyebrow"><span>判定示例　/　教学用分数</span><span>02　逐轮演示</span></div>
+<h1>假设 R88 提名了设备 J</h1>
+<p class="deck">J 在名单从 6 台扩到 11 台时才加入。今天收到一条新信号，当前库有 26 台。OSR 固定候选 J，用<strong>今天的同一个包</strong>分别对照 11、16、26 台时的登记状态。6 台时还没有 J，跳过那一轮。</p>
+<div class="grid">
+<div class="card"><h3>A　这个包像 J 吗？</h3><p>把它与 J 的登记样本及最相似的其他设备比较。R156 还会看前导频谱中能区分身份的变化。R157 还检查起始段幅相。</p></div>
+<div class="card"><h3>B　这个包像某台已登记设备吗？</h3><p>先对所有设备的频谱证据做一次汇总，再忽略六路相似度排名第一的设备重算一次，取较小值。B 通过只能放行 J，不能改名。</p></div>
+</div>
+<h2>轮内取较大值，跨轮取最小值</h2>
+<p class="note">分数的过关线是 0，数值为演示用的判定分，非概率。表中 B 已经是两次汇总取小后的结果。</p>
+<div class="tableBox"><table>
+<thead><tr><th>登记状态</th><th>候选 A</th><th>成员 B</th><th>该轮取大</th><th>结果</th></tr></thead>
+<tbody><tr class="skip"><td>6 台</td><td>—</td><td>—</td><td>—</td><td>J 尚未登记</td></tr>
+<tr><td>11 台</td><td>+0.36</td><td>−0.28</td><td>+0.36</td><td class="pass">A 通过</td></tr>
+<tr class="alternate"><td>16 台</td><td>−0.18</td><td id="member">+0.08</td><td id="local">+0.08</td><td class="pass" id="state">B 通过</td></tr>
+<tr><td>26 台</td><td>+0.12</td><td>−0.22</td><td>+0.12</td><td class="pass">A 通过</td></tr></tbody></table></div>
+<div id="control"><label for="slider">试着改变 16 台时的成员分</label><input type="range" id="slider" min="-30" max="30" value="8" step="1" oninput="paint()"><button class="swap" onclick="choose(-8)">看拒绝示例</button><button class="swap" onclick="resetView()">恢复示例</button></div>
+<div id="decision" aria-live="polite">三轮最低分为 +0.08，接收并输出 J。</div>
+<p class="caption">如果把 16 台时的 B 改为 −0.08，A 和 B 就会同时低于零。即使 26 台时得分为正，整包仍会被拒绝。这里重算的是各轮登记状态，系统没有调用昨天的查询记录。</p>
+<div class="formula">D(x, J) = min<sub>t 从 J 注册起</sub> max { A<sub>t</sub>(x, J), B<sub>t</sub>(x) }　　D ≥ 0 时放行</div>
+<h2>这条规则会如何影响持续注册？</h2>
+<p>对同一包和同一旧名字，再加一轮检查只会保持或收紧边界。实际扩库后，R88 可能改提另一个名字。若改提本轮刚登记的设备，它只需通过本轮，原来被拒的包就可能被接收。</p>
+<div class="callout"><b>部署和联测执行同一条判定规则。</b> 部署时可以只验证 R88 提名的名字。联测时先把每个候选的分数全部固定，再按 R88 的候选取对应列。所有预测冻结后，独立评分程序才核对真实身份。</div>
+<footer>R88 使用 S0Q0 未恢复路径。OSR 使用同一包的未恢复与 DURA 恢复视图。R42 只提供冻结的特征映射，域适应及增量注册采用 SCALR R88。</footer>
+</section><section class="page" id="evidence">
+<div class="eyebrow"><span>研发复盘　/　WiSig RX1-20　·　单种子开发面板</span><span>03　实验结果</span></div>
+<h1>放行和认对，差了多少？</h1>
+<p class="deck">以 R156 的 26 台阶段为例。每台设备有 48 条查询，已登记设备共 1,248 条，另有 10 台未登记设备的 480 条。分类和拒识都已结束，才用真实身份做下列统计。</p>
+<h2>1,248 条来自已登记设备的信号</h2>
+<div class="counts"><span class="ok" style="flex:507">507 条接收且认对</span><span class="err" style="flex:132">132 条接收但错名</span><span class="miss" style="flex:609">609 条误拒</span></div>
+<p class="caption">R88 原本认对 842 条，OSR 误拒了其中 335 条。已知接收率是 639 / 1,248 = 51.20%，正确接收率是 507 / 1,248 = 40.625%。</p>
+<h2>480 条来自未登记设备的信号</h2>
+<div class="counts"><span class="ok" style="flex:373">373 条正确拒绝</span><span class="err" style="flex:107">107 条误收</span></div>
+<p class="caption">未知拒识率为 373 / 480 = 77.71%。未知设备在注册前也会获得一个 R88 提名，只有 OSR 能在输出前拦下它。</p>
+<h2>增加起始幅相证据后的变化</h2>
+<div class="tableBox"><table>
+<thead><tr><th>版本</th><th>6 台 AUROC</th><th>11 台</th><th>16 台</th><th>26 台</th><th>末轮接对</th><th>末轮未知误收</th></tr></thead>
+<tbody><tr class="alternate"><td>R156 参照</td><td>81.02%</td><td>77.97%</td><td>75.54%</td><td>72.61%</td><td>507</td><td>107</td></tr>
+<tr><td>R157 实验</td><td>80.13%</td><td>76.75%</td><td>73.72%</td><td>70.90%</td><td>471</td><td>90</td></tr></tbody>
+</table></div>
+<p class="caption">R157 在同一批查询中少误收 17 条未知，同时少接对 36 条已知。末轮未知拒识率提高到 81.25%，正确接收率降至 37.74%。暂不替换 R156。</p>
+<h2>三条研发教训</h2>
+<div class="lesson"><span class="num">01</span><p><b>区分接错和误收。</b> B 可以补回已知设备，却无法纠正错名。新增放行要分别报告接对、错名和未知误收。R153 相对 R146 分别增加了 61、47、91 条。</p></div>
+<div class="lesson"><span class="num">02</span><p><b>重点检验原先被拒的那批信号。</b> 对 R156 漏掉的正确提名和正确拒掉的未知，R157 起始段证据的 AUROC 仅 51.51%，几乎没有区分力。</p></div>
+<div class="lesson"><span class="num">03</span><p><b>目前只改阈值无法达标。</b> 正确接收损失最多 2 个百分点，末轮至少要接对 818 条。R156 在未知误收率不超过 10% 的所有分数切点上最多接对 418 条，还差 400 条。</p></div>
+<footer>验收要求为各阶段和主要场景同时满足已知接收率 ≥90%、未知拒识率 ≥90%、正确接收损失 ≤2 个百分点。当前未通过。<br>
+<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r153/report.md">R153 记录</a>　·　
+<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r156/compare.html">R156 交互结果</a>　·　
+<a href="../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/compare.html">R157 交互结果</a>　·　
+<a href="../OSR_STANDALONE_20261226.md">单包接口</a></footer></section></main>
+<script>
+const el=k=>document.getElementById(k);
+const signed=v=>(v>=0?'+':'−')+(Math.abs(v)/100).toFixed(2);
+function paint(){
+ const b=Number(el('slider').value),s=Math.max(-18,b),d=Math.min(36,s,12);
+ el('member').textContent=signed(b);el('local').textContent=signed(s);
+ el('state').textContent=b>=0?'B 通过':'两路均未通过';el('state').className=b>=0?'pass':'fail';
+ el('decision').textContent='三轮最低分为 '+signed(d)+(d>=0?'，接收并输出 J。':'，拒绝并输出未知。');
+ el('decision').className=d>=0?'pass':'fail';
+}
+function choose(x){el('slider').value=x;paint()}
+function resetView(){choose(8)}
+window.addEventListener('beforeprint',resetView);paint();
+</script></body></html>

@@ -168,3 +168,4 @@
 |R154 困难记录的同包换库验证 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r154/report.md)|
 |R155 同库证据与单调补充接收 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r155/report.md)|
 |R156 控制通道后的首名影响和逐轮保守接收 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r156/report.md)|
+|R157 前导起始包络与同机鉴别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/report.md)|

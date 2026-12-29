@@ -1,5 +1,7 @@
 # 独立拒识模块与 R88 开集联测
 
+[开集拒识流程图和交互演示](osr_flow/index.html) · [矢量流程图](osr_flow/flow.svg)
+
 **域适应与增量注册从本次起使用 SCALR R88，拒识器单独注册和判断。** [R88 联测](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/report.md)与[交互结果](../automation_reports/CV-SincNet/20261227-phase2-osr-clean-r88-wisig-s2026092701-r01/compare.html)采用相同的 5-shot 6→11→16→26 序列。仅用 WiSig。日常联测全部使用 practical 观测，用户指定的全 clean 是单独的配对诊断。
 
 [注册与提名入口](../experiments/osr/clean_r88.py)直接从 R88 原发布目录加载 neighbor（提交 7b9fa159），按 S0Q0 用未经恢复的支持与查询。在已冻结的 PAMF、C8 下先调用 Registration.start，以后只给 append 本批支持。独立拒识使用接收与 DURA 双路，加载 [R67 模块](../experiments/osr/cohort_offset.py) 的 Membership，逐条调用 `verify_one(feature, space=SPACE, arm="exact_offset")` 后再用 `attach` 接入身份。两侧单独建库，不需要上传地面逐条源特征或地面原始 IQ。
@@ -1886,3 +1888,27 @@ def verify_influence(model, feature, raw, restored, name, arm='locked_clipped'):
 ```
 
 主版及 locked_all_views、locked_nonleading、locked_drop_tangent、locked_drop_claim 均完成四轮首尾身份单包检查。增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27195782 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R157　起始段的单包幅相验证
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r157/report.md) · [实现](../experiments/osr/aligned_ramp.py)。R157 仅作为独立实验版本，主线讲解参照 R156。与 R156 共用 R127 特征接口，另将同一包原始及 DURA 两路的起始等效增益计入候选分数。[流程与示例](osr_flow/index.html)。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_ramp import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r157" / "osr"
+
+def load_ramp(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_ramp(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+
+def add_ramp(model, r127_bank, new_raw, new_restored, added_ids):
+    return model.register(r127_bank, paired(new_raw, new_restored), added_ids)
+```
+
+增量时先用每台新增设备的 5 条支持更新 R127，在相同 ID 顺序下调用上面的 add_ramp，并分别保存新一轮两个状态文件。R157 的 paired 含新增观测量，须使用本版入口。末轮合计 27405128 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
