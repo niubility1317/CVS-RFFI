@@ -32,6 +32,7 @@ PREDICTIVE_TAIL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r167"
 RENEWAL = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r168"
 COUPLED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r169"
 PROJECTED = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r170"
+SCALE_PRIOR = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r171"
 COMPLEMENT = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r165"
 ALTERNATIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r164"
 NOMINATION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r163"
@@ -1997,6 +1998,71 @@ def projected_diagnostics(frames,arms,y,day,scene):
     return data
 
 
+def scale_diagnostics(frames,arms,y,day,scene):
+    extras=("live_add_conjugate","floor_add_conjugate","review_gate_conjugate",
+            "review_common_conjugate","review_difference_conjugate","review_add_radial",
+            "review_add_absolute","review_add_flat","review_add_scale","review_add_center",
+            "review_add_location","review_add_plugin")
+    data=renewal_diagnostics(frames,arms,y,day,scene,main="review_add_conjugate",seed=171,extra=extras)
+    paths,contrasts=[],[]
+    rng=np.random.default_rng(171)
+    for side,pre in (("current",""),("historical","dura_")):
+        old=0
+        for n in SIZES:
+            table,s,_,p=frames[n]
+            meta=dict(frontend=side,n=n)
+            def col(key):
+                return s[:,arms.index(pre+key)]
+            np.testing.assert_allclose(col("floor_gate_conjugate"),col("locked_clipped"),atol=1.e-11)
+            np.testing.assert_array_equal(col("h_absolute"),col("identity_lr"))
+            c,r=col("tangent_link"),col("clipped")
+            h,L=col("h_conjugate"),col("identity_lr")
+            for link in ("add","difference","gate","common"):
+                key=link+"_conjugate"
+                now=col("live_"+key)
+                score=col("review_"+key)
+                assert ((col("floor_"+key)<=score)&(score<=now)).all()
+                denied=np.zeros(len(p),bool)
+                if old:
+                    ix=np.flatnonzero(p<old)
+                    denied[ix]=frames[old][0][ix,p[ix],arms.index(pre+"review_"+key)]<0
+                active=now>=0
+                test=active&denied
+                reopen=test&(c>=0)&(h>=np.log(n))
+                assert np.array_equal(score>=0,(active&~denied)|reopen)
+                base=col("locked_clipped")>=0
+                for label,mask in (("hit",p==y),("wrong",(p!=y)&(y<n)),("foreign",y>=n)):
+                    count=lambda v:int((mask&v).sum())
+                    paths.append(dict(**meta,role=label,link=link,count=int(mask.sum()),current=count(active),
+                        prior_denied=count(denied),eligible=count(test),reopened=count(reopen),accepted=count(score>=0),
+                        gained=count(~base&(score>=0)),lost=count(base&(score<0)),
+                        raw_positive=count(L>=np.log(n)),prior_positive=count(h>=np.log(n)),
+                        correction=float(np.median((h-L)[mask])),absolute=float(np.median(L[mask])),
+                        centered=float(np.median(col("h_center")[mask])),
+                        conjugate=float(np.median(h[mask])),radial=float(np.median(col("h_radial")[mask]))))
+            for tag,subset in [("all",y>=0)]+[(str(k),day==k) for k in np.unique(day)]:
+                for role,group in (("hit",(p==y)|(y>=n)),("miss",p!=y),("all",y>=0)):
+                    region=subset&group
+                    if not (region&(y<n)).any() or not (region&(y>=n)).any():
+                        continue
+                    def measure(k):
+                        return panel_auc(y[region],n,col(k)[region])
+                    checks=[("review_difference_conjugate","locked_clipped"),
+                            ("review_difference_conjugate","review_difference_location"),
+                            ("review_difference_conjugate","review_add_conjugate")]
+                    if role!="all":
+                        checks+=[("h_conjugate","h_"+k) for k in
+                                 ("absolute","center","radial","scale","flat","plugin","location")]
+                        checks+=[("h_radial","h_center"),("h_center","h_absolute")]
+                    for arm,key in checks:
+                        a,ref=measure(arm),measure(key)
+                        contrasts.append(dict(**meta,subset=tag,role=role,arm=arm,control=key,
+                            auc=float(a.mean()),reference=float(ref.mean()),**bootstrap(a-ref,rng)))
+            old=n
+    data.update(scale_routes=paths,scale_auc=contrasts)
+    return data
+
+
 def frozen_frames(run):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -2034,6 +2100,8 @@ def main(run=RUN,*,flow=False):
         return insertion_pairs(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]),162)
     if run==NOMINATION and flow:
         return admission_strata(frames,arms,y)
+    if run==SCALE_PRIOR:
+        return scale_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==PROJECTED:
         return projected_diagnostics(frames,arms,y,day,np.array([keys[i]["scene"] for i in ids]))
     if run==COUPLED:
@@ -2461,7 +2529,9 @@ if __name__=="__main__":
            ("r138",):BIVARIATE,("r139",):SELECTION,("r140",):READOUT,("r141",):ALTERNATE,
            ("r142",):AGGREGATE,("r143",):DIFFICULTY,("r144",):RELIABILITY,("r145",):PRECISION,
            ("r146",):TANGENT,("r147",):AXIS_UPDATE,("r148",):COMPONENTS,("r149",):RANDOM_EFFECTS,("r150",):ANGULAR,("r151",):OFFSETS,("r152",):RANK,("r153",):MEMBERSHIP,("r154",):HARD_PAIRS,("r155",):MONOTONE,("r156",):INFLUENCE,("r157",):RAMP,("r158",):FORWARD,("r159",):FACTORIZED}
-    if sys.argv[1:]==["r170"]:
+    if sys.argv[1:]==["r171"]:
+        print(json.dumps(main(SCALE_PRIOR),allow_nan=False))
+    elif sys.argv[1:]==["r170"]:
         print(json.dumps(main(PROJECTED),allow_nan=False))
     elif sys.argv[1:]==["r169","matches"]:
         print(json.dumps(main(COUPLED,flow=True),allow_nan=False))
