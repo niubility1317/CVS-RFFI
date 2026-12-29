@@ -1,0 +1,226 @@
+"""Read only completed, aggregate SCALR cross-pool scoring. No estimator imports this file."""
+import csv
+import itertools
+import json
+from pathlib import Path
+import sys
+import numpy as np
+
+
+LABELS = dict(R42='R42',R13='R13',raw='R88 直通',pagr='仅恢复 PAMF',mean='两路平均',
+    dual='R97 双路',direct='R99 直通',transfer='R99 双路',anchor='R99 仅旧估计',
+    ac_direct='R100 直通',steer='R100 双路',native='R101 直通',continuity='R101 双路',
+    trust_old='R102 初始权重',trust='R102 双路',stack_old='R103 初始系数',
+    stack_direct='R103 直通',stack='R103 双路',mem_direct='R104 直通',memory='R104 双路')
+BASES = [('pagr','raw'),('transfer','direct'),('steer','ac_direct'),('continuity','native'),
+         ('trust','native'),('stack','stack_direct'),('memory','mem_direct'),
+         ('transfer','anchor'),('trust','trust_old'),('stack','stack_old'),
+         ('memory','stack'),('memory','raw'),('memory','R42'),('memory','R13')]
+ROSTER = (6,11,16,26)
+FIELDS = ('old','new','H','loss','f1','floor','history','batch','internal','displacement','accuracy')
+BINS = ('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')
+
+
+def read(path):
+    with path.open(encoding='utf-8-sig') as f:
+        return list(csv.DictReader(f))
+
+
+def save(path,rows):
+    with path.open('x',encoding='utf-8-sig',newline='') as f:
+        w = csv.DictWriter(f,fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def number(x):
+    return float(x) if x!='' else None
+
+
+def index(rows,keys):
+    result = {tuple(r[k] for k in keys):r for r in rows}
+    if len(result)!=len(rows):
+        raise ValueError('Repeated unit key')
+    return result
+
+
+def mean(xs):
+    xs = list(xs)
+    return float(np.mean(xs)) if xs and xs[0] is not None else None
+
+
+def ci_cluster(deltas):
+    """Exact percentile interval under the empirical five-receiver cluster bootstrap."""
+    v = np.array(deltas,dtype=float)
+    if v.shape!=(5,) or not np.isfinite(v).all():
+        raise ValueError('Need five paired receiver effects')
+    ix = np.asarray(list(itertools.product(range(5),repeat=5)))
+    low,high = np.quantile(v[ix].mean(1),[.025,.975])
+    return float(low),float(high)
+
+
+def table(header,rows):
+    return '\n'.join('| '+' | '.join(map(str,r))+' |' for r in
+                     [header,['---']+['---:']*(len(header)-1),*rows])
+
+
+def fmt(x):
+    return '—' if x is None else f'{x:.2f}'
+
+
+def summarize(folder):
+    root = folder/'results'
+    status = json.loads((root/'verdict.json').read_text(encoding='utf8'))
+    if (status['status'],status['rows'],status['open_rows'],status['gate'])!=('SCORED',960,0,'disabled'):
+        raise ValueError('Incomplete or mismatched closed panel')
+    units,ret,coh,donors,costs = [read(root/(f+'.csv')) for f in
+                                 ('units','retained','coherence','donors','costs')]
+    table_index = index(units,('pool','rx','arm','classes'))
+    if len(table_index)!=960 or len(costs)!=40 or any(r['scope']!='closed' for r in units):
+        raise ValueError('Wrong unit count')
+    def unit(pool,rx,arm,n=26):
+        return table_index[pool,rx,arm,str(n)]
+    pairs = sorted({(r['pool'],r['rx']) for r in units})
+    rx_list = sorted({rx for _,rx in pairs})
+    if len(rx_list)!=5 or pairs!=list(itertools.product(['P02','P03'],rx_list)):
+        raise ValueError('Missing pool or receiver')
+    def selection(pool):
+        return [(p,r) for p,r in pairs if pool=='both' or p==pool]
+    public = []
+    for (pool,rx),n in itertools.product(pairs,ROSTER):
+        count = int(unit(pool,rx,'raw',n)['count'])
+        for arm in LABELS:
+            r = unit(pool,rx,arm,n)
+            if int(r['count'])!=count or (n==26 and
+                  abs(float(r['internal'])+float(r['displacement'])-float(r['loss']))>1.e-7):
+                raise ValueError('Wrong denominator or loss decomposition')
+            public.append(dict(pool=pool,rx=rx,classes=n,arm=arm,count=count,correct=int(r['correct']),
+                               **{k:number(r[k]) for k in FIELDS}))
+    p0 = []
+    for pool,rx in pairs:
+        for a in LABELS:
+            r = unit(pool,rx,a)
+            d42,d13 = [float(r['H'])-float(unit(pool,rx,c)['H']) for c in ('R42','R13')]
+            batch = min(float(unit(pool,rx,a,n)['batch'])-float(unit(pool,rx,'R13',n)['batch'])
+                        for n in ROSTER[1:])
+            rows = [v for v in ret if (v['pool'],v['rx'],v['arm'])==(pool,rx,a)]
+            for v in rows:
+                if int(v['previous_correct'])!=sum(int(v[k]) for k in ('kept','to_batch','other_loss')):
+                    raise ValueError('Transition ledger differs')
+            old,hist = [min(float(v['retention']) for v in rows if v['group']==role and v['retention'])
+                        for role in ('old','history')]
+            loss = float(r['loss'])
+            flags = dict(H42=d42>=1,H13=d13>0,batch=batch>=-.5,loss=loss<=8,old=old>=95,history=hist>=90)
+            p0.append(dict(pool=pool,rx=rx,arm=a,h42=d42,h13=d13,batch_min=batch,loss=loss,
+                           initial_min=old,history_min=hist,P0=all(flags.values()),
+                           misses=','.join(k for k,v in flags.items() if not v)))
+    totals = []
+    impacts = []
+    for pool in ('both','P02','P03'):
+        selected = selection(pool)
+        for arm,n in itertools.product(LABELS,ROSTER):
+            sub = [unit(p,rx,arm,n) for p,rx in selected]
+            metrics = {k:mean(number(v[k]) for v in sub) for k in FIELDS}
+            totals.append(dict(pool=pool,classes=n,arm=arm,name=LABELS[arm],**metrics,
+                               correct=sum(int(v['correct']) for v in sub),count=sum(int(v['count']) for v in sub)))
+        for arm,control in BASES:
+            for metric in ('old','new','H','f1','loss','history','batch','floor'):
+                deltas = {(p,rx):float(unit(p,rx,arm)[metric])-float(unit(p,rx,control)[metric])
+                          for p,rx in selected}
+                cluster = [mean(v for (_,r),v in deltas.items() if r==rx) for rx in rx_list]
+                low,high = ci_cluster(cluster)
+                impacts.append(dict(pool=pool,arm=arm,control=control,metric=metric,delta=mean(cluster),
+                    low=low,high=high,rx_positive=sum(v>0 for v in cluster),unit_positive=sum(v>0 for v in deltas.values()),
+                    net=sum(int(unit(p,rx,arm)['correct'])-int(unit(p,rx,control)['correct']) for p,rx in selected)))
+    by_band = []
+    for (a,b),n in itertools.product([v for v in BASES[:7] if v[0]!='steer'],ROSTER):
+        rows = [r for r in coh if r['arm']==a and r['baseline']==b and r['classes']==str(n)]
+        if not rows:
+            raise ValueError('Missing coherence comparison')
+        for role in ('all','old','new','batch','history'):
+            if n==6 and role not in ('all','old') or n==11 and role=='history':
+                continue
+            for band in BINS:
+                take = [r for r in rows if r['group']==role and r['coherence']==band]
+                sums = {k:sum(int(r[k]) for r in take) for k in
+                        ('count','base_correct','paired_correct','wins','losses','net')}
+                if sums['net']!=sums['wins']-sums['losses'] or sums['net']!=sums['paired_correct']-sums['base_correct']:
+                    raise ValueError('Unpaired band accounting')
+                by_band.append(dict(arm=a,baseline=b,classes=n,role=role,band=band,**sums))
+        full = [r for r in by_band if r['arm']==a and r['classes']==n and r['role']=='all']
+        if (sum(r['count'] for r in full)!=sum(int(unit(p,rx,a,n)['count']) for p,rx in pairs)
+                or sum(r['net'] for r in full)!=sum(int(unit(p,rx,a,n)['correct'])-
+                            int(unit(p,rx,b,n)['correct']) for p,rx in pairs)):
+            raise ValueError('Coherence does not reproduce full-panel result')
+    # Recalculate donor changes before summarizing.
+    lookup = index(donors,('pool','rx','arm','classes'))
+    transfer = []
+    for (p,rx),n in itertools.product(pairs,ROSTER[1:]):
+        before,after = (lookup[p,rx,a,str(n)] for a in ('before','after'))
+        transfer.append(dict(pool=p,rx=rx,classes=n,**{k:float(after[k])-float(before[k]) for k in ('old','batch')}))
+    return dict(units=public,p0=p0,totals=totals,impacts=impacts,coherence=by_band,donors=transfer)
+
+def describe(folder,data):
+    totals = {(r['pool'],r['arm'],r['classes']):r for r in data['totals']}
+    impacts = {(r['arm'],r['control'],r['metric']):r for r in data['impacts'] if r['pool']=='both'}
+    p0 = [r for r in data['p0'] if r['arm']=='memory']
+    text = ['## 独立闭集确认','',
+        '[交互对照](comparison.html) · [汇总](totals.csv) · [逐单元验收](p0.csv) · [配对区间](impacts.csv) · [同包恢复分层](coherence.csv) · [留出设备](donors.csv)','',
+        '每个物理池内按设备计算宏召回。先计算每台接收机自己的新旧类调和均值 H，再平均十个单元。准确条数按物理记录直接相加。各列均为百分数，损失、变化和差值用百分点。','',
+        table(['注册数','池','原六类','累计新增','H','宏 F1','原六类损失','历史新增','本批','正确 / 总数'],
+            [[n,('两池' if pool=='both' else pool),*[fmt(v[k]) for k in ('old','new','H','f1','loss','history','batch')],
+              f"{v['correct']} / {v['count']}"] for n in ROSTER for pool in ('both','P02','P03')
+             for v in [totals[pool,'memory',n]]]),'',
+        '### 末轮对照','',
+        table(['方法','原六类','累计新增','H','宏 F1','最低类均值','损失','原六类内部','跨组挤出','P0 通过单元','正确数'],
+            [[LABELS[arm],*[fmt(r[k]) for k in ('old','new','H','f1','floor','loss','internal','displacement')],
+              f"{sum(v['P0'] for v in data['p0'] if v['arm']==arm)}/10",r['correct']]
+             for arm in LABELS for r in [totals['both',arm,26]]]),'',
+        '### PAGR 与同法直通的效果','',
+        '每行都是前者减后者。同一模型种子和恢复器贯穿确认组。配对区间以接收机为重采样单位，每次带入该机两个池。五台接收机有放回抽取五次，枚举 3125 种次序的 2.5% 和 97.5% 分位数。区间描述这五台接收机的敏感性，跨新设备、其他种子及 LoRa 的表现另需确认。','',
+        table(['方法减对照','原六类','新增','H','H 配对区间','本批','历史新增','H 上升接收机','正确净增'],
+              [[LABELS[a]+' − '+LABELS[b],*[fmt(impacts[a,b,k]['delta']) for k in ('old','new','H')],
+                f"{v['low']:+.2f} 至 {v['high']:+.2f}",fmt(impacts[a,b,'batch']['delta']),
+                fmt(impacts[a,b,'history']['delta']),f"{v['rx_positive']}/5",v['net']]
+                for a,b in BASES for v in [impacts[a,b,'H']]]),'',
+        '### R104 的逐单元验收','',
+        'H42 和 H13 分别为末轮相对 R42、R13 的 H 差。本批下限为三次扩库时相对 R13 的最小差。两项保持均取该组有上一轮正确记录时的最小值。','',
+        table(['物理池','接收机','H42','H13','本批下限','旧类损失','旧类保持','历史保持','判定或未达项'],
+            [[r['pool'],r['rx'],*[fmt(r[k]) for k in ('h42','h13','batch_min','loss','initial_min','history_min')],
+              '通过' if r['P0'] else '、'.join(dict(H42='H42',H13='H13',batch='本批',loss='损失',
+              old='原六类保持',history='历史保持')[t] for t in r['misses'].split(','))] for r in p0]),'',
+        '### 共享域信息与恢复分层','',
+        'R99 交替排除原六类中的三类作为检验组，其他三类单独估计、再与新增支持联合估计。完整分类拟合保留相同注册名单。表中为辅助读出变化，完整方法中同一机制的增量见 R99 双路与 R99 仅旧估计的配对比较。','',
+        table(['注册数','留出旧类变化','本批变化','旧类改善单元'],
+            [[n,fmt(mean(r['old'] for r in rows)),fmt(mean(r['batch'] for r in rows)),
+              f"{sum(r['old']>0 for r in rows)}/10"] for n in ROSTER[1:]
+                for rows in [[r for r in data['donors'] if r['classes']==n]]]),'',
+        'ρ 为原始与恢复波形的归一化复相关幅值。ρ 越低，两波形变化越大。分层只用于诊断。表中以相同物理记录上的 R104 双路和 R104 直通作比较，正确净增率的分母为相应分层的物理记录总数。','',
+        table(['类别组','ρ 区间','记录数','直通正确','双路正确','纠正','误伤','净增','净增率'],
+            [[dict(all='全部',old='原六类',new='累计新增')[r['role']],r['band'],
+              *[r[k] for k in ('count','base_correct','paired_correct','wins','losses','net')],
+              fmt(100*r['net']/r['count'] if r['count'] else None)] for r in data['coherence']
+             if r['classes']==26 and r['arm']=='memory' and r['role'] in ('all','old','new')]),'',
+        '### 证据与开销','',
+        '[设备](results/devices.csv) · [日期和场景](results/slices.csv) · [逐组净改判](results/pairs.csv) · [相邻保持](results/retained.csv) · [实测成本](results/costs.csv) · [完整单元](results/units.csv) · [分层明细](results/coherence.csv) · [评分结果](results/verdict.json)','']
+    costs = [r for r in read(folder/'results/costs.csv') if r['classes']=='26']
+    v = {k:mean(float(r[k]) for r in costs) for k in
+         ('feature_s','parent_s','fit_s','state_bytes','one_s','peak_mib','query_s_shared','decision_s')}
+    text.append(f"末轮十个单元的均值，支持提取 {v['feature_s']:.3f} 秒，双路 R88 注册 {v['parent_s']:.3f} 秒，后续度量、校准及分类器拟合 {v['fit_s']:.3f} 秒。累计状态 {v['state_bytes']/2**20:.2f} MiB，已提取特征后的首包预测参考 {1000*v['one_s']:.1f} 毫秒，排除前端、文件加载和 OSR。历史复核只在近分条件成立时额外计算。查询共享前端 {v['query_s_shared']:.1f} 秒，26 类全部对照判别和一致性核对 {v['decision_s']:.1f} 秒。每行 GPU 框架峰值预留均值 {v['peak_mib']:.1f} MiB，不含其他作业和进程级上下文。")
+    text.append('第二个种子只用于独立的冻结 PAMF。两池均换过物理记录、接收机、注册情境和识别器种子，开发与确认之间的差别不可单独归因于其中一个因素。')
+    return '\n'.join(text)
+
+
+def main(folder):
+    data = summarize(folder)
+    for key,rows in data.items():
+        save(folder/(key+'.csv'),rows)
+    template = Path(__file__).with_suffix('.html').read_text(encoding='utf8')
+    payload = json.dumps(dict(names=LABELS,**data),ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    with (folder/'comparison.html').open('x',encoding='utf8') as f:
+        f.write(template.replace('__DATA__',payload))
+    print(describe(folder,data))
+
+
+if __name__=='__main__':
+    main(Path(sys.argv[1]))

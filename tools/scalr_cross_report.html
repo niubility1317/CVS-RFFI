@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCALR · 跨接收机与物理池复验</title>
+<style>
+:root{--a:#092f40;--b:#e0ebe7;--ink:#123648;--red:#aa452e;--pos:#007267;--note:#4d6371;--edge:#dae4e6}
+*{box-sizing:border-box}body{background:#f1f4f3;color:var(--ink);margin:0;font:15px/1.65 'Microsoft YaHei','PingFang SC',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;padding:0 26px 40px;margin:auto}header{background:var(--a);color:white}header>div{max-width:1240px;margin:auto;padding:29px 26px 25px}
+header b{font-size:13px;letter-spacing:1.5px;color:#9fdac8}header p{color:#cedfe3;margin-top:6px}h1{font-size:clamp(23px,4.3vw,37px);margin:9px 0;line-height:1.42}
+h2{margin:0;font-size:20px}p{margin:5px 0}.note{color:var(--note);font-size:14px}
+.controls{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr;gap:14px;background:white;border-bottom:1px solid var(--edge);padding:18px;margin-bottom:14px}
+label{font-size:13px;color:var(--note)}select{display:block;background:#fff;border:1px solid #a2b9c1;color:var(--ink);font:inherit;font-size:15px;border-radius:4px;padding:7px;width:100%}
+section{background:white;margin:14px 0;padding:19px 20px;border:1px solid var(--edge);border-radius:6px}
+#summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{padding:14px 17px;background:#fff;border:1px solid var(--edge);border-radius:5px}
+article strong{display:block;font-size:32px;letter-spacing:-1px}article small{font-size:14px}small{color:var(--note)}
+.up{color:var(--pos)}.down{color:var(--red)}.scroll{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:7px 9px;border-bottom:1px solid var(--edge)}
+th{color:#3b5665;background:#edf3f4;font-weight:600;font-size:14px}th:first-child,td:first-child{text-align:left}
+.active{background:#e4f4ed;font-weight:bold}.compare{background:#f6f1e5}.strip{display:flex;align-items:center;gap:7px;min-width:125px}
+.rail{position:relative;width:90px;height:11px;background:#eff3f2}.rail:after{content:"";position:absolute;background:#82979e;left:50%;top:-2px;bottom:-2px;width:1px}
+.rail i{position:absolute;display:block;height:100%;background:var(--pos)}.rail .neg{background:var(--red)}
+#readout{background:#e4efed;color:#133e41;border-left:4px solid var(--pos);padding:14px 17px;margin:12px 0}
+.pass,.miss{border-radius:3px;padding:2px 5px;font-size:13px}.pass{background:#e2f4eb;color:#006559}.miss{background:#f9e5dc;color:#9c3820}
+footer{color:var(--note);font-size:14px;margin-top:21px}a{color:#006959}
+@media(max-width:860px){main{padding:0 12px 26px}header>div{padding:24px 16px}.controls,#summary{grid-template-columns:1fr 1fr;gap:9px}article,section,.controls{padding:13px}article strong{font-size:25px}td,th{padding:6px 8px}}
+</style></head>
+<body><header><div><b>WiSig　／　MIX02　／　K = 5　／　P02 + P03</b>
+<h1>SCALR 跨接收机闭集复验</h1>
+<p>5 台接收机 × 2 个独立物理池。冻结 PAMF 种子 2026092702，同一组受扰观测，补偿公共时延 24 点，关闭拒识。</p>
+</div></header>
+<main>
+<div class="controls">
+<label>主方法<select id="arm"></select></label>
+<label>对照方法<select id="base"></select></label>
+<label>已注册类别<select id="size"><option>6</option><option>11</option><option>16</option><option selected>26</option></select></label>
+<label>物理池<select id="pool"><option value="both">两池合计</option><option>P02</option><option>P03</option></select></label>
+</div>
+<div id="summary"></div><p id="readout"></p>
+<section><h2>逐接收机配对</h2>
+<p class="note">当前阶段按同一接收记录配对。柱形以零为中点，绿色表示主方法更高，红色表示更低。6 类时比较原六类召回，其余阶段比较 H。</p>
+<div class="scroll" id="units"></div></section>
+<section><h2>四次注册状态</h2><p class="note">每个单元先求设备宏召回和调和均值，再等权平均。原六类损失为初次注册时的召回减去当前全类竞争召回，越低越好。</p>
+<div class="scroll" id="curve"></div></section>
+<section><h2>各方法的同条件结果</h2>
+<p class="note">主方法以绿色底纹显示，对照以浅褐色显示。最低类为各单元最弱设备召回的均值。正确数为实际记录数之和。</p>
+<div class="scroll" id="all"></div></section>
+<section><h2>完整注册序列的 P0 验收</h2>
+<p id="p0hint"></p><p class="note">H 比 R42 高至少 1 个百分点且超过 R13。本批与 R13 的最小差 ≥ −0.5 个百分点。旧类损失 ≤ 8 个百分点。相邻原六类与历史新增保持率分别 ≥ 95% 和 90%。这里固定使用完整四期。</p>
+<div class="scroll" id="checks"></div></section>
+<section><h2>恢复前后变化与纠错</h2>
+<p id="pairhint"></p><p class="note">下表合并两个物理池，独立于上方方法和物理池筛选。ρ 为同包归一化复相关幅值，越低表示波形变化越大。未用 ρ 来选名或定阈值。</p>
+<div class="controls"><label>匹配算法<select id="changes"></select></label><label>类别组<select id="role"><option value="all">全部</option><option value="old">原六类</option><option value="new">累计新增</option><option value="batch">本批新增</option><option value="history">历史新增</option></select></label></div>
+<div class="scroll" id="bands"></div></section>
+<footer>各单元含独立支持、分类状态和查询补集。冻结全部预测后独立计分。H 为原六类和累计新增宏召回的调和均值。判决率以 % 表示，差和损失以百分点表示。首次注册尚无新类，相应字段以短横线表示。<br><a href="totals.csv">完整汇总</a>　<a href="impacts.csv">接收机配对区间</a>　<a href="p0.csv">逐单元验收</a>　<a href="results/slices.csv">分场景与日期</a>　<a href="results/devices.csv">逐设备结果</a></footer>
+</main>
+<script>
+const data=__DATA__,names=data.names,arms=Object.keys(names),el=id=>document.getElementById(id);
+const fmt=x=>x==null?'—':Number(x).toFixed(2),rate=x=>x==null?'—':fmt(x)+'%',signed=x=>(x>0?'+':'')+fmt(x),col=x=>x>0?'up':x<0?'down':'';
+const delta=(x,y)=>x==null||y==null?'—':'<b class="'+col(x-y)+'">'+signed(x-y)+'</b>';
+const options=keys=>keys.map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('');
+for(const id of ['arm','base'])el(id).innerHTML=options(arms);
+el('arm').value='memory';el('base').value='mem_direct';
+el('changes').innerHTML=options(['memory','stack','trust','continuity','transfer','pagr']);el('changes').value='memory';
+function matrix(id,heads,rows){
+el(id).innerHTML='<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([cls,...row])=>'<tr class="'+cls+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function strip(value,scale){let pct=Math.min(50,Math.abs(value)*50/scale);return '<div class="strip"><div class="rail"><i class="'+(value<0?'neg':'')+'" style="left:'+(value<0?50-pct:50)+'%;width:'+pct+'%"></i></div>'+delta(value,0)+'</div>'}
+function render(){
+ const a=el('arm').value,b=el('base').value,p=el('pool').value,n=+el('size').value;
+ const keep=x=>p==='both'||p===x.pool,by=(m,k)=>data.totals.find(r=>r.pool===p&&r.arm===m&&r.classes===k);
+ let x=by(a,n),y=by(b,n),measure=n===6?'old':'H',tag=n===6?'原六类召回':'H';
+ const items=[['原六类宏召回','old'],['新增类宏召回','new'],['调和均值 H','H'],['原六类损失','loss']];
+ el('summary').innerHTML=items.map(([title,k])=>'<article><small>'+title+'</small><strong>'+(k==='loss'?fmt(x[k]):rate(x[k]))+'</strong><span class="note">对照 '+fmt(y[k])+'　'+(k==='loss'?(x[k]==null?'—':'<b class="'+col(y[k]-x[k])+'">'+signed(x[k]-y[k])+'</b>'):delta(x[k],y[k]))+'</span></article>').join('');
+ let all=data.units.filter(r=>r.arm===a&&r.classes===n&&keep(r)).map(r=>{
+   let t=data.units.find(v=>v.rx===r.rx&&v.pool===r.pool&&v.arm===b&&v.classes===n);
+   return [r,t,r[measure]-t[measure]];
+ });
+ let pos=all.filter(z=>z[2]>0).length,net=x.correct-y.correct;
+ el('readout').textContent=names[a]+' 相对 '+names[b]+'，'+all.length+' 个单元中有 '+pos+' 个的 '+tag+' 上升。共 '+x.count+' 条，主方法正确 '+x.correct+' 条，正确数变化 '+(net>0?'+':'')+net+' 条。';
+ let scale=Math.max(.1,...all.map(z=>Math.abs(z[2])));
+ matrix('units',['接收机','物理池','原六类','累计新增','H',tag+' 变化','旧类损失','本批','历史新增','正确数变化'],
+ all.map(([r,v,d])=>['',r.rx,r.pool,fmt(r.old),fmt(r.new),fmt(r.H),strip(d,scale),fmt(r.loss),fmt(r.batch),fmt(r.history),r.correct-v.correct]));
+ matrix('curve',['注册数','原六类','新增类','H','H 变化','本批','历史新增','旧类内部损失','被新增挤出','总损失'],[6,11,16,26].map(k=>{
+ let s=by(a,k),t=by(b,k);return [n===k?'active':'',k,fmt(s.old),fmt(s.new),fmt(s.H),delta(s.H,t.H),fmt(s.batch),fmt(s.history),fmt(s.internal),fmt(s.displacement),fmt(s.loss)]}));
+ matrix('all',['方法','原六类','新增类','H','宏 F1','总体准确率','最低类','旧类损失','正确数'],arms.map(k=>{let m=by(k,n);return [k===a?'active':k===b?'compare':'',names[k],fmt(m.old),fmt(m.new),fmt(m.H),fmt(m.f1),fmt(m.accuracy),fmt(m.floor),fmt(m.loss),m.correct]}));
+ const t=data.p0.filter(r=>r.arm===a&&keep(r));
+ el('p0hint').textContent=names[a]+' 通过 '+t.filter(r=>r.P0).length+' / '+t.length+' 个单元。';
+ const flag={H42:'H42',H13:'H13',batch:'本批',loss:'旧类损失',old:'原六类保持',history:'历史保持'};
+ matrix('checks',['接收机','物理池','H − R42','H − R13','本批下限','损失','原六类保持','历史保持','结论或未通过项'],t.map(r=>['',r.rx,r.pool,signed(r.h42),signed(r.h13),signed(r.batch_min),fmt(r.loss),fmt(r.initial_min),fmt(r.history_min),r.P0?'<span class="pass">通过</span>':'<span class="miss">'+r.misses.split(',').map(k=>flag[k]).join('、')+'</span>']));
+ let role=el('role').value,c=el('changes').value;
+ let h=data.coherence.filter(v=>v.arm===c&&v.classes===n&&v.role===role);
+ if(!h.length){el('pairhint').textContent='当前阶段没有该类别组。';el('bands').innerHTML='';return}
+ el('pairhint').textContent=n+' 类，'+names[c]+' 与 '+names[h[0].baseline]+' 比较。';
+ matrix('bands',['相关幅值','记录数','直通正确','含恢复路正确','纠正','误伤','净增','净增率'],h.map(r=>['',r.band,r.count,r.base_correct,r.paired_correct,r.wins,r.losses,r.net,r.count?delta(100*r.net/r.count,0):'—']));
+}
+for(const k of ['size','arm','base','role','changes','pool'])el(k).addEventListener('change',render);
+render()
+</script></body></html>
