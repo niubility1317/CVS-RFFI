@@ -12,6 +12,7 @@ ROOT = Path("runs")
 RUN = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r130"
 ATTRACTION = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r131"
 PROJECTIVE = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r132"
+BANDS = ROOT/"20261229-phase2-osr-aligned-wisig-s2026092701-r133"
 TRUTH = ROOT/"20261226-phase2-osr-continual-wisig-s2026092701-r02/private/truth.json"
 SIZES = (6,11,16,26)
 
@@ -141,6 +142,35 @@ def concentration(n,ix_a,ix_b,table,nominated,arms):
         yield r
 
 
+def matched_counts(matrices,n,label,prior,rng):
+    """Average AUC matrices, never the scores. All sets share physical probes."""
+    groups=[v for k,v in matrices.items() if k.startswith("near_")]
+    assert len(groups)==20
+    mean=np.mean(groups,axis=0)
+    active=matrices["active"]
+    diff=mean-active
+    assert diff.shape==(n,36-n)
+    matrices["near_average"]=mean
+    all20=np.array([g.mean() for g in groups])
+    fixed=diff[:6,26-n:]
+    row=dict(n=n,subset=label,active=float(active.mean()),near_average=float(mean.mean()),
+             near_min=float(all20.min()),near_max=float(all20.max()),wins=int(sum(all20>active.mean())),
+             fixed_active=float(active[:6,26-n:].mean()),fixed_near=float(mean[:6,26-n:].mean()),
+             **{"fixed_"+k:v for k,v in bootstrap(fixed,rng).items()})
+    if prior is not None:
+        p=len(prior)
+        assert p<n and prior.shape==(p,36-p)
+        before=prior[:,n-p:]
+        after=diff[:p]
+        drop=float(before.mean()-prior.mean())
+        update=float(after.mean()-before.mean())
+        add=float(diff.mean()-after.mean())
+        assert abs(drop+update+add-(diff.mean()-prior.mean()))<1.e-12
+        row.update(prev=p,remove_future=drop,same_population=update,add_known=add,
+                   change=float(diff.mean()-prior.mean()))
+    return row,diff
+
+
 def main(run=RUN):
     read=lambda p: json.loads(p.read_text(encoding="utf8"))
     status=read(run/"summary/status.json")
@@ -180,6 +210,14 @@ def main(run=RUN):
         pairs=(("joint","power"),("joint","displaced"),("joint","late"),("quiet","active"),
                ("joint","flat"),("locked_joint","locked_power"),("locked_joint","locked_plane"),
                ("locked_joint","locked_late"))
+    if run==BANDS:
+        outcome.update(persistence=[],concentration=[],balanced=[])
+        prior={}
+        pairs=(("near_average","active"),("quiet","near_average"),("adjacent","outside"),
+               ("contrast","quiet"),("contrast","shared_reference"),("contrast","contrast_active"),
+               ("first_last","steady_last"),("first_last","first_steady"),
+               ("locked_contrast","locked_plane"),("locked_contrast","locked_quiet"),
+               ("locked_contrast","locked_shared_reference"),("locked_contrast","locked_joint"))
     for n,(table,actual,names,nominated) in frames.items():
         assert names==truth["roster"][:n]
         days=[]
@@ -205,15 +243,18 @@ def main(run=RUN):
                     for k,p in crowding(a):
                         outcome["competition"].append(dict(arm=arm,subset=str(label),
                             names=k,anchor_6_vs_permanent_auc=float(p.mean())))
+            if run==BANDS:
+                row,prior[label]=matched_counts(matrices,n,str(label),prior.get(label),rng)
+                outcome["balanced"].append(row)
             for a,b in pairs:
                 outcome["paired"].append(dict(n=n,subset=str(label),arm=a,control=b,
                             **bootstrap(matrices[a]-matrices[b],rng)))
-        if run in (ATTRACTION,PROJECTIVE):
+        if run in (ATTRACTION,PROJECTIVE,BANDS):
             outcome["persistence"].extend(persistence(n,*days,table,nominated,arms))
             outcome["concentration"].extend(concentration(n,*days,table,nominated,arms))
     return outcome
 
 
 if __name__=="__main__":
-    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE}
+    paths={():RUN,("r131",):ATTRACTION,("r132",):PROJECTIVE,("r133",):BANDS}
     print(json.dumps(main(paths[tuple(sys.argv[1:])]),allow_nan=False))
