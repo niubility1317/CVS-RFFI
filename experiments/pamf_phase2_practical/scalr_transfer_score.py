@@ -41,6 +41,8 @@ def by_change(meta,roles,y,pred,rho):
         methods.append(('sd_direct','spectral_domain'))
     if 'prefix_evidence' in pred:
         methods.append(('pe_direct','prefix_evidence'))
+    if 'originals' in pred:
+        methods.append(('orig_direct','originals'))
     for idx,label in enumerate(('[0,.7)','[.7,.9)','[.9,.99)','[.99,1]')):
         for tag,mask in [('all',np.ones(len(y),bool)),*roles]:
             keep = mask & (group==idx)

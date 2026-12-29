@@ -8,6 +8,7 @@ from . import scalr_cross_pool as prior, scalr_dual as dual, scalr_transfer_run 
 from .milkr.scalr_corroboration import Guarded, witnesses, rerank, preserve
 from .milkr.scalr_background import Background
 from .milkr.scalr_spectral_domain import SpectralDomain
+from .milkr.scalr_originals import Originals,variants
 from .milkr.scalr_subband import gram
 from .milkr.scalr_wave import project
 from .milkr.scalr_prefix_evidence import PrefixEvidence,review_cases,restore,decisions
@@ -39,7 +40,19 @@ REVIEW = ('pe_direct','pe_initial','pe_history','pe_no_prior','pe_narrow','pe_wi
 PREFIX_SOURCE = '20261230-phase2-scalr-cross-spectral-wisig-s2026092702-r113'
 
 
+ORIGINALS = ('orig_direct','orig_inside','orig_only','orig_wide','orig_single','orig_band','originals')
+ORIGINAL_SOURCE = '20261230-phase2-scalr-cross-prefix-wisig-s2026092702-r115'
+
+
 def check(cfg):
+    if cfg['solver']=='cross_originals':
+        prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_prefix_20261230.json')
+        check(prev)
+        require(cfg['primary']=='originals' and cfg['original_source']==ORIGINAL_SOURCE==prev['run_id']
+                and cfg['arms']==list((*ALL,*MORE,*SPECTRAL,*REVIEW,*ORIGINALS)) and
+                all(cfg[k]==prev[k] for k in prev if k not in ('run_id','solver','primary','arms')),
+                'Wrong original evidence transfer')
+        return
     if cfg['solver']=='cross_prefix_evidence':
         prev = read(Path(__file__).parents[2]/'configs/pamf_phase2_scalr_cross_spectral_20261230.json')
         check(prev)
@@ -91,7 +104,7 @@ def registration(cfg,rt,root,u,cap,srcdir,dest,rule):
         elapsed = perf_counter()-start
         start = perf_counter()
         kind = {'background':Background,'spectral_domain':SpectralDomain,'guarded':Guarded,
-                'prefix_evidence':PrefixEvidence}[cfg['primary']]
+                'prefix_evidence':PrefixEvidence,'originals':Originals}[cfg['primary']]
         obj = kind.fit(model)
         extra = perf_counter()-start
         dst = dest/f'{obj.primary}-{n}.npz'
@@ -295,6 +308,37 @@ def review_frozen(cfg,rt,root,u,cap,dest,states,reader,bridge,net,before):
           seed=cfg['seed'],truth_read=False,query_fit=False,peak_mib=torch.cuda.max_memory_reserved()/2**20))
 
 
+def replay_originals(model,a,b,previous,names):
+    full,native = previous['s_prefix_evidence'],previous['s_pe_direct']
+    for matrix,key in ((full,'prefix_evidence'),(native,'pe_direct')):
+        require(np.array_equal(_decisions(matrix,names)[0],previous[key]),
+                'R115 nomination mismatch')
+    h = model.previous.pair.raw.methods[-1]
+    local,paired,direct = witnesses(model.support,h.y,a,b)
+    scores = variants(full,native,local,paired,direct)
+    arr = dict(s_originals=scores['originals'],s_orig_direct=scores['orig_direct'],
+               subband_peak=local,paired_match=paired,direct_match=direct,
+               s_prefix_evidence=full,s_pe_direct=native)
+    for key,v in scores.items():
+        arr[key],arr['old_'+key] = _decisions(v,names)
+        if len(names)>6:
+            arr['new_'+key] = _decisions(v[:,6:],names[6:])[0]+6
+    return arr,len(full)
+
+
+def check_originals(z,key,n):
+    parent = 'pe_direct' if key=='orig_direct' else 'prefix_evidence'
+    prev,final = z[parent],z[key]
+    require(final.shape==prev.shape and ((final>=0)&(final<n+6)).all() and
+            ((final<6)|(final==prev)).all(),'Wrong new nomination')
+    if key=='orig_inside':
+        require(np.array_equal(final<6,prev<6),'Internal correction changed group')
+    if key=='orig_only':
+        require(np.array_equal(z['old_'+key],z['old_'+parent]),'Only-return changed rank')
+    if n:
+        require(np.array_equal(z['new_'+key],z['new_'+parent]),'New order changed')
+
+
 def predict(cfg,rt,root,u):
     import torch
     reader,bridge,rule = dual._freeze(cfg,rt)
@@ -318,15 +362,16 @@ def predict(cfg,rt,root,u):
     states = registration(cfg,rt,root,u,cap,srcdir,dest,rule)
     if cfg['primary']=='prefix_evidence':
         return review_frozen(cfg,rt,root,u,cap,dest,states,reader,bridge,net,before)
-    if cfg['primary']=='spectral_domain':
-        scoredir = root.parent/cfg['scores_from']
+    originals = cfg['primary']=='originals'
+    if originals or cfg['primary']=='spectral_domain':
+        scoredir = root.parent/cfg['original_source' if originals else 'scores_from']
         require(read(scoredir/'predictions_complete.json')==dict(status='ALL_PREDICTIONS_FIXED',truth_read=False),
-                'Missing R110 source')
+                'Missing source predictions')
         cache = prior.leaf(scoredir,u)
         frozen = read(cache/'complete.json')
         require(frozen['seed']==cfg['seed'] and frozen['capsule_id']==u['capsule_id'] and
                 not frozen['query_fit'] and not frozen['truth_read'] and frozen['model']==cfg['aligned'],
-                'Wrong R110 state')
+                'Wrong score source state')
     start = perf_counter()
     ids = src.query_ids(cap,u,u['splits'][-1])
     x = np.load(cap/'received.npy',mmap_mode='r',allow_pickle=False)[ids]
@@ -335,20 +380,22 @@ def predict(cfg,rt,root,u):
     query_s = perf_counter()-start
     print('FEATURES',u['rx'],len(ids),flush=True)
     index = {v:i for i,v in enumerate(ids)}
+    scored = cache if originals else srcdir
+    arms = (*ALL,*MORE,*SPECTRAL,*REVIEW) if originals else prior.ARMS
     rows = []
     for row,model in states:
         n,sid = row['n'],row['sid']
         q = src.query_ids(cap,u,sid)
         names = model.previous.pair.raw.methods[-1].names
         pos = np.array([index[v] for v in q])
-        with np.load(srcdir/f'pred-{n}.npz',allow_pickle=False) as z:
+        with np.load(scored/f'pred-{n}.npz',allow_pickle=False) as z:
             require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
                     np.array_equal(z['ids'],q),'Mismatched frozen record')
-            arr = {t+k:z[t+k] for t in (('','old_','new_') if n else ('','old_')) for k in prior.ARMS}
+            arr = {t+k:z[t+k] for t in (('','old_','new_') if n else ('','old_')) for k in arms}
             rho = z['coherence']
+            extra = {k:z[k] for k in ('s_prefix_evidence','s_pe_direct','prefix_evidence','pe_direct')} if originals else {}
         start = perf_counter()
-        extra = {}
-        if isinstance(model,SpectralDomain):
+        if not originals and isinstance(model,SpectralDomain):
             with np.load(cache/f'pred-{n}.npz',allow_pickle=False) as z:
                 require(str(z['sid'])==sid and np.array_equal(z['names'],names) and
                         np.array_equal(z['ids'],q),'Wrong score order')
@@ -360,11 +407,15 @@ def predict(cfg,rt,root,u):
             batch = [{k:v[items] for k,v in side.items()} for side in features]
             prev = {k:v[j:j+256] for k,v in arr.items() if k.endswith(('memory','mem_direct'))}
             prev.update({k:v[j:j+256] for k,v in extra.items()})
-            block,count = replay(model,*batch,prev,names)
+            block,count = (replay_originals if originals else replay)(model,*batch,prev,names)
             parts.append(block)
             used += count
         arr.update({k:np.concatenate([part[k] for part in parts]) for k in parts[0]})
-        changed = np.flatnonzero(arr[model.primary]!=arr['memory'])
+        reference = arr['prefix_evidence' if originals else 'memory']
+        changed = np.flatnonzero(arr[model.primary]!=reference)
+        if originals:
+            row['renamed_original'] = int((reference[changed]<6).sum())
+            row['restored_original'] = int((reference[changed]>=6).sum())
         if isinstance(model,Background):
             reclaim = (arr['guarded']>=6)&(arr['background']<6)
             require(np.array_equal(arr['background'][~reclaim],arr['bg_no_return'][~reclaim]),
@@ -387,7 +438,10 @@ def predict(cfg,rt,root,u):
             if n:
                 require(_decisions(v[:,6:],names[6:])[0][0]+6==arr['new_'+arm][loc],
                         'Single packet newcomer mismatch')
-        if isinstance(model,Background):
+        if originals:
+            require(np.allclose(result['paired_match'],arr['paired_match'][loc],atol=1.e-6,rtol=1.e-6),
+                    'Single packet product mismatch')
+        elif isinstance(model,Background):
             require(np.allclose(result['paired_z'],arr['paired_z'][loc],atol=1.e-6,rtol=1.e-6),
                     'Single packet background mismatch')
         with (dest/f'pred-{n}.npz').open('xb') as f:
@@ -418,6 +472,9 @@ def verify(cfg,rt,root):
                         and np.array_equal(z['names'],orig['names']) and np.array_equal(orig['ids'],q),
                         'Wrong stage or order')
                 for arm in cfg['arms'][len(prior.ARMS):]:
+                    if arm in ORIGINALS:
+                        check_originals(z,arm,n)
+                        continue
                     first = 'mem_direct' if arm in ('guard_direct','bg_direct','sd_direct','pe_direct') else 'memory'
                     base = orig[first]
                     final = z[arm]

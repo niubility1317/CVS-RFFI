@@ -127,3 +127,19 @@ def test_only_disputed_current_packets_need_features_and_frozen_source(monkeypat
     np.testing.assert_array_equal(preds['prefix_evidence'].argmax(1),[2,7,5,12])
     np.testing.assert_array_equal(first,[2,-1,-1,-1])
     np.testing.assert_array_equal(last,[-1,7,-1,-1])
+
+
+def test_original_corrections_keep_every_new_winner_and_exact_source():
+    cfg=json.loads((Path(__file__).parents[1]/'configs/pamf_phase2_scalr_cross_originals_20261230.json').read_text())
+    job.check(cfg)
+    for key in ('original_source','prefix_source','reference','units','alignment','arms','gate'):
+        with pytest.raises(ValueError):
+            job.check(dict(cfg,**{key:'other'}))
+    z=dict(prefix_evidence=np.array([1,7,6]),originals=np.array([2,3,6]),
+           new_prefix_evidence=np.array([6,7,6]),new_originals=np.array([6,7,6]))
+    job.check_originals(z,'originals',5)
+    for value in ([6,3,6],[2,3,8],[-1,3,6]):
+        with pytest.raises(ValueError):
+            job.check_originals(dict(z,originals=np.array(value)),'originals',5)
+    with pytest.raises(ValueError):
+        job.check_originals(dict(z,new_originals=np.array([8,7,6])),'originals',5)
