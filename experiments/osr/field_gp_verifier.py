@@ -82,7 +82,7 @@ def calibrate(values,error):
     return (h,power,heads),dict(power=power.tolist(),models=rows)
 
 
-def conditional(model,K,y,e):
+def innovations(model,K,y,e):
     """Exact block expansion of v - k P k*, without a dense solve per proposed name."""
     (a,b,c,d,f),P,W,blocks=model
     linear,cubic,power=K
@@ -99,8 +99,13 @@ def conditional(model,K,y,e):
     var=prior_var[:,None]-cross-local
     require((var>0).all() and (prior_var>0).all(),"Undetermined conditional variance")
     expected=prior_mean[:,None]+np.einsum("bnk,nkl->bnl",D,W.reshape(n,k,-1))
-    unknown=(abs(y-prior_mean)**2).mean(1)
-    known=(abs(y[:,None]-expected)**2).mean(2)
+    return y-prior_mean,y[:,None]-expected,prior_var,var
+
+
+def conditional(model,K,y,e):
+    prior,named,prior_var,var=innovations(model,K,y,e)
+    unknown=(abs(prior)**2).mean(1)
+    known=(abs(named)**2).mean(2)
     delta=unknown[:,None]/prior_var[:,None]-known/var
     scale=np.log(prior_var[:,None]/var)
     return delta+scale,delta,scale,unknown,known,prior_var,var
