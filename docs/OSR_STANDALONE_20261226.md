@@ -2582,3 +2582,9 @@ group_risk_verifier.Bank，版本 osr-proposed-group-risk-v1。调用旧库 R88 
 [实现](../experiments/osr/group_transport_verifier.py) · [联测入口](../experiments/osr/aligned_group_transport.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/report.md)
 
 group_transport_verifier.Bank，版本 osr-transported-group-risk-v1。主规则 scaled 按原库规模和当前库规模保持选中名的份额与全库平均。附加文件合计 53040 字节。
+
+## R243　旧库获得真实新增设备后的单次修订
+
+[实现](../experiments/osr/delayed_group_verifier.py) · [联测入口](../experiments/osr/aligned_delayed_group.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md)
+
+delayed_group_verifier.Bank，版本 osr-delayed-cohort-v1。首次登记时使用 R242，下一批批准后，用旧模型对新增设备的匹配情况修订一次。单包 verify_one 读取出生期的同包测量向量与当前已授权历史表。首次和单次修订之后均对照整表重建。四期附加状态 55680 字节。

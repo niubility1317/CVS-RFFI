@@ -1983,3 +1983,9 @@ PAGR 四期 AUROC 为 83.56%、79.22%、75.76%、74.68%，历史 DURA 为 80.27%
 [完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/compare.html) · [全库排序分解](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/results/nomination_blocks.csv) · [修改范围上界](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/results/nomination_limits.csv)
 
 PAGR 四期 AUROC 为 83.56%、79.56%、76.61%、75.15%，历史 DURA 为 80.27%、76.30%、74.51%、74.36%。PAGR 末轮相对 R241 少误收 48 条，少接对 32 条。相对 R215，提名正确组贡献 +1.83 个百分点，已知错名组抵消 1.80 个百分点。新批提对与未知新名组只占全库比较的 4.987%。保留原六台 R215 判决时，已有 38 条正确提名被拒，超过 P0 的 24 条上限。
+
+## R243　旧库获得真实新增设备后的单次修订
+
+[完整报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md) · [交互比较](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/compare.html) · [误收来源](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/results/boundary_changes.csv) · [修订范围](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/results/nomination_limits.csv)
+
+PAGR 四期 AUROC 为 83.56%、78.71%、76.21%、75.01%，历史 DURA 为 80.27%、75.64%、74.21%、74.45%。末轮原六台提名中正确误拒相对 R242 从 38、75 变到 47、74 条。两端固定未知新增误收来自同名的只有 1、2 次，来自新名的有 134、111 次。全程合格数为 268、267 条。

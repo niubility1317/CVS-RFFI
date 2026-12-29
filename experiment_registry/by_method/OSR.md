@@ -254,3 +254,4 @@
 |R240　真实 R88 两路向量的共同突出方向|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r240/report.md)|
 |R241　用真实旧提名估计同批验证的选择偏差|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r241/report.md)|
 |R242　按库规模换算真实提名的证据份额|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r242/report.md)|
+|R243　下一批批准后对旧库作一次匹配修订|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r243/report.md)|
