@@ -1,0 +1,81 @@
+{
+  "status": "VERIFIED",
+  "server": "N607",
+  "root": "~/2510044040/CV-SincNet/runs",
+  "date": "2026-12-29",
+  "started": "2026-12-29 17:10:12 +0800",
+  "checked": "2026-12-29 17:14:55 +0800",
+  "files_removed": 76657,
+  "allocated_bytes": 1638353911808,
+  "remaining": [],
+  "kept_files_verified": 40350,
+  "kept_size_or_mtime_changed": [],
+  "skips": {},
+  "errors": {},
+  "home_free_bytes_before": 937551982592,
+  "home_free_bytes_after": 2575807569920,
+  "df_after": {
+    "checked": "2026-12-29 17:14:56 +0800",
+    "mount": "/home",
+    "used_percent": "78%",
+    "used_bytes": 8727538593792,
+    "available_bytes": 2575806042112,
+    "ram_available_gib": 441.1,
+    "ram_total_gib": 503.32
+  },
+  "categories": {
+    "exploratory_weights": {
+      "runs": 30,
+      "files": 3204,
+      "allocated_bytes": 434910416896
+    },
+    "iq_train_shards": {
+      "runs": 19,
+      "files": 272,
+      "allocated_bytes": 228007227392
+    },
+    "paired_training_cache": {
+      "runs": 13,
+      "files": 448,
+      "allocated_bytes": 413705469952
+    },
+    "replay_observations": {
+      "runs": 11,
+      "files": 57330,
+      "allocated_bytes": 495544954880
+    },
+    "completed_optimizer": {
+      "runs": 13,
+      "files": 89,
+      "allocated_bytes": 27764436992
+    },
+    "response_cache": {
+      "runs": 2,
+      "files": 13676,
+      "allocated_bytes": 17376870400
+    },
+    "teacher_features": {
+      "runs": 6,
+      "files": 1638,
+      "allocated_bytes": 21044535296
+    }
+  },
+  "consumed_by": {
+    "runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/independent/lora": "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/cycle1/lora": "20261228-phase1-pagr-guard-lora-m6-r01",
+    "runs/20261228-phase1-pagr-guard-lora-m6-r01/cycle2/lora": "20261228-phase1-pagr-response-lora-m6-r01",
+    "runs/20261228-phase1-pagr-response-lora-m6-r01/cycle3/lora": "20261228-phase1-pagr-inherit-lora-m6-r02",
+    "runs/20261228-phase1-pagr-inherit-lora-m6-r01/cycle4/lora": "20261229-phase1-pagr-choice-lora-m6-r01",
+    "runs/20261229-phase1-pagr-choice-lora-m6-r01/cycle5/lora": "20261229-phase1-pagr-modal-lora-m6-r01",
+    "runs/20261229-phase1-pagr-modal-lora-m6-r01/cycle6/lora": "20261229-phase1-pagr-carrier-lora-m6-r01",
+    "runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/independent/wisig": "20261228-phase1-pagr-teacher-wisig-lora-m28-r02",
+    "runs/20261228-phase1-pagr-replay-control-wisig-lora-m6-r01/cycle1/wisig": "20261228-phase1-pagr-guard-wisig-m6-r01",
+    "runs/20261228-phase1-pagr-guard-wisig-m6-r01/cycle2/wisig": "20261228-phase1-pagr-response-wisig-m6-r01",
+    "runs/20261228-phase1-pagr-response-wisig-m6-r01/cycle3/wisig": "20261228-phase1-pagr-inherit-wisig-m6-r02",
+    "runs/20261228-phase1-pagr-inherit-wisig-m6-r01/cycle4/wisig": "20261229-phase1-pagr-choice-wisig-m6-r01",
+    "runs/20261229-phase1-pagr-choice-wisig-m6-r01/cycle5/wisig": "20261229-phase1-pagr-modal-wisig-m6-r01",
+    "runs/20261229-phase1-pagr-modal-wisig-m6-r01/cycle6/wisig": "20261229-phase1-pagr-carrier-wisig-m6-r01"
+  },
+  "previous": "../20261218_deep_r03/cleanup_manifest.json",
+  "run_directories_affected": 68
+}
