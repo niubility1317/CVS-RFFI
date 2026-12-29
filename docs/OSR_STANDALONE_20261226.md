@@ -2505,3 +2505,9 @@ R88 neighbor 使用 S0Q0 的原始接收映射和同一条原始星上观测，�
 [实现](../experiments/osr/angular_member_verifier.py) · [联测入口](../experiments/osr/aligned_angular_member.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/report.md)
 
 angular_member_verifier.Bank，版本 osr-angular-membership-c8-v1。每个登记时点临时删去一台，仅用支持样本学习方向与成员浓度。主规则 joint 取首次登记时的整库分并叠加同期保护。末轮附加文件为 2683486 字节。
+
+## R232　先预报新增设备，再更新各项权重
+
+[实现](../experiments/osr/prequential_mix_verifier.py) · [联测入口](../experiments/osr/aligned_prequential_mix.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md)
+
+prequential_mix_verifier.Bank，版本 osr-prequential-experts-c8-v1。按已批准批次在上一期模型评估新设备，另做匹配的嵌套留槽来更新五个权重。主规则 balanced 固定使用首次登记时的预测。末轮附加文件 2683490 字节。

@@ -243,3 +243,4 @@
 |R229　严格整机留出标定与位移方程修复 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r229/report.md)|
 |R230　单包 PAGR、PAMF、R88 与拒识完整联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r230/report.md)|
 |R231　在球面上直接学习库内判别 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r231/report.md)|
+|R232　先预报新设备再更新成员权重 · R88 联测|managed_run|[打开](../../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r232/report.md)|
