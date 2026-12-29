@@ -1529,3 +1529,24 @@ def verify_selection(model, feature, raw, restored, name):
 ```
 
 增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27195590 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
+
+## R140　局部读出与线性验证
+
+[研究记录](../automation_reports/CV-SincNet/20261229-phase2-osr-aligned-wisig-s2026092701-r140/report.md) · [实现](../experiments/osr/aligned_readout.py)。用登记支持模拟候选，保存按选择概率加权的统计与线性方向。单条核验以原始路 C8 的局部类内距离、核岭响应及同包条件比等为输入，只验证外部指定身份。恢复路仍参与原有同包条件比，额外的恢复路局部读出用于对照。R134 保留为参照。
+
+```python
+from pathlib import Path
+from experiments.osr.aligned_readout import Bank, paired, parent
+
+runs = Path("/home/szu2070436088/2510044040/CV-SincNet/runs")
+parent_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r127" / "osr"
+rules_dir = runs / "20261229-phase2-osr-aligned-wisig-s2026092701-r140" / "osr"
+
+def load_readout(n):
+    return Bank.load(rules_dir / f"state-{n}.npz", parent_dir / f"state-{n}.npz")
+
+def verify_readout(model, feature, raw, restored, name):
+    return model.verify_claim(feature, paired(raw, restored)[0], name, space=parent.SPACE)
+```
+
+增量更新仍使用 R132 的 add_fields 入口、当前前缀和每个新增设备 5 条支持，另外保存新一轮的两个文件。末轮合计 27198706 字节，未计加载后重建的核回归矩阵及前向模型。四个前缀的真实状态均已通过首尾身份单包验证。
