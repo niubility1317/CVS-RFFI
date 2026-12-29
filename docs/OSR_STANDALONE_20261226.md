@@ -2201,3 +2201,9 @@ coherence_verifier.Bank 版本 osr-stf-common-residual-v1。按 R183 的接口�
 [独立分支](../experiments/osr/envelope_memory_verifier.py) · [联测](../experiments/osr/aligned_envelope_memory.py) · [报告](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r187/report.md)
 
 envelope_memory_verifier.Bank，版本 osr-short-long-memory-v1。按 R183 接口扩库、保存并按原支持顺序加载。每条登记记录保留 11 个复系数及测量方差，四期文件共 124140 字节。verify(iq, name, margin, space=capsule, method="lag") 只验证给定的 R88 候选。主版 locked_gmp_lag 为研发消融，未晋级。
+
+## R188　测量精度与观测似然积分
+
+[独立分支](../experiments/osr/integral_verifier.py) · [注册与单包核验](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r188/report.md) · [门限上限](../automation_reports/CV-SincNet/20261230-phase2-osr-aligned-wisig-s2026092701-r188/limits.html)
+
+integral_verifier.Bank，版本 osr-memory-integral-v1。按 R183 接口从同一条原始受扰窗口登记和核验，在注册时只用已登记的测量矩阵及摘要拟合方差，四期状态共 463948 字节。verify(iq, name, margin, space=capsule, method="full") 以复数观测似然积分验证给定名字。主版 locked_integral_full 为研发对照，默认单包接口仍用 R182 的 Prepared 和 locked_clipped。tools/osr_rank_limits.py 仅供冻结后的独立评分，输出聚合计数与上限，不保存门限。
